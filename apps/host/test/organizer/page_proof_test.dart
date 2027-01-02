@@ -316,16 +316,19 @@ Future<ProviderContainer> _pumpEditor(
   addTearDown(proof.dispose);
   final organizer = page ?? lanternLane();
   final router = GoRouter(
+    initialLocation: '/page',
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) =>
-            OrganizerPageEditScreen(initialOrganizerId: organizer.id),
-      ),
-      GoRoute(
-        path: '/organizer-tab',
         name: Routes.hostOrganizerScreen.name,
         builder: (_, _) => const Text('Organizer tab'),
+        routes: [
+          GoRoute(
+            path: 'page',
+            builder: (_, _) =>
+                OrganizerPageEditScreen(initialOrganizerId: organizer.id),
+          ),
+        ],
       ),
     ],
   );

@@ -74,7 +74,8 @@ more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
 who runs their own page there has a public page that opens from its link, an
 unclaimed listing has none, and Explore shows no events there. An event takes
 the city nearest its venue, so no such city may sit within 80 km of a `live`
-one. Aliases, slugs, ids and `legacyIds` are unique
+one; when a city goes live, such a neighbour becomes one of its aliases, as
+Gandhinagar is Ahmedabad's. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run
@@ -3374,7 +3375,7 @@ Every editable canonical control and descriptor instance under production
 recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
 range sliders, toggles, OTP entry, direct and top-bar search fields,
 `CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
-`CatchNumberField`, `CatchMoneyField` and `CatchStepperField` name themselves
+`CatchNumberField`, `CatchMoneyField`, `CatchStepperField` and `PhoneNumberField` name themselves
 with `field:` and take their limits from the form's one map
 (`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
 the name up there; one that saves nothing says why in a `// No contract:`

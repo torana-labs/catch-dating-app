@@ -24,7 +24,6 @@ Pull to refresh in apps.
 `catch.screen_body`:
 - `CatchPageBody`
 - `CatchPageBody.sections`
-- `CatchPageBody.formStep`
 - `CatchPageBody.screen`
 <!-- generated:flutter:end -->
 

@@ -341,7 +341,7 @@
       "id": "inline_choice_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlineSingleChoiceEntryEditor and the height stepper provide row-owned field editing.",
+      "source": "CatchFormList rows pick one answer from a sheet; languages and height are edited in the row.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -622,12 +622,11 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ProfileInfoSection",
-          "ProfileFieldRow"
+          "ProfileInfoSection"
         ],
         "flutter": {
           "file": "apps/consumer/lib/profile/widgets/profile_tab_body.dart",
-          "symbol": "ProfileFieldRow"
+          "symbol": "ProfileTabBody"
         },
         "currentOwner": "ProfileTabBody",
         "targetOwner": "provider-free profile info section list",

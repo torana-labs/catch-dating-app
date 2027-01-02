@@ -1,0 +1,65 @@
+name: Mac release checks
+
+# Runs the Mac checks by hand, on the head of the branch it is started on:
+# after a change only a Mac can prove (a golden family, a macOS runner), or for
+# a build whose checks failed or never ran. Every test build already runs them
+# (mobile-beta.yml), so a release normally needs nothing from here.
+#
+#   gh workflow run mac-release-checks.yml --ref main
+#   gh workflow run mac-release-checks.yml --ref <branch>
+#
+# It takes no commit to check, and it can't save a cache (_mac-release-checks.yml).
+run-name: Mac release checks for ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-release-checks-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
+jobs:
+  checks:
+    name: checks
+    uses: ./.github/workflows/_mac-release-checks.yml
+
+  # Keeps the report-only "Golden baselines drifted" issue in step with main.
+  # A branch's run says nothing about main's baselines.
+  drift:
+    name: Update the golden drift issue
+    needs: checks
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # actions: write only dispatches the dispatch-only baseline workflows.
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci
+            tool/lib
+            .github/actions/load-toolchain
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - name: Open, update or close the golden drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: node tool/ci/golden_policy.mjs --drift

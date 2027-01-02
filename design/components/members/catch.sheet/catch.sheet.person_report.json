@@ -1,0 +1,29 @@
+{
+  "id": "catch.sheet.person_report",
+  "symbol": "PersonReportSheet",
+  "file": "packages/catch_safety/lib/parts/person_report_sheet.dart",
+  "summary": "Why someone reports a person, in two groups, and the button that sends it.",
+  "states": [
+    "nothing picked",
+    "picked",
+    "sending",
+    "failed"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L5",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "PersonReport",
+    "comparedWith": [
+      "catch.sheet",
+      "catch.menu"
+    ],
+    "reason": "CatchSelectionSheet sends the moment a row is tapped. A report goes out only on its own button and keeps its failure, so this member holds the picked reason; CatchSheet owns the layout, the button and the error."
+  }
+}

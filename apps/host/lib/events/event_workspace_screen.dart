@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/events/event_blocked_guests_sheet.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_section.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
@@ -20,6 +21,7 @@ import 'package:catch_host_app/events/requests/request_answer_controller.dart';
 import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -28,7 +30,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -90,6 +91,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       mutations: [
         HostEventBookingController.hostCancelEventMutation,
         HostEventBookingController.deleteEventMutation,
+        HostEventManageController.shareOpsReportMutation,
       ],
       errorContext: AppErrorContext.event,
     );
@@ -98,16 +100,23 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
     );
     final picksProvider = hostEventGuestPicksControllerProvider(eventId);
     final picks = ref.watch(picksProvider);
-    // The guests are read here only once a list that has a dock is open.
-    final guests =
-        picks.list == HostEventGuestList.asked || picks.picked != null
-        ? ref.watch(hostEventGuestsControllerProvider(request))
-        : null;
     final answer = ref.watch(hostEventRequestAnswerControllerProvider(eventId));
     final event = state.event;
     final clock = now ?? DateTime.now();
     final denied =
         organizer != null && uid != null && !organizer.isHostedBy(uid);
+    // The guests are read once their view is open: Message counts them, and
+    // two of their lists have a dock.
+    final guests =
+        !denied &&
+            (view == HostEventView.guests ||
+                picks.list == HostEventGuestList.asked ||
+                picks.picked != null)
+        ? ref.watch(hostEventGuestsControllerProvider(request))
+        : null;
+    final downloading = ref
+        .watch(HostEventManageController.shareOpsReportMutation)
+        .isPending;
     final actions = _HostEventWorkspaceActions(
       context: context,
       ref: ref,
@@ -116,8 +125,20 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       event: event,
     );
     // Before the night is over the header opens Live; after it, the report.
+    // On Guests the header messages everyone booked, and the menu has it.
     final over =
         event != null && (event.isCancelled || !event.endTime.isAfter(clock));
+    final night = over
+        ? HostEventWorkspaceAction.report
+        : HostEventWorkspaceAction.live;
+    final nightButton = event == null || denied
+        ? null
+        : CatchTopBarAction(
+            key: ValueKey<String>('host-event-open-${night.name}'),
+            label: over ? l10n.hostEventsViewReport : l10n.hostEventsViewLive,
+            onPressed: () => actions.act(night),
+          );
+    final booked = event == null ? 0 : guests?.booked ?? 0;
     final deniedBody = CatchPageBody.screen(
       child: CatchEmptyState(
         icon: CatchIcons.block,
@@ -140,24 +161,13 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             label: l10n.hostEventsBackToEvents,
             onPressed: actions.back,
           ),
-          button: event != null && !denied
-              ? CatchTopBarButton(
-                  key: ValueKey<String>(
-                    over ? 'host-event-open-report' : 'host-event-open-live',
-                  ),
-                  label: over
-                      ? l10n.hostEventsViewReport
-                      : l10n.hostEventsViewLive,
-                  onPressed: () => actions.act(
-                    over
-                        ? HostEventWorkspaceAction.report
-                        : HostEventWorkspaceAction.live,
-                  ),
-                )
-              : null,
           actions: [
             if (event != null && !denied) ...[
               HostEventWorkspaceMenu(
+                night: view == HostEventView.guests && booked > 0
+                    ? night
+                    : null,
+                downloading: downloading,
                 canCancel:
                     event.status == EventLifecycleStatus.active &&
                     event.endTime.isAfter(clock),
@@ -171,6 +181,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
           CatchScreenView(
             value: HostEventView.overview,
             label: l10n.hostEventsViewOverview,
+            button: nightButton,
             body: denied
                 ? deniedBody
                 : HostEventWorkspaceBody(
@@ -187,6 +198,17 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
           CatchScreenView(
             value: HostEventView.guests,
             label: l10n.hostEventsViewGuests,
+            button: booked == 0
+                ? nightButton
+                : CatchTopBarAction(
+                    key: const ValueKey<String>('host-event-message-all'),
+                    label: l10n.hostEventsGuestsMessage,
+                    semanticsLabel: l10n.hostEventsGuestsMessageAll(
+                      count: booked,
+                    ),
+                    onPressed: () =>
+                        actions.act(HostEventWorkspaceAction.message),
+                  ),
             body: denied
                 ? deniedBody
                 : HostEventGuestsSection(request: request),
@@ -305,7 +327,6 @@ String hostEventKicker(Event event) {
       '${EventFormatters.shortMonth(start)} · ${EventFormatters.time(start)}';
 }
 
-/// The workspace's Event actions menu: edit, duplicate and cancel.
 /// Whether the event can be deleted rather than cancelled: it is not
 /// cancelled and nobody has booked, checked in or joined the waitlist. The
 /// server checks again and refuses an event with bookings, payments or
@@ -316,13 +337,24 @@ bool hostEventCanDelete(Event event) =>
     event.attendedCount == 0 &&
     event.waitlistCount == 0;
 
+/// The workspace's Event actions menu: Live or the report where the header's
+/// button is Message, edit, duplicate, open the chat, the guest list as a
+/// file, who is blocked, and cancel or delete.
 class HostEventWorkspaceMenu extends StatelessWidget {
   const HostEventWorkspaceMenu({
     super.key,
     required this.canCancel,
     required this.onSelected,
     this.canDelete = false,
+    this.night,
+    this.downloading = false,
   });
+
+  /// Live or report, when the header's own button is another; else null.
+  final HostEventWorkspaceAction? night;
+
+  /// The guest list is on its way.
+  final bool downloading;
 
   final bool canCancel;
 
@@ -333,45 +365,65 @@ class HostEventWorkspaceMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchMenu<HostEventWorkspaceAction>.anchored(
+    return CatchActionMenu<HostEventWorkspaceAction>(
+      tooltip: l10n.hostEventsMenuLabel,
+      onSelected: onSelected,
       items: [
-        CatchMenuItem(
+        if (night case final night?)
+          CatchActionMenuItem(
+            value: night,
+            label: night == HostEventWorkspaceAction.report
+                ? l10n.hostEventsViewReport
+                : l10n.hostEventsViewLive,
+            icon: night == HostEventWorkspaceAction.report
+                ? CatchIcons.insights
+                : CatchIcons.live,
+          ),
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.edit,
           label: l10n.hostEventsMenuEdit,
           icon: CatchIcons.edit,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.duplicate,
           label: l10n.hostEventsMenuDuplicate,
           icon: CatchIcons.copy,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.chat,
           label: l10n.hostEventsMenuChat,
           icon: CatchIcons.chat,
         ),
+        CatchActionMenuItem(
+          value: HostEventWorkspaceAction.download,
+          label: l10n.hostEventsGuestsDownload,
+          icon: CatchIcons.download,
+          sublabel: downloading ? l10n.hostEventsGuestsDownloading : null,
+          enabled: !downloading,
+          startsSection: true,
+        ),
+        CatchActionMenuItem(
+          value: HostEventWorkspaceAction.blocked,
+          label: l10n.hostEventsGuestsBlockedLink,
+          icon: CatchIcons.block,
+        ),
         if (canCancel)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostEventWorkspaceAction.cancel,
             label: l10n.hostEventsMenuCancel,
             icon: CatchIcons.delete,
-            danger: true,
+            isDestructive: true,
+            startsSection: true,
           ),
         if (canDelete)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostEventWorkspaceAction.delete,
             label: l10n.hostEventsMenuDelete,
             icon: CatchIcons.delete,
-            danger: true,
+            isDestructive: true,
+            startsSection: !canCancel,
           ),
       ],
-      onSelected: (action, _) => onSelected(action),
-      builder: (context, controller, _) => CatchIconAction(
-        tooltip: l10n.hostEventsMenuLabel,
-        size: GeneratedCatchSizeTokens.controlMd,
-        onPressed: controller.isOpen ? controller.close : controller.open,
-        child: CatchIcon(CatchIcons.more),
-      ),
     );
   }
 }
@@ -397,18 +449,8 @@ class _HostEventWorkspaceActions {
     'eventId': ?event?.id,
   };
 
-  void back() {
-    // Opened beside Today or in the wide split view, Back returns to that
-    // list rather than switching tabs.
-    final workspaceBack = CatchWorkspaceBackScope.maybeOf(context);
-    if (workspaceBack != null) {
-      workspaceBack();
-    } else if (context.canPop()) {
-      context.pop();
-    } else {
-      context.goNamed(Routes.hostEventsScreen.name);
-    }
-  }
+  void back() =>
+      hostWorkspaceBack(context, fallback: Routes.hostEventsScreen.path);
 
   void act(HostEventWorkspaceAction action) {
     final event = this.event;
@@ -494,11 +536,43 @@ class _HostEventWorkspaceActions {
           pathParameters: {'organizerId': organizerId},
           queryParameters: {'eventId': event.id},
         );
+      case HostEventWorkspaceAction.message:
+        context.pushNamed(
+          Routes.hostInboxScreen.name,
+          queryParameters: {'eventId': event.id},
+        );
+      case HostEventWorkspaceAction.download:
+        unawaited(_download(event));
+      case HostEventWorkspaceAction.blocked:
+        unawaited(
+          showHostBlockedGuestsSheet(context, organizerId: organizerId),
+        );
       case HostEventWorkspaceAction.cancel:
         unawaited(_cancel(event));
       case HostEventWorkspaceAction.delete:
         unawaited(_delete(event));
     }
+  }
+
+  /// Shares the guest list as the server's CSV file.
+  Future<void> _download(Event event) async {
+    final done = context.l10n.hostEventsGuestsDownloaded;
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      await HostEventManageController.shareOpsReportMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostEventManageActionsProvider)
+            .shareOpsReport(event: event, origin: origin),
+      );
+    } on Object {
+      // The share mutation's error notice, set up in build, says why.
+      return;
+    }
+    if (context.mounted) showCatchNotice(context, done);
   }
 
   Future<void> _delete(Event event) async {
@@ -535,6 +609,8 @@ class _HostEventWorkspaceActions {
       return;
     }
     if (context.mounted) showCatchNotice(context, done);
+    // page-route: replaces -- the event is gone, and so may be this page and the
+    // one under it.
     router.goNamed(Routes.hostEventsScreen.name);
   }
 

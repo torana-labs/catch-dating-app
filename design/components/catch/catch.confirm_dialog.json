@@ -1,8 +1,16 @@
 {
   "id": "catch.confirm_dialog",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "AlertDialog",
+      "CupertinoAlertDialog"
+    ],
+    "replacement": "CatchDialog or showCatchAdaptiveDialog",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "AlertDialog()"
   },
   "name": "CatchDialog",
   "status": "active",
@@ -143,12 +151,12 @@
     "dartRoles": [
       "CatchDialogAction",
       "CatchSurfaceEmphasis.floating",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.supporting",
       "CatchSurface",
       "CatchInsets.confirmDialogCard",
       "CatchLayout.confirmDialogInset",
-      "CatchLayout.confirmDialogMaxWidth"
+      "CatchLayout.confirmDialogMaxWidth",
+      "CatchTextVariant.titleBar",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [],
     "accessibility": {
@@ -175,7 +183,7 @@
       "Use the default constructor for slotted modal content/actions and CatchDialog<T>.confirmation for typed choices. Both share the same frame and title renderer.",
       "Use showCatchAdaptiveDialog for runtime confirmations so iOS retains CupertinoAlertDialog and Material uses the shared confirmation recipe.",
       "The stable catch.confirm_dialog ID subsumes the retired catch.form_dialog contract.",
-      "Confirmation action reflow uses CatchButton.minimumLabelWidth; two short actions stay horizontal, long or scaled labels stack before they split."
+      "Two confirmation actions are an equal CatchStack row, which stacks them when a label would not fit on one line; three or more are a column."
     ]
   },
   "governance": {

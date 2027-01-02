@@ -48,68 +48,62 @@ class HostProgramSavedRepliesSheet extends StatelessWidget {
       for (final readyMade in hostProgramReadyReplies(l10n))
         if (!names.contains(readyMade.$1)) readyMade,
     ];
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-programme-saved-replies-sheet'),
-      title: l10n.hostProgramSavedReplies,
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchText(
-            l10n.hostProgramSavedRepliesNote,
-            tone: CatchTextTone.secondary,
-          ),
-          if (replies == null)
-            if (error case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>(
-                  'host-programme-saved-replies-error',
+    return CatchSheet.sections(
+      [
+        if (replies == null)
+          if (error case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('host-programme-saved-replies-error'),
+              onRetry: onRetry,
+            )
+          else
+            const CatchLoadingIndicator()
+        else ...[
+          CatchSection(
+            empty: l10n.hostProgramSavedRepliesEmpty,
+            children: [
+              for (final reply in replies)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-programme-saved-reply-${reply.cannedReplyId}',
+                  ),
+                  title: reply.label,
+                  support: reply.textFor(null),
+                  onTap: () => onOpen(reply),
                 ),
-                onRetry: onRetry,
-              )
-            else
-              const CatchLoadingIndicator()
-          else ...[
+            ],
+          ),
+          if (ready.isNotEmpty)
             CatchSection(
-              empty: l10n.hostProgramSavedRepliesEmpty,
+              title: l10n.hostProgramSavedRepliesReady,
+              footer: CatchText(
+                l10n.hostProgramSavedRepliesReadyNote,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
               children: [
-                for (final reply in replies)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-programme-saved-reply-${reply.cannedReplyId}',
-                    ),
-                    title: reply.label,
-                    subtitle: reply.textFor(null),
-                    end: const CatchRowEnd.opens(),
-                    onTap: () => onOpen(reply),
+                for (final readyMade in ready)
+                  CatchLinkRow(
+                    title: readyMade.$1,
+                    support: readyMade.$2,
+                    onTap: () => onNew(readyMade),
                   ),
               ],
             ),
-            CatchButton(
+        ],
+      ],
+      key: const ValueKey<String>('host-programme-saved-replies-sheet'),
+      title: l10n.hostProgramSavedReplies,
+      subtitle: l10n.hostProgramSavedRepliesNote,
+      primary: replies == null
+          ? null
+          : CatchDockAction(
               key: const ValueKey<String>('host-programme-saved-reply-new'),
               label: l10n.hostProgramSavedReplyNew,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.add),
-              fullWidth: true,
+              icon: CatchIcons.add,
               onPressed: () => onNew(null),
             ),
-            if (ready.isNotEmpty)
-              CatchSection(
-                title: l10n.hostProgramSavedRepliesReady,
-                note: l10n.hostProgramSavedRepliesReadyNote,
-                children: [
-                  for (final readyMade in ready)
-                    CatchIndexRow(
-                      title: readyMade.$1,
-                      subtitle: readyMade.$2,
-                      end: const CatchRowEnd.opens(),
-                      onTap: () => onNew(readyMade),
-                    ),
-                ],
-              ),
-          ],
-        ],
-      ),
     );
   }
 }

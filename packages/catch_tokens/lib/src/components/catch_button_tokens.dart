@@ -23,6 +23,10 @@ abstract final class CatchButtonTokens {
   static const double mediumPaddingX = CatchSpacing.s4;
   static const double smallPaddingX = CatchSpacing.s3;
 
+  /// The least a button that fills its width keeps beside a long label. A
+  /// shorter label is centered, with more.
+  static const double leastPaddingX = CatchSpacing.s3;
+
   /// Label-colour overlays painted over the fill.
   static const double hoverFilledAlpha = 0.08;
   static const double hoverOutlineAlpha = 0.05;

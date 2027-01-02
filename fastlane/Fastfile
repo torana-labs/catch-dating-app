@@ -112,8 +112,9 @@ def summarize(title, rows)
   File.write(path, lines.join("\n") + "\n", mode: "a") if path
 end
 
-# Writes step outputs for the workflow (Mobile Beta reads them to keep the
-# "pubspec version behind App Store Connect" issue in step).
+# Writes step outputs for the workflow. Mobile Beta reads them to keep the
+# "pubspec version behind App Store Connect" issue in step, and to record which
+# commit each build number came from (tool/ci/mobile_release_gate.mjs).
 def write_step_outputs(values)
   path = ENV["GITHUB_OUTPUT"]
   return unless path
@@ -186,7 +187,8 @@ platform :ios do
       # instead of failing every nightly until the pubspec is bumped.
       choice = ios_beta_version(target, pubspec_version)
       version = choice.version
-      write_step_outputs(pubspec_version: pubspec_version, version: version, moved: choice.moved?,
+      write_step_outputs(build_number: build_number,
+                         pubspec_version: pubspec_version, version: version, moved: choice.moved?,
                          blocking: "#{choice.blocking_version} (#{choice.blocking_state})")
       if choice.moved?
         UI.important("Marketing version: #{choice.reason}")
@@ -432,6 +434,7 @@ platform :android do
     package_name = target["android.applicationId"]
     version = marketing_version(target)
     version_code = [highest_play_version_code(package_name) + 1, MINIMUM_ANDROID_VERSION_CODE].max.to_s
+    write_step_outputs(version_code: version_code)
 
     verify_callable_dependencies(role)
     FileUtils.mkdir_p(File.join(REPO_ROOT, "build/android/release-evidence"))

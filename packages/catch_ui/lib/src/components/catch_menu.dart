@@ -29,7 +29,11 @@ class CatchMenu<T> extends StatefulWidget {
   ///
   /// It opens under the control when it fits there, above it when it fits
   /// only there, and otherwise on the side with more room, where it scrolls.
-  /// It never covers the control.
+  /// It never covers the control or runs past the page's edges.
+  ///
+  /// It is as wide as its control, a field or a button. Around a control that
+  /// takes no width of its own, such as a glyph in a row, it is
+  /// [CatchLayout.actionMenuWidth].
   const CatchMenu.anchored({
     super.key,
     required this.items,
@@ -112,7 +116,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
                                 widget.width ??
                                 (constraints.hasBoundedWidth
                                     ? constraints.maxWidth
-                                    : null),
+                                    : CatchLayout.actionMenuWidth),
                             items: widget.items,
                             onSelected: (value, item) {
                               // First, so it is not left over what opens next.
@@ -241,7 +245,11 @@ class CatchMenuLayout extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       BoxConstraints(
-        maxWidth: constraints.maxWidth,
+        // The page, or the control where that is wider still.
+        maxWidth: math.min(
+          constraints.maxWidth,
+          math.max(usableRect.width, anchorRect.width),
+        ),
         maxHeight: math.min(constraints.maxHeight, math.max(_below, _above)),
       );
 

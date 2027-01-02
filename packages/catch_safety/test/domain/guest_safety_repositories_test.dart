@@ -1,5 +1,6 @@
 import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -44,7 +45,7 @@ void main() {
         organizerId: 'org-harbour',
         eventId: 'event-1',
         targetUserId: 'guest-mira',
-        reason: OrganizerGuestReportReason.unsafeBehaviour,
+        reason: PersonReportReason.threats,
       );
 
       expect(functions.callables['reportGuest']?.calls, [
@@ -52,17 +53,10 @@ void main() {
           'organizerId': 'org-harbour',
           'eventId': 'event-1',
           'targetUserId': 'guest-mira',
-          'reasonCode': 'unsafe_behaviour',
+          'reasonCode': 'threats',
           'notes': null,
         },
       ]);
-    });
-
-    test('every report reason is a valid server reason code', () {
-      final pattern = RegExp(r'^[a-z][a-z0-9_]{1,63}$');
-      for (final reason in OrganizerGuestReportReason.values) {
-        expect(pattern.hasMatch(reason.code), isTrue, reason: reason.code);
-      }
     });
 
     test(

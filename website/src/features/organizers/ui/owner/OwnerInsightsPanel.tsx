@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {CatchBarIndicator, CatchIndexRow, CatchMetricSection, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../../content/ownerView";
 import {ownerInsightLines} from "../../model/ownerInsights";
@@ -7,7 +8,7 @@ const copy = ownerViewCopy.insights;
 
 /** "8 Nov" from a YYYY-MM-DD day. */
 export function ownerDayLabel(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", {day: "numeric", month: "short", timeZone: "UTC"});
+  return monthDay(date, "UTC");
 }
 
 /** Visits in each of the last four whole weeks of the window, oldest first, labelled by their first day. */

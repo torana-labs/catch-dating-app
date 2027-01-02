@@ -63,7 +63,7 @@ function MergeSheet({host, model, onClose}: {
     if (kept && await model.settleDuplicate(opened, kept.organizerId, "merge", reason.trim())) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Merge into another host" subtitle={name}
+    <CatchSheet open onClose={onClose} title="Merge into another host" subtitle={name}
       footer={<CatchButton fullWidth label={kept ? `Merge into ${kept.name}` : "Merge"}
         onPressed={kept && reason.trim() && !model.isSaving ? () => void merge() : null} />}>
       <CatchStack gap={16}>

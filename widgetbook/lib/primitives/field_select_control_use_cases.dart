@@ -100,6 +100,12 @@ Widget fieldBoxLayoutStates(BuildContext context) {
           leading: CatchIcon(CatchIcons.location),
           child: const CatchText('Riverside'),
         ),
+      CatchFieldBoxLayout.open(
+        copy: copy.label,
+        label: 'No box of its own',
+        supportText: 'The control under the label brings its own shape.',
+        child: const CatchText('Riverside'),
+      ),
       // A text input and a select, which draw through the same box.
       CatchField.input(copy: copy, title: 'Name', initialValue: 'Trivia night'),
       CatchField<String>.select(

@@ -9,7 +9,6 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -428,7 +427,6 @@ Widget catchStatusStripScopeCatalogStates(BuildContext context) {
               label: context.l10n.sharedOfflineTitle,
               message: context.l10n.sharedOfflineBody,
               icon: CatchIcons.offline,
-              color: CatchTokens.of(context).warning,
             ),
           ],
           child: const CatchScreen(

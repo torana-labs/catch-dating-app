@@ -183,10 +183,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                 variant: CatchTopBarVariant.tool,
                 title: l10n.hostOrganizerPageEditTitle,
                 kicker: shown?.pageLink,
-                back: CatchTopBarBack(
-                  label: l10n.hostOrganizerBack,
-                  onPressed: () => _close(organizer),
-                ),
+                back: CatchTopBarBack(label: l10n.hostOrganizerBack),
                 // Beside the editor the page is in view already.
                 action:
                     organizer == null ||
@@ -236,11 +233,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     );
   }
 
-  void _close(Organizer? organizer) => context.goNamed(
-    Routes.hostOrganizerScreen.name,
-    queryParameters: {'organizerId': ?organizer?.id},
-  );
-
   void _discard() {
     setState(() {
       _draftFor = null;
@@ -286,7 +278,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     if (!mounted) return;
     if (proofNeeded) return _proveThenSave(state);
     showCatchNotice(context, context.l10n.hostOrganizerPageSaved);
-    _close(state.organizer);
+    hostWorkspaceDone(context);
   }
 
   /// A page filled from an Instagram or Luma link goes public once its owner
@@ -317,7 +309,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     final l10n = context.l10n;
     final action = await showCatchBottomSheet<_LogoAction>(
       context: context,
-      builder: (context) => CatchSheet.standard(
+      builder: (sheetContext) => CatchSheet.standard(
         title: l10n.hostOrganizerPageLogo,
         child: CatchSection(
           children: [
@@ -332,7 +324,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                   label: label,
                   danger: action == _LogoAction.remove,
                 ),
-                onSelected: (value, _) => Navigator.of(context).pop(value),
+                onSelected: (value, _) => Navigator.of(sheetContext).pop(value),
               ),
           ],
         ),
@@ -475,7 +467,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     final count = organizer.organizerPhotos.length;
     final action = await showCatchBottomSheet<_PhotoAction>(
       context: context,
-      builder: (context) => CatchSheet.standard(
+      builder: (sheetContext) => CatchSheet.standard(
         title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
         child: CatchSection(
           children: [
@@ -509,7 +501,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                   enabled: enabled,
                   danger: action == _PhotoAction.remove,
                 ),
-                onSelected: (value, _) => Navigator.of(context).pop(value),
+                onSelected: (value, _) => Navigator.of(sheetContext).pop(value),
               ),
           ],
         ),

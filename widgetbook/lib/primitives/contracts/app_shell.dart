@@ -44,6 +44,52 @@ class _TodayScreen extends StatelessWidget {
   );
 }
 
+/// A chat about an event: its avatar is a circle, and its composer stands
+/// where the tab bar was.
+class _ThreadScreen extends StatelessWidget {
+  const _ThreadScreen();
+
+  @override
+  Widget build(BuildContext context) => CatchScreen.thread(
+    topBar: CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Supper club',
+      status: '18 people',
+      back: const CatchTopBarBack(),
+      identity: const CatchTopBarIdentity(name: 'Supper club'),
+      actions: [
+        CatchActionMenu<String>(
+          tooltip: 'Chat actions',
+          onSelected: widgetbookIgnoreString,
+          items: [
+            CatchActionMenuItem(
+              value: 'mute',
+              label: 'Mute',
+              icon: CatchIcons.notificationsOff,
+            ),
+          ],
+        ),
+      ],
+    ),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: CatchMessageList<String>(
+            messages: const ['Doors open at eight.', 'See you all there.'],
+            itemBuilder: (_, message, _, _) => CatchText(message),
+          ),
+        ),
+        CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Send',
+          onSend: widgetbookIgnoreString,
+        ),
+      ],
+    ),
+  );
+}
+
 /// What a screen inside the shell reads from CatchShellScope.
 class _ScopeReadout extends StatelessWidget {
   const _ScopeReadout();
@@ -85,7 +131,7 @@ Widget catchAppShellContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAppShell',
     contractId: 'catch.app_shell',
-    states: const ['bottom', 'rail', 'sidebar'],
+    states: const ['bottom', 'rail', 'sidebar', 'thread'],
     children: [
       for (final (label, description, width, sizeClass) in const [
         (
@@ -120,6 +166,20 @@ Widget catchAppShellContractStates(BuildContext context) {
             ),
           ),
         ),
+      WidgetbookContractStateCard(
+        label: 'thread',
+        description: 'A chat on a phone: its composer replaces the bottom bar.',
+        child: WidgetbookShellWindow(
+          width: WidgetbookShellLayout.phone,
+          height: WidgetbookShellLayout.shellHeight,
+          sizeClass: CatchWindowSize.compact,
+          child: CatchAppShell(
+            navigation: widgetbookShellNavigation(),
+            navigationYieldsToDock: true,
+            child: const _ThreadScreen(),
+          ),
+        ),
+      ),
     ],
   );
 }

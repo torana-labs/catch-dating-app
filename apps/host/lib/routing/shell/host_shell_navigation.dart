@@ -2,7 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// The Host app's four destinations, in branch order.
 enum HostShellDestination { today, events, people, organizer }
@@ -60,6 +60,22 @@ CatchTabBarAction hostShellNewEvent({
   icon: CatchIcons.add,
   onPressed: onPressed,
 );
+
+/// "New event" in a tab's own top bar. The rail and sidebar carry the
+/// shell's, so only the bottom-bar layout has it here; an account that cannot
+/// change events has none.
+CatchTopBarAction? hostTabNewEvent(
+  BuildContext context, {
+  required bool canCreate,
+  required VoidCallback? onPressed,
+}) => switch (CatchShellScope.maybeOf(context)?.navigationPlacement) {
+  null || CatchTabBarPlacement.bottom when canCreate => CatchTopBarAction(
+    key: const ValueKey<String>('host-tab-new-event'),
+    label: context.l10n.hostNavigationNewEvent,
+    onPressed: onPressed,
+  ),
+  _ => null,
+};
 
 /// Where the navigation sits for a window size. The app has no CatchRoot
 /// yet, so the shell resolves the size class itself.

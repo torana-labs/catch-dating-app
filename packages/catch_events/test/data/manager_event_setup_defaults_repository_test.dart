@@ -1,5 +1,7 @@
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -114,6 +116,53 @@ void main() {
     expect(request.toJson().toString(), isNot(contains('null')));
   });
 
+  test('a change made from older defaults names the newest revision', () {
+    final read = ManagerEventSetupDefaults.fromResponse(
+      projection({'currency': 'INR'}),
+    );
+    final newest = ManagerEventSetupDefaults.fromResponse({
+      ...projection({'currency': 'USD', 'refundPolicy': 'flexible'}),
+      'organizerDefaultsRevision': 4,
+      'preferencesRevision': 4,
+      'reviewedDefaultsHash': 'b' * 64,
+    });
+    final request = ManagerEventSetupDefaultsUpdateRequest.forChange(
+      current: read,
+      on: newest,
+      requestId: 'second-change-1',
+      next: read.preferences.copyWith(offerValidityMinutes: 1440),
+    );
+    expect(request.expectedRevision, 4);
+    expect(request.reviewedDefaultsHash, 'b' * 64);
+    expect(request.changes, {
+      'offerValidityMinutes': {'mode': 'set', 'value': 1440},
+    });
+  });
+
+  test('an update from defaults that moved on has a code of its own', () {
+    final request = ManagerEventSetupDefaultsUpdateRequest(
+      organizerId: 'club-1',
+      requestId: 'moved-on-1',
+      expectedRevision: 0,
+      reviewedDefaultsHash: hash,
+      changes: const {
+        'currency': {'mode': 'set', 'value': 'INR'},
+      },
+    );
+    Matcher fails(String code) =>
+        throwsA(isA<AppException>().having((e) => e.code, 'code', code));
+    expect(
+      ManagerEventSetupDefaultsRepository(_Refusing('aborted')).update(request),
+      fails(managerDefaultsChangedCode),
+    );
+    expect(
+      ManagerEventSetupDefaultsRepository(
+        _Refusing('permission-denied'),
+      ).update(request),
+      fails('permission-denied'),
+    );
+  });
+
   test('receipt rejects malformed replay and changed revision', () {
     expect(
       () => ManagerEventSetupDefaultsUpdateReceipt.fromResponse({
@@ -152,4 +201,25 @@ void main() {
       throwsFormatException,
     );
   });
+}
+
+/// Functions whose every call is turned down with [code].
+class _Refusing extends Fake implements FirebaseFunctions {
+  _Refusing(this.code);
+
+  final String code;
+
+  @override
+  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
+      _RefusedCall(code);
+}
+
+class _RefusedCall extends Fake implements HttpsCallable {
+  _RefusedCall(this.code);
+
+  final String code;
+
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
+      throw FirebaseFunctionsException(code: code, message: 'Not this time.');
 }

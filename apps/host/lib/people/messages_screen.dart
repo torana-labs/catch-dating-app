@@ -18,6 +18,7 @@ import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -96,7 +97,7 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
             return HostGroupThreadScreen(
               organizerId: organizer.id,
               threadId: threadId,
-              onBack: () => _closeThread(organizer.id),
+              onBack: () => hostWorkspaceBack(context),
             );
           }
           final conversation = HostConversationRequest(
@@ -104,17 +105,11 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
             selection: threadId,
             scope: widget.threadScope,
           );
-          // The conversation's pane header carries the person, back and
-          // the actions.
-          return CatchScreen.fixed(
-            key: const ValueKey<String>('host-messages-screen'),
-            body: HostConversationScreen(
-              key: ValueKey<HostConversationRequest>(conversation),
-              request: conversation,
-              drafts: _drafts,
-              presentation: HostConversationPresentation.pane,
-              onBack: () => _closeThread(organizer.id),
-            ),
+          return HostConversationScreen(
+            key: ValueKey<HostConversationRequest>(conversation),
+            request: conversation,
+            drafts: _drafts,
+            onBack: () => hostWorkspaceBack(context),
           );
         }
         return HostPeopleScreen(
@@ -129,17 +124,6 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
       },
     ),
   );
-
-  void _closeThread(String organizerId) {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.goNamed(
-      Routes.hostAudienceScreen.name,
-      queryParameters: {'organizerId': organizerId, 'view': 'messages'},
-    );
-  }
 }
 
 /// The People tab's Messages view: every conversation with the organizer,
@@ -354,31 +338,53 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
     ),
   );
 
-  /// Beside the list on a wider window, in the People route; on a phone the
-  /// conversation takes the screen on the inbox route.
   void _openThread({
     required bool split,
     required String threadId,
     HostInboxScope? scope,
-  }) => context.goNamed(
-    split ? Routes.hostAudienceScreen.name : Routes.hostInboxScreen.name,
-    queryParameters: {
-      'organizerId': widget.organizerId,
-      if (split) 'view': 'messages',
-      'threadId': threadId,
-      if (scope != null) ...hostConversationScopeQuery(scope),
-    },
+  }) => openHostConversation(
+    context,
+    organizerId: widget.organizerId,
+    threadId: threadId,
+    beside: split,
+    scope: scope,
   );
 
-  void _closeThread() => context.goNamed(
-    Routes.hostAudienceScreen.name,
-    queryParameters: {'organizerId': widget.organizerId, 'view': 'messages'},
+  /// Beside the list, an open conversation is part of its address.
+  void _closeThread() => hostSwitchTo(
+    context,
+    Routes.hostAudienceScreen,
+    query: {'organizerId': widget.organizerId, 'view': 'messages'},
   );
 
   void _loadMoreCatch() {
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
     if (uid == null) return;
     unawaited(ref.read(hostInboxCatchPagesProvider(uid).notifier).loadMore());
+  }
+}
+
+/// Opens a conversation: [beside] its list in the People tab on a wider window;
+/// on a phone over the page it was asked from, on the inbox route.
+void openHostConversation(
+  BuildContext context, {
+  required String organizerId,
+  required String threadId,
+  required bool beside,
+  HostInboxScope? scope,
+}) {
+  final query = {
+    'organizerId': organizerId,
+    if (beside) 'view': 'messages',
+    'threadId': threadId,
+    if (scope != null) ...hostConversationScopeQuery(scope),
+  };
+  if (beside) {
+    hostSwitchTo(context, Routes.hostAudienceScreen, query: query);
+  } else {
+    unawaited(
+      context.pushNamed(Routes.hostInboxScreen.name, queryParameters: query),
+    );
   }
 }
 

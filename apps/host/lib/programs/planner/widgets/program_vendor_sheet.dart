@@ -14,32 +14,32 @@ class HostProgramVendorSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-program-vendor-share'),
+              icon: CatchIcons.share,
+              title: l10n.hostProgramVendorShare,
+              support: l10n.hostProgramVendorShareBody,
+              onTap: () => Navigator.of(
+                context,
+              ).pop(HostProgramVendorAction.shareRunSheet),
+            ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-program-vendor-bill'),
+              icon: CatchIcons.receipt,
+              title: l10n.hostProgramVendorBill,
+              support: l10n.hostProgramVendorBillBody,
+              onTap: () =>
+                  Navigator.of(context).pop(HostProgramVendorAction.checkBill),
+            ),
+          ],
+        ),
+      ],
       key: const ValueKey<String>('host-program-vendor-sheet'),
       title: name,
-      child: CatchSection(
-        children: [
-          CatchIndexRow(
-            key: const ValueKey<String>('host-program-vendor-share'),
-            icon: CatchIcons.share,
-            title: l10n.hostProgramVendorShare,
-            subtitle: l10n.hostProgramVendorShareBody,
-            end: const CatchRowEnd.opens(),
-            onTap: () => Navigator.of(
-              context,
-            ).pop(HostProgramVendorAction.shareRunSheet),
-          ),
-          CatchIndexRow(
-            key: const ValueKey<String>('host-program-vendor-bill'),
-            icon: CatchIcons.receipt,
-            title: l10n.hostProgramVendorBill,
-            subtitle: l10n.hostProgramVendorBillBody,
-            end: const CatchRowEnd.opens(),
-            onTap: () =>
-                Navigator.of(context).pop(HostProgramVendorAction.checkBill),
-          ),
-        ],
-      ),
     );
   }
 }

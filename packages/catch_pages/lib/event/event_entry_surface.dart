@@ -6,9 +6,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_entry_controller.dart';
 import 'package:catch_pages/event/event_entry_section.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,21 +37,12 @@ class EventEntrySurface extends ConsumerWidget {
       invitedTo: invitedTo,
     );
     final entry = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final change = EventEntryController.changeMutation;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [change],
-      errorContext: AppErrorContext.event,
-    );
+    final change = ref.watch(EventEntryController.changeMutation);
 
     void run(Future<void> Function(EventEntryController entry) action) =>
-        unawaited(
-          change
-              .run(ref, (tx) => action(tx.get(provider.notifier)))
-              // The listener above shows it.
-              .catchError((Object _) {}),
-        );
+        EventEntryController.changeMutation
+            .run(ref, (tx) => action(tx.get(provider.notifier)))
+            .ignore();
 
     Future<void> start() async {
       final kind = entry.value?.kind;
@@ -64,7 +55,8 @@ class EventEntrySurface extends ConsumerWidget {
       view: entry.value,
       invited: invitedTo != null,
       failed: entry.hasError,
-      pending: ref.watch(change).isPending,
+      pending: change.isPending,
+      error: failedMutationError(change),
       onRetry: () => ref.invalidate(provider),
       onStart: () => unawaited(start()),
       onJoin: (entryId) => run((entry) => entry.join(entryId)),

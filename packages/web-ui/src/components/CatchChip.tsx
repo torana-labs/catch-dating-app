@@ -74,8 +74,9 @@ function pigments(accent: CatchChipAccent | undefined): CSSProperties | undefine
  * catch.chip. Without a recipe, the system Chip: small round labels you tap
  * (filters, choices, removable inputs, links) that turn white on a tile and
  * fill with ink, or with the dot's format color, when chosen. With a recipe,
- * Flutter's tag, selectable, choice and removable constructors, with selection
- * and domain callbacks owned by the caller.
+ * Flutter's selectable, choice and removable constructors, with selection and
+ * domain callbacks owned by the caller, and the website's own tag, which the
+ * apps don't have: there, words that only say something are text or a badge.
  */
 export function CatchChip(props: CatchChipProps) {
   if (props.recipe === undefined) return <SystemChip {...props} />;

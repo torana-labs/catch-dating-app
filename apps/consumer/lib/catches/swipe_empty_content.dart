@@ -22,7 +22,7 @@ SwipeEmptyContent defaultSwipeEmptyContent(AppLocalizations l10n) =>
     SwipeEmptyContent(
       title: l10n.swipesSwipeEmptyContentTitleNoMoreAttendees,
       message: l10n.swipesSwipeEmptyContentMessageJoinMoreEventsTo,
-      icon: CatchIcons.activity,
+      icon: CatchIcons.people,
     );
 
 SwipeEmptyContent buildSwipeEmptyContent({

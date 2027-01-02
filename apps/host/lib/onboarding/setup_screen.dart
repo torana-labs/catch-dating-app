@@ -8,6 +8,7 @@ import 'package:catch_host_app/onboarding/setup_done_screen.dart';
 import 'package:catch_host_app/onboarding/setup_find_screen.dart';
 import 'package:catch_host_app/onboarding/setup_payments_screen.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
@@ -20,7 +21,6 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Organiser setup, the `hostCreateOrganizerScreen` route: Start your page,
 /// Check your details, Getting paid, Done.
@@ -128,13 +128,8 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     );
   }
 
-  void _close() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.goNamed(Routes.hostTodayScreen.name);
-    }
-  }
+  void _close() =>
+      hostWorkspaceBack(context, fallback: Routes.hostTodayScreen.path);
 
   void _next() {
     final setup = ref.read(hostSetupControllerProvider.notifier);

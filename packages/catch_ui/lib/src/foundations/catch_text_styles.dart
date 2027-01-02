@@ -83,13 +83,6 @@ abstract final class CatchTextStyles {
 
   // ===========================================================================
 
-  /// Large UI title for sections, cards, and sheet headings.
-  static TextStyle titleL(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.title,
-        color: color ?? CatchTokens.of(context).ink,
-      );
-
   /// A card, notice or empty state's own title, at the row title's size.
   ///
   /// Not a section heading: that is [CatchTextVariant.sectionTitle].
@@ -282,15 +275,6 @@ abstract final class CatchTextStyles {
         )
       : avatarInitials(context, size: size, color: color);
 
-  /// OTP digit boxes (`.t-code`).
-  static TextStyle otpDigit(BuildContext context, {Color? color}) => _figures(
-    context,
-    size: 26,
-    weight: FontWeight.w600,
-    height: 1,
-    color: color,
-  );
-
   static TextStyle transparentInput() =>
       const TextStyle(color: Colors.transparent);
 
@@ -342,13 +326,6 @@ abstract final class CatchTextStyles {
 
   /// Badges and counts (`label-badge`). Nothing is set smaller.
   static TextStyle badge(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink,
-  );
-
-  /// Badge label for an owner that also enforces uppercase (`label-badge`).
-  /// @public The website's badge, until it is drawn this way too.
-  static TextStyle badgeCaps(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelBadge,
     color: color ?? CatchTokens.of(context).ink,
   );
@@ -412,19 +389,6 @@ abstract final class CatchTextStyles {
 
   static TextStyle _tabular(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-
-  static TextStyle _figures(
-    BuildContext context, {
-    required double size,
-    required FontWeight weight,
-    required double height,
-    Color? color,
-  }) => CatchFonts.mono(
-    fontSize: size,
-    fontWeight: weight,
-    height: height,
-    color: color ?? CatchTokens.of(context).ink,
-  );
 
   /// A system role on the function family, with figures that align in columns.
   static TextStyle _label(TextStyle role, {required Color color}) =>

@@ -21,10 +21,17 @@ final class ReviewsHistoryLoading extends ReviewsHistoryState {
 }
 
 final class ReviewsHistoryEmpty extends ReviewsHistoryState {
-  const ReviewsHistoryEmpty({required this.title, required this.message});
+  const ReviewsHistoryEmpty({
+    required this.title,
+    required this.message,
+    this.signedOut = false,
+  });
 
   final String title;
   final String message;
+
+  /// Nobody is signed in, so signing in is the way on.
+  final bool signedOut;
 }
 
 enum ReviewsHistoryRetryTarget { profile, reviews }

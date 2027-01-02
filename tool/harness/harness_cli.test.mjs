@@ -238,12 +238,24 @@ test("plan CLI writes parseable bounded outputs for an owned path", (context) =>
       .map((line) => line.split(/=(.*)/s).slice(0, 2)),
   );
   assert.equal(exitCode, 0);
-  assert.equal(outputs.docs, "true");
+  assert.equal(outputs.mode, "pr");
+  assert.equal(outputs.docs, "false", "a pull request leaves it to the merge queue");
   assert.equal(outputs.flutter, "false");
   assert.deepEqual(JSON.parse(outputs.app_roles), []);
   assert.equal(outputs.complete, "true");
 });
 
+
+test("only a full run by hand asks for the lanes that need a Mac", () => {
+  const plan = (...args) => spawnSync(process.execPath, ["tool/harness.mjs", "plan", "--mode", "nightly", "--full", "--json", ...args], {encoding: "utf8"});
+  const [nightly, byHand] = [plan(), plan("--mac")].map((result) => JSON.parse(result.stdout));
+  assert.ok(!nightly.operations.ciTargets.includes("flutter_build_ios"));
+  assert.deepEqual(nightly.macDeferredCiTargets, ["flutter_build_ios"]);
+  assert.ok(byHand.operations.ciTargets.includes("flutter_build_ios"));
+  assert.deepEqual(byHand.macDeferredCiTargets, []);
+  const affected = spawnSync(process.execPath, ["tool/harness.mjs", "plan", "--mode", "merge_group", "--paths", "README.md", "--mac"], {encoding: "utf8"});
+  assert.notEqual(affected.status, 0, "an affected plan cannot ask for a Mac");
+});
 
 test("committed-window CLI rejects options that could replace its exact main history", () => {
   for (const args of [["--mode", "pr"], ["--mode", "main", "--full"],
@@ -267,23 +279,18 @@ test("coverage reads inventories larger than the default subprocess buffer", () 
   assert.throws(() => trackedPaths({runner: () => ({status: null, error: new Error("ENOBUFS")})}), /ENOBUFS/u);
 });
 
-test("pull requests defer exactly the macOS and app-build lanes to the merge queue", (context) => {
-  assert.deepEqual(queueOnlyCiTargets, ["flutter_build_android", "flutter_build_ios",
-    "flutter_build_web", "flutter_web_smoke", "visual_integration"]);
-  assert.ok(queueOnlyCiTargets.every((target) => graph.targets.includes(target)));
+test("pull requests defer every lane to the merge queue, which runs them all", (context) => {
+  assert.deepEqual([...queueOnlyCiTargets].sort(), [...graph.targets].sort());
   const changedPaths = ["pubspec.yaml"];
   const full = planAffected({changedPaths, graph, mode: "merge_group"});
   const pullRequest = deferQueueOnlyTargets(planAffected({changedPaths, graph, mode: "pr"}));
   assert.deepEqual(deferQueueOnlyTargets(full), full);
-  assert.deepEqual(pullRequest.queueDeferredCiTargets,
-    full.operations.ciTargets.filter((target) => queueOnlyCiTargets.includes(target)));
+  assert.deepEqual(pullRequest.operations.ciTargets, []);
   assert.ok(pullRequest.queueDeferredCiTargets.includes("visual_integration"));
   // App render inputs add capture production in merge_group operations only
-  // (component_graph.json app profiles), not by deferral: website and
-  // capture-tool pull requests still need captures before the queue.
+  // (component_graph.json app profiles), so the pull request plan never names it.
   assert.ok(full.operations.ciTargets.includes("capture_freshness"));
-  assert.ok(!pullRequest.operations.ciTargets.includes("capture_freshness"));
-  assert.deepEqual([...pullRequest.operations.ciTargets, ...pullRequest.queueDeferredCiTargets].sort(),
+  assert.deepEqual(pullRequest.queueDeferredCiTargets,
     full.operations.ciTargets.filter((target) => target !== "capture_freshness"));
   assert.ok(pullRequest.operationSources.ciTargets.every((source) => !queueOnlyCiTargets.includes(source.value)));
 
@@ -301,5 +308,5 @@ test("pull requests defer exactly the macOS and app-build lanes to the merge que
     assert.equal(pr[target], "false", target);
     assert.equal(queue[target], "true", target);
   }
-  assert.equal(pr.flutter, "true");
+  assert.deepEqual([pr.mode, queue.mode], ["pr", "merge_group"], "Required CI reads which one deferred its lanes");
 });

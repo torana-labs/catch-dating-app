@@ -115,7 +115,7 @@ export const Join: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: eventRuntimeCopy.joinTitle(demoEventName)})).toBeVisible();
-    await expect(canvas.getByText(eventRuntimeCopy.joinBadge(venue))).toBeVisible();
+    await expect(canvas.getByText(eventRuntimeCopy.joinKicker(venue))).toBeVisible();
   },
 };
 
@@ -136,6 +136,18 @@ export const JoinCode: Story = {
   render: () => <EventRuntimeView controller={{...controller, stage: "otp", bootstrap: bootstrap(startMillis + 8 * minute)}} />,
 };
 
+/** No answer came: the page says so and offers another try. */
+export const DidNotLoad: Story = {
+  parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["failed"]}},
+  render: () => <EventRuntimeView controller={{...controller, stage: "failed", bootstrap: null,
+    status: {message: eventRuntimeCopy.failedBody, tone: "is-error"}}} />,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", {level: 1, name: eventRuntimeCopy.failedTitle})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: eventRuntimeCopy.failedAction})).toBeVisible();
+  },
+};
+
 /** The round: the Now spotlight, the first hello, Tonight and the help button. */
 export const Round: Story = {
   parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["round"]}},
@@ -150,7 +162,7 @@ export const Round: Story = {
 
 const mission = {
   observerUid: "guest", targetUid: "rhea", targetDisplayName: "Rhea",
-  targetContext: "They are checked in and ready for the same room.",
+  targetContext: "They're checked in and here now.",
   question: "Ask Rhea: what made this event sound fun?", status: "active",
   answerOptions: [{id: "people", label: "The people"}, {id: "activity", label: "The activity"},
     {id: "venue", label: "The venue"}, {id: "friend", label: "A friend"}],

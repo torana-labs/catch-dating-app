@@ -50,10 +50,7 @@ class HostProgramAttendanceBody extends StatelessWidget {
           l10n.hostProgramAttendanceTitle,
           variant: CatchTextVariant.pageTitle,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramAttendanceCheckIns,

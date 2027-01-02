@@ -25,7 +25,7 @@ export const weddingSampleCopy = {
   /** The afternoon in four moments. `next` moves the clock for every view at once. */
   moments: [
     {at: at(11, "12:20"), title: "The first car is on its way to the hotel.",
-      body: "Six people left the airport at 12:05 pm. Four more are still in the air, and Arjun has messaged that his flight is 30 minutes late.", next: "Next: the first car arrives"},
+      body: "Six people left the airport at 12:05 PM. Four more are still in the air, and Arjun has messaged that his flight is 30 minutes late.", next: "Next: the first car arrives"},
     {at: at(11, "12:35"), title: "The first car has arrived.",
       body: "The Mehras, Ritu and Neel are at the hotel. The second car waits for the late flight.", next: "Next: send the second car"},
     {at: at(11, "13:50"), title: "The second car has left the airport.",

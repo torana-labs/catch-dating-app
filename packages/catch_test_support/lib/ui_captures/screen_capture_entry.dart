@@ -1,6 +1,7 @@
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 class ScreenCaptureEntry {
@@ -35,4 +36,30 @@ class ScreenCaptureEntry {
 
   /// A fragment capture: the one widget to cut out of the screen.
   final CaptureFragment? fragment;
+
+  /// This capture with [answers] for what its own [providerOverrides] leave
+  /// open. Riverpod refuses the same provider twice, so its own are kept.
+  ScreenCaptureEntry withAnswersBehind(List<Override> answers) {
+    final own = [...providerOverrides.cast<Override>()];
+    final answered = {for (final override in own) override.origin};
+    return ScreenCaptureEntry(
+      id: id,
+      routeIds: routeIds,
+      device: device,
+      builder: builder,
+      precache: precache,
+      marketingFixtureKeys: marketingFixtureKeys,
+      providerOverrides: [
+        for (final override in answers)
+          if (!answered.contains(override.origin)) override,
+        ...own,
+      ],
+      textScale: textScale,
+      disableAnimations: disableAnimations,
+      includeOverlays: includeOverlays,
+      drive: drive,
+      cleanup: cleanup,
+      fragment: fragment,
+    );
+  }
 }

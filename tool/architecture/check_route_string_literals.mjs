@@ -22,6 +22,33 @@ const rawRouteCallPatterns = [
   ),
 ];
 
+// The Host app opens and closes a page one way
+// (apps/host/lib/routing/host_navigation_workspace.dart). A line above the call
+// saying `// page-route: replaces -- <why>` or `// page-route: closes -- <why>`
+// is an exception, as `in-place` is in check_imperative_pages_modal.mjs.
+const hostRules = [
+  {
+    rule: "opensInPlace",
+    marker: "replaces",
+    pattern: new RegExp(
+      String.raw`\b(?:context|router|goRouter|GoRouter\.of\s*\(\s*context\s*\))\s*\??\.go(?:Named)?${optionalTypeArgs}\s*\(`,
+      "gmu",
+    ),
+    applies: () => true,
+    reason:
+      "this replaces the page someone is on, so nothing slides in and Back cannot return: open a page with context.pushNamed, or go to a tab or first screen with hostSwitchTo",
+  },
+  {
+    rule: "closesItself",
+    marker: "closes",
+    pattern:
+      /\bNavigator\s*\.\s*(?:of\s*\(\s*context\s*\)\s*\.\s*(?:pop|maybePop)|(?:pop|maybePop)\s*\(\s*context)\b|\bcontext\s*\.\s*(?:pop|canPop)\s*\(/gmu,
+    applies: (relativePath) => relativePath.endsWith("_screen.dart"),
+    reason:
+      "a page opened from another tab is alone on its Navigator, so this does nothing: leave the bar's Back to CatchTopBarBack, and call hostWorkspaceBack or hostWorkspaceDone elsewhere (a sheet pops its own builder's context, named sheetContext)",
+  },
+];
+
 const isCliEntrypoint =
   process.argv[1] != null &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -81,9 +108,48 @@ export function scanFile({relativePath, source}) {
       reason: "a page opened by a link has nothing under it: check context.canPop() and otherwise go to its parent (hostWorkspaceBack in the Host app)",
     });
   }
+  findings.push(...scanHostNavigation({relativePath, source}));
   return findings.sort(
     (a, b) => a.line - b.line || a.expression.localeCompare(b.expression),
   );
+}
+
+function scanHostNavigation({relativePath, source}) {
+  if (
+    !relativePath.startsWith("apps/host/lib/") ||
+    relativePath.startsWith("apps/host/lib/routing/")
+  ) {
+    return [];
+  }
+  const lines = source.split("\n");
+  const findings = [];
+  for (const {rule, marker, pattern, applies, reason} of hostRules) {
+    if (!applies(relativePath)) continue;
+    for (const match of source.matchAll(pattern)) {
+      const line = lineForOffset(source, match.index ?? 0);
+      if (/^\s*\/\//u.test(lines[line - 1])) continue;
+      if (hasMarker(lines, line - 1, marker)) continue;
+      findings.push({
+        rule,
+        path: relativePath,
+        line,
+        route: compactExpression(match[0]),
+        expression: compactExpression(match[0]),
+        reason,
+      });
+    }
+  }
+  return findings;
+}
+
+/// Whether the comment right above [index] names [marker] and says why.
+function hasMarker(lines, index, marker) {
+  for (let at = index - 1; at >= 0; at -= 1) {
+    const comment = lines[at].match(/^\s*\/\/\s*(.*)$/u);
+    if (comment == null) return false;
+    if (comment[1].startsWith(`page-route: ${marker} -- `)) return true;
+  }
+  return false;
 }
 
 function collectDartFiles(root) {
@@ -178,7 +244,12 @@ function printHelp() {
 
 Scans production lib/**/*.dart and apps/*/lib/**/*.dart files outside packages/catch_pages/lib/frame/routing/
 for navigation calls that pass raw route path strings, such as context.push('/...') or
-GoRouter.of(context).go('/...'). Use named routes or route constants instead.`);
+GoRouter.of(context).go('/...'). Use named routes or route constants instead.
+
+In apps/host/lib outside routing/ it also refuses any other way to open or close
+a page than context.pushNamed, hostSwitchTo, hostWorkspaceBack and
+hostWorkspaceDone. A comment above the call, "// page-route: replaces -- <why>"
+or "// page-route: closes -- <why>", is an exception.`);
 }
 
 function runCli() {

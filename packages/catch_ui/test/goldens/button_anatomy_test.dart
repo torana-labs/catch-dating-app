@@ -48,7 +48,6 @@ void main() {
                 textStyle: CatchTextStyles.control(context),
                 leading: Icon(CatchIcons.check),
                 fullWidth: true,
-                allowMultiline: true,
               ),
               const SizedBox.square(
                 dimension: 40,

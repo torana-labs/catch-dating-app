@@ -11,20 +11,22 @@ class HostEventCloseOutRow extends StatelessWidget {
     super.key,
     required this.attendee,
     required this.came,
-    required this.onCame,
-    required this.onNoShow,
+    required this.onMark,
   });
 
   final EventAttendee attendee;
 
   /// True once marked as come, false once marked as not, null before.
   final bool? came;
-  final VoidCallback? onCame;
-  final VoidCallback? onNoShow;
+
+  /// Marks them as come (true) or not; null locks the answer.
+  final ValueChanged<bool>? onMark;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final came = this.came;
+    final onMark = this.onMark;
     return CatchIndexRow(
       title: attendee.displayName,
       subtitle: l10n.hostEventsCloseOutRowNote,
@@ -34,22 +36,18 @@ class HostEventCloseOutRow extends StatelessWidget {
       ),
       density: CatchIndexRowSize.compact,
       onTap: null,
-      end: CatchRowEnd.choice([
-        CatchChip.choice(
-          label: l10n.hostEventsCloseOutCame,
-          selected: came == true,
-          mode: CatchChipMode.single,
-          size: CatchChipSize.sm,
-          onPressed: onCame,
-        ),
-        CatchChip.choice(
-          label: l10n.hostEventsCloseOutNoShow,
-          selected: came == false,
-          mode: CatchChipMode.single,
-          size: CatchChipSize.sm,
-          onPressed: onNoShow,
-        ),
-      ]),
+      end: CatchRowEnd.answer(
+        options: [
+          CatchOption(value: true, label: l10n.hostEventsCloseOutCame),
+          CatchOption(value: false, label: l10n.hostEventsCloseOutNoShow),
+        ],
+        value: came,
+        onChanged: onMark,
+        // A mark stays when its save fails, so pressing it again tries again.
+        onGivenPressed: came == null || onMark == null
+            ? null
+            : () => onMark(came),
+      ),
     );
   }
 }

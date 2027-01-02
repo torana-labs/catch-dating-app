@@ -8,17 +8,13 @@ import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_map_view_model.dart';
 import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
-import 'package:catch_pages/event_map/widgets/map_overlay_top_bar.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/maps/location_map.dart';
-import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
-import '../../support/contract_preview.dart';
 import '../../support/page_preview.dart';
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';
@@ -273,37 +269,6 @@ Widget eventPinsMapPlaceholderState(BuildContext context) {
       userLocation: _mapCenter,
       distanceRingRadiusKm: 3,
       onEventSelected: (_) {},
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Overlay controls',
-  type: MapOverlayTopBar,
-  path: '[Events]/Map',
-)
-Widget mapOverlayControlsState(BuildContext context) {
-  return SizedBox(
-    height: WidgetbookPreviewLayout.mediaPanelHeight,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: CatchTokens.of(context).primarySoft,
-            ),
-          ),
-        ),
-        MapOverlayTopBar(
-          title: 'This week in Bandra',
-          trailing: CatchButton.floating(
-            icon: CatchIcons.list,
-            label: 'List',
-            onPressed: widgetbookNoop,
-          ),
-          onBack: widgetbookNoop,
-        ),
-      ],
     ),
   );
 }

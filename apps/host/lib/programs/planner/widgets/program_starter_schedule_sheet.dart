@@ -1,7 +1,8 @@
 import 'package:catch_host_app/programs/planner/program_function_choices.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,6 +20,14 @@ class HostProgramStarterScheduleSheet extends StatefulWidget {
   State<HostProgramStarterScheduleSheet> createState() =>
       _HostProgramStarterScheduleSheetState();
 }
+
+enum _StarterField { venue }
+
+final _starterLimits = <Object, CatchFieldLimits>{
+  _StarterField.venue: CatchContractConstraints
+      .upsertProgramFunctionCallablePayloadVenueName
+      .limits,
+};
 
 class _HostProgramStarterScheduleSheetState
     extends State<HostProgramStarterScheduleSheet> {
@@ -43,46 +52,33 @@ class _HostProgramStarterScheduleSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final drafts = _drafts(l10n);
-    return CatchSheet.standard(
-      title: l10n.hostProgramStarterTitle,
-      pinFooter: true,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-programme-starter-add'),
-        label: l10n.hostProgramStarterAdd(count: drafts.length),
-        role: CatchButtonEmphasis.commit,
-        onPressed: drafts.isEmpty || _venue.trim().isEmpty
-            ? null
-            : () => Navigator.of(context).pop(drafts),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchText(l10n.hostProgramStarterBody),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('host-programme-starter-venue'),
-              copy: copy,
-              title: l10n.hostProgramFunctionVenue,
-              contractExemption: 'Function venue the planner types.',
-              helperText: l10n.hostProgramStarterVenueHelp,
-              leading: CatchIcon(CatchIcons.location),
-              maxLength: 120,
-              textCapitalization: TextCapitalization.words,
-              onChanged: (value) => setState(() => _venue = value),
-            ),
+    return CatchFormScope(
+      limits: _starterLimits,
+      child: CatchSheet.sections(
+        [
+          CatchSection(
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('host-programme-starter-venue'),
+                field: _StarterField.venue,
+                label: l10n.hostProgramFunctionVenue,
+                help: l10n.hostProgramStarterVenueHelp,
+                mode: CatchTextFieldMode.name,
+                value: _venue,
+                onChanged: (value) => setState(() => _venue = value),
+              ),
+            ],
           ),
           CatchSection(
             children: [
               for (final function in _schedule)
-                CatchField.toggle(
+                CatchSettingRow(
                   key: ValueKey<String>(
                     'host-programme-starter-${function.choice.name}',
                   ),
-                  copy: copy,
                   title: function.choice.label(l10n),
-                  body: l10n.hostProgramFunctionWhen(
+                  support: l10n.hostProgramFunctionWhen(
                     day: AppTimeFormatters.weekdayDayMonth(function.startsAt),
                     from: AppTimeFormatters.time(function.startsAt),
                     to: AppTimeFormatters.time(function.endsAt),
@@ -98,6 +94,15 @@ class _HostProgramStarterScheduleSheetState
             ],
           ),
         ],
+        title: l10n.hostProgramStarterTitle,
+        subtitle: l10n.hostProgramStarterBody,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-programme-starter-add'),
+          label: l10n.hostProgramStarterAdd(count: drafts.length),
+          onPressed: drafts.isEmpty || _venue.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop(drafts),
+        ),
       ),
     );
   }

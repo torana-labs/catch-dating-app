@@ -50,7 +50,6 @@ export function SafetyActionSheetWorkspace({
       }
       onClose={sheet.close}
       open={target !== null}
-      recipe="standard"
       subtitle={target?.caseTitle ? `Safety · ${target.caseTitle}` :
         "Safety"}
       title={`Act on ${name}`}

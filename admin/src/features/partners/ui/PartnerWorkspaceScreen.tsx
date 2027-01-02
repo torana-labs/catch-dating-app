@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton, CatchEmptyState, CatchField, CatchForm, CatchIndexRow, CatchNotice, CatchPaneLayout,
@@ -136,7 +137,7 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
   return <>
     {visible && <CatchSection dividers="none" title={lead.organizer.name}><CatchStack gap={12}>
     <CatchText tone="secondary" as="p" variant="body-small">{lead.organizer.city} · {lead.assignment.status} · claim: {lead.organizer.claimState}</CatchText>
-    <CatchText tone="secondary" as="p" variant="body-small">Next action: {lead.assignment.nextAction}. Review by {new Date(lead.assignment.reviewAt).toLocaleDateString()}.</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">Next action: {lead.assignment.nextAction}. Review by {monthDay(lead.assignment.reviewAt, readerTimeZone)}.</CatchText>
     {lead.assignment.status === "offered" && <CatchForm onSubmit={(e) => {e.preventDefault(); void save("decide", {
       organizerId: lead.organizer.organizerId, expectedRevision: lead.assignment.revision,
       decision: "accept", channel, relationshipContext: relationship.trim() || null});}}><CatchStack gap={12}>

@@ -6,7 +6,6 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -190,25 +189,15 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
       title: context.l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,
       children: [
         if (widget.activityKind case final activityKind?)
-          CatchField<ActivityKind>.choices(
-            copy: catchFieldCopy(context.l10n),
-            title:
+          CatchChoiceField<ActivityKind>(
+            label:
                 context.l10n.hostsOrganizerHostDefaultsStepTextDefaultActivity,
-            contract: CatchContractConstraints
-                .createOrganizerCallablePayloadHostDefaultsPrimaryActivityKind,
-            contractValueBuilder: (value) => value.name,
-            helperText: context
-                .l10n
-                .hostsOrganizerHostDefaultsStepTextNewEventsStartFrom,
-            values: ActivityKind.eventCreationDefaults,
-            itemLabelBuilder: (value) => value.label,
-            itemAccentBuilder: (value) =>
-                ActivityPalette.resolve(context, value).accent,
-            selected: {activityKind},
-            onSelectionChanged: (selection) =>
-                widget.onActivityChanged!(selection.single),
-            icon: CatchIcons.event,
-            iconColor: ActivityPalette.resolve(context, activityKind).accent,
+            value: activityKind,
+            options: [
+              for (final value in ActivityKind.eventCreationDefaults)
+                CatchSelectionMenuItem(value: value, label: value.label),
+            ],
+            onChanged: (picked) => widget.onActivityChanged!(picked!),
           ),
         if (!widget.advancedOnly)
           CatchField<EventAdmissionDefaultPreset>.optionCards(

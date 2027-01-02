@@ -320,7 +320,7 @@ class _ConsumerCatalog extends StatelessWidget {
         child: ListView(
           padding: CatchInsets.content,
           children: [
-            Text(title, style: CatchTextStyles.titleL(context)),
+            CatchText(title, variant: CatchTextVariant.titleBar),
             gapH4,
             Text(
               contractId,

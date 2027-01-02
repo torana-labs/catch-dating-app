@@ -1,23 +1,5 @@
 part of '../event_success_companion_screen.dart';
 
-class CompanionStageMotifImage extends StatefulWidget {
-  const CompanionStageMotifImage._({
-    required this.accent,
-    required this.foreground,
-    required this.visualAsset,
-    required this.idlePulsePeriodMs,
-  });
-
-  final Color accent;
-  final Color foreground;
-  final EventSuccessMotionAsset visualAsset;
-  final int idlePulsePeriodMs;
-
-  @override
-  State<CompanionStageMotifImage> createState() =>
-      _CompanionStageMotifImageState();
-}
-
 class CompanionStageTransitionViewport extends StatelessWidget {
   const CompanionStageTransitionViewport({
     super.key,

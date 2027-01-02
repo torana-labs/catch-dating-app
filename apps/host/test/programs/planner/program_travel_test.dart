@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -426,7 +425,7 @@ Future<void> _pump(WidgetTester tester, _Server server, Widget screen) async {
   final container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
-      ...plannerCaptureOverrides(),
+      ...plannerCaptureOverrides(access: _manager),
       programSetupRepositoryProvider.overrideWithValue(server),
       programPlannerRepositoryProvider.overrideWithValue(_Links(server)),
       programWorkRepositoryProvider.overrideWithValue(_Rooms(server)),
@@ -435,12 +434,6 @@ Future<void> _pump(WidgetTester tester, _Server server, Widget screen) async {
           server.shared.add(params.text ?? '');
         }),
       ),
-      programGuestGroupListProvider(
-        plannerProgramId,
-      ).overrideWith((ref) async => const []),
-      programAccessStateProvider(
-        plannerProgramId,
-      ).overrideWithValue(AsyncData(_manager)),
     ],
   );
   addTearDown(container.dispose);

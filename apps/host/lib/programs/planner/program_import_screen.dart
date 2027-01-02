@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_import_detach_controller
 import 'package:catch_host_app/programs/planner/program_import_differences_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -318,7 +319,7 @@ class _HostProgramImportScreenState
       errorContext: AppErrorContext.event,
     );
     final confirming = _confirming;
-    void close() => context.canPop() ? context.pop() : null;
+    void close() => hostWorkspaceDone(context);
     return CatchRoot(
       format: CatchFormat.nightsOut,
       child: CatchScreen(

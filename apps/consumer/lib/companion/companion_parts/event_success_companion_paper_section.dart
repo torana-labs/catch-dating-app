@@ -37,6 +37,13 @@ class CompanionPaperScaffold extends StatelessWidget {
       format: catchFormatForActivity(event.activityKind),
       dock: showSelfCheckIn
           ? CatchDock.custom(
+              header: switch (selfCheckInActionState.error) {
+                final error? => CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                ),
+                null => null,
+              },
               child: CompanionSelfCheckInSection(
                 event: event,
                 actionState: selfCheckInActionState,
@@ -59,7 +66,8 @@ class CompanionPaperScaffold extends StatelessWidget {
           ),
           ?photos,
           if (!showSelfCheckIn)
-            CompanionPrivacySection(text: presentation.privacyLine),
+            if (presentation.privacyLine case final privacyLine?)
+              CompanionPrivacySection(text: privacyLine),
         ],
       ),
     );
@@ -188,11 +196,22 @@ class CompanionPaperTicket extends StatelessWidget {
                 ref.watch(eventTicketCodeProvider(event.id)),
               );
               if (code.error case final error? when code.hasError) {
-                return CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: () =>
-                      ref.invalidate(eventTicketCodeProvider(event.id)),
+                void retryCode() =>
+                    ref.invalidate(eventTicketCodeProvider(event.id));
+                return CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  title: l10n.companionTicketCodeFailed,
+                  body: appErrorMessage(
+                    error,
+                    l10n: l10n,
+                    context: AppErrorContext.event,
+                  ),
+                  actions: [
+                    CatchNoticeAction(
+                      label: l10n.coreCatchErrorBannerLabelTryAgain,
+                      onPressed: retryCode,
+                    ),
+                  ],
                 );
               }
               final ticket = code.value;
@@ -407,7 +426,11 @@ class CompanionSelfCheckInSection extends StatelessWidget {
       builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
     );
     if (venueSessionToken != null && context.mounted) {
-      await onSelfCheckIn(venueSessionToken);
+      try {
+        await onSelfCheckIn(venueSessionToken);
+      } on Object {
+        // The notice over the button says why.
+      }
     }
   }
 }

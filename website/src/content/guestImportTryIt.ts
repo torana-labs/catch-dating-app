@@ -96,7 +96,7 @@ export const guestImportTryItCopy = {
         "contact-belongs-to-another-attendee": "This phone number belongs to another guest on the list.",
         "catch-booking-authority": `This guest booked on ${brand.name}, so their booking stays as it is.`,
         "claimed-identity": "This guest manages their own details.",
-        "cancelled-status-needs-explicit-review": "This guest cancelled. Say whether they’re coming in the file’s status column.",
+        "cancelled-status-needs-explicit-review": "This guest canceled. Say whether they’re coming in the file’s status column.",
         "value-too-long": "A value is too long and was cut short.",
         "invalid-city": "The city isn’t one we know.",
         "invalid-revenue": "The amount paid doesn’t look right.",

@@ -54,11 +54,11 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
 
   bool get _canSave {
     final value = _controller.text.trim();
-    return !_saving && value.isNotEmpty && value != widget.initialValue;
+    return value.isNotEmpty && value != widget.initialValue;
   }
 
   Future<void> _save() async {
-    if (!_canSave) return;
+    if (_saving || !_canSave) return;
     final value = _controller.text.trim();
     final save = widget.onSave;
     if (save != null) {
@@ -75,31 +75,30 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            copy: catchFieldCopy(l10n),
+            title: widget.fieldTitle,
+            contractExemption: 'Free text the host types for a People record.',
+            controller: _controller,
+            placeholder: widget.placeholder,
+            autofocus: true,
+            maxLength: widget.maxLength,
+            minLines: widget.lines,
+            maxLines: widget.lines,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: widget.lines == 1 ? (_) => unawaited(_save()) : null,
+          ),
+        ),
+      ],
       title: widget.title,
-      footer: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) => CatchButton.sheet(
-          label: widget.saveLabel,
-          role: CatchButtonEmphasis.commit,
-          status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: _canSave ? () => unawaited(_save()) : null,
-        ),
-      ),
-      child: CatchFieldLanes.single(
-        child: CatchField.input(
-          copy: catchFieldCopy(l10n),
-          title: widget.fieldTitle,
-          contractExemption: 'Free text the host types for a People record.',
-          controller: _controller,
-          placeholder: widget.placeholder,
-          autofocus: true,
-          maxLength: widget.maxLength,
-          minLines: widget.lines,
-          maxLines: widget.lines,
-          textCapitalization: TextCapitalization.sentences,
-          onSubmitted: widget.lines == 1 ? (_) => unawaited(_save()) : null,
-        ),
+      primary: CatchDockAction(
+        label: widget.saveLabel,
+        loading: _saving,
+        onPressed: _canSave ? () => unawaited(_save()) : null,
       ),
     );
   }

@@ -135,17 +135,32 @@ void main() {
       const ValueKey('create-description'),
       'Updated route notes',
     );
+    // Nothing is filled in yet, so the fields are behind the row's button.
+    final change = find.descendant(
+      of: find.byKey(
+        const ValueKey('create-guest-details'),
+        skipOffstage: false,
+      ),
+      matching: find.text('Change', skipOffstage: false),
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(change);
+    await tester.pump();
+    await tester.tap(change);
+    await tester.pump();
     await enter(
       tester,
       CreateEventFormKeys.accessibility,
       'Step-free entrance',
     );
     await enter(tester, CreateEventFormKeys.included, 'Water and a guide');
-    final fast = find.text('Fast', skipOffstage: false);
-    await tester.ensureVisible(fast);
+    final pace = find.byKey(const ValueKey('create-pace'), skipOffstage: false);
+    await tester.ensureVisible(pace);
     await tester.pump();
-    await tester.tap(fast);
-    await tester.pump();
+    await tester.tap(pace);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>('fast')));
+    await pumpFeatureUi(tester);
 
     await save(tester);
 

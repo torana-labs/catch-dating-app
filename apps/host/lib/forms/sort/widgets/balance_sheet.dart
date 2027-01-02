@@ -36,14 +36,63 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     final most = CatchContractConstraints
         .balanceOrganizerApplicationsCallablePayloadBalanceGoalsItemsPeople
         .maximum;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final (id, label) in [
+              for (final question in widget.questions)
+                (question.questionId, question.label),
+              (null, l10n.hostBalanceNone),
+            ])
+              CatchChoiceRow(
+                key: ValueKey<String>('host-balance-question-${id ?? 'none'}'),
+                title: label,
+                selected: id == _questionId,
+                contractExemption: 'Saved with the sheet, by its own command.',
+                onTap: () => setState(() => _questionId = id),
+              ),
+          ],
+        ),
+        if (question != null && question.options.length <= _mostGoals)
+          CatchSection(
+            title: l10n.hostBalanceGoals,
+            children: [
+              for (final MapEntry(key: value, value: label)
+                  in question.options.entries)
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  align: CatchStackAlign.center,
+                  children: [
+                    Expanded(child: CatchText(label)),
+                    CatchStepper(
+                      key: ValueKey<String>('host-balance-goal-$value'),
+                      value: _goals[value] ?? 0,
+                      min: 0,
+                      max: most,
+                      valueLabelBuilder: (people) => people == 0
+                          ? l10n.hostBalanceNoGoal
+                          : '${people.toInt()}',
+                      decreaseSemanticLabel: l10n.hostBalanceFewer(
+                        answer: label,
+                      ),
+                      increaseSemanticLabel: l10n.hostBalanceMoreOf(
+                        answer: label,
+                      ),
+                      onChanged: (people) =>
+                          setState(() => _goals[value] = people.toInt()),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+      ],
       title: l10n.hostBalanceSheetTitle,
       subtitle: l10n.hostBalanceSheetHelp,
-      pinFooter: true,
-      footer: CatchButton(
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-balance-save'),
         label: l10n.hostBalanceSave,
-        fullWidth: true,
         onPressed: () => Navigator.of(context).pop<HostBalanceChoice>((
           balance: question == null
               ? null
@@ -56,61 +105,6 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
                   },
                 ),
         )),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchChoiceInput<String?>(
-            values: [
-              for (final question in widget.questions) question.questionId,
-              null,
-            ],
-            itemLabelBuilder: (id) => id == null
-                ? l10n.hostBalanceNone
-                : widget.questions
-                      .singleWhere((question) => question.questionId == id)
-                      .label,
-            itemKeyBuilder: (id) =>
-                ValueKey<String>('host-balance-question-${id ?? 'none'}'),
-            selected: {_questionId},
-            mode: CatchChipMode.single,
-            onChanged: (selected) =>
-                setState(() => _questionId = selected.single),
-          ),
-          if (question != null && question.options.length <= _mostGoals)
-            CatchSection(
-              title: l10n.hostBalanceGoals,
-              children: [
-                for (final MapEntry(key: value, value: label)
-                    in question.options.entries)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    align: CatchStackAlign.center,
-                    children: [
-                      Expanded(child: CatchText(label)),
-                      CatchStepper(
-                        key: ValueKey<String>('host-balance-goal-$value'),
-                        value: _goals[value] ?? 0,
-                        min: 0,
-                        max: most,
-                        valueLabelBuilder: (people) => people == 0
-                            ? l10n.hostBalanceNoGoal
-                            : '${people.toInt()}',
-                        decreaseSemanticLabel: l10n.hostBalanceFewer(
-                          answer: label,
-                        ),
-                        increaseSemanticLabel: l10n.hostBalanceMoreOf(
-                          answer: label,
-                        ),
-                        onChanged: (people) =>
-                            setState(() => _goals[value] = people.toInt()),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-        ],
       ),
     );
   }

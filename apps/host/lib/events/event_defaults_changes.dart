@@ -20,7 +20,7 @@ enum HostEventDefault {
   final String _key;
 
   /// Set one tap at a time, so several changes are one.
-  bool get _stepped => this == startingPrice || this == places;
+  bool get _stepped => this == places;
 
   /// What [preferences] have here; null while nothing is set.
   Object? of(ManagerEventSetupPreferences preferences) =>
@@ -61,9 +61,9 @@ class HostEventDefaultChange {
     required this.after,
   });
 
-  /// What a save from [current] to [next] changes. Taps on a price or a
-  /// number of places that follow [last] are one change with it, so undoing
-  /// it undoes them all.
+  /// What a save from [current] to [next] changes. Taps on the number
+  /// of places that follow [last] are one change with it, so undoing it undoes
+  /// them all.
   static HostEventDefaultChange? between(
     ManagerEventSetupPreferences current,
     ManagerEventSetupPreferences next, {

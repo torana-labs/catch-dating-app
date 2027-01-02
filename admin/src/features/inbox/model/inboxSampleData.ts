@@ -21,7 +21,7 @@ export const sampleInboxItems: InboxItem[] = [
     cameFrom: "Host app", state: {code: "recommended", label: "Recommended: approve", tone: "success"},
     recommendation: {decision: "approve", byUid: "sample-dev", at: hoursAgo(20), note: "Phone verified; the proof link is their Instagram."}}, 50),
   sampleItem({itemId: "event-rooftop", type: "event", sourceKind: "externalEvent", sourceId: "rooftop",
-    sourcePath: "externalEvents/rooftop", title: "Rooftop Singles Mixer", subtitle: "Moonmoth · 14 Nov, 8:00 pm",
+    sourcePath: "externalEvents/rooftop", title: "Rooftop Singles Mixer", subtitle: "Moonmoth · 14 Nov, 8:00 PM",
     cameFrom: "Luma", state: {code: "needs_review", label: "2 checks left", tone: "warning"},
     listingEvent: {intakeRequestId: "nom-sample-moonmoth", eventWorkItemId: "work-rooftop"}}, 48),
   sampleItem({itemId: "supply-tiny-orbit", type: "listing", title: "Tiny Orbit", subtitle: "https://tinyorbit.example",

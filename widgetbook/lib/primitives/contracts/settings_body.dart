@@ -65,8 +65,10 @@ Widget catchSettingsBodyContractStates(BuildContext context) =>
               ],
               leave: CatchSettingsLeave(
                 label: 'Sign out',
+                busy: saving,
                 onPressed: saving ? null : widgetbookNoop,
               ),
+              footnote: 'Version 1.0.1',
             ),
           ),
       ],

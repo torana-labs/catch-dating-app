@@ -386,7 +386,7 @@ export async function getOrganizerFormResponseDetailHandler(
       if (!question) {
         throw new HttpsError(
           "failed-precondition",
-          "The immutable response version is incomplete."
+          "This answer’s form couldn’t be read. Contact support."
         );
       }
       const answerAssetIds = Array.isArray(snapshot.answer) ?

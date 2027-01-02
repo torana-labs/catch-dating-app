@@ -34,7 +34,7 @@ it("takes only a plain event id from the link", () => {
 
 it("shows every detail in the reader's words, at the event's own time", () => {
   const rows = Object.fromEntries(detailRows(event()).map(({title, value}) => [title, value]));
-  expect(rows[copy.details.when]).toMatch(/Sun, Jan 10, 2027.*7:00\sAM.*90 minutes/u);
+  expect(rows[copy.details.when]).toMatch(/^Sun 10 Jan 2027, 7:00 AM GMT\+5:30.*90 minutes/u);
   expect(rows).toMatchObject({[copy.details.activity]: "Social run", [copy.details.price]: "₹500", [copy.details.places]: "30",
     [copy.details.refunds]: "Standard", [copy.details.distance]: "5 km · Easy pace", [copy.details.description]: about});
 });

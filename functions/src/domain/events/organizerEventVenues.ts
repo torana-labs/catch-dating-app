@@ -96,7 +96,8 @@ export async function upsertOrganizerEventVenueHandler(
       (current.organizerId !== payload.organizerId ||
         current.venueId !== venueId)
     ) {
-      throw new HttpsError("failed-precondition", "Venue identity mismatch.");
+      throw new HttpsError("failed-precondition",
+        "This venue couldn’t be opened. Contact support.");
     }
     const venue: OrganizerEventVenueDocument = {
       organizerId: payload.organizerId,

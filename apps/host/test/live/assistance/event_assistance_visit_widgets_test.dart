@@ -126,8 +126,8 @@ void main() {
               image.dispose();
             });
           }
-          await tap('Mark returned');
-          expect(find.text('Mark left the event'), findsNothing);
+          await tap('They’re back');
+          expect(find.text('They went home'), findsNothing);
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -155,7 +155,7 @@ void main() {
           await tap('Done');
           await tap('Open visit');
           expect(find.text('Save it again'), findsOneWidget);
-          expect(find.text('Mark left the event'), findsNothing);
+          expect(find.text('They went home'), findsNothing);
           await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
@@ -177,18 +177,13 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.text(
-              'Save confirmed. The current recorded status is shown above.',
-            ),
-            findsOneWidget,
-          );
-          expect(find.text('Returned'), findsOneWidget);
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
+          expect(find.text('Back'), findsOneWidget);
           expect(find.text('Save it again'), findsNothing);
           auth.add(null);
           await pumpFeatureUi(tester);
           expect(find.text('Asha Menon'), findsNothing);
-          expect(find.text('Mark returned'), findsNothing);
+          expect(find.text('They’re back'), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );

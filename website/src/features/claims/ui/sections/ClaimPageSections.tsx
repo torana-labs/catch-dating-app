@@ -74,7 +74,7 @@ export function ClaimSearchSection({controller}: {controller: ClaimFlowControlle
               key={item.organizerId}
               leading={<CatchAvatar name={item.name} size={40} />}
               onTap={() => selectListing(item)}
-              status={<CatchBadge label={organizerListingCopy.badges.crawledUnclaimed.label} tone="neutral" />}
+              status={<CatchBadge label={organizerListingCopy.badges.crawledUnclaimed.label} />}
               subtitle={fill(landing.row, {category: item.category, city: item.city})}
               title={item.name}
             />

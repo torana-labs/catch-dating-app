@@ -23,12 +23,9 @@ const platformLabels: Record<NonNullable<EventDirectoryRow["platform"]>,
 /** "Catch" for events made in Catch, else the platform it came from. */
 export function eventSourceLabel(
   row: Pick<EventDirectoryRow, "source" | "platform">
-): {label: string; tone: "brand" | "neutral"} {
-  if (row.source === "catch") return {label: brand.name, tone: "brand"};
-  return {
-    label: row.platform ? platformLabels[row.platform] : "Imported",
-    tone: "neutral",
-  };
+): {label: string} {
+  if (row.source === "catch") return {label: brand.name};
+  return {label: row.platform ? platformLabels[row.platform] : "Imported"};
 }
 
 /** "Made in Catch" or "From Luma", for an event's facts. */
@@ -47,7 +44,7 @@ export function eventStatusLabel(
   case "full": return {text: "Full", tone: "neutral"};
   case "draft": return {text: "Draft", tone: null};
   case "needsCheck": return {text: "Needs a check", tone: "warning"};
-  case "cancelled": return {text: "Cancelled", tone: "danger"};
+  case "cancelled": return {text: "Canceled", tone: "danger"};
   case "removed": return {text: "Taken down", tone: null};
   }
 }

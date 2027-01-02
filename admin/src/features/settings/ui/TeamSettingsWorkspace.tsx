@@ -99,7 +99,6 @@ export function TeamSettingsWorkspace({
         }
         onClose={onClosePerson}
         open={team.selectedUid !== null}
-        recipe="standard"
         subtitle={person?.email ?? team.selectedUid ?? undefined}
         title={person ? `${name}'s job` : team.personFailed ? "This person couldn't be opened" : "Loading"}
       >

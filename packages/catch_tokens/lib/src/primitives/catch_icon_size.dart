@@ -3,9 +3,6 @@ import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 /// Icon sizing and stroke guidance from the component catalog.
 abstract final class CatchIconSize {
   static const double badge = CatchSpacing.s3;
-
-  /// @public The website's badge, until it is drawn this way too.
-  static const double micro = 11.0;
   static const double sm = 14.0;
   static const double xs = CatchSpacing.s4;
   static const double md = 18.0;

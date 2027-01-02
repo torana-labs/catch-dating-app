@@ -56,6 +56,52 @@ TextStyle _smallLabel(BuildContext context) =>
 TextStyle _rowLabel(BuildContext context) =>
     CatchTextVariant.labelAction.style(CatchRootScope.sizeClassOf(context));
 
+/// A text action has no face: its press tint is its own color, and its target
+/// is never smaller than the platform's.
+ButtonStyle _textActionStyle(
+  CatchButton button, {
+  required Color color,
+  required Color disabledColor,
+  required TextStyle textStyle,
+}) =>
+    TextButton.styleFrom(
+      foregroundColor: color,
+      backgroundColor: button.backgroundColor,
+      disabledForegroundColor: disabledColor,
+      disabledBackgroundColor: button.disabledBackgroundColor,
+      minimumSize: Size(
+        math.max(
+          button.minimumSize.width,
+          CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+        math.max(
+          button.minimumSize.height,
+          CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+      ),
+      // Compact density must not subtract pixels from the platform floor.
+      visualDensity: VisualDensity.standard,
+      padding: button.padding,
+      alignment: button.alignment,
+      tapTargetSize: button.tapTargetSize,
+      side: button.side,
+      shape:
+          button.shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
+          ),
+      textStyle: textStyle,
+    ).copyWith(
+      overlayColor: WidgetStateProperty<Color?>.fromMap({
+        WidgetState.pressed: color.withValues(
+          alpha: CatchOpacity.controlOverlayPressed,
+        ),
+        WidgetState.hovered | WidgetState.focused: color.withValues(
+          alpha: CatchOpacity.controlOverlayHover,
+        ),
+      }),
+    );
+
 class _ButtonPalette {
   const _ButtonPalette({
     required this.background,

@@ -165,40 +165,40 @@ jobs:
     ["build", "policy_docs", "tools"]);
 });
 
-test("pull requests and the queue narrow a manifest-only edit; main still runs every lane", () => {
+test("the queue narrows a manifest-only edit; main still runs every lane", () => {
   const description = manifestChange(baseText, edit((manifest) => { tool(manifest, "meta:nx-shadow-plan").description += "."; }));
   const appTargets = manifestChange(baseText, edit((manifest) => { tool(manifest, "platform:app-targets").description += "."; }));
   const files = [manifestFile];
-  assert.deepEqual(plannerManifestLanes({mode: "pr", changedFiles: files, change: description}), ["policy_docs", "tools"]);
+  assert.deepEqual(plannerManifestLanes({mode: "merge_group", changedFiles: files, change: description}), ["policy_docs", "tools"]);
   const queue = plannerManifestLanes({mode: "merge_group", changedFiles: files, change: appTargets});
   // The queue keeps the app builds an app-build check needs; their app-targets
-  // job runs it. iOS itself builds only for a native or build input, which the
-  // manifest is not (tool/ci/ios_build_inputs.mjs).
+  // job runs it. No routine run builds iOS.
   assert.ok(queue.includes("flutter_build_android") && queue.includes("flutter_build_web"));
-  assert.ok(!queue.includes("flutter_build_ios"), "the queue builds iOS only for a native or build input");
-  assert.ok(!plannerManifestLanes({mode: "pr", changedFiles: files, change: appTargets}).some((lane) => queueOnly.includes(lane)),
-    "pull requests leave the queue-only lanes to the queue");
+  assert.ok(!queue.includes("flutter_build_ios"), "the queue never builds iOS");
+  assert.deepEqual(plannerManifestLanes({mode: "pr", changedFiles: files, change: appTargets}), [],
+    "pull requests leave every lane to the queue");
   // Nx applies the same rule.
   assert.deepEqual(nxSelection({nxTasks: [], changedFiles: files, mode: "merge_group", manifestChange: appTargets}), queue);
   // Main: the planner keeps the manifest harness-full; the diff is report-only.
   const componentGraph = JSON.parse(fs.readFileSync(path.join(repoRoot, "tool/harness/component_graph.json"), "utf8"));
   const mainPlan = planAffected({changedPaths: files, graph: componentGraph, mode: "main"});
-  assert.deepEqual([...mainPlan.operations.ciTargets].sort(), everyLane);
+  const everyLinuxLane = everyLane.filter((lane) => lane !== "flutter_build_ios");
+  assert.deepEqual([...mainPlan.operations.ciTargets].sort(), everyLinuxLane);
   const shadow = mainShadowReport({plan: mainPlan, changedFiles: files, change: description});
-  assert.deepEqual(shadow.actual, everyLane);
+  assert.deepEqual(shadow.actual, everyLinuxLane);
   assert.deepEqual(shadow.wouldSelect, ["policy_docs", "tools"]);
   assert.match(shadow.reason, /meta:nx-shadow-plan/u);
 });
 
 test("a manifest edit with a selector file, or with files that do not plan, keeps every lane", () => {
   const description = manifestChange(baseText, edit((manifest) => { tool(manifest, "meta:nx-shadow-plan").description += "."; }));
-  assert.equal(plannerManifestLanes({mode: "pr", changedFiles: [manifestFile, "tool/harness.mjs"], change: description}), null);
+  assert.equal(plannerManifestLanes({mode: "merge_group", changedFiles: [manifestFile, "tool/harness.mjs"], change: description}), null);
   assert.deepEqual(nxSelection({nxTasks: [], changedFiles: [manifestFile, "tool/harness.mjs"],
     manifestChange: description}), everyLane.filter((lane) => lane !== "flutter_build_ios"));
   assert.deepEqual(nxSelection({nxTasks: [], changedFiles: [manifestFile, "tool/harness.mjs"],
-    manifestChange: description, mode: "main"}), everyLane);
-  assert.equal(plannerManifestLanes({mode: "pr", changedFiles: [manifestFile], change: null}), null);
+    manifestChange: description, mode: "main"}), everyLane.filter((lane) => lane !== "flutter_build_ios"));
+  assert.equal(plannerManifestLanes({mode: "merge_group", changedFiles: [manifestFile], change: null}), null);
   // Other files plan with the planner as usual.
-  const withDocs = plannerManifestLanes({mode: "pr", changedFiles: [manifestFile, "docs/README.md"], change: description});
+  const withDocs = plannerManifestLanes({mode: "merge_group", changedFiles: [manifestFile, "docs/README.md"], change: description});
   assert.ok(withDocs.includes("tools") && withDocs.includes("policy_docs"));
 });

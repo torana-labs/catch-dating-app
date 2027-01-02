@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 /// The end sits beside the text while it leaves the text at least half the
 /// width, or while [singleLineWidth] says the text still fits on one line.
 /// Otherwise it drops under the text and starts where the text starts, so an
-/// end never squeezes the row's text into an ellipsis.
+/// end never squeezes the row's text into an ellipsis. It also drops rather than
+/// break a word of the text, as a switch beside large text would.
 class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   CatchRowEndLayout({
     super.key,
@@ -200,7 +201,9 @@ class RenderCatchRowEndLayout extends RenderBox
       parentUsesSize: true,
     );
     layOutText();
-    if (_spec.keepsText && end != null && !_endIsBelow && _isCut(text)) {
+    if (end != null &&
+        !_endIsBelow &&
+        (_breaksWord(text) || _spec.keepsText && _isCut(text))) {
       _endIsBelow = true;
       layOutText();
     }
@@ -279,6 +282,18 @@ class RenderCatchRowEndLayout extends RenderBox
     if (end != null) {
       place(end, _endIsBelow ? textStart : width - endSize.width, endTop);
     }
+  }
+
+  /// Whether a word in [node] is wider than the lines it stands in.
+  static bool _breaksWord(RenderObject node) {
+    if (node is RenderParagraph) {
+      return node.softWrap &&
+          node.getMinIntrinsicWidth(double.infinity) >
+              node.constraints.maxWidth;
+    }
+    var breaks = false;
+    node.visitChildren((child) => breaks = breaks || _breaksWord(child));
+    return breaks;
   }
 
   static bool _isCut(RenderObject node) {

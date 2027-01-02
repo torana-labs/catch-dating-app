@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/team/permission_copy.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -196,9 +197,8 @@ class OrganizerAccessScope extends StatelessWidget {
     canPop: !unsaved,
     onPopInvokedWithResult: (didPop, _) async {
       if (didPop) return;
-      final navigator = Navigator.of(context);
-      if (await confirmOrganizerAccessLeave(context) && navigator.mounted) {
-        navigator.pop();
+      if (await confirmOrganizerAccessLeave(context) && context.mounted) {
+        hostWorkspaceDone(context);
       }
     },
     child: child,

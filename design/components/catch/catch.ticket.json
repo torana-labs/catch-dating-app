@@ -121,7 +121,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "What a screen reader calls the QR code."
+        "notes": "What a screen reader calls the QR code. Required with a code."
       },
       {
         "name": "status",

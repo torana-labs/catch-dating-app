@@ -196,6 +196,176 @@ void main() {
     });
   });
 
+  group('a "…" menu', () {
+    const window = Size(390, 844);
+
+    /// A pushed page's bar with one "…" control, opened.
+    Future<Rect> openFromBar(WidgetTester tester, Widget menu) async {
+      tester.view.physicalSize = window;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(
+            theme: CatchThemeMode.day,
+            child: CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Harbor quiz',
+                back: const CatchTopBarBack(),
+                actions: [menu],
+              ),
+              body: const Text('Body'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(CatchIcons.more).hitTestable());
+      await pumpUi(tester);
+      return tester.getRect(
+        find.byWidgetPredicate(
+          (widget) => widget is CatchMenu<String> && widget.builder == null,
+        ),
+      );
+    }
+
+    const usable = Rect.fromLTRB(
+      CatchLayout.menuViewportInset,
+      0,
+      390 - CatchLayout.menuViewportInset,
+      844,
+    );
+
+    testWidgets('hangs from its control, inside the page', (tester) async {
+      final menu = await openFromBar(
+        tester,
+        const CatchActionMenu<String>(
+          tooltip: 'More',
+          items: [CatchActionMenuItem(value: 'edit', label: 'Edit event')],
+        ),
+      );
+      expect(menu.width, CatchLayout.actionMenuWidth);
+      expect(menu.left, greaterThanOrEqualTo(usable.left));
+      expect(menu.right, lessThanOrEqualTo(usable.right));
+    });
+
+    testWidgets('never runs off the page, whatever its control gives it', (
+      tester,
+    ) async {
+      final menu = await openFromBar(
+        tester,
+        CatchMenu<String>.anchored(
+          items: const [
+            CatchMenuItem(
+              value: 'edit',
+              label: 'Edit event',
+              sublabel:
+                  'Change the time, the place, the price and what guests see '
+                  'before they book.',
+            ),
+          ],
+          builder: (_, controller, _) => CatchIconAction.toolbar(
+            tooltip: 'More',
+            icon: CatchIcons.more,
+            onPressed: controller.open,
+          ),
+        ),
+      );
+      expect(menu.left, greaterThanOrEqualTo(usable.left));
+      expect(menu.right, lessThanOrEqualTo(usable.right));
+    });
+
+    testWidgets('holds groups of five, with a line between them', (
+      tester,
+    ) async {
+      CatchActionMenuItem<String> item(int i, {bool starts = false}) =>
+          CatchActionMenuItem(
+            value: '$i',
+            label: 'Command $i',
+            startsSection: starts,
+          );
+      await openFromBar(
+        tester,
+        CatchActionMenu<String>(
+          tooltip: 'More',
+          items: [
+            for (var i = 0; i < 5; i++) item(i),
+            item(5, starts: true),
+            item(6),
+          ],
+        ),
+      );
+      expect(find.byType(CatchMenuRow<String>), findsNWidgets(7));
+      expect(find.byType(CatchDivider), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchActionMenu<String>(
+            tooltip: 'More',
+            items: [for (var i = 0; i < 6; i++) item(i)],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isAssertionError);
+    });
+  });
+
+  group('a header has one "…"', () {
+    const menu = CatchActionMenu<String>(
+      tooltip: 'Event chat',
+      items: [CatchActionMenuItem(value: 'close', label: 'Close')],
+    );
+    // A screen's own widget around its menu, as most are.
+    final wrapped = Builder(
+      builder: (_) => const CatchActionMenu<int>(
+        tooltip: 'Member actions',
+        items: [CatchActionMenuItem(value: 0, label: 'Leave')],
+      ),
+    );
+    final twoMenus = isA<FlutterError>().having(
+      (error) => error.message,
+      'message',
+      allOf(contains('2 "…" menus'), contains('Event chat, Member actions')),
+    );
+
+    Future<void> show(WidgetTester tester, Widget header) => tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Scaffold(body: header),
+        ),
+      ),
+    );
+
+    testWidgets('in a top bar', (tester) async {
+      CatchTopBar bar(List<Widget> actions) => CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'Harbor quiz',
+        actions: actions,
+      );
+      await show(tester, bar(const [menu]));
+      expect(tester.takeException(), isNull);
+      await show(tester, bar([menu, wrapped]));
+      expect(tester.takeException(), twoMenus);
+    });
+
+    testWidgets("in a pane's header", (tester) async {
+      await show(
+        tester,
+        CatchPaneHeader(
+          title: 'Harbor quiz',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [menu, wrapped],
+          ),
+        ),
+      );
+      expect(tester.takeException(), twoMenus);
+    });
+  });
+
   testWidgets('Escape and a tap outside close the menu', (tester) async {
     const items = [CatchMenuItem(value: 'edit', label: 'Edit')];
     await pumpMenu(tester, items: items);

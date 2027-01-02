@@ -133,7 +133,7 @@ describe("public form choices", () => {
 
   it("keeps legacy canonical mappings organizer-only", () => {
     renderForm({...city, canonicalFieldId: "city"});
-    expect(screen.getByText("Answers are sent only to the organizer named above.")).not.toBeNull();
+    expect(screen.getByText(`Your answers go to the organizer named above and their team. ${brand.name} stores them. Other organizers can’t see them.`)).not.toBeNull();
     expect(screen.queryByText(/Saved privately until you claim/u)).toBeNull();
   });
 
@@ -141,7 +141,7 @@ describe("public form choices", () => {
     renderForm({...city, answerDestination: "catchProfile"});
     expect(screen.getByText(`${brand.name} profile field. Saved privately`, {exact: false})).not.toBeNull();
     expect(screen.getByText(/Other users can see only the fields you choose/u)).not.toBeNull();
-    expect(screen.queryByText("Answers are sent only to the organizer named above.")).toBeNull();
+    expect(screen.queryByText(`Your answers go to the organizer named above and their team. ${brand.name} stores them. Other organizers can’t see them.`)).toBeNull();
   });
 
   it("distinguishes organizer cards from the core profile", () => {
