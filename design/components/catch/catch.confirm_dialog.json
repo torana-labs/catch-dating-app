@@ -56,12 +56,19 @@
         "tsType": "string"
       },
       {
+        "name": "child",
+        "type": "widget",
+        "required": false,
+        "tsType": "ReactNode",
+        "notes": "Web only: the content recipe's body."
+      },
+      {
         "name": "actions",
         "type": "list",
         "required": true,
         "dartType": "List<CatchDialogAction<T>>",
         "tsType": "ReactNode",
-        "notes": "Flutter: one button per answer, each with the value the dialog returns."
+        "notes": "Each answer closes the dialog with its own value."
       },
       {
         "name": "message",
@@ -69,7 +76,7 @@
         "required": true,
         "dartType": "String",
         "tsType": "string",
-        "notes": "An empty message leaves the line out."
+        "notes": "An empty message leaves no gap."
       },
       {
         "name": "open",
@@ -149,7 +156,6 @@
     "notes": [
       "It asks one question and has one button per answer. What a form needs goes in a sheet or a page.",
       "Use showCatchAdaptiveDialog for runtime confirmations so iOS retains CupertinoAlertDialog and Material uses the shared confirmation recipe.",
-      "The stable catch.confirm_dialog ID subsumes the retired catch.form_dialog contract.",
       "Two confirmation actions are an equal CatchStack row, which stacks them when a label would not fit on one line; three or more are a column."
     ]
   },

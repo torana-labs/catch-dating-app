@@ -21,36 +21,8 @@ Widget catchChipContractStates(BuildContext context) {
       'selectable-focused',
       'removable',
       'truncated',
-      'choice-single',
-      'choice-multiple',
-      'choice-disabled',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'checked choices · single / multiple / disabled',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchChip.choice(
-              label: 'Single',
-              selected: true,
-              mode: CatchChipMode.single,
-              onPressed: widgetbookNoop,
-            ),
-            CatchChip.choice(
-              label: 'Multiple',
-              selected: true,
-              mode: CatchChipMode.multiple,
-              onPressed: widgetbookNoop,
-            ),
-            const CatchChip.choice(
-              label: 'Disabled',
-              selected: false,
-              mode: CatchChipMode.multiple,
-              onPressed: null,
-            ),
-          ],
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'selectable states',
         description: 'Resting, selected, and disabled shown side by side.',
@@ -69,8 +41,7 @@ Widget catchChipContractStates(BuildContext context) {
             CatchChip.selectable(
               label: 'Disabled',
               selected: false,
-              enabled: false,
-              onChanged: _ignoreBool,
+              onChanged: null,
             ),
           ],
         ),
@@ -91,11 +62,7 @@ Widget catchChipContractStates(BuildContext context) {
         child: WidgetbookContractWrap(
           children: [
             CatchChip.removable(label: 'Rooftop', onRemove: widgetbookNoop),
-            CatchChip.removable(
-              label: 'Disabled',
-              enabled: false,
-              onRemove: widgetbookNoop,
-            ),
+            CatchChip.removable(label: 'Disabled', onRemove: null),
           ],
         ),
       ),
@@ -104,13 +71,12 @@ Widget catchChipContractStates(BuildContext context) {
         description: 'A long label takes a second line in a narrow place.',
         child: WidgetbookContractWrap(
           children: [
-            const SizedBox(
+            SizedBox(
               width: WidgetbookPreviewLayout.chipTruncationWidth,
-              child: CatchChip.choice(
+              child: CatchChip.selectable(
                 label: 'Here for the music and the food',
                 selected: false,
-                mode: CatchChipMode.multiple,
-                onPressed: widgetbookNoop,
+                onChanged: _ignoreBool,
               ),
             ),
           ],
@@ -130,36 +96,14 @@ Widget catchChoiceInputContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChoiceInput',
     contractId: 'catch.chip.field',
-    states: const [
-      'single-select',
-      'multi-select',
-      'selected',
-      'disabled',
-      'semantic-keys',
-      'allow-empty-selection',
-      'retain-final-selection',
-      'wrapped',
-    ],
+    states: const ['multi-select', 'selected', 'disabled', 'wrapped'],
     children: [
       WidgetbookContractStateCard(
-        label: 'single · retains selection',
-        child: CatchChoiceInput<String>(
-          values: values,
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.single,
-          onChanged: (_) {},
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'multiple · may clear',
+        label: 'multi-select',
         child: CatchChoiceInput<String>(
           values: values,
           itemLabelBuilder: (value) => value,
           selected: const {'English', 'Hindi'},
-          mode: CatchChipMode.multiple,
-          allowEmptySelection: true,
-          itemKeyBuilder: (value) => ValueKey('preview-choice-$value'),
           onChanged: (_) {},
         ),
       ),
@@ -169,7 +113,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
           values: values,
           itemLabelBuilder: (value) => value,
           selected: const {'Hindi'},
-          mode: CatchChipMode.multiple,
           onChanged: null,
         ),
       ),

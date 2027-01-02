@@ -66,7 +66,7 @@ Future<void> _pumpProfileTab(WidgetTester tester, UserProfile user) async {
 }
 
 UserProfile _profilePreviewScrollFixture() {
-  return buildUser(name: 'Suvrat Garg').copyWith(
+  return buildUser(name: 'Asha Rao').copyWith(
     relationshipGoal: RelationshipGoal.relationship,
     height: 178,
     occupation: 'Product designer',
@@ -195,8 +195,8 @@ int _promptAnswerSavingCount(int index) => find
     .evaluate()
     .length;
 
-/// The photos sit on the page's margin with no box or line, under a title in
-/// line with the text of the boxes below.
+/// The photos sit on the page's margin with no box or line, and so does the
+/// title over them.
 void _expectPhotosUnderPlainTitle(
   WidgetTester tester,
   Finder section, {
@@ -217,7 +217,7 @@ void _expectPhotosUnderPlainTitle(
   final grid = tester.getRect(
     find.descendant(of: section, matching: find.byType(GridView)),
   );
-  expect(title.left, left + CatchSpacing.s4);
+  expect(title.left, left);
   expect(grid.left, left);
   expect(grid.top, greaterThan(headingBottom));
   expect(grid.top - headingBottom, lessThanOrEqualTo(CatchSpacing.s5));

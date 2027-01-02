@@ -228,7 +228,7 @@ void main() {
           onSend: (_) {},
           next: CatchComposerNext(
             title: 'Replying to Dev',
-            support: 'Is there parking nearby?',
+            quote: 'Is there parking nearby?',
             clearLabel: 'Cancel reply',
             onClear: () => cleared++,
           ),
@@ -242,6 +242,34 @@ void main() {
     );
     await tester.tap(findByTooltip('Cancel reply'));
     expect(cleared, 1);
+  });
+
+  testWidgets('a quoted message is cut after two lines, what to know before '
+      'sending never', (tester) async {
+    final long = 'Everyone who hasn’t muted this chat is notified. ' * 8;
+    Future<double> heightOf({String? quote, String? support}) async {
+      await tester.pumpWidget(
+        _host(
+          CatchComposerInput(
+            placeholder: 'Message',
+            sendLabel: 'Send',
+            onSend: (_) {},
+            next: CatchComposerNext(
+              title: 'Announcement',
+              quote: quote,
+              support: support,
+              clearLabel: 'Cancel',
+              onClear: () {},
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.text(long)).height;
+    }
+
+    final quote = await heightOf(quote: long);
+    expect(await heightOf(support: long), greaterThan(quote * 2));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a closed chat shows its note instead of the field', (

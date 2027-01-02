@@ -12,7 +12,7 @@ void _registerProfileChoiceEditorsTests() {
     final favoriteRoute = profilePromptDefinition('favoriteRoute');
     final usedPrompt = profilePromptDefinition('afterEvent');
     final user = buildUser(
-      name: 'Suvrat Garg',
+      name: 'Asha Rao',
       profilePrompts: [
         profilePromptAnswerFor(
           definition: profilePromptDefinition(profilePromptPerfectEventId),
@@ -76,7 +76,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: null);
+    final user = buildUser(name: 'Asha Rao').copyWith(height: null);
     await _pumpEditableProfileTab(tester, user, repository);
 
     await _openChoice(tester, 'height');
@@ -95,7 +95,7 @@ void _registerProfileChoiceEditorsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateError = StateError('Save failed');
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
@@ -114,7 +114,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(
@@ -158,7 +158,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(
@@ -180,7 +180,7 @@ void _registerProfileChoiceEditorsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');

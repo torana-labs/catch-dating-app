@@ -21,13 +21,6 @@ void main() {
       semanticLabel: 'Go',
       onChanged: activate == null ? null : (_) => activate(),
     ),
-    'field choice': (activate) => CatchChip.choice(
-      key: _controlKey,
-      label: 'Go',
-      selected: false,
-      onPressed: activate,
-      mode: CatchChipMode.single,
-    ),
     'field repeat': (activate) => CatchStepperRepeatButton(
       key: _controlKey,
       icon: CatchIcons.add,
@@ -67,27 +60,20 @@ void main() {
         onPressed: activate,
       ),
     ),
-    'text button with compact overrides': (activate) => CatchButton.text(
+    'text button without padding': (activate) => CatchButton.text(
       key: _controlKey,
       label: 'Go',
       onPressed: activate,
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: EdgeInsets.zero,
     ),
     'selectable chip': (activate) => CatchChip.selectable(
       key: _controlKey,
       label: 'Go',
       selected: false,
-      enabled: activate != null,
-      onChanged: (_) => activate?.call(),
+      onChanged: activate == null ? null : (_) => activate(),
     ),
-    'removable chip': (activate) => CatchChip.removable(
-      key: _controlKey,
-      label: 'Go',
-      enabled: activate != null,
-      onRemove: () => activate?.call(),
-    ),
+    'removable chip': (activate) =>
+        CatchChip.removable(key: _controlKey, label: 'Go', onRemove: activate),
   };
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {

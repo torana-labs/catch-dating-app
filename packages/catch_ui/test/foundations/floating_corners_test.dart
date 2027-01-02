@@ -62,7 +62,7 @@ void main() {
         builder: (_) => const CatchDialog<void>(
           title: 'Leave this page?',
           message: 'Your changes are not saved.',
-          actions: [],
+          actions: [CatchDialogAction(label: 'Leave', value: null)],
         ),
       ),
     );

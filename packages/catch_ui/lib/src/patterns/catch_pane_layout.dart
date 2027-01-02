@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_pane_edge.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -238,7 +239,10 @@ class CatchPane extends StatelessWidget {
                   ).copyWith(
                     paneClass: CatchWindowSize.fromWidth(constraints.maxWidth),
                   ),
-              child: RepaintBoundary(child: child),
+              child: CatchReadingLaneScope(
+                bodies: null,
+                child: RepaintBoundary(child: child),
+              ),
             ),
           ),
         ),

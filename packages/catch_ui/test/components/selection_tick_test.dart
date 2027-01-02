@@ -148,11 +148,10 @@ void main() {
       (value, onChanged) => Column(
         children: [
           for (final title in ['Quiz', 'Run'])
-            CatchChip.choice(
+            CatchChip.selectable(
               label: title,
               selected: value == title,
-              mode: CatchChipMode.single,
-              onPressed: () => onChanged(title),
+              onChanged: (_) => onChanged(title),
             ),
         ],
       ),

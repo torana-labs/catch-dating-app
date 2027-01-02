@@ -86,6 +86,7 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
         child: Column(
           children: [
             CatchAsyncBoundary<String>(
+              sample: 'Sample',
               value: const AsyncValue.data('3 events ready'),
               builder: (context, value) => WidgetbookFrame(child: Text(value)),
             ),
@@ -93,6 +94,7 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
             SizedBox(
               height: WidgetbookPreviewLayout.loadingSlotHeight,
               child: CatchAsyncBoundary<String>(
+                sample: 'Sample',
                 value: AsyncValue.loading(),
                 builder: (context, value) => widgetbookCatalogTextData(value),
               ),
@@ -101,6 +103,7 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
             SizedBox(
               height: WidgetbookPreviewLayout.stateViewportHeight,
               child: CatchAsyncBoundary<String>(
+                sample: 'Sample',
                 value: AsyncValue.error(
                   Exception('Could not load events'),
                   StackTrace.current,

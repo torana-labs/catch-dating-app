@@ -219,11 +219,11 @@ YourPlansState buildYourPlansState({
 YourPlansNightsOut? _nightsOut(List<GuestEventCard> attended) {
   if (attended.isEmpty) return null;
   final counts = <String, int>{};
-  var since = attended.first.startTime;
+  var since = attended.first.localStartTime;
   for (final event in attended) {
     final label = event.eventFormat.label;
     counts[label] = (counts[label] ?? 0) + 1;
-    if (event.startTime.isBefore(since)) since = event.startTime;
+    if (event.startTime.isBefore(since)) since = event.localStartTime;
   }
   final formats =
       [

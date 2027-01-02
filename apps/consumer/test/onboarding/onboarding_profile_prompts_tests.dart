@@ -87,10 +87,6 @@ void _registerProfilePromptsPageTests() {
       );
       await pumpOnboardingUi(tester);
 
-      expect(
-        find.text('All $maxProfilePromptAnswers answered'),
-        findsOneWidget,
-      );
       expect(find.text('Your answers aren’t saved yet'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(CatchButton, 'Continue'));

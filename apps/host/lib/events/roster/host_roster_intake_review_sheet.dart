@@ -82,7 +82,9 @@ class _HostRosterIntakeReviewSheetState
       return;
     }
     setState(() => _scopeInvalidated = true);
-    Navigator.of(context).maybePop();
+    // It closes even while it saves: the answer is not for this organizer.
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
   }
 
   Future<void> _excludeUnresolved() async {

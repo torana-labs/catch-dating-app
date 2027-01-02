@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_state.dart';
@@ -184,7 +185,8 @@ List<HostGroupThread> composeHostGroupThreads({
           eventId: eventId,
           tonight: switch (eventsById[eventId]) {
             final event? =>
-              !event.isCancelled && _sameDay(event.startTime, now),
+              !event.isCancelled &&
+                  _sameDay(event.localStartTime, event.localTime(now)),
             null => false,
           },
           canWrite: switch (eventsById[eventId]) {

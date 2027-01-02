@@ -208,4 +208,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'an empty message leaves no text, and two answers share the row',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: const Scaffold(
+            body: CatchDialog<void>(
+              title: 'Confirm?',
+              message: '',
+              actions: [
+                CatchDialogAction(label: 'No', value: null),
+                CatchDialogAction(label: 'Yes', value: null, isDefault: true),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text(''), findsNothing);
+      final cancel = find.widgetWithText(CatchButton, 'No');
+      final confirm = find.widgetWithText(CatchButton, 'Yes');
+      expect(tester.getCenter(cancel).dy, tester.getCenter(confirm).dy);
+      expect(tester.getSize(cancel).width, tester.getSize(confirm).width);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -257,7 +257,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       title: event?.title ?? l10n.doorTitle,
       kicker: event == null
           ? null
-          : l10n.doorKicker(time: EventFormatters.time(event.startTime)),
+          : l10n.doorKicker(time: EventFormatters.time(event.localStartTime)),
       back: CatchTopBarBack(
         label: l10n.doorBack,
         onPressed: () => hostWorkspaceBack(

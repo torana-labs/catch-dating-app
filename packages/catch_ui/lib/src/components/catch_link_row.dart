@@ -28,6 +28,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
     this.emphasis = CatchIndexRowEmphasis.regular,
     this.busy = false,
     this.destructive = false,
+    this.semanticLabel,
   });
 
   final String title;
@@ -62,6 +63,10 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   /// What opens deletes something, so the title is in the danger ink.
   final bool destructive;
 
+  /// The full words for a screen reader, where [title] leaves something out,
+  /// such as whom a "Disconnect" is about.
+  final String? semanticLabel;
+
   @override
   bool get deletes => destructive;
 
@@ -83,6 +88,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
                 .copyWith(color: CatchTokens.of(context).danger)
           : null,
       meta: support,
+      semanticLabel: semanticLabel,
       badge: badge,
       icon: icon,
       iconTone: destructive ? CatchIndexRowTone.danger : iconTone,
@@ -96,7 +102,8 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
     return Semantics(
       button: true,
       enabled: false,
-      label: [title, ?badge?.label, ?support, ?value].join(', '),
+      label:
+          semanticLabel ?? [title, ?badge?.label, ?support, ?value].join(', '),
       excludeSemantics: true,
       child: ExcludeFocus(child: AbsorbPointer(child: row)),
     );

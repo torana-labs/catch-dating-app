@@ -1004,7 +1004,6 @@ enum _HostOrganizersMutationCaptureMode {
   inlinePending,
   inlineError,
   inlineOffline,
-  teamPending,
   teamError,
   teamOffline,
 }
@@ -1064,9 +1063,6 @@ class _HostOrganizersMutationCaptureState
         break;
       case _HostOrganizersMutationCaptureMode.inlineOffline:
         _runError(_pageSave, obviousOfflineException());
-        break;
-      case _HostOrganizersMutationCaptureMode.teamPending:
-        _runPending(_removal);
         break;
       case _HostOrganizersMutationCaptureMode.teamError:
         _runError(_removal, StateError('Capture host team update failed'));
@@ -3753,19 +3749,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ],
     builder: (context) =>
         AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_pending',
-    routeIds: const <String>['hostOrganizerHostAccessScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamPending,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerHostAccessCapture(),
-      ),
-    ),
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_team_error',
