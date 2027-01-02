@@ -13,13 +13,12 @@
     "FadeInView",
     "RevealTransition"
   ],
-  "summary": "Owns the derived animation lifetime and reveal effects for route content and stationary native media.",
+  "summary": "Owns the derived animation lifetime and reveal of content on its caller's clock.",
   "dart": {
     "symbol": "CatchRevealViewport",
     "file": "packages/catch_ui/lib/src/primitives/catch_reveal_viewport.dart",
     "constructors": [
-      "CatchRevealViewport",
-      "CatchRevealViewport.stationary"
+      "CatchRevealViewport"
     ]
   },
   "design": {
@@ -57,7 +56,6 @@
       "initial",
       "mid-transition",
       "settled",
-      "mid-reveal",
       "reduced-motion"
     ],
     "slots": [
@@ -106,7 +104,7 @@
       "catch.surface"
     ],
     "notes": [
-      "Callers own route state, input Animation/controller lifetime, Hero tags and child content. RevealViewport owns and disposes its derived CurvedAnimation."
+      "Callers own the input Animation/controller lifetime, Hero tags and child content. RevealViewport owns and disposes its derived CurvedAnimation."
     ]
   },
   "level": "L2",

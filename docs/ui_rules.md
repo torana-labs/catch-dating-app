@@ -566,6 +566,9 @@ screen has no raw duration, no hand-made `Hero` and no direct
   switch, a checkbox, an option, a segment, a tab, a step of a stepper or
   slider, a star score, a picked value. The kit's control ticks by itself,
   once per change.
+- A page opens and closes as the phone's own pages do, so on an iPhone a swipe
+  from the edge goes back. A route has no transition of ours.
+- A menu fades in from its control. A dialog and a sheet move as the phone's do.
 - Nothing ticks for a button, a row that opens something, typing, or a tap
   that changes nothing.
 

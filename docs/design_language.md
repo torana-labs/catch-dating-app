@@ -825,8 +825,9 @@ the choice; that detaches the explanation from the options it describes.
   stays on screen ([ui_rules.md, R13](ui_rules.md#r13-motion)); a screen calls
   it only for a choice the kit does not draw, such as a map pin. Use
   `catchTransitionHaptic()` for map/sheet state changes,
-  `CatchRevealViewport` for calm card-to-detail routes, and
-  `CatchHeroViewport` for hero flights. Avoid
+  `CatchRevealViewport` for content that comes in on a clock of its own, and
+  `CatchHeroViewport` for hero flights. A page opens as the phone's own do,
+  never with a transition of ours. Avoid
   raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI
   unless a new named motion primitive is being introduced.
 

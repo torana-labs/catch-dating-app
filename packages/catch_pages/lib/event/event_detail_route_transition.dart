@@ -1,12 +1,5 @@
 import 'package:catch_events/domain/event.dart';
 
-enum EventDetailRouteTransition {
-  platform,
-  mapSelectedCard,
-  ticketCard,
-  spotlightCard,
-}
-
 enum EventDetailAttributionSource { crossPaths }
 
 class EventDetailAttribution {
@@ -29,13 +22,11 @@ class EventDetailAttribution {
 class EventDetailRouteExtra {
   const EventDetailRouteExtra({
     this.initialEvent,
-    this.transition = EventDetailRouteTransition.platform,
     this.heroTag,
     this.attribution,
   });
 
   final Event? initialEvent;
-  final EventDetailRouteTransition transition;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
 }

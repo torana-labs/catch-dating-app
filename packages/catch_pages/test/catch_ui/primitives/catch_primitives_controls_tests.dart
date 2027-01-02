@@ -1,45 +1,6 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesControlsTests() {
-  testWidgets('Catch map reveal opens a veil and respects reduced motion', (
-    tester,
-  ) async {
-    final animation = AnimationController(
-      vsync: tester,
-      duration: CatchMotion.slow,
-      value: 0.5,
-    );
-    addTearDown(animation.dispose);
-
-    Widget transition({required bool reduceMotion}) {
-      return _wrap(
-        MediaQuery(
-          data: MediaQueryData(disableAnimations: reduceMotion),
-          child: Builder(
-            builder: (context) => CatchRevealViewport.stationary(
-              animation: animation,
-              child: const Text('Map surface'),
-            ),
-          ),
-        ),
-      );
-    }
-
-    await tester.pumpWidget(transition(reduceMotion: false));
-    expect(find.byKey(const ValueKey('catch_map_reveal.veil')), findsOneWidget);
-    final mapRect = tester.getRect(find.text('Map surface'));
-    animation.value = 0.8;
-    await tester.pump();
-    expect(tester.getRect(find.text('Map surface')), mapRect);
-
-    await tester.pumpWidget(transition(reduceMotion: true));
-    expect(
-      find.byKey(const ValueKey('catch_map_reveal.reduced')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('catch_map_reveal.veil')), findsNothing);
-  });
-
   testWidgets('Catch typography does not inherit underline decoration', (
     tester,
   ) async {

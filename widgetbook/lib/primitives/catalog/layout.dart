@@ -187,45 +187,6 @@ Widget catchScrollTerminalGapCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchRevealViewport,
-  path: '[Core catalog]/Motion',
-)
-Widget catchMapRevealTransitionCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchRevealViewport.stationary',
-    catalogId: 'core.motion.catch_map_reveal_transition',
-    children: [
-      for (final reducedMotion in [false, true])
-        WidgetbookCatalogStateCard(
-          label: reducedMotion ? 'reduced motion' : 'paper veil / mid reveal',
-          child: MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: reducedMotion),
-            child: SizedBox(
-              height: CatchLayout.distanceRingDefaultSize,
-              child: CatchRevealViewport.stationary(
-                animation: const AlwaysStoppedAnimation<double>(0.58),
-                child: WidgetbookFrame(
-                  child: Center(
-                    child: CatchText(
-                      'Native map remains stationary below the veil.',
-                      align: TextAlign.center,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Local breakpoint',
   type: CatchViewport,
   path: '[Core catalog]/Layout',

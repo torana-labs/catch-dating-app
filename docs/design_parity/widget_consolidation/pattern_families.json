@@ -944,7 +944,7 @@
           "symbol": "CatchRevealViewport",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Owns one derived animation lifetime for content, stationary media and flight recipes; the caller retains its clock."
+          "rationale": "Owns one derived animation lifetime for content; the caller retains its clock."
         },
         {
           "symbol": "CatchHeroViewport",
@@ -962,9 +962,9 @@
         {
           "symbol": "CatchMapRevealViewport",
           "disposition": "unify",
-          "target": "CatchRevealViewport.stationary",
+          "target": "CatchRevealViewport",
           "preview": "not-applicable",
-          "rationale": "Preserves the native-view-safe paper veil without a second animation lifetime."
+          "rationale": "The map now opens as the phone's own pages do, so no veil is left."
         },
         {
           "symbol": "CatchTicketHeroViewport",

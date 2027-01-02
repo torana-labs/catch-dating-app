@@ -28,16 +28,14 @@ void main() {
                 runSpacing: 12,
                 children: [
                   for (final progress in [0.0, 0.5, 1.0])
-                    for (final recipe in ['content', 'stationary'])
-                      SizedBox(
-                        width: 124,
-                        height: 140,
-                        child: _pose(
-                          context,
-                          recipe,
-                          _SnapshotAnimation(progress, direction),
-                        ),
+                    SizedBox(
+                      width: 124,
+                      height: 140,
+                      child: _pose(
+                        context,
+                        _SnapshotAnimation(progress, direction),
                       ),
+                    ),
                 ],
               ),
             ),
@@ -48,17 +46,17 @@ void main() {
   }
 }
 
-Widget _pose(BuildContext context, String recipe, Animation<double> animation) {
+Widget _pose(BuildContext context, Animation<double> animation) {
   final child = ColoredBox(
     color: CatchTokens.of(context).primarySoft,
     child: Center(
-      child: Text(recipe, style: TextStyle(color: CatchTokens.of(context).ink)),
+      child: Text(
+        'content',
+        style: TextStyle(color: CatchTokens.of(context).ink),
+      ),
     ),
   );
-  if (recipe == 'content') {
-    return CatchRevealViewport(animation: animation, child: child);
-  }
-  return CatchRevealViewport.stationary(animation: animation, child: child);
+  return CatchRevealViewport(animation: animation, child: child);
 }
 
 class _SnapshotAnimation extends AlwaysStoppedAnimation<double> {
