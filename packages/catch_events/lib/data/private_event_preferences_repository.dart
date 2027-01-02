@@ -1,8 +1,7 @@
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 /// The intents every event preferences command carries. The event's
@@ -493,12 +492,12 @@ class PrivateEventPreferencesRepository {
     PrivateEventPreferencesUpdateRequest request,
   ) {
     if (!request.isValid) throw ArgumentError.value(request, 'request');
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('updatePrivateEventPreferences')
-            .call<Object?>(request.toJson());
-        final receipt = PrivateEventCreateReceipt.fromResponse(response.data);
+    return _functions.callServer(
+      'updatePrivateEventPreferences',
+      payload: request.toJson(),
+      action: 'update private event preferences',
+      parse: (data) {
+        final receipt = PrivateEventCreateReceipt.fromResponse(data);
         if (receipt.eventId != request.eventId ||
             receipt.setupRevision <= request.expectedSetupRevision) {
           throw const FormatException(
@@ -507,11 +506,6 @@ class PrivateEventPreferencesRepository {
         }
         return receipt;
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'update private event preferences',
-        resource: 'updatePrivateEventPreferences',
-      ),
     );
   }
 }

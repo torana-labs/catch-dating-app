@@ -8,6 +8,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/change_event_assistance_route_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/confirm_event_assistance_departure_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_departure_roster_callable_request.g.dart';
@@ -82,56 +83,42 @@ class EventAssistanceDepartureRepository {
   Future<EventAssistanceDepartureRosterReview> reviewRoster(
     EventAssistanceGroupProgressView snapshot,
     EventAssistanceDepartureRosterSelection selection,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('getEventAssistanceDepartureRoster')
-          .call<Object?>(
-            GetEventAssistanceDepartureRosterCallableRequest(
-              context: snapshot.scope.context,
-              groupId: snapshot.scope.groupId,
-              attendeeIds: selection.attendeeIds,
-            ).toJson(),
-          );
-      return EventAssistanceDepartureRosterReview.fromCallableData(
-        response.data,
-        snapshot: snapshot,
-        expectedSelection: selection,
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'review departure roster',
-      resource: 'eventAssistanceDepartureRosters',
+  ) => _functions.callServer(
+    'getEventAssistanceDepartureRoster',
+    payload: GetEventAssistanceDepartureRosterCallableRequest(
+      context: snapshot.scope.context,
+      groupId: snapshot.scope.groupId,
+      attendeeIds: selection.attendeeIds,
+    ).toJson(),
+    action: 'review departure roster',
+    resource: 'eventAssistanceDepartureRosters',
+    parse: (data) => EventAssistanceDepartureRosterReview.fromCallableData(
+      data,
+      snapshot: snapshot,
+      expectedSelection: selection,
     ),
     mapper: mapMissingCallableAsUnavailable,
   );
 
   Future<EventAssistanceGroupProgressResult> confirm(
     EventAssistanceDepartureChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('confirmEventAssistanceDeparture')
-          .call<Object?>(
-            ConfirmEventAssistanceDepartureCallableRequest(
-              command: change.command,
-              expectedSourceHash: change.snapshot.sourceHash,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'confirmEventAssistanceDeparture',
+    payload: ConfirmEventAssistanceDepartureCallableRequest(
+      command: change.command,
+      expectedSourceHash: change.snapshot.sourceHash,
+    ).toJson(),
+    action: 'confirm group departure',
+    resource: 'eventAssistanceGroupProgress',
+    parse: (data) {
       final result = EventAssistanceGroupProgressResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: change.snapshot.scope,
         expectedActorUid: change.snapshot.actorUid,
       );
       change.requireResult(result);
       return result;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'confirm group departure',
-      resource: 'eventAssistanceGroupProgress',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 
@@ -139,28 +126,22 @@ class EventAssistanceDepartureRepository {
   /// only, checked by the backend.
   Future<EventAssistanceGroupProgressResult> changeRoute(
     EventAssistanceRouteChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('changeEventAssistanceRoute')
-          .call<Object?>(
-            ChangeEventAssistanceRouteCallableRequest(
-              command: change.command,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'changeEventAssistanceRoute',
+    payload: ChangeEventAssistanceRouteCallableRequest(
+      command: change.command,
+    ).toJson(),
+    action: 'change group route',
+    resource: 'eventAssistanceGroupProgress',
+    parse: (data) {
       final result = EventAssistanceGroupProgressResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: change.snapshot.scope,
         expectedActorUid: change.snapshot.actorUid,
       );
       change.requireResult(result);
       return result;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'change group route',
-      resource: 'eventAssistanceGroupProgress',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

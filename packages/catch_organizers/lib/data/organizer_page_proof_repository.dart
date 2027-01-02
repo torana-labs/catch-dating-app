@@ -2,6 +2,7 @@ import 'package:catch_organizers/domain/organizer_page_proof.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         ConfirmOrganizerClaimVerificationCallableRequest,
@@ -106,18 +107,12 @@ class OrganizerPageProofRepository {
     Map<String, Object?> payload,
     T Function(Object?) read, {
     required String action,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return read(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: attempts,
-    ),
+  }) => _functions.callServer(
+    name,
+    payload: payload,
+    action: action,
+    resource: attempts,
+    parse: read,
   );
 }
 

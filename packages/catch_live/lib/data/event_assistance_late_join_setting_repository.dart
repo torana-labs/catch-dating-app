@@ -7,6 +7,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -57,21 +58,15 @@ class EventAssistanceLateJoinSettingRepository {
       );
 
   Future<LateJoinSettingResult> apply(LateJoinSettingChange change) =>
-      withBackendErrorContext(
-        () async {
-          final response = await _functions
-              .httpsCallable('setEventAssistanceSetting')
-              .call<Object?>(change.toJson());
-          return LateJoinSettingResult.fromCallableData(
-            response.data,
-            expectedScope: change.snapshot.scope,
-            expectedChange: change,
-          );
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'save late arrival settings',
-          resource: 'eventAssistanceSettings',
+      _functions.callServer(
+        'setEventAssistanceSetting',
+        payload: change.toJson(),
+        action: 'save late arrival settings',
+        resource: 'eventAssistanceSettings',
+        parse: (data) => LateJoinSettingResult.fromCallableData(
+          data,
+          expectedScope: change.snapshot.scope,
+          expectedChange: change,
         ),
         mapper: mapMissingCallableAsUnavailable,
       );

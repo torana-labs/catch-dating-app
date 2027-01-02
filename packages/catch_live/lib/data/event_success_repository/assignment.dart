@@ -5,28 +5,16 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required String eventId,
     required List<EventSuccessAssignmentFeatureRule> rules,
     List<String> sourceFormIds = const [],
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final result = await functions
-          .httpsCallable('previewEventAssignmentFeatures')
-          .call<Object?>(
-            PreviewEventAssignmentFeaturesCallableRequest(
-              eventId: eventId,
-              rules: rules.map((rule) => rule.toJson()).toList(),
-              sourceFormIds: sourceFormIds.isEmpty ? null : sourceFormIds,
-            ).toJson(),
-          );
-      return EventSuccessAssignmentFeaturePreview.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'preview event matching coverage',
-      resource: _plansPath,
-    ),
+  }) => _server.callServer(
+    'previewEventAssignmentFeatures',
+    payload: PreviewEventAssignmentFeaturesCallableRequest(
+      eventId: eventId,
+      rules: rules.map((rule) => rule.toJson()).toList(),
+      sourceFormIds: sourceFormIds.isEmpty ? null : sourceFormIds,
+    ).toJson(),
+    action: 'preview event matching coverage',
+    resource: _plansPath,
+    parse: EventSuccessAssignmentFeaturePreview.fromCallableData,
   );
 
   Future<EventSuccessAssignmentFeatureSaveResult> configureAssignmentFeatures({
@@ -35,40 +23,26 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required String requestId,
     required List<EventSuccessAssignmentFeatureRule> rules,
     Map<String, List<EventSuccessTypedAnswerGroup>>? typedAnswers,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final result = await functions
-          .httpsCallable('configureEventAssignmentFeatures')
-          .call<Object?>(
-            ConfigureEventAssignmentFeaturesCallableRequest(
-              eventId: eventId,
-              expectedRevision: expectedRevision,
-              requestId: requestId,
-              rules: rules.map((rule) => rule.toJson()).toList(),
-              typedAnswers: typedAnswers == null
-                  ? null
-                  : [
-                      for (final MapEntry(:key, :value) in typedAnswers.entries)
-                        {
-                          'featureId': key,
-                          'groups': [for (final group in value) group.toJson()],
-                        },
-                    ],
-            ).toJson(),
-          );
-      return EventSuccessAssignmentFeatureSaveResult.fromCallableData(
-        result.data,
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save event matching preferences',
-      resource: _plansPath,
-    ),
+  }) => _server.callServer(
+    'configureEventAssignmentFeatures',
+    payload: ConfigureEventAssignmentFeaturesCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+      requestId: requestId,
+      rules: rules.map((rule) => rule.toJson()).toList(),
+      typedAnswers: typedAnswers == null
+          ? null
+          : [
+              for (final MapEntry(:key, :value) in typedAnswers.entries)
+                {
+                  'featureId': key,
+                  'groups': [for (final group in value) group.toJson()],
+                },
+            ],
+    ).toJson(),
+    action: 'save event matching preferences',
+    resource: _plansPath,
+    parse: EventSuccessAssignmentFeatureSaveResult.fromCallableData,
   );
 
   Stream<EventSuccessAssignment?> watchAssignmentForUser({
@@ -175,11 +149,7 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required String action,
   }) => withBackendErrorContext(
     () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final result = await functions
+      final result = await _server
           .httpsCallable(callable)
           .call<Object?>(request);
       return switch (result.data) {
@@ -201,27 +171,15 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required String eventId,
     required int expectedRevision,
     required List<EventSuccessRotationOverrideRound> rounds,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions
-          .httpsCallable('overrideEventSuccessRotations')
-          .call(
-            OverrideEventSuccessRotationsCallableRequest(
-              eventId: eventId,
-              expectedRevision: expectedRevision,
-              rounds: rounds.map((round) => round.toJson()).toList(),
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'adjust event rotations',
-      resource: _assignmentsPath,
-    ),
+  }) => _server.tellServer(
+    'overrideEventSuccessRotations',
+    payload: OverrideEventSuccessRotationsCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+      rounds: rounds.map((round) => round.toJson()).toList(),
+    ).toJson(),
+    action: 'adjust event rotations',
+    resource: _assignmentsPath,
   );
 
   /// Saves hand-made groups as a draft only the event's hosts can see.
@@ -229,27 +187,15 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required String eventId,
     required int expectedRevision,
     required List<EventSuccessGroupOverrideRound> rounds,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions
-          .httpsCallable('overrideEventSuccessGroups')
-          .call(
-            OverrideEventSuccessGroupsCallableRequest(
-              eventId: eventId,
-              expectedRevision: expectedRevision,
-              rounds: rounds.map((round) => round.toJson()).toList(),
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'adjust event groups',
-      resource: _assignmentsPath,
-    ),
+  }) => _server.tellServer(
+    'overrideEventSuccessGroups',
+    payload: OverrideEventSuccessGroupsCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+      rounds: rounds.map((round) => round.toJson()).toList(),
+    ).toJson(),
+    action: 'adjust event groups',
+    resource: _assignmentsPath,
   );
 
   /// Shows guests the prepared groups, which have one round, or the next round
@@ -260,32 +206,22 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required bool confirmed,
     int roundIndex = 0,
     String moduleId = 'micro_pods',
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final result = await functions
-          .httpsCallable('publishEventSuccessRotationRound')
-          .call<Object?>(
-            PublishEventSuccessRotationRoundCallableRequest(
-              eventId: eventId,
-              moduleId: moduleId,
-              expectedRevision: expectedRevision,
-              roundIndex: roundIndex,
-              confirmed: confirmed,
-            ).toJson(),
-          );
-      if (result.data case {'revision': final num revision}) {
+  }) => _server.callServer(
+    'publishEventSuccessRotationRound',
+    payload: PublishEventSuccessRotationRoundCallableRequest(
+      eventId: eventId,
+      moduleId: moduleId,
+      expectedRevision: expectedRevision,
+      roundIndex: roundIndex,
+      confirmed: confirmed,
+    ).toJson(),
+    action: 'show guests their groups',
+    resource: _assignmentsPath,
+    parse: (data) {
+      if (data case {'revision': final num revision}) {
         return revision.toInt();
       }
       throw const FormatException('Invalid published groups response.');
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'show guests their groups',
-      resource: _assignmentsPath,
-    ),
   );
 }

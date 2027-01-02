@@ -3,6 +3,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_profiles/data/generated/update_user_profile_patch.g.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -85,15 +86,11 @@ class UserProfileRepository {
   }) {
     if (patch.isEmpty) return Future<void>.value();
 
-    return withBackendErrorContext(
-      () => _functions
-          .httpsCallable('updateUserProfile')
-          .call(patch.toCallableJson()),
-      context: BackendErrorContext(
-        service: BackendService.functions,
-        action: action,
-        resource: _collectionPath,
-      ),
+    return _functions.tellServer(
+      'updateUserProfile',
+      payload: patch.toCallableJson(),
+      action: action,
+      resource: _collectionPath,
     );
   }
 

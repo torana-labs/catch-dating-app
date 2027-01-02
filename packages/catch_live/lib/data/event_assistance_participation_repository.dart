@@ -2,6 +2,7 @@ import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_host_guests_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_participation_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/set_event_assistance_participation_callable_request.g.dart';
@@ -22,18 +23,17 @@ class EventAssistanceParticipationRepository {
 
   Future<EventAssistanceParticipationView> fetch(
     EventAssistanceGuestScope scope,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('getEventAssistanceParticipation')
-          .call<Object?>(
-            GetEventAssistanceParticipationCallableRequest(
-              context: scope.context,
-              attendeeId: scope.attendeeId,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'getEventAssistanceParticipation',
+    payload: GetEventAssistanceParticipationCallableRequest(
+      context: scope.context,
+      attendeeId: scope.attendeeId,
+    ).toJson(),
+    action: 'load guest participation',
+    resource: 'eventAssistanceGuests',
+    parse: (data) {
       final result = EventAssistanceParticipationResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: scope,
       );
       if (result.outcome != EventParticipationOutcome.read) {
@@ -41,11 +41,6 @@ class EventAssistanceParticipationRepository {
       }
       return result.view;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'load guest participation',
-      resource: 'eventAssistanceGuests',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 
@@ -87,18 +82,17 @@ class EventAssistanceParticipationRepository {
 
   Future<EventAssistanceParticipationResult> apply(
     EventAssistanceParticipationChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('setEventAssistanceParticipation')
-          .call<Object?>(
-            SetEventAssistanceParticipationCallableRequest(
-              command: change.command,
-              expectedSourceHash: change.snapshot.sourceHash,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'setEventAssistanceParticipation',
+    payload: SetEventAssistanceParticipationCallableRequest(
+      command: change.command,
+      expectedSourceHash: change.snapshot.sourceHash,
+    ).toJson(),
+    action: 'update guest participation',
+    resource: 'eventAssistanceGuests',
+    parse: (data) {
       final result = EventAssistanceParticipationResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: change.snapshot.scope,
       );
       result.requireChange(change);
@@ -106,11 +100,6 @@ class EventAssistanceParticipationRepository {
       // separate; never overwrite that view with the originally requested state.
       return result;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'update guest participation',
-      resource: 'eventAssistanceGuests',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

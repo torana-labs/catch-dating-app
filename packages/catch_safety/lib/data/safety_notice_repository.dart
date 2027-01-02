@@ -2,6 +2,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show SubmitSafetyAppealCallableRequest;
 import 'package:catch_safety/domain/safety_notice.dart';
@@ -53,20 +54,14 @@ class SafetyNoticeRepository {
   /// failed-precondition when it was already appealed or is no longer in
   /// force.
   Future<void> submitAppeal({required String actionId, required String text}) =>
-      withBackendErrorContext(
-        () => _functions
-            .httpsCallable('submitSafetyAppeal')
-            .call<Object?>(
-              SubmitSafetyAppealCallableRequest(
-                actionId: actionId,
-                text: text,
-              ).toJson(),
-            ),
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'send appeal',
-          resource: 'accountSafetyActions',
-        ),
+      _functions.tellServer(
+        'submitSafetyAppeal',
+        payload: SubmitSafetyAppealCallableRequest(
+          actionId: actionId,
+          text: text,
+        ).toJson(),
+        action: 'send appeal',
+        resource: 'accountSafetyActions',
       );
 }
 

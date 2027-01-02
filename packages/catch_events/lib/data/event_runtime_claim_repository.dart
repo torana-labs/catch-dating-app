@@ -4,6 +4,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show ApproveEventRuntimeClaimCallableRequest;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -59,30 +60,23 @@ class EventRuntimeClaimRepository {
     required EventRuntimeClaimDecision decision,
     String? attendeeId,
     String? reason,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('approveEventRuntimeClaim')
-          .call<Object?>(
-            ApproveEventRuntimeClaimCallableRequest(
-              eventId: eventId,
-              uid: uid,
-              decision: decision.name,
-              attendeeId: attendeeId,
-              reason: reason,
-            ).toJson(),
-          );
-      final data = result.data;
+  }) => _functions.callServer(
+    'approveEventRuntimeClaim',
+    payload: ApproveEventRuntimeClaimCallableRequest(
+      eventId: eventId,
+      uid: uid,
+      decision: decision.name,
+      attendeeId: attendeeId,
+      reason: reason,
+    ).toJson(),
+    action: 'review event runtime claim request',
+    resource: _collectionPath,
+    parse: (data) {
       if (data case {'status': final String status}) {
         return EventRuntimeClaimStatus.values.byName(status);
       }
       throw const FormatException('Invalid event runtime claim response.');
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'review event runtime claim request',
-      resource: _collectionPath,
-    ),
   );
 }
 

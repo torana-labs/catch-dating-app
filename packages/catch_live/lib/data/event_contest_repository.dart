@@ -6,6 +6,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         ManageEventContestsCallableRequest,
@@ -193,60 +194,42 @@ class EventContestRepository {
     required String contestId,
     required List<String> sideEntryIds,
     required List<int> scores,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('reportEventContestResult')
-        .call<Object?>(
-          ReportEventContestResultCallableRequest(
-            eventId: eventId,
-            contestId: contestId,
-            sideEntryIds: sideEntryIds,
-            scores: scores,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'send match score',
-      resource: _boards,
-    ),
+  }) => _functions.tellServer(
+    'reportEventContestResult',
+    payload: ReportEventContestResultCallableRequest(
+      eventId: eventId,
+      contestId: contestId,
+      sideEntryIds: sideEntryIds,
+      scores: scores,
+    ).toJson(),
+    action: 'send match score',
+    resource: _boards,
   );
 
   /// The secret at the end of the big screen's link; null while it is off.
   Future<String?> screenLink(String eventId, EventScreenLinkAction action) =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('manageEventScreenLink')
-              .call<Object?>(
-                ManageEventScreenLinkCallableRequest(
-                  eventId: eventId,
-                  action: action.name,
-                ).toJson(),
-              );
-          if (result.data case {'token': final String? token}) return token;
+      _functions.callServer(
+        'manageEventScreenLink',
+        payload: ManageEventScreenLinkCallableRequest(
+          eventId: eventId,
+          action: action.name,
+        ).toJson(),
+        action: 'change the big screen link',
+        resource: 'eventScreenLinks',
+        parse: (data) {
+          if (data case {'token': final String? token}) return token;
           throw const FormatException('Invalid big screen link.');
         },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'change the big screen link',
-          resource: 'eventScreenLinks',
-        ),
       );
 
   Future<EventContestsSaved> _manage(
     ManageEventContestsCallableRequest request,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('manageEventContests')
-          .call<Object?>(request.toJson());
-      return EventContestsSaved.fromCallableData(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: '${request.action} event matches',
-      resource: _boards,
-    ),
+  ) => _functions.callServer(
+    'manageEventContests',
+    payload: request.toJson(),
+    action: '${request.action} event matches',
+    resource: _boards,
+    parse: EventContestsSaved.fromCallableData,
   );
 }
 

@@ -1,8 +1,7 @@
 import 'package:catch_platform/cache/cache_policy.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -32,20 +31,15 @@ class FirebaseExploreSearchRepository implements ExploreSearchRepository {
     required String query,
     required String cityName,
     int limit = ReadLimitPolicy.searchResults,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions.httpsCallable('exploreSearch').call({
-        'query': query.trim(),
-        'cityName': cityName.trim(),
-        'limit': limit,
-      });
-      return ExploreSearchResult.fromCallableData(result.data);
+  }) => _functions.callServer(
+    'exploreSearch',
+    payload: {
+      'query': query.trim(),
+      'cityName': cityName.trim(),
+      'limit': limit,
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'search explore',
-      resource: 'exploreSearch',
-    ),
+    action: 'search explore',
+    parse: ExploreSearchResult.fromCallableData,
   );
 }
 

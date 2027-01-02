@@ -4,6 +4,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show CreateOrganizerPostCallableRequest;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,26 +87,18 @@ class OrganizerPostsRepository {
     required String text,
     String? eventId,
     String? photoPath,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('createOrganizerPost')
-          .call<Object?>(
-            CreateOrganizerPostCallableRequest(
-              organizerId: organizerId,
-              requestId: requestId,
-              text: text,
-              eventId: eventId,
-              photoPath: photoPath,
-            ).toJson(),
-          );
-      return CreateOrganizerPostCallableResponse.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create organizer post',
-      resource: _organizersCollectionPath,
-    ),
+  }) => _functions.callServer(
+    'createOrganizerPost',
+    payload: CreateOrganizerPostCallableRequest(
+      organizerId: organizerId,
+      requestId: requestId,
+      text: text,
+      eventId: eventId,
+      photoPath: photoPath,
+    ).toJson(),
+    action: 'create organizer post',
+    resource: _organizersCollectionPath,
+    parse: CreateOrganizerPostCallableResponse.fromCallableData,
   );
 }
 

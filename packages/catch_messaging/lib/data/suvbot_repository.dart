@@ -1,7 +1,6 @@
 import 'package:catch_messaging/domain/suvbot_action_item.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show RequestSuvbotDemoOperationCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -41,37 +40,23 @@ class SuvbotRepository {
 
   final FirebaseFunctions _functions;
 
-  Future<List<SuvbotActionItem>> fetchActions() => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('listSuvbotDemoActions')
-          .call<Object?>();
-      return ListSuvbotDemoActionsCallableResponse.fromCallableData(
-        result.data,
-      ).actions;
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'load Suvbot controls',
-      resource: 'demoOpsRequests',
-    ),
+  Future<List<SuvbotActionItem>> fetchActions() => _functions.callServer(
+    'listSuvbotDemoActions',
+    action: 'load Suvbot controls',
+    resource: 'demoOpsRequests',
+    parse: (data) =>
+        ListSuvbotDemoActionsCallableResponse.fromCallableData(data).actions,
   );
 
   Future<void> requestAction({required String actionId, String? text}) =>
-      withBackendErrorContext(
-        () => _functions
-            .httpsCallable('requestSuvbotDemoOperation')
-            .call<Object?>(
-              RequestSuvbotDemoOperationCallableRequest(
-                action: actionId,
-                text: text,
-              ).toJson(),
-            ),
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'ask Suvbot',
-          resource: 'demoOpsRequests',
-        ),
+      _functions.tellServer(
+        'requestSuvbotDemoOperation',
+        payload: RequestSuvbotDemoOperationCallableRequest(
+          action: actionId,
+          text: text,
+        ).toJson(),
+        action: 'ask Suvbot',
+        resource: 'demoOpsRequests',
       );
 }
 

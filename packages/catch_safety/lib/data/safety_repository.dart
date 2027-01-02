@@ -3,6 +3,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         BlockUserCallableRequest,
@@ -52,34 +53,24 @@ class SafetyRepository {
   Future<void> blockUser({
     required String targetUserId,
     String source = 'profile',
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('blockUser')
-        .call(
-          BlockUserCallableRequest(
-            targetUserId: targetUserId,
-            source: source,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'block user',
-      resource: 'blocks',
-    ),
+  }) => _functions.tellServer(
+    'blockUser',
+    payload: BlockUserCallableRequest(
+      targetUserId: targetUserId,
+      source: source,
+    ).toJson(),
+    action: 'block user',
+    resource: 'blocks',
   );
 
   Future<void> unblockUser({required String targetUserId}) =>
-      withBackendErrorContext(
-        () => _functions
-            .httpsCallable('unblockUser')
-            .call(
-              UnblockUserCallableRequest(targetUserId: targetUserId).toJson(),
-            ),
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'unblock user',
-          resource: 'blocks',
-        ),
+      _functions.tellServer(
+        'unblockUser',
+        payload: UnblockUserCallableRequest(
+          targetUserId: targetUserId,
+        ).toJson(),
+        action: 'unblock user',
+        resource: 'blocks',
       );
 
   Future<void> reportUser({
@@ -88,23 +79,17 @@ class SafetyRepository {
     String? reasonCode,
     String? contextId,
     String? notes,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('reportUser')
-        .call(
-          ReportUserCallableRequest(
-            targetUserId: targetUserId,
-            source: source,
-            reasonCode: reasonCode,
-            contextId: contextId,
-            notes: notes,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'report user',
-      resource: 'reports',
-    ),
+  }) => _functions.tellServer(
+    'reportUser',
+    payload: ReportUserCallableRequest(
+      targetUserId: targetUserId,
+      source: source,
+      reasonCode: reasonCode,
+      contextId: contextId,
+      notes: notes,
+    ).toJson(),
+    action: 'report user',
+    resource: 'reports',
   );
 
   Future<void> requestAccountDeletion() => withBackendErrorContext(

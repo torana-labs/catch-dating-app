@@ -1,5 +1,6 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
@@ -244,11 +245,11 @@ class ProgramLodgingRepository {
     }
     final generation = _snapshots.generation(account, programId);
     try {
-      return await withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('manageProgramLodging')
-              .call<Object?>({'programId': programId, ...fields});
+      return await _functions.callServer(
+        'manageProgramLodging',
+        payload: {'programId': programId, ...fields},
+        action: 'manage hotel rooms',
+        parse: (data) {
           if (_currentAccountId() != account) {
             throw const SignInRequiredException('manage hotel rooms');
           }
@@ -257,13 +258,8 @@ class ProgramLodgingRepository {
               'Program access changed. Refresh this view.',
             );
           }
-          return parse(result.data);
+          return parse(data);
         },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'manage hotel rooms',
-          resource: 'manageProgramLodging',
-        ),
       );
     } on AppException catch (error) {
       if (error is PermissionException ||

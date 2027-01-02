@@ -1,7 +1,7 @@
 import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show SendEventOfferPaymentRequestCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -29,32 +29,21 @@ class HostOfferPaymentRequestRepository {
   Future<HostOfferPaymentRequest> _call(
     HostOfferVersion offer, {
     required bool previewOnly,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(_callable)
-          .call<Object?>(
-            SendEventOfferPaymentRequestCallableRequest(
-              organizerId: offer.organizerId,
-              eventId: offer.eventId,
-              contactId: offer.contactId,
-              expectedOfferRevision: offer.revision,
-              expectedGeneration: offer.generation,
-              previewOnly: previewOnly ? true : null,
-            ).toJson(),
-          );
-      return HostOfferPaymentRequest.fromCallableData(
-        result.data,
-        offerId: offer.offerId,
-      );
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: previewOnly
-          ? 'preview offer payment request'
-          : 'send offer payment request',
-      resource: _callable,
-    ),
+  }) => _functions.callServer(
+    _callable,
+    payload: SendEventOfferPaymentRequestCallableRequest(
+      organizerId: offer.organizerId,
+      eventId: offer.eventId,
+      contactId: offer.contactId,
+      expectedOfferRevision: offer.revision,
+      expectedGeneration: offer.generation,
+      previewOnly: previewOnly ? true : null,
+    ).toJson(),
+    action: previewOnly
+        ? 'preview offer payment request'
+        : 'send offer payment request',
+    parse: (data) =>
+        HostOfferPaymentRequest.fromCallableData(data, offerId: offer.offerId),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

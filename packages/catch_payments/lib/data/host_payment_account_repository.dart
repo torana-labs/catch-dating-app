@@ -1,9 +1,8 @@
 import 'package:catch_payments/data/payment_callable_requests.dart';
 import 'package:catch_payments/data/payment_callable_responses.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -34,26 +33,16 @@ class HostPaymentAccountRepository {
     if (provider != HostPaymentProvider.stripe) {
       throw ArgumentError.value(provider, 'provider');
     }
-    return withBackendErrorContext(
-      () async {
-        final result = await _functions
-            .httpsCallable('createStripeHostOnboardingLink')
-            .call<Object?>(
-              CreateStripeHostOnboardingLinkCallableRequest(
-                organizerId: organizerId,
-                country: country,
-                defaultCurrency: defaultCurrency,
-              ).toJson(),
-            );
-        return StripeHostOnboardingLinkCallableResponse.fromCallableData(
-          result.data,
-        );
-      },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'create Stripe onboarding link',
-        resource: _collectionPath,
-      ),
+    return _functions.callServer(
+      'createStripeHostOnboardingLink',
+      payload: CreateStripeHostOnboardingLinkCallableRequest(
+        organizerId: organizerId,
+        country: country,
+        defaultCurrency: defaultCurrency,
+      ).toJson(),
+      action: 'create Stripe onboarding link',
+      resource: _collectionPath,
+      parse: StripeHostOnboardingLinkCallableResponse.fromCallableData,
     );
   }
 
@@ -66,16 +55,11 @@ class HostPaymentAccountRepository {
   Future<void> createRazorpayAccount({
     required String organizerId,
     required RazorpayHostOnboardingDetails details,
-  }) => withBackendErrorContext(
-    () => _functions.httpsCallable('createRazorpayHostPaymentAccount').call({
-      'organizerId': organizerId,
-      ...details.toJson(),
-    }),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create Razorpay host payment account',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'createRazorpayHostPaymentAccount',
+    payload: {'organizerId': organizerId, ...details.toJson()},
+    action: 'create Razorpay host payment account',
+    resource: _collectionPath,
   );
 
   /// Has the server read the organizer's onboarded account at [provider]
@@ -83,22 +67,14 @@ class HostPaymentAccountRepository {
   Future<HostPaymentAccountRefreshCallableResponse> refreshStatus({
     required String organizerId,
     required HostPaymentProvider provider,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(switch (provider) {
-            HostPaymentProvider.razorpay => 'refreshRazorpayHostPaymentAccount',
-            HostPaymentProvider.stripe => 'refreshStripeHostPaymentAccount',
-          })
-          .call<Object?>(<String, Object?>{'organizerId': organizerId});
-      return HostPaymentAccountRefreshCallableResponse.fromCallableData(
-        result.data,
-      );
+  }) => _functions.callServer(
+    switch (provider) {
+      HostPaymentProvider.razorpay => 'refreshRazorpayHostPaymentAccount',
+      HostPaymentProvider.stripe => 'refreshStripeHostPaymentAccount',
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'refresh host payment account status',
-      resource: _collectionPath,
-    ),
+    payload: {'organizerId': organizerId},
+    action: 'refresh host payment account status',
+    resource: _collectionPath,
+    parse: HostPaymentAccountRefreshCallableResponse.fromCallableData,
   );
 }

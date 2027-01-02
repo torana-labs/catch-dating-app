@@ -1,8 +1,8 @@
 import 'package:catch_payments/data/payment_callable_requests.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -94,18 +94,11 @@ class OrganizerKeyConnectionRepository {
         ).toJson(),
       ),
     };
-    return withBackendErrorContext(
-      () async {
-        final result = await _functions
-            .httpsCallable(name)
-            .call<Object?>(payload);
-        return organizerKeyConnectionsFromCallableData(result.data);
-      },
-      context: BackendErrorContext(
-        service: BackendService.functions,
-        action: 'manage ${provider.name} connection',
-        resource: name,
-      ),
+    return _functions.callServer(
+      name,
+      payload: payload,
+      action: 'manage ${provider.name} connection',
+      parse: organizerKeyConnectionsFromCallableData,
       mapper: mapMissingCallableAsUnavailable,
     );
   }

@@ -41,11 +41,11 @@ const skippedSourceFile =
   /(?:\.g|\.freezed)\.dart$|\.(?:test|spec|stories)\.tsx?$/u;
 const identifierLiteral = /(["'`])([a-z][A-Za-z0-9]{2,127})\1/gu;
 const literalCallableInvocation =
-  /httpsCallable(?:<[^()]*>)?\(\s*(?:[\w.]+\s*,\s*)?(["'`])([^"'`$\s]+)\1/gu;
+  /(?:httpsCallable|callServer|tellServer)(?:<[^()]*>)?\(\s*(?:[\w.]+\s*,\s*)?(["'`])([^"'`$\s]+)\1/gu;
 
 /**
  * Lists one source file's identifier-shaped string literals and the literal
- * names passed straight to `httpsCallable`. Repositories often pass a name
+ * names passed straight to `httpsCallable` or the app's `callServer`. Repositories often pass a name
  * through a variable, so a callable reference is any literal naming a
  * Function export; the direct call sites additionally prove no client calls
  * a name the backend does not export.

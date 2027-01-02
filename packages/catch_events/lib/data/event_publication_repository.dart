@@ -1,6 +1,7 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -135,18 +136,11 @@ class EventPublicationRepository {
   final FirebaseFunctions _functions;
   Future<EventPublicationReceipt> set(EventPublicationRequest request) {
     if (!request.isValid) throw ArgumentError.value(request, 'request');
-    return withBackendErrorContext(
-      () async {
-        final result = await _functions
-            .httpsCallable('setEventPublication')
-            .call<Object?>(request.toJson());
-        return EventPublicationReceipt.fromResponse(result.data);
-      },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'set event publication',
-        resource: 'setEventPublication',
-      ),
+    return _functions.callServer(
+      'setEventPublication',
+      payload: request.toJson(),
+      action: 'set event publication',
+      parse: EventPublicationReceipt.fromResponse,
     );
   }
 }

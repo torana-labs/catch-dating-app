@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:catch_events/events.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:collection/collection.dart';
@@ -338,21 +338,11 @@ class EventOfferPreferencesRepository {
     EventOfferPreferencesUpdateRequest request,
   ) {
     if (!request.isValid) throw ArgumentError.value(request, 'request');
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('previewEventOfferPreferences')
-            .call<Object?>({...request.toJson(), 'countExistingOffers': true});
-        return EventOfferPreferencesPreview.fromResponse(
-          response.data,
-          request,
-        );
-      },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'preview event offer preferences',
-        resource: 'previewEventOfferPreferences',
-      ),
+    return _functions.callServer(
+      'previewEventOfferPreferences',
+      payload: {...request.toJson(), 'countExistingOffers': true},
+      action: 'preview event offer preferences',
+      parse: (data) => EventOfferPreferencesPreview.fromResponse(data, request),
     );
   }
 
@@ -360,14 +350,12 @@ class EventOfferPreferencesRepository {
     EventOfferPreferencesUpdateRequest request,
   ) {
     if (!request.isValid) throw ArgumentError.value(request, 'request');
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('configureEventOfferPreferences')
-            .call<Object?>(request.toJson());
-        final receipt = EventOfferPreferencesReceipt.fromResponse(
-          response.data,
-        );
+    return _functions.callServer(
+      'configureEventOfferPreferences',
+      payload: request.toJson(),
+      action: 'configure event offer preferences',
+      parse: (data) {
+        final receipt = EventOfferPreferencesReceipt.fromResponse(data);
         if (receipt.eventId != request.eventId ||
             receipt.preferencesRevision <=
                 request.expectedPreferencesRevision) {
@@ -375,11 +363,6 @@ class EventOfferPreferencesRepository {
         }
         return receipt;
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'configure event offer preferences',
-        resource: 'configureEventOfferPreferences',
-      ),
     );
   }
 }

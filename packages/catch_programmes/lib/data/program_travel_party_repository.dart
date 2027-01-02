@@ -1,6 +1,5 @@
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -24,24 +23,15 @@ class ProgramTravelPartyRepository {
     required String programId,
     required String legId,
     required int expectedRevision,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(_name)
-          .call<Object?>(
-            DetachProgramTravelLegCallableRequest(
-              programId: programId,
-              legId: legId,
-              expectedRevision: expectedRevision,
-            ).toJson(),
-          );
-      return ProgramMutationResult.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'detach the journey from its party',
-      resource: _name,
-    ),
+  }) => _functions.callServer(
+    _name,
+    payload: DetachProgramTravelLegCallableRequest(
+      programId: programId,
+      legId: legId,
+      expectedRevision: expectedRevision,
+    ).toJson(),
+    action: 'detach the journey from its party',
+    parse: ProgramMutationResult.fromCallableData,
   );
 }
 

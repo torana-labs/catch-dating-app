@@ -87,7 +87,7 @@ const forbiddenClientAuthorityPatterns = [
   },
   {
     roots: ["lib", "packages/platform/lib", flutterPackageRoots],
-    pattern: /httpsCallable\s*\(\s*["'](?:createClub|updateClub|archiveClub|deleteClub|createClubPost|joinClub|leaveClub|setClubNotificationPreference|requestClubClaim|startClubHostConversation|adminGetClubDetails|adminListClubDetails|adminUpdateClubDetails)["']\s*\)/gu,
+    pattern: /(?:httpsCallable|callServer|tellServer)(?:<[^()]*>)?\s*\(\s*["'](?:createClub|updateClub|archiveClub|deleteClub|createClubPost|joinClub|leaveClub|setClubNotificationPreference|requestClubClaim|startClubHostConversation|adminGetClubDetails|adminListClubDetails|adminUpdateClubDetails)["']/gu,
     detail: "Flutter production code must call the organizer-named callable.",
   },
   {

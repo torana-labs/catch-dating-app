@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_series_publication.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 export 'private_event_setup_models.dart';
@@ -29,22 +30,15 @@ class PrivateEventSetupRepository {
     if (!basics.isValid) {
       throw ArgumentError.value(basics, 'basics', 'Invalid first-save fields');
     }
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('createPrivateEventSetup')
-            .call<Object?>({
-              'organizerId': organizerId,
-              'requestId': requestId,
-              'basics': basics.toJson(),
-            });
-        return PrivateEventCreateReceipt.fromResponse(response.data);
+    return _functions.callServer(
+      'createPrivateEventSetup',
+      payload: {
+        'organizerId': organizerId,
+        'requestId': requestId,
+        'basics': basics.toJson(),
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'create private event',
-        resource: 'createPrivateEventSetup',
-      ),
+      action: 'create private event',
+      parse: PrivateEventCreateReceipt.fromResponse,
     );
   }
 
@@ -74,28 +68,21 @@ class PrivateEventSetupRepository {
       'saturday',
       'sunday',
     ];
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('createPrivateEventSeries')
-            .call<Object?>({
-              'organizerId': organizerId,
-              'requestId': requestId,
-              'sourceEventId': ?sourceEventId,
-              'template': basics.toJson(),
-              'cadence': {
-                'kind': 'weekly',
-                'weekday': weekdays[date.weekday - 1],
-                'count': count,
-              },
-            });
-        return PrivateEventSeriesReceipt.fromResponse(response.data);
+    return _functions.callServer(
+      'createPrivateEventSeries',
+      payload: {
+        'organizerId': organizerId,
+        'requestId': requestId,
+        'sourceEventId': ?sourceEventId,
+        'template': basics.toJson(),
+        'cadence': {
+          'kind': 'weekly',
+          'weekday': weekdays[date.weekday - 1],
+          'count': count,
+        },
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'create private event series',
-        resource: 'createPrivateEventSeries',
-      ),
+      action: 'create private event series',
+      parse: PrivateEventSeriesReceipt.fromResponse,
     );
   }
 
@@ -109,22 +96,15 @@ class PrivateEventSetupRepository {
     required String organizerId,
     required String seriesId,
     required List<String> eventIds,
-  }) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('publishEventSeries')
-          .call<Object?>({
-            'organizerId': organizerId,
-            'seriesId': seriesId,
-            'eventIds': eventIds,
-          });
-      return eventSeriesDateOutcomes(response.data);
+  }) => _functions.callServer(
+    'publishEventSeries',
+    payload: {
+      'organizerId': organizerId,
+      'seriesId': seriesId,
+      'eventIds': eventIds,
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'publish event series',
-      resource: 'publishEventSeries',
-    ),
+    action: 'publish event series',
+    parse: eventSeriesDateOutcomes,
   );
 
   Future<PrivateEventCreateReceipt> update(
@@ -133,22 +113,17 @@ class PrivateEventSetupRepository {
     if (!request.isValid) {
       throw ArgumentError.value(request, 'request', 'Invalid basics update');
     }
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('updatePrivateEventBasics')
-            .call<Object?>(request.toJson());
-        final receipt = PrivateEventCreateReceipt.fromResponse(response.data);
+    return _functions.callServer(
+      'updatePrivateEventBasics',
+      payload: request.toJson(),
+      action: 'update private event basics',
+      parse: (data) {
+        final receipt = PrivateEventCreateReceipt.fromResponse(data);
         if (receipt.eventId != request.eventId) {
           throw const FormatException('Basics update changed event identity');
         }
         return receipt;
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'update private event basics',
-        resource: 'updatePrivateEventBasics',
-      ),
     );
   }
 

@@ -1,7 +1,7 @@
 import 'package:catch_events/domain/event_host_photos.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_profiles/profiles.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -178,18 +178,11 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
     required Map<String, Object?> payload,
     required String action,
     required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
+  }) => _functions.callServer(
+    name,
+    payload: payload,
+    action: action,
+    parse: parse,
     mapper: mapMissingCallableAsUnavailable,
   );
 }

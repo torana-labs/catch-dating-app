@@ -24,6 +24,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/command_journal_storage.dart';
 import 'package:catch_platform/persistence/local_command_journal.dart';
@@ -588,18 +589,11 @@ class HostFormsRepository {
     required Map<String, Object?> payload,
     required String action,
     required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
+  }) => _functions.callServer(
+    name,
+    payload: payload,
+    action: action,
+    parse: parse,
     mapper: mapMissingCallableAsUnavailable,
   );
 }

@@ -25,11 +25,7 @@ mixin _EventSuccessLayoutRepository on _EventSuccessRepositoryCore {
     String? layoutId,
   }) => withBackendErrorContext(
     () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final response = await functions
+      final response = await _server
           .httpsCallable('upsertEventSuccessLayout')
           .call(
             UpsertEventSuccessLayoutCallableRequest(
@@ -76,11 +72,7 @@ mixin _EventSuccessLayoutRepository on _EventSuccessRepositoryCore {
   Future<EventSuccessLayout?> fetchSpatialLayout(String eventId) =>
       withBackendErrorContext(
         () async {
-          final functions = _functions;
-          if (functions == null) {
-            throw StateError('FirebaseFunctions is not configured.');
-          }
-          final response = await functions
+          final response = await _server
               .httpsCallable('getEventSuccessSpatialLayout')
               .call(
                 GetEventSuccessSpatialLayoutCallableRequest(
@@ -108,33 +100,21 @@ mixin _EventSuccessLayoutRepository on _EventSuccessRepositoryCore {
     required String uid,
     String? destinationUnitId,
     EventSuccessSpatialScope? scope,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final response = await functions
-          .httpsCallable('controlEventSuccessSpatial')
-          .call(
-            EventSuccessSpatialActionCallableRequest(
-              eventId: eventId,
-              expectedRevision: expectedRevision,
-              action: action.name,
-              moduleId: moduleId,
-              uid: uid,
-              destinationUnitId: destinationUnitId,
-              scope: scope?.name,
-            ).toJson(),
-          );
-      return EventSuccessSpatialActionResult.fromJson(
-        Map<String, dynamic>.from(response.data as Map),
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'control event room placement',
-      resource: _assignmentsPath,
+  }) => _server.callServer(
+    'controlEventSuccessSpatial',
+    payload: EventSuccessSpatialActionCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+      action: action.name,
+      moduleId: moduleId,
+      uid: uid,
+      destinationUnitId: destinationUnitId,
+      scope: scope?.name,
+    ).toJson(),
+    action: 'control event room placement',
+    resource: _assignmentsPath,
+    parse: (data) => EventSuccessSpatialActionResult.fromJson(
+      Map<String, dynamic>.from(data as Map),
     ),
   );
 }

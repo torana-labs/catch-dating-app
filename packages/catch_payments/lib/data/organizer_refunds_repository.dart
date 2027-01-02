@@ -1,7 +1,7 @@
 import 'package:catch_payments/domain/organizer_refund.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show ManageOrganizerRefundsCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -61,18 +61,11 @@ class OrganizerRefundsRepository {
 
   Future<OrganizerRefundsResponse> _call(
     ManageOrganizerRefundsCallableRequest request,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(_callable)
-          .call<Object?>(request.toJson());
-      return organizerRefundsFromCallableData(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: '${request.action} organizer refunds',
-      resource: _callable,
-    ),
+  ) => _functions.callServer(
+    _callable,
+    payload: request.toJson(),
+    action: '${request.action} organizer refunds',
+    parse: organizerRefundsFromCallableData,
     mapper: mapMissingCallableAsUnavailable,
   );
 }

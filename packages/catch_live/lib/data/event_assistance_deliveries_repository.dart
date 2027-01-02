@@ -6,6 +6,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/repair_event_assistance_delivery_callable_request.g.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -103,26 +104,18 @@ class EventAssistanceDeliveriesRepository {
 
   Future<EventAssistanceDeliveryResult> apply(
     EventAssistanceDeliveryChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('repairEventAssistanceDelivery')
-          .call<Object?>(
-            RepairEventAssistanceDeliveryCallableRequest(
-              command: change.command,
-              expectedMessageRevision: change.snapshot.revision,
-              expectedReviewHash: change.snapshot.reviewHash,
-            ).toJson(),
-          );
-      return EventAssistanceDeliveryResult.fromCallableData(
-        response.data,
-        expectedChange: change,
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'take over message delivery',
-      resource: 'eventAssistanceMessages',
+  ) => _functions.callServer(
+    'repairEventAssistanceDelivery',
+    payload: RepairEventAssistanceDeliveryCallableRequest(
+      command: change.command,
+      expectedMessageRevision: change.snapshot.revision,
+      expectedReviewHash: change.snapshot.reviewHash,
+    ).toJson(),
+    action: 'take over message delivery',
+    resource: 'eventAssistanceMessages',
+    parse: (data) => EventAssistanceDeliveryResult.fromCallableData(
+      data,
+      expectedChange: change,
     ),
     mapper: mapMissingCallableAsUnavailable,
   );

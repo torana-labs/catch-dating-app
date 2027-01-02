@@ -19,50 +19,26 @@ mixin _EventSuccessArrivalRepository on _EventSuccessRepositoryCore {
   Future<void> startFirstHelloMission({
     required Event event,
     required String venueSessionToken,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions
-          .httpsCallable('startEventSuccessFirstHelloMission')
-          .call(
-            StartEventSuccessFirstHelloMissionCallableRequest(
-              eventId: event.id,
-              venueSessionToken: venueSessionToken,
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'start First Hello mission',
-      resource: _arrivalMissionsPath,
-    ),
+  }) => _server.tellServer(
+    'startEventSuccessFirstHelloMission',
+    payload: StartEventSuccessFirstHelloMissionCallableRequest(
+      eventId: event.id,
+      venueSessionToken: venueSessionToken,
+    ).toJson(),
+    action: 'start First Hello mission',
+    resource: _arrivalMissionsPath,
   );
 
   Future<void> completeFirstHelloMission({
     required Event event,
     required String answerId,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions
-          .httpsCallable('completeEventSuccessFirstHelloMission')
-          .call(
-            CompleteEventSuccessFirstHelloMissionCallableRequest(
-              eventId: event.id,
-              answerId: answerId,
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'complete First Hello mission',
-      resource: _arrivalMissionsPath,
-    ),
+  }) => _server.tellServer(
+    'completeEventSuccessFirstHelloMission',
+    payload: CompleteEventSuccessFirstHelloMissionCallableRequest(
+      eventId: event.id,
+      answerId: answerId,
+    ).toJson(),
+    action: 'complete First Hello mission',
+    resource: _arrivalMissionsPath,
   );
 }

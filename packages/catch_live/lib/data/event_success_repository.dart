@@ -20,6 +20,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         CompleteEventSuccessFirstHelloMissionCallableRequest,
@@ -99,6 +100,10 @@ abstract class _EventSuccessRepositoryCore {
 
   FirebaseFirestore get _db;
   FirebaseFunctions? get _functions;
+
+  /// Null only where a test reads alone.
+  FirebaseFunctions get _server =>
+      _functions ?? (throw StateError('FirebaseFunctions is not configured.'));
 
   CollectionReference<EventSuccessAssignment> get _assignmentsRef;
   CollectionReference<EventSuccessAssignmentDraft> get _assignmentDraftsRef;

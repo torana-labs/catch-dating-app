@@ -44,7 +44,7 @@ the host has just typed, which a session cache must not hold.
 ## Lifetimes
 
 A read owner is a provider whose own body, or a repository method it calls,
-reaches `.snapshots()`, a Firestore `.get()`, `httpsCallable` or
+reaches `.snapshots()`, a Firestore `.get()`, `httpsCallable`, `callServer`, `tellServer` or
 `callHostCrm`. It declares exactly one lifetime in its `build`.
 
 | Lifetime | Declared by | Kept until | Use for |

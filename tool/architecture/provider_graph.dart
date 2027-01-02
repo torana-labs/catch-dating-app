@@ -66,7 +66,8 @@ final class ProviderGraphNode {
 
   /// What this provider reads itself, directly or through the repository
   /// methods it calls: `listener` (`.snapshots()`), `get` (a one-shot
-  /// Firestore `.get()`) and `callable` (`httpsCallable`, `callHostCrm`).
+  /// Firestore `.get()`) and `callable` (`httpsCallable`, `callServer`,
+  /// `tellServer`, `callHostCrm`).
   final List<String> readKinds;
 
   /// The lifetimes it declares: `route`, `timed`, `session`, `keepAlive` or
@@ -2214,8 +2215,8 @@ int _compareEdges(ProviderGraphEdge a, ProviderGraphEdge b) {
 // ── Screen-data caching rules (docs/screen_data_caching.md) ──────────────────
 //
 // A read owner is a provider whose own body, or a repository method it calls,
-// reaches `.snapshots()`, a Firestore `.get()`, `httpsCallable` or
-// `callHostCrm`. The rules gate: every finding fails the check, and there is
+// reaches `.snapshots()`, a Firestore `.get()`, `httpsCallable`, `callServer`,
+// `tellServer` or `callHostCrm`. The rules gate: every finding fails the check, and there is
 // no baseline. Like the rest of the graph, this reads parsed source, not
 // resolved types: it follows a repository call through the provider's
 // declared return type, typed locals, fields and same-class helpers, and
@@ -2936,7 +2937,8 @@ final class _ReadSiteVisitor extends RecursiveAstVisitor<void> {
       node.kinds.add(_readKindListener);
     } else if (name == 'get' && target != null && _isFirestoreGet(arguments)) {
       node.kinds.add(_readKindGet);
-    } else if (name.startsWith('httpsCallable') || name == 'callHostCrm') {
+    } else if (name.startsWith('httpsCallable') ||
+        const {'callHostCrm', 'callServer', 'tellServer'}.contains(name)) {
       node.kinds.add(_readKindCallable);
     } else if (target != null && target.toSource() == 'ref') {
       _recordRefCall(name, arguments);

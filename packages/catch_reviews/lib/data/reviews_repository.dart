@@ -4,6 +4,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show DeleteEventReviewCallableRequest, SetReviewResponseCallableRequest;
@@ -130,62 +131,42 @@ class ReviewsRepository {
       );
     }
 
-    return withBackendErrorContext(
-      () => _functions
-          .httpsCallable('createEventReview')
-          .call(
-            createEventReviewCallableRequestFromReview(
-              review,
-              eventId: eventId,
-            ).toJson(),
-          ),
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'add review',
-        resource: _collectionPath,
-      ),
+    return _functions.tellServer(
+      'createEventReview',
+      payload: createEventReviewCallableRequestFromReview(
+        review,
+        eventId: eventId,
+      ).toJson(),
+      action: 'add review',
+      resource: _collectionPath,
     );
   }
 
-  Future<void> updateReview(Review review) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('updateEventReview')
-        .call(updateEventReviewCallableRequestFromReview(review).toJson()),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'update review',
-      resource: _collectionPath,
-    ),
+  Future<void> updateReview(Review review) => _functions.tellServer(
+    'updateEventReview',
+    payload: updateEventReviewCallableRequestFromReview(review).toJson(),
+    action: 'update review',
+    resource: _collectionPath,
   );
 
-  Future<void> deleteReview(String reviewId) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('deleteEventReview')
-        .call(DeleteEventReviewCallableRequest(reviewId: reviewId).toJson()),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'delete review',
-      resource: _collectionPath,
-    ),
+  Future<void> deleteReview(String reviewId) => _functions.tellServer(
+    'deleteEventReview',
+    payload: DeleteEventReviewCallableRequest(reviewId: reviewId).toJson(),
+    action: 'delete review',
+    resource: _collectionPath,
   );
 
   Future<void> setReviewResponse({
     required String reviewId,
     required String message,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('setReviewResponse')
-        .call(
-          SetReviewResponseCallableRequest(
-            reviewId: reviewId,
-            message: message,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'set review response',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'setReviewResponse',
+    payload: SetReviewResponseCallableRequest(
+      reviewId: reviewId,
+      message: message,
+    ).toJson(),
+    action: 'set review response',
+    resource: _collectionPath,
   );
 
   DocumentReference<Review> _reviewRefForEventUser({

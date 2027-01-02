@@ -717,7 +717,7 @@ dark, then enable the client in a later merge.
 `--from-source` derives the Functions client source references instead of
 reading the hand list: any string literal in authored `lib/`, `website/src` or
 `admin/src` source (generated and test files excluded) that names a Function
-export. It fails offline when a literal `httpsCallable` call names something
+export. It fails offline when a literal `httpsCallable` or `callServer` call names something
 `functions/src/index.ts` does not export, or when a client references a dormant
 export. `check_deploy_parity.mjs --client-callables` compares that derived set
 with one environment's deployed inventory, using the same metadata-only reads;

@@ -1,7 +1,7 @@
 import 'package:catch_payments/domain/door_payment.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         RecordEventDoorPaymentCallableRequest,
@@ -79,18 +79,11 @@ class DoorPaymentRepository {
     Map<String, Object?> payload,
   ) async {
     try {
-      return await withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable(callable)
-              .call<Object?>(payload);
-          return doorPaymentReceiptFromCallableData(result.data);
-        },
-        context: BackendErrorContext(
-          service: BackendService.functions,
-          action: 'record door payment',
-          resource: callable,
-        ),
+      return await _functions.callServer(
+        callable,
+        payload: payload,
+        action: 'record door payment',
+        parse: doorPaymentReceiptFromCallableData,
         mapper: mapMissingCallableAsUnavailable,
       );
     } catch (error) {

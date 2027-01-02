@@ -1,8 +1,8 @@
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show GetHostMembershipSalesCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -50,23 +50,14 @@ class HostMembershipSalesRepository {
     String organizerId,
     HostSalesMonth month,
     T Function(Object? data) parse,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(_callable)
-          .call<Object?>(
-            GetHostMembershipSalesCallableRequest(
-              organizerId: organizerId,
-              month: month.key,
-            ).toJson(),
-          );
-      return parse(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'add up membership payments',
-      resource: _callable,
-    ),
+  ) => _functions.callServer(
+    _callable,
+    payload: GetHostMembershipSalesCallableRequest(
+      organizerId: organizerId,
+      month: month.key,
+    ).toJson(),
+    action: 'add up membership payments',
+    parse: parse,
     mapper: mapMissingCallableAsUnavailable,
   );
 }

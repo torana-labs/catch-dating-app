@@ -2243,6 +2243,7 @@ Classify low-level errors at the closest stable boundary:
 
 | Boundary | Preferred API | Notes |
 |---|---|---|
+| Cloud Function call | `callServer` / `tellServer` (`packages/platform/lib/firebase/server_call.dart`) | Calls, names the failure and reads the answer. Reports are grouped by `action` and `resource`, so an old call keeps its words. |
 | Firebase/backend repository call | `withBackendErrorContext` / `withBackendErrorStream` | Correct transport wrapper for backend calls. |
 | Non-backend app operation | `withAppErrorContext` / `normalizeAppError` | Use for local, platform, validation, parsing, and controller-owned failures. |
 | Fire-and-forget local work | `runLoggingAppErrors` / `logAppError` | Replacement for bare `catch (_) {}` when the app legitimately continues. |
@@ -2324,8 +2325,9 @@ Surface rules:
 
 Rules:
 
-- Repositories wrap Firebase/backend operations with
-  `withBackendErrorContext` or `withBackendErrorStream`.
+- Repositories call a Cloud Function with `callServer` or `tellServer`, and
+  wrap other Firebase/backend operations with `withBackendErrorContext` or
+  `withBackendErrorStream`.
 - Local, validation, platform, and plugin operations use the app operation
   context APIs from `packages/platform/lib/errors/app_error_context.dart` when they can fail outside
   backend wrappers.

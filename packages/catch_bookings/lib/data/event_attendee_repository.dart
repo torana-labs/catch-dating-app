@@ -5,6 +5,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/firebase/reduced_copies.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         CreateEventRosterHandoffCallableRequest,
@@ -107,26 +108,18 @@ class EventAttendeeRepository {
     required String fileName,
     required EventAttendeeImportFormat format,
     required List<EventAttendeeImportRow> rows,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('importEventAttendees')
-          .call<Object?>(
-            ImportEventAttendeesCallableRequest(
-              eventId: eventId,
-              importKey: importKey,
-              fileName: fileName,
-              format: format.name,
-              rows: rows.map((row) => row.toJson()).toList(growable: false),
-            ).toJson(),
-          );
-      return EventAttendeeImportResult.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'import operational event attendees',
-      resource: _collectionPath,
-    ),
+  }) => _functions.callServer(
+    'importEventAttendees',
+    payload: ImportEventAttendeesCallableRequest(
+      eventId: eventId,
+      importKey: importKey,
+      fileName: fileName,
+      format: format.name,
+      rows: rows.map((row) => row.toJson()).toList(growable: false),
+    ).toJson(),
+    action: 'import operational event attendees',
+    resource: _collectionPath,
+    parse: EventAttendeeImportResult.fromCallableData,
   );
 
   Future<EventAttendeeAttendanceResult> setAttendance({
@@ -135,44 +128,28 @@ class EventAttendeeRepository {
     required bool desiredCheckedIn,
     required int expectedRevision,
     required String clientOperationId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('setEventAttendeeAttendance')
-          .call<Object?>(
-            SetEventAttendeeAttendanceCallableRequest(
-              eventId: eventId,
-              attendeeId: attendeeId,
-              desiredCheckedIn: desiredCheckedIn,
-              expectedRevision: expectedRevision,
-              clientOperationId: clientOperationId,
-            ).toJson(),
-          );
-      return EventAttendeeAttendanceResult.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark operational attendee attendance',
-      resource: _collectionPath,
-    ),
+  }) => _functions.callServer(
+    'setEventAttendeeAttendance',
+    payload: SetEventAttendeeAttendanceCallableRequest(
+      eventId: eventId,
+      attendeeId: attendeeId,
+      desiredCheckedIn: desiredCheckedIn,
+      expectedRevision: expectedRevision,
+      clientOperationId: clientOperationId,
+    ).toJson(),
+    action: 'mark operational attendee attendance',
+    resource: _collectionPath,
+    parse: EventAttendeeAttendanceResult.fromCallableData,
   );
 
   Future<EventRosterHandoffInstructions> createRosterHandoff({
     required String eventId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('createEventRosterHandoff')
-          .call<Object?>(
-            CreateEventRosterHandoffCallableRequest(eventId: eventId).toJson(),
-          );
-      return EventRosterHandoffInstructions.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create event roster forwarding instructions',
-      resource: _collectionPath,
-    ),
+  }) => _functions.callServer(
+    'createEventRosterHandoff',
+    payload: CreateEventRosterHandoffCallableRequest(eventId: eventId).toJson(),
+    action: 'create event roster forwarding instructions',
+    resource: _collectionPath,
+    parse: EventRosterHandoffInstructions.fromCallableData,
   );
 }
 

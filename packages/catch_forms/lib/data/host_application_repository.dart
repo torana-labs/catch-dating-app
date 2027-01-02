@@ -2,9 +2,8 @@ import 'package:catch_forms/data/host_application_detail_reads.dart';
 import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/domain/host_community_membership.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -290,8 +289,8 @@ class HostApplicationRepository {
     required int expectedRevision,
     required HostApplicationReviewStatus reviewStatus,
     String? reviewNote,
-  }) => _call(
-    name: 'reviewOrganizerApplication',
+  }) => _functions.callServer(
+    'reviewOrganizerApplication',
     payload: {
       ...ReviewOrganizerApplicationCallableRequest(
         organizerId: organizerId,
@@ -316,8 +315,8 @@ class HostApplicationRepository {
     for (var start = 0; start < moves.length; start += _sortLimit) {
       final lot = moves.skip(start).take(_sortLimit);
       outcomes.addAll(
-        await _call(
-          name: 'sortOrganizerApplications',
+        await _functions.callServer(
+          'sortOrganizerApplications',
           payload: {
             'organizerId': organizerId,
             'applications': [for (final move in lot) move.toJson()],
@@ -351,8 +350,8 @@ class HostApplicationRepository {
   Future<Map<String, HostApplicationAnswerOutcome>> answerApplications({
     required String organizerId,
     required Map<String, HostApplicationPile> piles,
-  }) => _call(
-    name: 'answerOrganizerApplications',
+  }) => _functions.callServer(
+    'answerOrganizerApplications',
     payload: {
       'organizerId': organizerId,
       'applications': [
@@ -379,8 +378,8 @@ class HostApplicationRepository {
   Future<HostApplicationBalanceRead> applicationBalance({
     required String organizerId,
     required String formId,
-  }) => _call(
-    name: 'balanceOrganizerApplications',
+  }) => _functions.callServer(
+    'balanceOrganizerApplications',
     payload: {'organizerId': organizerId, 'formId': formId},
     action: 'count organizer applications',
     parse: HostApplicationBalanceRead.fromCallableData,
@@ -392,8 +391,8 @@ class HostApplicationRepository {
     required String organizerId,
     required String formId,
     required HostApplicationBalance? balance,
-  }) => _call(
-    name: 'balanceOrganizerApplications',
+  }) => _functions.callServer(
+    'balanceOrganizerApplications',
     payload: {
       'organizerId': organizerId,
       'formId': formId,
@@ -414,8 +413,8 @@ class HostApplicationRepository {
     required String requestId,
   }) {
     final grant = action == HostCommunityMembershipAction.grant;
-    return _call(
-      name: 'decideOrganizerCommunityMembership',
+    return _functions.callServer(
+      'decideOrganizerCommunityMembership',
       payload: DecideOrganizerCommunityMembershipCallableRequest(
         organizerId: organizerId,
         uid: membership.uid,
@@ -430,25 +429,6 @@ class HostApplicationRepository {
       parse: HostCommunityMembershipDecision.fromCallableData,
     );
   }
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
-  );
 }
 
 // keepalive: account-free: this stateless repository is shared across Host

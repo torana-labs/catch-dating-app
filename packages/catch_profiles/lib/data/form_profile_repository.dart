@@ -1,6 +1,7 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
@@ -175,19 +176,15 @@ class FormProfileRepository {
   Future<Map<Object?, Object?>> _call(
     String operation,
     Map<String, Object?> data,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(operation)
-          .call<Object?>(data);
-      if (result.data case final Map value) return value;
+  ) => _functions.callServer(
+    operation,
+    payload: data,
+    action: operation,
+    resource: 'participantFormProfileProposals',
+    parse: (data) {
+      if (data case final Map value) return value;
       throw const FormatException('Invalid form profile response');
     },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: operation,
-      resource: 'participantFormProfileProposals',
-    ),
   );
 }
 

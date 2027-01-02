@@ -1,6 +1,5 @@
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show PublishEventLivePositionCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -80,15 +79,11 @@ class FirebaseEventLivePositionPublisher implements EventLivePositionPublisher {
   );
 
   Future<void> _call(PublishEventLivePositionCallableRequest request) =>
-      withBackendErrorContext(
-        () => _functions
-            .httpsCallable('publishEventLivePosition')
-            .call<Object?>(request.toJson()),
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'publish event live position',
-          resource: 'eventLivePositions',
-        ),
+      _functions.tellServer(
+        'publishEventLivePosition',
+        payload: request.toJson(),
+        action: 'publish event live position',
+        resource: 'eventLivePositions',
       );
 }
 

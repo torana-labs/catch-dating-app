@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:catch_audience/data/host_provider_setup_reads.dart';
 import 'package:catch_events/events.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -433,8 +432,8 @@ class HostProviderRepository {
     required String eventId,
     required String externalEventId,
     required String apiKey,
-  }) => _call(
-    name: 'connectOrganizerLumaProvider',
+  }) => _functions.callServer(
+    'connectOrganizerLumaProvider',
     payload: ConnectOrganizerLumaProviderCallableRequest(
       organizerId: organizerId,
       eventId: eventId,
@@ -449,8 +448,8 @@ class HostProviderRepository {
     required String organizerId,
     required String eventId,
     required String apiKey,
-  }) => _call(
-    name: 'listOrganizerLumaEvents',
+  }) => _functions.callServer(
+    'listOrganizerLumaEvents',
     payload: ListOrganizerLumaEventsCallableRequest(
       organizerId: organizerId,
       eventId: eventId,
@@ -464,8 +463,8 @@ class HostProviderRepository {
     required String organizerId,
     required String eventId,
     required String clientOperationId,
-  }) => _call(
-    name: 'syncOrganizerProviderEvent',
+  }) => _functions.callServer(
+    'syncOrganizerProviderEvent',
     payload: SyncOrganizerProviderEventCallableRequest(
       organizerId: organizerId,
       eventId: eventId,
@@ -479,8 +478,8 @@ class HostProviderRepository {
     required String organizerId,
     required String eventId,
     required String connectionId,
-  }) => _call(
-    name: 'disconnectOrganizerProvider',
+  }) => _functions.callServer(
+    'disconnectOrganizerProvider',
     payload: DisconnectOrganizerProviderCallableRequest(
       organizerId: organizerId,
       eventId: eventId,
@@ -488,25 +487,6 @@ class HostProviderRepository {
     ).toJson(),
     action: 'disconnect booking provider',
     parse: HostProviderSetup.fromCallableData,
-  );
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
   );
 }
 

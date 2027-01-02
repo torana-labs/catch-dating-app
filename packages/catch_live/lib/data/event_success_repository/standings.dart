@@ -33,23 +33,15 @@ mixin _EventSuccessStandingsRepository on _EventSuccessRepositoryCore {
     required int expectedRevision,
     required int roundIndex,
     required List<EventSuccessUnitOutcomeEntryInput> entries,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions.httpsCallable('recordEventSuccessUnitOutcomes').call({
-        'eventId': eventId,
-        'expectedRevision': expectedRevision,
-        'roundIndex': roundIndex,
-        'entries': entries.map((entry) => entry.toJson()).toList(),
-      });
+  }) => _server.tellServer(
+    'recordEventSuccessUnitOutcomes',
+    payload: {
+      'eventId': eventId,
+      'expectedRevision': expectedRevision,
+      'roundIndex': roundIndex,
+      'entries': entries.map((entry) => entry.toJson()).toList(),
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'record event outcomes',
-      resource: _standingsPath,
-    ),
+    action: 'record event outcomes',
+    resource: _standingsPath,
   );
 }

@@ -7,6 +7,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -145,33 +146,20 @@ class HostMembershipRepository {
   Future<HostMembershipCheckout> _checkout(
     Map<String, Object?> payload, {
     required String action,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('manageHostMembershipCheckout')
-          .call<Object?>(payload);
-      return HostMembershipCheckout.fromResponse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: 'manageHostMembershipCheckout',
-    ),
+  }) => _functions.callServer(
+    'manageHostMembershipCheckout',
+    payload: payload,
+    action: action,
+    parse: HostMembershipCheckout.fromResponse,
   );
 
   Future<void> manageMembership({
     required String membershipId,
     required HostMembershipAction action,
-  }) => withBackendErrorContext(
-    () => _functions.httpsCallable('manageMyHostMembership').call<Object?>({
-      'action': action.name,
-      'membershipId': membershipId,
-    }),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'change membership',
-      resource: 'manageMyHostMembership',
-    ),
+  }) => _functions.tellServer(
+    'manageMyHostMembership',
+    payload: {'action': action.name, 'membershipId': membershipId},
+    action: 'change membership',
   );
 }
 

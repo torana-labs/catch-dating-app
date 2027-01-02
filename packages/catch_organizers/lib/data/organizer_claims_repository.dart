@@ -1,7 +1,6 @@
 import 'package:catch_organizers/domain/claimable_organizer.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show RequestOrganizerClaimCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -24,18 +23,12 @@ class OrganizerClaimsRepository {
   /// The pages found for this person's number. While the feature is off the
   /// answer is [ClaimableOrganizers.none].
   Future<ClaimableOrganizers> findClaimableOrganizers() =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('findClaimableOrganizers')
-              .call<Object?>(const <String, Object?>{});
-          return ClaimableOrganizers.fromCallableData(result.data);
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'find claimable organizers',
-          resource: _resource,
-        ),
+      _functions.callServer(
+        'findClaimableOrganizers',
+        payload: const <String, Object?>{},
+        action: 'find claimable organizers',
+        resource: _resource,
+        parse: ClaimableOrganizers.fromCallableData,
       );
 
   /// Asks to claim [organizerId]; returns the claim request's id.
@@ -43,18 +36,16 @@ class OrganizerClaimsRepository {
     required String organizerId,
     required String requesterName,
     required OrganizerClaimRole role,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('requestOrganizerClaim')
-          .call<Object?>(
-            RequestOrganizerClaimCallableRequest(
-              organizerId: organizerId,
-              requesterName: requesterName.trim(),
-              requesterRole: role.name,
-            ).toJson(),
-          );
-      final data = result.data;
+  }) => _functions.callServer(
+    'requestOrganizerClaim',
+    payload: RequestOrganizerClaimCallableRequest(
+      organizerId: organizerId,
+      requesterName: requesterName.trim(),
+      requesterRole: role.name,
+    ).toJson(),
+    action: 'request organizer claim',
+    resource: _resource,
+    parse: (data) {
       final requestId = data is Map<Object?, Object?>
           ? data['requestId']
           : null;
@@ -65,11 +56,6 @@ class OrganizerClaimsRepository {
       }
       return requestId;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'request organizer claim',
-      resource: _resource,
-    ),
   );
 }
 

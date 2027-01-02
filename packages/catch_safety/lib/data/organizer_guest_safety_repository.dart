@@ -1,7 +1,6 @@
 import 'package:catch_platform/cache/cache_tags.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         ListOrganizerGuestBlocksCallableRequest,
@@ -34,68 +33,49 @@ class OrganizerGuestSafetyRepository {
     required String targetUserId,
     required PersonReportReason reason,
     String? notes,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('reportGuest')
-        .call<Object?>(
-          ReportGuestCallableRequest(
-            organizerId: organizerId,
-            eventId: eventId,
-            targetUserId: targetUserId,
-            reasonCode: reason.code,
-            notes: notes,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'report guest',
-      resource: 'reports',
-    ),
+  }) => _functions.tellServer(
+    'reportGuest',
+    payload: ReportGuestCallableRequest(
+      organizerId: organizerId,
+      eventId: eventId,
+      targetUserId: targetUserId,
+      reasonCode: reason.code,
+      notes: notes,
+    ).toJson(),
+    action: 'report guest',
+    resource: 'reports',
   );
 
   Future<List<OrganizerGuestBlock>> listGuestBlocks(String organizerId) =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('listOrganizerGuestBlocks')
-              .call<Object?>(
-                ListOrganizerGuestBlocksCallableRequest(
-                  organizerId: organizerId,
-                ).toJson(),
-              );
-          final data = result.data;
+      _functions.callServer(
+        'listOrganizerGuestBlocks',
+        payload: ListOrganizerGuestBlocksCallableRequest(
+          organizerId: organizerId,
+        ).toJson(),
+        action: 'list blocked guests',
+        resource: 'organizerGuestBlocks',
+        parse: (data) {
           final items = data is Map ? data['items'] : null;
           if (items is! List) return const <OrganizerGuestBlock>[];
           return List.unmodifiable(
             items.map(OrganizerGuestBlock.fromCallable).nonNulls,
           );
         },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'list blocked guests',
-          resource: 'organizerGuestBlocks',
-        ),
       );
 
   Future<void> setGuestBlocked({
     required String organizerId,
     required String uid,
     required bool blocked,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('manageOrganizerGuestBlock')
-        .call<Object?>(
-          ManageOrganizerGuestBlockCallableRequest(
-            organizerId: organizerId,
-            uid: uid,
-            blocked: blocked,
-          ).toJson(),
-        ),
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: blocked ? 'block guest' : 'unblock guest',
-      resource: 'organizerGuestBlocks',
-    ),
+  }) => _functions.tellServer(
+    'manageOrganizerGuestBlock',
+    payload: ManageOrganizerGuestBlockCallableRequest(
+      organizerId: organizerId,
+      uid: uid,
+      blocked: blocked,
+    ).toJson(),
+    action: blocked ? 'block guest' : 'unblock guest',
+    resource: 'organizerGuestBlocks',
   );
 }
 

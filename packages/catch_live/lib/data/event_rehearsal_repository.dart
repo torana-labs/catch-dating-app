@@ -11,6 +11,7 @@ import 'package:catch_live/domain/event_rehearsal_staff_change.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -64,8 +65,8 @@ class EventRehearsalRepository {
     EventRehearsalSetup? setup,
     String guestSource = 'simulated',
     bool startImmediately = false,
-  }) => _call(
-    name: 'createEventRehearsal',
+  }) => _functions.callServer(
+    'createEventRehearsal',
     payload: CreateEventRehearsalCallableRequest(
       organizerId: organizerId,
       sourceEventId: sourceEventId,
@@ -98,8 +99,8 @@ class EventRehearsalRepository {
     required String sessionId,
     required String practiceOperatorId,
     required String hostUid,
-  }) => _call(
-    name: 'getEventRehearsalBootstrap',
+  }) => _functions.callServer(
+    'getEventRehearsalBootstrap',
     payload: GetEventRehearsalBootstrapCallableRequest(
       sessionId: sessionId,
       practiceOperatorId: rehearsalOperatorId(practiceOperatorId),
@@ -119,8 +120,8 @@ class EventRehearsalRepository {
   );
 
   Future<EventRehearsalBootstrap> applyStaff(RehearsalStaffChange change) =>
-      _call(
-        name: 'controlEventRehearsal',
+      _functions.callServer(
+        'controlEventRehearsal',
         payload: change.toJson(),
         action: 'configure practice staff',
         parse: (data) {
@@ -132,8 +133,8 @@ class EventRehearsalRepository {
 
   Future<EventRehearsalBootstrap> applySettings(
     RehearsalSettingsChange change,
-  ) => _call(
-    name: 'controlEventRehearsal',
+  ) => _functions.callServer(
+    'controlEventRehearsal',
     payload: change.toJson(),
     action: 'configure practice updates',
     parse: (data) {
@@ -187,8 +188,8 @@ class EventRehearsalRepository {
     required EventRehearsalSetup setup,
     required EventRehearsalScenario scenario,
     required int actorCount,
-  }) => _call(
-    name: 'updateEventRehearsalSetup',
+  }) => _functions.callServer(
+    'updateEventRehearsalSetup',
     payload: UpdateEventRehearsalSetupCallableRequest(
       sessionId: session.id,
       expectedRevision: session.setupRevision,
@@ -205,8 +206,8 @@ class EventRehearsalRepository {
     required EventRehearsalControlAction action,
     required String clientActionId,
     int? minutes,
-  }) => _call(
-    name: 'controlEventRehearsal',
+  }) => _functions.callServer(
+    'controlEventRehearsal',
     payload: ControlEventRehearsalCallableRequest(
       sessionId: session.id,
       expectedRevision: session.runtimeRevision,
@@ -221,8 +222,8 @@ class EventRehearsalRepository {
   /// Reuse the reviewed command unchanged after an uncertain network result.
   Future<EventRehearsalBootstrap> applyAssistance(
     RehearsalAssistanceChange change,
-  ) => _call(
-    name: 'controlEventRehearsal',
+  ) => _functions.callServer(
+    'controlEventRehearsal',
     payload: change.toJson(),
     action: 'simulate event rehearsal assistance',
     parse: (data) {
@@ -236,8 +237,8 @@ class EventRehearsalRepository {
     required EventRehearsalBootstrap snapshot,
     required RehearsalMovementSelection selection,
     required String actorUid,
-  }) => _call(
-    name: 'getEventRehearsalMovement',
+  }) => _functions.callServer(
+    'getEventRehearsalMovement',
     payload: GetEventRehearsalMovementCallableRequest(
       sessionId: selection.scope.sessionId,
       expectedSetupRevision: selection.scope.setupRevision,
@@ -256,8 +257,8 @@ class EventRehearsalRepository {
 
   Future<EventRehearsalBootstrap> applyMovement(
     RehearsalMovementChange change,
-  ) => _call(
-    name: 'controlEventRehearsal',
+  ) => _functions.callServer(
+    'controlEventRehearsal',
     payload: change.toJson(),
     action: 'rehearse group departure or checkpoint reporting',
     parse: (data) {
@@ -273,8 +274,8 @@ class EventRehearsalRepository {
     String? actorId,
     EventRehearsalBehavior? behavior,
     EventRehearsalFault fault = EventRehearsalFault.none,
-  }) => _call(
-    name: 'injectEventRehearsalBehavior',
+  }) => _functions.callServer(
+    'injectEventRehearsalBehavior',
     payload: InjectEventRehearsalBehaviorCallableRequest(
       sessionId: session.id,
       expectedRevision: session.runtimeRevision,
@@ -294,8 +295,8 @@ class EventRehearsalRepository {
     required EventRehearsalSpatialAction action,
     String? destinationUnitId,
     EventRehearsalSpatialScope? scope,
-  }) => _call(
-    name: 'controlEventRehearsalSpatial',
+  }) => _functions.callServer(
+    'controlEventRehearsalSpatial',
     payload: ControlEventRehearsalSpatialCallableRequest(
       sessionId: session.id,
       expectedRevision: session.runtimeRevision,
@@ -312,8 +313,8 @@ class EventRehearsalRepository {
   Future<EventRehearsalBootstrap> reset({
     required String sessionId,
     int? seed,
-  }) => _call(
-    name: 'resetEventRehearsal',
+  }) => _functions.callServer(
+    'resetEventRehearsal',
     payload: ResetEventRehearsalCallableRequest(
       sessionId: sessionId,
       fork: false,
@@ -324,8 +325,8 @@ class EventRehearsalRepository {
   );
 
   Future<EventRehearsalCreated> fork({required String sessionId, int? seed}) =>
-      _call(
-        name: 'resetEventRehearsal',
+      _functions.callServer(
+        'resetEventRehearsal',
         payload: ResetEventRehearsalCallableRequest(
           sessionId: sessionId,
           fork: true,
@@ -338,8 +339,8 @@ class EventRehearsalRepository {
   /// Reuse the frozen operation unchanged after an uncertain network result.
   Future<EventRehearsalBootstrap> applyOperation(
     RehearsalOperationChange change,
-  ) => _call(
-    name: 'controlEventRehearsal',
+  ) => _functions.callServer(
+    'controlEventRehearsal',
     payload: change.toJson(),
     action: 'apply a typed rehearsal operation',
     parse: (data) {
@@ -349,54 +350,38 @@ class EventRehearsalRepository {
     },
   );
 
-  Future<EventRehearsalBootstrap> rotateGuestLink(String sessionId) => _call(
-    name: 'rotateEventRehearsalGuestLink',
-    payload: RotateEventRehearsalGuestLinkCallableRequest(
-      sessionId: sessionId,
-    ).toJson(),
-    action: 'rotate an event rehearsal guest link',
-    parse: EventRehearsalBootstrap.fromCallableData,
-  );
+  Future<EventRehearsalBootstrap> rotateGuestLink(String sessionId) =>
+      _functions.callServer(
+        'rotateEventRehearsalGuestLink',
+        payload: RotateEventRehearsalGuestLinkCallableRequest(
+          sessionId: sessionId,
+        ).toJson(),
+        action: 'rotate an event rehearsal guest link',
+        parse: EventRehearsalBootstrap.fromCallableData,
+      );
 
-  Future<EventRehearsalBootstrap> complete(String sessionId) => _call(
-    name: 'completeEventRehearsal',
-    payload: GetEventRehearsalBootstrapCallableRequest(
-      sessionId: sessionId,
-    ).toJson(),
-    action: 'complete an event rehearsal',
-    parse: EventRehearsalBootstrap.fromCallableData,
-  );
+  Future<EventRehearsalBootstrap> complete(String sessionId) =>
+      _functions.callServer(
+        'completeEventRehearsal',
+        payload: GetEventRehearsalBootstrapCallableRequest(
+          sessionId: sessionId,
+        ).toJson(),
+        action: 'complete an event rehearsal',
+        parse: EventRehearsalBootstrap.fromCallableData,
+      );
 
-  Future<Map<Object?, Object?>> exportReproduction(String sessionId) => _call(
-    name: 'exportEventRehearsalReproduction',
-    payload: GetEventRehearsalBootstrapCallableRequest(
-      sessionId: sessionId,
-    ).toJson(),
-    action: 'export an event rehearsal reproduction',
-    parse: (data) {
-      if (data is Map<Object?, Object?>) return data;
-      throw const FormatException('Rehearsal reproduction must be a map.');
-    },
-  );
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
-  );
+  Future<Map<Object?, Object?>> exportReproduction(String sessionId) =>
+      _functions.callServer(
+        'exportEventRehearsalReproduction',
+        payload: GetEventRehearsalBootstrapCallableRequest(
+          sessionId: sessionId,
+        ).toJson(),
+        action: 'export an event rehearsal reproduction',
+        parse: (data) {
+          if (data is Map<Object?, Object?>) return data;
+          throw const FormatException('Rehearsal reproduction must be a map.');
+        },
+      );
 }
 
 /// Typed mutation seam used by the assistance editor.

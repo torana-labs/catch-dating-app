@@ -8,6 +8,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_runtime_config_callable_request.g.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -69,20 +70,17 @@ class EventAssistanceRuntimeRepository {
   Future<AssistanceRuntimeView> fetchSenderPage(
     EventAssistanceRuntimeScope scope, {
     required Map<AssistanceMessageRoute, String> cursors,
-  }) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('getEventAssistanceRuntimeConfig')
-          .call<Object?>(
-            GetEventAssistanceRuntimeConfigCallableRequest(
-              context: scope.context,
-              senderCursors: cursors.map(
-                (key, value) => MapEntry(key.name, value),
-              ),
-            ).toJson(),
-          );
+  }) => _functions.callServer(
+    'getEventAssistanceRuntimeConfig',
+    payload: GetEventAssistanceRuntimeConfigCallableRequest(
+      context: scope.context,
+      senderCursors: cursors.map((key, value) => MapEntry(key.name, value)),
+    ).toJson(),
+    action: 'load event sender choices',
+    resource: 'eventAssistanceRuntimeConfigs',
+    parse: (data) {
       final view = AssistanceRuntimeResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: scope,
       ).view;
       if (view.senderSetup == null) {
@@ -91,30 +89,19 @@ class EventAssistanceRuntimeRepository {
       view.senderSetup!.requireAdvancing(cursors);
       return view;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'load event sender choices',
-      resource: 'eventAssistanceRuntimeConfigs',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 
   Future<AssistanceRuntimeResult> apply(AssistanceRuntimeChange change) =>
-      withBackendErrorContext(
-        () async {
-          final response = await _functions
-              .httpsCallable('setEventAssistanceRuntimeConfig')
-              .call<Object?>(change.toJson());
-          return AssistanceRuntimeResult.fromCallableData(
-            response.data,
-            expectedScope: change.snapshot.scope,
-            expectedChange: change,
-          );
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'save event automation',
-          resource: 'eventAssistanceRuntimeConfigs',
+      _functions.callServer(
+        'setEventAssistanceRuntimeConfig',
+        payload: change.toJson(),
+        action: 'save event automation',
+        resource: 'eventAssistanceRuntimeConfigs',
+        parse: (data) => AssistanceRuntimeResult.fromCallableData(
+          data,
+          expectedScope: change.snapshot.scope,
+          expectedChange: change,
         ),
         mapper: mapMissingCallableAsUnavailable,
       );

@@ -1,8 +1,8 @@
 import 'package:catch_live/domain/event_assistance_parsing.dart';
 import 'package:catch_live/domain/event_sender_preference.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_sms_preference_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_rcs_preference_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_whatsapp_preference_callable_request.g.dart';
@@ -118,22 +118,15 @@ class EventSenderPreferenceRepository {
       _PreferenceAction.read => 'getEventMessagePreference',
       _PreferenceAction.write => 'setEventMessagePreference',
     };
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions.httpsCallable(callable).call<Object?>(
-          {'channel': scope.channel.name, 'request': input},
-        );
-        return decode(response.data);
+    return _functions.callServer(
+      callable,
+      payload: {'channel': scope.channel.name, 'request': input},
+      action: switch (action) {
+        _PreferenceAction.list => 'load event message senders',
+        _PreferenceAction.read => 'review event message preferences',
+        _PreferenceAction.write => 'save event message preferences',
       },
-      context: BackendErrorContext(
-        service: BackendService.functions,
-        action: switch (action) {
-          _PreferenceAction.list => 'load event message senders',
-          _PreferenceAction.read => 'review event message preferences',
-          _PreferenceAction.write => 'save event message preferences',
-        },
-        resource: callable,
-      ),
+      parse: decode,
       mapper: mapMissingCallableAsUnavailable,
     );
   }

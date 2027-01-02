@@ -1,6 +1,7 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show HeartbeatEventStaffPresenceCallableRequest;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -106,17 +107,13 @@ class EventStaffPresenceRepository {
       );
 
   /// Says the signed-in manager or staff member is on the door now.
-  Future<void> heartbeat(String eventId) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('heartbeatEventStaffPresence')
-        .call<Object?>(
-          HeartbeatEventStaffPresenceCallableRequest(eventId: eventId).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'record event staff presence',
-      resource: _collectionPath,
-    ),
+  Future<void> heartbeat(String eventId) => _functions.tellServer(
+    'heartbeatEventStaffPresence',
+    payload: HeartbeatEventStaffPresenceCallableRequest(
+      eventId: eventId,
+    ).toJson(),
+    action: 'record event staff presence',
+    resource: _collectionPath,
   );
 }
 

@@ -1,6 +1,5 @@
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -25,8 +24,8 @@ class ProgramInventoryRepository {
     required DateTime startsAt,
     required DateTime endsAt,
   }) {
-    return _call(
-      name: 'createOrganizerProgram',
+    return _functions.callServer(
+      'createOrganizerProgram',
       payload: CreateOrganizerProgramCallableRequest(
         organizerId: organizerId,
         requestId: requestId,
@@ -48,25 +47,6 @@ class ProgramInventoryRepository {
       parse: ProgramMutationResult.fromCallableData,
     );
   }
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
-  );
 }
 
 @riverpod

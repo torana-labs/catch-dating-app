@@ -8,6 +8,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/reassign_event_assistance_checkpoint_reporter_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/record_event_assistance_checkpoint_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/set_event_assistance_checkpoint_closeout_callable_request.g.dart';
@@ -117,28 +118,22 @@ class EventAssistanceCheckpointRepository {
 
   Future<EventAssistanceCheckpointResult> apply(
     EventAssistanceCheckpointChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('recordEventAssistanceCheckpoint')
-          .call<Object?>(
-            RecordEventAssistanceCheckpointCallableRequest(
-              command: change.command,
-              expectedSourceHash: change.snapshot.sourceHash,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'recordEventAssistanceCheckpoint',
+    payload: RecordEventAssistanceCheckpointCallableRequest(
+      command: change.command,
+      expectedSourceHash: change.snapshot.sourceHash,
+    ).toJson(),
+    action: 'record checkpoint arrivals',
+    resource: 'eventAssistanceCheckpoints',
+    parse: (data) {
       final result = EventAssistanceCheckpointResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: change.snapshot.scope,
       );
       change.requireResult(result);
       return result;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'record checkpoint arrivals',
-      resource: 'eventAssistanceCheckpoints',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

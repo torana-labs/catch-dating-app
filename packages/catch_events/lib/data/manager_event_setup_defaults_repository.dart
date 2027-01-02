@@ -2,8 +2,8 @@ import 'package:catch_events/data/read_models/host_event_setup_default_view_read
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -362,13 +362,13 @@ class ManagerEventSetupDefaultsRepository {
     ManagerEventSetupDefaultsUpdateRequest request,
   ) {
     if (!request.isValid) throw ArgumentError.value(request, 'request');
-    return withBackendErrorContext(
-      () async {
-        final response = await _functions
-            .httpsCallable('updateOrganizerEventSetupDefaults')
-            .call<Object?>(request.toJson());
+    return _functions.callServer(
+      'updateOrganizerEventSetupDefaults',
+      payload: request.toJson(),
+      action: 'update organizer event defaults',
+      parse: (data) {
         final receipt = ManagerEventSetupDefaultsUpdateReceipt.fromResponse(
-          response.data,
+          data,
         );
         if (receipt.current.organizerId != request.organizerId ||
             receipt.appliedRevision <= request.expectedRevision) {
@@ -378,11 +378,6 @@ class ManagerEventSetupDefaultsRepository {
         }
         return receipt;
       },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'update organizer event defaults',
-        resource: 'updateOrganizerEventSetupDefaults',
-      ),
       mapper: (error, stackTrace, context) =>
           error is FirebaseFunctionsException && error.code == 'aborted'
           ? BackendOperationException(

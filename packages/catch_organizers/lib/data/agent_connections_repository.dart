@@ -9,6 +9,7 @@ import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         DisconnectAgentCallableRequest,
@@ -132,18 +133,12 @@ class AgentConnectionsRepository {
     required String action,
     HttpsCallableOptions? options,
     BackendErrorMapper mapper = mapMissingCallableAsUnavailable,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name, options: options)
-          .call<Object?>(payload);
-      return read(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
+  }) => _functions.callServer(
+    name,
+    payload: payload,
+    action: action,
+    parse: read,
+    options: options,
     mapper: mapper,
   );
 }

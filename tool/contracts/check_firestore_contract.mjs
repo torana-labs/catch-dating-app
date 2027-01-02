@@ -159,10 +159,17 @@ function validateCallableAliases() {
 }
 
 function validateDartCallableRoutes() {
+  // Calls with no schema yet. The check could not see them while each repository
+  // called through a helper of its own. One that gets its schema leaves the list.
+  const callablesWithoutSchema = new Set(["armOrganizerMoment", "listProgramGuestGroups"]);
   const callableContracts = collectCallableContractNames();
   const uses = collectDartHttpsCallableUses();
   for (const use of uses) {
-    if (!callableContracts.has(use.name)) {
+    if (callablesWithoutSchema.has(use.name)) {
+      if (callableContracts.has(use.name)) {
+        errors.push(`${use.name} has a schema now: take it off callablesWithoutSchema`);
+      }
+    } else if (!callableContracts.has(use.name)) {
       errors.push(
         `${use.location}: httpsCallable("${use.name}") is not declared by ` +
         `a callable schema title, x-callable-aliases, or Firestore contract ` +
@@ -234,7 +241,7 @@ function canonicalCallableName(title) {
 
 function collectDartHttpsCallableUses() {
   const uses = [];
-  const pattern = /httpsCallable\(\s*['"]([^'"]+)['"]/g;
+  const pattern = /(?:httpsCallable|callServer|tellServer)(?:<[^()]*>)?\(\s*['"]([^'"]+)['"]/g;
   const dirs = ["lib", ...pagesPackageRoots(repoRoot), "packages/platform/lib", ...contextPackageRoots(repoRoot)]
     .map((root) => path.join(repoRoot, root)).filter((dir) => fs.existsSync(dir));
   for (const file of dirs.flatMap((dir) => walkFiles(dir))) {

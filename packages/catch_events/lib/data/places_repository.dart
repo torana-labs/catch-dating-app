@@ -2,9 +2,8 @@ import 'package:catch_events/data/places_callable_requests.dart';
 import 'package:catch_events/data/places_callable_responses.dart';
 import 'package:catch_events/domain/place.dart';
 import 'package:catch_kernel/location_coordinate.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -51,20 +50,13 @@ class FirebasePlacesRepository implements PlacesRepository {
       bias: bias,
       countryIsoCode: countryIsoCode,
     );
-    return withBackendErrorContext(
-      () async {
-        final result = await _functions
-            .httpsCallable('placesAutocomplete')
-            .call<Object?>(payload.toJson());
-        return PlacesAutocompleteCallableResponse.fromCallableData(
-          result.data,
-        ).predictions;
-      },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'load place suggestions',
-        resource: 'places',
-      ),
+    return _functions.callServer(
+      'placesAutocomplete',
+      payload: payload.toJson(),
+      action: 'load place suggestions',
+      resource: 'places',
+      parse: (data) =>
+          PlacesAutocompleteCallableResponse.fromCallableData(data).predictions,
     );
   }
 
@@ -77,18 +69,13 @@ class FirebasePlacesRepository implements PlacesRepository {
       placeId: placeId,
       sessionToken: sessionToken,
     );
-    return withBackendErrorContext(
-      () async {
-        final result = await _functions
-            .httpsCallable('placeDetails')
-            .call<Object?>(payload.toJson());
-        return PlaceDetailsCallableResponse.fromCallableData(result.data).place;
-      },
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'load place details',
-        resource: 'places',
-      ),
+    return _functions.callServer(
+      'placeDetails',
+      payload: payload.toJson(),
+      action: 'load place details',
+      resource: 'places',
+      parse: (data) =>
+          PlaceDetailsCallableResponse.fromCallableData(data).place,
     );
   }
 }

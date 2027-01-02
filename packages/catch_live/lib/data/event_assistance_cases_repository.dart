@@ -7,6 +7,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/resolve_event_assistance_case_callable_request.g.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -99,25 +100,17 @@ class EventAssistanceCasesRepository {
       );
 
   Future<EventAssistanceCaseResult> apply(EventAssistanceCaseChange change) =>
-      withBackendErrorContext(
-        () async {
-          final response = await _functions
-              .httpsCallable('resolveEventAssistanceCase')
-              .call<Object?>(
-                ResolveEventAssistanceCaseCallableRequest(
-                  command: change.command,
-                  expectedSourceHash: change.snapshot.sourceHash,
-                ).toJson(),
-              );
-          return EventAssistanceCaseResult.fromCallableData(
-            response.data,
-            expectedChange: change,
-          );
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'update guest help request',
-          resource: 'eventAssistanceCases',
+      _functions.callServer(
+        'resolveEventAssistanceCase',
+        payload: ResolveEventAssistanceCaseCallableRequest(
+          command: change.command,
+          expectedSourceHash: change.snapshot.sourceHash,
+        ).toJson(),
+        action: 'update guest help request',
+        resource: 'eventAssistanceCases',
+        parse: (data) => EventAssistanceCaseResult.fromCallableData(
+          data,
+          expectedChange: change,
         ),
         mapper: mapMissingCallableAsUnavailable,
       );

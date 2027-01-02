@@ -3,6 +3,7 @@ import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         GetEventTicketCodeCallableRequest,
@@ -49,23 +50,15 @@ class EventTicketCodeRepository {
   Future<EventTicketResolution> resolveTicketCode({
     required String eventId,
     required String ticketCode,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('resolveEventTicketCode')
-          .call<Object?>(
-            ResolveEventTicketCodeCallableRequest(
-              eventId: eventId,
-              ticketCode: ticketCode,
-            ).toJson(),
-          );
-      return EventTicketResolution.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'resolve event ticket code',
-      resource: 'eventAttendees',
-    ),
+  }) => _functions.callServer(
+    'resolveEventTicketCode',
+    payload: ResolveEventTicketCodeCallableRequest(
+      eventId: eventId,
+      ticketCode: ticketCode,
+    ).toJson(),
+    action: 'resolve event ticket code',
+    resource: 'eventAttendees',
+    parse: EventTicketResolution.fromCallableData,
   );
 }
 

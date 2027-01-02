@@ -11,6 +11,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
@@ -243,51 +244,38 @@ class OrganizersRepository {
     String? email,
     OrganizerHostDefaults? hostDefaults,
     OrganizerSignupSource? signupSource,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('createOrganizer')
-          .call<Object?>(
-            CreateOrganizerCallableRequest(
-              organizerId: organizerId,
-              name: name,
-              description: description,
-              location: location,
-              area: area,
-              organizerType: organizerType.name,
-              imageUrl: imageUrl,
-              profileImageUrl: profileImageUrl,
-              instagramHandle: instagramHandle,
-              phoneNumber: phoneNumber,
-              email: email,
-              signupSource: signupSource?.name,
-              hostDefaults: hostDefaults?.toJson(),
-            ).toJson(),
-          );
-      return CreateOrganizerCallableResponse.fromCallableData(
-        result.data,
-      ).organizerId;
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create organizer',
-      resource: _collectionPath,
-    ),
+  }) => _functions.callServer(
+    'createOrganizer',
+    payload: CreateOrganizerCallableRequest(
+      organizerId: organizerId,
+      name: name,
+      description: description,
+      location: location,
+      area: area,
+      organizerType: organizerType.name,
+      imageUrl: imageUrl,
+      profileImageUrl: profileImageUrl,
+      instagramHandle: instagramHandle,
+      phoneNumber: phoneNumber,
+      email: email,
+      signupSource: signupSource?.name,
+      hostDefaults: hostDefaults?.toJson(),
+    ).toJson(),
+    action: 'create organizer',
+    resource: _collectionPath,
+    parse: (data) =>
+        CreateOrganizerCallableResponse.fromCallableData(data).organizerId,
   );
 
   /// Updates only fields present in [patch] via `updateOrganizer`.
   Future<void> updateOrganizer({
     required String organizerId,
     required UpdateOrganizerPatch patch,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('updateOrganizer')
-        .call(patch.toCallableJson(organizerId: organizerId)),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'update organizer',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'updateOrganizer',
+    payload: patch.toCallableJson(organizerId: organizerId),
+    action: 'update organizer',
+    resource: _collectionPath,
   );
 
   // ── Members ────────────────────────────────────────────────────────────────
@@ -297,51 +285,33 @@ class OrganizersRepository {
   /// Following touches `organizerFollows` plus denormalized user state, so the
   /// server owns this mutation and Firestore rules can keep membership fields
   /// read-only to direct client writes.
-  Future<void> joinOrganizer(String organizerId) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('followOrganizer')
-        .call(
-          OrganizerFollowCallableRequest(organizerId: organizerId).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'follow organizer',
-      resource: _collectionPath,
-    ),
+  Future<void> joinOrganizer(String organizerId) => _functions.tellServer(
+    'followOrganizer',
+    payload: OrganizerFollowCallableRequest(organizerId: organizerId).toJson(),
+    action: 'follow organizer',
+    resource: _collectionPath,
   );
 
   /// Unfollows [organizerId] through the canonical organizer relationship.
-  Future<void> leaveOrganizer(String organizerId) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('unfollowOrganizer')
-        .call(
-          OrganizerFollowCallableRequest(organizerId: organizerId).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'unfollow organizer',
-      resource: _collectionPath,
-    ),
+  Future<void> leaveOrganizer(String organizerId) => _functions.tellServer(
+    'unfollowOrganizer',
+    payload: OrganizerFollowCallableRequest(organizerId: organizerId).toJson(),
+    action: 'unfollow organizer',
+    resource: _collectionPath,
   );
 
   /// Updates the signed-in user's per-club push notification opt-in.
   Future<void> setOrganizerPushNotifications({
     required String organizerId,
     required bool enabled,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('setOrganizerNotificationPreference')
-        .call(
-          SetOrganizerNotificationPreferenceCallableRequest(
-            organizerId: organizerId,
-            enabled: enabled,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'update organizer notifications',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'setOrganizerNotificationPreference',
+    payload: SetOrganizerNotificationPreferenceCallableRequest(
+      organizerId: organizerId,
+      enabled: enabled,
+    ).toJson(),
+    action: 'update organizer notifications',
+    resource: _collectionPath,
   );
 
   Future<void> addOrganizerHost({
@@ -349,22 +319,16 @@ class OrganizersRepository {
     String? uid,
     String? phoneNumber,
     Set<OrganizerPermission>? permissions,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('addOrganizerManager')
-        .call(
-          AddOrganizerManagerCallableRequest(
-            organizerId: organizerId,
-            uid: uid,
-            phoneNumber: phoneNumber,
-            permissions: permissions?.names,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'add organizer manager',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'addOrganizerManager',
+    payload: AddOrganizerManagerCallableRequest(
+      organizerId: organizerId,
+      uid: uid,
+      phoneNumber: phoneNumber,
+      permissions: permissions?.names,
+    ).toJson(),
+    action: 'add organizer manager',
+    resource: _collectionPath,
   );
 
   /// Replaces what one host can do, and what their agents may do of it. A null
@@ -374,60 +338,42 @@ class OrganizersRepository {
     required String uid,
     required Set<OrganizerPermission> permissions,
     required Set<OrganizerPermission>? agentPermissions,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('setOrganizerHostPermissions')
-        .call(
-          SetOrganizerHostPermissionsCallableRequest(
-            organizerId: organizerId,
-            uid: uid,
-            permissions: permissions.names,
-            agentPermissions: agentPermissions?.names,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'change what a host can do',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'setOrganizerHostPermissions',
+    payload: SetOrganizerHostPermissionsCallableRequest(
+      organizerId: organizerId,
+      uid: uid,
+      permissions: permissions.names,
+      agentPermissions: agentPermissions?.names,
+    ).toJson(),
+    action: 'change what a host can do',
+    resource: _collectionPath,
   );
 
   Future<void> removeOrganizerHost({
     required String organizerId,
     required String uid,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('removeOrganizerManager')
-        .call(
-          RemoveOrganizerManagerCallableRequest(
-            organizerId: organizerId,
-            uid: uid,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'remove organizer manager',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'removeOrganizerManager',
+    payload: RemoveOrganizerManagerCallableRequest(
+      organizerId: organizerId,
+      uid: uid,
+    ).toJson(),
+    action: 'remove organizer manager',
+    resource: _collectionPath,
   );
 
   Future<void> transferOrganizerOwnership({
     required String organizerId,
     required String uid,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('transferOrganizerOwnership')
-        .call(
-          TransferOrganizerOwnershipCallableRequest(
-            organizerId: organizerId,
-            uid: uid,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'transfer organizer ownership',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'transferOrganizerOwnership',
+    payload: TransferOrganizerOwnershipCallableRequest(
+      organizerId: organizerId,
+      uid: uid,
+    ).toJson(),
+    action: 'transfer organizer ownership',
+    resource: _collectionPath,
   );
 
   Future<String> startOrganizerConversation({

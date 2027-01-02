@@ -1,9 +1,8 @@
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_fields.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -27,11 +26,11 @@ class HostMembershipAdminRepository {
   Future<HostMembershipProgramView> program({
     required String organizerId,
     HostMembershipProgramCommand command = HostMembershipProgramCommand.get,
-  }) => _call(
+  }) => _functions.callServer(
     'manageHostMembershipProgram',
-    {'action': command.name, 'organizerId': organizerId},
-    HostMembershipProgramView.fromResponse,
+    payload: {'action': command.name, 'organizerId': organizerId},
     action: 'manage membership program',
+    parse: HostMembershipProgramView.fromResponse,
   );
 
   Future<List<HostMembershipPlan>> listPlans(String organizerId) =>
@@ -68,12 +67,13 @@ class HostMembershipAdminRepository {
     'planId': planId,
   });
 
-  Future<HostEventMembershipRules> eventRules(String eventId) => _call(
-    'manageEventMembershipRules',
-    {'action': 'get', 'eventId': eventId},
-    HostEventMembershipRules.fromResponse,
-    action: 'read event membership rules',
-  );
+  Future<HostEventMembershipRules> eventRules(String eventId) =>
+      _functions.callServer(
+        'manageEventMembershipRules',
+        payload: {'action': 'get', 'eventId': eventId},
+        action: 'read event membership rules',
+        parse: HostEventMembershipRules.fromResponse,
+      );
 
   Future<HostEventMembershipRules> saveEventRules({
     required String eventId,
@@ -81,9 +81,9 @@ class HostMembershipAdminRepository {
     required int? earlyAccessHours,
     required bool membersOnly,
     required int? expectedRevision,
-  }) => _call(
+  }) => _functions.callServer(
     'manageEventMembershipRules',
-    {
+    payload: {
       'action': 'save',
       'eventId': eventId,
       'memberPriceOverrides': [
@@ -93,52 +93,39 @@ class HostMembershipAdminRepository {
       'membersOnly': membersOnly,
       'expectedRevision': expectedRevision,
     },
-    HostEventMembershipRules.fromResponse,
     action: 'save event membership rules',
+    parse: HostEventMembershipRules.fromResponse,
   );
 
-  Future<HostEventMembershipRules> clearEventRules(String eventId) => _call(
-    'manageEventMembershipRules',
-    {'action': 'clear', 'eventId': eventId},
-    HostEventMembershipRules.fromResponse,
-    action: 'clear event membership rules',
-  );
+  Future<HostEventMembershipRules> clearEventRules(String eventId) =>
+      _functions.callServer(
+        'manageEventMembershipRules',
+        payload: {'action': 'clear', 'eventId': eventId},
+        action: 'clear event membership rules',
+        parse: HostEventMembershipRules.fromResponse,
+      );
 
   Future<List<HostMembershipPlan>> _plans(Map<String, Object?> payload) =>
-      _call('manageHostMembershipPlans', payload, (data) {
-        final plans = membershipMap(data, 'membership plans')['plans'];
-        if (plans is! List<Object?>) {
-          throw const FormatException('Invalid membership plans.');
-        }
-        return List<HostMembershipPlan>.unmodifiable(
-          plans.map((item) {
-            final plan = membershipMap(item, 'plan');
-            return HostMembershipPlan.fromMap(
-              membershipString(plan, 'planId'),
-              plan,
-            );
-          }),
-        );
-      }, action: 'manage membership plans');
-
-  Future<T> _call<T>(
-    String name,
-    Map<String, Object?> payload,
-    T Function(Object? data) parse, {
-    required String action,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
-  );
+      _functions.callServer(
+        'manageHostMembershipPlans',
+        payload: payload,
+        action: 'manage membership plans',
+        parse: (data) {
+          final plans = membershipMap(data, 'membership plans')['plans'];
+          if (plans is! List<Object?>) {
+            throw const FormatException('Invalid membership plans.');
+          }
+          return List<HostMembershipPlan>.unmodifiable(
+            plans.map((item) {
+              final plan = membershipMap(item, 'plan');
+              return HostMembershipPlan.fromMap(
+                membershipString(plan, 'planId'),
+                plan,
+              );
+            }),
+          );
+        },
+      );
 }
 
 @riverpod

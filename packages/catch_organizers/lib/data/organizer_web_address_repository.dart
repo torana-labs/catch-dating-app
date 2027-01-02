@@ -1,7 +1,7 @@
 import 'package:catch_organizers/domain/organizer_web_address.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -63,21 +63,13 @@ class OrganizerWebAddressRepository {
     String name,
     String organizerId,
     Map<String, Object?> payload,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return WebAddressStanding.fromResponse(
-        result.data,
-        organizerId: organizerId,
-      );
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: name,
-      resource: organizerId,
-    ),
+  ) => _functions.callServer(
+    name,
+    payload: payload,
+    action: name,
+    resource: organizerId,
+    parse: (data) =>
+        WebAddressStanding.fromResponse(data, organizerId: organizerId),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

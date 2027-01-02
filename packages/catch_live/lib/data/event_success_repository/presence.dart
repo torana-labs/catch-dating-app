@@ -3,28 +3,16 @@ part of '../event_success_repository.dart';
 mixin _EventSuccessPresenceRepository on _EventSuccessRepositoryCore {
   Future<EventSuccessPresenceHeartbeat> heartbeatPresence({
     required String eventId,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final response = await functions
-          .httpsCallable('heartbeatEventSuccessPresence')
-          .call(
-            HeartbeatEventSuccessPresenceCallableRequest(
-              eventId: eventId,
-              surface: 'flutter',
-            ).toJson(),
-          );
-      return EventSuccessPresenceHeartbeat.fromJson(
-        Map<String, dynamic>.from(response.data as Map),
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'keep event presence active',
-      resource: 'eventSuccessPresence',
+  }) => _server.callServer(
+    'heartbeatEventSuccessPresence',
+    payload: HeartbeatEventSuccessPresenceCallableRequest(
+      eventId: eventId,
+      surface: 'flutter',
+    ).toJson(),
+    action: 'keep event presence active',
+    resource: 'eventSuccessPresence',
+    parse: (data) => EventSuccessPresenceHeartbeat.fromJson(
+      Map<String, dynamic>.from(data as Map),
     ),
   );
 
@@ -32,30 +20,18 @@ mixin _EventSuccessPresenceRepository on _EventSuccessRepositoryCore {
     required String eventId,
     required String uid,
     required int expectedRevision,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final response = await functions
-          .httpsCallable('resolveEventSuccessLateArrival')
-          .call(
-            ResolveEventSuccessLateArrivalCallableRequest(
-              eventId: eventId,
-              uid: uid,
-              expectedRevision: expectedRevision,
-              confirmed: true,
-            ).toJson(),
-          );
-      return EventSuccessLateArrivalResolution.fromJson(
-        Map<String, dynamic>.from(response.data as Map),
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'place a late event attendee',
-      resource: _lateArrivalsPath,
+  }) => _server.callServer(
+    'resolveEventSuccessLateArrival',
+    payload: ResolveEventSuccessLateArrivalCallableRequest(
+      eventId: eventId,
+      uid: uid,
+      expectedRevision: expectedRevision,
+      confirmed: true,
+    ).toJson(),
+    action: 'place a late event attendee',
+    resource: _lateArrivalsPath,
+    parse: (data) => EventSuccessLateArrivalResolution.fromJson(
+      Map<String, dynamic>.from(data as Map),
     ),
   );
 

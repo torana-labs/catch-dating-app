@@ -7,6 +7,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/transfer_event_assistance_group_callable_request.g.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -73,28 +74,22 @@ class EventAssistanceMembershipRepository {
 
   Future<EventAssistanceMembershipResult> apply(
     EventAssistanceMembershipChange change,
-  ) => withBackendErrorContext(
-    () async {
-      final response = await _functions
-          .httpsCallable('transferEventAssistanceGroup')
-          .call<Object?>(
-            TransferEventAssistanceGroupCallableRequest(
-              command: change.command,
-              expectedSourceHash: change.snapshot.sourceHash,
-            ).toJson(),
-          );
+  ) => _functions.callServer(
+    'transferEventAssistanceGroup',
+    payload: TransferEventAssistanceGroupCallableRequest(
+      command: change.command,
+      expectedSourceHash: change.snapshot.sourceHash,
+    ).toJson(),
+    action: 'change guest group membership',
+    resource: 'eventAssistanceMemberships',
+    parse: (data) {
       final result = EventAssistanceMembershipResult.fromCallableData(
-        response.data,
+        data,
         expectedScope: change.snapshot.scope,
       );
       change.requireResult(result);
       return result;
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'change guest group membership',
-      resource: 'eventAssistanceMemberships',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

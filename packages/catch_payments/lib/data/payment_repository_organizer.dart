@@ -539,15 +539,12 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     // Cancelling takes no payment, so its failures don't speak of one.
     bool paying = true,
   }) async {
-    final result = await withBackendErrorContext(
-      () => _functions
-          .httpsCallable('managePublicEventCheckout')
-          .call<Object?>(command),
-      context: const BackendErrorContext(
-        service: BackendService.functions,
-        action: 'organizer checkout',
-        resource: 'payments',
-      ),
+    final answer = await _functions.callServer(
+      'managePublicEventCheckout',
+      payload: command,
+      action: 'organizer checkout',
+      resource: 'payments',
+      parse: (data) => data,
       mapper: !paying
           ? null
           : _paymentErrorMapper(
@@ -560,7 +557,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     );
     try {
       return OrganizerCheckoutResponse.fromCallableData(
-        result.data,
+        answer,
         eventId: eventId,
         paymentId: paymentId,
       );

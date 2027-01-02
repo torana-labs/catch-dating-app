@@ -2,6 +2,7 @@ import 'package:catch_account/account.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
@@ -130,15 +131,15 @@ class ProgramPlannerRepository {
     UpsertOrganizerMomentCallableRequest request, {
     required bool approve,
   }) async {
-    final saved = await _call(
-      name: 'upsertOrganizerMoment',
+    final saved = await _functions.callServer(
+      'upsertOrganizerMoment',
       payload: request.toJson(),
       action: 'save the planned message',
       parse: _momentId,
     );
     if (!approve) return saved;
-    return _call(
-      name: 'armOrganizerMoment',
+    return _functions.callServer(
+      'armOrganizerMoment',
       payload: OrganizerMomentActionCallableRequest(
         scope: request.scope,
         momentId: saved,
@@ -153,8 +154,8 @@ class ProgramPlannerRepository {
     required String programId,
     required int expectedRevision,
     required ProgramBranding branding,
-  }) => _call(
-    name: 'updateOrganizerProgram',
+  }) => _functions.callServer(
+    'updateOrganizerProgram',
     payload: UpdateOrganizerProgramCallableRequest(
       programId: programId,
       expectedRevision: expectedRevision,
@@ -173,8 +174,8 @@ class ProgramPlannerRepository {
     required String programId,
     required ProgramWebLinkKind kind,
     required String subjectId,
-  }) => _call(
-    name: 'issueProgramWebLink',
+  }) => _functions.callServer(
+    'issueProgramWebLink',
     payload: IssueProgramWebLinkCallableRequest(
       programId: programId,
       kind: kind.name,
@@ -198,25 +199,6 @@ class ProgramPlannerRepository {
     }
     throw const FormatException('Invalid planned message payload.');
   }
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
-  );
 }
 
 /// Who a program web link is for.

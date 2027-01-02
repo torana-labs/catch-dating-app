@@ -1,6 +1,5 @@
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
@@ -289,18 +288,11 @@ class UserAnalyticsRepository {
   final FirebaseFunctions _functions;
 
   Future<UserAnalyticsReport> getUserAnalytics(UserAnalyticsQuery query) =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('getUserAnalytics')
-              .call(query.toCallableRequest().toJson());
-          return UserAnalyticsReport.fromCallableData(result.data);
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'load user analytics',
-          resource: 'getUserAnalytics',
-        ),
+      _functions.callServer(
+        'getUserAnalytics',
+        payload: query.toCallableRequest().toJson(),
+        action: 'load user analytics',
+        parse: UserAnalyticsReport.fromCallableData,
       );
 }
 

@@ -1,7 +1,6 @@
 import 'package:catch_bookings/domain/event_entry.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show ManageEventEntryCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -33,25 +32,17 @@ class EventEntryRepository {
     String action, {
     String? entryId,
     String? name,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('manageEventEntry')
-          .call<Object?>(
-            ManageEventEntryCallableRequest(
-              eventId: eventId,
-              action: action,
-              entryId: entryId,
-              name: name,
-            ).toJson(),
-          );
-      return EventEntryView.fromCallableData(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: '$action event entry',
-      resource: 'eventEntries',
-    ),
+  }) => _functions.callServer(
+    'manageEventEntry',
+    payload: ManageEventEntryCallableRequest(
+      eventId: eventId,
+      action: action,
+      entryId: entryId,
+      name: name,
+    ).toJson(),
+    action: '$action event entry',
+    resource: 'eventEntries',
+    parse: EventEntryView.fromCallableData,
   );
 }
 

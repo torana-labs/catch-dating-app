@@ -2,6 +2,7 @@ import 'package:catch_live/domain/event_close_out.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -42,8 +43,9 @@ class EventCloseOutRepository {
     required String? thankYouAtLocal,
     required bool openStayInTouchPicks,
     required bool noShowNote,
-  }) => withBackendErrorContext(
-    () => _functions.httpsCallable('setEventCloseOut').call<Object?>({
+  }) => _functions.tellServer(
+    'setEventCloseOut',
+    payload: {
       'organizerId': organizerId,
       'eventId': eventId,
       'requestId': requestId,
@@ -53,12 +55,9 @@ class EventCloseOutRepository {
           : {'sendAtLocal': thankYouAtLocal},
       'openStayInTouchPicks': openStayInTouchPicks,
       'noShowNote': noShowNote,
-    }),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'close out the event',
-      resource: collection,
-    ),
+    },
+    action: 'close out the event',
+    resource: collection,
   );
 }
 

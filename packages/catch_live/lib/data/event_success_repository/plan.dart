@@ -32,27 +32,15 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
   Future<void> savePlan(
     EventSuccessPlan plan, {
     required DateTime expectedUpdatedAt,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      await functions
-          .httpsCallable('saveEventSuccessPlanSetup')
-          .call<Object?>(
-            SaveEventSuccessPlanSetupCallableRequest(
-              eventId: plan.eventId,
-              expectedUpdatedAtMicros: expectedUpdatedAt.microsecondsSinceEpoch,
-              setup: eventSuccessPlanSetupFields(plan),
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save live event guide',
-      resource: _plansPath,
-    ),
+  }) => _server.tellServer(
+    'saveEventSuccessPlanSetup',
+    payload: SaveEventSuccessPlanSetupCallableRequest(
+      eventId: plan.eventId,
+      expectedUpdatedAtMicros: expectedUpdatedAt.microsecondsSinceEpoch,
+      setup: eventSuccessPlanSetupFields(plan),
+    ).toJson(),
+    action: 'save live event guide',
+    resource: _plansPath,
   );
 
   /// Saves what the event tells its guests by itself and whether they can add
@@ -61,27 +49,15 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
     required String eventId,
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      await functions
-          .httpsCallable('saveEventGuestOptions')
-          .call<Object?>(
-            SaveEventGuestOptionsCallableRequest(
-              eventId: eventId,
-              messages: EventRunMessage.toJson(messages),
-              guestPhotos: guestPhotos,
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save what guests get',
-      resource: _plansPath,
-    ),
+  }) => _server.tellServer(
+    'saveEventGuestOptions',
+    payload: SaveEventGuestOptionsCallableRequest(
+      eventId: eventId,
+      messages: EventRunMessage.toJson(messages),
+      guestPhotos: guestPhotos,
+    ).toJson(),
+    action: 'save what guests get',
+    resource: _plansPath,
   );
 
   /// Adds, edits, removes or reorders one run-of-show step through
@@ -99,35 +75,23 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
     int? atIndex,
     List<String>? orderedStepIds,
     List<EventSuccessPlanStep>? baseSteps,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      await functions
-          .httpsCallable('saveEventPlanStep')
-          .call<Object?>(
-            SaveEventPlanStepCallableRequest(
-              eventId: eventId,
-              requestId: requestId,
-              expectedLiveControlRevision: expectedLiveControlRevision,
-              op: op.name,
-              step: step?.toCommandJson(),
-              stepId: stepId,
-              atIndex: atIndex,
-              orderedStepIds: orderedStepIds,
-              baseSteps: baseSteps
-                  ?.map((step) => step.toCommandJson())
-                  .toList(growable: false),
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save run of show step',
-      resource: _plansPath,
-    ),
+  }) => _server.tellServer(
+    'saveEventPlanStep',
+    payload: SaveEventPlanStepCallableRequest(
+      eventId: eventId,
+      requestId: requestId,
+      expectedLiveControlRevision: expectedLiveControlRevision,
+      op: op.name,
+      step: step?.toCommandJson(),
+      stepId: stepId,
+      atIndex: atIndex,
+      orderedStepIds: orderedStepIds,
+      baseSteps: baseSteps
+          ?.map((step) => step.toCommandJson())
+          .toList(growable: false),
+    ).toJson(),
+    action: 'save run of show step',
+    resource: _plansPath,
   );
 
   /// Changes one crawl stop on the night and, with a [message], tells
@@ -141,30 +105,18 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
     required String title,
     required String? address,
     required String? message,
-  }) => withBackendErrorContext(
-    () async {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      await functions
-          .httpsCallable('changeEventCrawlStop')
-          .call<Object?>(
-            ChangeEventCrawlStopCallableRequest(
-              eventId: eventId,
-              requestId: requestId,
-              expectedLiveControlRevision: expectedLiveControlRevision,
-              stopId: stopId,
-              stop: {'title': title, 'address': address},
-              message: message,
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'change crawl stop',
-      resource: _plansPath,
-    ),
+  }) => _server.tellServer(
+    'changeEventCrawlStop',
+    payload: ChangeEventCrawlStopCallableRequest(
+      eventId: eventId,
+      requestId: requestId,
+      expectedLiveControlRevision: expectedLiveControlRevision,
+      stopId: stopId,
+      stop: {'title': title, 'address': address},
+      message: message,
+    ).toJson(),
+    action: 'change crawl stop',
+    resource: _plansPath,
   );
 
   /// Moves the run of show to [activeStepIndex]. [activeStepIsActivity]
@@ -316,11 +268,7 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
   Future<void> _callLiveAction(
     EventSuccessLiveActionCallableRequest request,
   ) async {
-    final functions = _functions;
-    if (functions == null) {
-      throw StateError('FirebaseFunctions is not configured.');
-    }
-    await functions
+    await _server
         .httpsCallable('controlEventSuccessLive')
         .call(request.toJson());
   }

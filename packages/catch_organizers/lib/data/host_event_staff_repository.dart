@@ -7,6 +7,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -497,8 +498,8 @@ class HostEventStaffRepository {
     required String phoneNumber,
     required DateTime expiresAt,
     HostEventStaffRole role = HostEventStaffRole.checkInOperator,
-  }) => _call(
-    name: 'grantEventStaff',
+  }) => _functions.callServer(
+    'grantEventStaff',
     payload: GrantEventStaffCallableRequest(
       eventId: eventId,
       phoneNumber: phoneNumber,
@@ -512,8 +513,8 @@ class HostEventStaffRepository {
   Future<HostEventStaffList> revoke({
     required String eventId,
     required HostEventStaffMember member,
-  }) => _call(
-    name: 'revokeEventStaff',
+  }) => _functions.callServer(
+    'revokeEventStaff',
     payload: RevokeEventStaffCallableRequest(
       eventId: eventId,
       uid: member.uid,
@@ -521,25 +522,6 @@ class HostEventStaffRepository {
     ).toJson(),
     action: 'revoke event staff access',
     parse: HostEventStaffList.fromCallableData,
-  );
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
   );
 }
 

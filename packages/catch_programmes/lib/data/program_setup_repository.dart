@@ -1,7 +1,7 @@
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
@@ -28,8 +28,8 @@ class ProgramSetupRepository {
   Future<ProgramMutationResult> archiveProgram({
     required String programId,
     required int expectedRevision,
-  }) => _call(
-    name: 'archiveProgram',
+  }) => _functions.callServer(
+    'archiveProgram',
     payload: ArchiveProgramCallableRequest(
       programId: programId,
       expectedRevision: expectedRevision,
@@ -43,8 +43,8 @@ class ProgramSetupRepository {
   Future<ProgramMutationResult> unarchiveProgram({
     required String programId,
     required int expectedRevision,
-  }) => _call(
-    name: 'unarchiveProgram',
+  }) => _functions.callServer(
+    'unarchiveProgram',
     payload: UnarchiveProgramCallableRequest(
       programId: programId,
       expectedRevision: expectedRevision,
@@ -58,8 +58,8 @@ class ProgramSetupRepository {
   Future<({String token, DateTime expiresAt})> issueHouseholdRsvpLink({
     required String programId,
     required String householdId,
-  }) => _call(
-    name: 'issueProgramHouseholdRsvpLink',
+  }) => _functions.callServer(
+    'issueProgramHouseholdRsvpLink',
     payload: IssueProgramHouseholdRsvpLinkCallableRequest(
       programId: programId,
       householdId: householdId,
@@ -84,8 +84,8 @@ class ProgramSetupRepository {
     ({DateTime first, DateTime last, String timezone})? days,
     ({DateTime? day, String timezone})? replyBy,
     Map<String, Object?>? transportSettings,
-  }) => _call(
-    name: 'updateOrganizerProgram',
+  }) => _functions.callServer(
+    'updateOrganizerProgram',
     payload: {
       ...UpdateOrganizerProgramCallableRequest(
         programId: programId,
@@ -127,8 +127,8 @@ class ProgramSetupRepository {
     required String displayName,
     required List<ProgramDutyAssignment> duties,
     required DateTime expiresAt,
-  }) => _call(
-    name: 'inviteProgramStaff',
+  }) => _functions.callServer(
+    'inviteProgramStaff',
     payload: InviteProgramStaffCallableRequest(
       programId: programId,
       phoneNumber: phoneNumber,
@@ -152,8 +152,8 @@ class ProgramSetupRepository {
   Future<ProgramMutationResult> revokeStaffInvite({
     required String programId,
     required String inviteId,
-  }) => _call(
-    name: 'revokeProgramStaffInvite',
+  }) => _functions.callServer(
+    'revokeProgramStaffInvite',
     payload: RevokeProgramStaffInviteCallableRequest(
       programId: programId,
       inviteId: inviteId,
@@ -165,8 +165,8 @@ class ProgramSetupRepository {
   Future<ProgramMutationResult> revokeStaff({
     required String programId,
     required ProgramStaffMember member,
-  }) => _call(
-    name: 'revokeProgramStaff',
+  }) => _functions.callServer(
+    'revokeProgramStaff',
     payload: RevokeProgramStaffCallableRequest(
       programId: programId,
       uid: member.uid,
@@ -178,50 +178,55 @@ class ProgramSetupRepository {
 
   /// `getOrganizerProgram`: program settings, functions, pickup points,
   /// hotels and rollup counts for the manager workspace.
-  Future<OrganizerProgramDetail> getProgram(String programId) => _call(
-    name: 'getOrganizerProgram',
-    payload: ProgramIdCallableRequest(programId: programId).toJson(),
-    action: 'load the program',
-    parse: OrganizerProgramDetail.fromCallableData,
-  );
+  Future<OrganizerProgramDetail> getProgram(String programId) =>
+      _functions.callServer(
+        'getOrganizerProgram',
+        payload: ProgramIdCallableRequest(programId: programId).toJson(),
+        action: 'load the program',
+        parse: OrganizerProgramDetail.fromCallableData,
+      );
 
   /// `listProgramGuestGroups`: every group in the program, including those
   /// with no members, in the server's order (dimension, sort order, label).
   /// The server returns the whole inventory in one response (capped at 500),
   /// so there is no page to follow.
-  Future<List<ProgramGuestGroupRow>> listGuestGroups(String programId) => _call(
-    name: 'listProgramGuestGroups',
-    payload: ProgramIdCallableRequest(programId: programId).toJson(),
-    action: 'load program groups',
-    parse: (value) {
-      final map = requiredMap(value, 'program groups');
-      return mapList(
-        map['groups'],
-        'groups',
-      ).map(ProgramGuestGroupRow.fromMap).toList(growable: false);
-    },
-  );
+  Future<List<ProgramGuestGroupRow>> listGuestGroups(String programId) =>
+      _functions.callServer(
+        'listProgramGuestGroups',
+        payload: ProgramIdCallableRequest(programId: programId).toJson(),
+        action: 'load program groups',
+        parse: (value) {
+          final map = requiredMap(value, 'program groups');
+          return mapList(
+            map['groups'],
+            'groups',
+          ).map(ProgramGuestGroupRow.fromMap).toList(growable: false);
+        },
+      );
 
   /// `listProgramHouseholds`: every household in the program, including
   /// those with no members, in label order (the server returns them
   /// unordered, in one response capped at 500).
-  Future<List<ProgramHouseholdRow>> listHouseholds(String programId) => _call(
-    name: 'listProgramHouseholds',
-    payload: ProgramIdCallableRequest(programId: programId).toJson(),
-    action: 'load program households',
-    parse: (value) {
-      final map = requiredMap(value, 'program households');
-      final households = mapList(
-        map['households'],
-        'households',
-      ).map(ProgramHouseholdRow.fromMap).toList();
-      households.sort((a, b) {
-        final byLabel = a.label.compareTo(b.label);
-        return byLabel != 0 ? byLabel : a.householdId.compareTo(b.householdId);
-      });
-      return List.unmodifiable(households);
-    },
-  );
+  Future<List<ProgramHouseholdRow>> listHouseholds(String programId) =>
+      _functions.callServer(
+        'listProgramHouseholds',
+        payload: ProgramIdCallableRequest(programId: programId).toJson(),
+        action: 'load program households',
+        parse: (value) {
+          final map = requiredMap(value, 'program households');
+          final households = mapList(
+            map['households'],
+            'households',
+          ).map(ProgramHouseholdRow.fromMap).toList();
+          households.sort((a, b) {
+            final byLabel = a.label.compareTo(b.label);
+            return byLabel != 0
+                ? byLabel
+                : a.householdId.compareTo(b.householdId);
+          });
+          return List.unmodifiable(households);
+        },
+      );
 
   /// Without [details] the stored ones stay as they are.
   Future<ProgramMutationResult> upsertFunction({
@@ -235,8 +240,8 @@ class ProgramSetupRepository {
     String? venueNotes,
     String? status,
     ProgramFunctionDetails? details,
-  }) => _call(
-    name: 'upsertProgramFunction',
+  }) => _functions.callServer(
+    'upsertProgramFunction',
     payload: {
       ...UpsertProgramFunctionCallableRequest(
         programId: programId,
@@ -264,8 +269,8 @@ class ProgramSetupRepository {
     required String invitationMode,
     required int expectedRevision,
     List<String>? selectedGuestIds,
-  }) => _call(
-    name: 'applyProgramFunctionInvitations',
+  }) => _functions.callServer(
+    'applyProgramFunctionInvitations',
     payload: ApplyProgramFunctionInvitationsCallableRequest(
       programId: programId,
       functionId: functionId,
@@ -286,8 +291,8 @@ class ProgramSetupRepository {
     int? partySize,
     String? responseNote,
     bool allowUninvited = false,
-  }) => _call(
-    name: 'recordProgramFunctionRsvp',
+  }) => _functions.callServer(
+    'recordProgramFunctionRsvp',
     payload: RecordProgramFunctionRsvpCallableRequest(
       programId: programId,
       functionId: functionId,
@@ -312,8 +317,8 @@ class ProgramSetupRepository {
     String? contactGuestId,
     String? householdId,
     int? expectedRevision,
-  }) => _call(
-    name: 'upsertProgramHousehold',
+  }) => _functions.callServer(
+    'upsertProgramHousehold',
     payload: UpsertProgramHouseholdCallableRequest(
       programId: programId,
       householdId: householdId,
@@ -352,8 +357,8 @@ class ProgramSetupRepository {
     if (clearHotel) {
       payload['hotelId'] = null;
     }
-    return _call(
-      name: 'upsertProgramGuestGroup',
+    return _functions.callServer(
+      'upsertProgramGuestGroup',
       payload: payload,
       action: 'save the group',
       parse: ProgramMutationResult.fromCallableData,
@@ -364,8 +369,8 @@ class ProgramSetupRepository {
     required String programId,
     required String groupId,
     required int expectedRevision,
-  }) => _call(
-    name: 'deleteProgramGuestGroup',
+  }) => _functions.callServer(
+    'deleteProgramGuestGroup',
     payload: DeleteProgramGuestGroupCallableRequest(
       programId: programId,
       groupId: groupId,
@@ -412,8 +417,8 @@ class ProgramSetupRepository {
   Future<ProgramManifestImportResult> _importManifest(
     String callable,
     ImportProgramManifestCallableRequest request,
-  ) => _call(
-    name: callable,
+  ) => _functions.callServer(
+    callable,
     payload: request.toJson(),
     action: request.mode == 'commit'
         ? 'import the manifest'
@@ -433,8 +438,8 @@ class ProgramSetupRepository {
     required String? email,
     required String? householdId,
     required List<String> groupIds,
-  }) => _call(
-    name: 'upsertProgramGuest',
+  }) => _functions.callServer(
+    'upsertProgramGuest',
     payload: {
       'programId': programId,
       'guestId': guest.guestId,
@@ -453,8 +458,8 @@ class ProgramSetupRepository {
 
   /// Guests a later guest list described differently.
   Future<ProgramGuestDifferences> listGuestDifferences(String programId) =>
-      _call(
-        name: 'listProgramGuestDifferences',
+      _functions.callServer(
+        'listProgramGuestDifferences',
         payload: {'programId': programId},
         action: 'list guests with different details',
         parse: ProgramGuestDifferences.fromCallableData,
@@ -466,8 +471,8 @@ class ProgramSetupRepository {
     required String programId,
     required ProgramGuestDifference guest,
     required Map<ProgramGuestField, ProgramGuestFieldOption> choices,
-  }) => _call(
-    name: 'upsertProgramGuest',
+  }) => _functions.callServer(
+    'upsertProgramGuest',
     payload: UpsertProgramGuestCallableRequest(
       programId: programId,
       guestId: guest.guestId,
@@ -494,8 +499,8 @@ class ProgramSetupRepository {
     String? meetingZone,
     String? instructions,
     bool? active,
-  }) => _call(
-    name: 'upsertProgramPickupPoint',
+  }) => _functions.callServer(
+    'upsertProgramPickupPoint',
     payload: UpsertProgramPickupPointCallableRequest(
       programId: programId,
       pickupPointId: pickupPointId,
@@ -523,8 +528,8 @@ class ProgramSetupRepository {
     String? receptionContact,
     String? notes,
     bool? active,
-  }) => _call(
-    name: 'upsertProgramHotel',
+  }) => _functions.callServer(
+    'upsertProgramHotel',
     payload: UpsertProgramHotelCallableRequest(
       programId: programId,
       hotelId: hotelId,
@@ -550,8 +555,8 @@ class ProgramSetupRepository {
     String? phoneE164,
     List<String>? programIds,
     bool? active,
-  }) => _call(
-    name: 'upsertTransportVendor',
+  }) => _functions.callServer(
+    'upsertTransportVendor',
     payload: UpsertTransportVendorCallableRequest(
       organizerId: organizerId,
       vendorId: vendorId,
@@ -584,8 +589,8 @@ class ProgramSetupRepository {
     int luggageUnits = 0,
     List<String> requiredCapabilities = const [],
     bool dedicatedVehicle = false,
-  }) => _call(
-    name: 'upsertProgramTravelLeg',
+  }) => _functions.callServer(
+    'upsertProgramTravelLeg',
     payload: UpsertProgramTravelLegCallableRequest(
       programId: programId,
       guestId: guestId,
@@ -622,8 +627,8 @@ class ProgramSetupRepository {
     required String? destinationLabel,
     required int passengers,
     required int luggageUnits,
-  }) => _call(
-    name: 'upsertProgramTravelLeg',
+  }) => _functions.callServer(
+    'upsertProgramTravelLeg',
     payload: {
       'programId': programId,
       'legId': journey.legId,
@@ -665,8 +670,8 @@ class ProgramSetupRepository {
     required String hotelId,
     required int passengers,
     required int luggageUnits,
-  }) => _call(
-    name: 'upsertProgramTravelLeg',
+  }) => _functions.callServer(
+    'upsertProgramTravelLeg',
     payload: {
       'programId': programId,
       'legId': departure.legId,
@@ -695,8 +700,8 @@ class ProgramSetupRepository {
   Future<ProgramMutationResult> rideTogether({
     required String programId,
     required List<String> legIds,
-  }) => _call(
-    name: 'upsertProgramTravelParty',
+  }) => _functions.callServer(
+    'upsertProgramTravelParty',
     payload: UpsertProgramTravelPartyCallableRequest(
       programId: programId,
       dedicatedVehicle: false,
@@ -704,25 +709,6 @@ class ProgramSetupRepository {
     ).toJson(),
     action: 'keep the guests in one car',
     parse: ProgramMutationResult.fromCallableData,
-  );
-
-  Future<T> _call<T>({
-    required String name,
-    required Map<String, Object?> payload,
-    required String action,
-    required T Function(Object?) parse,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(name)
-          .call<Object?>(payload);
-      return parse(result.data);
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: action,
-      resource: name,
-    ),
   );
 }
 

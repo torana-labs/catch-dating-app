@@ -6,6 +6,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         GetCrossPathsSuggestionsCallableRequest,
@@ -117,44 +118,29 @@ class CrossPathsRepository {
     required String eventId,
     required bool enabled,
     CrossPathsConsentSource source = CrossPathsConsentSource.eventDetail,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('setCrossPathsEventConsent')
-        .call(
-          SetCrossPathsEventConsentCallableRequest(
-            eventId: eventId,
-            enabled: enabled,
-            termsVersion: currentCrossPathsTermsVersion,
-            source: source.wireValue,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'update Cross Paths event consent',
-      resource: _collectionPath,
-    ),
+  }) => _functions.tellServer(
+    'setCrossPathsEventConsent',
+    payload: SetCrossPathsEventConsentCallableRequest(
+      eventId: eventId,
+      enabled: enabled,
+      termsVersion: currentCrossPathsTermsVersion,
+      source: source.wireValue,
+    ).toJson(),
+    action: 'update Cross Paths event consent',
+    resource: _collectionPath,
   );
 
   Future<CrossPathsSuggestionsResponse> getSuggestions({
     required List<String> eventIds,
     required String sessionId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('getCrossPathsSuggestions')
-          .call(
-            GetCrossPathsSuggestionsCallableRequest(
-              eventIds: eventIds,
-              sessionId: sessionId,
-            ).toJson(),
-          );
-      return CrossPathsSuggestionsResponse.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'fetch Cross Paths suggestions',
-      resource: 'getCrossPathsSuggestions',
-    ),
+  }) => _functions.callServer(
+    'getCrossPathsSuggestions',
+    payload: GetCrossPathsSuggestionsCallableRequest(
+      eventIds: eventIds,
+      sessionId: sessionId,
+    ).toJson(),
+    action: 'fetch Cross Paths suggestions',
+    parse: CrossPathsSuggestionsResponse.fromCallableData,
   );
 
   Stream<CrossPathsInvitation?> watchInvitation(String invitationId) =>
@@ -257,66 +243,39 @@ class CrossPathsRepository {
     required String eventId,
     required String recipientUid,
     required String suggestionToken,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('sendCrossPathsInvitation')
-          .call(
-            SendCrossPathsInvitationCallableRequest(
-              eventId: eventId,
-              recipientUid: recipientUid,
-              suggestionToken: suggestionToken,
-            ).toJson(),
-          );
-      return CrossPathsInvitationReceipt.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'send Cross Paths invitation',
-      resource: 'sendCrossPathsInvitation',
-    ),
+  }) => _functions.callServer(
+    'sendCrossPathsInvitation',
+    payload: SendCrossPathsInvitationCallableRequest(
+      eventId: eventId,
+      recipientUid: recipientUid,
+      suggestionToken: suggestionToken,
+    ).toJson(),
+    action: 'send Cross Paths invitation',
+    parse: CrossPathsInvitationReceipt.fromCallableData,
   );
 
   Future<CrossPathsInvitationReceipt> respondToInvitation({
     required String invitationId,
     required bool accept,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('respondCrossPathsInvitation')
-          .call(
-            RespondCrossPathsInvitationCallableRequest(
-              invitationId: invitationId,
-              decision: accept ? 'accept' : 'decline',
-            ).toJson(),
-          );
-      return CrossPathsInvitationReceipt.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'respond to Cross Paths invitation',
-      resource: 'respondCrossPathsInvitation',
-    ),
+  }) => _functions.callServer(
+    'respondCrossPathsInvitation',
+    payload: RespondCrossPathsInvitationCallableRequest(
+      invitationId: invitationId,
+      decision: accept ? 'accept' : 'decline',
+    ).toJson(),
+    action: 'respond to Cross Paths invitation',
+    parse: CrossPathsInvitationReceipt.fromCallableData,
   );
 
   Future<CrossPathsInvitationReceipt> cancelInvitationOrPlan(
     String invitationId,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('cancelCrossPathsInvitationOrPlan')
-          .call(
-            CancelCrossPathsInvitationOrPlanCallableRequest(
-              invitationId: invitationId,
-            ).toJson(),
-          );
-      return CrossPathsInvitationReceipt.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'cancel Cross Paths invitation or plan',
-      resource: 'cancelCrossPathsInvitationOrPlan',
-    ),
+  ) => _functions.callServer(
+    'cancelCrossPathsInvitationOrPlan',
+    payload: CancelCrossPathsInvitationOrPlanCallableRequest(
+      invitationId: invitationId,
+    ).toJson(),
+    action: 'cancel Cross Paths invitation or plan',
+    parse: CrossPathsInvitationReceipt.fromCallableData,
   );
 }
 

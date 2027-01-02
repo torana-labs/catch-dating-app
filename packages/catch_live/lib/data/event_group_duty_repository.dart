@@ -8,6 +8,7 @@ import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_group_duties_callable_request.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,30 +23,22 @@ class EventGroupDutyRepository {
   final FirebaseFunctions _functions;
 
   Future<EventGroupDuties> read(EventGroupDutyRead read) =>
-      withBackendErrorContext(
-        () async {
-          final response = await _functions
-              .httpsCallable('getEventGroupDuties')
-              .call<Object?>(
-                GetEventGroupDutiesCallableRequest(
-                  context: {
-                    'mode': 'live',
-                    'organizerId': read.organizerId,
-                    'eventId': read.eventId,
-                  },
-                ).toJson(),
-              );
-          return EventGroupDuties.fromCallableData(
-            response.data,
-            organizerId: read.organizerId,
-            eventId: read.eventId,
-            actorUid: read.session.uid,
-          );
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'load your groups',
-          resource: 'eventStaffGrants',
+      _functions.callServer(
+        'getEventGroupDuties',
+        payload: GetEventGroupDutiesCallableRequest(
+          context: {
+            'mode': 'live',
+            'organizerId': read.organizerId,
+            'eventId': read.eventId,
+          },
+        ).toJson(),
+        action: 'load your groups',
+        resource: 'eventStaffGrants',
+        parse: (data) => EventGroupDuties.fromCallableData(
+          data,
+          organizerId: read.organizerId,
+          eventId: read.eventId,
+          actorUid: read.session.uid,
         ),
         mapper: mapMissingCallableAsUnavailable,
       );

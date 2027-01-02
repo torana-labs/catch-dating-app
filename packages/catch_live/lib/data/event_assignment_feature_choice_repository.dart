@@ -1,7 +1,7 @@
 import 'package:catch_live/domain/event_assignment_feature_choice.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/list_event_assignment_feature_choices_callable_request.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -32,22 +32,14 @@ class EventAssignmentFeatureChoiceRepository
 
   @override
   Future<EventAssignmentFeatureChoices> list(String eventId) =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('listEventAssignmentFeatureChoices')
-              .call<Object?>(
-                ListEventAssignmentFeatureChoicesCallableRequest(
-                  eventId: eventId,
-                ).toJson(),
-              );
-          return EventAssignmentFeatureChoices.fromJson(result.data, eventId);
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'review own event matching answers',
-          resource: 'eventAssignmentFeatureConsents',
-        ),
+      _functions.callServer(
+        'listEventAssignmentFeatureChoices',
+        payload: ListEventAssignmentFeatureChoicesCallableRequest(
+          eventId: eventId,
+        ).toJson(),
+        action: 'review own event matching answers',
+        resource: 'eventAssignmentFeatureConsents',
+        parse: (data) => EventAssignmentFeatureChoices.fromJson(data, eventId),
         mapper: mapMissingCallableAsUnavailable,
       );
 
@@ -57,19 +49,20 @@ class EventAssignmentFeatureChoiceRepository
     required EventAssignmentFeatureChoice choice,
     required bool grant,
     required String requestId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('setEventAssignmentFeatureConsent')
-          .call<Object?>({
-            'eventId': eventId,
-            'featureId': choice.featureId,
-            'responseId': choice.responseId,
-            'decision': grant ? 'grant' : 'withdraw',
-            'expectedRevision': choice.revision,
-            'requestId': requestId,
-          });
-      final body = result.data;
+  }) => _functions.callServer(
+    'setEventAssignmentFeatureConsent',
+    payload: {
+      'eventId': eventId,
+      'featureId': choice.featureId,
+      'responseId': choice.responseId,
+      'decision': grant ? 'grant' : 'withdraw',
+      'expectedRevision': choice.revision,
+      'requestId': requestId,
+    },
+    action: 'save event matching permission',
+    resource: 'eventAssignmentFeatureConsents',
+    parse: (data) {
+      final body = data;
       if (body is! Map ||
           body['eventId'] != eventId ||
           body['featureId'] != choice.featureId ||
@@ -81,11 +74,6 @@ class EventAssignmentFeatureChoiceRepository
         throw const FormatException('Invalid matching decision response.');
       }
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save event matching permission',
-      resource: 'eventAssignmentFeatureConsents',
-    ),
     mapper: mapMissingCallableAsUnavailable,
   );
 }

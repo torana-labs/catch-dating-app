@@ -5,6 +5,7 @@ import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -142,21 +143,13 @@ class HostTrackingSettingsRepository {
 
   Future<HostTrackingSettings> save(
     SetOrganizerTrackingSettingsCallableRequest request,
-  ) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('setOrganizerTrackingSettings')
-          .call<Object?>(request.toJson());
-      return HostTrackingSettings.fromResponse(
-        result.data,
-        request.organizerId,
-      );
-    },
-    context: BackendErrorContext(
-      service: BackendService.functions,
-      action: 'setOrganizerTrackingSettings',
-      resource: request.organizerId,
-    ),
+  ) => _functions.callServer(
+    'setOrganizerTrackingSettings',
+    payload: request.toJson(),
+    action: 'setOrganizerTrackingSettings',
+    resource: request.organizerId,
+    parse: (data) =>
+        HostTrackingSettings.fromResponse(data, request.organizerId),
   );
 }
 

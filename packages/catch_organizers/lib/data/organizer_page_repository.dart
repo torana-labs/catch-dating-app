@@ -6,6 +6,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -103,15 +104,11 @@ class OrganizerPageRepository {
   );
 
   Future<void> _changeNotes(ManageOrganizerOwnerPageCallableRequest request) =>
-      withBackendErrorContext(
-        () => _functions
-            .httpsCallable('manageOrganizerOwnerPage')
-            .call<Object?>(request.toJson()),
-        context: BackendErrorContext(
-          service: BackendService.functions,
-          action: request.action,
-          resource: 'organizers',
-        ),
+      _functions.tellServer(
+        'manageOrganizerOwnerPage',
+        payload: request.toJson(),
+        action: request.action,
+        resource: 'organizers',
       );
 
   Stream<T?> _watch<T>(

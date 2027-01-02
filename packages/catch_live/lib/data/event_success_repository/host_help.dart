@@ -40,45 +40,23 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
     required Event event,
     required PublicProfile target,
     String? note,
-  }) => withBackendErrorContext(
-    () {
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      return functions
-          .httpsCallable('submitEventSuccessWingmanRequest')
-          .call(
-            SubmitEventSuccessWingmanRequestCallableRequest(
-              eventId: event.id,
-              targetUid: target.uid,
-              note: _trimToNull(note),
-            ).toJson(),
-          );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'save event host help request',
-      resource: _wingmanRequestsPath,
-    ),
+  }) => _server.tellServer(
+    'submitEventSuccessWingmanRequest',
+    payload: SubmitEventSuccessWingmanRequestCallableRequest(
+      eventId: event.id,
+      targetUid: target.uid,
+      note: _trimToNull(note),
+    ).toJson(),
+    action: 'save event host help request',
+    resource: _wingmanRequestsPath,
   );
 
   Future<void> withdrawWingmanRequest({required Event event}) =>
-      withBackendErrorContext(
-        () {
-          final functions = _functions;
-          if (functions == null) {
-            throw StateError('FirebaseFunctions is not configured.');
-          }
-          return functions
-              .httpsCallable('withdrawEventSuccessWingmanRequest')
-              .call(EventIdCallableRequest(eventId: event.id).toJson());
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'withdraw event host help request',
-          resource: _wingmanRequestsPath,
-        ),
+      _server.tellServer(
+        'withdrawEventSuccessWingmanRequest',
+        payload: EventIdCallableRequest(eventId: event.id).toJson(),
+        action: 'withdraw event host help request',
+        resource: _wingmanRequestsPath,
       );
 
   Future<List<PublicProfile>> fetchWingmanRequestCandidates({
@@ -87,11 +65,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
   }) => withBackendErrorContext(
     () async {
       if (currentUser.uid.trim().isEmpty) return const <PublicProfile>[];
-      final functions = _functions;
-      if (functions == null) {
-        throw StateError('FirebaseFunctions is not configured.');
-      }
-      final result = await functions
+      final result = await _server
           .httpsCallable('fetchEventSuccessWingmanCandidates')
           .call<Object?>(EventIdCallableRequest(eventId: eventId).toJson());
       return FetchEventSuccessWingmanCandidatesCallableResponse.fromCallableData(

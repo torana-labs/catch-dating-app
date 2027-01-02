@@ -1,6 +1,7 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show ExportEventReportCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -32,23 +33,16 @@ class EventReportRepository {
     required String organizerId,
     required String eventId,
     required EventReport report,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable(
-            _callable,
-            options: HttpsCallableOptions(
-              timeout: const Duration(seconds: 120),
-            ),
-          )
-          .call<Object?>(
-            ExportEventReportCallableRequest(
-              organizerId: organizerId,
-              eventId: eventId,
-              report: report.name,
-            ).toJson(),
-          );
-      if (result.data case {
+  }) => _functions.callServer(
+    _callable,
+    payload: ExportEventReportCallableRequest(
+      organizerId: organizerId,
+      eventId: eventId,
+      report: report.name,
+    ).toJson(),
+    action: 'export an event report',
+    parse: (data) {
+      if (data case {
         'fileName': final String fileName,
         'csv': final String csv,
       }) {
@@ -56,11 +50,7 @@ class EventReportRepository {
       }
       throw const FormatException('Invalid event report response.');
     },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'export an event report',
-      resource: _callable,
-    ),
+    options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
     mapper: _exportError,
   );
 

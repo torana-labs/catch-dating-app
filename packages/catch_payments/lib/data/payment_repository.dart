@@ -15,6 +15,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/server_call.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
@@ -128,14 +129,14 @@ class PaymentRepository {
     String? crossPathsPairHoldId,
   }) async {
     _requireCurrentSession();
-    final result = await _createStripeCheckoutSession(
+    final answer = await _createStripeCheckoutSession(
       eventId: eventId,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
       crossPathsPairHoldId: crossPathsPairHoldId,
     );
     _requireCurrentSession();
-    final session = _parseStripeCheckoutResponse(result.data);
+    final session = _parseStripeCheckoutResponse(answer);
     final opened = await withBackendErrorContext(
       () => _externalUrlLauncher(
         session.checkoutUrl,
@@ -175,22 +176,16 @@ class PaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('signUpForFreeEvent')
-        .call(
-          EventBookingCallableRequest(
-            eventId: eventId,
-            inviteCode: inviteCode,
-            inviteLinkId: inviteLinkId,
-            crossPathsPairHoldId: crossPathsPairHoldId,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'book an event',
-      resource: 'events',
-    ),
+  }) => _functions.tellServer(
+    'signUpForFreeEvent',
+    payload: EventBookingCallableRequest(
+      eventId: eventId,
+      inviteCode: inviteCode,
+      inviteLinkId: inviteLinkId,
+      crossPathsPairHoldId: crossPathsPairHoldId,
+    ).toJson(),
+    action: 'book an event',
+    resource: 'events',
     mapper: _eventBookingErrorMapper(
       fallbackMessage: 'Unable to book this event right now.',
     ),
@@ -261,27 +256,22 @@ class PaymentRepository {
     }
   }
 
-  Future<HttpsCallableResult<Object?>> _createStripeCheckoutSession({
+  Future<Object?> _createStripeCheckoutSession({
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('createStripeCheckoutSession')
-        .call<Object?>(
-          CreateStripeCheckoutSessionCallableRequest(
-            eventId: eventId,
-            inviteCode: inviteCode?.trim(),
-            inviteLinkId: inviteLinkId?.trim(),
-            crossPathsPairHoldId: crossPathsPairHoldId?.trim(),
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create Stripe checkout session',
-      resource: 'payments',
-    ),
+  }) => _functions.callServer(
+    'createStripeCheckoutSession',
+    payload: CreateStripeCheckoutSessionCallableRequest(
+      eventId: eventId,
+      inviteCode: inviteCode?.trim(),
+      inviteLinkId: inviteLinkId?.trim(),
+      crossPathsPairHoldId: crossPathsPairHoldId?.trim(),
+    ).toJson(),
+    action: 'create Stripe checkout session',
+    resource: 'payments',
+    parse: (data) => data,
     mapper: _paymentErrorMapper(
       fallbackMessage: 'Unable to start Stripe checkout.',
     ),
