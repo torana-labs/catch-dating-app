@@ -20,7 +20,11 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
     );
     return CatchSheet.sections([
       if (session.hasError)
-        CatchLocalizedErrorBanner(session.error!)
+        CatchLocalizedErrorBanner(
+          session.error!,
+          title: context.l10n.eventMatchingFailed,
+          onRetry: () => ref.invalidate(authenticatedSessionProvider),
+        )
       else
         EventAssignmentFeatureChoicesSection(
           key: ValueKey((eventId, session.value)),

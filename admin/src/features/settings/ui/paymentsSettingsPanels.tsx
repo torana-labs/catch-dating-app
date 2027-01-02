@@ -1,25 +1,28 @@
 import {monthDay} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
-import {currencyExponent, currencySymbol, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
+import {fieldCurrency, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import {
   CatchButton,
   CatchCheckboxInput,
   CatchDialog,
   CatchField,
-  CatchStack,
   CatchIndexRow,
+  CatchMoneyField,
+  CatchNumberField,
   CatchSection,
+  CatchStack,
   CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {MoneySettings} from "../api/paymentSettingsRepository";
 import {
-  parseTermsField,
   revisionChanges,
+  termsFieldProblem,
   termsFields,
   termsSummaryRows,
   type TermsField,
+  type TermsValue,
 } from "../model/commercialTermsForm";
 import type {CommercialTermsController} from "../controllers/useCommercialTermsController";
 import type {PaymentSettingsController} from "../controllers/usePaymentSettingsController";
@@ -115,8 +118,7 @@ function percentOf(basisPoints: number): string {
 }
 
 /** The platform's own amounts (terms, partner payouts) are in the home currency. */
-const homeSymbol = currencySymbol(homeCurrency).trim();
-const homeMinorPerMajor = 10 ** currencyExponent(homeCurrency);
+const home = fieldCurrency(homeCurrency);
 
 function homeAmount(minor: number): string {
   return formatHomeAmount(minor, {whole: true});
@@ -349,35 +351,36 @@ function groups(fields: readonly TermsField[]): Array<[string, TermsField[]]> {
   return [...byGroup.entries()];
 }
 
-function TermsFieldInput({field, value, onChange}: {field: TermsField; value: string; onChange: (text: string) => void}) {
+function TermsFieldInput({field, value, onChange}: {field: TermsField; value: TermsValue; onChange: (value: TermsValue) => void}) {
   if (field.kind === "choice") {
+    const options = field.options ?? [];
     return (
       <CatchField
         helperText={field.helperText}
-        onChanged={(next) => onChange(next ?? "")}
-        itemLabelBuilder={(option) => field.options?.find((entry) => entry.value === option)?.label ?? option}
-        values={(field.options ?? []).map((option) => option.value)}
+        onChanged={(next) => onChange(options.find((option) => String(option.value) === next)?.value ?? null)}
+        itemLabelBuilder={(next) => options.find((option) => String(option.value) === next)?.label ?? next}
+        values={options.map((option) => String(option.value))}
         recipe="select"
         title={field.label}
-        value={value}
+        value={String(value ?? "")}
       />
     );
   }
-  const parsed = value.trim() === "" && field.kind !== "moneyOrNoCap" ? null : parseTermsField(field.id, value);
-  const errorText = parsed && "error" in parsed ? parsed.error : undefined;
-  return (
-    <CatchField
-      errorText={errorText}
-      helperText={errorText ? undefined : field.helperText}
-      keyboardType="decimal"
-      onChanged={onChange}
-      prefixText={field.kind === "money" || field.kind === "moneyOrNoCap" ? homeSymbol : undefined}
-      recipe="input"
-      suffixText={field.kind === "percent" ? "%" : field.kind === "days" ? "days" : undefined}
-      title={field.label}
-      value={value}
-    />
-  );
+  const number = typeof value === "number" ? value : null;
+  const shared = {error: number === null ? undefined : termsFieldProblem(field.id, number), help: field.helperText, label: field.label};
+  switch (field.kind) {
+    case "percent": return <PercentField {...shared} basisPoints={number} onChanged={onChange} />;
+    case "days": return <CatchNumberField {...shared} onChanged={onChange} unit="days" value={number} />;
+    default: return <CatchMoneyField {...shared} amount={number} currency={home} onChanged={onChange} />;
+  }
+}
+
+/** A percentage to two decimals, in the basis points terms and settings store. */
+function PercentField({basisPoints, onChanged, ...field}: {
+  label: string; help?: string; error?: string | null; basisPoints: number | null; onChanged: (basisPoints: number | null) => void;
+}) {
+  return <CatchNumberField {...field} decimals={2} onChanged={(percent) => onChanged(percent === null ? null : Math.round(percent * 100))}
+    unit="%" value={basisPoints === null ? null : basisPoints / 100} />;
 }
 
 /** Platform or one organizer's terms: edit, review the change, save it with a reason. */
@@ -458,7 +461,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
                     />
                   ) : null}
                   {!organizer || own ? (
-                    <TermsFieldInput field={field} onChange={(text) => controller.setField(field.id, text)} value={editor.draft[field.id] ?? ""} />
+                    <TermsFieldInput field={field} onChange={(value) => controller.setField(field.id, value)} value={editor.draft[field.id] ?? null} />
                   ) : (
                     <Row subtitle={`Platform: ${inherited.find((row) => row.id === field.id)?.value ?? "Not set"}`} title={field.label} />
                   )}
@@ -598,35 +601,29 @@ const roleOptions: MoneySettings["nominatorCredit"]["earningRoles"] = ["partner"
 
 function CreditEditor({controller, settings, onDone}: {controller: PaymentSettingsController; settings: MoneySettings; onDone: () => void}) {
   const credit = settings.nominatorCredit;
-  const [rate, setRate] = useState(String(credit.rateBasisPoints / 100));
-  const [months, setMonths] = useState(String(credit.months));
-  const [lapse, setLapse] = useState(String(credit.lapseDays));
-  const [minimum, setMinimum] = useState(String(credit.minimumPayoutMinor / homeMinorPerMajor));
-  const [payoutDay, setPayoutDay] = useState(String(credit.payoutDayOfMonth));
-  const [dueDay, setDueDay] = useState(String(settings.billDueDayOfMonth));
+  const [rate, setRate] = useState<number | null>(credit.rateBasisPoints);
+  const [months, setMonths] = useState<number | null>(credit.months);
+  const [lapse, setLapse] = useState<number | null>(credit.lapseDays);
+  const [minimum, setMinimum] = useState<number | null>(credit.minimumPayoutMinor);
+  const [payoutDay, setPayoutDay] = useState<number | null>(credit.payoutDayOfMonth);
+  const [dueDay, setDueDay] = useState<number | null>(settings.billDueDayOfMonth);
   const [roles, setRoles] = useState(credit.earningRoles);
-  const number = (text: string) => Number(text.split(homeSymbol).join("").replace(/[,%\s]/gu, ""));
+  const within = (value: number | null, min: number, max: number) => value !== null && value >= min && value <= max;
   const errors = [
-    !(number(rate) >= 0 && number(rate) <= 50) ? "Credit is a percentage from 0 to 50." : null,
-    !(Number.isInteger(number(months)) && number(months) >= 1 && number(months) <= 60) ? "Months is a whole number from 1 to 60." : null,
-    !(Number.isInteger(number(lapse)) && number(lapse) >= 1 && number(lapse) <= 365) ? "Lapse is a whole number of days from 1 to 365." : null,
-    !(number(minimum) >= 0) ? `The minimum payout is an amount in ${homeCurrency}.` : null,
-    !(Number.isInteger(number(payoutDay)) && number(payoutDay) >= 1 && number(payoutDay) <= 28) ? "The payout day is from 1 to 28." : null,
-    !(Number.isInteger(number(dueDay)) && number(dueDay) >= 1 && number(dueDay) <= 28) ? "The due day is from 1 to 28." : null,
+    within(rate, 0, 5000) ? null : "Credit is a percentage from 0 to 50.",
+    within(months, 1, 60) ? null : "Months is a whole number from 1 to 60.",
+    within(lapse, 1, 365) ? null : "Lapse is a whole number of days from 1 to 365.",
+    minimum === null ? `The minimum payout is an amount in ${homeCurrency}.` : null,
+    within(payoutDay, 1, 28) ? null : "The payout day is from 1 to 28.",
+    within(dueDay, 1, 28) ? null : "The due day is from 1 to 28.",
   ].filter((error): error is string => error !== null);
   const save = async () => {
+    if (rate === null || months === null || lapse === null || minimum === null || payoutDay === null || dueDay === null) return;
     const saved = await controller.save((current) => ({
       ...current,
-      billDueDayOfMonth: number(dueDay),
-      nominatorCredit: {
-        ...current.nominatorCredit,
-        rateBasisPoints: Math.round(number(rate) * 100),
-        months: number(months),
-        lapseDays: number(lapse),
-        minimumPayoutMinor: Math.round(number(minimum) * homeMinorPerMajor),
-        payoutDayOfMonth: number(payoutDay),
-        earningRoles: roles,
-      },
+      billDueDayOfMonth: dueDay,
+      nominatorCredit: {...current.nominatorCredit, rateBasisPoints: rate, months, lapseDays: lapse, minimumPayoutMinor: minimum,
+        payoutDayOfMonth: payoutDay, earningRoles: roles},
     }));
     if (saved) onDone();
   };
@@ -635,11 +632,11 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
       <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: onDone}} kicker="Settings · Payments" title="Partner credit and bills" />
       <CatchStack gap={28}>
         <CatchSection title="Partner credit">
-          <CatchField keyboardType="decimal" onChanged={setRate} recipe="input" suffixText="%" title={`Credit, of what the organizer pays ${brand.name} before GST`} value={rate} />
-          <CatchField keyboardType="number" onChanged={setMonths} recipe="input" suffixText="months" title="For, from their first paid bill" value={months} />
-          <CatchField keyboardType="number" onChanged={setLapse} recipe="input" suffixText="days" title="A nomination lapses after" value={lapse} />
-          <CatchField keyboardType="decimal" onChanged={setMinimum} prefixText={homeSymbol} recipe="input" title="Smallest payout; less rolls over" value={minimum} />
-          <CatchField keyboardType="number" onChanged={setPayoutDay} recipe="input" title="Paid on this day of the month" value={payoutDay} />
+          <PercentField basisPoints={rate} label={`Credit, of what the organizer pays ${brand.name} before GST`} onChanged={setRate} />
+          <CatchNumberField label="For, from their first paid bill" onChanged={setMonths} unit="months" value={months} />
+          <CatchNumberField label="A nomination lapses after" onChanged={setLapse} unit="days" value={lapse} />
+          <CatchMoneyField amount={minimum} currency={home} label="Smallest payout; less rolls over" onChanged={setMinimum} />
+          <CatchNumberField label="Paid on this day of the month" onChanged={setPayoutDay} value={payoutDay} />
           {roleOptions.map((role) => (
             <CatchCheckboxInput
               key={role}
@@ -650,7 +647,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
           ))}
         </CatchSection>
         <CatchSection title="Bills">
-          <CatchField keyboardType="number" onChanged={setDueDay} recipe="input" title="Bills are due on this day of the next month" value={dueDay} />
+          <CatchNumberField label="Bills are due on this day of the next month" onChanged={setDueDay} value={dueDay} />
         </CatchSection>
         {errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{errors.join(" ")}</CatchText> : null}
         {controller.saveError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.saveError}</CatchText> : null}

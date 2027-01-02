@@ -7,6 +7,7 @@ import {
   type CatchFormat,
   CatchIndexRow,
   CatchNotice,
+  CatchNumberField,
   CatchSection,
   CatchSkeleton,
   CatchStack,
@@ -184,7 +185,7 @@ function ScoreForm({board, names, note, start, onSend, onCancel}: {
   board: EventBoard; names: string[]; note: string; start: number[] | null;
   onSend: (scores: number[]) => void; onCancel: (() => void) | null;
 }) {
-  const [typed, setTyped] = useState(() => [0, 1].map((side) => start ? String(start[side]) : ""));
+  const [typed, setTyped] = useState(() => [0, 1].map((side) => start?.[side] ?? null));
   const [problem, setProblem] = useState("");
   const submit = () => {
     const scores = typedScores(typed);
@@ -198,9 +199,9 @@ function ScoreForm({board, names, note, start, onSend, onCancel}: {
         <CatchStack gap={12}>
           <CatchText as="h2" variant="title-bar">{copy.enterTitle}</CatchText>
           {names.map((name, side) => (
-            <CatchField errorText={side === 1 ? problem || null : null} key={side} keyboardType="number" maxLength={4}
+            <CatchNumberField error={side === 1 ? problem || null : null} key={side} label={name}
               onChanged={(value) => { setProblem(""); setTyped((now) => now.map((old, index) => index === side ? value : old)); }}
-              recipe="input" title={name} value={typed[side]} />
+              value={typed[side] ?? null} />
           ))}
           <CatchText tone="secondary" variant="body-small">{note}</CatchText>
           <CatchStack direction="row" gap={8} wrap>

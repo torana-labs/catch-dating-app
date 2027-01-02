@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.pane_edge_scope",
+  "symbol": "CatchPaneEdgeScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_pane_edge_viewport.dart",
+  "summary": "Tells a screen's top bar where the first pane starts. CatchScreen provides it and the first pane reports to it.",
+  "states": [
+    "list-beside-detail",
+    "one-pane"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "PaneEdge",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "Where the panes start reaches the bar the frame draws over them, so no screen says it twice."
+  }
+}

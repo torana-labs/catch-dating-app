@@ -1,6 +1,15 @@
 import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
+  CatchButton,
+  CatchDateField,
+  CatchEmptyState,
+  CatchField,
+  CatchIndexRow,
+  CatchNumberField,
+  CatchSection,
+  CatchSheet,
+  CatchStack,
+  CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
@@ -86,26 +95,21 @@ function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachCo
   );
 }
 
-function number(value: string): number {
-  return value.trim() === "" ? Number.NaN : Number(value);
-}
-
 function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachController; onClose: () => void}) {
   const current = controller.status.data?.policy;
   const [timeZone, setTimeZone] = useState(current?.timeZone ?? "Asia/Kolkata");
-  const [rampStartsOn, setRampStartsOn] = useState(current?.rampStartsOn ?? new Date().toISOString().slice(0, 10));
-  const [starting, setStarting] = useState(String(current?.startingDailyCap ?? ""));
-  const [weekly, setWeekly] = useState(String(current?.weeklyIncrease ?? ""));
-  const [maximum, setMaximum] = useState(String(current?.maximumDailyCap ?? ""));
-  const [followUp, setFollowUp] = useState(String(current?.followUpDays ?? ""));
+  const [rampStartsOn, setRampStartsOn] = useState<string | null>(current?.rampStartsOn ?? new Date().toISOString().slice(0, 10));
+  const [starting, setStarting] = useState(current?.startingDailyCap ?? null);
+  const [weekly, setWeekly] = useState(current?.weeklyIncrease ?? null);
+  const [maximum, setMaximum] = useState(current?.maximumDailyCap ?? null);
+  const [followUp, setFollowUp] = useState(current?.followUpDays ?? null);
   const [problem, setProblem] = useState("");
   const save = async () => {
-    const policy: SalesOutreachPolicy = {timeZone: timeZone.trim(), rampStartsOn, startingDailyCap: number(starting),
-      weeklyIncrease: number(weekly), maximumDailyCap: number(maximum), followUpDays: number(followUp)};
-    const counts = [policy.startingDailyCap, policy.weeklyIncrease, policy.maximumDailyCap, policy.followUpDays];
-    if (counts.some((value) => !Number.isInteger(value) || value < 0)) {
-      setProblem("Enter whole numbers of zero or more."); return;
+    if (!rampStartsOn || starting === null || weekly === null || maximum === null || followUp === null) {
+      setProblem("Fill in every date and number."); return;
     }
+    const policy: SalesOutreachPolicy = {timeZone: timeZone.trim(), rampStartsOn, startingDailyCap: starting,
+      weeklyIncrease: weekly, maximumDailyCap: maximum, followUpDays: followUp};
     if (policy.maximumDailyCap < policy.startingDailyCap) {
       setProblem("The most per day can't be lower than the starting limit."); return;
     }
@@ -120,11 +124,11 @@ function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachCo
           The limit counts new conversations a day. It starts low and rises each week up to the most per day.
         </CatchText>
         <CatchField recipe="input" title="Time zone" value={timeZone} onChanged={setTimeZone} inputHint="Asia/Kolkata" />
-        <CatchField recipe="input" title="Ramp starts on" keyboardType="date" value={rampStartsOn} onChanged={setRampStartsOn} />
-        <CatchField recipe="input" title="Starting limit per day" keyboardType="number" value={starting} onChanged={setStarting} />
-        <CatchField recipe="input" title="Added each week" keyboardType="number" value={weekly} onChanged={setWeekly} />
-        <CatchField recipe="input" title="Most per day" keyboardType="number" value={maximum} onChanged={setMaximum} />
-        <CatchField recipe="input" title="Days before a follow-up" keyboardType="number" value={followUp} onChanged={setFollowUp} />
+        <CatchDateField label="Ramp starts on" value={rampStartsOn} onChanged={setRampStartsOn} />
+        <CatchNumberField label="Starting limit per day" value={starting} onChanged={setStarting} />
+        <CatchNumberField label="Added each week" value={weekly} onChanged={setWeekly} />
+        <CatchNumberField label="Most per day" value={maximum} onChanged={setMaximum} />
+        <CatchNumberField label="Days before a follow-up" value={followUp} onChanged={setFollowUp} />
         {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
       </CatchStack>
     </CatchSheet>

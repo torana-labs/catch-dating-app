@@ -94,9 +94,8 @@ export function finalPlaces(board: EventBoard): Array<{entryId: string; place: n
 }
 
 /** The score as the match's sides read, when both are typed as whole numbers. */
-export function typedScores(values: readonly string[]): [number, number] | null {
-  const scores = values.map((value) => /^\d{1,4}$/u.test(value.trim()) ? Number(value) : null);
-  return scores.length === 2 && scores[0] != null && scores[1] != null ? [scores[0], scores[1]] : null;
+export function typedScores([ours, theirs]: readonly (number | null)[]): [number, number] | null {
+  return ours != null && theirs != null && Math.max(ours, theirs) <= 9999 ? [ours, theirs] : null;
 }
 
 /** Whether a score settles a match under the event's own setting for a draw. */

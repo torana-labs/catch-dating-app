@@ -91,6 +91,8 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
     // The answer being saved belongs to the person shown, so the arrows to the
     // next one wait for it.
     'apps/host/lib/forms/response_screen.dart',
+    // What can be done with a membership next depends on the change that runs.
+    'apps/consumer/lib/memberships/host_membership_section.dart',
     // The bookmark is what saves, and an icon in a top bar can't show it.
     'packages/catch_pages/lib/event/event_detail_screen.dart',
   };

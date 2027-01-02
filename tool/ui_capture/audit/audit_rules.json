@@ -17,7 +17,8 @@
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
     "weights": [400, 500, 600, 700, 760],
-    "pairs": ["48/760", "38/760", "30/760", "24/760", "20/760", "38/600", "28/600", "20/600", "17/700", "17/600", "17/400", "16/600", "16/400", "15/600", "15/400", "14/600", "14/500", "14/400", "13/600", "13/500", "13/400", "12/700"],
+    "pairs": ["48/760", "38/760", "30/760", "24/760", "20/760", "38/600", "28/600", "20/600", "17/700", "17/600", "17/400", "16/600", "16/400", "15/600", "15/400", "14/600", "14/500", "14/400", "13/600", "13/500", "13/400", "12/700", "19/400"],
+    "variantSizes": {"bodyLead": [19]},
     "barTitleVariant": "titleTopBar",
     "barTitleSizes": [20],
     "skipOwnersContaining": ["Avatar"]
@@ -68,7 +69,6 @@
     "sheetTitle": "CatchSheetHeader",
     "expected": {
       "event_team_link_error": "A link opens with no page behind it. The message itself says where to go on.",
-      "event_team_link_loading": "A link opens with no page behind it, and goes on to the event's page.",
       "event_team_link_not_found": "A link opens with no page behind it. The message itself says where to go on.",
       "host_startup_loading": "The app is still starting: there is no page yet.",
       "host_startup_route_loading": "The app is still starting: there is no page yet.",
@@ -181,7 +181,7 @@
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},
       {"check": "looseRow", "points": 2},
-      {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
+      {"check": "size", "points": 1, "variants": ["displayXs", "displayXl"]}
     ],
     "kit": [
       {"check": "bar20"},

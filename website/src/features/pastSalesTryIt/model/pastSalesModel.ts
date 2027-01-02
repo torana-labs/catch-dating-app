@@ -1,7 +1,6 @@
 import {dayKey} from "@catch/web-data/dates";
 import {activeMarket} from "@content/markets";
 import type {TryItInput, TryItResponse} from "../../../shared/api/tryItCommands";
-import {parseLastEventNumber} from "../../marketing/model/lastEventReportModel";
 
 /**
  * Reports' export upload (sales.import-past) as plain values: which files
@@ -44,27 +43,27 @@ export function pastSalesBase64(bytes: Uint8Array): string {
 
 /** The most each amount field takes, as the command's limits allow. */
 export const pastSalesInputLimits = {
-  /** The ticket price for rows with no amount, in rupees. */
-  ticketPrice: 1_000_000,
+  /** The ticket price for rows with no amount, in paise. */
+  ticketPrice: 100_000_000,
   /** The current tool's fee, as a percentage of ticket sales. */
   feePercent: 100,
-  /** The current tool's fee on each ticket, in rupees. */
-  feePerTicket: 10_000,
+  /** The current tool's fee on each ticket, in paise. */
+  feePerTicket: 1_000_000,
 } as const;
 
-/** What the visitor typed about the night. Each stays a string, so an empty field is allowed. */
+/** What the visitor typed about the night. Null is an empty field; amounts are in paise. */
 export interface PastSalesDetails {
   readonly eventName: string;
-  /** YYYY-MM-DD, or empty for the command's default (yesterday). */
-  readonly eventDate: string;
-  readonly ticketPrice: string;
-  readonly feePercent: string;
-  readonly feePerTicket: string;
+  /** YYYY-MM-DD, or null for the command's default (yesterday). */
+  readonly eventDate: string | null;
+  readonly ticketPrice: number | null;
+  readonly feePercent: number | null;
+  readonly feePerTicket: number | null;
 }
 export type PastSalesDetailField = keyof PastSalesDetails;
-export type PastSalesDetailProblem = "notNumber" | "notWhole" | "tooLarge" | "dateInFuture";
+export type PastSalesDetailProblem = "tooLarge" | "dateInFuture";
 
-export const emptyPastSalesDetails: PastSalesDetails = {eventName: "", eventDate: "", ticketPrice: "", feePercent: "", feePerTicket: ""};
+export const emptyPastSalesDetails: PastSalesDetails = {eventName: "", eventDate: null, ticketPrice: null, feePercent: null, feePerTicket: null};
 
 /** Today in the market's timezone, as YYYY-MM-DD: the latest date the command takes. */
 export function pastSalesToday(now: Date = new Date(), timeZone = activeMarket.cities[0]?.timezone ?? "UTC"): string {
@@ -77,26 +76,23 @@ export function pastSalesDetailsInput(details: PastSalesDetails, today: string):
   readonly input: Omit<PastSalesInput, "file">;
 } {
   const problems: Partial<Record<PastSalesDetailField, PastSalesDetailProblem>> = {};
-  const price = parseLastEventNumber(details.ticketPrice, pastSalesInputLimits.ticketPrice, 2);
-  const percent = parseLastEventNumber(details.feePercent, pastSalesInputLimits.feePercent, 2);
-  const perTicket = parseLastEventNumber(details.feePerTicket, pastSalesInputLimits.feePerTicket, 2);
-  for (const [field, parsed] of [["ticketPrice", price], ["feePercent", percent], ["feePerTicket", perTicket]] as const) {
-    if (parsed.kind === "problem") problems[field] = parsed.problem === "cameMoreThanSold" ? "notNumber" : parsed.problem;
+  const {eventDate: date, ticketPrice, feePercent, feePerTicket} = details;
+  for (const field of ["ticketPrice", "feePercent", "feePerTicket"] as const) {
+    if ((details[field] ?? 0) > pastSalesInputLimits[field]) problems[field] = "tooLarge";
   }
-  const date = details.eventDate.trim();
-  if (date && (!/^\d{4}-\d{2}-\d{2}$/u.test(date) || date > today)) problems.eventDate = "dateInFuture";
+  if (date && date > today) problems.eventDate = "dateInFuture";
   const name = details.eventName.trim().replace(/\s+/gu, " ").slice(0, 120);
   const currency = activeMarket.currencyCode;
   const event = {...(name ? {name} : {}), ...(date ? {localDate: date} : {})};
   const fees = {
-    ...(percent.kind === "value" ? {percent: percent.value} : {}),
-    ...(perTicket.kind === "value" ? {perTicketMinor: Math.round(perTicket.value * 100)} : {}),
+    ...(feePercent === null ? {} : {percent: feePercent}),
+    ...(feePerTicket === null ? {} : {perTicketMinor: feePerTicket}),
   };
   return {
     problems,
     input: {
       ...(Object.keys(event).length ? {event} : {}),
-      ...(price.kind === "value" ? {fallbackTicketPrice: {amountMinor: Math.round(price.value * 100), currency}} : {}),
+      ...(ticketPrice === null ? {} : {fallbackTicketPrice: {amountMinor: ticketPrice, currency}}),
       ...(Object.keys(fees).length ? {currentFees: {...fees, currency}} : {}),
     },
   };

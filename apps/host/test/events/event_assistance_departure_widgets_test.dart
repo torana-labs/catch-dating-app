@@ -186,7 +186,7 @@ void main() {
           auth.add('host-1');
           await pumpFeatureUi(tester);
           expect(find.byType(EventAssistanceDepartureForm), findsOneWidget);
-          expect(find.text('Record who is leaving'), findsNothing);
+          expect(find.text('Note who is leaving'), findsNothing);
           await tap(find.text('Where are you heading?'));
           final label = practice
               ? rehearsal.snapshot.movementReview!.destinations

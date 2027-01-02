@@ -47,7 +47,14 @@ export type ContactPermission = Omit<ContactPermissionDocument, "grants"> & {
   grants: Partial<Record<ContactGrantKey, ContactGrant>>;
 };
 
-/** Every WhatsApp purpose an organizer may hold; Catch has marketing only. */
+/**
+ * What Catch itself asks about WhatsApp, each with its own question: messages
+ * about the person's own bookings, and offers. A yes to one is no yes to the
+ * other.
+ */
+export const catchWhatsappKeys = ["whatsapp:eventOperations",
+  "whatsapp:marketing"] as const;
+/** Every WhatsApp purpose an organizer may hold. */
 export const organizerWhatsappKeys = ["whatsapp:eventOperations",
   "whatsapp:marketing", "whatsapp:followerUpdates"] as const;
 
@@ -147,7 +154,8 @@ export function contactPermissionStatus(
 
 /**
  * Whether the guest stopped every WhatsApp message from Catch, not only its
- * marketing: the withdrawal's receipt names no purpose (a sender-wide
+ * marketing. A later yes to booking messages is a yes to those alone, so this
+ * stays true: the withdrawal's receipt names no purpose (a sender-wide
  * settings withdrawal). Service replies honour only this. An unreadable or
  * missing receipt fails closed.
  */
@@ -178,8 +186,7 @@ export function whatsappPermissionSummary(
   scope: "catch" | "organizer"): Summary {
   const grants = permission?.grants ?? {};
   const purposes: NonNullable<Summary["purposes"]> = {};
-  const listed = scope === "catch" ? ["marketing"] as const :
-    ["eventOperations", "marketing"] as const;
+  const listed = ["eventOperations", "marketing"] as const;
   for (const purpose of listed) {
     const grant = grants[`whatsapp:${purpose}`];
     if (grant) {

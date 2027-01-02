@@ -26,7 +26,7 @@ export function useNightPlanController() {
     rehearse: deps.rehearse ?? siteNightRehearsal,
     remembered: deps.remembered ?? tryItSessionDraft,
   }), ({stage, format, guests, save}: NightPlanFlowState) => ({
-    hasInput: format !== null || guests.trim() !== "",
+    hasInput: format !== null || guests !== null,
     resultShown: stage.name === "plan",
     // This tool has no claim link: the plan saved on the visitor's draft event is its last step.
     claimed: save.name === "saved",

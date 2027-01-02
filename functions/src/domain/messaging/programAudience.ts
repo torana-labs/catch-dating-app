@@ -19,6 +19,8 @@ export type ProgramAudienceRecipient = NonNullable<
 > & {
   /** Null when nobody in the recipient has a phone to send to. */
   phoneE164: string | null;
+  /** They haven't answered, and the host hasn't confirmed that they agreed. */
+  unconfirmed: boolean;
 };
 
 export type ReadProgramAudience = (params: {

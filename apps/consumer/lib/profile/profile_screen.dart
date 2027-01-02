@@ -33,6 +33,8 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _hostAppFailed = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -103,15 +105,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         body: YouBody(
           state: state,
           onOpen: _open,
-          onRetry: () => ref.invalidate(watchUserProfileProvider),
           hostAppFailed: _hostAppFailed,
+          onRetry: () => ref.invalidate(watchUserProfileProvider),
         ),
       ),
     );
   }
-
-  /// The Host app did not open at the last try.
-  bool _hostAppFailed = false;
 
   void _open(YouDestination destination) {
     if (destination == YouDestination.finish) {
@@ -144,10 +143,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _hostAppFailed = false);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_ProfileScreenState._openHostApp:await:liveBrandProvider.future watch CAT156 -- Reads the live address of the host app before the tap opens it; the widget holds only that the last try failed.
+      final brand = await ref.read(liveBrandProvider.future);
+      // provider-graph: ownership-widget-async:_ProfileScreenState._openHostApp:await:externalLinkControllerProvider.openHostApp watch CAT156 -- Opening the host app through the platform link controller; the widget holds only that the last try failed, to say so until the next one.
       opened = await ref
           .read(externalLinkControllerProvider)
-          .openHostApp(brand: await ref.read(liveBrandProvider.future));
-    } catch (_) {
+          .openHostApp(brand: brand);
+    } on Object {
+      // The notice over the link says it.
       opened = false;
     }
     if (!opened && mounted) setState(() => _hostAppFailed = true);

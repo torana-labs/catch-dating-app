@@ -176,7 +176,7 @@ void main() {
       final button = tester.widget<CatchButton>(checkIn);
       expect(button.status, CatchButtonStatus.loading);
       // A tap cannot start a second check-in.
-      await tester.tap(checkIn);
+      await tester.tapAt(tester.getCenter(checkIn));
       expect(actions.calls, isEmpty);
     });
 

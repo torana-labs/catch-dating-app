@@ -204,8 +204,10 @@ builds a text style.
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
-platform font. `display-hero` (80), `display-xl` (64) and `body-lead` (19)
-exist for the website and are not used on phone screens.
+platform font. `display-hero` (80) and `display-xl` (64) exist for the website
+and are not used on phone screens. `body-lead` (19 / 400) is for what a person
+says about themselves: an answer on their profile, the line under their name.
+Nothing else in the apps uses it.
 
 In the quiet register the display roles paint in the platform font instead:
 
@@ -264,7 +266,8 @@ together), `bar20`, `styles`; the raw text style lints.
 - A number has its label over it and sits in a box: a grey tile on the page, an
   inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
   where it is, and `CatchMetricSection` lays several out.
-- Never a box inside a box of the same grey.
+- Never a box inside a box of the same grey, nor one with a tint or a color of
+  its own.
 - In a box only a thing of its own has a box again: a field, figures, a message
   shown word for word, a code to scan, a photo.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.

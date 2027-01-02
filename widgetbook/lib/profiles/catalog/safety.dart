@@ -1,3 +1,4 @@
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/domain/person_report_reason.dart';
@@ -103,9 +104,7 @@ class _BlockDialogPreview extends StatelessWidget {
     return Center(
       child: CatchDialog<bool>(
         title: 'Block ${profile.name}?',
-        message:
-            'You will stop seeing each other in chats, matches, Catches, and '
-            'future event slots where the other person is already booked.',
+        message: context.l10n.coreBlockUserDialogMessageYouWillStopSeeing,
         actions: const [
           CatchDialogAction(label: 'Cancel', value: false),
           CatchDialogAction(label: 'Block', value: true, isDestructive: true),

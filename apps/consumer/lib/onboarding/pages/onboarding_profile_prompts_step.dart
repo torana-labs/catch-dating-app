@@ -126,14 +126,12 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
       child: SetupStepScreen(
         frame: frame,
         dock: CatchDock(
-          summary: CatchText(
-            state.progressLabel,
-            variant: CatchTextVariant.labelKicker,
-            tone: CatchTextTone.tertiary,
-            numeric: true,
-          ),
           primary: CatchDockAction(
-            label: context.l10n.onboardingProfilePromptsPageLabelContinue,
+            label: state.canContinue
+                ? context.l10n.onboardingProfilePromptsPageLabelContinue
+                : context.l10n.onboardingPromptsAnswer(
+                    count: maxProfilePromptAnswers - state.answeredCount,
+                  ),
             onPressed: state.canSubmit ? callbacks.onContinue : null,
             loading: state.isCompleting,
           ),

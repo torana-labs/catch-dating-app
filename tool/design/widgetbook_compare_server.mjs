@@ -2107,7 +2107,6 @@ function buildCandidates() {
         "RevealRoundRow",
         "RevealSlotRow",
         "RevealGroupSlotRow",
-        "CompanionScheduleRow",
         "VisibleRotationSlots",
         "VisibleGroupRotationSlots",
       ],

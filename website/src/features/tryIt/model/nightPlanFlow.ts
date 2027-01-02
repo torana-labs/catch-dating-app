@@ -13,7 +13,7 @@ import {
 } from "./tryItFrame";
 import {
   isNightPlanFormat,
-  nightPlanGuestCount,
+  nightPlanTakesGuests,
   nightRehearsalGuestUrl,
   nightRehearsalPayload,
   nightRehearsalSeed,
@@ -75,7 +75,7 @@ export interface NightPlanFlowState extends TryItFrameState<NightStage> {
   /** Which of the plan's two buttons is in flight, so the view shows the right one as busy. */
   readonly doing: null | "save" | "rehearsal";
   readonly format: NightPlanFormat | null;
-  readonly guests: string;
+  readonly guests: number | null;
   readonly fields: TryItFrameState["fields"] & {readonly format?: "formatRequired"; readonly guests?: "guestsInvalid"};
   /** This tab's draft event for the signed-in account, which the plan can be saved to. */
   readonly draft: TryItDraftEvent | null;
@@ -97,7 +97,7 @@ export interface NightPlanFlowDeps {
 
 export interface NightPlanFlow extends TryItFrameFlow<NightPlanFlowState> {
   setFormat(value: string | null): void;
-  setGuests(value: string): void;
+  setGuests(value: number | null): void;
   /** Step 1: format and head count are in. */
   submit(): Promise<void>;
   /** Starts a practice session from the plan. */
@@ -126,7 +126,7 @@ export function createNightPlanFlow(deps: NightPlanFlowDeps): NightPlanFlow {
   const frame = createTryItFrame<NightPlanFlowState>({
     client: deps.client,
     newKey: deps.newKey,
-    initial: {...emptyTryItFrameState, ...untouched, format: null, guests: "", draft: null},
+    initial: {...emptyTryItFrameState, ...untouched, format: null, guests: null, draft: null},
     run: () => planStep.preview(),
     reset() {
       planning = null;
@@ -143,14 +143,13 @@ export function createNightPlanFlow(deps: NightPlanFlowDeps): NightPlanFlow {
   function fieldProblems(): NightPlanFlowState["fields"] {
     return {
       ...(state().format ? {} : {format: "formatRequired" as const}),
-      ...(nightPlanGuestCount(state().guests) === null ? {guests: "guestsInvalid" as const} : {}),
+      ...(!nightPlanTakesGuests(state().guests) ? {guests: "guestsInvalid" as const} : {}),
     };
   }
 
   function planInput(): NightPlanInput | null {
     const {format, guests, draft} = state();
-    const guestCount = nightPlanGuestCount(guests);
-    return format && guestCount !== null ? {format, guestCount, ...(draft ? {eventId: draft.eventId} : {})} : null;
+    return format && nightPlanTakesGuests(guests) ? {format, guestCount: guests, ...(draft ? {eventId: draft.eventId} : {})} : null;
   }
 
   // --- night.plan -----------------------------------------------------------------------------

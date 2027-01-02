@@ -19,6 +19,8 @@ import styles from "./CatchField.module.css";
  * waits until that field is touched (loadCatchPhone). A server
  * render waits for it; in the browser the inert lane below holds its place.
  */
+/** A line counts its letters only when this few are left. */
+const countedEnd = 20;
 const CatchFieldPhoneLane = lazy(() => import("./CatchFieldPhone").then((module) => ({default: module.CatchFieldPhone})));
 
 function CatchFieldPhoneLoading({id, inputHint, onFocused}: {id: string; inputHint?: string; onFocused: (focused: boolean) => void}) {
@@ -246,7 +248,8 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   } else if (props.recipe === "input") {
     const multiline = props.maxLines !== 1 && props.maxLines !== undefined;
     const length = props.value !== undefined ? props.value.length : uncontrolledLength;
-    if (props.maxLength !== undefined) {
+    // A line counts its letters only near the end of them, as in the apps.
+    if (props.maxLength !== undefined && (multiline || props.maxLength - length <= countedEnd)) {
       counter = `${length} / ${props.maxLength}`;
       counterVisible = focused || error !== null;
     }

@@ -27,9 +27,9 @@ describe("past sales flow: preview, then save", () => {
     flow.chooseFile(fixtureExportFile());
     flow.setDetail("eventName", "  Salt Air   Social Run ");
     flow.setDetail("eventDate", "2026-11-16");
-    flow.setDetail("ticketPrice", "400");
-    flow.setDetail("feePercent", "3");
-    flow.setDetail("feePerTicket", "10");
+    flow.setDetail("ticketPrice", 40_000);
+    flow.setDetail("feePercent", 3);
+    flow.setDetail("feePerTicket", 1_000);
     await flow.submit();
     expect(stage()).toMatchObject({name: "review", report: pastSalesFixtures.previewed.result.report, rows: []});
     await flow.confirm();
@@ -139,7 +139,7 @@ describe("past sales flow: the file, the phone step and errors", () => {
     await flow.submit();
     flow.chooseFile(fixtureExportFile());
     flow.setDetail("eventDate", "2026-11-21");
-    flow.setDetail("feePercent", "120");
+    flow.setDetail("feePercent", 120);
     await flow.submit();
     expect(flow.getState().detailProblems).toEqual({eventDate: "dateInFuture", feePercent: "tooLarge"});
     expect(client.calls).toEqual([]);

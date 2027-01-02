@@ -48,6 +48,7 @@ class EventPhotosLiveSection extends ConsumerWidget {
         children: [
           CatchLocalizedErrorState(
             error,
+            title: context.l10n.eventPhotosLoadFailed,
             context: AppErrorContext.event,
             mode: CatchErrorStateMode.inline,
             onRetry: () => ref.retryFailedReads(error, composition: provider),

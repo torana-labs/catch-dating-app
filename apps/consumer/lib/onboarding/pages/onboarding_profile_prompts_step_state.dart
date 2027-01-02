@@ -64,12 +64,6 @@ class OnboardingProfilePromptsState {
 
   bool get canSubmit => canContinue && !isCompleting;
 
-  String get progressLabel => switch (maxProfilePromptAnswers - answeredCount) {
-    0 => 'All $maxProfilePromptAnswers answered',
-    maxProfilePromptAnswers => 'Answer $maxProfilePromptAnswers to go on',
-    final left => '$left more to go on',
-  };
-
   ProfilePromptDefinition definitionForSlot(int index) {
     return profilePromptDefinition(selectedPromptIdForSlot(index));
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
@@ -174,6 +176,181 @@ void main() {
     expect(reassignedScope, EventSuccessSpatialScope.pinned);
   });
 
+  testWidgets('another guest can be placed while the first is being saved', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final sent = <String>[];
+    final first = Completer<void>();
+    await _pumpMap(
+      tester,
+      assignments: [
+        _assignment(),
+        _assignment(uid: 'user-2', displayTitle: 'Guest two'),
+      ],
+      onPreview: (_) async => const [
+        EventSuccessSpatialDestination(
+          unitId: 'zone',
+          valid: true,
+          reason: null,
+          recommendedScope: EventSuccessSpatialScope.pinned,
+        ),
+      ],
+      onReassign: (assignment, _, _) {
+        sent.add(assignment.uid);
+        return assignment.uid == 'user-1' ? first.future : Future.value();
+      },
+    );
+    Future<void> move(String guest) async {
+      await tester.tap(_attendeeRow(guest));
+      await tester.pump();
+      await tester.pump();
+      await tester.ensureVisible(find.textContaining('Move to '));
+      await tester.tap(find.textContaining('Move to '));
+      await tester.pump();
+    }
+
+    await move('Guest one');
+    await tester.tap(_attendeeRow('Guest two'));
+    await tester.pump();
+    expect(sent, ['user-1']);
+    // What is free for the second depends on the first: read once it is saved.
+    first.complete();
+    await tester.pump();
+    await tester.pump();
+    await tester.ensureVisible(find.textContaining('Move to '));
+    await tester.tap(find.textContaining('Move to '));
+    await tester.pump();
+    expect(sent, ['user-1', 'user-2']);
+  });
+
+  testWidgets('a table chosen before the places are read stays chosen', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final places = Completer<List<EventSuccessSpatialDestination>>();
+    final sent = <(String, EventSuccessSpatialScope)>[];
+    await _pumpMap(
+      tester,
+      assignments: [_assignment()],
+      onPreview: (_) => places.future,
+      onReassign: (_, unit, scope) async => sent.add((unit, scope)),
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+    final court = find.byKey(
+      const ValueKey<String>('event_success.room.unit.court'),
+    );
+    await tester.ensureVisible(court);
+    await tester.tap(court);
+    await tester.pump();
+    await tester.ensureVisible(find.text('This round'));
+    await tester.tap(find.text('This round'));
+    await tester.pump();
+    places.complete([
+      for (final unit in ['zone', 'court'])
+        EventSuccessSpatialDestination(
+          unitId: unit,
+          valid: true,
+          reason: null,
+          recommendedScope: EventSuccessSpatialScope.pinned,
+        ),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    await tester.ensureVisible(find.textContaining('Move to '));
+    await tester.tap(find.textContaining('Move to '));
+    await tester.pump();
+    expect(sent, [('court', EventSuccessSpatialScope.thisRound)]);
+  });
+
+  testWidgets('a move that failed names its guest until they are moved', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpMap(
+      tester,
+      assignments: [
+        _assignment(),
+        _assignment(uid: 'user-2', displayTitle: 'Guest two'),
+      ],
+      onPreview: (_) async => const [
+        EventSuccessSpatialDestination(
+          unitId: 'zone',
+          valid: true,
+          reason: null,
+          recommendedScope: EventSuccessSpatialScope.pinned,
+        ),
+      ],
+      onReassign: (assignment, _, _) async {
+        if (assignment.uid == 'user-1') throw StateError('refused');
+      },
+    );
+    for (final guest in ['Guest one', 'Guest two']) {
+      await tester.ensureVisible(_attendeeRow(guest));
+      await tester.tap(_attendeeRow(guest));
+      await tester.pump();
+      await tester.pump();
+      await tester.ensureVisible(find.textContaining('Move to '));
+      await tester.tap(find.textContaining('Move to '));
+      await tester.pump();
+      await tester.pump();
+    }
+    expect(find.text('Guest one’s place wasn’t saved'), findsOneWidget);
+    expect(find.text('Guest two’s place wasn’t saved'), findsNothing);
+  });
+
+  testWidgets('a guest picked again while their places load keeps them', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final places = <Completer<List<EventSuccessSpatialDestination>>>[];
+    await _pumpMap(
+      tester,
+      assignments: [_assignment()],
+      onPreview: (_) {
+        places.add(Completer());
+        return places.last.future;
+      },
+      onReassign: (_, _, _) async {},
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+    // Past the guard against one press counted twice.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      if (i < places.length) {
+        places[i].complete(const [
+          EventSuccessSpatialDestination(
+            unitId: 'zone',
+            valid: true,
+            reason: null,
+            recommendedScope: EventSuccessSpatialScope.pinned,
+          ),
+        ]);
+      }
+      await tester.pump();
+      await tester.pump();
+    }
+    expect(find.textContaining('Move to '), findsOneWidget);
+  });
+
   testWidgets('large Host surfaces add drag without replacing tap controls', (
     tester,
   ) async {
@@ -348,6 +525,7 @@ const _layout = EventSuccessLayout(
 EventSuccessAssignment _assignment({
   String? confirmedLayoutUnitId,
   String uid = 'user-1',
+  String displayTitle = 'Guest one',
 }) => EventSuccessAssignment(
   id: 'event-1_micro_pods_$uid',
   eventId: 'event-1',
@@ -355,7 +533,7 @@ EventSuccessAssignment _assignment({
   uid: uid,
   moduleId: 'micro_pods',
   label: 'Pod A',
-  displayTitle: 'Guest one',
+  displayTitle: displayTitle,
   peerUids: const [],
   unitKind: 'pods',
   unitIndex: 0,

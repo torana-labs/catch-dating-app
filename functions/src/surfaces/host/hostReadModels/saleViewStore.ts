@@ -5,6 +5,8 @@ import type {
   HostSaleViewDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
+import {retainedCheckoutAmount} from
+  "../../../domain/payments/paymentAmounts";
 import {monthOf} from "../../../domain/payments/money/billComputation";
 
 export const hostSaleViewsCollection = "hostSaleViews";
@@ -112,6 +114,8 @@ export async function readHostSaleView(
   const refundedMinor = Math.min(
     minor(payment.refundedAmountPaise ?? 0, "refundedAmountPaise"),
     amountMinor);
+  const refundPendingMinor = amountMinor - refundedMinor -
+    (retainedCheckoutAmount(payment) ?? 0);
   const fees = payment.providerFees as Raw | undefined | null;
   const providerFeeMinor = minor(fees?.feePaise ?? 0, "providerFees.feePaise");
   const capturedAtMillis = payment.capturedAt.toMillis();
@@ -146,6 +150,7 @@ export async function readHostSaleView(
     placeCount: purpose === "publicEvent" ? placesOf(payment.placeCount) : 1,
     status: refundedMinor === 0 ? "paid" :
       refundedMinor >= amountMinor ? "refunded" : "partRefunded",
+    ...(refundPendingMinor > 0 ? {refundPendingMinor} : {}),
     eventId, itemName, guestName,
     providerPaymentId: nonEmpty(payment.providerPaymentId) ?
       payment.providerPaymentId : null,

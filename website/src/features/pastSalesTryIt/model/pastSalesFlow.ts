@@ -80,7 +80,7 @@ export interface PastSalesFlowDeps {
 
 export interface PastSalesFlow extends TryItFrameFlow<PastSalesFlowState> {
   chooseFile(file: File | null): void;
-  setDetail(field: PastSalesDetailField, value: string): void;
+  setDetail<K extends PastSalesDetailField>(field: K, value: PastSalesDetails[K]): void;
   setMapping(field: PastSalesMappingField, column: number | null): void;
   /** Step 1: the file and the night's details are in. */
   submit(): Promise<void>;

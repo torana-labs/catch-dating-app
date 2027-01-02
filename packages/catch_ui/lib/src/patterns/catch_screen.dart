@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
@@ -322,6 +323,7 @@ class _CatchScreenState extends State<CatchScreen>
   CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
   final CatchScreenCollapse _collapse = CatchScreenCollapse();
+  final CatchPaneEdge _paneEdge = CatchPaneEdge();
 
   /// How many of the page's bodies keep to the reading lane.
   final ValueNotifier<int> _readingBodies = ValueNotifier(0);
@@ -359,6 +361,7 @@ class _CatchScreenState extends State<CatchScreen>
     _shellDocks?.report(this, onTop: false);
     _glide?.dispose();
     _collapse.dispose();
+    _paneEdge.dispose();
     super.dispose();
   }
 
@@ -724,25 +727,28 @@ class _CatchScreenState extends State<CatchScreen>
               data: _data,
               // One stack whether or not an overlay shows, so a toast coming and
               // going never rebuilds the frame or loses its scroll position.
-              child: CatchReadingLaneScope(
-                bodies: _readingBodies,
-                child: CatchScreenTitleScope(
-                  data: CatchScreenTitle(
-                    collapse: _collapse,
-                    overBody: underBar,
-                    carded: widget.titleCard != null,
-                    settled: !_scrollsBody,
-                    title: topBar?.title,
-                    kicker: topBar?.kicker,
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: frame),
-                      if (overlay != null)
-                        Positioned.fill(
-                          child: CatchOverlayScope(child: overlay),
-                        ),
-                    ],
+              child: CatchPaneEdgeScope(
+                edge: _paneEdge,
+                child: CatchReadingLaneScope(
+                  bodies: _readingBodies,
+                  child: CatchScreenTitleScope(
+                    data: CatchScreenTitle(
+                      collapse: _collapse,
+                      overBody: underBar,
+                      carded: widget.titleCard != null,
+                      settled: !_scrollsBody,
+                      title: topBar?.title,
+                      kicker: topBar?.kicker,
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: frame),
+                        if (overlay != null)
+                          Positioned.fill(
+                            child: CatchOverlayScope(child: overlay),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

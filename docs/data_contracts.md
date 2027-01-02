@@ -5133,8 +5133,15 @@ Confirmed opt-in requires matching grant evidence. The exact authenticated
 `/settings/whatsapp` route remains available before profile setup.
 `withdrawParticipantMessagingPermission` stops one chosen purpose or the whole
 sender, preserving SMS and other organizers, and writes an immutable
-`participantSettings` receipt. Catch has marketing only; its withdrawal receipts
-have a null source organizer. Sender-wide STOP covers both active and pending
+`participantSettings` receipt. Catch asks two questions of its own:
+`whatsapp:eventOperations`, messages about the person's own bookings, and
+`whatsapp:marketing`, offers. A yes to one is no yes to the other, so the
+booking messages (`transactional/whatsappPermission.ts`) never read the offers
+answer. `grantBookingMessagesPermission` records the booking yes for the phone
+number the person signed in with; its words and version live in
+`platform/contact/catchBookingConsent.ts`. Catch's withdrawal receipts have a
+null source organizer. A yes to booking messages after a sender-wide withdrawal
+allows those alone. Sender-wide STOP covers both active and pending
 purposes. The reviewed receipt is an optimistic fence; fresh and replayed
 withdrawals return the current canonical purpose projection rather than an
 optimistic local state. Decision ordering allows an explicit newer grant after
@@ -5381,9 +5388,11 @@ WhatsApp permission from room membership.
 
 `actOnEventChatMessage` offers separate report, block and remove actions. The
 server derives the target from an immutable, currently readable room message;
-`expectedUid` fences account changes. Reporting requires a reason and writes a
-source-bound reference into the existing Catch safety queue, without a public
-report or copied message body. Blocking creates the existing global block edge;
+`expectedUid` fences account changes. Reporting requires a reason from the list
+`reportUser` takes and files the same report through the same code, with its
+deadlines and the reporter's notice, and a reference to the message instead of
+a copied body. Codes earlier apps send keep working. A retry after a lost
+answer finishes what the first try left open and repeats nothing. Blocking creates the existing global block edge;
 all event projections check it, and the existing block trigger closes matches.
 Removal is available only to the sender or a current organizer manager and hides
 both the message and reply previews. Its original server-only content may remain
@@ -5595,7 +5604,11 @@ also updates the `programFunctionGuests` row and recomputes
 the function's checked-in count inside the same transaction; rejected
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
-`invalidTransition`) without blocking the batch's valid writes.
+`invalidTransition`) without blocking the batch's valid writes. At an
+`allGuests` function a program guest without a row is expected, as on the door
+list: the first fact creates their row as invited with no answer. At a
+`selectedGuests` function only a walk-in may create one. A payment at the door
+is taken for the same guests and creates no row.
 
 Money taken at a door is a separate fact from attendance.
 `recordProgramDoorPayment` and `recordEventDoorPayment` write one
@@ -5999,6 +6012,27 @@ The guest, vendor, hotel and family web link reads carry the branding as an
 optional `branding` field (absent when unset). The family link
 (`getProgramFamilyView`) is counts only: function names and headcounts,
 never guest or household names, phone numbers, rooms or notes.
+
+### Programme WhatsApp Permission
+
+A household's own answer (`programHouseholds.messagingConsent`) decides
+whether a programme may message it on WhatsApp, and a no always stops. For a
+household that hasn't answered,
+`organizerPrograms.whatsappConfirmation` says whether its messages wait for
+the host (`required`) and keeps who confirmed that these guests agreed, when,
+and the version and hash of the words (`confirmProgramWhatsapp`; the first
+time counts). `programWhatsappPermission.ts` is the one rule, asked by planned
+messages, announcements and reminders, and again in the transaction that
+claims each send.
+
+While `required` is set and nobody confirmed, a planned message waits and is
+tried again every 5 minutes. Ten minutes before its run expires it gives up:
+the send is recorded as not sent with the reason `hostConfirmation`, and
+`organizerMomentViews.plan.unconfirmedCount` counts it for the host. An
+announcement leaves the household out with the reason `unknownPermission`.
+Programmes without the field don't wait. Nothing sets `required` yet: that
+comes once the app that asks is out. The app reads `whatsappConfirmation` from
+`organizerProgramViews`.
 
 ### Programme WhatsApp Threads
 

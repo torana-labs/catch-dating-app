@@ -1,13 +1,14 @@
 import {brand} from "@catch/brand";
-import {currencyExponent, currencySymbol, formatMinorAmount, homeCurrency} from
+import {currencyExponent, formatMinorAmount, homeCurrency} from
   "../../../shared/config/money";
 import type {CommercialTerms} from "../../../generated/contracts/commercialTerms";
 import type {CommercialTermsOverride} from
   "../../../generated/contracts/commercialTermsOverride";
 
 /**
- * Commercial terms as an operator edits them: percentages and home-currency amounts in,
- * basis points and paise out. Platform terms set every field; an organizer
+ * Commercial terms as an operator edits them. A draft holds what the terms
+ * store, in basis points, paise and days; the fields show percentages and
+ * home-currency amounts. Platform terms set every field; an organizer
  * override sets only the fields it lists, and the rest inherit.
  */
 export type TermsPurpose = keyof CommercialTerms["purposes"];
@@ -27,7 +28,8 @@ export type TermsFieldId =
 export type TermsFieldKind = "percent" | "money" | "moneyOrNoCap" | "days" |
   "choice";
 
-export interface TermsFieldOption {value: string; label: string}
+export type TermsValue = number | string | boolean | null;
+export interface TermsFieldOption {value: string | boolean; label: string}
 
 export interface TermsField {
   id: TermsFieldId;
@@ -39,8 +41,8 @@ export interface TermsField {
   options?: readonly TermsFieldOption[];
 }
 
-/** A draft holds the operator's text per field; an absent key inherits. */
-export type TermsDraft = Partial<Record<TermsFieldId, string>>;
+/** What each field is set to, null while it is empty; an absent key inherits. */
+export type TermsDraft = Partial<Record<TermsFieldId, TermsValue>>;
 
 const baseOptions = [
   {value: "netOfRefunds", label: "Net of refunds"},
@@ -55,8 +57,8 @@ const bearerOptions = [
   {value: "platform", label: brand.name},
 ] as const;
 const countsOptions = [
-  {value: "yes", label: "Counts toward commission"},
-  {value: "no", label: "Does not count"},
+  {value: true, label: "Counts toward commission"},
+  {value: false, label: "Does not count"},
 ] as const;
 
 export const termsFields: readonly TermsField[] = [
@@ -90,8 +92,6 @@ export const termsFields: readonly TermsField[] = [
 
 export const termsFieldById = new Map(termsFields.map((field) =>
   [field.id, field]));
-
-type TermsValue = number | string | boolean | null;
 
 function valueOf(terms: CommercialTerms, id: TermsFieldId): TermsValue {
   switch (id) {
@@ -137,7 +137,6 @@ function overrideValueOf(terms: CommercialTermsOverride,
 /** Commercial terms are the platform's billing terms, so their amounts are in
  * the home currency the market catalog names. */
 const termsCurrency = homeCurrency;
-const minorPerMajor = 10 ** currencyExponent(termsCurrency);
 
 export function formatTermsValue(id: TermsFieldId, value: TermsValue):
   string {
@@ -148,12 +147,8 @@ export function formatTermsValue(id: TermsFieldId, value: TermsValue):
   case "moneyOrNoCap": return value === null ? "No cap" :
     formatMinorAmount(Number(value), termsCurrency);
   case "days": return `${value} day${value === 1 ? "" : "s"}`;
-  case "choice": {
-    const key = typeof value === "boolean" ? (value ? "yes" : "no") :
-      String(value);
-    return field.options?.find((option) => option.value === key)?.label ??
-      key;
-  }
+  case "choice": return field.options?.find((option) =>
+    option.value === value)?.label ?? String(value);
   }
 }
 
@@ -162,23 +157,9 @@ function trimNumber(value: number): string {
     value.toFixed(2).replace(/0+$/u, "").replace(/\.$/u, "");
 }
 
-/** Draft text for a stored value, the inverse of the parser below. */
-function draftTextOf(id: TermsFieldId, value: TermsValue): string {
-  const field = termsFieldById.get(id)!;
-  switch (field.kind) {
-  case "percent": return trimNumber(Number(value) / 100);
-  case "money": return trimNumber(Number(value) / minorPerMajor);
-  case "moneyOrNoCap": return value === null ? "" :
-    trimNumber(Number(value) / minorPerMajor);
-  case "days": return String(value);
-  case "choice": return typeof value === "boolean" ?
-    (value ? "yes" : "no") : String(value);
-  }
-}
-
 export function draftFromTerms(terms: CommercialTerms): TermsDraft {
   return Object.fromEntries(termsFields.map((field) =>
-    [field.id, draftTextOf(field.id, valueOf(terms, field.id))]));
+    [field.id, valueOf(terms, field.id)]));
 }
 
 export function draftFromOverride(terms: CommercialTermsOverride | null):
@@ -186,47 +167,36 @@ export function draftFromOverride(terms: CommercialTermsOverride | null):
   const draft: TermsDraft = {};
   for (const field of termsFields) {
     const value = terms ? overrideValueOf(terms, field.id) : undefined;
-    if (value !== undefined) draft[field.id] = draftTextOf(field.id, value);
+    if (value !== undefined) draft[field.id] = value;
   }
   return draft;
 }
 
-const decimal = /^\d+(?:\.\d{1,2})?$/u;
-
-/** Parses one field's text; returns an operator-facing error on failure. */
-export function parseTermsField(id: TermsFieldId, text: string):
-  {value: TermsValue} | {error: string} {
+/** What is wrong with a field's value, for the operator; null when it can be saved. */
+export function termsFieldProblem(id: TermsFieldId, value: TermsValue):
+  string | null {
   const field = termsFieldById.get(id)!;
-  const input = text.trim().split(currencySymbol(termsCurrency).trim()).join("")
-    .replace(/[,\s]/gu, "");
+  const within = (min: number, max: number) => typeof value === "number" &&
+    value >= min && value <= max;
   switch (field.kind) {
   case "percent": {
     const max = id === "rate" ? 100 : 99.99;
-    if (!decimal.test(input) || Number(input) > max) {
-      return {error: `${label(field)} must be a percentage from 0 to ${max}.`};
-    }
-    return {value: Math.round(Number(input) * 100)};
+    return within(0, max * 100) ? null :
+      `${label(field)} must be a percentage from 0 to ${max}.`;
   }
   case "moneyOrNoCap":
   case "money":
-    if (field.kind === "moneyOrNoCap" && input === "") return {value: null};
-    if (!decimal.test(input) || Number(input) > 1_000_000_000) {
-      return {error: `${label(field)} must be an amount in ${termsCurrency}.`};
-    }
-    return {value: Math.round(Number(input) * minorPerMajor)};
+    return value === null && field.kind === "moneyOrNoCap" ||
+      within(0, 1_000_000_000 * 10 ** currencyExponent(termsCurrency)) ? null :
+      `${label(field)} must be an amount in ${termsCurrency}.`;
   case "days": {
     const min = id === "cycleDays" ? 1 : 0;
-    if (!/^\d+$/u.test(input) || Number(input) < min || Number(input) > 366) {
-      return {error: `${label(field)} must be ${min} to 366 days.`};
-    }
-    return {value: Number(input)};
+    return within(min, 366) ? null :
+      `${label(field)} must be ${min} to 366 days.`;
   }
-  case "choice": {
-    if (!field.options?.some((option) => option.value === input)) {
-      return {error: `Choose a value for ${label(field)}.`};
-    }
-    return {value: field.options === countsOptions ? input === "yes" : input};
-  }
+  case "choice":
+    return field.options?.some((option) => option.value === value) ? null :
+      `Choose a value for ${label(field)}.`;
   }
 }
 
@@ -237,23 +207,16 @@ function label(field: TermsField): string {
 
 type ParseResult<T> = {terms: T; errors: []} | {terms: null; errors: string[]};
 
-function parseDraft(draft: TermsDraft, ids: TermsFieldId[]):
-  {values: Map<TermsFieldId, TermsValue>; errors: string[]} {
-  const values = new Map<TermsFieldId, TermsValue>();
-  const errors: string[] = [];
-  for (const id of ids) {
-    const result = parseTermsField(id, draft[id] ?? "");
-    if ("error" in result) errors.push(result.error);
-    else values.set(id, result.value);
-  }
-  return {values, errors};
+function draftProblems(draft: TermsDraft, ids: TermsFieldId[]): string[] {
+  return ids.map((id) => termsFieldProblem(id, draft[id] ?? null))
+    .filter((problem) => problem !== null);
 }
 
 export function termsFromDraft(draft: TermsDraft):
   ParseResult<CommercialTerms> {
-  const {values, errors} = parseDraft(draft, termsFields.map((f) => f.id));
+  const errors = draftProblems(draft, termsFields.map((f) => f.id));
   if (errors.length > 0) return {terms: null, errors};
-  const v = (id: TermsFieldId) => values.get(id);
+  const v = (id: TermsFieldId) => draft[id] ?? null;
   const purpose = (key: TermsPurpose) => ({
     countsTowardCommission: v(`${key}.counts`) as boolean,
     atSourceFeeBasisPoints: v(`${key}.atSource`) as number,
@@ -277,13 +240,13 @@ export function termsFromDraft(draft: TermsDraft):
 
 export function overrideFromDraft(draft: TermsDraft):
   ParseResult<CommercialTermsOverride> {
-  const ids = termsFields.map((f) => f.id).filter((id) => id in draft);
-  const {values, errors} = parseDraft(draft, ids);
+  const errors = draftProblems(draft,
+    termsFields.map((f) => f.id).filter((id) => id in draft));
   if (errors.length > 0) return {terms: null, errors};
   const override: CommercialTermsOverride = {};
   const commission: NonNullable<CommercialTermsOverride["commission"]> = {};
   const set = <K extends keyof typeof commission>(key: K, id: TermsFieldId) => {
-    if (values.has(id)) commission[key] = values.get(id) as never;
+    if (id in draft) commission[key] = draft[id] as never;
   };
   set("rateBasisPoints", "rate");
   set("capMinor", "cap");
@@ -291,24 +254,24 @@ export function overrideFromDraft(draft: TermsDraft):
   set("base", "base");
   set("taxTreatment", "taxTreatment");
   if (Object.keys(commission).length > 0) override.commission = commission;
-  if (values.has("trialDays")) {
-    override.trial = {days: values.get("trialDays") as number};
+  if ("trialDays" in draft) {
+    override.trial = {days: draft["trialDays"] as number};
   }
-  if (values.has("toolsOnlyFee")) {
-    override.toolsOnly = {feeMinor: values.get("toolsOnlyFee") as number};
+  if ("toolsOnlyFee" in draft) {
+    override.toolsOnly = {feeMinor: draft["toolsOnlyFee"] as number};
   }
-  if (values.has("gatewayFeeBearer")) {
-    override.gatewayFeeBearer = values.get("gatewayFeeBearer") as
+  if ("gatewayFeeBearer" in draft) {
+    override.gatewayFeeBearer = draft["gatewayFeeBearer"] as
       CommercialTerms["gatewayFeeBearer"];
   }
   const purposes: NonNullable<CommercialTermsOverride["purposes"]> = {};
   for (const purpose of termsPurposes) {
     const entry: NonNullable<typeof purposes[TermsPurpose]> = {};
-    if (values.has(`${purpose}.counts`)) {
-      entry.countsTowardCommission = values.get(`${purpose}.counts`) as boolean;
+    if (`${purpose}.counts` in draft) {
+      entry.countsTowardCommission = draft[`${purpose}.counts`] as boolean;
     }
-    if (values.has(`${purpose}.atSource`)) {
-      entry.atSourceFeeBasisPoints = values.get(`${purpose}.atSource`) as number;
+    if (`${purpose}.atSource` in draft) {
+      entry.atSourceFeeBasisPoints = draft[`${purpose}.atSource`] as number;
     }
     if (Object.keys(entry).length > 0) purposes[purpose] = entry;
   }

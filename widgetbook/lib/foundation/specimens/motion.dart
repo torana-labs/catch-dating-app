@@ -141,7 +141,7 @@ class _StrokeRow extends StatelessWidget {
           child: Text(
             '${widgetbookFoundationNumber(row.value)} px',
             textAlign: TextAlign.end,
-            style: CatchTextStyles.numericMeta(context),
+            style: CatchTextStyles.meta(context),
           ),
         ),
       ],
@@ -205,7 +205,7 @@ class _DurationRow extends StatelessWidget {
           child: Text(
             '${row.duration.inMilliseconds} ms',
             textAlign: TextAlign.end,
-            style: CatchTextStyles.numericMeta(context),
+            style: CatchTextStyles.meta(context),
           ),
         ),
       ],

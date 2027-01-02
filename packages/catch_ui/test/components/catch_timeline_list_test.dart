@@ -1,5 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,25 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('on an event’s color its lines keep the color’s own ink', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: CatchSurfaceColor.run,
+          child: CatchTimelineList(steps: _steps),
+        ),
+      ),
+    );
+    Color? ink(String text) =>
+        tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
+    expect(ink('Hidden from search'), isNotNull);
+    expect(ink('Hidden from search'), ink('You asked to claim it'));
+    expect(ink('Your page went live'), ink('You asked to claim it'));
+  });
+
   testWidgets('steps show their text and join with one line fewer', (
     tester,
   ) async {

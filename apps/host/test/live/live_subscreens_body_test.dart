@@ -70,7 +70,7 @@ void main() {
     expect(find.byType(HostLiveNeedRow), findsNWidgets(3));
     expect(find.text('Guests asked'), findsNothing);
     expect(find.text('Arrived late'), findsNothing);
-    expect(find.text('Dev did not get a message'), findsOneWidget);
+    expect(find.text('Dev didn’t get a message'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
   });

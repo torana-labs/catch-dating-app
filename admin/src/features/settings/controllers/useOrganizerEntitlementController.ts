@@ -27,9 +27,9 @@ export type OrganizerEntitlementSource =
 export interface OrganizerEntitlementGrantForm {
   sku: OrganizerEntitlementSku;
   unit: OrganizerEntitlementUnit;
-  quantity: string;
-  validFrom: string;
-  validUntil: string;
+  quantity: number | null;
+  validFrom: string | null;
+  validUntil: string | null;
   source: OrganizerEntitlementSource;
   receiptRef: string;
   note: string;
@@ -63,9 +63,9 @@ export interface OrganizerEntitlementController {
 const defaultGrantForm: OrganizerEntitlementGrantForm = {
   sku: "wedding_pro",
   unit: "program",
-  quantity: "1",
-  validFrom: "",
-  validUntil: "",
+  quantity: 1,
+  validFrom: null,
+  validUntil: null,
   source: "manualInvoice",
   receiptRef: "",
   note: "",
@@ -217,11 +217,11 @@ export function useOrganizerEntitlementController({
       organizerId: trimmedOrganizerId,
       sku: grantForm.sku,
       unit: grantForm.unit,
-      quantityTotal: parseCountValue(grantForm.quantity)!,
+      quantityTotal: grantForm.quantity!,
       source: grantForm.source,
-      ...(grantForm.validFrom.trim() ?
+      ...(grantForm.validFrom ?
         {validFromMillis: Date.parse(grantForm.validFrom)} : {}),
-      ...(grantForm.validUntil.trim() ?
+      ...(grantForm.validUntil ?
         {validUntilMillis: Date.parse(grantForm.validUntil)} : {}),
       ...(grantForm.receiptRef.trim() ?
         {receiptRef: grantForm.receiptRef.trim()} : {}),
@@ -402,14 +402,6 @@ export function useOrganizerEntitlementController({
   };
 }
 
-export function parseCountValue(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^\d+$/u.test(trimmed)) return null;
-  const parsed = Number(trimmed);
-  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= 1_000_000 ?
-    parsed : null;
-}
-
 function grantBlocker({
   grantForm,
   organizerId,
@@ -418,19 +410,13 @@ function grantBlocker({
   organizerId: string;
 }): string | null {
   if (!organizerId.trim()) return "Enter the organizer identifier.";
-  if (parseCountValue(grantForm.quantity) === null) {
-    return "Enter a whole grant quantity of 1 or more.";
+  const {quantity} = grantForm;
+  if (!quantity || quantity > 1_000_000) {
+    return "Enter a grant quantity from 1 to 1,000,000.";
   }
-  const validFrom = grantForm.validFrom.trim() ?
-    Date.parse(grantForm.validFrom) : null;
-  if (grantForm.validFrom.trim() && !Number.isSafeInteger(validFrom)) {
-    return "Valid-from must be a real date-time.";
-  }
-  const validUntil = grantForm.validUntil.trim() ?
+  const validFrom = grantForm.validFrom ? Date.parse(grantForm.validFrom) : null;
+  const validUntil = grantForm.validUntil ?
     Date.parse(grantForm.validUntil) : null;
-  if (grantForm.validUntil.trim() && !Number.isSafeInteger(validUntil)) {
-    return "Valid-until must be a real date-time.";
-  }
   if (validFrom !== null && validUntil !== null && validUntil <= validFrom) {
     return "Valid-until must be after valid-from.";
   }

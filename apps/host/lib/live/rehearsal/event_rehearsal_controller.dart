@@ -99,15 +99,15 @@ class EventRehearsalController extends _$EventRehearsalController {
   }
 
   /// Moves one practice guest, confirms where they are or releases a pinned
-  /// place.
-  Future<void> controlSpatial({
+  /// place. Returns the session it leaves, which the next move goes by.
+  Future<EventRehearsalSession> controlSpatial({
     required EventRehearsalSession session,
     required String actorId,
     required EventRehearsalSpatialAction action,
     String? destinationUnitId,
     EventRehearsalSpatialScope? scope,
   }) async {
-    await ref
+    final next = await ref
         .read(eventRehearsalRepositoryProvider)
         .controlSpatial(
           session: session,
@@ -117,6 +117,7 @@ class EventRehearsalController extends _$EventRehearsalController {
           destinationUnitId: destinationUnitId,
           scope: scope,
         );
+    return next.session;
   }
 
   Future<void> reset(String sessionId) =>

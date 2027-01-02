@@ -16,7 +16,7 @@
     "TicketFrame",
     "TicketShape"
   ],
-  "summary": "The guest's own ticket: the event in its format colour, its facts, a perforation and the QR code to show at the door beside the guest and the code text.",
+  "summary": "The guest's own ticket: the event in its format colour, its facts, a perforation and the QR code to show at the door beside the guest.",
   "dart": {
     "symbol": "CatchTicket",
     "file": "packages/catch_ui/lib/src/components/catch_ticket.dart",
@@ -91,15 +91,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "The code the guest reads out. Without one the ticket ends at its facts."
-      },
-      {
-        "name": "codeValue",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "What the QR encodes for the door's scanner; the code itself when absent."
+        "notes": "What the QR encodes for the door's scanner. Without one the ticket ends at its facts."
       },
       {
         "name": "guest",

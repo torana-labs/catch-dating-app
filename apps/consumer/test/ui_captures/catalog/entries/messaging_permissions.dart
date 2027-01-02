@@ -80,7 +80,7 @@ MessagingPermissionsState _state({
   String? failedKey,
 }) => MessagingPermissionsState(
   uid: 'guest',
-  pendingKey: pendingKey,
+  pendingKeys: {?pendingKey},
   error: error,
   failedKey: failedKey,
   page: MessagingPermissionPage(

@@ -276,7 +276,6 @@ void main() {
     );
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Cancel it'));
-    await tester.pump();
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
     expect(probe.writes.cancels, 1);
 

@@ -1,6 +1,16 @@
 import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchNotice, CatchSection, CatchStack, CatchText,
+  CatchButton,
+  CatchCheckboxInput,
+  CatchEmptyState,
+  CatchField,
+  CatchForm,
+  CatchMetaRow,
+  CatchMomentField,
+  CatchNotice,
+  CatchSection,
+  CatchStack,
+  CatchText,
 } from "@catch/web-ui";
 import {useEffect, useState} from "react";
 import {selectOptions} from "../../../shared/ui/selectOptions";
@@ -28,7 +38,7 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
   const [chosen, setChosen] = useState<Record<string, number>>({});
   const [reviewedHash, setReviewedHash] = useState<string | null>(null);
   const [sentHash, setSentHash] = useState<string | null>(null);
-  const [occurredAt, setOccurredAt] = useState("");
+  const [occurredAt, setOccurredAt] = useState<string | null>(null);
   const prepared = c.prepared;
   const draft = c.currentDraft;
   const reviewKey = draft ? `${draft.draftId}:${draft.draft.contentHash}` : null;
@@ -122,19 +132,10 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
           <CatchStack direction="row"><CatchButton label="Prepare exact wording for manual copy" onPressed={blocked ? null : () => void c.copy()} variant="secondary" /></CatchStack>
           <CatchText tone="secondary" as="p" variant="body-small">Copy the reviewed text above into your established contact channel and send it yourself.</CatchText>
           <CatchForm onSubmit={(event) => {event.preventDefault();
-            if (sentHash !== reviewKey || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/u.test(occurredAt)) return;
-            const date = new Date(`${occurredAt}:00.000Z`);
-            if (!Number.isFinite(date.getTime()) || !["email", "whatsapp", "other"].includes(props.channel ?? "")) return;
-            void c.record(props.channel as "email" | "whatsapp" | "other", date.toISOString());
+            if (sentHash !== reviewKey || !occurredAt || !["email", "whatsapp", "other"].includes(props.channel ?? "")) return;
+            void c.record(props.channel as "email" | "whatsapp" | "other", occurredAt);
           }}><CatchStack gap={12}>
-            <CatchField
-              recipe="input"
-              title="When you manually sent it (UTC)"
-              value={occurredAt}
-              onChanged={setOccurredAt}
-              inputMode={blocked ? "inactive" : "editable"}
-              keyboardType="datetime"
-            />
+            <CatchMomentField label="When you manually sent it" value={occurredAt} onChanged={blocked ? null : setOccurredAt} />
             <CatchCheckboxInput label="I manually sent this exact reviewed draft."
               onChanged={blocked ? null : (checked) => setSentHash(checked ? reviewKey : null)}
               value={sentHash === reviewKey} />

@@ -1,8 +1,8 @@
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchDateField,
   CatchEmptyState,
-  CatchField,
   CatchIndexRow,
   CatchLoadingIndicator,
   CatchMetricTile,
@@ -42,10 +42,8 @@ export function MessageChargesSection(props: MessageChargesController) {
         <CatchPageTabBar label={copy.periodLabel} onChanged={(value) => props.selectPeriod(value as ChargePeriod)}
           options={chargePeriods.map((value) => ({value, label: copy.periods[value]}))} selected={period} size="sm" />
         {period === "dates" ? <CatchStack gap={8}>
-          <CatchField keyboardType="date" onChanged={(from) => props.setDates({...dates, from})} recipe="input"
-            title={copy.from} value={dates.from} />
-          <CatchField keyboardType="date" onChanged={(to) => props.setDates({...dates, to})} recipe="input"
-            title={copy.to} value={dates.to} />
+          <CatchDateField label={copy.from} onChanged={(from) => props.setDates({...dates, from})} value={dates.from} />
+          <CatchDateField label={copy.to} onChanged={(to) => props.setDates({...dates, to})} value={dates.to} />
         </CatchStack> : null}
         {state === "invalidDates" ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
           {copy.datesInvalid}</CatchText> : null}

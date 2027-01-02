@@ -4,6 +4,7 @@ import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_live/domain/event_assignment_feature_choice.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,13 @@ class _EventAssignmentFeatureChoicesSectionState
   bool _loading = true;
   bool _saved = false;
   bool _active = true;
-  String? _savingFeatureId;
+  final _writes = WritesInTurn<void>();
+
+  /// The answers whose change is asked for and not read back yet.
+  final _saving = <String>{};
+
+  /// How many changes are not answered yet.
+  int _unanswered = 0;
   int _generation = 0;
   int _writeGeneration = 0;
 
@@ -79,7 +86,8 @@ class _EventAssignmentFeatureChoicesSectionState
         _review = null;
         _error = null;
         _mutationError = null;
-        _savingFeatureId = null;
+        _saving.clear();
+        _unanswered = 0;
         _saved = false;
         _loading = true;
       });
@@ -87,12 +95,12 @@ class _EventAssignmentFeatureChoicesSectionState
   }
 
   /// Reads the answers. [quiet] keeps them in view meanwhile, as after a
-  /// decision, whose button shows the wait.
-  Future<void> _reload({
+  /// decision, whose button shows the wait. False when another read took over.
+  Future<bool> _reload({
     bool clearMutationError = false,
     bool quiet = false,
   }) async {
-    if (widget.session == null) return;
+    if (widget.session == null) return false;
     final generation = ++_generation;
     setState(() {
       if (!quiet) {
@@ -105,24 +113,26 @@ class _EventAssignmentFeatureChoicesSectionState
     });
     try {
       final review = await _repository.list(widget.eventId);
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return false;
       setState(() {
         _review = review;
         _loading = false;
       });
     } catch (error) {
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return false;
       setState(() {
         _error = error;
         _loading = false;
       });
     }
+    return true;
   }
 
+  /// Saves one decision; one asked for meanwhile waits for its turn. The
+  /// choices are read again once the last is done.
   Future<void> _decide(EventAssignmentFeatureChoice choice) async {
-    final generation = _generation;
-    if (_savingFeatureId != null || !_isCurrent(generation)) return;
-    final writeGeneration = ++_writeGeneration;
+    final writes = _writeGeneration;
+    if (_saving.contains(choice.featureId) || !_isCurrent(_generation)) return;
     final grant = !choice.isGranted;
     if (grant && !choice.canGrant) return;
     final random = Random.secure();
@@ -130,36 +140,47 @@ class _EventAssignmentFeatureChoicesSectionState
       16,
       (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ).join();
+    final repository = _repository;
+    final eventId = widget.eventId;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final session = widget.session;
+    bool sameAccount() => identical(
+      container.read(authenticatedSessionProvider).asData?.value,
+      session,
+    );
+    bool stale() => writes != _writeGeneration || !_isCurrent(_generation);
     setState(() {
-      _savingFeatureId = choice.featureId;
-      _mutationError = null;
+      if (_saving.isEmpty) _mutationError = null;
+      _saving.add(choice.featureId);
+      _unanswered++;
+      _saved = false;
     });
     try {
-      await _repository.decide(
-        eventId: widget.eventId,
-        choice: choice,
-        grant: grant,
-        requestId: requestId,
+      await _writes.run(
+        // Left while it waited: nothing may be allowed any more, but what was
+        // taken back still is, as long as it is the same person.
+        () async => stale() && (grant || !sameAccount())
+            ? null
+            : await repository.decide(
+                eventId: eventId,
+                choice: choice,
+                grant: grant,
+                requestId: requestId,
+              ),
+        action: requestId,
       );
-      if (!_isCurrent(generation)) return;
-      await _reload(quiet: true);
-      if (writeGeneration == _writeGeneration &&
-          _isCurrent(_generation) &&
-          _review != null) {
-        setState(() => _saved = true);
-      }
     } catch (error) {
-      if (writeGeneration != _writeGeneration || !_isCurrent(generation)) {
-        return;
-      }
       // A timed-out write is uncertain; never show a local optimistic grant.
-      setState(() => _mutationError = error);
-      await _reload(quiet: true);
-    } finally {
-      if (writeGeneration == _writeGeneration && _isCurrent(_generation)) {
-        setState(() => _savingFeatureId = null);
-      }
+      if (!stale()) setState(() => _mutationError = error);
     }
+    if (stale()) return;
+    if (--_unanswered > 0) return;
+    // A button waits until its new state is read.
+    if (!await _reload(quiet: true) || stale() || _unanswered > 0) return;
+    setState(() {
+      _saving.clear();
+      _saved = _error == null && _mutationError == null;
+    });
   }
 
   @override
@@ -201,8 +222,8 @@ class _EventAssignmentFeatureChoicesSectionState
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        // One answer and its decision to a tile. A second tap while one saves
-        // is not taken; the buttons keep their look.
+        // One answer and its decision to a tile. Another can be decided while
+        // one saves.
         for (final choice in choices)
           CatchSkeleton.content(
             enabled: _loading,
@@ -227,7 +248,7 @@ class _EventAssignmentFeatureChoicesSectionState
                     variant: choice.isGranted
                         ? CatchButtonVariant.secondary
                         : CatchButtonVariant.primary,
-                    status: _savingFeatureId == choice.featureId
+                    status: _saving.contains(choice.featureId)
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
                     onPressed: choice.isGranted || choice.canGrant

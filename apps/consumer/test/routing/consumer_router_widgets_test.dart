@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
+import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_view_model.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart' as app_router;
+import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
@@ -15,11 +17,15 @@ import 'package:catch_pages/frame/routing/router_frame.dart' as app_router;
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_platform/push/fcm_service.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_fakes.dart'
+    show UnsupportedTestFcmService;
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
@@ -245,6 +251,94 @@ void main() {
     expect(router.routeInformationProvider.value.uri.path, '/memberships');
     expect(find.byType(MyMembershipsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // A page inside the tab bar's frame, pushed over one that covers the frame,
+  // would stack a second frame with the same key.
+  for (final page in [
+    Routes.formProfilesScreen.path,
+    Routes.formProfileReviewScreen.path.replaceFirst(':responseId', 'form-1'),
+    Routes.profileEditScreen.path,
+    Routes.youActivityScreen.path,
+  ]) {
+    testWidgets('$page opens over a page that covers the tabs', (tester) async {
+      final router = await _pumpSignedInAt(
+        tester,
+        Routes.profileScreen.path,
+        overrides: [
+          fcmServiceProvider.overrideWithValue(UnsupportedTestFcmService()),
+        ],
+      );
+      unawaited(router.push(Routes.settingsScreen.path));
+      await _pumpProfileRoute(tester);
+      unawaited(router.push(page));
+      await _pumpProfileRoute(tester);
+      expect(tester.takeException(), isNull);
+      expect(router.state.uri.path, page);
+
+      router.pop();
+      await _pumpProfileRoute(tester);
+      expect(router.state.uri.path, Routes.settingsScreen.path);
+      router.pop();
+      await _pumpProfileRoute(tester);
+      expect(router.state.uri.path, Routes.profileScreen.path);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a notification about a city opens the Explore tab', (
+    tester,
+  ) async {
+    final router = await _pumpSignedInAt(
+      tester,
+      Routes.profileScreen.path,
+      overrides: [
+        fcmServiceProvider.overrideWithValue(UnsupportedTestFcmService()),
+      ],
+    );
+    unawaited(router.push(Routes.settingsScreen.path));
+    await _pumpProfileRoute(tester);
+    unawaited(
+      openNotificationRoute(
+        tester.element(find.byType(SettingsScreen)),
+        Routes.exploreScreen.path,
+      ),
+    );
+    await _pumpProfileRoute(tester);
+    expect(tester.takeException(), isNull);
+    expect(router.state.uri.path, Routes.exploreScreen.path);
+  });
+
+  testWidgets('only the tabs themselves stand inside their frame', (
+    tester,
+  ) async {
+    final router = await _pumpSignedInAt(
+      tester,
+      Routes.profileScreen.path,
+      overrides: [
+        fcmServiceProvider.overrideWithValue(UnsupportedTestFcmService()),
+      ],
+    );
+    final inside = <String?>[];
+    void visit(List<RouteBase> routes) {
+      for (final route in routes.cast<GoRoute>()) {
+        if (route.parentNavigatorKey == null) inside.add(route.name);
+        visit(route.routes);
+      }
+    }
+
+    final tabs = router.configuration.routes
+        .whereType<StatefulShellRoute>()
+        .single;
+    for (final branch in tabs.branches) {
+      visit(branch.routes);
+    }
+    expect(inside, [
+      Routes.dashboardScreen.name,
+      Routes.exploreScreen.name,
+      Routes.matchesListScreen.name,
+      Routes.profileScreen.name,
+    ]);
   });
 
   testWidgets('an unknown link shows the not-found page', (tester) async {

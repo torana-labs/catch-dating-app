@@ -246,8 +246,8 @@ void main() {
       );
       expect(
         find.text(
-          'Lantern Lane Social is waiting for review. ${Brand.name}’s team checks '
-          'claims and lets you know once the page is yours.',
+          'We’re checking your claim to Lantern Lane Social, and will tell you '
+          'once the page is yours.',
         ),
         findsOneWidget,
       );

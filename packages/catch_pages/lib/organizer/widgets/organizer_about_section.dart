@@ -110,10 +110,7 @@ class OrganizerAboutSection extends StatelessWidget {
                     label: l10n.organizerPageMessageHost,
                     onPressed: host.uid == pendingHostUid
                         ? null
-                        : () {
-                            if (pendingHostUid != null) return;
-                            unawaited(message(context, host));
-                          },
+                        : () => unawaited(message(context, host)),
                   )
                 : null,
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),

@@ -151,7 +151,7 @@ export const hostLandingCopy = {
     // A non-breaking hyphen keeps "no‑shows" on one line.
     title: "What are no‑shows costing you?",
     lead: "Put in a typical month. We’ll show what empty places come to in a year.",
-    fields: {events: "Events a month", places: "Places at each event", rate: "No-shows (%)", price: "Ticket price (₹)"},
+    fields: {events: "Events a month", places: "Places at each event", rate: "No-shows", price: "Ticket price"},
     startingNote: "The starting numbers only show how it works. Put in your own.",
     cost: "Empty places cost you",
     costNote: "a year, from {count} empty places a month",

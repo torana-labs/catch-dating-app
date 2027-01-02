@@ -1,12 +1,12 @@
 import {useState} from "react";
-import {clampRate, noShowFigures, parseWholeNumber, type NoShowInputs} from "../model/noShowCalculatorModel";
+import {clampRate, noShowFigures, type NoShowInputs} from "../model/noShowCalculatorModel";
 
 /**
  * The numbers the calculator opens with. They are a starting point to
  * overwrite, not a typical or measured rate: the page says so next to them,
  * and every figure follows what the host types.
  */
-export const noShowStartingInputs: NoShowInputs = {places: "40", events: "4", price: "500", costPerHead: "", rate: 20, target: 10};
+export const noShowStartingInputs: NoShowInputs = {places: 40, events: 4, price: 50_000, costPerHead: null, rate: 20, target: 10};
 
 /** A slider's value: a range slider reports its upper thumb. */
 function sliderValue(value: number | readonly number[]): number {
@@ -25,22 +25,20 @@ export function useNoShowCalculator(initial: NoShowInputs = noShowStartingInputs
   return {
     inputs,
     figures: noShowFigures(inputs),
-    setPlaces: (places: string) => set({places}),
-    setEvents: (events: string) => set({events}),
-    setPrice: (price: string) => set({price}),
-    setCostPerHead: (costPerHead: string) => set({costPerHead}),
+    setPlaces: (places: number | null) => set({places}),
+    setEvents: (events: number | null) => set({events}),
+    setPrice: (price: number | null) => set({price}),
+    setCostPerHead: (costPerHead: number | null) => set({costPerHead}),
     setRate: (value: number | readonly number[]) => {
       const rate = clampRate(sliderValue(value));
       setInputs((current) => ({...current, rate, target: Math.min(current.target, rate)}));
     },
     /** The rate typed as a number, on the host page's short version. */
-    typeRate: (rate: string) => setInputs((current) => {
-      const next = parseWholeNumber(rate, 100);
-      return {...current, rate: next, target: Math.min(current.target, next)};
-    }),
+    typeRate: (rate: number | null) => setInputs((current) => rate === null ? {...current, rate} :
+      {...current, rate: clampRate(rate), target: Math.min(current.target, rate)}),
     setTarget: (value: number | readonly number[]) => {
       const target = clampRate(sliderValue(value));
-      setInputs((current) => ({...current, target: Math.min(target, current.rate)}));
+      setInputs((current) => ({...current, target: Math.min(target, current.rate ?? 0)}));
     },
   };
 }

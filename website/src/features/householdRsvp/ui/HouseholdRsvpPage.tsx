@@ -7,6 +7,8 @@ import {
   CatchField,
   CatchIndexRow,
   CatchLoadingIndicator,
+  CatchMomentField,
+  CatchNumberField,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
@@ -93,23 +95,8 @@ function MemberReply({
       <CatchAnswerInput labelledBy={`${inputId}-label`} onChanged={pending ? null : (rsvpStatus) => onChange({rsvpStatus})}
         options={STATUS_CHOICES} value={status} />
       {attending ? (
-        <CatchField
-          recipe="input"
-          id={`${inputId}-party`}
-          title={copy.partySize}
-          min={1}
-          max={50}
-          inputHint={copy.partySizePlaceholder}
-          inputMode={pending ? "inactive" : "editable"}
-          value={partySize === null ? "" : String(partySize)}
-          onChanged={(value) => {
-            onChange({
-              partySize: value === "" ? null :
-                Math.max(1, Math.min(50, Number.parseInt(value, 10) || 1)),
-            });
-          }}
-          keyboardType="number"
-        />
+        <CatchNumberField hint={copy.partySizePlaceholder} id={`${inputId}-party`} label={copy.partySize} value={partySize}
+          onChanged={pending ? null : (value) => onChange({partySize: value === null ? null : Math.max(1, Math.min(50, value))})} />
       ) : null}
       <CatchField
         recipe="input"
@@ -165,14 +152,6 @@ function MemberFoodNeeds({member, chosen, pending, onToggle}: {
 
 const OTHER_DESTINATION = "__other";
 
-function toLocalInput(millis: number | null | undefined): string {
-  if (millis == null) return "";
-  const date = new Date(millis);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-` +
-    `${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 /** Two fields side by side, as the board pairs the flight and its landing. */
 function FieldPair({children}: {children: ReactNode}) {
   return <CatchStack direction="row" equal gap={8}>{children}</CatchStack>;
@@ -211,16 +190,11 @@ function TravelBlock({
           value={draft?.flightNumber ?? ""}
           onChanged={(value) => onChange({flightNumber: value || null})}
         />
-        <CatchField
-          recipe="input"
+        <CatchMomentField
           id={`${inputId}-when`}
-          title={kind === "outbound" ? copy.travelWhenDeparture : copy.travelWhen}
-          inputMode={inputMode}
-          value={toLocalInput(draft?.scheduledArrivalAtMillis)}
-          onChanged={(value) => {
-            onChange({scheduledArrivalAtMillis: value === "" ? null : new Date(value).getTime()});
-          }}
-          keyboardType="datetime"
+          label={kind === "outbound" ? copy.travelWhenDeparture : copy.travelWhen}
+          onChanged={pending ? null : (at) => onChange({scheduledArrivalAtMillis: at === null ? null : Date.parse(at)})}
+          value={draft?.scheduledArrivalAtMillis == null ? null : new Date(draft.scheduledArrivalAtMillis).toISOString()}
         />
       </FieldPair>
       <FieldPair>
@@ -274,32 +248,10 @@ function TravelBlock({
         />
       ) : null}
       <FieldPair>
-        <CatchField
-          recipe="input"
-          id={`${inputId}-passengers`}
-          title={copy.travelPassengers}
-          min={1}
-          max={200}
-          inputMode={inputMode}
-          value={draft?.passengers == null ? "" : String(draft.passengers)}
-          onChanged={(value) => {
-            onChange({passengers: value === "" ? null : Math.max(1, Math.min(200, Number.parseInt(value, 10) || 1))});
-          }}
-          keyboardType="number"
-        />
-        <CatchField
-          recipe="input"
-          id={`${inputId}-luggage`}
-          title={copy.travelLuggage}
-          min={0}
-          max={500}
-          inputMode={inputMode}
-          value={draft?.luggageUnits == null ? "" : String(draft.luggageUnits)}
-          onChanged={(value) => {
-            onChange({luggageUnits: value === "" ? null : Math.max(0, Math.min(500, Number.parseInt(value, 10) || 0))});
-          }}
-          keyboardType="number"
-        />
+        <CatchNumberField id={`${inputId}-passengers`} label={copy.travelPassengers} value={draft?.passengers ?? null}
+          onChanged={pending ? null : (value) => onChange({passengers: value === null ? null : Math.max(1, Math.min(200, value))})} />
+        <CatchNumberField id={`${inputId}-luggage`} label={copy.travelLuggage} value={draft?.luggageUnits ?? null}
+          onChanged={pending ? null : (value) => onChange({luggageUnits: value && Math.min(500, value)})} />
       </FieldPair>
       {draft && travelDraftIncomplete(draft) ? (
         <CatchText tone="warning" variant="body-small">{copy.travelIncomplete}</CatchText>

@@ -50,6 +50,7 @@ class ExploreBody extends StatefulWidget {
     this.onPersonSeen,
     this.onOpenRecommendation,
     this.failures = const ExploreFailures(),
+    this.onOpenLocationSettings,
     required this.onRetry,
   });
 
@@ -89,6 +90,9 @@ class ExploreBody extends StatefulWidget {
   /// Opens an event from the "For you" rail.
   final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
   final ExploreFailures failures;
+
+  /// Where [ExploreFailures.location] can be put right.
+  final VoidCallback? onOpenLocationSettings;
 
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
@@ -369,6 +373,11 @@ class _ExploreBodyState extends State<ExploreBody> {
             ),
           if (body.failures.refresh case final error?)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
+          if (body.failures.location case final failure?)
+            ExploreLocationNotice(
+              failure: failure,
+              onOpenSettings: body.onOpenLocationSettings,
+            ),
         ],
       ),
       // No stand-in for an event and its organizer: the builder draws the
@@ -550,20 +559,6 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
-}
-
-/// What did not go through on Explore, each shown where it happened until the
-/// viewer tries again.
-@immutable
-class ExploreFailures {
-  const ExploreFailures({this.refresh, this.more, this.follow});
-
-  /// Pulling down kept the events that were there.
-  final Object? refresh;
-
-  /// "Show more" added nothing.
-  final Object? more;
-  final ({String organizerId, Object error})? follow;
 }
 
 String _sectionTitle(

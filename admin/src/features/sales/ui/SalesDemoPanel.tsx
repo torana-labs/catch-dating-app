@@ -6,6 +6,7 @@ import {
   CatchField,
   CatchIndexRow,
   CatchMetaRow,
+  CatchMomentField,
   CatchSection,
   CatchStack,
   CatchText,
@@ -102,7 +103,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
   const [contactKind, setContactKind] = useState<"preview" | "email" | "phone">(
     "preview");
   const [contactValue, setContactValue] = useState("");
-  const [expiresAt, setExpiresAt] = useState("");
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [sessionCap, setSessionCap] = useState("1");
   const [copyNotice, setCopyNotice] = useState("");
   const selected = controller.blueprint.data;
@@ -157,7 +158,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
       Boolean(templateId && form.setupPlan.title.trim() &&
       controller.capability.data?.templateOptions.some((option) =>
         option.templateId === templateId)));
-  const expiryMillis = Date.parse(expiresAt);
+  const expiryMillis = Date.parse(expiresAt ?? "");
   const expiryValid = Number.isFinite(expiryMillis) &&
     expiryMillis > Date.now() && expiryMillis <= Date.now() + 7 * 86_400_000;
   const save = async () => {
@@ -278,8 +279,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             {contactKind !== "preview" ? <CatchField recipe="input" title={contactKind === "email" ? "Intended email" : "Intended phone (+country code)"}
               keyboardType={contactKind === "email" ? "emailAddress" : "phone"} value={contactValue} onChanged={setContactValue}
               inputMode={locked ? "inactive" : "editable"} /> : null}
-            <CatchField recipe="input" title="Expires (within seven days)" value={expiresAt} onChanged={setExpiresAt}
-              inputMode={locked ? "inactive" : "editable"} keyboardType="datetime" />
+            <CatchMomentField label="Expires (within seven days)" value={expiresAt} onChanged={locked ? null : setExpiresAt} />
             {expiresAt && !expiryValid ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Choose a future expiry within seven days.</CatchText> : null}
             <CatchField recipe="select" title="Maximum trial sessions" value={sessionCap} onChanged={(value) => setSessionCap(value ?? "")}
               inputMode={locked ? "inactive" : "editable"}
@@ -481,7 +481,7 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
   blueprintRevision: number; parentAccessCurrent: boolean; onPendingChange: (pending: boolean) => void;
   onLoadWording: (wording: DemoReviewWording) => void; api?: SalesDemoPartnerReviewApi}) {
   const c = useSalesDemoPartnerReviewController(props); const operationPending = useAdminOperationPending();
-  const [reviewKey, setReviewKey] = useState<string | null>(null); const [expires, setExpires] = useState("");
+  const [reviewKey, setReviewKey] = useState<string | null>(null); const [expires, setExpires] = useState<string | null>(null);
   const {onPendingChange} = props;
   useEffect(() => {onPendingChange(c.busy || !!c.ticket);}, [c.busy, c.ticket, onPendingChange]);
   useEffect(() => () => {onPendingChange(false);}, [onPendingChange]);
@@ -489,7 +489,7 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
   // The server refuses when there is no accepted partner or reviewed preview. Any other failure is only a failed read.
   const refused = /^(?:functions\/)?(?:failed-precondition|permission-denied|not-found)$/u.test(String((c.query.error as {code?: unknown} | null)?.code));
   const key = value ? `${value.blueprintId}:${value.blueprintRevision}:${value.previewHash}:${value.partnerUid}:${value.assignmentRevision}:${value.sharingRevision}` : null;
-  const expiry = Date.parse(`${expires}:00.000Z`);
+  const expiry = Date.parse(expires ?? "");
   const expiryValid = value && Number.isFinite(expiry) && expiry > Date.now() && expiry <= Date.parse(value.maximumExpiresAt);
   const blocked = operationPending || c.busy || !!c.ticket;
   if (!props.parentAccessCurrent) return null;
@@ -517,14 +517,14 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
         {value.preview.retainedTools.map((tool, i) => <CatchText tone="secondary" as="p" variant="body-small" key={i}>Keep: {tool}</CatchText>)}
         {value.preview.limitations.map((limit, i) => <CatchText tone="secondary" as="p" variant="body-small" key={i}>{limit}</CatchText>)}
         <CatchText tone="secondary" as="p" variant="body-small">{value.preview.cta}</CatchText>
-        <CatchField recipe="input" title="Share until (UTC)" value={expires} inputMode={blocked ? "inactive" : "editable"}
-          onChanged={(v) => {setExpires(v); setReviewKey(null);}} keyboardType="datetime" />
+        <CatchMomentField label="Share until" value={expires}
+          onChanged={blocked ? null : (v) => {setExpires(v); setReviewKey(null);}} />
         <CatchText tone="secondary" as="p" variant="body-small">Latest allowed expiry: {value.maximumExpiresAt}. No invitation, send authority or organizer control is granted.</CatchText>
         <CatchCheckboxInput label="I approve this exact synthetic preview for this assigned partner" value={!!key && reviewKey === key}
           onChanged={blocked ? null : (checked) => setReviewKey(checked ? key : null)} />
         <CatchStack gap={8} direction="row" wrap>
-          <CatchButton label="Share this preview" onPressed={blocked || !key || reviewKey !== key || !expiryValid ? null : () => {
-            setReviewKey(null); void c.share("share", new Date(expiry).toISOString());}} />
+          <CatchButton label="Share this preview" onPressed={blocked || !key || reviewKey !== key || !expires || !expiryValid ? null : () => {
+            setReviewKey(null); void c.share("share", expires);}} />
           <CatchButton variant="secondary" label="Withdraw partner sharing" onPressed={blocked || value.sharingState === "none" || !key || reviewKey !== key ? null : () => {
             setReviewKey(null); void c.share("withdraw", null);}} />
         </CatchStack>

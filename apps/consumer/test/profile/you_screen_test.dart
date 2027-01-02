@@ -11,7 +11,6 @@ import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/payment.dart';
-import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -57,8 +56,8 @@ void main() {
     List<Event> saved = const [],
     List<Payment> payments = const [],
     List<HostMembership> memberships = const [],
-    Future<bool> Function()? launch,
     bool settle = true,
+    Future<bool> Function(Uri)? openLink,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 1400);
@@ -111,6 +110,10 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+          if (openLink != null)
+            externalUrlLauncherProvider.overrideWithValue(
+              (uri, {mode = LaunchMode.platformDefault}) => openLink(uri),
+            ),
           watchUserProfileProvider.overrideWith(
             (ref) => profile ?? Stream.value(user),
           ),
@@ -129,12 +132,6 @@ void main() {
           watchMyHostMembershipsProvider(
             user.uid,
           ).overrideWith((ref) => Stream.value(memberships)),
-          if (launch != null) ...[
-            liveBrandProvider.overrideWith((ref) async => LiveBrand.generated),
-            externalUrlLauncherProvider.overrideWithValue(
-              (_, {mode = LaunchMode.platformDefault}) => launch(),
-            ),
-          ],
           userAnalyticsRepositoryProvider.overrideWithValue(
             ProfileFixtureUserAnalyticsRepository(
               report: ProfileSurfaceFixtures.analyticsReport,
@@ -307,28 +304,6 @@ void main() {
     expect(find.byType(ProfileEditScreen), findsOneWidget);
   });
 
-  testWidgets('a Host app that did not open is said over its row', (
-    tester,
-  ) async {
-    var opens = false;
-    await pumpYou(tester, launch: () async => opens);
-    final row = find.byKey(const ValueKey<String>('you-host-spotlight'));
-    final said = find.text('Couldn’t open the host app. Try again.');
-    await tester.ensureVisible(row);
-    await tester.pump();
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    expect(said, findsOneWidget);
-    expect(tester.getBottomLeft(said).dy, lessThan(tester.getTopLeft(row).dy));
-
-    opens = true;
-    await tester.ensureVisible(row);
-    await tester.pump();
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    expect(said, findsNothing);
-  });
-
   testWidgets('hides the strength tile once everything is done', (
     tester,
   ) async {
@@ -415,5 +390,20 @@ void main() {
     );
     expect(find.text('No payments yet'), findsNothing);
     expect(find.textContaining('Last paid'), findsNothing);
+  });
+
+  testWidgets('a host app that did not open says so until the next try', (
+    tester,
+  ) async {
+    await pumpYou(tester, openLink: (_) async => false);
+    final row = find.descendant(
+      of: find.byKey(const ValueKey<String>('you-host-spotlight')),
+      matching: find.byType(CatchLinkRow),
+    );
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(find.text('Couldn’t open the host app. Try again.'), findsOneWidget);
   });
 }

@@ -61,7 +61,7 @@ Widget messagingPermissionsPageStates(BuildContext context) =>
 MessagingPermissionsState _state({bool pending = false}) =>
     MessagingPermissionsState(
       uid: 'preview-participant',
-      pendingKey: pending ? 'catch' : null,
+      pendingKeys: {if (pending) 'catch'},
       page: MessagingPermissionPage(
         catchPermission: const MessagingPermission(
           organizerId: null,

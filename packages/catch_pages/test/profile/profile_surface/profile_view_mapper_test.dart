@@ -73,7 +73,7 @@ void main() {
     expect(details.facts, [
       (label: 'Height', value: '170 cm'),
       (label: 'Company', value: 'Catch'),
-      (label: 'Education', value: "Master's"),
+      (label: 'Education', value: 'Master’s'),
       (label: 'Religion', value: 'Hindu'),
       (label: 'Languages', value: 'English, Hindi'),
     ]);

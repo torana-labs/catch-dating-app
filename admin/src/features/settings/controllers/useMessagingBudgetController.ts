@@ -11,6 +11,7 @@ import type {AdminReviewEventMessagingBudgetCallablePayload} from
   "../../../generated/contracts/adminReviewEventMessagingBudgetCallablePayload";
 import type {AdminReviewEventMessagingBudgetCallableResponse} from
   "../../../generated/contracts/adminReviewEventMessagingBudgetCallableResponse";
+import {currencyExponent} from "../../../shared/config/money";
 import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -32,9 +33,10 @@ export interface MessagingBudgetController {
   reviewResult: AdminReviewEventMessagingBudgetCallableResponse | null;
   stagedResult: AdminApplyEventMessagingBudgetCallableResponse | null;
   decisionKind: MessagingBudgetDecisionKind;
-  eventLimit: string;
-  senderDayLimit: string;
-  validUntil: string;
+  /** Both ceilings count the smallest coin of the budget's currency. */
+  eventLimit: number | null;
+  senderDayLimit: number | null;
+  validUntil: string | null;
   decisionNote: string;
   stagingNote: string;
   isReviewing: boolean;
@@ -47,9 +49,9 @@ export interface MessagingBudgetController {
     value: AdminReviewEventMessagingBudgetCallablePayload[K]
   ) => void;
   setDecisionKind: (value: MessagingBudgetDecisionKind) => void;
-  setEventLimit: (value: string) => void;
-  setSenderDayLimit: (value: string) => void;
-  setValidUntil: (value: string) => void;
+  setEventLimit: (value: number | null) => void;
+  setSenderDayLimit: (value: number | null) => void;
+  setValidUntil: (value: string | null) => void;
   setDecisionNote: (value: string) => void;
   setStagingNote: (value: string) => void;
   review: () => Promise<boolean>;
@@ -93,9 +95,10 @@ export function useMessagingBudgetController({
     useState<AdminApplyEventMessagingBudgetCallableResponse | null>(null);
   const [decisionKind, setDecisionKind] =
     useState<MessagingBudgetDecisionKind>("hold");
-  const [eventLimit, setEventLimit] = useState("");
-  const [senderDayLimit, setSenderDayLimit] = useState("");
-  const [validUntil, setValidUntil] = useState("");
+  const [eventLimit, setEventLimit] = useState<number | null>(null);
+  const [senderDayLimit, setSenderDayLimit] =
+    useState<number | null>(null);
+  const [validUntil, setValidUntil] = useState<string | null>(null);
   const [decisionNote, setDecisionNote] = useState("");
   const [stagingNote, setStagingNote] = useState("");
   const decisionRetry = useRef<{
@@ -159,9 +162,9 @@ export function useMessagingBudgetController({
     const decision = decisionKind === "approve" ? {
       kind: "approve" as const,
       currency: review.budgets.currency,
-      eventLimitMicros: parseMajorUnitsToMicros(eventLimit)!,
-      senderDayLimitMicros: parseMajorUnitsToMicros(senderDayLimit)!,
-      validUntil: Date.parse(validUntil),
+      eventLimitMicros: microsOf(eventLimit!, review.budgets.currency),
+      senderDayLimitMicros: microsOf(senderDayLimit!, review.budgets.currency),
+      validUntil: Date.parse(validUntil!),
     } : {kind: decisionKind};
     const withoutRequestId = {
       ...normalizedScope(scope),
@@ -287,13 +290,9 @@ export function useMessagingBudgetController({
   };
 }
 
-export function parseMajorUnitsToMicros(value: string): number | null {
-  const match = value.trim().match(/^(\d+)(?:\.(\d{1,6}))?$/u);
-  if (!match) return null;
-  const whole = Number(match[1]);
-  const fraction = Number((match[2] ?? "").padEnd(6, "0"));
-  const micros = whole * 1_000_000 + fraction;
-  return Number.isSafeInteger(micros) && micros > 0 ? micros : null;
+/** An amount in the smallest coin, as the millionths budgets are kept in. */
+export function microsOf(amount: number, currency: string): number {
+  return amount * 10 ** (6 - currencyExponent(currency));
 }
 
 function decisionBlocker({
@@ -307,9 +306,9 @@ function decisionBlocker({
   reviewResult: AdminReviewEventMessagingBudgetCallableResponse | null;
   decisionKind: MessagingBudgetDecisionKind;
   decisionNote: string;
-  eventLimit: string;
-  senderDayLimit: string;
-  validUntil: string;
+  eventLimit: number | null;
+  senderDayLimit: number | null;
+  validUntil: string | null;
 }): string | null {
   if (!reviewResult) return "Review the current setup first.";
   const review = reviewResult.review;
@@ -325,11 +324,10 @@ function decisionBlocker({
       (review.runtime.status !== "configured" || !review.runtime.selected)) {
     return "Approval requires this route to be selected in the current runtime.";
   }
-  if (!parseMajorUnitsToMicros(eventLimit) ||
-      !parseMajorUnitsToMicros(senderDayLimit)) {
-    return "Enter positive event and sender-day ceilings with up to six decimals.";
+  if (!eventLimit || !senderDayLimit) {
+    return "Enter event and sender-day ceilings above zero.";
   }
-  const validUntilMs = Date.parse(validUntil);
+  const validUntilMs = Date.parse(validUntil ?? "");
   if (!Number.isSafeInteger(validUntilMs) ||
       validUntilMs <= review.completedAt ||
       validUntilMs > review.runtime.eventEnd + 24 * 60 * 60 * 1000) {

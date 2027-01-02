@@ -82,6 +82,15 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   assert.equal(c.weight, 1);
 });
 
+test("19 is a person's own words, and off the scale in any other role", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "bodyLead"}, {i: 4, n: "CatchText", p: 0, r: [20, 90, 200, 24], variant: "body"});
+  m.texts.push({o: 3, r: [20, 60, 200, 24], s: 19, w: 400, f: "SF Pro", c: "", t: "Quiz captain"});
+  assert.deepEqual([count(m).size, count(m).textPair], [0, 0]);
+  m.texts.push({o: 4, r: [20, 90, 200, 24], s: 19, w: 400, f: "SF Pro", c: "", t: "A sentence"});
+  assert.equal(count(m).size, 1);
+});
+
 test("a size and a weight that no role has together are found", () => {
   const set = (s, w) => {
     const m = cleanPage();

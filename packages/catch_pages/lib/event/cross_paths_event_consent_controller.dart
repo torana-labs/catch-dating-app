@@ -10,13 +10,13 @@ class CrossPathsEventConsentController
     extends _$CrossPathsEventConsentController {
   static final setConsentMutation = Mutation<void>();
 
+  final _writes = WritesInTurn<void>();
+
   @override
   void build() {}
 
-  final _consents = WritesInTurn<void>();
-
   Future<void> setConsent({required String eventId, required bool enabled}) =>
-      _consents.run(
+      _writes.run(
         () => ref
             .read(crossPathsRepositoryProvider)
             .setEventConsent(eventId: eventId, enabled: enabled),

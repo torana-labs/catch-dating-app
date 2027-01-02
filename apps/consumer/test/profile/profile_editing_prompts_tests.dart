@@ -14,7 +14,7 @@ void _registerProfileEditingPromptsTests() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
 
     await tester.pumpWidget(
       ProviderScope(
@@ -53,7 +53,7 @@ void _registerProfileEditingPromptsTests() {
   });
 
   testWidgets('ProfileTab omits private discovery filters', (tester) async {
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpProfileTab(tester, user);
 
     expect(find.text('Discovery'), findsNothing);
@@ -66,7 +66,7 @@ void _registerProfileEditingPromptsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     await _pumpEditableProfileTab(tester, user, repository);
 
@@ -101,7 +101,7 @@ void _registerProfileEditingPromptsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     await _pumpEditableProfileTab(tester, user, repository);
 
@@ -154,7 +154,7 @@ void _registerProfileEditingPromptsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), ' Updated bio ');
@@ -181,7 +181,7 @@ void _registerProfileEditingPromptsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final originalAnswer = user.profilePrompts.first.answer;
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     const updatedAnswer =
@@ -288,7 +288,7 @@ void _registerProfileEditingPromptsTests() {
       ];
       await _pumpProfileTab(
         tester,
-        buildUser(name: 'Suvrat Garg', profilePrompts: prompts),
+        buildUser(name: 'Asha Rao', profilePrompts: prompts),
       );
 
       expect(

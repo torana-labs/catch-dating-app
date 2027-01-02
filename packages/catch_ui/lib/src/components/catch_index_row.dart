@@ -219,6 +219,11 @@ class CatchIndexRow extends StatelessWidget {
         );
         // Android centers the value on the row instead of ending the title's line.
         final android = usesAndroidLists(context);
+        // Gray is too faint on an event's own color.
+        final onColour = CatchRootScope.groundOf(context) == CatchGround.colour;
+        final quiet = onColour
+            ? CatchTextTone.inherit
+            : CatchTextTone.secondary;
         final titleText = Text(
           title,
           maxLines: titleLines,
@@ -231,7 +236,7 @@ class CatchIndexRow extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
                 CatchIndexRowEmphasis.done => base.copyWith(
-                  color: t.ink2,
+                  color: onColour ? null : t.ink2,
                   fontWeight: FontWeight.w400,
                 ),
               },
@@ -310,7 +315,7 @@ class CatchIndexRow extends StatelessWidget {
             CatchText(
               subtitleText,
               variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+              tone: quiet,
               // Two lines, then an ellipsis; large text keeps every word.
               // A setting's line explains its switch, so it gets a third line.
               maxLines: largeText
@@ -324,7 +329,7 @@ class CatchIndexRow extends StatelessWidget {
             CatchText(
               metaText,
               variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+              tone: quiet,
             ),
         ];
         final main = leading ?? _leadPart(context, t);
@@ -335,7 +340,7 @@ class CatchIndexRow extends StatelessWidget {
             : CatchText(
                 time,
                 variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+                tone: quiet,
                 numeric: true,
                 maxLines: 1,
               );

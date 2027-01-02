@@ -52,7 +52,7 @@ export interface OrganizerPublishingFormState {
   reviewNote: string;
 }
 
-/** An owner link as the editor holds it; showUntil is a local datetime. */
+/** An owner link as the editor holds it; showUntil is an ISO time. */
 export interface OrganizerOwnerLinkDraft {
   id: string;
   label: string;
@@ -60,7 +60,7 @@ export interface OrganizerOwnerLinkDraft {
   url: string;
   icon: OrganizerOwnerLinkIcon | "";
   pinned: boolean;
-  showUntil: string;
+  showUntil: string | null;
 }
 
 export interface PublishChecklistState {
@@ -130,7 +130,7 @@ export const organizerOwnerLinkIconOptions = [
 
 export function organizerOwnerLinkFieldId(
   index: number,
-  field: "label" | "url" | "showUntil"
+  field: "label" | "url"
 ): string {
   return `organizer-owner-link-${index}-${field}`;
 }
@@ -299,7 +299,7 @@ export function emptyOrganizerOwnerLinkDraft(): OrganizerOwnerLinkDraft {
     url: "",
     icon: "",
     pinned: false,
-    showUntil: "",
+    showUntil: null,
   };
 }
 
@@ -314,8 +314,7 @@ export function ownerLinksFromDrafts(
     url: draft.url.trim(),
     icon: draft.icon || null,
     pinned: draft.pinned,
-    showUntil: draft.showUntil.trim() ?
-      isoFromLocalDateTime(draft.showUntil) : null,
+    showUntil: draft.showUntil,
   }));
 }
 
@@ -327,22 +326,8 @@ function ownerLinkDraft(link: AdminOrganizerOwnerLink): OrganizerOwnerLinkDraft 
     url: link.url,
     icon: link.icon ?? "",
     pinned: link.pinned,
-    showUntil: link.showUntil ? localDateTimeFromIso(link.showUntil) : "",
+    showUntil: link.showUntil ?? null,
   };
-}
-
-/** A datetime-local value in the browser's zone, to the minute. */
-function localDateTimeFromIso(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${
-    pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function isoFromLocalDateTime(value: string): string | null {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 export function diffOrganizerProfile(
@@ -773,15 +758,6 @@ function validateOwnerLinks(
         detail: "Enter the full https:// address the link opens.",
         severity: "blocker",
         targetId: organizerOwnerLinkFieldId(index, "url"),
-      });
-    }
-    if (draft.showUntil.trim() && !isoFromLocalDateTime(draft.showUntil)) {
-      issues.push({
-        id: `owner-link-${index}-show-until`,
-        label,
-        detail: "Pick a valid show-until date and time, or clear it.",
-        severity: "blocker",
-        targetId: organizerOwnerLinkFieldId(index, "showUntil"),
       });
     }
   });

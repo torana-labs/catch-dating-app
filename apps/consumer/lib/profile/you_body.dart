@@ -28,7 +28,7 @@ class YouBody extends StatelessWidget {
   final ValueChanged<YouDestination> onOpen;
   final VoidCallback onRetry;
 
-  /// The Host app did not open: said over the row that opens it.
+  /// The last tap on the way to the host app opened nothing.
   final bool hostAppFailed;
 
   @override
@@ -85,8 +85,8 @@ class YouBody extends StatelessWidget {
             children: [
               if (hostAppFailed)
                 CatchNotice.inline(
-                  body: l10n.youHostOpenFailed,
                   tone: CatchNoticeTone.danger,
+                  body: l10n.youHostOpenFailed,
                 ),
               CatchSurface(
                 key: const ValueKey<String>('you-host-spotlight'),
