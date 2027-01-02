@@ -36,16 +36,14 @@
   "absorbs": [
     "CatchNavigationButton"
   ],
-  "summary": "Canonical labelled action with CTA, command, counted floating and native text-action recipes.",
+  "summary": "Canonical labelled action with CTA, row, answer, floating and native text-action recipes.",
   "dart": {
     "symbol": "CatchButton",
     "file": "packages/catch_ui/lib/src/components/catch_button.dart",
     "constructors": [
       "CatchButton",
-      "CatchButton.command",
       "CatchButton.floating",
       "CatchButton.text",
-      "CatchButton.sheet",
       "CatchButton.row",
       "CatchButton.answer"
     ]
@@ -204,7 +202,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "The default constructor and CatchButton.command: an icon after the label (open external)."
+        "notes": "The default constructor: an icon after the label (open external)."
       },
       {
         "name": "icon",
@@ -331,19 +329,6 @@
         "required": false,
         "dartType": "EdgeInsetsGeometry",
         "tsType": "CSSProperties[\"padding\"]"
-      },
-      {
-        "name": "role",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchButtonEmphasis",
-        "tsType": "CatchButtonEmphasis",
-        "values": [
-          "dismiss",
-          "alternative",
-          "commit"
-        ],
-        "notes": "Required on the sheet recipe. Dismiss and alternative are secondary; commit is primary. Always full width; no paint overrides."
       }
     ],
     "states": [
@@ -357,7 +342,6 @@
       "with-icon",
       "large-text",
       "reduced-motion",
-      "command",
       "floating-label",
       "floating-label-with-icon",
       "floating-label-with-value",
@@ -447,10 +431,6 @@
         "backgroundColor",
         "foregroundColor"
       ],
-      "CatchButton.command": [
-        "label",
-        "onPressed"
-      ],
       "CatchButton.floating": [
         "icon",
         "label",
@@ -476,13 +456,6 @@
         "tapTargetSize",
         "minimumSize",
         "padding"
-      ],
-      "CatchButton.sheet": [
-        "label",
-        "onPressed",
-        "role",
-        "leading",
-        "status"
       ]
     }
   },
@@ -492,11 +465,10 @@
       "Every product action still needs action cardinality and controller ownership outside this visual contract.",
       "A quiet button is words without a box: alone on its line it starts where the content starts, and its press tint and focus ring reach 8 past the words.",
       "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
-      "Command and CTA sizes and width modes reflow labels between words, without a two-line cap or FittedBox shrinking: a label is never drawn below its text style, and only enlarged system text gives size back to keep a word whole. Buttons side by side are direct children of a CatchStack equal row or fit rail, which asks each the least width that holds its label on one line (CatchLineWidth) and stacks them when one would not have it; a button that fills its width gives up its side space for that, down to 12; catch_button_row_measures_labels rejects a button stretched by hand or wrapped in such a row. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
+      "CTA sizes and width modes reflow labels between words, without a two-line cap or FittedBox shrinking: a label is never drawn below its text style, and only enlarged system text gives size back to keep a word whole. Buttons side by side are direct children of a CatchStack equal row or fit rail, which asks each the least width that holds its label on one line (CatchLineWidth) and stacks them when one would not have it; a button that fills its width gives up its side space for that, down to 12; catch_button_row_measures_labels rejects a button stretched by hand or wrapped in such a row. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
       "Use floating for raised labelled overlay actions with optional value copy. Its callback and nonempty label are required.",
       "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph.",
-      "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget.",
-      "Sheet footer actions use CatchButton.sheet with a semantic role. Dismiss and alternative are outlined; commit is filled. Full width does not imply primary emphasis."
+      "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget."
     ]
   },
   "governance": {

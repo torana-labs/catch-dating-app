@@ -33,8 +33,6 @@ void main() {
                 onPressed: _noop,
                 fullWidth: true,
               ),
-              CatchButton.command(label: 'Sort', onPressed: _noop),
-              CatchButton.command(label: 'Filter', onPressed: _noop),
               CatchButton.floating(label: 'Map', onPressed: _noop),
               CatchButton.floating(
                 label: 'Map',

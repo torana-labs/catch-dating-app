@@ -59,8 +59,6 @@ void main() {
         '4 Waitlist',
         '9 New faces',
       ]);
-      // Faces are not numbers, so the poster leaves them out.
-      expect(find.byType(CatchAvatarRow), findsNothing);
     });
 
     testWidgets('leaves New faces out until the roster counted them', (

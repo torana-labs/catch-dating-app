@@ -70,8 +70,8 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 ///
 /// On a phone the title gives way last. When it and the text actions do not
 /// fit on one line, measured at the reader's text size, the [button] shows
-/// its icon; then any label left takes a second line; only then is the title
-/// shortened.
+/// its icon; then the title takes a second line; then it moves under the
+/// actions.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -265,17 +265,21 @@ class CatchTopBar extends StatelessWidget {
     );
     final trailingRows = trailing.rows;
 
-    // Under enlarged text a title takes more lines and the bar grows to fit it.
-    // The live console's keeps one, as do the wordmark and the title of a bar
-    // over a title card, which already shows it whole. A title still hidden
-    // over a hero makes no room.
-    final titleWraps =
-        !titleWaits &&
-        !(carded && collapse != null) &&
-        variant != CatchTopBarVariant.live &&
-        subBrand == null &&
+    // A phone's title takes a second line where one is too short, and more under
+    // enlarged text. The wordmark keeps one, as does the title of a bar over a
+    // title card, which shows it whole. One hidden over a hero makes no room.
+    final enlarged =
         MediaQuery.textScalerOf(context).scale(1) >=
-            CatchTopBarTokens.titleWrapTextScale;
+        CatchTopBarTokens.titleWrapTextScale;
+    final titleMayWrap =
+        !titleWaits && !(carded && collapse != null) && subBrand == null;
+    final titleWraps = titleMayWrap && enlarged;
+    final lineLines = enlarged && !wide ? 2 : 1;
+    final titleLines = titleWraps
+        ? CatchTopBarTokens.largeTextTitleLines
+        : titleMayWrap && !wide
+        ? 2
+        : 1;
     Widget? titleText = title == null
         ? null
         : Semantics(
@@ -286,9 +290,7 @@ class CatchTopBar extends StatelessWidget {
                 ? CatchText(
                     title,
                     variant: titleRole,
-                    maxLines: titleWraps
-                        ? CatchTopBarTokens.largeTextTitleLines
-                        : 1,
+                    maxLines: titleLines,
                     fitWords: titleWraps,
                   )
                 : CatchWordmark(
@@ -319,7 +321,7 @@ class CatchTopBar extends StatelessWidget {
             contextLine,
             variant: CatchTextVariant.labelTopBarContext,
             tone: CatchTextTone.secondary,
-            maxLines: 1,
+            maxLines: lineLines,
           );
     Widget? statusText = status == null
         ? null
@@ -327,7 +329,7 @@ class CatchTopBar extends StatelessWidget {
             status,
             variant: CatchTextVariant.bodyTopBarStatus,
             tone: CatchTextTone.secondary,
-            maxLines: 1,
+            maxLines: lineLines,
           );
 
     if (collapse != null && !settled) {
@@ -532,57 +534,54 @@ class CatchTopBar extends StatelessWidget {
       );
     }
 
-    // Every way with the title, then the narrowest without it.
+    // Every way with the title, then every way without it.
     final rows = [
-      for (final (items, titled) in [
-        for (final items in trailingRows) (items, true),
-        (trailingRows.last, false),
-      ])
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: wide
-                ? CatchTopBarTokens.wideRowHeight
-                : CatchTopBarTokens.controlExtent,
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading,
-                const SizedBox(width: CatchTopBarTokens.controlGap),
-              ],
-              // On their own line the actions take a second where they must.
-              Expanded(
-                child: titled
-                    ? AnimatedOpacity(
-                        opacity: titleWaits ? 0 : 1,
-                        duration: CatchMotion.quick,
-                        child: ExcludeSemantics(
-                          excluding: titleWaits,
-                          child: titles,
+      for (final titled in const [true, false])
+        for (final items in trailingRows)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: wide
+                  ? CatchTopBarTokens.wideRowHeight
+                  : CatchTopBarTokens.controlExtent,
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  leading,
+                  const SizedBox(width: CatchTopBarTokens.controlGap),
+                ],
+                // On their own line the actions take a second where they must.
+                Expanded(
+                  child: titled
+                      ? AnimatedOpacity(
+                          opacity: titleWaits ? 0 : 1,
+                          duration: CatchMotion.quick,
+                          child: ExcludeSemantics(
+                            excluding: titleWaits,
+                            child: titles,
+                          ),
+                        )
+                      : Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: CatchTopBarTokens.controlGap,
+                          runSpacing: CatchTopBarTokens.controlGap,
+                          children: items,
                         ),
-                      )
-                    : Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: CatchTopBarTokens.controlGap,
-                        runSpacing: CatchTopBarTokens.controlGap,
-                        children: items,
-                      ),
-              ),
-              if (titled && items.isNotEmpty) ...[
-                const SizedBox(width: CatchTopBarTokens.controlGap),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchTopBarTokens.controlGap,
-                  children: items,
                 ),
+                if (titled && items.isNotEmpty) ...[
+                  const SizedBox(width: CatchTopBarTokens.controlGap),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CatchTopBarTokens.controlGap,
+                    children: items,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
     ];
     // The first way that leaves the title whole, else the narrowest.
-    final row =
-        title == null || trailingRows.length == 1 && (wide || !titleWraps)
+    final row = title == null
         ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
@@ -599,24 +598,48 @@ class CatchTopBar extends StatelessWidget {
                     title: titleWidth + held,
                     leading: leading != null,
                   );
+              // A label wraps only where the title can't stand under it.
+              bool allows(CatchTopBarFit fit) =>
+                  !fit.wrap || titleLines == 1 || floating;
               final titleWidth = trailing.textWidth(title, titleRole);
               final fitting = trailing.fits.indexWhere(
-                (fit) => extentOf(fit, titleWidth) <= constraints.maxWidth,
+                (fit) =>
+                    allows(fit) &&
+                    extentOf(fit, titleWidth) <= constraints.maxWidth,
               );
-              if (fitting >= 0) return rows[fitting];
-              // At large text a title that would take more than two lines
-              // beside the actions has a line of its own under them.
-              final beside =
-                  constraints.maxWidth - extentOf(trailing.fits.last, 0);
-              if (!titleWraps ||
-                  leading == null && trailingRows.last.isEmpty ||
-                  trailing.linesOf(title, titleRole, beside) <= 2) {
+              double besideOf(CatchTopBarFit fit) =>
+                  constraints.maxWidth - extentOf(fit, 0);
+              // The title takes a second line before a label does.
+              final folded = titleLines == 1
+                  ? -1
+                  : trailing.fits.indexWhere(
+                      (fit) =>
+                          allows(fit) &&
+                          trailing.foldsIn(besideOf(fit), title, titleRole, [
+                            (contextLine, CatchTextVariant.labelTopBarContext),
+                            (status, CatchTextVariant.bodyTopBarStatus),
+                          ], most: lineLines),
+                      trailing.glyphFit,
+                    );
+              if (fitting >= 0 &&
+                  (folded < 0 || !trailing.fits[fitting].wrap)) {
+                return rows[fitting];
+              }
+              if (folded >= 0) return rows[folded];
+              final own = trailing.fits.indexWhere((fit) => besideOf(fit) >= 0);
+              if (leading == null && trailingRows.last.isEmpty ||
+                  // A title in a capsule stays between its neighbours.
+                  (titleLines == 1 || floating && !titleWraps) &&
+                      besideOf(trailing.fits.last) >= 0) {
                 return rows[trailingRows.length - 1];
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: [rows.last, titles],
+                children: [
+                  rows[own < 0 ? rows.length - 1 : trailingRows.length + own],
+                  titles,
+                ],
               );
             },
           );

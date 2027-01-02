@@ -3,7 +3,7 @@ A person, as a photo or initials on a colour that stays the same for them everyw
 **Registry:** `catch.person_avatar` · Flutter and React: `CatchAvatar` · In this system: `Catch.Avatar`
 
 ## When to use
-Use `AvatarStack` for who is going and teams. Sizes: xs 24 and sm 28 in stacks and dense rows, md 40 in rows, lg 48 for people lists and chat, xl 64 on live screens, xxl 104 on profiles.
+Use `AvatarStack` for who is going and teams. Sizes: sm 28 in stacks and dense rows, md 40 in rows, lg 48 for people lists and chat, xl 64 on live screens, xxl 104 on profiles.
 
 ## What you provide
 `size`, `name`, `imageUrl`, `initials`, `color`, `ring`, `status`, `href` or `onPress` with `pressLabel`. AvatarStack: `people`, `size`, `max`, `total`.
