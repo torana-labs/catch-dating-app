@@ -165,8 +165,9 @@ const publicFormsOrigin = BRAND.web.origin;
 /**
  * Counts an open or a start for the host's statistics, on the form and on the
  * link the guest came by. A crowd writes to the same two records at once, so
- * a count that fails is logged, one that takes long is left to finish by
- * itself, and neither keeps the guest from the form.
+ * a count that fails is logged, one that takes long isn't waited for, and
+ * neither keeps the guest from the form. A server may stop working on a call
+ * once it has answered, so a count that took too long can be lost.
  */
 async function countFormUse(
   deps: OrganizerFormResponseDeps,
