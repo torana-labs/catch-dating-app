@@ -64,7 +64,8 @@ export type ConversionRejectionReason =
 export const rejectionMessages: Record<ConversionRejectionReason, string> = {
   unknownGuest: "This guest is no longer on the list.",
   unknownFunction: "This function is no longer part of the program.",
-  functionCancelled: "This function was cancelled.",
+  functionCancelled:
+    "This function was canceled, so answers can't change.",
   notInvited: "This guest isn’t invited to this function.",
 };
 

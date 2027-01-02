@@ -378,7 +378,8 @@ function requireActiveWingmanEvent(
     "EventDocument"
   );
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition", "This event is cancelled.");
+    throw new HttpsError("failed-precondition",
+      "This event was canceled, so you can't ask for an introduction.");
   }
   const endAtMillis = event.endTime?.toMillis();
   if (typeof endAtMillis !== "number" ||

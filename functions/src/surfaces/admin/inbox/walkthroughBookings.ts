@@ -78,7 +78,7 @@ export function projectWalkthroughBooking(bookingId: string, data: Record<string
     journey.push({
       stepId: "cancelled",
       occurredAt: booking.cancellation.at,
-      title: booking.cancellation.by === "staff" ? "Cancelled by staff" : "Cancelled by the host",
+      title: booking.cancellation.by === "staff" ? "Canceled by staff" : "Canceled by the host",
       detail: booking.cancellation.reason,
       actorUid: booking.cancellation.by === "staff" ? booking.cancellation.byUid : null,
       tone: "muted",
@@ -87,7 +87,7 @@ export function projectWalkthroughBooking(bookingId: string, data: Record<string
   const lastMove = booking.reschedules.at(-1);
   const confirmed = isConfirmed(booking);
   const cancelled = booking.status === "cancelled";
-  const state: InboxState = cancelled ? {code: "cancelled", label: "Cancelled", tone: "neutral"} :
+  const state: InboxState = cancelled ? {code: "cancelled", label: "Canceled", tone: "neutral"} :
     confirmed ? {code: "confirmed", label: "Confirmed on WhatsApp", tone: "success"} :
       lastMove ? movedState : confirmState;
   return {

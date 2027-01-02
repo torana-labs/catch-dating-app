@@ -206,7 +206,7 @@ export async function cancelEventSignUpHandler(
 
     if (payments.docs.length > 1) {
       throw new HttpsError("failed-precondition",
-        "This booking has more than one payment, so it can’t be cancelled " +
+        "This booking has more than one payment, so it can’t be canceled " +
           "here. Contact support.");
     }
     const paymentDoc = payments.docs[0];
@@ -624,7 +624,7 @@ async function cancellationRefundPreflight(input: {
     .limit(2).get();
   if (payments.docs.length > 1) {
     throw new HttpsError("failed-precondition",
-      "This booking has more than one payment, so it can’t be cancelled " +
+      "This booking has more than one payment, so it can’t be canceled " +
         "here. Contact support.");
   }
   const snapshot = payments.docs[0];

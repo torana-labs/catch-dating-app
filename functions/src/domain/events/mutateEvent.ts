@@ -484,7 +484,7 @@ export async function updateEventHandler(
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "Cancelled events cannot be edited."
+        "This event was canceled, so you can't edit it."
       );
     }
     const organizerId = requireOrganizerId(event);
@@ -832,8 +832,8 @@ export async function deleteEventHandler(
     ) {
       throw new HttpsError(
         "failed-precondition",
-        "Events with guest, offer, seat, payment or review history " +
-        "must be cancelled."
+        "You can't delete an event that has guests, offers, payments or " +
+        "reviews. Cancel it instead."
       );
     }
 

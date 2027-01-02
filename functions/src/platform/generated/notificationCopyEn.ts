@@ -45,8 +45,8 @@ export const notificationCopyEn = {
     "owner": "product"
   },
   "eventCancelled": {
-    "title": "Event cancelled",
-    "body": "Your {eventLabel} from {locationName} has been cancelled.",
+    "title": "Event canceled",
+    "body": "Your {eventLabel} from {locationName} has been canceled.",
     "audience": "consumer",
     "owner": "product"
   },
@@ -62,9 +62,21 @@ export const notificationCopyEn = {
     "audience": "consumer",
     "owner": "product"
   },
+  "membershipEnding": {
+    "title": "Your membership is ending",
+    "body": "Your {planName} membership with {organizerName} ends on {endDate}. You won’t be charged again.",
+    "audience": "consumer",
+    "owner": "product"
+  },
+  "membershipEnded": {
+    "title": "Your membership has ended",
+    "body": "Your {planName} membership with {organizerName} has ended. You won’t be charged again.",
+    "audience": "consumer",
+    "owner": "product"
+  },
   "eventCompanionReady": {
-    "title": "Your event companion is ready",
-    "body": "Open the live guide for your {eventLabel} from {locationName}.",
+    "title": "Your event guide is ready",
+    "body": "Open the guide for your {eventLabel} from {locationName}.",
     "audience": "consumer",
     "owner": "product"
   },

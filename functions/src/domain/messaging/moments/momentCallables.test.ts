@@ -98,7 +98,7 @@ test("a planner anchor is stored, kept on revise and listed", async () => {
   const id = created.moment.momentId;
   await reconcileOrganizerMomentView(db as never, id);
   assert.deepEqual(db.getDoc(`organizerMomentViews/${id}`)!.plan,
-    {anchor: {kind: "function", id: "sangeet"}, sentCount: 0,
+    {anchor: {kind: "function", id: "sangeet"}, sentCount: 0, unconfirmedCount: 0,
       nextRunAtMillis: null});
 });
 

@@ -60,6 +60,20 @@ test("loadConsentFacts maps household consent only", async () => {
     (await deps.loadConsentFacts(phone("hh2"), pushMoment))
       .householdConsentGranted,
     true);
+  // Nobody answered: it depends on whether the program waits for its host.
+  const asked = async (whatsappConfirmation: unknown, household = "hh3") => {
+    db.setDoc("organizerPrograms/prog", {whatsappConfirmation});
+    return (await deps.loadConsentFacts(phone(household), {...pushMoment,
+      scope: {kind: "program", programId: "prog"}})).awaitsHostConfirmation;
+  };
+  assert.equal(await asked(undefined), undefined);
+  assert.equal(await asked({required: false, confirmedAt: null}), undefined);
+  assert.equal(await asked({required: true, confirmedAt: null}), true);
+  assert.equal(await asked({required: true, confirmedAt: {}}), undefined);
+  for (const answered of ["hh1", "hh2"]) {
+    assert.equal(await asked({required: true, confirmedAt: null}, answered),
+      undefined);
+  }
   // Push preference no longer feeds suppression: it gates only the FCM
   // leg at delivery so the activity item still lands (reminder parity).
   assert.deepEqual(

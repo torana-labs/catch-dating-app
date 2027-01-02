@@ -277,9 +277,9 @@ export function unitSubtitle(
   case "pairs":
     return `${people} in this pair.`;
   case "wholeGroup":
-    return `${people} in this event group.`;
+    return `${people} in this group.`;
   case "pods":
-    return `${people} in this event pod.`;
+    return `${people} in this group.`;
   }
 }
 
