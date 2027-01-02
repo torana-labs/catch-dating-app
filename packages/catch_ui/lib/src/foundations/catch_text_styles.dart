@@ -258,7 +258,7 @@ abstract final class CatchTextStyles {
 
   static TextStyle debugDetails(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: GeneratedCatchTypeRoleTokens.labelBadge.fontSize!,
+        fontSize: GeneratedCatchTypeRoleTokens.labelKicker.fontSize!,
         height: 1.35,
         color: color ?? CatchTokens.of(context).ink2,
       );

@@ -723,7 +723,7 @@ abstract final class GeneratedCatchTypeRoleTokens {
   static const TextStyle titleBar = TextStyle(
     fontSize: 17.0,
     height: 1.3,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     letterSpacing: 0.0,
   );
   static const TextStyle titleRow = TextStyle(

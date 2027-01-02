@@ -22,7 +22,7 @@ void main() {
             )
             .style!;
         expect(style.fontSize, CatchLayout.tabBarLabelFontSize);
-        expect(style.fontWeight, FontWeight.w700);
+        expect(style.fontWeight, FontWeight.w600);
         for (final name in ['Customers', 'Forms', 'Inbox', 'Organizer']) {
           expect(
             find.byKey(ValueKey('catch_tab_bar.label.$name')),

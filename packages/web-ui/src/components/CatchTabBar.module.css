@@ -68,8 +68,8 @@
   border-radius: var(--catch-radius-pill);
   background: var(--catch-theme-ink);
   color: var(--catch-theme-surface);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -100,11 +100,9 @@
   gap: var(--catch-space-s1);
   min-width: 0;
   height: 52px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
-
-.bar[data-layout="bottom"] .item[aria-current="page"] { font-weight: 700; }
 
 /* ---------- rail ---------- */
 .bar[data-layout="rail"] {

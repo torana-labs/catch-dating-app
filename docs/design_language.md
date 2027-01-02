@@ -283,7 +283,7 @@ only. Tracking is in em, so it scales with the size.
 | `body-small` | 14px | 1.43 | 400 | 0 | Second lines and notes |
 | `body-meta` | 13px | 1.38 | 400 | 0 | Meta lines and timestamps |
 | `body-top-bar-status` | 13px | 1.38 | 400 | 0 | A top bar's status line (reads body-meta's values) |
-| `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
+| `title-bar` | 17px | 1.3 | 600 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
 | `label-action` | 15px | 1.3 | 600 | 0 | Button labels of every size, chips, text links, field labels, the title of a message over the page |

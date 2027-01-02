@@ -189,14 +189,14 @@ builds a text style.
 | `display-sm` | 24 / 760 | Section titles, numbers in tiles |
 | `display-xs` | 20 / 760 | The smallest brand-font line |
 | bar title | 20 / 600 | The top bar title; drawn at 28 at the top of a phone page (R3) |
-| `title-bar` | 17 / 700 | Titles of sheets, cards and questions (not the top bar) |
+| `title-bar` | 17 / 600 | Titles of sheets, cards and questions (not the top bar) |
 | `title-row` | 16 / 600 | The first line of a row |
 | `body-input` | 16 / 400 | Typed and picked values in fields, what a menu offers |
 | `body` | 15 / 400 | Sentences, values at the end of a row |
 | `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message, the line in the top bar about the whole app |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
 | `label-action` | 15 / 600 | What you press, in every size: buttons, chips, text links; field labels, the title of a message over the page |
-| `label-kicker` | 13 / 600 | Small marks: kickers, tile labels, badges, counts |
+| `label-kicker` | 13 / 600 | Small marks: kickers, tile labels, badges, counts, tab bar labels |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
 | `body-top-bar-status` | 13 / 400 | The status line under the bar title |
 | `label-code` | 13 / 500, tracked | Codes |
@@ -231,7 +231,7 @@ headings. A guest app heading keeps the brand font at `display-section`:
   read is grey, and the chevron alone says that it opens (iPhone).
 - In the guest app a title that stands alone, such as a ticket's or a notice's,
   stays 600 on Android. Only a list's rows go lighter.
-- Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
+- Weights are 400, 600 and 760 only. 700 is for a row not read yet, 500 is for `label-code` and, on
   Android, for headings in Host and the link beside any heading.
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.

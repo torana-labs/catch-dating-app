@@ -174,7 +174,7 @@ abstract final class CatchLayout {
   static const double tabBarIconPillHeight = 32.0;
   static const double tabBarLabelLine = 16.0;
   static const double tabBarIconLabelGap = 4.0;
-  static const double tabBarLabelFontSize = 12.0;
+  static const double tabBarLabelFontSize = 13.0;
   static const double tabBarLabelMaxTextScale = 1.3;
   static const double tabBarLabelLineHeight =
       tabBarLabelLine / tabBarLabelFontSize;

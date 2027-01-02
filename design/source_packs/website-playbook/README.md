@@ -143,20 +143,20 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .bar nav` font-size | `15px` | `website.header.navSize` | own |
 | `.pg .bar nav` font-weight | `500` | `website.header.navWeight` | own |
 | `.pg .bar nav svg` width | `14px` | `website.header.chevronSize` | own |
-| `.pg .wa` font-size | `14px` | `typography.role.labelAction.size` | match |
+| `.pg .wa` font-size | `14px` | `typography.role.bodySmall.size` | match |
 | `.pg .wa` gap | `8px` | `space.s2` | match |
 | `.pg .wa svg` width | `20px` | `website.header.contactIconSize` | own |
-| `.pg .bar .signin` font-size | `14px` | `typography.role.labelAction.size` | match |
+| `.pg .bar .signin` font-size | `14px` | `typography.role.bodySmall.size` | match |
 | `.pg .bar .menu` width | `40px` | `size.controlMd` | match |
 | `.pg .bar .menu` border-radius | `10px` | `radius.sm` (also `radius.button`) | match |
 | `.pg .crumb` font-size | `13px` | `typography.role.bodyMeta.size` | match |
 | `.pg .b` border-radius | `10px` | `radius.sm` (also `radius.button`) | match |
 | `.pg .b` height | `48px` | `size.controlLg` | match |
-| `.pg .b` font | `15px` | `typography.role.labelButton.size` | match |
+| `.pg .b` font | `15px` | `typography.role.labelAction.size` | match |
 | `.pg .b` border | `1.5px` | `stroke.control` | match |
 | `.pg .b.sm` height | `38px` | `website.button.sm.height` | own |
 | `.pg .b.sm` padding | `16px` | `space.s4` | match |
-| `.pg .b.sm` font-size | `14px` | `typography.role.labelAction.size` | match |
+| `.pg .b.sm` font-size | `14px` | `typography.role.bodySmall.size` | match |
 | `.pg .bar .b.sm` height (phone) | `36px` | `website.button.sm.compactHeight` | own |
 | `.pg .bar .b.sm` padding (phone) | `14px` | `space.micro14` | match |
 | `.pg .bar .b.sm` font-size (phone) | `13px` | `website.button.sm.compactSize` | own |
@@ -186,10 +186,10 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .foot a` line-height | `1.4` | `website.footer.linkLineHeight` | own |
 | `.pg .foot a` padding | `4.2px` | `website.footer.linkPadBlock` | own |
 | `.pg .legal` margin-top | `28px` | `space.s7` | match |
-| `.pg .legal` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.pg .legal` font-size | `12px` | `website.type.fine.size` | own |
 | `.pg .legal` gap | `16px` | `space.s4` | match |
 | `.pg .fn` margin | `24px` | `space.s6` | match |
-| `.pg .fn` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.pg .fn` font-size | `12px` | `website.type.fine.size` | match |
 | `.pg .fn` line-height | `1.6` | `website.footer.noteLineHeight` | own |
 | `.pg .panel` border-radius | `36px` | `radius.panel` | own |
 | `.pg .panel` padding | `88px` | `website.panel.padBlock` | own |
@@ -268,7 +268,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.notify p` font-size | `13px` | `typography.role.bodyMeta.size` | match |
 | `.notify .row` gap | `8px` | `space.s2` | match |
 | `.notify .in` height | `44px` | `size.fieldMd` | match |
-| `.consent` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.consent` font-size | `12px` | `website.type.fine.size` | match |
 | `.hchip` padding | `12px` | `space.s3` | match |
 | `.hchip` padding | `16px` | `space.s4` | match |
 | `.hchip` gap | `12px` | `space.s3` | match |
@@ -325,7 +325,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.plan .badge` left | `10px` | `space.micro10` | match |
 | `.plan .badge` padding | `5px` | `website.badge.padBlock` | own |
 | `.plan .badge` padding | `10px` | `space.micro10` | match |
-| `.plan .badge` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.plan .badge` font-size | `12px` | `website.type.fine.size` | match |
 | `.card .mat` padding | `10px` | `space.micro10` | match |
 | `.card .mat>div` border-radius | `20px` | `radius.lg` | match |
 | `.card h3` margin | `14px` | `space.micro14` | match |
@@ -358,7 +358,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.tile` gap | `16px` | `space.s4` | match |
 | `.tile` min-height (phone) | `150px` | `website.tile.bentoCompactMinHeight` | own |
 | `.tile` padding (phone) | `16px` | `space.s4` | match |
-| `.tile .tag` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.tile .tag` font-size | `12px` | `website.type.fine.size` | match |
 | `.tile .tag` padding | `5px` | `website.badge.padBlock` | match |
 | `.tile .tag` background | `rgba(255,255,255,.55)` | `website.color.stepOnLight` | match |
 | `.tile p` font-size | `15px` | `typography.role.body.size` | match |
@@ -366,7 +366,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.tile .mini` border-radius | `14px` | `website.radius.field` | match |
 | `.tile .mini` padding | `10px` | `space.micro10` | match |
 | `.tile .mini` padding | `12px` | `space.s3` | match |
-| `.tile .mini` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.tile .mini` font-size | `12px` | `website.type.fine.size` | match |
 | `.tile .mini` box-shadow | `0 8px 20px -10px rgba(0,0,0,.3)` | `website.shadow.mini` | own |
 | `.frm` gap | `10px` | `space.micro10` | match |
 | `.frm` margin-top | `18px` | `space.micro18` | match |
@@ -382,7 +382,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .calc2 .sv` font-size (phone) | `40px` | `website.calculator.compactValueSize` | own |
 | `.pg .calc2 .sv` letter-spacing | `-.02em` | `website.type.xs.tracking` | match |
 | `.pg .calc2 small` font-size | `13px` | `typography.role.bodyMeta.size` | match |
-| `.pg .rmm` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.pg .rmm` font-size | `12px` | `website.type.fine.size` | match |
 | `.pg .rmm` margin | `16px` | `space.s4` | match |
 | `.pg .tiles2` gap | `12px` | `space.s3` | match |
 | `.pg .tiles2>div` border-radius | `18px` | `website.radius.tile` | own |
@@ -391,7 +391,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .tiles2 b` font | `34px` | `website.calculator.tileSize` | own |
 | `.pg .capped` font-size | `14px` | `typography.role.bodySmall.size` | match |
 | `.pg .capped` margin | `14px` | `space.micro14` | match |
-| `.pg .fine` font-size | `12px` | `typography.role.labelBadge.size` | match |
+| `.pg .fine` font-size | `12px` | `website.type.fine.size` | match |
 | `.pg .ink .incl span` background | `rgba(255,255,255,.08)` | `website.color.pillOnInk` | own |
 | `.pg .incl` gap | `8px` | `space.s2` | match |
 | `.pg .ex` gap | `12px` | `space.s3` | match |

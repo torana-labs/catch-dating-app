@@ -5684,6 +5684,16 @@
             "unit": "px"
           }
         }
+      },
+      "fine": {
+        "size": {
+          "$type": "dimension",
+          "$description": "Fine print and small tags on the canvas, one step under the apps' smallest label.",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        }
       }
     },
     "wordmark": {
@@ -6827,7 +6837,7 @@
         },
         "weight": {
           "$type": "number",
-          "$value": 700
+          "$value": 600
         },
         "tracking": {
           "$type": "dimension",

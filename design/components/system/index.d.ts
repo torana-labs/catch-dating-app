@@ -395,7 +395,7 @@ export declare const tokens: {
             readonly family: "sans";
             readonly size: 17;
             readonly lineHeight: 1.3;
-            readonly weight: 700;
+            readonly weight: 600;
             readonly letterSpacing: "0";
         };
         readonly "title-row": {
