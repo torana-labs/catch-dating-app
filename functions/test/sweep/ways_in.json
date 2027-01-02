@@ -374,7 +374,7 @@
 "upsertOrganizerSavedAudience": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertProgramFunction": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertProgramGuest": {"person":"owner","reaches":"ok","payload":"with guestId","steps":[]},
-"upsertProgramGuestGroup": {"person":"owner","reaches":"ok","payload":"with requestId","steps":[]},
+"upsertProgramGuestGroup": {"person":"owner","reaches":"ok","payload":"with requestId","steps":[{"payload":{"label":"Sample cousins"}}]},
 "upsertProgramHamper": {"person":"owner","reaches":"ok","payload":"with programId","steps":[]},
 "upsertProgramHotel": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertProgramHousehold": {"person":"owner","reaches":"ok","payload":"with primaryContactName","steps":[]},
