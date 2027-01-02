@@ -247,7 +247,7 @@ describe("a draft that can't go on", () => {
       }
       let last: Promise<unknown> = Promise.resolve();
       vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {
-        request: (_name: string, run: () => Promise<unknown>) => (last = last.then(run, run)),
+        request: (_name: string, _wait: unknown, run: () => Promise<unknown>) => (last = last.then(run, run)),
       }}));
       try {
         const [one, two] = [await ready(), await ready()];
@@ -257,6 +257,22 @@ describe("a draft that can't go on", () => {
         expect(two.current).toMatchObject({stage: "complete", status: {message: publicFormsCopy.sentFromOtherTab}});
       } finally {vi.unstubAllGlobals();}
     });
+
+  it("sends without a turn where the browser gives none, and only once", async () => {
+    const request = vi.fn().mockRejectedValue(new DOMException("No storage", "SecurityError"));
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {request}}));
+    try {
+      const page = await ready();
+      await send(page);
+      expect(page.current.stage).toBe("complete");
+      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+      request.mockImplementation((_name: string, _wait: unknown, run: () => Promise<unknown>) => run());
+      const other = await ready(() => window.localStorage.clear());
+      api.submitOrganizerFormResponse.mockClear().mockRejectedValueOnce(lost());
+      await send(other);
+      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+    } finally {vi.unstubAllGlobals();}
+  });
 
   it("tells the other tab's choices from its own lost save", async () => {
     api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(lost()).mockRejectedValueOnce(anotherTab());

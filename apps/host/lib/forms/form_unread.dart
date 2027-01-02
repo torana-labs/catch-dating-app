@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 /// Whether the form was deleted. Its lists are read live, so they only look
 /// empty then.
 bool hostFormIsGone(CatchAsyncState<Object?>? form) =>
-    form?.error is DocumentNotFoundException;
+    form != null && form.hasError && form.error is DocumentNotFoundException;
 
 /// What a page about one form shows while it has no form: its shape on the
 /// way, a failed read with a way to try again, or that the form is gone,
@@ -38,3 +38,17 @@ CatchData<T> hostFormUnread<T>(
     onRetry: onRetry,
   ),
 };
+
+/// The page of a form that is gone, where the page's own body is several.
+class HostFormGoneBody extends StatelessWidget {
+  const HostFormGoneBody(this.read, {super.key});
+
+  final CatchAsyncState<Object?> read;
+
+  @override
+  Widget build(BuildContext context) => CatchDataBody<void>(
+    data: hostFormUnread(context, read, onRetry: () {}),
+    sample: null,
+    sectionsBuilder: (_) => const [],
+  );
+}

@@ -338,6 +338,11 @@ void main() {
       ),
       routes: [
         GoRoute(
+          path: '/offer/:responseId',
+          name: Routes.hostResponseOfferScreen.name,
+          builder: (_, _) => const Text('the offer'),
+        ),
+        GoRoute(
           path: '/application/:applicationId',
           name: Routes.hostApplicationDetailScreen.name,
           builder: (context, state) {
@@ -427,6 +432,21 @@ void main() {
       expect(opened.last.$1, page);
       expect(find.byType(CatchNotice), saved ? findsNothing : findsOneWidget);
     }
+  });
+
+  testWidgets('an offer opens although Next answer was pressed meanwhile', (
+    tester,
+  ) async {
+    final applications = _Applications();
+    final opened = await openFirst(tester, applications: applications);
+    final l10n = tester.element(find.byType(HostResponseScreen)).l10n;
+    await tester.tap(find.text(l10n.hostFormsResponseOffer));
+    await tester.pump();
+    await tester.tap(step('next'));
+    applications.answer(saved: true);
+    await pumpFeatureUi(tester);
+    expect(find.text('the offer'), findsOneWidget);
+    expect(opened.last.$1, 'application-a');
   });
 }
 

@@ -3,10 +3,10 @@ import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
-import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -172,10 +172,11 @@ class HostResponsesResultsBody extends StatelessWidget {
     final l10n = context.l10n;
     return CatchDataBody<List<HostFormQuestionAggregate>>(
       data: state.resultsError != null
-          ? hostFormUnread(
+          ? catchDataFailed(
               context,
-              CatchAsyncState<void>.error(state.resultsError),
+              state.resultsError!,
               failed: l10n.hostFormsResponsesLoadFailed,
+              errorContext: AppErrorContext.formResponses,
               onRetry: onRetry,
             )
           : state.resultsPending

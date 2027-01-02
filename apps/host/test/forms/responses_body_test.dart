@@ -4,6 +4,7 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +78,25 @@ void main() {
       );
 
       expect(find.text('No answers yet'), findsOneWidget);
+    });
+
+    testWidgets('counts that are not there yet can be asked for again', (
+      tester,
+    ) async {
+      var asked = 0;
+      await pumpFormsBody(
+        tester,
+        HostResponsesResultsBody(
+          onRetry: () => asked++,
+          state: const HostResponsesState(
+            status: HostResponsesStatus.content,
+            resultsError: DocumentNotFoundException('form analytics'),
+          ),
+        ),
+      );
+      expect(find.text('This form isn’t here anymore'), findsNothing);
+      await tester.tap(find.byType(CatchButton));
+      expect(asked, 1);
     });
 
     testWidgets('Results counts each question', (tester) async {

@@ -93,7 +93,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   /// The review being saved is Not now, not the main button's.
   bool _declining = false;
 
-  /// The decision sent last, and whether it went through.
+  /// The decision sent last, and whether a step may follow it.
   Future<bool>? _saving;
 
   /// A step is opening the next answer; a second tap waits for it.
@@ -218,7 +218,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                   key: ValueKey<String>('host-response-$id'),
                   icon: icon,
                   tooltip: tooltip,
-                  onPressed: there
+                  onPressed: there && (!busy || _saving != null)
                       ? () => _step(queue, way, after: busy ? _saving : null)
                       : null,
                 ),
@@ -316,9 +316,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       _stepping = true;
       final saved = await after;
       _stepping = false;
-      if (!saved || !mounted || ModalRoute.isCurrentOf(context) == false) {
-        return;
-      }
+      if (!saved || !mounted) return;
     }
     if (queue.sortTab case final tab?) {
       final entries = ref
@@ -595,10 +593,13 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         final application = detail.application;
         if (application != null &&
             application.reviewStatus != HostApplicationReviewStatus.approved) {
-          final approved = await (_saving = _review(
+          final review = _review(
             application,
             HostApplicationReviewStatus.approved,
-          ));
+          );
+          // The offer opens next, so a step asked for meanwhile stays here.
+          _saving = review.then((_) => false);
+          final approved = await review;
           if (!approved || !mounted) return;
         }
         final response = detail.response?.response;
