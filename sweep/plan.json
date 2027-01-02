@@ -1,0 +1,76 @@
+{
+ "drop": {
+  "CatchField.*": [
+   "copy"
+  ],
+  "CatchStepperField": [
+   "copy"
+  ],
+  "CatchSearchField*": [
+   "copy",
+   "contract",
+   "contractExemption"
+  ],
+  "CatchTopBarSearch*": [
+   "copy",
+   "contract",
+   "contractExemption"
+  ],
+  "showCatchDatePicker": [
+   "copy"
+  ],
+  "showCatchTimePicker": [
+   "copy"
+  ],
+  "showCatchConfirmDialog": [
+   "copy"
+  ],
+  "CatchTimelineList": [
+   "copy"
+  ],
+  "CatchFormList": [
+   "fieldCopy"
+  ],
+  "CatchFormTextRow": [
+   "validationCopy"
+  ],
+  "CatchFormRowScope": [
+   "fieldCopy"
+  ],
+  "CatchSettingRow": [
+   "contract",
+   "contractExemption"
+  ],
+  "CatchToggleInput": [
+   "contract",
+   "contractExemption"
+  ],
+  "CatchField.toggle": [
+   "contract",
+   "contractExemption"
+  ],
+  "CatchChoiceRow": [
+   "contract",
+   "contractValue",
+   "contractExemption"
+  ],
+  "CatchChoiceTile": [
+   "contract",
+   "contractValue",
+   "contractExemption"
+  ],
+  "CatchChip.selectable": [
+   "contract",
+   "contractValue",
+   "contractExemption"
+  ],
+  "CatchFieldTrailingRow.toggle": [
+   "contract",
+   "contractExemption"
+  ]
+ },
+ "keep": [
+  "packages/catch_ui/lib/",
+  "create_leave_dialog.dart"
+ ]
+}
