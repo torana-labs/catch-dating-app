@@ -15,7 +15,6 @@ import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter/widgets.dart';
@@ -39,13 +38,23 @@ enum EventSuccessCompanionRetryIntent {
   wingmanCandidates,
 }
 
+/// Why there is no guide to show, which decides the way on.
+enum EventSuccessCompanionRouteReason {
+  eventNotFound,
+  signedOut,
+  noBooking,
+  notReady,
+}
+
 @immutable
 class EventSuccessCompanionRouteMessage {
   const EventSuccessCompanionRouteMessage({
+    required this.reason,
     required this.title,
     required this.message,
   });
 
+  final EventSuccessCompanionRouteReason reason;
   final String title;
   final String message;
 }
@@ -56,7 +65,6 @@ class EventSuccessCompanionRouteState {
     required this.status,
     required this.message,
     required this.error,
-    required this.errorContext,
     required this.retryIntent,
     required this.event,
     required this.uid,
@@ -104,12 +112,12 @@ class EventSuccessCompanionRouteState {
         eventState.error != null) {
       return EventSuccessCompanionRouteState.error(
         error: eventState.error!,
-        errorContext: AppErrorContext.event,
         retryIntent: EventSuccessCompanionRetryIntent.event,
       );
     }
     if (event == null) {
       return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.eventNotFound,
         title:
             l10n.eventSuccessEventSuccessCompanionScreenStateTitleEventNotFound,
         message: l10n
@@ -123,7 +131,6 @@ class EventSuccessCompanionRouteState {
     if (uidState.status == CatchAsyncStatus.error && uidState.error != null) {
       return EventSuccessCompanionRouteState.error(
         error: uidState.error!,
-        errorContext: AppErrorContext.auth,
         retryIntent: EventSuccessCompanionRetryIntent.uid,
         event: event,
       );
@@ -131,6 +138,7 @@ class EventSuccessCompanionRouteState {
     final uid = uidState.value;
     if (uid == null) {
       return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.signedOut,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleSignInRequired,
         message: l10n
@@ -151,7 +159,6 @@ class EventSuccessCompanionRouteState {
     if (profile.status == CatchAsyncStatus.error && profile.error != null) {
       return EventSuccessCompanionRouteState.error(
         error: profile.error!,
-        errorContext: AppErrorContext.profile,
         retryIntent: EventSuccessCompanionRetryIntent.profile,
         event: event,
         uid: uid,
@@ -161,7 +168,6 @@ class EventSuccessCompanionRouteState {
         participation.error != null) {
       return EventSuccessCompanionRouteState.error(
         error: participation.error!,
-        errorContext: AppErrorContext.event,
         retryIntent: EventSuccessCompanionRetryIntent.participation,
         event: event,
         uid: uid,
@@ -170,7 +176,6 @@ class EventSuccessCompanionRouteState {
     if (planState.status == CatchAsyncStatus.error && planState.error != null) {
       return EventSuccessCompanionRouteState.error(
         error: planState.error!,
-        errorContext: AppErrorContext.event,
         retryIntent: EventSuccessCompanionRetryIntent.plan,
         event: event,
         uid: uid,
@@ -181,6 +186,7 @@ class EventSuccessCompanionRouteState {
     final eventParticipation = participation.value;
     if (userProfile == null || eventParticipation == null) {
       return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.noBooking,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleNoBookingFound,
         message: l10n
@@ -193,6 +199,7 @@ class EventSuccessCompanionRouteState {
     final plan = planState.value;
     if (plan == null) {
       return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.notReady,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleCompanionNotAvailable,
         message: l10n
@@ -227,7 +234,6 @@ class EventSuccessCompanionRouteState {
       status: EventSuccessCompanionRouteStatus.ready,
       message: null,
       error: null,
-      errorContext: null,
       retryIntent: null,
       event: event,
       uid: uid,
@@ -267,6 +273,7 @@ class EventSuccessCompanionRouteState {
   }
 
   factory EventSuccessCompanionRouteState.message({
+    required EventSuccessCompanionRouteReason reason,
     required String title,
     required String message,
     Event? event,
@@ -277,6 +284,7 @@ class EventSuccessCompanionRouteState {
     return EventSuccessCompanionRouteState._empty(
       status: EventSuccessCompanionRouteStatus.message,
       message: EventSuccessCompanionRouteMessage(
+        reason: reason,
         title: title,
         message: message,
       ),
@@ -289,7 +297,6 @@ class EventSuccessCompanionRouteState {
 
   factory EventSuccessCompanionRouteState.error({
     required Object error,
-    required AppErrorContext errorContext,
     required EventSuccessCompanionRetryIntent retryIntent,
     Event? event,
     String? uid,
@@ -297,7 +304,6 @@ class EventSuccessCompanionRouteState {
     return EventSuccessCompanionRouteState._empty(
       status: EventSuccessCompanionRouteStatus.error,
       error: error,
-      errorContext: errorContext,
       retryIntent: retryIntent,
       event: event,
       uid: uid,
@@ -308,7 +314,6 @@ class EventSuccessCompanionRouteState {
     required EventSuccessCompanionRouteStatus status,
     EventSuccessCompanionRouteMessage? message,
     Object? error,
-    AppErrorContext? errorContext,
     EventSuccessCompanionRetryIntent? retryIntent,
     Event? event,
     String? uid,
@@ -319,7 +324,6 @@ class EventSuccessCompanionRouteState {
       status: status,
       message: message,
       error: error,
-      errorContext: errorContext,
       retryIntent: retryIntent,
       event: event,
       uid: uid,
@@ -353,7 +357,6 @@ class EventSuccessCompanionRouteState {
   final EventSuccessCompanionRouteStatus status;
   final EventSuccessCompanionRouteMessage? message;
   final Object? error;
-  final AppErrorContext? errorContext;
   final EventSuccessCompanionRetryIntent? retryIntent;
   final Event? event;
   final String? uid;
@@ -396,7 +399,6 @@ class EventSuccessCompanionRouteState {
       return _withRouteStatus(
         EventSuccessCompanionRouteStatus.error,
         error: arrivalMissionState.error,
-        errorContext: AppErrorContext.event,
         retryIntent: EventSuccessCompanionRetryIntent.arrivalMission,
       );
     }
@@ -420,7 +422,6 @@ class EventSuccessCompanionRouteState {
       return _withRouteStatus(
         EventSuccessCompanionRouteStatus.error,
         error: compatibilityState.error,
-        errorContext: AppErrorContext.event,
         retryIntent: EventSuccessCompanionRetryIntent.compatibility,
       );
     }
@@ -494,7 +495,6 @@ class EventSuccessCompanionRouteState {
       return _withRouteStatus(
         EventSuccessCompanionRouteStatus.error,
         error: error.$1,
-        errorContext: AppErrorContext.event,
         retryIntent: error.$2,
       );
     }
@@ -516,14 +516,12 @@ class EventSuccessCompanionRouteState {
   EventSuccessCompanionRouteState _withRouteStatus(
     EventSuccessCompanionRouteStatus status, {
     Object? error,
-    AppErrorContext? errorContext,
     EventSuccessCompanionRetryIntent? retryIntent,
   }) {
     return EventSuccessCompanionRouteState._(
       status: status,
       message: null,
       error: error,
-      errorContext: errorContext,
       retryIntent: retryIntent,
       event: event,
       uid: uid,
@@ -576,7 +574,6 @@ class EventSuccessCompanionRouteState {
       status: EventSuccessCompanionRouteStatus.ready,
       message: null,
       error: null,
-      errorContext: null,
       retryIntent: null,
       event: event,
       uid: uid,

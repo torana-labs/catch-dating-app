@@ -7,6 +7,7 @@ import 'package:catch_host_app/organizer/team/host_agents_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
@@ -119,45 +120,45 @@ class _OrganizerHostAgentsFormState
           ),
           body: CatchPageBody.screen(
             children: [
-              CatchStack(
+              CatchSection(
+                footer: OrganizerAccessText(
+                  offered.isEmpty
+                      ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
+                      : switch (state.limit) {
+                          AgentLimit.off => l10n.hostOrganizerAgentLimitOffNote(
+                            name: name,
+                          ),
+                          AgentLimit.limited when state.on.isEmpty =>
+                            l10n.hostOrganizerAgentLimitEmptyNote,
+                          _ => l10n.hostOrganizerAgentLimitNote,
+                        },
+                ),
                 children: [
-                  CatchChoiceInput<AgentLimit>.described(
-                    values: state.choices,
-                    selected: {state.limit},
-                    contract: CatchContractConstraints
-                        .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
-                    itemKeyBuilder: (value) =>
-                        ValueKey<String>('agent-limit-${value.name}'),
-                    itemLabelBuilder: (value) => switch (value) {
-                      AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
-                        name: name,
-                      ),
-                      AgentLimit.limited => l10n.hostOrganizerAgentLimitLimited,
-                      AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
-                    },
-                    itemSubtitleBuilder: (value) => switch (value) {
-                      AgentLimit.same => l10n.hostOrganizerAgentLimitSameDetail(
-                        name: name,
-                      ),
-                      AgentLimit.limited =>
-                        l10n.hostOrganizerAgentLimitLimitedDetail(name: name),
-                      AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
-                    },
-                    onChanged: _saving
-                        ? null
-                        : (value) => _pick(state.choose(value.single)),
-                  ),
-                  OrganizerAccessText(
-                    offered.isEmpty
-                        ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
-                        : switch (state.limit) {
-                            AgentLimit.off =>
-                              l10n.hostOrganizerAgentLimitOffNote(name: name),
-                            AgentLimit.limited when state.on.isEmpty =>
-                              l10n.hostOrganizerAgentLimitEmptyNote,
-                            _ => l10n.hostOrganizerAgentLimitNote,
-                          },
-                  ),
+                  for (final limit in state.choices)
+                    CatchChoiceRow(
+                      key: ValueKey<String>('agent-limit-${limit.name}'),
+                      title: switch (limit) {
+                        AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
+                          name: name,
+                        ),
+                        AgentLimit.limited =>
+                          l10n.hostOrganizerAgentLimitLimited,
+                        AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
+                      },
+                      support: switch (limit) {
+                        AgentLimit.same =>
+                          l10n.hostOrganizerAgentLimitSameDetail(name: name),
+                        AgentLimit.limited =>
+                          l10n.hostOrganizerAgentLimitLimitedDetail(name: name),
+                        AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
+                      },
+                      selected: state.limit == limit,
+                      contract: CatchContractConstraints
+                          .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
+                      onTap: () {
+                        if (!_saving) _pick(state.choose(limit));
+                      },
+                    ),
                 ],
               ),
               if (state.limit == AgentLimit.limited)
@@ -219,7 +220,7 @@ class _OrganizerHostAgentsFormState
       if (!await confirmOrganizerAccessLeave(context) || !mounted) return;
       setState(() => _picked = null);
     }
-    context.goNamed(
+    await context.pushNamed(
       Routes.hostOrganizerScreen.name,
       queryParameters: {
         'organizerId': widget.organizer.id,
@@ -251,7 +252,7 @@ class _OrganizerHostAgentsFormState
       );
       if (!mounted) return;
       showCatchNotice(context, l10n.hostOrganizerAgentLimitSaved(name: name));
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
     } on Object {
       if (mounted) setState(() => _failed = true);
     } finally {

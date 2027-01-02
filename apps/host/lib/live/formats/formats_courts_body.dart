@@ -291,11 +291,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
             title: l10n.hostFormatsFairSoFar,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                // The longest label takes four lines in a narrower tile.
-                minShare: 104,
+              CatchMetricSection(
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatNewPartners,

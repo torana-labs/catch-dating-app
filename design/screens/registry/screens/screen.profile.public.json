@@ -152,9 +152,9 @@
       "notes": "Deterministic PublicProfileScreen report mutation success snackbar capture registered in screen_capture_catalog.dart."
     },
     {
-      "id": "public_profile_report_failure_snackbar",
+      "id": "public_profile_report_failed",
       "status": "captured",
-      "notes": "Deterministic PublicProfileScreen report mutation failure snackbar capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic PersonReportSheet failure capture registered in screen_capture_catalog.dart."
     },
     {
       "id": "public_profile_report_sheet",
@@ -275,7 +275,7 @@
       "id": "report_sheet",
       "kind": "mutation",
       "status": "captured",
-      "source": "Profile overflow Report action opens PublicProfileReportSheet with one PublicProfileReportReasonTile for each reason.",
+      "source": "Profile overflow Report action opens PersonReportSheet, the one sheet every report of a person uses: a reason, then Send report.",
       "tests": [
         "packages/catch_pages/test/profile/public_profile_screen_test.dart"
       ],
@@ -285,7 +285,7 @@
       "captureIds": [
         "public_profile_report_sheet"
       ],
-      "nextAction": "Report sheet is captured through PublicProfileReportSheet; next add selected-reason pending/success/failure interaction proof."
+      "nextAction": "Report sheet is captured through PersonReportSheet, a failed report included."
     },
     {
       "id": "block_confirmation",
@@ -304,7 +304,7 @@
       "id": "report_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "PublicProfileController.reportUser delegates to SafetyRepository.reportUser; PublicProfileScreenState exposes report pending, and PublicProfileScreen shows shared success/error snackbar feedback through mutation listeners.",
+      "source": "PublicProfileController.reportUser delegates to SafetyRepository.reportUser; PublicProfileScreenState exposes report pending, and PublicProfileScreen shows the success notice. A failure stays in PersonReportSheet.",
       "tests": [
         "packages/catch_pages/test/profile/public_profile_controller_test.dart",
         "packages/catch_pages/test/profile/public_profile_screen_test.dart"
@@ -316,7 +316,7 @@
       "captureIds": [
         "public_profile_report_pending",
         "public_profile_report_success_snackbar",
-        "public_profile_report_failure_snackbar"
+        "public_profile_report_failed"
       ]
     },
     {
@@ -388,7 +388,7 @@
         "public_profile_own_profile",
         "public_profile_report_pending",
         "public_profile_report_success_snackbar",
-        "public_profile_report_failure_snackbar",
+        "public_profile_report_failed",
         "public_profile_report_sheet",
         "public_profile_block_confirmation"
       ],
@@ -503,8 +503,8 @@
           "BlockDialog"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
-          "symbol": "PublicProfileReportSheet"
+          "file": "packages/catch_safety/lib/parts/person_report_sheet.dart",
+          "symbol": "PersonReportSheet"
         },
         "currentOwner": "PublicProfileScreen",
         "targetOwner": "provider-free public-profile safety action compound",

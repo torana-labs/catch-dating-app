@@ -2,8 +2,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_forms/domain/forms/host_form_definition.dart';
-import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -15,6 +13,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +75,7 @@ void main() {
           hostFormEditorControllerProvider(
             _organizer,
             _form,
-          ).overrideWith(() => _Editor(purpose)),
+          ).overrideWith(() => SortFormEditorFake(purpose)),
           for (final id in ['tara', 'ishaan', 'nikhil'])
             hostApplicationDetailProvider(
               _organizer,
@@ -123,6 +122,27 @@ void main() {
     expect(applications.sent.single.pile, isNull);
     applications.answer();
     await pumpFeatureUi(tester);
+  });
+
+  testWidgets('a name is asked for once the typing rests', (tester) async {
+    await open(tester, purpose: HostFormPurpose.survey);
+    forms.queries.clear();
+    final search = find.byKey(const ValueKey<String>('host-responses-search'));
+    await tester.enterText(search, 'Ta');
+    await tester.enterText(search, 'Tara ');
+    await tester.pump();
+    expect(forms.queries, isEmpty);
+    await pumpFeatureUiFor(tester, CatchMotion.searchDebounce);
+    await pumpFeatureUi(tester);
+    expect(forms.queries, ['Tara']);
+    expect(find.text('Tara Menon'), findsOneWidget);
+    expect(find.text('Ishaan Bose'), findsNothing);
+
+    forms.queries.clear();
+    await tester.enterText(search, '');
+    await pumpFeatureUi(tester);
+    expect(forms.queries, everyElement(isNull));
+    expect(find.text('Ishaan Bose'), findsOneWidget);
   });
 
   testWidgets('several people move together', (tester) async {
@@ -184,6 +204,8 @@ void main() {
 
   testWidgets('a note a teammate changed stays on the page', (tester) async {
     await open(tester);
+    await tester.ensureVisible(find.text('Tara Menon'));
+    await tester.pump();
     await tester.tap(find.text('Tara Menon'));
     await pumpFeatureUi(tester);
     final input = find.descendant(
@@ -357,27 +379,4 @@ HostApplicationDetail _detail(String id) {
     revision: 2,
     dataAccessState: 'submittedFormResponse',
   );
-}
-
-class _Editor extends HostFormEditorController {
-  _Editor(this.purpose);
-
-  final HostFormPurpose purpose;
-
-  @override
-  Future<HostFormEditorState> build(String organizerId, String formId) async =>
-      HostFormEditorState(
-        editor: HostFormEditor(
-          form: formSummary(purpose: purpose),
-          definition: HostFormDefinition.fromMap({
-            'schemaVersion': 1,
-            'title': 'Join the Sunday run',
-            'description': null,
-            'purpose': purpose.name,
-            'identityPolicy': 'emailOrPhoneVerified',
-            'sections': const <Object?>[],
-          }),
-          validationIssues: const [],
-        ),
-      );
 }

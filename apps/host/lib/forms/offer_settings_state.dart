@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:intl/intl.dart';
 
 /// How an event collects offer payments. A free offer collects nothing;
 /// each paid mode changes the fields it needs and who confirms payment.
@@ -70,10 +67,8 @@ HostOfferSettingsMode? hostOfferSettingsModeFor(String collection) =>
     };
 
 /// A minor-unit amount in the event's currency, such as ₹1,200.00.
-String hostOfferAmountText(int minor, String currency) {
-  final format = NumberFormat.currency(name: currency);
-  return format.format(minor / math.pow(10, format.decimalDigits ?? 2));
-}
+String hostOfferAmountText(int minor, String currency) =>
+    formatMinorCurrency(minor, currencyCode: currency);
 
 /// The city or market the organizer is in, if they have named one.
 CityOption? _organizerCity(Organizer? organizer) {

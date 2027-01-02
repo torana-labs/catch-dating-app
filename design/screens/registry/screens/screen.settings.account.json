@@ -596,13 +596,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "SettingsAccountSection"
+          "SettingsAccountGroup"
         ],
         "flutter": {
           "file": "apps/consumer/lib/settings/settings_screen.dart",
-          "symbol": "SettingsAccountSection"
+          "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsAccountSection: CatchSection of CatchFactRow and CatchLinkRow; the last one deletes the account",
+        "currentOwner": "CatchSettingsBody group of CatchFactRow and CatchLinkRow; the last one deletes the account",
         "targetOwner": "provider-free settings account section",
         "dependencies": [
           "catch.surface"
@@ -626,10 +626,10 @@
           "SettingsNotificationPreferences"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/settings/settings_preference_section.dart",
-          "symbol": "SettingsNotificationsSection"
+          "file": "apps/consumer/lib/settings/settings_screen.dart",
+          "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsNotificationsSection: CatchSection of CatchLinkRow and CatchSettingRow",
+        "currentOwner": "CatchSettingsBody group of CatchLinkRow and CatchSettingRow",
         "targetOwner": "provider-free settings notification preferences section",
         "dependencies": [
           "catch.surface"
@@ -653,10 +653,10 @@
           "SettingsPrivacySafetySection"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/settings/blocked_account_tile.dart",
-          "symbol": "SettingsPrivacySection"
+          "file": "apps/consumer/lib/settings/settings_screen.dart",
+          "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsPrivacySection: CatchSection of CatchSettingRow, CatchLinkRow, CatchFactRow and CatchIndexRow",
+        "currentOwner": "CatchSettingsBody group of CatchSettingRow and CatchLinkRow",
         "targetOwner": "provider-free settings privacy and safety section",
         "dependencies": [
           "catch.surface"
@@ -685,10 +685,10 @@
           "BlockedAccountsSection"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/settings/blocked_account_tile.dart",
-          "symbol": "SettingsPrivacySection"
+          "file": "apps/consumer/lib/settings/settings_screen.dart",
+          "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsPrivacySection blocked rows + BlockedAccountsSkeleton",
+        "currentOwner": "BlockedPeopleScreen: CatchDataBody with one CatchSection",
         "targetOwner": "provider-free blocked accounts footer",
         "dependencies": [
           "catch.button",
@@ -717,9 +717,9 @@
         ],
         "flutter": {
           "file": "apps/consumer/lib/settings/settings_screen.dart",
-          "symbol": "SettingsHelpSection"
+          "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsHelpSection: CatchSection of CatchLinkRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
+        "currentOwner": "CatchSettingsBody group of CatchLinkRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
         "targetOwner": "provider-free settings about and sign-out sections",
         "dependencies": [
           "catch.surface"

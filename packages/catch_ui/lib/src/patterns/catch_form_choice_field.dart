@@ -3,24 +3,16 @@ import 'package:catch_ui/src/patterns/catch_form_list.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Form-owned choice drafts, explicit commits and save feedback.
-/// Single and multiple selection share one lifecycle; descriptors retain types.
+/// Several choices drafted in a form row, saved with Done and left with Cancel.
 class CatchFormChoiceField<P, T> extends StatefulWidget {
-  const CatchFormChoiceField.single({
+  const CatchFormChoiceField({
     super.key,
-    required CatchFormSingleChoiceRow<P, T> this.descriptor,
+    required this.descriptor,
     required this.scope,
     required this.errorTextBuilder,
   });
 
-  const CatchFormChoiceField.multiple({
-    super.key,
-    required CatchFormMultiChoiceRow<P, T> this.descriptor,
-    required this.scope,
-    required this.errorTextBuilder,
-  });
-
-  final CatchFormChoiceRow<P, T> descriptor;
+  final CatchFormMultiChoiceRow<P, T> descriptor;
   final CatchFormRowScope<P> scope;
   final CatchFormErrorText errorTextBuilder;
 
@@ -31,11 +23,12 @@ class CatchFormChoiceField<P, T> extends StatefulWidget {
 
 class _CatchFormChoiceFieldState<P, T>
     extends State<CatchFormChoiceField<P, T>> {
-  late Set<T> _selected = widget.descriptor.selectedValues;
+  late Set<T> _selected = widget.descriptor.selected.toSet();
   final _saveState = CatchFormSaveState();
   Set<T>? _committed;
 
-  Set<T> get _savedSelection => _committed ?? widget.descriptor.selectedValues;
+  Set<T> get _savedSelection =>
+      _committed ?? widget.descriptor.selected.toSet();
 
   @override
   void initState() {
@@ -49,13 +42,12 @@ class _CatchFormChoiceFieldState<P, T>
   void didUpdateWidget(CatchFormChoiceField<P, T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.descriptor.id != widget.descriptor.id ||
-        oldWidget.descriptor.isMultiple != widget.descriptor.isMultiple ||
         !setEquals(
-          oldWidget.descriptor.selectedValues,
-          widget.descriptor.selectedValues,
+          oldWidget.descriptor.selected.toSet(),
+          widget.descriptor.selected.toSet(),
         )) {
       _committed = null;
-      _selected = widget.descriptor.selectedValues;
+      _selected = widget.descriptor.selected.toSet();
     }
   }
 
@@ -82,7 +74,9 @@ class _CatchFormChoiceFieldState<P, T>
     }
     final selection = Set<T>.of(_selected);
     final saved = await _saveState.submit(
-      () => widget.scope.save(widget.descriptor.patchForSelection(selection)),
+      () => widget.scope.save(
+        widget.descriptor.patchForValues(selection.toList(growable: false)),
+      ),
     );
     if (!saved || !mounted) return;
     _committed = selection;
@@ -124,9 +118,7 @@ class _CatchFormChoiceFieldState<P, T>
       contractValueBuilder: descriptor.contractValue,
       itemLabelBuilder: descriptor.itemLabel,
       selected: _selected,
-      mode: descriptor.isMultiple
-          ? CatchChipMode.multiple
-          : CatchChipMode.single,
+      mode: CatchChipMode.multiple,
       allowEmptySelection: descriptor.allowEmptySelection,
       onSelectionChanged: (selection) {
         setState(() {

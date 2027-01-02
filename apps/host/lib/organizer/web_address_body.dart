@@ -2,8 +2,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the owner is waiting for on the web address screen.
@@ -137,7 +137,7 @@ class WebAddressTitleCard extends StatelessWidget {
       WebAddressStatus.ended => true,
       _ => address.problem == WebAddressProblem.review,
     };
-    final day = DateFormat.MMMd(l10n.localeName);
+    const day = AppTimeFormatters.monthDay;
     final tone = switch (address.status) {
       WebAddressStatus.live => CatchBadgeTone.success,
       WebAddressStatus.stopped ||
@@ -171,11 +171,11 @@ class WebAddressTitleCard extends StatelessWidget {
     };
     final by = switch (address.status) {
       WebAddressStatus.waiting => switch (address.addBy) {
-        final by? => l10n.hostWebAddressAddBy(date: day.format(by)),
+        final by? => l10n.hostWebAddressAddBy(date: day(by)),
         null => null,
       },
       WebAddressStatus.stopped => switch (address.removedAt) {
-        final by? => l10n.hostWebAddressFixBy(date: day.format(by)),
+        final by? => l10n.hostWebAddressFixBy(date: day(by)),
         null => null,
       },
       _ => null,
@@ -256,7 +256,6 @@ class WebAddressRecordsSection extends StatelessWidget {
         for (final record in address.records)
           CatchSection(
             key: ValueKey<String>('web-address-record-${record.type.name}'),
-            container: CatchSectionVariant.menu,
             title: switch (record.type) {
               WebAddressRecordType.cname => l10n.hostWebAddressRecordCname,
               WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,

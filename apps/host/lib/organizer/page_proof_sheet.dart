@@ -67,7 +67,7 @@ class OrganizerPageProofSheet extends ConsumerWidget {
     });
     final value = ref.watch(provider);
     final state = catchAsyncStateFromAsyncValue(value).value;
-    final actions = _actions(
+    final (next, otherWay) = _actions(
       l10n,
       state,
       onStart: (method) => unawaited(controller.start(method)),
@@ -75,29 +75,28 @@ class OrganizerPageProofSheet extends ConsumerWidget {
       onChooseAgain: controller.chooseAgain,
       onOpenInstagram: (handle) => unawaited(openInstagram(context, handle)),
     );
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchAsyncBoundary<OrganizerPageProofState>(
+          value: value,
+          onRetry: () => ref.invalidate(provider),
+          errorContext: AppErrorContext.organizer,
+          builder: (context, state) => OrganizerPageProofBody(
+            state: state,
+            onStart: (method) => unawaited(controller.start(method)),
+            onCopy: (code) => unawaited(copy(context, code)),
+          ),
+        ),
+      ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,
-      // The buttons stay in reach while the steps scroll.
-      pinFooter: true,
-      footer: actions.isEmpty
-          ? null
-          : CatchStack(gap: CatchStackGap.g8, children: actions),
-      child: CatchAsyncBoundary<OrganizerPageProofState>(
-        value: value,
-        onRetry: () => ref.invalidate(provider),
-        errorContext: AppErrorContext.organizer,
-        builder: (context, state) => OrganizerPageProofBody(
-          state: state,
-          onStart: (method) => unawaited(controller.start(method)),
-          onCopy: (code) => unawaited(copy(context, code)),
-        ),
-      ),
+      primary: next,
+      secondary: otherWay,
     );
   }
 
   /// The next thing to do, over the way back to the other choices.
-  List<CatchButton> _actions(
+  (CatchDockAction?, CatchDockAction?) _actions(
     AppLocalizations l10n,
     OrganizerPageProofState? state, {
     required ValueChanged<OrganizerProofMethod> onStart,
@@ -106,7 +105,7 @@ class OrganizerPageProofSheet extends ConsumerWidget {
     required ValueChanged<String> onOpenInstagram,
   }) {
     final attempt = state?.attempt;
-    if (state == null || attempt == null) return const [];
+    if (state == null || attempt == null) return (null, null);
     void restart() => onStart(attempt.method);
     final account = state.catchInstagramHandle;
     final (name, label, action) = state.ended
@@ -120,23 +119,20 @@ class OrganizerPageProofSheet extends ConsumerWidget {
             l10n.hostPageProofOpenInstagram,
             () => onOpenInstagram(account),
           );
-    return [
-      CatchButton.sheet(
+    return (
+      CatchDockAction(
         key: ValueKey<String>('page-proof-$name'),
-        role: CatchButtonEmphasis.commit,
         label: label,
-        status: state.pending
-            ? CatchButtonStatus.loading
-            : CatchButtonStatus.idle,
-        onPressed: state.pending ? null : action,
+        loading: state.pending,
+        onPressed: action,
       ),
-      if (state.ways.options.length > 1)
-        CatchButton.sheet(
-          key: const ValueKey<String>('page-proof-other-way'),
-          role: CatchButtonEmphasis.alternative,
-          label: l10n.hostPageProofOtherWay,
-          onPressed: state.pending ? null : onChooseAgain,
-        ),
-    ];
+      state.ways.options.length > 1
+          ? CatchDockAction(
+              key: const ValueKey<String>('page-proof-other-way'),
+              label: l10n.hostPageProofOtherWay,
+              onPressed: onChooseAgain,
+            )
+          : null,
+    );
   }
 }

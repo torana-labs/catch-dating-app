@@ -7,7 +7,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 /// A top bar's labelled action goes in its `button` slot, where the bar draws
-/// it as text and keeps it to one; a quieter one is its `action`.
+/// it in its own capsule; a second one is its `action`.
 /// `actions` holds icon actions and menus only, so a `CatchButton` built
 /// anywhere inside it, in any branch, is a hand-sized second button. A view of
 /// a `CatchViewScreen` adds to the same bar, so its `actions` follow the same
@@ -21,9 +21,9 @@ class CatchTopBarButtonRule extends AnalysisRule {
 
   static const code = LintCode(
     'catch_top_bar_button_uses_slot',
-    "Put a top bar's labelled button in CatchTopBar.button or "
-        'CatchScreenView.button (CatchTopBarButton), which the bar draws as '
-        'text and allows one, or a quieter action in CatchTopBar.action. '
+    "Put a top bar's labelled action in CatchTopBar.button or "
+        'CatchScreenView.button (CatchTopBarAction), or a second one in '
+        'CatchTopBar.action: the bar draws every control in its one capsule. '
         'actions holds icon actions and menus only.',
     severity: DiagnosticSeverity.WARNING,
   );

@@ -20,7 +20,8 @@ class _EventProfileIdentitySectionState
     extends State<EventProfileIdentitySection> {
   MemoryImage? _image;
 
-  /// The photo failed to decode, so the name's initials stand in for it.
+  /// The photo failed to decode, so the name's initials stand in for it, as
+  /// they do when none was shared.
   bool _failed = false;
   @override
   void initState() {
@@ -77,20 +78,20 @@ class _EventProfileIdentitySectionState
               align: CatchStackAlign.center,
               gap: CatchStackGap.g16,
               children: [
-                if (_image case final image?)
-                  _failed
-                      ? CatchAvatar.system(
-                          size: CatchAvatarSize.xl,
-                          name: profile.displayName,
-                        )
-                      : CatchAvatarViewport(
-                          size: CatchAvatarSize.xl.extent,
-                          child: CatchNetworkImage.memory(
-                            image,
-                            semanticLabel: profile.displayName,
-                            onResolved: _resolved,
-                          ),
-                        ),
+                if (_image case final image? when !_failed)
+                  CatchAvatarViewport(
+                    size: CatchAvatarSize.xl.extent,
+                    child: CatchNetworkImage.memory(
+                      image,
+                      semanticLabel: profile.displayName,
+                      onResolved: _resolved,
+                    ),
+                  )
+                else
+                  CatchAvatar.system(
+                    size: CatchAvatarSize.xl,
+                    name: profile.displayName,
+                  ),
                 Expanded(
                   child: CatchText(
                     profile.displayName,
@@ -109,11 +110,7 @@ class _EventProfileIdentitySectionState
           ],
         ),
         if (isEmpty)
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l.eventProfileEmpty,
-            message: l.eventProfileEmptyBody,
-          ),
+          CatchEmptyState(icon: CatchIcons.person, title: l.eventProfileEmpty),
         if (profile.coreFields.isNotEmpty)
           CatchSection(
             title: l.eventProfileCore,

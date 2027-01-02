@@ -48,7 +48,7 @@ export const organizerPageCopy = {
   following: "Following",
   share: "Share",
   followNote: "Follow with just your phone number. New dates can come on WhatsApp.",
-  coverAlt: (name: string) => `A night with ${name}`,
+  coverAlt: (name: string) => `An event with ${name}`,
   shareCaption: "Print it on a poster or show it at the start line.",
   copyLink: "Copy link",
   copied: "Copied",

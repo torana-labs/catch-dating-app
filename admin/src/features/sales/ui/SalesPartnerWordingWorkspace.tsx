@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useEffect, useId, useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
@@ -8,7 +9,7 @@ import type {PartnerAccess, PartnerWordingPermission} from "../api/salesPartnerA
 import type {SalesPartnerWordingApi} from "../api/salesPartnerWording";
 import {useSalesPartnerWordingController} from "../controllers/useSalesPartnerWordingController";
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const day = (value: string) => monthDay(value, readerTimeZone);
 const MONTH = 30 * 86_400_000;
 /** A date-and-time field's value in the reader's own time zone. */
 const localTime = (at: number) => new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
@@ -75,7 +76,7 @@ function AllowSheet({wording: c, partnerName, organizerName, onClose}: {
       <CatchButton label={c.busy ? "Checking" : "Check the wording"}
         onPressed={locked || !chosen.length || !campaign.trim() ? null : () => void c.check(campaign, channel, chosen)} />;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Allow ${partnerName} to use wording`} subtitle={organizerName} footer={footer}>
+    <CatchSheet open onClose={onClose} title={`Allow ${partnerName} to use wording`} subtitle={organizerName} footer={footer}>
       <CatchStack gap={28}>
         <CatchText tone="secondary" as="p" variant="body-small">
           {partnerName} can copy these exact words for one campaign. Nothing is sent or published for them.
@@ -119,7 +120,7 @@ function EndSheet({wording: c, permission, partnerName, onClose}: {
   const locked = operationPending || c.unconfirmed;
   const end = async () => {if (await (c.unconfirmed ? c.retry() : c.end(permission, reason))) onClose();};
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`End ${campaignName(permission.campaignId)}`} subtitle={partnerName}
+    <CatchSheet open onClose={onClose} title={`End ${campaignName(permission.campaignId)}`} subtitle={partnerName}
       footer={c.unconfirmed ? <CatchButton label="Retry the same request" variant="secondary" onPressed={operationPending ? null : () => void end()} /> :
         <CatchButton label={c.busy ? "Ending" : "End permission"} variant="danger" onPressed={locked || !reason.trim() ? null : () => void end()} />}>
       <CatchStack gap={12}>

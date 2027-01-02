@@ -1,3 +1,4 @@
+import {longMonth} from "@catch/web-data/dates";
 import {CatchWorkspaceHeader} from "@catch/web-ui";
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
@@ -29,7 +30,7 @@ function lastMonth(nowMillis: number): {month: string; label: string} {
   const date = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth() - 1, 15));
   return {
     month: `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
-    label: new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india}).format(date),
+    label: longMonth(date, india),
   };
 }
 

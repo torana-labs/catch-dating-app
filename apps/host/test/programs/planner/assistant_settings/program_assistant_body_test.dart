@@ -53,11 +53,7 @@ void main() {
       find.byKey(const ValueKey<String>('host-programme-assistant-on')),
     );
     expect(changes.last.enabled, isFalse);
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('host-programme-assistant-within-hour'),
-      ),
-    );
+    await tester.tap(find.text('An hour'));
     expect(changes.last.replyWithin, ProgramAssistantReplyWithin.hour);
     await tester.tap(
       find.byKey(

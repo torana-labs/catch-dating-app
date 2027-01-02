@@ -19,8 +19,9 @@ enum YouActivityRange {
 enum YouActivityPeriod { day, week, month }
 
 /// The coaching tips Your activity shows. The others turn on interest from
-/// other people, which this screen leaves out.
-enum YouActivityTip { firstEvent, keepShowingUp, viewsStarting }
+/// other people, which this screen leaves out, or say that profile views are
+/// still coming, which their own tile says.
+enum YouActivityTip { firstEvent, keepShowingUp }
 
 /// What Your activity shows for one range: the guest's own nights out,
 /// profile views and chats, nights out by period, and one tip. Interest from

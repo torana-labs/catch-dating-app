@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchEmptyState, CatchIndexRow, CatchSection, CatchStack, CatchText,
 } from "@catch/web-ui";
@@ -17,7 +18,7 @@ function delegationLine(assistant: Assistant): string {
     delegation.organizers === "queue" ? "the whole outreach queue" :
       delegation.organizers === "assigned" ? "the hosts assigned to you" :
         `${delegation.organizers} host${delegation.organizers === 1 ? "" : "s"}`;
-  const until = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(delegation.expiresAt));
+  const until = monthDay(delegation.expiresAt, readerTimeZone);
   const keeps = [delegation.allowedActions.length ? `${delegation.allowedActions.length} Sales actions on ${scope}` : null,
     adminPermissionsLine(delegation.adminPermissions)].filter(Boolean).join(", and ");
   return `Keeps its access: ${keeps}, until ${until}`;

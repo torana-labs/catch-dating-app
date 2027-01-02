@@ -93,19 +93,20 @@ Each task still has one guarded worktree and its own dependencies; do not copy
 or symlink another checkout's installed packages. Close accepted worktrees with
 the existing retirement procedure instead of accumulating completed checkouts.
 
-Run Linux and Android checks in cloud or CI when their pinned inputs are
-available. Prefer the existing hosted macOS CI build and visual lanes for iOS
-and macOS source verification. Use the local iMac for connected devices and
-macOS-specific local work that the hosted lane cannot prove. Keep required CI,
+Run Linux and Android checks in the session when their pinned inputs are
+available. Use the local iMac for iOS and macOS checks, connected devices and
+other macOS-specific work. No routine CI run uses a Mac: start one by hand only
+when the change needs it ([what each stage
+runs](release_operations.md#required-pr-checks)). Keep required CI,
 security/ownership review, user approval, and live-provider release gates.
 
 Commit the exact source tree, publish the branch through ordinary Git/PR
 tooling, and ask CI to verify that head. Cross-environment handoff uses that
 commit, not a downloaded/generated snapshot whose origin or completeness is
 unverified. If push is unavailable, retain the commit and report the exact
-publication barrier to the integration owner. Every ready PR runs CI without
-the queue-only macOS and app-build lanes, and the merge queue validates the
-combined source with every lane before `main` moves. An agent session turns
+publication barrier to the integration owner. Every ready PR runs only CI's quick
+checks, and the merge queue runs every lane the change affects on the combined
+source before `main` moves. An agent session turns
 on squash auto-merge (`gh pr merge --auto --squash` or the equivalent API call)
 in the same step that opens the PR, not later (owner decision, 22 Nov 2026):
 GitHub queues it once Required CI passes and the merge queue lands it after its
@@ -128,6 +129,47 @@ process/command or CI run, and latest output after reconnecting. Report a
 blocked task with its exact commit, last observed command or run evidence,
 accountable owner, and specific next action. Do not mark work done based on
 elapsed time, a stale status label, or an unverified command assumption.
+
+## Test Before Pushing
+
+Test in your own session and push once, when the work is ready. A pull request
+runs only planning, workflow lint and the semantic checks. Everything else runs
+once, in the merge queue, where a failure sends the pull request back and holds
+up the others in its group. A push is not a way to find out what fails.
+
+1. While you work, run the focused tests of what you touch.
+2. Commit, fetch `origin/main` and merge it if the branch is behind.
+3. Run what the queue will run for your change:
+
+   ```sh
+   node tool/ci/local_pr_gates.mjs                 # everything this machine can run
+   node tool/ci/local_pr_gates.mjs --only <job>    # one job again, after a fix
+   node tool/ci/local_lane_tests.mjs --list        # the lanes the queue will select
+   ```
+
+   It picks the lanes the way CI does and takes its steps from the workflows, so
+   it follows CI. It ends with the checks it could not run on this machine. For
+   Admin work also run `npm run check:admin`.
+4. Fix, commit, and run the failing check again. Push when all pass, then open
+   the PR. Later fixes go into one push, not one push each.
+5. Say in the PR what you ran and what you could not run here.
+
+A branch with no open PR may be pushed at any time to keep the work safe: that
+starts no checks.
+
+Some checks cannot run in every session. Do not report them as passed, and do
+not push in the hope that the pull request will run them:
+
+| Check | Cloud session or Linux machine | Where it runs |
+|---|---|---|
+| iOS builds and the iOS App Check provider check | No, needs a Mac | Mobile Beta; `ci.yml` by hand with `full` and `mac` |
+| Golden pixel comparison, native macOS app smoke | No, needs a Mac. The suites do render on Linux with `CATCH_GOLDEN_REPORT` set, which finds errors but not picture changes | Mobile Beta, with every test build; `mac-release-checks.yml` by hand |
+| iPhone captures | No, needs a Mac | Before each website release; `marketing-captures.yml` by hand |
+| Android builds | Only with the Android SDK, which cloud sessions lack | Merge queue (reports only), nightly, Mobile Beta |
+| Anything that reads or changes Google Cloud, Firebase projects or the stores | No, no credentials | The deploy and release workflows |
+| Storybook accessibility and website or Admin pictures | Only when Playwright can download its browser; some cloud network settings block it. Linux and Mac pictures have separate baselines | Merge queue; the Admin pictures nightly |
+| Storage rules tests that read Firestore, and the callables and app screens that call analytics, file storage or payments | Not in a cloud session: its network proxy also catches the Firebase CLI's own local calls, so these fail as `storage/unauthorized` or "isn't answering". A Linux machine without a proxy runs them | Merge queue |
+| Flutter, Functions, other emulator, contract, website and tool checks | Yes, after `bootstrap_worktree.sh --target <family>` | Merge queue |
 
 ## Enforcement Integrity
 

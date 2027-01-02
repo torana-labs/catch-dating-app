@@ -12,8 +12,10 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -199,17 +201,27 @@ class _InvitationDetailBody extends ConsumerWidget {
             ),
           ),
         CatchSectionListItem(
-          child: _InvitationActions(
-            invitation: invitation,
-            isRecipient: isRecipient,
-            loading: mutation.isLoading,
-            onRespond: (accept) => _respond(
-              context,
-              invitationController,
-              analytics,
-              accept: accept,
-            ),
-            onCancel: () => _cancel(context, invitationController, analytics),
+          child: CatchStack(
+            children: [
+              if (mutation.error case final error? when !mutation.isLoading)
+                CatchLocalizedErrorBanner(
+                  writeFailure(error),
+                  context: AppErrorContext.explore,
+                ),
+              _InvitationActions(
+                invitation: invitation,
+                isRecipient: isRecipient,
+                loading: mutation.isLoading,
+                onRespond: (accept) => _respond(
+                  context,
+                  invitationController,
+                  analytics,
+                  accept: accept,
+                ),
+                onCancel: () =>
+                    _cancel(context, invitationController, analytics),
+              ),
+            ],
           ),
         ),
       ],
@@ -251,14 +263,8 @@ class _InvitationDetailBody extends ConsumerWidget {
           pathParameters: {'matchId': receipt.conversationId!},
         );
       }
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the buttons says why.
     }
   }
 
@@ -273,14 +279,8 @@ class _InvitationDetailBody extends ConsumerWidget {
         AnalyticsEvents.crossPathsInvitationCancelled,
         parameters: {AnalyticsParameters.eventId: invitation.eventId},
       );
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the buttons says why.
     }
   }
 }
@@ -383,6 +383,7 @@ class _PairHoldPanel extends ConsumerStatefulWidget {
 class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
   Timer? _timer;
   bool _booking = false;
+  Object? _bookingError;
 
   @override
   void initState() {
@@ -429,13 +430,17 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           gapH8,
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
-              requesterStatus: _bookingStatusLabel(
+              viewerStatus: _bookingStatusLabel(
                 context,
-                hold.requesterBookingStatus,
+                isRequester
+                    ? hold.requesterBookingStatus
+                    : hold.attendeeBookingStatus,
               ),
-              attendeeStatus: _bookingStatusLabel(
+              otherStatus: _bookingStatusLabel(
                 context,
-                hold.attendeeBookingStatus,
+                isRequester
+                    ? hold.attendeeBookingStatus
+                    : hold.requesterBookingStatus,
               ),
             ),
             variant: CatchTextVariant.bodySmall,
@@ -443,6 +448,13 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           ),
           if (active && isRequester) ...[
             gapH12,
+            if (_bookingError case final error?) ...[
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.explore,
+              ),
+              gapH12,
+            ],
             CatchButton(
               key: const ValueKey('cross-paths-pair-complete-booking'),
               label: context.l10n.crossPathsPairInventoryActionCompleteBooking,
@@ -450,7 +462,7 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
               status: (_booking)
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: _booking ? null : _completeBooking,
+              onPressed: _completeBooking,
             ),
           ] else if (active) ...[
             gapH8,
@@ -490,7 +502,10 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
   }
 
   Future<void> _completeBooking() async {
-    setState(() => _booking = true);
+    setState(() {
+      _booking = true;
+      _bookingError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_PairHoldPanelState._completeBooking:await:crossPathsInvitationControllerProvider.completePairBooking watch CAT156 -- Existing bounded review signal at _PairHoldPanelState._completeBooking (await:crossPathsInvitationControllerProvider.completePairBooking). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
@@ -502,14 +517,8 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           context.l10n.crossPathsPairInventoryBookingStarted,
         );
       }
-    } catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object catch (error) {
+      if (mounted) setState(() => _bookingError = writeFailure(error));
     } finally {
       if (mounted) setState(() => _booking = false);
     }

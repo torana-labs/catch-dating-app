@@ -40,7 +40,7 @@ void main() {
 
       expect(ready.kicker, 'Tuesday Trivia Night · Lantern Lane Social');
       expect(
-        ready.rating.privacyNote,
+        ready.rating.note,
         'Only the organizer sees this, as part of a summary.',
       );
       expect(ready.rating.rating, 0);

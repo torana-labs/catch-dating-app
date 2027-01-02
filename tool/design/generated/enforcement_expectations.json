@@ -9,6 +9,9 @@
     "catch_async_requires_state_surface": [
       "catch.async_value"
     ],
+    "catch_button_row_measures_labels": [
+      "catch.button"
+    ],
     "catch_dock_owns_bottom_bar": [
       "catch.bottom_action"
     ],
@@ -32,6 +35,12 @@
     ],
     "catch_icon_button_requires_tooltip": [
       "catch.icon_button"
+    ],
+    "catch_index_row_keeps_its_date_tile": [
+      "catch.index_row"
+    ],
+    "catch_more_icon_uses_action_menu": [
+      "catch.menu"
     ],
     "catch_mutation_pending_requires_error": [
       "catch.async_value"
@@ -111,6 +120,10 @@
       "catch.badge",
       "catch.checkbox",
       "catch.chip",
+      "catch.confirm_dialog",
+      "catch.index_row",
+      "catch.meter",
+      "catch.tab_rail",
       "catch.top_bar"
     ],
     "catch_no_raw_motion": [
@@ -219,7 +232,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 6
+    "catch_no_raw_material_control": 10
   },
   "generatedProbeComponents": [
     {
@@ -239,8 +252,16 @@
       "code": "catch_no_raw_material_control"
     },
     {
+      "component": "catch.confirm_dialog",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.field",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.index_row",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.loading_indicator",
@@ -251,11 +272,19 @@
       "code": "catch_no_raw_button_control"
     },
     {
+      "component": "catch.meter",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.range_slider",
       "code": "catch_no_raw_button_control"
     },
     {
       "component": "catch.surface",
+      "code": "catch_no_raw_material_control"
+    },
+    {
+      "component": "catch.tab_rail",
       "code": "catch_no_raw_material_control"
     },
     {

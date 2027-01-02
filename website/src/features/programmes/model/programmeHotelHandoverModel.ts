@@ -1,6 +1,6 @@
+import {time, weekdayDayMonthTime} from "@catch/web-data/dates";
 import type {ProgramHotelHandoverCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeHotelHandoverCopy as copy} from "../../../content/programmes";
-import {programmeDayTime, programmeTime} from "./programmeLinkModel";
 
 export type HotelHandoverView = ProgramHotelHandoverCallableResponse;
 export type HandoverRoom = HotelHandoverView["rooms"][number];
@@ -35,7 +35,7 @@ export function incomingCarRows(cars: readonly IncomingCar[], timeZone?: string)
       title: names || people,
       subtitle: [...carRooms(car), ...(names ? [people] : [])].join(" · "),
       meta: [car.plateDisplay, car.vehicleLabel, car.pickupLabel && copy.carFrom(car.pickupLabel)].filter(Boolean).join(" · "),
-      left: copy.carLeft(programmeTime(car.departedAtMillis, timeZone)),
+      left: copy.carLeft(time(car.departedAtMillis, timeZone)),
     };
   });
 }
@@ -65,8 +65,8 @@ export function roomingListCsv(view: HotelHandoverView): string {
       lines.push([
         room.roomLabel ?? copy.noRoom,
         guest.displayName,
-        room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis, view.timezone),
-        room.departsAtMillis === null ? "" : programmeDayTime(room.departsAtMillis, view.timezone),
+        room.arrivesAtMillis === null ? "" : weekdayDayMonthTime(room.arrivesAtMillis, view.timezone),
+        room.departsAtMillis === null ? "" : weekdayDayMonthTime(room.departsAtMillis, view.timezone),
         copy.csvIdStatus[guest.idStatus],
       ].map(csvCell).join(","));
     }

@@ -2,23 +2,20 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The team's tags as chips with Add a tag, the latest note in a tile, and
+/// The team's tags, with Add a tag in the header, the latest note in a tile, and
 /// the notes before it behind one button.
 class HostPersonNotesSection extends StatefulWidget {
   const HostPersonNotesSection({
     super.key,
     required this.state,
-    required this.pane,
     required this.onAddTag,
     required this.onEditNote,
   });
 
   final HostPersonState state;
-  final bool pane;
   final VoidCallback onAddTag;
   final ValueChanged<HostCustomerNote>? onEditNote;
 
@@ -38,29 +35,25 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
     final shown = _older ? notes : notes.take(1);
     return CatchSection(
       title: l10n.hostPeopleNotesTitle,
-      note: widget.pane ? null : l10n.hostPeopleNotesNote,
-      dividers: CatchSectionPlacement.none,
+      action: CatchSectionAction(
+        label: l10n.hostPeopleAddTag,
+        onPressed: widget.onAddTag,
+      ),
+      dividers: CatchSectionPlacement.spaced,
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            for (final tag in tags)
-              CatchChip.tag(
-                key: ValueKey<String>('host-person-tag-${tag.tagId}'),
-                label: tag.label,
-                size: CatchChipSize.sm,
-              ),
-            CatchChip.filter(
-              key: const ValueKey<String>('host-person-add-tag'),
-              label: l10n.hostPeopleAddTag,
-              size: CatchChipSize.sm,
-              leading: CatchIcon(CatchIcons.add, size: CatchIconSize.xs),
-              onPressed: widget.onAddTag,
-            ),
-          ],
-        ),
+        if (tags.isNotEmpty)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g6,
+            wrap: true,
+            children: [
+              for (final tag in tags)
+                CatchBadge(
+                  key: ValueKey<String>('host-person-tag-${tag.tagId}'),
+                  label: tag.label,
+                ),
+            ],
+          ),
         for (final (index, note) in shown.indexed)
           HostPersonNoteTile(
             note: note,
@@ -86,12 +79,11 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (widget.pane)
-          CatchText(
-            l10n.hostPeopleNotesNote,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
+        CatchText(
+          l10n.hostPeopleNotesNote,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
       ],
     );
   }

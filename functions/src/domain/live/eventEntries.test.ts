@@ -99,6 +99,19 @@ test("a team of three from the app and a web guest who came alone end up " +
     ["asha", "dev", "kabir", "mira"]);
 });
 
+test("an open event makes teams because its setup says so, never its type",
+  async () => {
+    const open = {eventFormat: {version: 1, activityKind: "openActivity",
+      interactionModel: "openFormat"}};
+    const guests = ["asha", "dev", "mira", "kabir"].map((uid) => ({uid}));
+    assert.deepEqual(await event(guests, {event: open}).groupOf("asha"),
+      ["asha", "dev", "kabir", "mira"]);
+    const nobody = {event: open, plan: {entry: undefined,
+      structureConfig: {unitKind: "wholeGroup"}}};
+    await assert.rejects(event(guests, nobody).groupOf("asha"),
+      /does not select an assignment algorithm/u);
+  });
+
 test("teams are never split or merged when groups are made", async () => {
   const names = ["a1", "a2", "b1", "b2", "s1", "s2", "s3", "s4"];
   const day = event(names.map((uid, index) => ({uid, app: index % 2 === 0})));
