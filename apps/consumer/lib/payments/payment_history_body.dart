@@ -1,11 +1,11 @@
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -58,7 +58,6 @@ class PaymentHistoryBody extends StatelessWidget {
         CatchSkeleton.content(
           enabled: history.eventTitleStatus == PaymentEventTitleStatus.loading,
           child: CatchSection(
-            title: l10n.paymentsHistoryPaidTitle,
             children: [
               for (final row in history.rows)
                 PaymentHistoryRowTile(row: row, onTap: () => onOpen(row)),
@@ -125,19 +124,23 @@ class PaymentHistoryBody extends StatelessWidget {
   List<PaymentHistoryRow> refunds,
 ) {
   if (refunds.isEmpty) return null;
-  final currency = refunds.first.payment.currency;
-  final sameCurrency = refunds.every((r) => r.payment.currency == currency);
-  final outstanding = [
-    for (final row in refunds)
-      if (row.payment.cancellationRefund case final refund?)
-        refund.targetAmountMinor - refund.confirmedAmountMinor,
-  ];
-  final single = refunds.length == 1 || !sameCurrency;
-  final amount = EventFormatters.priceInPaise(
-    single ? outstanding.first : outstanding.fold(0, (a, b) => a + b),
-    currencyCode: currency,
-  );
-  if (!single) {
+  // Different currencies never add up, so each one gets its own total.
+  final totals = <String, int>{};
+  for (final row in refunds) {
+    if (row.payment.cancellationRefund case final refund?) {
+      final due = refund.targetAmountMinor - refund.confirmedAmountMinor;
+      totals.update(
+        row.payment.currency,
+        (total) => total + due,
+        ifAbsent: () => due,
+      );
+    }
+  }
+  final amount = [
+    for (final MapEntry(key: currency, value: total) in totals.entries)
+      EventFormatters.priceInPaise(total, currencyCode: currency),
+  ].join(' · ');
+  if (refunds.length > 1) {
     return (
       title: l10n.paymentsHistoryRefundsOnTheirWay(amount: amount),
       body: l10n.paymentsHistoryRefundsOnTheirWayBody,
@@ -145,11 +148,13 @@ class PaymentHistoryBody extends StatelessWidget {
   }
   return (
     title: l10n.paymentsHistoryRefundOnItsWay(amount: amount),
-    body: l10n.paymentsHistoryRefundOnItsWayBody(
-      eventTitle:
-          refunds.first.eventTitle ??
-          l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-    ),
+    body: refunds.first.payment.signUpFailed
+        ? l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580
+        : l10n.paymentsHistoryRefundOnItsWayBody(
+            eventTitle:
+                refunds.first.eventTitle ??
+                l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+          ),
   );
 }
 
@@ -174,31 +179,31 @@ class PaymentHistoryRowTile extends StatelessWidget {
         ? CatchSkeleton.sampleRecordTitle
         : row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable;
     final status = paymentStatusPresentation(payment, l10n);
-    final day = AppTimeFormatters.weekdayDayMonth(
-      card?.startTime ?? payment.createdAt,
-    );
-    final cancelled = card?.isCancelled ?? false;
-    return CatchIndexRow(
+    final day = card?.localStartTime ?? payment.createdAt;
+    return CatchEventRow(
       key: PaymentHistoryKeys.paymentTile(payment.id),
       title: title,
-      subtitle: cancelled ? l10n.paymentsHistoryRowCancelled(date: day) : day,
-      meta: status.detail,
-      metaTone: switch (status.tone) {
+      date: CatchIndexRowDate(
+        day: EventFormatters.shortMonth(day),
+        date: '${day.day}',
+        format: card == null ? null : catchFormatForActivity(card.activityKind),
+      ),
+      support:
+          [
+            if (card?.isCancelled ?? false) l10n.eventsSavedCancelled,
+            status.label,
+          ].join(' · ') +
+          (status.detail == null ? '' : '\n${status.detail}'),
+      status: EventFormatters.priceInPaise(
+        payment.amount,
+        currencyCode: payment.currency,
+      ),
+      statusTone: switch (status.tone) {
         CatchBadgeTone.danger => CatchIndexRowTone.danger,
         CatchBadgeTone.warning => CatchIndexRowTone.warning,
         _ => CatchIndexRowTone.neutral,
       },
-      badge: CatchIndexRowBadge(label: status.label, tone: status.tone),
-      semanticLabel: l10n.paymentsPaymentHistoryScreenLabelPaymentForEventtitle(
-        eventTitle: title,
-      ),
       onTap: onTap,
-      end: CatchRowEnd.value(
-        EventFormatters.priceInPaise(
-          payment.amount,
-          currencyCode: payment.currency,
-        ),
-      ),
     );
   }
 }
@@ -210,6 +215,26 @@ class PaymentHistoryRowTile extends StatelessWidget {
   AppLocalizations l10n,
 ) {
   final refund = payment.cancellationRefund;
+  // There was no booking to cancel, only money to give back.
+  if (payment.signUpFailed && refund != null) {
+    return switch (refund.state) {
+      PaymentCancellationRefundState.reviewRequired => (
+        label: l10n.paymentsCancellationRefundReview,
+        tone: CatchBadgeTone.danger,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReserved,
+      ),
+      PaymentCancellationRefundState.pending => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
+        tone: CatchBadgeTone.warning,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580,
+      ),
+      PaymentCancellationRefundState.complete => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefunded,
+        tone: CatchBadgeTone.neutral,
+        detail: l10n.paymentsPaymentHistoryScreenDetailBookingFailedButYour,
+      ),
+    };
+  }
   if (refund != null) {
     final returned = EventFormatters.priceInPaise(
       refund.confirmedAmountMinor,

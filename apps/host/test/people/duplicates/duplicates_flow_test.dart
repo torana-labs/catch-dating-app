@@ -134,14 +134,19 @@ void main() {
       tester,
       HostPersonBody(
         state: personState(detail: detail),
+        attempts: HostPersonAttempts(
+          undoErrors: {'receipt-1': StateError('offline')},
+        ),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
       ),
     );
 
+    // An undo that failed says so at the merge it was for.
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Joined into one person'), findsOneWidget);
     expect(find.text('Rhea K'), findsOneWidget);
     expect(find.text('Merged Fri 20 Nov'), findsOneWidget);
@@ -154,7 +159,7 @@ void main() {
       HostPersonBody(
         state: personState(),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),

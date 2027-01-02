@@ -28,32 +28,23 @@ class CreateNeedsSection extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('create-still-to-set'),
       title: title ?? l10n.hostCreateStillToSet,
-      footer: state.publishRefused
-          ? CatchText(
-              l10n.hostCreatePublishRefused,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            )
-          : null,
       children: [
         for (final need in needs)
-          CatchIndexRow(
-            key: ValueKey<String>('create-need-${need.name}'),
-            title: createNeedLabel(l10n, need),
-            titleMaxLines: 2,
-            subtitle: switch (need.step) {
-              final step? => l10n.hostCreateRailTitle(step: step.name),
-              null when need == CreateProblem.organizer =>
-                l10n.hostCreateOrganizerHidden,
-              null => null,
-            },
-            onTap: need.step == null || state.working
-                ? null
-                : () => onNeed(need),
-            end: need.step == null
-                ? const CatchRowEnd.none()
-                : const CatchRowEnd.opens(),
-          ),
+          if (need.step case final step?)
+            CatchTaskRow(
+              key: ValueKey<String>('create-need-${need.name}'),
+              title: createNeedLabel(l10n, need),
+              support: l10n.hostCreateRailTitle(step: step.name),
+              onTap: () => onNeed(need),
+            )
+          else
+            CatchFactRow(
+              key: ValueKey<String>('create-need-${need.name}'),
+              label: createNeedLabel(l10n, need),
+              value: need == CreateProblem.organizer
+                  ? l10n.hostCreateOrganizerHidden
+                  : null,
+            ),
       ],
     );
   }

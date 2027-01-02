@@ -5,18 +5,20 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_state.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -48,6 +50,10 @@ class HostFormScreen extends ConsumerStatefulWidget {
 }
 
 class _HostFormScreenState extends ConsumerState<HostFormScreen> {
+  /// Why the last publish stopped, and the draft it was: once that changes or
+  /// goes live, the reason is out of date.
+  ({String why, int revision})? _publishFailure;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -90,19 +96,20 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
             ref.watch(hostFormResponsesControllerProvider(_latest(uid))),
           ).value?.inboxEntries.firstOrNull;
     final lettingIn = <String>{};
-    var letInFailed = false;
+    final letInFailures = <String, Object>{};
     for (final entry
         in waitingValue?.value?.inboxEntries ?? const <HostFormInboxEntry>[]) {
       final id = entry.application?.applicationId;
       if (id == null) continue;
       final review = ref.watch(hostFormReviewMutation(id));
       if (review.isPending) lettingIn.add(id);
-      if (review.hasError) letInFailed = true;
+      if (review.hasError) {
+        letInFailures[id] = writeFailure((review as MutationError).error);
+      }
     }
     final state = editor == null
-        ? const HostFormState.loading()
+        ? null
         : HostFormState(
-            status: HostFormStatus.content,
             form: editor.editor.form,
             questionLabels: [
               for (final section in editor.editor.definition.sections)
@@ -120,7 +127,13 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
             ],
             waitingPending: waitingValue?.value == null,
             lettingIn: lettingIn,
-            letInFailed: letInFailed,
+            letInFailures: letInFailures,
+            publishFailure:
+                editor.editor.form.status == HostFormLifecycleStatus.draft &&
+                    editor.editor.form.draftRevision ==
+                        _publishFailure?.revision
+                ? _publishFailure?.why
+                : null,
             busy: editor.operationInProgress,
             versionLine: versionId == null
                 ? null
@@ -133,38 +146,34 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
                   ),
             latest: latest,
           );
-    final body = editorValue.hasError && editor == null
-        ? CatchLocalizedErrorState(
-            editorValue.error!,
-            context: AppErrorContext.forms,
-            onRetry: notifier.reload,
-          )
-        : HostFormDetailBody(
-            state: state,
-            now: widget.now ?? DateTime.now(),
-            onOpenResponse: _openResponse,
-            onLetIn: (entry) => _letIn(uid, entry),
-            onSeeAll: () => _openForm(view: 'responses'),
-            onChangeConsequences: () => context.pushNamed(
-              Routes.hostFormAutomationsScreen.name,
+    final body = HostFormDetailBody(
+      data: state != null
+          ? CatchData.ready(state)
+          : hostFormUnread(context, editorValue, onRetry: notifier.reload),
+      now: widget.now ?? DateTime.now(),
+      onOpenResponse: _openResponse,
+      onLetIn: (entry) => _letIn(uid, entry),
+      onSeeAll: () => _openForm(view: 'responses'),
+      onChangeConsequences: () => context.pushNamed(
+        Routes.hostFormAutomationsScreen.name,
+        pathParameters: {'formId': widget.formId},
+        queryParameters: {'organizerId': widget.organizerId},
+      ),
+      onResults: versionId == null
+          ? null
+          : () => context.pushNamed(
+              Routes.hostFormAnalyticsScreen.name,
               pathParameters: {'formId': widget.formId},
               queryParameters: {'organizerId': widget.organizerId},
             ),
-            onResults: versionId == null
-                ? null
-                : () => context.pushNamed(
-                    Routes.hostFormAnalyticsScreen.name,
-                    pathParameters: {'formId': widget.formId},
-                    queryParameters: {'organizerId': widget.organizerId},
-                  ),
-            onPayments: form == null ? null : () => _openForm(view: 'payments'),
-          );
+      onPayments: form == null ? null : () => _openForm(view: 'payments'),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: form?.title ?? l10n.hostFormsFormTitle,
-          kicker: hostFormContextLine(context, state),
+          kicker: hostFormContextLine(context, form),
           status: form == null ? null : hostFormStatusText(l10n, form.status),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           action: CatchTopBarAction(
@@ -246,44 +255,39 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
               reviewStatus: HostApplicationReviewStatus.approved,
             ),
       );
-      if (mounted) {
-        showCatchNotice(context, context.l10n.hostFormsLetInDone);
-      }
-    } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.applications,
-        );
-      }
+      if (mounted) showCatchNotice(context, context.l10n.hostFormsLetInDone);
+    } on Object {
+      // The reason stands over the person's row until the next try.
     }
   }
 
   Future<void> _publish() async {
-    final notifier = ref.read(
-      hostFormEditorControllerProvider(
-        widget.organizerId,
-        widget.formId,
-      ).notifier,
+    final provider = hostFormEditorControllerProvider(
+      widget.organizerId,
+      widget.formId,
     );
-    final published = await notifier.publish();
+    setState(() => _publishFailure = null);
+    // provider-graph: ownership-widget-async:_HostFormScreenState._publish:await:hostFormEditorControllerProvider.publish watch CAT156 -- HostFormEditorController owns publishing and its error. The screen keeps the sentence for its own last press, with the revision it was about, so an edit takes it away.
+    final published = await ref.read(provider.notifier).publish();
     if (!mounted) return;
+    final l10n = context.l10n;
     if (published) {
-      showCatchNotice(context, context.l10n.hostFormsPublished);
+      showCatchNotice(context, l10n.hostFormsPublished);
       return;
     }
-    final error = ref
-        .read(
-          hostFormEditorControllerProvider(widget.organizerId, widget.formId),
-        )
-        .asData
-        ?.value
-        .error;
-    showCatchNoticeError(
-      context,
-      error ?? StateError(context.l10n.hostFormsPublishBlocked),
-      errorContext: AppErrorContext.forms,
+    final editor = ref.read(provider).asData?.value;
+    if (editor == null) return;
+    setState(
+      () => _publishFailure = (
+        why: editor.error == null
+            ? l10n.hostFormsPublishBlocked
+            : appErrorMessage(
+                editor.error!,
+                l10n: l10n,
+                context: AppErrorContext.forms,
+              ),
+        revision: editor.editor.form.draftRevision,
+      ),
     );
   }
 }

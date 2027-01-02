@@ -45,7 +45,8 @@ describe("Event page sections", () => {
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Half-marathon training: 15K");
     expect(screen.getByRole("img", {name: "Photo for Half-marathon training: 15K"})).toBeTruthy();
     expect(headingsOf()).toEqual(["You won’t be running alone.", "The plan for the morning", "Getting there", "Good to know",
-      "27 going", "What people say", "More from this organizer"]);
+      "What people say", "More from this organizer"]);
+    expect(screen.getByText("27 going")).toBeTruthy();
     const plan = screen.getByRole("heading", {name: "The plan for the morning"}).closest("section") as HTMLElement;
     for (const [time, step] of [["5:45", "Meet at the steps"], ["6:00", "Warm-up"], ["6:10", "15K in three pace groups"], ["7:50", "Stretch and breakfast"]]) {
       expect(within(plan).getByText(time)).toBeTruthy();
@@ -89,6 +90,7 @@ describe("Event page sections", () => {
 
   it("says an event has ended", () => {
     render(<EventPageMain view={view(fullEventPage, Date.parse("2026-11-23T00:00:00.000Z"))} />);
+    expect(screen.queryByText("27 going")).toBeNull();
     expect(screen.getByText("This event has ended")).toBeTruthy();
     expect(headingsOf()).toEqual(["More from this organizer", "What people say"]);
   });

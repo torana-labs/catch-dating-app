@@ -666,6 +666,10 @@ void _registerEventSuccessCompanionFlowTests() {
         ProviderScope(
           overrides: [
             uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            // Nobody else is here; the list would load for ever without this.
+            wingmanRequestCandidatesProvider.overrideWith(
+              (ref, _) async => const [],
+            ),
             watchEventProvider(
               event.id,
             ).overrideWith((ref) => Stream.value(event)),
@@ -824,8 +828,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Event guide'), findsOneWidget);
-      expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
@@ -858,7 +861,7 @@ void _registerEventSuccessCompanionFlowTests() {
     await tester.pump();
 
     expect(find.text(event.title), findsOneWidget);
-    expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Sign in to see this'), findsNothing);
   });
 
@@ -891,7 +894,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
+    expect(find.text('Your event guide didn’t load'), findsOneWidget);
     expect(find.text('Sign in to see this'), findsNothing);
   });
 }

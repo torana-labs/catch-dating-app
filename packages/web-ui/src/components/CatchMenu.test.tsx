@@ -94,18 +94,4 @@ describe("CatchMenu anchored", () => {
     expect(screen.getByRole("listbox").style.transform).toBe("translate(123px, 0px)");
     rect.mockRestore();
   });
-
-  it("moves the panel by Flutter's alignmentOffset", () => {
-    render(
-      <CatchMenu
-        alignmentOffset={{x: 4, y: -2}}
-        builder={({triggerProps}) => <button type="button" {...triggerProps}>Sort</button>}
-        items={cities}
-        label="Sort"
-        recipe="anchored"
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", {name: "Sort"}));
-    expect(screen.getByRole("listbox").style.transform).toBe("translate(4px, -2px)");
-  });
 });

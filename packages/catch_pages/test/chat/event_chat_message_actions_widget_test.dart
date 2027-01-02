@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -56,6 +57,10 @@ class SafetyFixture extends RoomFixtureController {
       serverTimeMillis: 0,
     );
   }
+
+  final foreground = <bool>[];
+  @override
+  void setForeground(bool value) => foreground.add(value);
 
   @override
   Future<bool> actOnMessage(
@@ -162,10 +167,35 @@ void main() {
           (EventChatSafetyAction.report, EventChatReportReason.spam, 'maya'),
         ]);
         expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
+        // In the background the chat is not there to report from.
+        expect(fixture.foreground, [true]);
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
   }
+  testWidgets('one menu beside a message holds everything it offers', (
+    tester,
+  ) async {
+    await pumpSafety(tester);
+    expect(findByTooltip('React'), findsNothing);
+    await tester.tap(findByTooltip('Message actions'));
+    await pumpFeatureUi(tester);
+    for (final label in [
+      'React',
+      'Reply',
+      'View event profile',
+      'Report message',
+      'Block this person',
+      'Remove message',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await tester.tap(find.text('React'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatReactionSection), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a member can block; cancelling writes nothing', (tester) async {
     final fixture = await pumpSafety(tester, manage: false);
     await tester.tap(findByTooltip('Message actions'));
@@ -196,6 +226,7 @@ void main() {
     await tester.tap(find.widgetWithText(CatchButton, 'Remove message'));
     await pumpFeatureUi(tester);
     expect(fixture.calls, [(EventChatSafetyAction.remove, null, 'maya')]);
+    expect(fixture.foreground, [true]);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

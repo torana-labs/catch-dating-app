@@ -125,6 +125,9 @@ final class HostResponseCondition extends HostResponsePredicate {
     if (maximum != null) 'maximum': maximum,
   };
 
+  /// The most options one condition compares with.
+  static const maxValues = 20;
+
   /// Local validation keeps the editor consistent; server validation owns access.
   void validate(HostResponseQueryField field) {
     if (questionId != field.questionId || !field.operators.contains(operator)) {
@@ -147,7 +150,7 @@ final class HostResponseCondition extends HostResponsePredicate {
       case HostResponseOperator.choiceAll:
       case HostResponseOperator.choiceNone:
         if (values.isEmpty ||
-            values.length > 20 ||
+            values.length > maxValues ||
             values.toSet().length != values.length ||
             values.any((item) => !field.options.containsKey(item))) {
           throw ArgumentError('Choose one to twenty published options.');

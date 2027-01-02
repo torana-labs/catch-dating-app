@@ -139,6 +139,102 @@ final class HostPersonControllerFamily extends $Family
   String toString() => r'hostPersonControllerProvider';
 }
 
+/// What the host started on this person, from the commands' own mutations.
+
+@ProviderFor(hostPersonAttempts)
+final hostPersonAttemptsProvider = HostPersonAttemptsFamily._();
+
+/// What the host started on this person, from the commands' own mutations.
+
+final class HostPersonAttemptsProvider
+    extends
+        $FunctionalProvider<
+          HostPersonAttempts,
+          HostPersonAttempts,
+          HostPersonAttempts
+        >
+    with $Provider<HostPersonAttempts> {
+  /// What the host started on this person, from the commands' own mutations.
+  HostPersonAttemptsProvider._({
+    required HostPersonAttemptsFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostPersonAttemptsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostPersonAttemptsHash();
+
+  @override
+  String toString() {
+    return r'hostPersonAttemptsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<HostPersonAttempts> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostPersonAttempts create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return hostPersonAttempts(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostPersonAttempts value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostPersonAttempts>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostPersonAttemptsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostPersonAttemptsHash() =>
+    r'49f8b2d252877053b16e6bbc069bd5617fadf76e';
+
+/// What the host started on this person, from the commands' own mutations.
+
+final class HostPersonAttemptsFamily extends $Family
+    with $FunctionalFamilyOverride<HostPersonAttempts, (String, String)> {
+  HostPersonAttemptsFamily._()
+    : super(
+        retry: null,
+        name: r'hostPersonAttemptsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What the host started on this person, from the commands' own mutations.
+
+  HostPersonAttemptsProvider call(String organizerId, String contactId) =>
+      HostPersonAttemptsProvider._(
+        argument: (organizerId, contactId),
+        from: this,
+      );
+
+  @override
+  String toString() => r'hostPersonAttemptsProvider';
+}
+
 /// The existing contact commands the People pages use: add a note, set the
 /// tags, and open a conversation with the person.
 

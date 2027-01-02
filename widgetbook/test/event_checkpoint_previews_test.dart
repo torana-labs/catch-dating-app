@@ -1,7 +1,7 @@
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,13 +48,13 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(
           preview == assistancePracticeCheckpointVisit
-              ? find.byType(EventAssistanceVisitSection)
+              ? find.byType(EventAssistanceVisitForm)
               : preview == assistanceLiveCheckpoint ||
                     preview == assistancePracticeCheckpoint
-              ? find.byType(EventAssistanceCheckpointSection)
+              ? find.byType(EventAssistanceCheckpointForm)
               : preview == assistanceLiveCheckpointRequest ||
                     preview == assistancePracticeCheckpointRequest
-              ? find.byType(EventAssistanceCheckpointRequestSection)
+              ? find.byType(EventAssistanceCheckpointRequestForm)
               : find.byType(EventAssistanceDepartureHistorySection),
           findsOneWidget,
           reason: tester

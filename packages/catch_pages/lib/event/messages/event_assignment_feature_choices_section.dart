@@ -17,7 +17,9 @@ class EventAssignmentFeatureChoicesSection extends ConsumerStatefulWidget {
     required this.session,
   });
   final String eventId;
-  final AuthenticatedSession session;
+
+  /// Null while the sign-in is being read: the answers stay grey until then.
+  final AuthenticatedSession? session;
   @override
   ConsumerState<EventAssignmentFeatureChoicesSection> createState() =>
       _EventAssignmentFeatureChoicesSectionState();
@@ -84,11 +86,19 @@ class _EventAssignmentFeatureChoicesSectionState
     }
   }
 
-  Future<void> _reload({bool clearMutationError = false}) async {
+  /// Reads the answers. [quiet] keeps them in view meanwhile, as after a
+  /// decision, whose button shows the wait.
+  Future<void> _reload({
+    bool clearMutationError = false,
+    bool quiet = false,
+  }) async {
+    if (widget.session == null) return;
     final generation = ++_generation;
     setState(() {
-      _loading = true;
-      _review = null;
+      if (!quiet) {
+        _loading = true;
+        _review = null;
+      }
       _error = null;
       if (clearMutationError) _mutationError = null;
       _saved = false;
@@ -132,7 +142,7 @@ class _EventAssignmentFeatureChoicesSectionState
         requestId: requestId,
       );
       if (!_isCurrent(generation)) return;
-      await _reload();
+      await _reload(quiet: true);
       if (writeGeneration == _writeGeneration &&
           _isCurrent(_generation) &&
           _review != null) {
@@ -144,7 +154,7 @@ class _EventAssignmentFeatureChoicesSectionState
       }
       // A timed-out write is uncertain; never show a local optimistic grant.
       setState(() => _mutationError = error);
-      await _reload();
+      await _reload(quiet: true);
     } finally {
       if (writeGeneration == _writeGeneration && _isCurrent(_generation)) {
         setState(() => _savingFeatureId = null);
@@ -155,78 +165,91 @@ class _EventAssignmentFeatureChoicesSectionState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    if (_loading) return const CatchLoadingIndicator();
     if (_error case final error?) {
       return CatchLocalizedErrorBanner(
         error,
+        title: l.eventMatchingFailed,
         onRetry: () => _reload(clearMutationError: true),
       );
     }
-    final choices = _review?.choices ?? const <EventAssignmentFeatureChoice>[];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final choices = _loading
+        ? const [_sampleChoice, _sampleChoice]
+        : _review?.choices ?? const <EventAssignmentFeatureChoice>[];
+    return CatchStack(
       children: [
         CatchText(
           l.eventMatchingDisclosure,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        gapH12,
         CatchText(
           l.eventMatchingCoverageNote,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        if (_mutationError case final error?) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(
-            error,
-            onRetry: () => _reload(clearMutationError: true),
-          ),
-        ],
-        if (_saved) ...[
-          gapH12,
+        if (_mutationError case final error?)
+          CatchLocalizedErrorBanner(error, title: l.eventMatchingSaveFailed),
+        if (_saved)
           CatchText(
             l.eventMatchingSaved,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.success,
           ),
-        ],
-        gapH12,
         if (choices.isEmpty)
           CatchText(
             l.eventMatchingNoChoices,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        for (final choice in choices) ...[
-          CatchText(
-            choice.questionLabel ?? l.eventMatchingUnavailable,
-            variant: CatchTextVariant.titleRow,
-          ),
-          if (choice.answerLabel case final answer?)
-            CatchText(
-              '${l.eventMatchingAnswerLabel}: $answer',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+        // One answer and its decision to a tile. A second tap while one saves
+        // is not taken; the buttons keep their look.
+        for (final choice in choices)
+          CatchSkeleton.content(
+            enabled: _loading,
+            child: CatchSurface(
+              child: CatchStack(
+                children: [
+                  CatchText(
+                    choice.questionLabel ?? l.eventMatchingUnavailable,
+                    variant: CatchTextVariant.titleRow,
+                  ),
+                  if (choice.answerLabel case final answer?)
+                    CatchText(
+                      '${l.eventMatchingAnswerLabel}: $answer',
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                  CatchButton(
+                    label: choice.isGranted
+                        ? l.eventMatchingWithdraw
+                        : l.eventMatchingAllow,
+                    fullWidth: true,
+                    variant: choice.isGranted
+                        ? CatchButtonVariant.secondary
+                        : CatchButtonVariant.primary,
+                    status: _savingFeatureId == choice.featureId
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: choice.isGranted || choice.canGrant
+                        ? () => _decide(choice)
+                        : null,
+                  ),
+                ],
+              ),
             ),
-          gapH8,
-          CatchButton(
-            label: choice.isGranted
-                ? l.eventMatchingWithdraw
-                : l.eventMatchingAllow,
-            variant: choice.isGranted
-                ? CatchButtonVariant.secondary
-                : CatchButtonVariant.primary,
-            onPressed:
-                (_savingFeatureId == null &&
-                    (choice.isGranted || choice.canGrant))
-                ? () => _decide(choice)
-                : null,
           ),
-          gapH16,
-        ],
       ],
     );
   }
 }
+
+/// An answer of the usual length, drawn grey while the real ones load.
+const _sampleChoice = EventAssignmentFeatureChoice(
+  featureId: '',
+  responseId: '',
+  questionLabel: CatchSkeleton.sampleDescriptionText,
+  answerLabel: CatchSkeleton.sampleMetadataText,
+  status: EventAssignmentFeatureChoiceStatus.notGranted,
+  revision: 0,
+  canGrant: false,
+);

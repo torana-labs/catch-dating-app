@@ -96,28 +96,9 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .ktag.info` | `#1E2550` | `palette.indigoInk` | own |
 | `.pg .bar nav, .pg .kp` | `#2B2427` | `website.color.inkBody` | own |
 | `.pg .kgroup ul, .pg .cmp td` | `#4D4549` | `website.color.inkList` | own |
-| `.pg .crumb, .pg .consent` | `#6B6266` | `website.color.inkMuted` | own |
-| `.pg .cmp td.na` | `#A39A93` | `website.color.inkFaint` | own |
-| `.pg .crumb span` | `#B5ACA5` | `website.color.separator` | own |
 | `.pg .in, .pg .chipsel button` | `#D6CEC7` | `website.color.controlLine` | own |
-| `.pg .proto` | `#CFC6BE` | `website.color.protoLine` | own |
-| `.pg .ktoc a, .pg .kstory .stat` | `#E3DAD1` | `website.color.lineOnPaper` | own |
-| `.pg .q, .pg .ans` | `#E6DFD9` | `website.color.lineFaq` | own |
 | `.pg .krow, .pg .cmp th` | `#EEE7E1` | `website.color.lineRow` | own |
-| `.pg .cmp td` | `#F1EBE5` | `website.color.lineCell` | own |
-| `.pg .kperson .ph2` | `#EFE7DE` | `website.color.placeholderStripe` | own |
-| `.pg .proto` | `#F3EEE9` | `website.color.protoStripe` | own |
-| `.pg .proto` | `#FBF8F5` | `website.color.protoStripeLight` | own |
-| `.pg .kbanner` | `#F7CF6B` | `website.color.bannerStripe` | own |
-| `.pg .ktag.warn, .pg .klabel` | `#FCE3B5` | `website.color.tagWarn` | own |
-| `.pg .ktag.good` | `#D6F2E6` | `website.color.tagGood` | own |
-| `.pg .ktag.info` | `#E3E6FC` | `website.color.tagInfo` | own |
-| `.pg .cmp td.us` | `#EAF7F1` | `website.color.compareUs` | own |
-| `.pg .cmp td.us` | `#0F3D2B` | `website.color.compareUsInk` | own |
-| `.pg .phone, .pg .tablet` | `#121013` | `website.color.deviceBezel` | own |
 | `.pg .mbar .b.wab` | `#25D366` | `website.color.whatsapp` | own |
-| `.pg .kchat` | `#ECE5DD` | `website.color.chatGround` | own |
-| `.pg .kchat p.me` | `#D9FDD3` | `website.color.chatOwn` | own |
 | `.pg` font-family | `Inter` | `font.family.function` | own |
 | `.pg .d` font-family | `Archivo` | `font.family.voice` | match |
 | `.pg .d` font-weight | `760` | `typography.role.displayHero.weight` | match |
@@ -135,7 +116,6 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .d-xs` letter-spacing | `-.02em` | `website.type.xs.tracking` | own |
 | `.pg .lead` font-size | `19px` | `typography.role.bodyLead.size` | own |
 | `.pg .lead` line-height | `1.5` | `typography.role.bodyLead.lineHeight` | match |
-| `.pg .lead` font-size (phone) | `17px` | `website.type.lead.compactSize` | own |
 | `.pg .body` font-size | `15px` | `typography.role.body.size` | match |
 | `.pg .body` line-height | `1.5` | `website.type.body.lineHeight` | own |
 | `.pg .k` font | `13px` | `typography.role.labelKicker.size` | match |
@@ -149,7 +129,6 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .bigwm` font-size | `24cqi` | `website.wordmark.footer.sizeFluid` | own |
 | `.pg .bigwm` font-size | `330px` | `website.wordmark.footer.sizeMax` | own |
 | `.pg .bigwm` font-size (phone) | `31cqi` | `website.wordmark.footer.compactSizeFluid` | own |
-| `.pg .bigwm` letter-spacing | `-.05em` | `website.wordmark.footer.tracking` | own |
 | `.pg .bigwm` line-height | `.8` | `website.wordmark.footer.lineHeight` | own |
 | `.pg .bigwm` margin | `56px` | `website.wordmark.footer.gap` | own |
 | `.pg .bigwm` margin-top (phone) | `40px` | `space.s10` | match |
@@ -173,7 +152,6 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .crumb` font-size | `13px` | `typography.role.bodyMeta.size` | match |
 | `.pg .b` border-radius | `10px` | `radius.sm` (also `radius.button`) | match |
 | `.pg .b` height | `48px` | `size.controlLg` | match |
-| `.pg .b` padding | `22px` | `website.button.lg.padding` | own |
 | `.pg .b` font | `15px` | `typography.role.labelButton.size` | match |
 | `.pg .b` border | `1.5px` | `stroke.control` | match |
 | `.pg .b.sm` height | `38px` | `website.button.sm.height` | own |
@@ -262,9 +240,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .fld label` font-size | `13px` | `typography.role.bodyMeta.size` | match |
 | `.pg .fld label` font-weight | `600` | `typography.role.labelAction.weight` | match |
 | `.pg .fld label` margin-bottom | `6px` | `space.micro6` | match |
-| `.pg .phone` border-radius | `44px` | `website.radius.device` | own |
 | `.pg .phone` padding | `8px` | `space.s2` | match |
-| `.pg .phone` box-shadow | `0 30px 60px -20px rgba(20,17,20,.45),0 0 0 1px rgba(0,0,0,.5)` | `website.shadow.device` | own |
 | `.pg .phone>img` border-radius | `36px` | `radius.panel` | match |
 | `.pg .mbar` bottom (phone) | `8px` | `space.s2` | match |
 | `.pg .mbar` margin (phone) | `8px` | `space.s2` | match |
@@ -448,8 +424,6 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.paths` gap | `16px` | `space.s4` | match |
 | `.tl` margin | `32px` | `space.s8` | match |
 | `.tl` border-left | `rgba(246,239,230,.16)` | `website.color.timelineLine` | own |
-| `.tl li` grid-template-columns | `84px` | `website.timeline.timeWidth` | own |
-| `.tl li` grid-template-columns (phone) | `64px` | `website.timeline.compactTimeWidth` | own |
 | `.tl li` gap | `12px` | `space.s3` | match |
 | `.tl li` font-size | `14px` | `typography.role.bodySmall.size` | match |
 | `.tl li.on b` font-size | `18px` | `website.timeline.onTitleSize` | own |

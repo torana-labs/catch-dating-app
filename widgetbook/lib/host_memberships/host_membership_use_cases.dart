@@ -10,6 +10,7 @@ import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchData;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -265,7 +266,7 @@ Widget myMembershipsListStates(BuildContext context) =>
             child: WidgetbookUtilityDeviceFrame(
               child: SingleChildScrollView(
                 child: MyMembershipsList(
-                  state: state,
+                  data: CatchData.ready(state),
                   now: widgetbookMembershipNow,
                   onAction: (_, _) {},
                 ),

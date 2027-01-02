@@ -104,8 +104,8 @@ Finder _key(String value) => find.byKey(ValueKey<String>(value));
 CatchChoiceTile _room(WidgetTester tester, String id) =>
     tester.widget<CatchChoiceTile>(_key('host-programme-lodging-room-$id'));
 
-CatchIndexRow _party(WidgetTester tester, String id) =>
-    tester.widget<CatchIndexRow>(_key('host-programme-lodging-party-$id'));
+CatchPersonRow _party(WidgetTester tester, String id) =>
+    tester.widget<CatchPersonRow>(_key('host-programme-lodging-party-$id'));
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -244,9 +244,14 @@ void main() {
   testWidgets('a rebuild cannot overlap an unfinished move', (tester) async {
     final pending = Completer<void>();
     var moves = 0;
+    var previews = 0;
     final review = _review();
     Widget body() => _body(
       review,
+      onPreview: (_, _) async {
+        previews++;
+        return _options;
+      },
       onMove: (_, _, _) async {
         moves++;
         await pending.future;
@@ -259,11 +264,14 @@ void main() {
     await tester.pump();
     expect(moves, 1);
     await pumpPlannerBody(tester, body(), size: plannerDesktop);
-    expect(_party(tester, 'party').onTap, isNull);
-    expect(_room(tester, 'unit3').onTap, isNull);
+    // Neither another group nor another room is taken until it is done.
+    await tester.tap(_key('host-programme-lodging-party-party'));
+    await tester.tap(_key('host-programme-lodging-room-unit'));
+    await tester.pump();
+    expect(previews, 1);
+    expect(moves, 1);
     pending.complete();
     await pumpFeatureUi(tester);
-    expect(_party(tester, 'party').onTap, isNotNull);
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
     await _tap(tester, _key('host-programme-lodging-move'));
@@ -303,12 +311,6 @@ void main() {
       size: plannerDesktop,
     );
     expect(find.text('1 group still needs a room.'), findsOneWidget);
-    expect(
-      tester
-          .widget<CatchButton>(_key('host-programme-lodging-approve'))
-          .onPressed,
-      isNull,
-    );
     await _tap(tester, _key('host-programme-lodging-confirm-hotel2'));
     await _tap(tester, _key('host-programme-lodging-publish'));
     expect(decisions, [
@@ -325,7 +327,7 @@ void main() {
     await _tap(tester, _key('host-programme-lodging-board'));
     expect(_key('host-programme-lodging-room-unit'), findsOneWidget);
     await _tap(tester, findByTooltip('Plan the rooms'));
-    expect(_key('host-programme-lodging-approve'), findsOneWidget);
+    expect(_key('host-programme-lodging-publish'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -25,7 +25,6 @@ enum CatchInteractiveBorderState {
   selected,
   focused,
   disabled,
-  error,
 }
 
 @immutable
@@ -100,10 +99,6 @@ abstract final class CatchBorder {
     Color? selectedColor,
   }) {
     return switch (state) {
-      CatchInteractiveBorderState.error => resolve(
-        tokens,
-        CatchBorderRole.danger,
-      ),
       CatchInteractiveBorderState.focused => resolve(
         tokens,
         CatchBorderRole.focus,

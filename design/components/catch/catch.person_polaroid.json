@@ -76,13 +76,6 @@
         "tsType": "ReactNode"
       },
       {
-        "name": "accentColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "onTap",
         "type": "callback",
         "required": false,

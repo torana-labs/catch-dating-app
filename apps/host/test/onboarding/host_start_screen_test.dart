@@ -6,6 +6,7 @@ import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../support/programs/staff_invite_fixtures.dart';
 
@@ -27,25 +29,22 @@ const _none = HostWorkAssignments(
 );
 
 void main() {
-  testWidgets('offers both ways in and shows the number to share', (
-    tester,
-  ) async {
-    final harness = await _pump(tester);
+  testWidgets('offers both ways in, with the number to share', (tester) async {
+    final shared = <ShareParams>[];
+    await _pump(
+      tester,
+      share: (params) async {
+        shared.add(params);
+      },
+    );
 
     expect(find.byKey(const ValueKey('host-start-own')), findsOneWidget);
-    expect(find.byKey(const ValueKey('host-start-join')), findsOneWidget);
-    expect(find.byKey(const ValueKey('host-start-join-panel')), findsNothing);
-
-    await tester.tap(find.byKey(const ValueKey('host-start-join')));
-    await pumpFeatureUi(tester);
-
-    expect(find.byKey(const ValueKey('host-start-join-panel')), findsOneWidget);
+    expect(find.text('Join a team'), findsOneWidget);
     expect(find.text('+91 98200 00000'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('host-start-share-number')),
-      findsOneWidget,
-    );
-    expect(harness.location(), Routes.hostStartScreen.path);
+
+    await tester.tap(find.byKey(const ValueKey('host-start-share-number')));
+    await pumpFeatureUi(tester);
+    expect(shared.single.text, contains('+91 98200 00000'));
   });
 
   testWidgets('"Start your own" opens organizer setup', (tester) async {
@@ -140,6 +139,7 @@ Future<_Harness> _pump(
   Stream<List<Organizer>>? organizers,
   HostWorkAssignments work = _none,
   Stream<List<ProgramStaffInvite>>? invites,
+  ExternalShareLauncher? share,
 }) async {
   final router = GoRouter(
     initialLocation: Routes.hostStartScreen.path,
@@ -167,6 +167,7 @@ Future<_Harness> _pump(
     retry: (_, _) => null,
     overrides: [
       uidProvider.overrideWith((ref) => Stream.value('host-1')),
+      if (share != null) externalShareLauncherProvider.overrideWithValue(share),
       hostSignedInPhoneProvider.overrideWithValue('+91 98200 00000'),
       _organizerFeed.overrideWith(
         (ref) => organizers ?? Stream.value(const <Organizer>[]),

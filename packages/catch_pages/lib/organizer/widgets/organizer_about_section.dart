@@ -63,7 +63,7 @@ class OrganizerAboutSection extends StatelessWidget {
     required this.page,
     required this.hosts,
     required this.messageableHostUids,
-    this.isMessageHostPending = false,
+    this.pendingHostUid,
     this.onViewHostProfile,
     this.onMessageHost,
     this.messageFailure,
@@ -72,7 +72,9 @@ class OrganizerAboutSection extends StatelessWidget {
   final OrganizerPage page;
   final List<OrganizerHostProfile> hosts;
   final Set<String> messageableHostUids;
-  final bool isMessageHostPending;
+
+  /// The host whose Message was pressed, while their chat is being opened.
+  final String? pendingHostUid;
   final OrganizerHostProfileHandler? onViewHostProfile;
   final OrganizerHostMessageHandler? onMessageHost;
   final OrganizerMessageFailure? messageFailure;
@@ -88,41 +90,32 @@ class OrganizerAboutSection extends StatelessWidget {
       title: described ? null : l10n.organizerPageAbout,
       children: [
         for (final fact in facts)
-          CatchIndexRow(
-            title: fact.label,
-            body: fact.value,
-            end: const CatchRowEnd.none(),
-            onTap: null,
-          ),
+          CatchFactRow(label: fact.label, value: fact.value),
         for (final host in hosts) ...[
           if (messageFailure case (
             :final hostUid,
             :final message,
           ) when hostUid == host.uid)
             CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
-          CatchIndexRow(
+          CatchPersonRow(
             key: ValueKey<String>('organizer-host-${host.uid}'),
-            title: host.displayName,
-            subtitle: switch (host.role) {
+            name: host.displayName,
+            imageUrl: host.avatarUrl,
+            support: switch (host.role) {
               OrganizerHostRole.owner => l10n.organizerPageRunsIt,
               OrganizerHostRole.host => l10n.organizerPageHostHost,
             },
-            density: CatchIndexRowSize.compact,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.md,
-              name: host.displayName,
-              imageUrl: host.avatarUrl,
-            ),
-            end: message != null && messageableHostUids.contains(host.uid)
-                ? CatchRowEnd.action(
+            action: message != null && messageableHostUids.contains(host.uid)
+                ? CatchRowEndAction(
                     label: l10n.organizerPageMessageHost,
-                    onPressed: isMessageHostPending
+                    onPressed: host.uid == pendingHostUid
                         ? null
-                        : () => unawaited(message(context, host)),
+                        : () {
+                            if (pendingHostUid != null) return;
+                            unawaited(message(context, host));
+                          },
                   )
-                : viewProfile == null
-                ? const CatchRowEnd.none()
-                : const CatchRowEnd.opens(),
+                : null,
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),
           ),
         ],

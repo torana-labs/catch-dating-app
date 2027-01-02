@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -24,7 +22,6 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () async {
                 picked = await showCatchDatePicker(
-                  copy: catchDatePickerCopy(context.l10n),
                   context: context,
                   initialDate: DateTime(2026, 5, 12),
                   firstDate: DateTime(2026, 5),
@@ -62,7 +59,6 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () async {
                 picked = await showCatchTimePicker(
-                  copy: catchTimePickerCopy(context.l10n),
                   context: context,
                   initialTime: const TimeOfDay(hour: 7, minute: 30),
                   title: 'Start time',
@@ -195,7 +191,6 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () async {
                 result = await showCatchConfirmDialog(
-                  copy: catchDialogCopy(context.l10n),
                   context: context,
                   title: 'Remove host?',
                   message: 'This host will lose access.',

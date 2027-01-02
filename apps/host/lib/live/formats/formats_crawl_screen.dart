@@ -17,8 +17,8 @@ import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -88,29 +88,22 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final state = ref.watch(
       hostFormatsCrawlControllerProvider(widget.organizer, event),
     );
-    final sending = ref.watch(HostComposeCommands.sendMutation).isPending;
-    final changingStop = ref
-        .watch(HostFormatsCrawlCommands.changeStopMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostComposeCommands.sendMutation,
-        HostFormatsCrawlCommands.changeStopMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
     final next = state.status == HostFormatsCrawlStatus.running
         ? state.nextStop(now)
         : null;
+    // One for each stop, so a failure goes when the group moves on.
+    final send = ref.watch(HostComposeCommands.sendMutation(next?.stop.id));
+    final change = ref.watch(
+      HostFormatsCrawlCommands.changeStopMutation(next?.stop.id),
+    );
     final current = state.status == HostFormatsCrawlStatus.running
         ? state.currentIndex(now)
         : -1;
     return PopScope(
       canPop: !_moving,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        // Why it failed is said in the sheet, so the sheet stays until then.
+        if (didPop || send.isPending || change.isPending) return;
         setState(() {
           if (_changing) {
             _changing = false;
@@ -140,10 +133,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
               now: now,
               onGuests: widget.onOpenGuests,
               onTools: () => openHostLiveTools(context, widget.event),
-              onMove: () => setState(() {
-                _moving = true;
-                _requestId = null;
-              }),
+              onMove: () {
+                HostComposeCommands.sendMutation(next?.stop.id).reset(ref);
+                setState(() {
+                  _moving = true;
+                  _requestId = null;
+                });
+              },
               onMessage: _compose,
               onSweep: () => unawaited(
                 Navigator.of(context).push(
@@ -169,7 +165,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                     ),
                     stop: next,
                     number: state.stops.indexOf(next) + 1,
-                    sending: changingStop,
+                    sending: change.isPending,
+                    error: failedMutationError(change),
                     onChange: (title, address, message) => unawaited(
                       _changeStop(
                         state,
@@ -186,18 +183,24 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                     to: next,
                     host: widget.organizer.name,
                     leave: _leave,
-                    sending: sending,
+                    sending: send.isPending,
+                    error: failedMutationError(send),
                     onLeave: (leave) => setState(() {
                       _leave = leave;
                       _requestId = null;
                     }),
-                    onSend: (message) => unawaited(_send(message)),
+                    onSend: (message) => unawaited(_send(next, message)),
                     stopNumber: state.stops.indexOf(next) + 1,
                     onChange: state.canChangeStops
-                        ? () => setState(() {
-                            _changing = true;
-                            _changeRequestId = null;
-                          })
+                        ? () {
+                            HostFormatsCrawlCommands.changeStopMutation(
+                              next.stop.id,
+                            ).reset(ref);
+                            setState(() {
+                              _changing = true;
+                              _changeRequestId = null;
+                            });
+                          }
                         : null,
                   )
                 : null,
@@ -225,7 +228,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final changed = context.l10n.hostFormatsStopChangeSent;
     final requestId = _changeRequestId ??= hostFormatsCrawlRequestId();
     try {
-      await HostFormatsCrawlCommands.changeStopMutation.run(
+      await HostFormatsCrawlCommands.changeStopMutation(stop.stop.id).run(
         ref,
         (tx) => tx
             .get(hostFormatsCrawlCommandsProvider.notifier)
@@ -240,7 +243,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The sheet says it.
       return;
     }
     if (!mounted) return;
@@ -251,13 +254,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     showCatchNotice(context, changed);
   }
 
-  Future<void> _send(String message) async {
+  Future<void> _send(HostFormatsStop stop, String message) async {
     final commands = ref.read(hostComposeCommandsProvider);
     // One request id per message, so a retry cannot send it twice.
     final requestId = _requestId ??= commands.newRequestId();
     final sent = context.l10n.hostFormatsMoveSent;
     try {
-      await HostComposeCommands.sendMutation.run(
+      await HostComposeCommands.sendMutation(stop.stop.id).run(
         ref,
         (tx) => tx
             .get(hostComposeCommandsProvider)
@@ -269,7 +272,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The sheet says it.
       return;
     }
     if (!mounted) return;

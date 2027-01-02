@@ -12,13 +12,15 @@ class HostBalanceIndicator extends StatelessWidget {
     required this.count,
     this.of,
     this.legend = CatchMeterMode.none,
+    this.showLabel = false,
   });
 
-  /// What the bar counts, read aloud.
+  /// What the bar counts, read aloud and, with [showLabel], over it.
   final String label;
   final HostBalanceCount count;
   final int? of;
   final CatchMeterMode legend;
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class HostBalanceIndicator extends StatelessWidget {
       variant: CatchMeterVariant.stack,
       legend: legend,
       label: label,
+      showLabel: showLabel,
       value: count.coming,
       parts: [
         CatchMeterPart(

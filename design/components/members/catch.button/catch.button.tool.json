@@ -1,0 +1,28 @@
+{
+  "id": "catch.button.tool",
+  "symbol": "CatchToolButton",
+  "summary": "One tool above a list: an icon, one or two words and how many are on, 36 tall in the fill of a row's button.",
+  "states": [
+    "default",
+    "counted",
+    "disabled",
+    "loading"
+  ],
+  "file": "packages/catch_ui/lib/src/patterns/catch_tool_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.button",
+    "parentConceptId": "catch.button",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.button"
+  },
+  "level": "L4",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "Tool",
+    "comparedWith": [
+      "catch.button"
+    ],
+    "reason": "A tool works on the list under it and is never what the page is for, so it has no emphasis to pick: the row draws the small button itself and a screen names no size."
+  }
+}

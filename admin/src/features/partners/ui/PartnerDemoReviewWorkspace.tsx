@@ -25,8 +25,8 @@ function ReviewBody(props: Parameters<typeof PartnerDemoReviewWorkspace>[0]) {
     <CatchText tone="secondary" as="p" variant="body-small">Review the sample and propose wording for Owner review. This review creates no invitation or organizer control.</CatchText>
     {c.error && <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText>}{c.notice && <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText>}
     <CatchStack direction="row" gap={8} wrap>
-      <CatchButton label="Refresh private previews" onPressed={operationPending || c.busy ? null : () => void c.refresh()} size="sm" variant="secondary" />
-      {c.ticket && <CatchButton label="Retry unchanged preview proposal" onPressed={operationPending || c.busy || !c.data ? null : () => void c.retry()} size="sm" variant="secondary" />}
+      <CatchButton label="Refresh private previews" onPressed={operationPending || c.busy ? null : () => void c.refresh()} variant="secondary" />
+      {c.ticket && <CatchButton label="Retry unchanged preview proposal" onPressed={operationPending || c.busy || !c.data ? null : () => void c.retry()} variant="secondary" />}
     </CatchStack>
     {c.data?.rows.length ? null : <CatchEmptyState variant="inline" title={c.data ? "No current preview has been separately shared with you." :
       c.query.isError ? "Private previews could not be loaded. Refresh them to try again." : "Checking for shared previews…"} />}
@@ -74,6 +74,6 @@ function PreviewEditor({row, visible, disabled, propose}: {row: PartnerDemoRevie
       onChanged={(cta) => edit({cta})}
     />
     <CatchCheckboxInput label="I reviewed the wording and kept the simulation limitations truthful" onChanged={disabled ? null : setReviewed} value={reviewed} />
-    <CatchStack direction="row"><CatchButton label="Propose wording for Owner review" onPressed={disabled || !reviewed || !valid ? null : submitForm} type="submit" size="sm" variant="secondary" /></CatchStack>
+    <CatchStack direction="row"><CatchButton label="Propose wording for Owner review" onPressed={disabled || !reviewed || !valid ? null : submitForm} type="submit" variant="secondary" /></CatchStack>
   </CatchStack></CatchForm></CatchSection>;
 }

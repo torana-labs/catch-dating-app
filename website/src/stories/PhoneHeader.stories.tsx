@@ -56,8 +56,8 @@ async function expectRoomForEveryControl(canvasElement: HTMLElement) {
 
 const crowded = (
   <PublicSiteHeader
-    actions={<CatchButton label="Delhi NCR" onPressed={noop} size="sm" trailingIcon="expand" variant="secondary" />}
-    wideActions={<CatchButton href="#app" label="Get notified" size="sm" />}
+    actions={<CatchButton label="Delhi NCR" onPressed={noop} trailingIcon="expand" variant="secondary" />}
+    wideActions={<CatchButton href="#app" label="Get notified" />}
   />
 );
 

@@ -26,12 +26,9 @@ class EventSuccessCountdownIndicator extends StatelessWidget {
     final secondsLabel = l10n
         .eventSuccessEventSuccessLiveRevealWidgetsTextSeconds(seconds: seconds);
     return CatchStack(
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.stretch,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g2,
-          align: CatchStackAlign.start,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AnimatedSwitcher(
               duration: reduceMotion ? Duration.zero : CatchMotion.fast,

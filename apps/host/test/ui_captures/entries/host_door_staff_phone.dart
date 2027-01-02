@@ -4,6 +4,7 @@
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
@@ -29,6 +30,9 @@ final hostDoorStaffPhoneCapture = ScreenCaptureEntry(
       _request.eventId,
     ).overrideWithValue(AsyncData(events_fixtures.tonightEvent)),
     hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff()),
+    watchOrganizerProvider(
+      _request.organizerId,
+    ).overrideWithValue(AsyncData(HostOperationsFixtures.primaryOrganizer)),
   ],
   builder: (context) => const HostEventDoorScreen(request: _request),
 );

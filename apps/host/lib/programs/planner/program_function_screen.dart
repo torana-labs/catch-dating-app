@@ -5,7 +5,6 @@ import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_function_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -40,6 +39,16 @@ class _HostProgramFunctionScreenState
     extends ConsumerState<HostProgramFunctionScreen> {
   bool _busy = false;
 
+  /// Why the last change did not go through, and which one it was: the
+  /// invitation picked, or null for canceling.
+  ({HostProgramInvitation? picked, String why})? _failed;
+
+  /// Keeps why [picked] failed, by its row.
+  ValueChanged<String?> _report(HostProgramInvitation? picked) => (why) {
+    if (!mounted) return;
+    setState(() => _failed = why == null ? null : (picked: picked, why: why));
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -72,6 +81,7 @@ class _HostProgramFunctionScreenState
           state: state,
           functionId: widget.functionId,
           busy: _busy,
+          failed: _failed,
           onInvitation: (invitation) => unawaited(_invite(state, invitation)),
           onOpenDoor: () => context.pushNamed(
             Routes.hostWorkDoorScreen.name,
@@ -106,6 +116,7 @@ class _HostProgramFunctionScreenState
       context,
       programId: widget.programId,
       reason: 'change who a programme function invites',
+      onFailed: _report(invitation),
       run: (controller) => controller.applyFunctionInvitations(
         programId: widget.programId,
         functionId: function.functionId,
@@ -124,11 +135,10 @@ class _HostProgramFunctionScreenState
 
   Future<void> _cancel(HostProgramState state) async {
     final function = state.function(widget.functionId);
-    if (function == null) return;
+    if (function == null || _busy) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostProgramFunctionCancel(name: function.name),
       message: l10n.hostProgramFunctionCancelBody,
       confirmLabel: l10n.hostProgramFunctionCancelConfirm,
@@ -140,6 +150,7 @@ class _HostProgramFunctionScreenState
       context,
       programId: widget.programId,
       reason: 'cancel a programme function',
+      onFailed: _report(null),
       run: (controller) => controller.upsertFunction(
         programId: widget.programId,
         functionId: function.functionId,

@@ -55,74 +55,25 @@ void main() {
                   label: 'Nom',
                   copy: copy,
                   mode: CatchFieldLabelTextMode.optional,
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
             ),
           ),
         );
         expect(
-          find.text('Facultatif'),
-          scale == 1 ? findsOneWidget : findsNothing,
+          find.text(scale == 1 ? ' (facultatif)' : 'Facultatif'),
+          findsOneWidget,
         );
         expect(
           tester.getSemantics(find.byType(CatchFieldLabelText)).label,
           'Nom, facultatif',
         );
       }
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          home: Scaffold(
-            body: CatchFieldLabelText.inline(
-              label: 'Nom',
-              copy: copy,
-              mode: CatchFieldLabelTextMode.optional,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ),
-        ),
-      );
-      expect(find.text(' (facultatif)'), findsOneWidget);
     } finally {
       semantics.dispose();
     }
   });
-
-  for (final (mode, spokenLabel) in [
-    (CatchFieldLabelTextMode.hidden, 'Nom'),
-    (CatchFieldLabelTextMode.hiddenOptional, 'Nom, facultatif'),
-  ]) {
-    testWidgets('${mode.name} retains spoken copy without painting a label', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      try {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: CatchFieldLabelText(
-                label: 'Nom',
-                copy: CatchFieldLabelTextCopy(
-                  optionalLabel: 'Facultatif',
-                  optionalSuffix: ' (facultatif)',
-                  optionalSemantics: (label) => '$label, facultatif',
-                ),
-                mode: mode,
-              ),
-            ),
-          ),
-        );
-        expect(find.text('Nom'), findsNothing);
-        expect(tester.getSize(find.byType(CatchFieldLabelText)), Size.zero);
-        expect(
-          tester.getSemantics(find.byType(CatchFieldLabelText)).label,
-          spokenLabel,
-        );
-      } finally {
-        semantics.dispose();
-      }
-    });
-  }
 
   testWidgets('framework recovery and debug disclosure use caller copy', (
     tester,

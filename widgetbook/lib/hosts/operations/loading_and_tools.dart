@@ -57,7 +57,6 @@ Widget hostEmptyStateStates(BuildContext context) {
                   CatchButton(
                     label: 'Events',
                     variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.md,
                     onPressed: () {},
                   ),
                 ],

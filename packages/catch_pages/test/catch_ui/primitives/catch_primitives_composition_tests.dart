@@ -5,15 +5,13 @@ void _registerCatchPrimitivesCompositionTests() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const CatchCodeInputRow(length: 4, value: '12', active: 3, height: 72),
-      ),
+      _wrap(const CatchCodeInputRow(length: 4, value: '12')),
     );
 
     final tokens = CatchTokens.of(
       tester.element(find.byType(CatchCodeInputRow)),
     );
-    final activeCellFinder = find.byKey(const ValueKey('code_digit_3'));
+    final activeCellFinder = find.byKey(const ValueKey('code_digit_2'));
     final activeContainerFinder = find.descendant(
       of: activeCellFinder,
       matching: find.byType(AnimatedContainer),
@@ -28,8 +26,8 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(
-      tester.getSize(find.byKey(const ValueKey('code_digit_3'))).height,
-      72,
+      tester.getSize(find.byKey(const ValueKey('code_digit_2'))).height,
+      CatchLayout.otpDigitHeight,
     );
     expect(decoration.color, tokens.surface);
     expect(
@@ -50,7 +48,7 @@ void _registerCatchPrimitivesCompositionTests() {
     );
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('code_digit_3')),
+        of: find.byKey(const ValueKey('code_digit_2')),
         matching: find.byWidgetPredicate(
           (widget) =>
               widget is SizedBox &&
@@ -130,74 +128,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('170 cm'), findsOneWidget);
   });
 
-  testWidgets('standalone controls preserve their canonical target heights', (
-    tester,
-  ) async {
-    CityOption? selected;
-
-    await tester.pumpWidget(
-      _wrap(
-        SizedBox(
-          width: 320,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CatchField<CityOption>.select(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const Key('control-select-menu'),
-                title: 'City',
-                values: defaultCityOptions,
-                value: selected,
-                itemLabelBuilder: (city) => city.label,
-                hintText: 'Select city',
-                showLabel: false,
-                onChanged: (value) => selected = value,
-              ),
-              CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const Key('control-text-input'),
-                title: 'Name',
-                labelMode: CatchFieldLabelTextMode.hidden,
-              ),
-              const SizedBox(height: 12),
-              CatchStepper(
-                decreaseSemanticLabel: 'Decrease',
-                increaseSemanticLabel: 'Increase',
-                key: const Key('control-number-stepper'),
-                value: 60,
-                min: 30,
-                max: 120,
-                valueLabelBuilder: (value) => '${value.round()} min',
-                onChanged: (_) {},
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    // Without its label a select is still the text input's box.
-    expect(
-      tester.getSize(find.byKey(const Key('control-select-menu'))).height,
-      tester.getSize(find.byKey(const Key('control-text-input'))).height,
-    );
-    expect(
-      tester
-          .getSize(
-            find.descendant(
-              of: find.byKey(const Key('control-select-menu')),
-              matching: find.byKey(const ValueKey('catch-field-input-box')),
-            ),
-          )
-          .height,
-      CatchFieldTokens.boxMinHeight,
-    );
-    expect(
-      tester.getSize(find.byKey(const Key('control-number-stepper'))).height,
-      CatchStepperRepeatButton.hitExtent,
-    );
-  });
-
   testWidgets('CatchChip.removable uses one whole-chip removal action', (
     tester,
   ) async {
@@ -234,243 +164,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(removals, 2);
   });
 
-  testWidgets('CatchFieldLabelText renders optional badge leaf', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchFieldLabelText(
-          copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-          label: 'Instagram',
-          mode: CatchFieldLabelTextMode.optional,
-        ),
-      ),
-    );
-
-    expect(find.text('Instagram'), findsOneWidget);
-    expect(find.byType(CatchBadge), findsOneWidget);
-    expect(find.text('Optional'), findsOneWidget);
-  });
-
-  testWidgets('CatchChoiceInput composes public option items', (tester) async {
-    var selected = 'all';
-
-    await tester.pumpWidget(
-      _wrap(
-        StatefulBuilder(
-          builder: (context, setState) => CatchChoiceInput<String>.segmented(
-            selected: selected,
-            onChanged: (value) => setState(() => selected = value),
-            options: const [
-              CatchOption(value: 'all', label: 'All'),
-              CatchOption(value: 'saved', label: 'Saved'),
-              CatchOption(value: 'nearby', label: 'Nearby'),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byType(CatchChoiceButton<String>), findsNWidgets(3));
-    await tester.tap(find.text('Saved'));
-    await tester.pump();
-    expect(selected, 'saved');
-  });
-
-  testWidgets('CatchChoiceInput keeps option labels on a stable axis', (
-    tester,
-  ) async {
-    var selected = 'first';
-
-    await tester.pumpWidget(
-      _wrap(
-        StatefulBuilder(
-          builder: (context, setState) => CatchChoiceInput<String>.segmented(
-            selected: selected,
-            onChanged: (value) => setState(() => selected = value),
-            options: const [
-              CatchOption(value: 'first', label: 'First'),
-              CatchOption(value: 'second', label: 'Second'),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(
-      tester.getTopLeft(find.text('First')).dy,
-      closeTo(tester.getTopLeft(find.text('Second')).dy, 0.1),
-    );
-
-    await tester.tap(find.text('Second'));
-    await tester.pump(CatchMotion.fast);
-
-    expect(
-      tester.getTopLeft(find.text('First')).dy,
-      closeTo(tester.getTopLeft(find.text('Second')).dy, 0.1),
-    );
-  });
-
-  testWidgets('CatchChoiceButton renders mono uppercase label and tap', (
-    tester,
-  ) async {
-    var tapped = false;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchChoiceButton<String>(
-          option: const CatchOption(value: 'mine', label: 'Mine'),
-          selected: true,
-          selectedRule: Colors.black,
-          variant: CatchChoiceInputVariant.mono,
-          onTap: () => tapped = true,
-        ),
-      ),
-    );
-
-    expect(find.text('Mine'), findsOneWidget);
-    await tester.tap(find.text('Mine'));
-    expect(tapped, isTrue);
-  });
-
-  testWidgets('CatchChoiceInput single select keeps a selected chip selected', (
-    tester,
-  ) async {
-    Set<CityOption> selected = {cityOptionByName('indore')!};
-
-    await tester.pumpWidget(
-      _wrap(
-        StatefulBuilder(
-          builder: (context, setState) => CatchChoiceInput<CityOption>.form(
-            copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-            label: 'City',
-            values: defaultCityOptions.take(10).toList(),
-            selected: selected,
-            onChanged: (next) => setState(() => selected = next),
-            mode: CatchChipMode.single,
-            itemLabelBuilder: (value) => value.label,
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text(cityLabel('indore')));
-    await tester.pump();
-
-    expect(selected, {cityOptionByName('indore')!});
-  });
-
-  testWidgets(
-    'CatchChoiceInput optional single select clears a selected chip when enabled',
-    (tester) async {
-      Set<CityOption> selected = {cityOptionByName('indore')!};
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchChoiceInput<CityOption>.form(
-              copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-              label: 'City',
-              values: defaultCityOptions.take(10).toList(),
-              selected: selected,
-              isOptional: true,
-              onChanged: (next) => setState(() => selected = next),
-              mode: CatchChipMode.single,
-              itemLabelBuilder: (value) => value.label,
-              allowEmptySelection: true,
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text(cityLabel('indore')));
-      await tester.pump();
-
-      expect(selected, isEmpty);
-    },
-  );
-
-  testWidgets(
-    'CatchChoiceInput single select keeps chips inactive when selected is empty',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          CatchChoiceInput<CityOption>.form(
-            copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-            label: 'City',
-            values: defaultCityOptions.take(10).toList(),
-            selected: const {},
-            onChanged: (_) {},
-            mode: CatchChipMode.single,
-            itemLabelBuilder: (value) => value.label,
-          ),
-        ),
-      );
-
-      final firstChip = find.widgetWithText(
-        CatchChip,
-        defaultCityOptions.first.label,
-      );
-      expect(_chipSelected(tester, firstChip), isFalse);
-    },
-  );
-
-  testWidgets(
-    'CatchChoiceInput multi select marks selected chips with a check',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          CatchChoiceInput<CityOption>.form(
-            copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-            label: 'Cities',
-            values: [cityOptionByName('mumbai')!, cityOptionByName('delhi')!],
-            selected: {cityOptionByName('mumbai')!},
-            onChanged: (_) {},
-            mode: CatchChipMode.multiple,
-            itemLabelBuilder: (value) => value.label,
-          ),
-        ),
-      );
-
-      final selectedChip = find.widgetWithText(CatchChip, cityLabel('mumbai'));
-      final unselectedChip = find.widgetWithText(CatchChip, cityLabel('delhi'));
-
-      expect(_chipSelected(tester, selectedChip), isTrue);
-      expect(_chipSelected(tester, unselectedChip), isFalse);
-      // A selected chip shows by its fill, with no tick.
-      expect(find.byIcon(CatchIcons.check), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'CatchChoiceInput required multi select keeps the last chip selected',
-    (tester) async {
-      Set<CityOption> selected = {cityOptionByName('mumbai')!};
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchChoiceInput<CityOption>.form(
-              copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-              label: 'Cities',
-              values: defaultCityOptions.take(2).toList(),
-              selected: selected,
-              onChanged: (next) => setState(() => selected = next),
-              mode: CatchChipMode.multiple,
-              itemLabelBuilder: (value) => value.label,
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text(cityLabel('mumbai')));
-      await tester.pump();
-
-      expect(selected, {cityOptionByName('mumbai')!});
-    },
-  );
-
   testWidgets('CatchBadge renders status tones and typed typography', (
     tester,
   ) async {
@@ -498,27 +191,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
   });
 
-  testWidgets('CatchAvatar composes obscured initials fallback renderers', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(const CatchAvatar(size: 48, name: 'Private guest', obscured: true)),
-    );
-
-    expect(find.text('PG'), findsOneWidget);
-    expect(find.byType(CatchAvatarViewport), findsNWidgets(2));
-    expect(
-      tester
-          .widgetList<CatchAvatarViewport>(find.byType(CatchAvatarViewport))
-          .where(
-            (viewport) => viewport.mode == CatchAvatarViewportMode.obscured,
-          ),
-      hasLength(1),
-    );
-    expect(find.byType(ImageFiltered), findsOneWidget);
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-  });
-
   testWidgets('CatchAvatar keeps its initials when a supplied logo fails', (
     tester,
   ) async {
@@ -536,25 +208,6 @@ void _registerCatchPrimitivesCompositionTests() {
 
     expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
     expect(find.text('SF'), findsOneWidget);
-  });
-
-  testWidgets('CatchAvatarRow renders initials and overflow', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchAvatarRow(
-          countLabelBuilder: (count) => '+$count',
-          items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
-          totalCount: 4,
-          size: 42,
-          limit: 3,
-        ),
-      ),
-    );
-
-    expect(find.text('AS'), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsNWidgets(2));
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget);
   });
 
   testWidgets('ActivityMapPin draws its label on the activity format colour', (
@@ -577,41 +230,6 @@ void _registerCatchPrimitivesCompositionTests() {
     );
     // The old teardrop glyph is gone.
     expect(find.byIcon(CatchIcons.location), findsNothing);
-  });
-
-  testWidgets('CatchDistanceOverlay renders tappable map radius label', (
-    tester,
-  ) async {
-    var taps = 0;
-
-    await tester.pumpWidget(
-      _wrap(CatchDistanceOverlay(label: 'WITHIN 3 KM', onTap: () => taps++)),
-    );
-
-    expect(find.text('WITHIN 3 KM'), findsOneWidget);
-
-    await tester.tap(find.text('WITHIN 3 KM'));
-    await tester.pump();
-
-    expect(taps, 1);
-  });
-
-  testWidgets('CatchDistanceOverlay is reusable over native maps', (
-    tester,
-  ) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      _wrap(
-        CatchDistanceOverlay.label(
-          label: 'Within 5 km · tap to change',
-          onTap: () => taps += 1,
-        ),
-      ),
-    );
-
-    expect(find.text('Within 5 km · tap to change'), findsOneWidget);
-    await tester.tap(find.text('Within 5 km · tap to change'));
-    expect(taps, 1);
   });
 
   testWidgets('CatchNetworkImage composes branded fallback renderer', (

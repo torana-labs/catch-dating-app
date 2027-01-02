@@ -2,7 +2,6 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_tab_bar_item.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
-import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the shell put the navigation, for the screens inside it.
@@ -110,7 +109,6 @@ class CatchAppShell extends StatefulWidget {
     required CatchTabBar<Object?> this.navigation,
     this.navigationYieldsToDock = false,
     required this.child,
-    this.overlay,
   }) : dock = null;
 
   /// A shell with no destinations: the screen, with [dock] across the bottom
@@ -119,7 +117,6 @@ class CatchAppShell extends StatefulWidget {
     super.key,
     this.dock,
     required this.child,
-    this.overlay,
   }) : navigation = null,
        navigationYieldsToDock = false;
 
@@ -135,10 +132,6 @@ class CatchAppShell extends StatefulWidget {
 
   /// The screen, usually the router's navigator.
   final Widget child;
-
-  /// Drawn over the navigation and the screen: an organizer switcher sheet, a
-  /// toast.
-  final Widget? overlay;
 
   @override
   State<CatchAppShell> createState() => _CatchAppShellState();
@@ -188,7 +181,6 @@ class _CatchAppShellState extends State<CatchAppShell>
     final anchored = bottom && barShown && !floats;
     final bottomInset = floats ? CatchTabBar.reservedBottomInset(context) : 0.0;
     final ltr = Directionality.of(context) == TextDirection.ltr;
-    final overlay = widget.overlay;
     // The screen keeps its key and its place in the tree whatever the
     // placement, so a rotation or the keyboard never rebuilds the navigator.
     final screen = Expanded(
@@ -241,8 +233,6 @@ class _CatchAppShellState extends State<CatchAppShell>
             ),
           ),
           if (floats) Positioned(left: 0, right: 0, bottom: 0, child: bar),
-          if (overlay != null)
-            Positioned.fill(child: CatchOverlayScope(child: overlay)),
         ],
       ),
     );

@@ -171,9 +171,9 @@
   ],
   "captures": [
     {
-      "id": "host_create_initial_club_extra",
+      "id": "host_create_step_basics_new",
       "status": "captured",
-      "notes": "Deterministic route-mounted capture renders Host Create Event from a supplied Club extra while the fetch provider stays loading."
+      "notes": "The first step of a new event, before anything is filled in."
     },
     {
       "id": "host_create_route_loading",
@@ -220,12 +220,12 @@
       "tests": [
         "apps/host/test/create/create_route_screen_test.dart"
       ],
-      "nextAction": "Captured by host_create_initial_club_extra with fetchOrganizerProvider held loading; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
+      "nextAction": "The page opened with its organizer looks the same as host_create_step_basics_new and has no capture of its own; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
       "previewIds": [
         "CreateRouteScreen/Route and wizard states"
       ],
       "captureIds": [
-        "host_create_initial_club_extra"
+        "host_create_step_basics_new"
       ]
     },
     {
@@ -354,7 +354,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "createRouteStatus resolves the organizer and the signed-in host before CreateRouteScreen opens CreateScreen: four steps and the share screen on a phone (CreateBasicsScreen, CreateWhenScreen, CreateTicketsScreen, CreatePlanScreen, CreateShareScreen), CreateWhatsLeftScreen for a draft opened again, one editor with the step list and a live preview on an expanded window (CreateEditorScreen). CreateController owns the draft and CreateFlowState its display values; CreateHandlers carries what the host does to the step screens and bodies as callbacks; CreateEventDraftController owns draft persistence. New events, repeats (CreateEventPrefill) and restored drafts use the same flow.",
+    "currentLayout": "createRouteStatus resolves the organizer and the signed-in host before CreateRouteScreen opens CreateScreen: four steps and the share screen on a phone (CreateStepLayout for each step, CreateShareScreen), CreateWhatsLeftScreen for a draft opened again, one editor with the step list and a live preview on an expanded window (CreateEditorScreen). CreateController owns the draft and CreateFlowState its display values; CreateHandlers carries what the host does to the step screens and bodies as callbacks; CreateEventDraftController owns draft persistence. New events, repeats (CreateEventPrefill) and restored drafts use the same flow.",
     "targetLayout": "Host Create Event should keep expanding route-level and wizard/controller state boundaries until validation, draft persistence, submit state, picker callbacks, Event Success defaults, and navigation intents are outside visual step sections.",
     "sections": [
       {

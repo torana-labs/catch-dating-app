@@ -64,12 +64,8 @@ void main() {
         onAddStep: () => opened.add('add'),
       ),
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-step-1')),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
-    );
+    await tester.tap(find.text(state.steps[1].step.title));
+    await tester.tap(find.text('Add a step'));
     expect(opened, [1, 'add']);
     // What the line under a step is, is said once for all of them.
     expect(
@@ -92,10 +88,7 @@ void main() {
         onAddStep: () => fail('locked steps do not add'),
       ),
     );
-    expect(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
-      findsNothing,
-    );
+    expect(find.text('Add a step'), findsNothing);
   });
 
   test('the first edit sends the steps with derived ids', () {
@@ -193,6 +186,10 @@ void main() {
       'Doors',
     );
     await tester.pump();
+    await tester.tap(find.text('15 min'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('20 min'));
+    await pumpFeatureUi(tester);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-plan-step-save')),
     );
@@ -201,7 +198,7 @@ void main() {
     );
     expect(saved.single.title, 'Doors');
     expect(saved.single.stepId, 'playbook-0');
-    expect(saved.single.durationMinutes, 15);
+    expect(saved.single.durationMinutes, 20);
     expect(removed, 1);
   });
 }

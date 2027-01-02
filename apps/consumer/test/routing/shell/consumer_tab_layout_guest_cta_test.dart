@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
@@ -652,7 +652,13 @@ Widget _authenticatedShellProviderScope({
         watchEventParticipationsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        watchSavedEventsForUserProvider(
+        watchSignedUpEventCardsProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+        watchSavedEventCardsProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+        watchAttendedEventCardsProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
         watchPaymentsForUserProvider(

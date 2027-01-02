@@ -1,6 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 
 String deliveryStatusLabel(
   AppLocalizations l10n,
@@ -148,11 +148,22 @@ String deliveryHandlingLabel(
   AssistanceManualDeliveryHandling() => l10n.eventAssistanceDeliveryAnotherHost,
 };
 
-String deliveryTimeLabel(BuildContext context, int milliseconds) {
-  final date = DateTime.fromMillisecondsSinceEpoch(milliseconds);
-  final localizations = MaterialLocalizations.of(context);
-  return '${localizations.formatShortDate(date)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
-}
+String deliveryTimeLabel(int milliseconds) => AppTimeFormatters.monthDayTime(
+  DateTime.fromMillisecondsSinceEpoch(milliseconds),
+);
+
+/// What is known about whether it arrived, with why where that is not plain.
+String deliveryEvidenceLabel(
+  AppLocalizations l10n,
+  AssistanceDeliveryStatus status,
+) => switch (status) {
+  AssistanceDeliveryStatus.accepted => l10n.eventAssistanceDeliveryAcceptedBody,
+  AssistanceDeliveryStatus.unknown => l10n.eventAssistanceDeliveryUnknownBody,
+  AssistanceDeliveryStatus.revoked => l10n.eventAssistanceDeliveryRevokedBody,
+  AssistanceDeliveryStatus.conflictingEvidence =>
+    '${deliveryStatusLabel(l10n, status)}. ${l10n.eventAssistanceDeliveryUnknownBody}',
+  _ => deliveryStatusLabel(l10n, status),
+};
 
 String deliveryAttemptLabel(
   AppLocalizations l10n,

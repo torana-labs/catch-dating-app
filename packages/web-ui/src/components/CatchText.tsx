@@ -39,7 +39,6 @@ export interface CatchTextProps extends HTMLAttributes<HTMLElement> {
   trailing?: ReactNode;
   /** Web only: a shorter text that takes the children's place on phones (the compact size class). */
   compactText?: string;
-  htmlFor?: string;
 }
 
 function defaultElement(variant: CatchTextVariant | CatchWebTextVariant): CatchTextAs {

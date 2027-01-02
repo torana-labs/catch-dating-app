@@ -1,30 +1,33 @@
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart'
     show runtimeRouteLabel;
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_preview_section.dart'
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_outcomes_section.dart'
     show rehearsalOutcomeLabel;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
 import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One made-up late joiner, in reading order: where their automatic
-/// updates stand and the latest directions, then the choices (the pace
+enum _LateJoinField { button }
+
+/// One made-up late joiner, in reading order: whether their automatic
+/// messages are on and the latest directions, then the choices (the pace
 /// group they follow, where they join, places to choose later, how Catch
 /// helps, the late arrival rule and channels, the response deadline and
-/// the practice delivery outcomes), what they will be told, and the
-/// commands: Publish directions, Save update settings, Pause or Resume.
+/// the practice delivery outcomes) and what they will be told.
+///
+/// [primary] is the sheet's one button, [save] the word beside its title.
 ///
 /// It reads only [view] and writes nothing; every change and command is a
 /// callback the late joiner sheet runs through the assistance editor.
-class HostRehearsalLateJoinForm extends StatelessWidget {
+@immutable
+class HostRehearsalLateJoinForm {
   const HostRehearsalLateJoinForm({
-    super.key,
     required this.view,
     required this.onGroup,
     required this.onPoint,
@@ -79,370 +82,335 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
       view.phase == HostRehearsalLateJoinPhase.editing ||
       view.phase == HostRehearsalLateJoinPhase.applied;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Its parts, for the sheet that spaces them.
+  List<Widget> sections(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final points = view.points;
     final choices = {
       for (final o in rehearsalOutcomeChoices) rehearsalOutcomeKey(o): o,
     };
-    return CatchStack(
-      gap: CatchStackGap.g24,
-      children: [
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.read(
+    final status = [
+      hostRehearsalLateJoinStatusLabel(l10n, view.status),
+      if (view.remainingOutcomes case final count?)
+        l10n.hostRehearsalLateJoinOutcomesLeft(count: count),
+    ].join(' · ');
+    return [
+      CatchSection(
+        children: [
+          if (view.status == HostRehearsalLateJoinStatus.none)
+            CatchFactRow(
               key: const ValueKey<String>('host-rehearsal-late-join-status'),
-              copy: copy,
+              label: l10n.eventAssistanceRuntimeTitle,
+              value: status,
+            )
+          else
+            CatchSettingRow(
+              key: const ValueKey<String>('host-rehearsal-late-join-status'),
               title: l10n.eventAssistanceRuntimeTitle,
-              body: [
-                hostRehearsalLateJoinStatusLabel(l10n, view.status),
-                if (view.remainingOutcomes case final count?)
+              // The switch already says that they are on.
+              support: switch (view.remainingOutcomes) {
+                final count?
+                    when view.status == HostRehearsalLateJoinStatus.automatic =>
                   l10n.hostRehearsalLateJoinOutcomesLeft(count: count),
-              ].join(' · '),
-              bodyMaxLines: 4,
+                _ => status,
+              },
+              value: view.status == HostRehearsalLateJoinStatus.automatic,
+              busy: _submitting,
+              onChanged: (_command(onPause), _command(onResume)) == (null, null)
+                  ? null
+                  : (on) => (on ? onResume : onPause)?.call(),
             ),
-            if (view.latestText case final text?)
-              CatchField.read(
-                key: const ValueKey<String>('host-rehearsal-late-join-latest'),
-                copy: copy,
-                title: l10n.hostRehearsalLateJoinLatest,
-                body: [
-                  text,
-                  if (view.latestReply case final reply?)
-                    l10n.hostRehearsalLateJoinReplied(choice: reply),
-                ].join('\n'),
-                bodyMaxLines: 8,
-              ),
-          ],
-        ),
-        if (view.groups.length > 1)
-          CatchChoiceField<String>(
-            key: const ValueKey<String>('host-rehearsal-late-join-group'),
-            label: l10n.eventAssistanceMovementGroup,
-            value: view.groupId,
-            options: [
-              for (final group in view.groups)
-                CatchSelectionMenuItem(
-                  value: group.groupId,
-                  label: group.label,
-                ),
-            ],
-            onChanged: _editing ? _picked(onGroup) : null,
-          ),
-        if (points == null)
-          const CatchLoadingIndicator()
-        else ...[
-          CatchChoiceField<String>(
-            key: const ValueKey<String>('host-rehearsal-late-join-point'),
-            label: l10n.eventAssistanceLateJoinWhere,
-            value: view.pointId,
-            options: [
-              for (final point in points)
-                CatchSelectionMenuItem(
-                  value: point.alternativeId,
-                  label: point.label,
-                ),
-            ],
-            onChanged: _editing ? _picked(onPoint) : null,
-          ),
-          if (points.length > 1)
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchControlField(
-                  label: l10n.hostRehearsalLateJoinLaterChoices,
-                  child: CatchRail(
-                    wrap: CatchRailMode.always,
-                    label: l10n.hostRehearsalLateJoinLaterChoices,
-                    children: [
-                      for (final point in points)
-                        CatchChip.choice(
-                          key: ValueKey<String>(
-                            'host-rehearsal-late-join-later-${point.alternativeId}',
-                          ),
-                          label: point.label,
-                          selected: view.laterPointIds.contains(
-                            point.alternativeId,
-                          ),
-                          mode: CatchChipMode.multiple,
-                          onPressed: _editing
-                              ? () => onLater(point.alternativeId)
-                              : null,
-                        ),
-                    ],
-                  ),
-                ),
-                if (points.any(
-                  (point) => view.laterPointIds.contains(point.alternativeId),
-                ))
-                  CatchSection(
-                    children: [
-                      for (final point in points)
-                        if (view.laterPointIds.contains(point.alternativeId))
-                          CatchField.input(
-                            key: ValueKey<String>(
-                              'host-rehearsal-late-join-label-${point.alternativeId}',
-                            ),
-                            copy: copy,
-                            title: l10n.hostRehearsalLateJoinChoiceLabel(
-                              place: point.label,
-                            ),
-                            contractExemption:
-                                'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
-                            placeholder: point.label,
-                            initialValue: view.laterLabels[point.alternativeId],
-                            maxLength: 80,
-                            inputMode: _editing
-                                ? CatchTextInputMode.editable
-                                : CatchTextInputMode.inactive,
-                            onChanged: (value) =>
-                                onLaterLabel(point.alternativeId, value),
-                          ),
-                    ],
-                  ),
-              ],
+          if (view.latestText case final text?)
+            CatchFactRow(
+              key: const ValueKey<String>('host-rehearsal-late-join-latest'),
+              label: l10n.hostRehearsalLateJoinLatest,
+              value: [
+                text,
+                if (view.latestReply case final reply?)
+                  l10n.hostRehearsalLateJoinReplied(choice: reply),
+              ].join('\n'),
             ),
         ],
-        CatchChoiceField<HostRehearsalLateJoinMode>(
-          key: const ValueKey<String>('host-rehearsal-late-join-mode'),
-          label: l10n.eventAssistanceLateJoinMode,
-          value: view.mode,
-          options: [
-            for (final mode in HostRehearsalLateJoinMode.values)
-              CatchSelectionMenuItem(
-                value: mode,
-                label: _modeLabel(l10n, mode),
-              ),
-          ],
-          onChanged: _editing ? _picked(onMode) : null,
-        ),
-        CatchSection(
-          children: [
-            CatchField.nav(
-              key: const ValueKey<String>('host-rehearsal-late-join-rules'),
-              copy: copy,
-              title: l10n.eventAssistanceLateJoinTitle,
-              body: _rulesSummary(l10n, view.rules),
-              bodyMaxLines: 4,
-              onTap: _editing ? onRules : null,
-            ),
-            CatchField.nav(
-              key: const ValueKey<String>('host-rehearsal-late-join-channels'),
-              copy: copy,
-              title: l10n.eventAssistanceRuntimeChannels,
-              body: view.routes
-                  .map((r) => runtimeRouteLabel(l10n, r))
-                  .join(', '),
-              onTap: _editing ? onChannels : null,
-            ),
-            CatchField.action(
-              key: const ValueKey<String>('host-rehearsal-late-join-deadline'),
-              copy: copy,
-              title: l10n.eventAssistanceRuntimeDeadline,
-              valueText: view.responseDeadline == null
-                  ? l10n.eventAssistanceRuntimeNoDeadline
-                  : AppTimeFormatters.time(
-                      DateTime.fromMillisecondsSinceEpoch(
-                        view.responseDeadline!,
-                      ),
-                    ),
-              errorText: view.deadlineRequired && view.responseDeadline == null
-                  ? l10n.eventAssistanceLateJoinUnansweredBody
-                  : null,
-              onTap: _editing ? onDeadline : null,
-            ),
-          ],
-        ),
-        if (view.responseDeadline != null && _editing)
-          CatchButton(
-            key: const ValueKey<String>(
-              'host-rehearsal-late-join-clear-deadline',
-            ),
-            label: l10n.eventAssistanceRuntimeNoDeadline,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            onPressed: onClearDeadline,
-          ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.hostEventRehearsalUpdatesScript,
-              variant: CatchTextVariant.sectionTitle,
-            ),
-            CatchText(
-              l10n.hostEventRehearsalUpdatesScriptBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchSection(
-              children: [
-                for (final (index, outcome) in view.outcomes.indexed)
-                  CatchField<String>.select(
-                    key: ValueKey<String>(
-                      'host-rehearsal-late-join-outcome-$index',
-                    ),
-                    copy: copy,
-                    title: l10n.hostEventRehearsalUpdatesAttempt(
-                      number: index + 1,
-                    ),
-                    contractExemption:
-                        'Closed synthetic receipt union, bounded to six entries.',
-                    values: choices.keys.toList(),
-                    value: rehearsalOutcomeKey(outcome),
-                    itemLabelBuilder: (key) =>
-                        rehearsalOutcomeLabel(l10n, choices[key]!),
-                    onChanged: _editing
-                        ? (key) {
-                            if (key == null) return;
-                            onOutcomes(
-                              [...view.outcomes]..[index] = choices[key]!,
-                            );
-                          }
-                        : null,
-                  ),
-              ],
-            ),
-            if (_editing)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                wrap: true,
-                gap: CatchStackGap.g8,
-                children: [
-                  if (view.outcomes.length < 6)
-                    CatchButton(
-                      key: const ValueKey<String>(
-                        'host-rehearsal-late-join-add-outcome',
-                      ),
-                      label: l10n.hostEventRehearsalUpdatesAddOutcome,
-                      variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
-                      onPressed: () => onOutcomes([
-                        ...view.outcomes,
-                        rehearsalOutcomeChoices.first,
-                      ]),
-                    ),
-                  if (view.outcomes.length > 1)
-                    CatchButton(
-                      key: const ValueKey<String>(
-                        'host-rehearsal-late-join-remove-outcome',
-                      ),
-                      label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
-                      variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
-                      onPressed: () => onOutcomes(
-                        view.outcomes.sublist(0, view.outcomes.length - 1),
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        ),
-        if (view.previewKind case final kind?)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-rehearsal-late-join-preview'),
-            title: l10n.hostRehearsalLateJoinPreview,
-            tone: kind == HostRehearsalLateJoinPreviewKind.confirmed
-                ? CatchNoticeTone.status
-                : CatchNoticeTone.warning,
-            icon: CatchIcons.info,
-            body: switch (kind) {
-              HostRehearsalLateJoinPreviewKind.awaitingDeparture =>
-                l10n.hostRehearsalLateJoinAwaitingDeparture,
-              HostRehearsalLateJoinPreviewKind.outsidePolicy =>
-                l10n.hostRehearsalLateJoinOutsidePolicy(
-                  place: view.previewText ?? '',
+      ),
+      CatchSection(
+        more: points != null
+            ? null
+            : switch (view.pointsError) {
+                null => CatchSectionMore(
+                  label: l10n.hostEventsStillLoading,
+                  status: CatchButtonStatus.loading,
+                  onPressed: () {},
                 ),
-              HostRehearsalLateJoinPreviewKind.confirmed =>
-                view.previewText ?? '',
-              HostRehearsalLateJoinPreviewKind.entryClosed =>
-                '${view.previewText ?? ''}\n${l10n.hostRehearsalLateJoinEntryClosed}',
-            },
-          ),
-        if (view.error case final error?) CatchLocalizedErrorBanner(error),
-        ...switch (view.phase) {
-          HostRehearsalLateJoinPhase.retry => [
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: l10n.eventAssistanceRuntimeRetryBody,
-              actions: [
-                CatchNoticeAction(
-                  label: l10n.eventAssistanceLateJoinRetry,
-                  onPressed: onRetry,
-                ),
-              ],
-            ),
-          ],
-          HostRehearsalLateJoinPhase.refresh => [
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: l10n.eventAssistanceLateJoinRefreshBody,
-              actions: [
-                CatchNoticeAction(
-                  label: l10n.eventAssistanceLateJoinReload,
+                final error => CatchSectionMore(
+                  label: l10n.hostEventsRetry,
+                  error: appErrorMessage(error, l10n: l10n),
                   onPressed: onReload,
                 ),
+              },
+        children: [
+          if (view.groups.length > 1)
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('host-rehearsal-late-join-group'),
+              label: l10n.eventAssistanceMovementGroup,
+              value: view.groupId,
+              options: [
+                for (final group in view.groups)
+                  CatchSelectionMenuItem(
+                    value: group.groupId,
+                    label: group.label,
+                  ),
               ],
+              onChanged: _picked(onGroup),
             ),
-          ],
-          HostRehearsalLateJoinPhase.applied => [
-            CatchNotice.inline(
-              tone: CatchNoticeTone.success,
-              body: l10n.hostEventRehearsalUpdatesSaved,
+          if (points != null)
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('host-rehearsal-late-join-point'),
+              label: l10n.eventAssistanceLateJoinWhere,
+              value: view.pointId,
+              options: [
+                for (final point in points)
+                  CatchSelectionMenuItem(
+                    value: point.alternativeId,
+                    label: point.label,
+                  ),
+              ],
+              onChanged: _picked(onPoint),
             ),
-          ],
-          HostRehearsalLateJoinPhase.editing ||
-          HostRehearsalLateJoinPhase.submitting => const <Widget>[],
-        },
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            if (view.mode != HostRehearsalLateJoinMode.automatic && _editing)
-              CatchText(
-                l10n.hostRehearsalLateJoinPublishNeedsAutomatic,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+          CatchChoiceField<HostRehearsalLateJoinMode>(
+            key: const ValueKey<String>('host-rehearsal-late-join-mode'),
+            label: l10n.eventAssistanceLateJoinMode,
+            help: view.mode == HostRehearsalLateJoinMode.automatic
+                ? null
+                : l10n.hostRehearsalLateJoinPublishNeedsAutomatic,
+            value: view.mode,
+            options: [
+              for (final mode in HostRehearsalLateJoinMode.values)
+                CatchSelectionMenuItem(
+                  value: mode,
+                  label: _modeLabel(l10n, mode),
+                ),
+            ],
+            onChanged: _picked(onMode),
+          ),
+          CatchPickerField(
+            key: const ValueKey<String>('host-rehearsal-late-join-deadline'),
+            label: l10n.eventAssistanceRuntimeDeadline,
+            placeholder: l10n.eventAssistanceRuntimeNoDeadline,
+            text: switch (view.responseDeadline) {
+              null => null,
+              final at => AppTimeFormatters.time(
+                DateTime.fromMillisecondsSinceEpoch(at),
               ),
-            CatchButton(
-              key: const ValueKey<String>('host-rehearsal-late-join-publish'),
-              label: l10n.hostRehearsalLateJoinPublish,
-              fullWidth: true,
-              status: view.phase == HostRehearsalLateJoinPhase.submitting
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: _editing ? onPublish : null,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-rehearsal-late-join-save'),
-              label: l10n.eventAssistanceRuntimeSave,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: _editing ? onSave : null,
-            ),
-            if (view.status == HostRehearsalLateJoinStatus.automatic)
-              CatchButton(
-                key: const ValueKey<String>('host-rehearsal-late-join-pause'),
-                label: l10n.eventAssistanceRuntimePause,
-                variant: CatchButtonVariant.quiet,
-                fullWidth: true,
-                onPressed: _editing ? onPause : null,
+            },
+            error: view.deadlineRequired && view.responseDeadline == null
+                ? l10n.eventAssistanceLateJoinUnansweredBody
+                : null,
+            onOpen: () => _whenEditing(onDeadline),
+            onClear: () => _whenEditing(onClearDeadline),
+          ),
+        ],
+      ),
+      if (points != null && points.length > 1)
+        CatchFormScope(
+          limits: const {
+            // No contract: the practice plan bounds the button at 80.
+            _LateJoinField.button: CatchFieldLimits(maxLength: 80),
+          },
+          child: CatchSection(
+            children: [
+              CatchControlField(
+                label: l10n.hostRehearsalLateJoinLaterChoices,
+                child: CatchRail(
+                  wrap: CatchRailMode.always,
+                  label: l10n.hostRehearsalLateJoinLaterChoices,
+                  children: [
+                    for (final point in points)
+                      CatchChip.selectable(
+                        key: ValueKey<String>(
+                          'host-rehearsal-late-join-later-${point.alternativeId}',
+                        ),
+                        label: point.label,
+                        selected: view.laterPointIds.contains(
+                          point.alternativeId,
+                        ),
+                        onChanged: (_) =>
+                            _whenEditing(() => onLater(point.alternativeId)),
+                      ),
+                  ],
+                ),
               ),
-            if (view.status == HostRehearsalLateJoinStatus.paused)
-              CatchButton(
-                key: const ValueKey<String>('host-rehearsal-late-join-resume'),
-                label: l10n.hostRehearsalLateJoinResume,
+              for (final point in points)
+                if (view.laterPointIds.contains(point.alternativeId))
+                  CatchTextField(
+                    key: ValueKey<String>(
+                      'host-rehearsal-late-join-label-${point.alternativeId}',
+                    ),
+                    // No contract: a practice plan's own button label.
+                    field: _LateJoinField.button,
+                    label: l10n.hostRehearsalLateJoinChoiceLabel(
+                      place: point.label,
+                    ),
+                    example: point.label,
+                    value: view.laterLabels[point.alternativeId] ?? '',
+                    onChanged: (value) => _whenEditing(
+                      () => onLaterLabel(point.alternativeId, value),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      CatchSection(
+        children: [
+          CatchLinkRow(
+            key: const ValueKey<String>('host-rehearsal-late-join-rules'),
+            title: l10n.eventAssistanceLateJoinTitle,
+            support: _rulesSummary(context, view.rules),
+            onTap: () => _whenEditing(onRules),
+          ),
+          CatchLinkRow(
+            key: const ValueKey<String>('host-rehearsal-late-join-channels'),
+            title: l10n.eventAssistanceRuntimeChannels,
+            support: view.routes
+                .map((r) => runtimeRouteLabel(l10n, r))
+                .join(', '),
+            onTap: () => _whenEditing(onChannels),
+          ),
+        ],
+      ),
+      CatchSection(
+        title: l10n.hostEventRehearsalUpdatesScript,
+        footer: EventRehearsalCommandsBody(
+          body: l10n.hostEventRehearsalUpdatesScriptBody,
+          commands: [
+            if (view.outcomes.length < 6)
+              (
+                id: 'host-rehearsal-late-join-add-outcome',
+                label: l10n.hostEventRehearsalUpdatesAddOutcome,
                 variant: CatchButtonVariant.quiet,
-                fullWidth: true,
-                onPressed: _editing ? onResume : null,
+                onPressed: () => _whenEditing(
+                  () => onOutcomes([
+                    ...view.outcomes,
+                    rehearsalOutcomeChoices.first,
+                  ]),
+                ),
+              ),
+            if (view.outcomes.length > 1)
+              (
+                id: 'host-rehearsal-late-join-remove-outcome',
+                label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
+                variant: CatchButtonVariant.quiet,
+                onPressed: () => _whenEditing(
+                  () => onOutcomes(
+                    view.outcomes.sublist(0, view.outcomes.length - 1),
+                  ),
+                ),
               ),
           ],
         ),
-      ],
-    );
+        children: [
+          for (final (index, outcome) in view.outcomes.indexed)
+            CatchChoiceField<String>(
+              key: ValueKey<String>('host-rehearsal-late-join-outcome-$index'),
+              label: l10n.hostEventRehearsalUpdatesAttempt(number: index + 1),
+              value: rehearsalOutcomeKey(outcome),
+              options: [
+                for (final MapEntry(:key, :value) in choices.entries)
+                  CatchSelectionMenuItem(
+                    value: key,
+                    label: rehearsalOutcomeLabel(l10n, value),
+                  ),
+              ],
+              onChanged: (key) => _whenEditing(
+                () => onOutcomes([...view.outcomes]..[index] = choices[key]!),
+              ),
+            ),
+        ],
+      ),
+      if (view.previewKind case final kind?)
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-rehearsal-late-join-preview'),
+          title: l10n.hostRehearsalLateJoinPreview,
+          tone: kind == HostRehearsalLateJoinPreviewKind.confirmed
+              ? CatchNoticeTone.status
+              : CatchNoticeTone.warning,
+          body: switch (kind) {
+            HostRehearsalLateJoinPreviewKind.awaitingDeparture =>
+              l10n.hostRehearsalLateJoinAwaitingDeparture,
+            HostRehearsalLateJoinPreviewKind.outsidePolicy =>
+              l10n.hostRehearsalLateJoinOutsidePolicy(
+                place: view.previewText ?? '',
+              ),
+            HostRehearsalLateJoinPreviewKind.confirmed =>
+              view.previewText ?? '',
+            HostRehearsalLateJoinPreviewKind.entryClosed =>
+              '${view.previewText ?? ''}\n${l10n.hostRehearsalLateJoinEntryClosed}',
+          },
+        ),
+    ];
   }
+
+  /// What stands between the host and the next command, for the sheet's foot;
+  /// [primary] is the way out of it.
+  String? notice(AppLocalizations l10n) => switch (view.phase) {
+    HostRehearsalLateJoinPhase.retry => l10n.eventAssistanceRuntimeRetryBody,
+    HostRehearsalLateJoinPhase.refresh =>
+      l10n.eventAssistanceLateJoinRefreshBody,
+    HostRehearsalLateJoinPhase.applied ||
+    HostRehearsalLateJoinPhase.editing ||
+    HostRehearsalLateJoinPhase.submitting => null,
+  };
+
+  /// Sends the directions. While the last command has no answer, or the run
+  /// has changed meanwhile, it settles that first.
+  CatchDockAction primary(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (view.phase) {
+      HostRehearsalLateJoinPhase.retry => CatchDockAction(
+        key: const ValueKey<String>('host-rehearsal-late-join-retry'),
+        label: l10n.eventAssistanceLateJoinRetry,
+        onPressed: onRetry,
+      ),
+      HostRehearsalLateJoinPhase.refresh => CatchDockAction(
+        key: const ValueKey<String>('host-rehearsal-late-join-reload'),
+        label: l10n.eventAssistanceLateJoinReload,
+        onPressed: onReload,
+      ),
+      HostRehearsalLateJoinPhase.applied ||
+      HostRehearsalLateJoinPhase.editing ||
+      HostRehearsalLateJoinPhase.submitting => CatchDockAction(
+        key: const ValueKey<String>('host-rehearsal-late-join-publish'),
+        label: l10n.hostRehearsalLateJoinPublish,
+        loading: view.running == HostRehearsalLateJoinCommand.publish,
+        onPressed: _command(onPublish),
+      ),
+    };
+  }
+
+  /// Saves the choices for the automatic messages without sending anything.
+  CatchSectionAction save(BuildContext context) => CatchSectionAction(
+    label: context.l10n.eventAssistanceRuntimeSave,
+    busy: view.running == HostRehearsalLateJoinCommand.save,
+    onPressed: _command(onSave),
+  );
+
+  /// While something is on its way the choices keep their look and wait.
+  void _whenEditing(VoidCallback act) {
+    if (_editing) act();
+  }
+
+  bool get _submitting => view.phase == HostRehearsalLateJoinPhase.submitting;
+
+  /// A command is closed while the last one has no answer or is out of date.
+  /// While one is on its way the others keep their look and do nothing.
+  VoidCallback? _command(VoidCallback? run) => _editing
+      ? run
+      : _submitting && run != null
+      ? () {}
+      : null;
+
+  /// None of these choices can be taken out, so the field never hands on null.
+  ValueChanged<T?> _picked<T extends Object>(ValueChanged<T> onPicked) =>
+      (value) => _whenEditing(() => onPicked(value!));
 }
 
 /// The status line for one made-up guest's automatic updates.
@@ -455,12 +423,6 @@ String hostRehearsalLateJoinStatusLabel(
   HostRehearsalLateJoinStatus.paused => l10n.eventAssistanceRuntimePaused,
 };
 
-/// None of these choices can be taken out, so the field never hands on null.
-ValueChanged<T?> _picked<T extends Object>(ValueChanged<T> onPicked) =>
-    (value) {
-      if (value != null) onPicked(value);
-    };
-
 String _modeLabel(AppLocalizations l10n, HostRehearsalLateJoinMode mode) =>
     switch (mode) {
       HostRehearsalLateJoinMode.automatic =>
@@ -470,15 +432,19 @@ String _modeLabel(AppLocalizations l10n, HostRehearsalLateJoinMode mode) =>
       HostRehearsalLateJoinMode.off => l10n.eventAssistanceLateJoinOff,
     };
 
-String? _rulesSummary(AppLocalizations l10n, AssistanceLateJoinRules? rules) {
+String? _rulesSummary(BuildContext context, AssistanceLateJoinRules? rules) {
+  final l10n = context.l10n;
   if (rules == null) return l10n.eventAssistanceLateJoinMissingRules;
   return [
     l10n.eventAssistanceLateJoinLimitSummary(
       count: rules.maxMessagesPerEpisode,
     ),
-    l10n.eventAssistanceLateJoinGapSummary(
-      minutes: rules.minimumMinutesBetweenMessages,
-    ),
+    switch (rules.minimumMinutesBetweenMessages) {
+      0 => l10n.eventAssistanceLateJoinNoGapSummary,
+      final gap => l10n.eventAssistanceLateJoinGapSummary(
+        time: CatchCopyScope.of(context).duration(gap),
+      ),
+    },
     switch (rules.unanswered) {
       LateJoinUnansweredRule.keepUnknownUntilCutoff =>
         l10n.eventAssistanceLateJoinKeepUnknown,

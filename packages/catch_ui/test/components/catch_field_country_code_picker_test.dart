@@ -22,8 +22,6 @@ Widget _host({ValueChanged<String>? onChanged}) => MaterialApp(
         dialCode: '+91',
         country: 'IN',
         countries: _countries,
-        searchHint: 'Search countries',
-        noMatches: 'No country matches',
         onChanged: onChanged,
       ),
     ),
@@ -40,7 +38,7 @@ void main() {
     expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink);
     expect(
       tester.getSize(find.byKey(_field)).height,
-      greaterThanOrEqualTo(CatchField.mdControlHeight),
+      greaterThanOrEqualTo(CatchControlMetrics.mdMinHeight),
     );
   });
 

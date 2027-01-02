@@ -28,7 +28,7 @@ void main() {
     expect(find.byKey(ChatInput.imageButtonKey), findsOneWidget);
     expect(findByTooltip('Send an image'), findsOneWidget);
     expect(findByTooltip('Send message'), findsOneWidget);
-    expect(find.text('Message...'), findsOneWidget);
+    expect(find.text('Message'), findsOneWidget);
   });
 
   testWidgets('derives sendability from the trimmed draft and keeps it', (

@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,11 +21,10 @@ Widget profileSingleChipValueStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileCompactPreviewHeight,
           child: Center(
-            child: CatchChip.choice(
+            child: CatchChip.selectable(
               label: RelationshipGoal.relationship.label,
               selected: true,
-              onPressed: () {},
-              mode: CatchChipMode.single,
+              onChanged: (_) {},
             ),
           ),
         ),
@@ -37,11 +34,10 @@ Widget profileSingleChipValueStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileCompactPreviewHeight,
           child: Center(
-            child: CatchChip.choice(
+            child: CatchChip.selectable(
               label: RelationshipGoal.friendship.label,
               selected: false,
-              onPressed: () {},
-              mode: CatchChipMode.single,
+              onChanged: (_) {},
             ),
           ),
         ),
@@ -51,11 +47,10 @@ Widget profileSingleChipValueStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileCompactPreviewHeight,
           child: Center(
-            child: CatchChip.choice(
+            child: CatchChip.selectable(
               label: RelationshipGoal.relationship.label,
               selected: true,
-              onPressed: null,
-              mode: CatchChipMode.single,
+              onChanged: null,
             ),
           ),
         ),
@@ -89,7 +84,6 @@ Widget profileMultiChipValueStates(BuildContext context) {
                 Language.gujarati,
               ],
               selected: const {Language.english, Language.hindi},
-              mode: CatchChipMode.multiple,
               itemLabelBuilder: (value) => value.label,
               onChanged: (_) {},
             ),
@@ -111,52 +105,9 @@ Widget profileMultiChipValueStates(BuildContext context) {
                 Language.gujarati,
               ],
               selected: const {Language.english, Language.hindi},
-              mode: CatchChipMode.multiple,
               itemLabelBuilder: (value) => value.label,
               onChanged: null,
             ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Canonical collapsed choice states',
-  type: CatchField,
-  path: '[P1 product surfaces]/Profiles/Inline Editors',
-)
-Widget profileChipPlaceholderStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'CatchField.choices collapsed',
-    contractId: 'catch.field.choices.collapsed',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'empty and selected values',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
-          child: Column(
-            children: [
-              CatchField<Language>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
-              ),
-              CatchField<Language>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {Language.english, Language.hindi},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
-              ),
-            ],
           ),
         ),
       ),
@@ -187,7 +138,6 @@ Widget profileChipOptionsStates(BuildContext context) {
                 Language.marathi,
               ],
               selected: const {Language.english},
-              mode: CatchChipMode.multiple,
               itemLabelBuilder: (value) => value.label,
               onChanged: (_) {},
             ),
@@ -207,7 +157,6 @@ Widget profileChipOptionsStates(BuildContext context) {
                 Language.marathi,
               ],
               selected: const {Language.english, Language.hindi},
-              mode: CatchChipMode.multiple,
               itemLabelBuilder: (value) => value.label,
               onChanged: null,
             ),

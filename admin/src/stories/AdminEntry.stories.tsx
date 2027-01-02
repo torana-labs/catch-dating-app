@@ -39,8 +39,8 @@ export const AdminEntryLayoutStory: Story = {
         title="Verification code"
         value=""
       />
-      <CatchButton fill label="Verify and sign in" onPressed={noop} size="md" />
-      <CatchButton fill label="Use another phone" onPressed={noop} size="md" variant="secondary" />
+      <CatchButton fill label="Verify and sign in" onPressed={noop} />
+      <CatchButton fill label="Use another phone" onPressed={noop} variant="secondary" />
     </CatchAdminEntryLayout>
   ),
 };

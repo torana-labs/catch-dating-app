@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,6 +153,22 @@ void main() {
     expect(picks, [true]);
   }, variant: _iOS);
 
+  testWidgets('a person, a switch and a fact show long words whole', (
+    tester,
+  ) async {
+    final long = List.filled(40, 'words').join(' ');
+    await _pump(tester, [
+      CatchPersonRow(name: 'Asha Rao', support: long),
+      CatchSettingRow(title: long, value: true, onChanged: (_) {}),
+      CatchFactRow(label: long, value: 'Yes'),
+    ]);
+    final texts = tester.renderObjectList<RenderParagraph>(find.text(long));
+    expect(texts, hasLength(3));
+    for (final text in texts) {
+      expect(text.didExceedMaxLines, isFalse);
+    }
+  });
+
   testWidgets('every row of a list has the same picture size and text edge', (
     tester,
   ) async {
@@ -168,5 +185,54 @@ void main() {
       tester.getTopLeft(find.text('Asha Rao')).dx,
       tester.getTopLeft(find.text('Dev Shah')).dx,
     );
+  });
+
+  testWidgets('a person has two things to do, each with its own button', (
+    tester,
+  ) async {
+    final done = <String>[];
+    await _pump(tester, [
+      CatchPersonRow(
+        name: 'Kavya Nair',
+        support: 'Left the second bar at 9:40 PM',
+        action: CatchRowEndAction(
+          label: 'Back',
+          onPressed: () => done.add('back'),
+        ),
+        secondAction: CatchRowEndAction(
+          label: 'Call',
+          onPressed: () => done.add('call'),
+        ),
+      ),
+    ]);
+    await tester.tap(find.text('Back'));
+    await tester.tap(find.text('Call'));
+    expect(done, ['back', 'call']);
+    expect(
+      tester.getTopLeft(find.text('Call')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.text('Left the second bar at 9:40 PM')).dy,
+      ),
+    );
+  });
+
+  testWidgets('pressing the second button while it is busy does not open the '
+      'person', (tester) async {
+    var opened = 0;
+    await _pump(tester, [
+      CatchPersonRow(
+        name: 'Kavya Nair',
+        onTap: () => opened++,
+        action: CatchRowEndAction(label: 'Back', onPressed: () {}),
+        secondAction: CatchRowEndAction(
+          label: 'Call',
+          busy: true,
+          onPressed: () {},
+        ),
+      ),
+    ]);
+    await tester.tap(find.widgetWithText(CatchButton, 'Call'));
+    await tester.pump();
+    expect(opened, 0);
   });
 }

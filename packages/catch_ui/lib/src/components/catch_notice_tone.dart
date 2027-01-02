@@ -66,8 +66,8 @@ class CatchNoticeAction {
     this.key,
     required this.label,
     required this.onPressed,
-    this.status = CatchButtonStatus.idle,
-  }) : reloads = true;
+  }) : status = CatchButtonStatus.idle,
+       reloads = true;
 
   final Key? key;
   final String label;

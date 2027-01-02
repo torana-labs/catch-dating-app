@@ -49,7 +49,7 @@ final class MatchRepositoryProvider
   }
 }
 
-String _$matchRepositoryHash() => r'13f7432d5244d50c8fe9c712bd636394ac5d2c17';
+String _$matchRepositoryHash() => r'9493b8030bdaebcd2830f68a8809c450b609ea52';
 
 @ProviderFor(watchMatchesForUser)
 final watchMatchesForUserProvider = WatchMatchesForUserFamily._();
@@ -252,7 +252,7 @@ final class TotalUnreadCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$totalUnreadCountHash() => r'77f2f68b83c6a4164eb23009d65d965400019def';
+String _$totalUnreadCountHash() => r'f542054379611df78a28ea3952881473613d34d1';
 
 final class TotalUnreadCountFamily extends $Family
     with $FunctionalFamilyOverride<int, String> {

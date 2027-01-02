@@ -74,6 +74,12 @@ class _Server {
   final sent = <String>[];
   final _receipts = <String, int>{};
 
+  /// Why the event can't be read, if it can't.
+  Object? readFailure;
+
+  PrivateEventBasicSummary read() =>
+      readFailure == null ? event : throw readFailure!;
+
   PrivateEventBasicSummary get event => PrivateEventBasicSummary(
     eventId: 'event-1',
     organizerId: 'club-1',
@@ -198,12 +204,14 @@ class _Gallery extends Fake implements ImageUploadRepository {
 void main() {
   late _Server server;
   late int photoFailures;
+  late Object photoFailure;
   late List<String> uploads;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     server = _Server();
     photoFailures = 0;
+    photoFailure = StateError('upload failed');
     uploads = [];
   });
 
@@ -213,13 +221,13 @@ void main() {
   /// phone's copy of it.
   ({CreateController flow, CreateFlowState Function() state}) open({
     bool created = true,
-    CreateStep step = CreateStep.basics,
+    CreateStep? step = CreateStep.basics,
     EventDraft Function(EventDraft draft)? change,
     bool fromEvents = false,
     EventDraft? kept,
   }) {
     final events = setupViewFeed(
-      ({required organizerId, required eventId}) async => server.event,
+      ({required organizerId, required eventId}) async => server.read(),
       organizerId: 'club-1',
       eventId: 'event-1',
     );
@@ -262,7 +270,7 @@ void main() {
               return (
                 uploaded: const <UploadedPhoto>[],
                 failed: photos,
-                error: StateError('upload failed'),
+                error: photoFailure,
               );
             },
           ),
@@ -333,7 +341,7 @@ void main() {
     final provider = createControllerProvider(args);
     container.listen(provider, (_, _) {});
     final flow = container.read(provider.notifier);
-    if (!fromEvents) flow.goTo(step);
+    if (!fromEvents && step != null) flow.goTo(step);
     return (flow: flow, state: () => container.read(provider));
   }
 
@@ -415,6 +423,15 @@ void main() {
       expect(publishes.toSet(), hasLength(1));
     });
   }
+
+  test('a draft with nothing left publishes from its own page', () async {
+    final app = open(step: null);
+    await flushTestEventQueue();
+    expect(app.state().showsWhatsLeft, isTrue);
+    await press(app.flow);
+    expect(app.state().step, CreateStep.share);
+    expect(server.visibility, 'published');
+  });
 
   test('Publish saves the steps the step list moved past', () async {
     final app = open(created: false, step: CreateStep.plan);
@@ -528,6 +545,24 @@ void main() {
     expect(app.state().photosNotAdded, 0);
   });
 
+  test('why a photo was refused stays until photos are sent again', () async {
+    final app = open();
+    await flushTestEventQueue();
+    photoFailures = 1;
+    photoFailure = FirebaseFunctionsException(
+      code: 'failed-precondition',
+      message: 'This photo is too large.',
+    );
+    await app.flow.addPhotos();
+    await press(app.flow);
+    app.flow.edit((draft) => draft.copyWith(name: 'Wednesday Trivia'));
+    expect(app.state().step, CreateStep.when);
+    expect(app.state().photoError, photoFailure);
+
+    await app.flow.retryPhotos();
+    expect(app.state().photoError, isNull);
+  });
+
   test('a failed photo says so and does not hold up Next', () async {
     final app = open();
     await flushTestEventQueue();
@@ -567,6 +602,20 @@ void main() {
       expect(app.state().draft.capacity, '24');
       expect(app.state().waitlist, isFalse);
       expect(app.state().changedSince, isFalse);
+    });
+
+    test('says it did not load, and opens on the next try', () async {
+      server.readFailure = StateError('offline');
+      final app = open(fromEvents: true, kept: copy());
+      await flushTestEventQueue();
+      expect(app.state().savedError, server.readFailure);
+
+      server.readFailure = null;
+      app.flow.retrySaved();
+      await flushTestEventQueue();
+      expect(app.state().savedError, isNull);
+      expect(app.state().draft.name, 'Tuesday Trivia Night');
+      expect(app.state().draft.price, '499');
     });
 
     test('says when the event changed after that', () async {

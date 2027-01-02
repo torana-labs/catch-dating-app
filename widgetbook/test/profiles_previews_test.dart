@@ -2,7 +2,6 @@ import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook_workspace/profiles/catalog/loading.dart';
 import 'package:widgetbook_workspace/profiles/catalog/photos.dart';
 
 void main() {
@@ -10,12 +9,6 @@ void main() {
     for (final (name, builder, type, count)
         in <(String, WidgetBuilder, Type, int)>[
           ('photo grid', profilePhotosSectionStates, ProfilePhotosSection, 2),
-          (
-            'photo skeleton',
-            profilePhotosSkeletonSectionStates,
-            ProfilePhotosSkeletonSection,
-            1,
-          ),
         ]) {
       testWidgets('$name preview fits its content at text scale $scale', (
         tester,

@@ -1,76 +1,285 @@
 {
-  "host": {
-    "size": 3,
-    "bar20": 0,
-    "weight": 0,
-    "textPair": 535,
-    "corner": 0,
-    "btnH": 0,
-    "chipH": 144,
-    "badgeH": 0,
-    "outline": 31,
-    "shadow": 8,
-    "primary2": 3,
-    "primaryScreen": 18,
-    "spot2": 0,
-    "nest3": 0,
-    "nestSame": 1,
-    "header": 13,
-    "brandFont": 13,
-    "edge": 21,
-    "gap": 161,
-    "badgeSentence": 45,
-    "looseRow": 0,
-    "repeat": 0,
-    "rowLook": 29,
-    "switchers": 21,
-    "styles": 53,
-    "boxEdge": 44,
-    "controlSize": 8,
-    "cut": 106,
-    "broken": 0,
-    "overflow": 0,
-    "cutLargeText": 2,
-    "brokenLargeText": 0,
-    "overflowLargeText": 0,
-    "samePicture": 21,
-    "failures": 1
-  },
   "consumer": {
-    "size": 43,
-    "bar20": 0,
-    "weight": 0,
-    "textPair": 638,
-    "corner": 34,
-    "btnH": 0,
-    "chipH": 20,
-    "badgeH": 0,
-    "outline": 12,
-    "shadow": 21,
-    "primary2": 0,
-    "primaryScreen": 0,
-    "spot2": 24,
-    "nest3": 0,
-    "nestSame": 0,
-    "header": 39,
-    "brandFont": 0,
-    "edge": 43,
-    "gap": 44,
-    "badgeSentence": 93,
-    "looseRow": 0,
-    "repeat": 3,
-    "rowLook": 27,
-    "switchers": 1,
-    "styles": 32,
-    "boxEdge": 95,
-    "controlSize": 11,
-    "cut": 87,
-    "broken": 0,
-    "overflow": 0,
-    "cutLargeText": 15,
-    "brokenLargeText": 0,
-    "overflowLargeText": 0,
-    "samePicture": 27,
-    "failures": 0
+    "all": {
+      "size": 33,
+      "bar20": 0,
+      "weight": 0,
+      "textPair": 2,
+      "corner": 8,
+      "btnH": 0,
+      "chipH": 0,
+      "badgeH": 0,
+      "outline": 2,
+      "shadow": 3,
+      "primary2": 0,
+      "primaryScreen": 0,
+      "spot2": 15,
+      "nest3": 0,
+      "nestSame": 0,
+      "header": 22,
+      "brandFont": 0,
+      "edge": 3,
+      "gap": 0,
+      "badgeSentence": 71,
+      "looseRow": 0,
+      "repeat": 4,
+      "rowLook": 0,
+      "switchers": 0,
+      "styles": 26,
+      "boxEdge": 8,
+      "controlSize": 0,
+      "cut": 21,
+      "broken": 0,
+      "overflow": 0,
+      "cutLargeText": 3,
+      "brokenLargeText": 0,
+      "overflowLargeText": 0,
+      "samePicture": 0,
+      "failures": 0
+    },
+    "pages": {
+      "authScreen": {
+        "header": 15,
+        "boxEdge": 8
+      },
+      "chatScreen": {
+        "size": 2,
+        "header": 2
+      },
+      "crossPathsInvitationScreen": {
+        "textPair": 1,
+        "corner": 4,
+        "outline": 1,
+        "shadow": 1
+      },
+      "dashboardScreen": {
+        "badgeSentence": 9,
+        "styles": 9
+      },
+      "eventDetailScreen": {
+        "styles": 6,
+        "cut": 19,
+        "cutLargeText": 1
+      },
+      "eventRecapScreen": {
+        "repeat": 1,
+        "styles": 1
+      },
+      "eventSuccessCompanionScreen": {
+        "size": 2,
+        "repeat": 3,
+        "styles": 1
+      },
+      "exploreMapScreen": {
+        "shadow": 1
+      },
+      "exploreScreen": {
+        "size": 1,
+        "textPair": 1,
+        "corner": 4,
+        "outline": 1,
+        "shadow": 1,
+        "spot2": 8,
+        "header": 2,
+        "edge": 2,
+        "badgeSentence": 48,
+        "styles": 9,
+        "cut": 1
+      },
+      "hostAppEventDetailScreen": {
+        "cut": 1
+      },
+      "hostChatScreen": {
+        "size": 2,
+        "header": 1
+      },
+      "hostOrganizerDetailScreen": {
+        "cutLargeText": 1
+      },
+      "matchesListScreen": {
+        "size": 2
+      },
+      "onboardingScreen": {
+        "spot2": 2,
+        "header": 1,
+        "edge": 1
+      },
+      "organizerDetailScreen": {
+        "cutLargeText": 1
+      },
+      "profileScreen": {
+        "size": 5
+      },
+      "publicProfileScreen": {
+        "size": 19,
+        "header": 1
+      },
+      "savedEventsScreen": {
+        "spot2": 5,
+        "badgeSentence": 14
+      }
+    }
+  },
+  "host": {
+    "all": {
+      "size": 5,
+      "bar20": 0,
+      "weight": 0,
+      "textPair": 66,
+      "corner": 0,
+      "btnH": 0,
+      "chipH": 0,
+      "badgeH": 0,
+      "outline": 0,
+      "shadow": 0,
+      "primary2": 2,
+      "primaryScreen": 4,
+      "spot2": 0,
+      "nest3": 0,
+      "nestSame": 0,
+      "header": 16,
+      "brandFont": 11,
+      "edge": 13,
+      "gap": 1,
+      "badgeSentence": 45,
+      "looseRow": 0,
+      "repeat": 0,
+      "rowLook": 4,
+      "switchers": 0,
+      "styles": 47,
+      "boxEdge": 1,
+      "controlSize": 0,
+      "cut": 12,
+      "broken": 0,
+      "overflow": 0,
+      "cutLargeText": 0,
+      "brokenLargeText": 0,
+      "overflowLargeText": 0,
+      "samePicture": 0,
+      "failures": 0
+    },
+    "pages": {
+      "authScreen": {
+        "header": 2,
+        "boxEdge": 1
+      },
+      "eventChatScreen": {
+        "cut": 5
+      },
+      "eventParticipantProfileScreen": {
+        "size": 1
+      },
+      "hostAppEventManageScreen": {
+        "size": 1,
+        "header": 2,
+        "badgeSentence": 36,
+        "rowLook": 1,
+        "styles": 21
+      },
+      "hostApplicationDetailScreen": {
+        "styles": 1
+      },
+      "hostAudienceScreen": {
+        "textPair": 3,
+        "edge": 1,
+        "styles": 1
+      },
+      "hostCreateEventScreen": {
+        "size": 2,
+        "header": 2,
+        "brandFont": 7,
+        "edge": 1,
+        "badgeSentence": 2
+      },
+      "hostEventPlanScreen": {
+        "gap": 1,
+        "cut": 4
+      },
+      "hostEventRehearsalPracticeScreen": {
+        "styles": 1
+      },
+      "hostEventRehearsalPracticeToolsScreen": {
+        "header": 1
+      },
+      "hostEventRosterScreen": {
+        "primaryScreen": 1,
+        "styles": 6
+      },
+      "hostEventsScreen": {
+        "textPair": 18,
+        "edge": 3
+      },
+      "hostFormBuilderScreen": {
+        "textPair": 3,
+        "styles": 1,
+        "cut": 2
+      },
+      "hostFormPreviewScreen": {
+        "brandFont": 3
+      },
+      "hostFormResponseDetailScreen": {
+        "styles": 3
+      },
+      "hostHomeScreen": {
+        "textPair": 3,
+        "badgeSentence": 1,
+        "styles": 1
+      },
+      "hostInboxScreen": {
+        "textPair": 3,
+        "styles": 1
+      },
+      "hostOrganizerScreen": {
+        "textPair": 18,
+        "styles": 2,
+        "size": 1
+      },
+      "hostOrganizersScreen": {
+        "textPair": 3
+      },
+      "hostProgramGuestsScreen": {
+        "edge": 1
+      },
+      "hostProgramLodgingScreen": {
+        "header": 4,
+        "edge": 1,
+        "rowLook": 3
+      },
+      "hostProgramWorkspaceScreen": {
+        "header": 5,
+        "brandFont": 1,
+        "edge": 3,
+        "badgeSentence": 2,
+        "styles": 2
+      },
+      "hostProgramsScreen": {
+        "edge": 1
+      },
+      "hostResponseOfferReviewScreen": {
+        "styles": 2
+      },
+      "hostResponseOfferScreen": {
+        "primaryScreen": 2
+      },
+      "hostResponseQueryOfferScreen": {
+        "cut": 1
+      },
+      "hostTodayScreen": {
+        "textPair": 15,
+        "primary2": 2,
+        "edge": 2,
+        "badgeSentence": 4,
+        "styles": 3
+      },
+      "hostWorkArrivalsScreen": {
+        "primaryScreen": 1
+      },
+      "hostWorkDoorScreen": {
+        "styles": 1
+      },
+      "hostWorkEventScreen": {
+        "styles": 1
+      }
+    }
   }
 }

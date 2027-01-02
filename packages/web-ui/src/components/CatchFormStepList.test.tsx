@@ -1,5 +1,5 @@
-import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {cleanup, render, screen, within} from "@testing-library/react";
+import {afterEach, describe, expect, it} from "vitest";
 import {CatchFormStepList, type CatchFormStepListStatus} from "./CatchFormStepList";
 
 afterEach(cleanup);
@@ -21,18 +21,8 @@ describe("CatchFormStepList", () => {
     expect(within(rows[0]).getByText("Done")).toBeTruthy();
     expect(within(rows[1]).getByText("Needs information")).toBeTruthy();
     expect(within(rows[2]).getByText("Optional")).toBeTruthy();
-    // Without a selection callback the rows are passive.
+    // Apps only: a web row never opens its step.
     expect(screen.queryByRole("button")).toBeNull();
-  });
-
-  it("reports the chosen step's index and marks the current one", () => {
-    const onStepSelected = vi.fn();
-    render(<CatchFormStepList current={1} items={items} label="Steps" onStepSelected={onStepSelected} statusLabelBuilder={statusLabelBuilder} />);
-    const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(3);
-    fireEvent.click(buttons[2]);
-    expect(onStepSelected).toHaveBeenCalledWith(2);
-    expect(buttons[1].getAttribute("aria-current")).toBe("true");
   });
 
   it("draws the row as a progress rail with the current step and each status read aloud", () => {

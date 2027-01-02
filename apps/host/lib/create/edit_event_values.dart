@@ -11,10 +11,12 @@ import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
+import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
@@ -74,13 +76,22 @@ EventCancellationPolicyId editCancellationPolicy(EventDraft draft) =>
     ) ??
     EventCancellationPolicyId.standard;
 
-/// The event's start as the device's wall clock, from the draft's local
-/// date and start.
-DateTime? editStartOf(EventDraft draft) {
+/// When the draft's date and start are on the clock of [timezone], the
+/// event's own; the phone's clock when there is none.
+DateTime? editStartOf(EventDraft draft, {String? timezone}) {
   final date = DateTime.tryParse(draft.eventLocalDate ?? '');
   final minutes = createMinutesOf(draft.eventLocalStartTime);
   if (date == null || minutes == null) return null;
-  return DateTime(date.year, date.month, date.day, minutes ~/ 60, minutes % 60);
+  final clock = DateTime(
+    date.year,
+    date.month,
+    date.day,
+    minutes ~/ 60,
+    minutes % 60,
+  );
+  return timezone != null && isIanaTimeZone(timezone)
+      ? timeZoneClockInstant(clock, timezone)
+      : clock;
 }
 
 /// The route plan a draft stores, read back.
@@ -95,7 +106,7 @@ EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
   final location = event.effectiveMeetingLocation;
   final preset = editAdmissionPresetForPolicy(policy);
-  final start = event.startTime;
+  final start = event.localStartTime;
   return EventDraft(
     id: 'edit-${event.id}',
     organizerId: event.organizerId,
@@ -180,7 +191,8 @@ class EditEventSaveRequest {
       routePlan: editRoutePlanOf(draft),
       scheduleLocked: scheduleLocked,
       policyLocked: policyLocked,
-      selectedStartDateTime: editStartOf(draft) ?? event.startTime,
+      selectedStartDateTime:
+          editStartOf(draft, timezone: event.eventTimezone) ?? event.startTime,
       durationMinutes: draft.durationMinutes,
       startingPoint: LocationCoordinate(lat, lng),
       meetingPoint: draft.meetingPoint ?? '',
@@ -333,7 +345,7 @@ Set<CreateProblem> editEventProblems({
   required DateTime now,
 }) {
   final distance = double.tryParse((draft.distance ?? '').trim());
-  final start = editStartOf(draft);
+  final start = editStartOf(draft, timezone: event.eventTimezone);
   return {
     if ((draft.name ?? '').trim().isEmpty) CreateProblem.name,
     if (event.eventFormat.activityKind.isDistanceBased &&
@@ -363,7 +375,7 @@ Set<CreateProblem> editEventProblems({
 }
 
 /// What a draft's admission fields still need: an invite-only event's code
-/// of 4 to 64 characters, cohort caps above zero and demand pricing's step
+/// of 4 to 64 letters, numbers, dashes and underscores, cohort caps above zero and demand pricing's step
 /// and maximum. [savedInviteCode] lets the code stay empty when the event
 /// may already have one the backend keeps.
 Set<CreateProblem> editPolicyProblems(
@@ -375,15 +387,15 @@ Set<CreateProblem> editPolicyProblems(
   return {
     if (preset == EventAdmissionPreset.inviteOnly &&
         !(savedInviteCode && invite.isEmpty) &&
-        (invite.length < 4 || invite.length > 64))
+        !isInviteCode(invite))
       CreateProblem.inviteCode,
     if (editCohortCapsEnabled(draft) &&
         (!_positiveOrEmpty(draft.maxMen) || !_positiveOrEmpty(draft.maxWomen)))
       CreateProblem.cohortCaps,
     if (preset == EventAdmissionPreset.balancedSingles &&
         draft.dynamicPricingEnabled &&
-        (!_positive(draft.dynamicPricingStep) ||
-            !_positive(draft.dynamicPricingMax)))
+        (!isPositiveAmount(draft.dynamicPricingStep) ||
+            !isPositiveAmount(draft.dynamicPricingMax)))
       CreateProblem.demandPricing,
   };
 }

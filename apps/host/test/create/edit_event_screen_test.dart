@@ -13,6 +13,7 @@ import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_photos.dart';
+import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
@@ -20,6 +21,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,13 +137,13 @@ void main() {
       const ValueKey('create-description'),
       'Updated route notes',
     );
-    // Nothing is filled in yet, so the fields are behind the row's button.
+    // Nothing is filled in yet, so the fields are behind the row.
     final change = find.descendant(
       of: find.byKey(
         const ValueKey('create-guest-details'),
         skipOffstage: false,
       ),
-      matching: find.text('Change', skipOffstage: false),
+      matching: find.byType(CatchLinkRow, skipOffstage: false),
       skipOffstage: false,
     );
     await tester.ensureVisible(change);
@@ -177,6 +179,23 @@ void main() {
     expect(updated.endTime, start.add(const Duration(hours: 1)));
     expect(updated.startingPointLat, 19.076);
     expect(repository.updatedEventIncludePolicy, isTrue);
+  });
+
+  testWidgets('another event still being saved does not stop this one', (
+    tester,
+  ) async {
+    final repository = await pump(tester, event());
+    final other = Completer<void>();
+    unawaited(
+      HostEventBookingController.updateHostedEventMutation('another-event').run(
+        ProviderScope.containerOf(tester.element(find.byType(EditEventScreen))),
+        (_) => other.future,
+      ),
+    );
+    await enter(tester, const ValueKey('create-name'), 'Monsoon miles');
+    await save(tester);
+    expect(repository.updatedEvent?.name, 'Monsoon miles');
+    other.complete();
   });
 
   testWidgets('a run without a route can add one and save it', (tester) async {
@@ -295,6 +314,25 @@ void main() {
     );
   });
 
+  testWidgets('nothing can be changed while the changes are sent', (
+    tester,
+  ) async {
+    final repository = await pump(tester, event());
+    final sending = repository.updateEventCompleter = Completer<void>();
+    await enter(tester, const ValueKey('create-name'), 'Sunrise social run');
+    await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('edit-event-publish')));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    final name = find.byKey(const ValueKey('create-name'));
+    expect(name.hitTestable(), findsNothing);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+
+    sending.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.updatedEvent!.name, 'Sunrise social run');
+  });
+
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
@@ -351,7 +389,8 @@ void main() {
     await enter(tester, const ValueKey('create-distance'), '');
     await save(tester);
 
-    expect(find.text('Required', skipOffstage: false), findsNWidgets(2));
+    expect(find.text('Required', skipOffstage: false), findsOneWidget);
+    expect(find.text('Set the distance', skipOffstage: false), findsOneWidget);
     expect(repository.updatedEvent, isNull);
   });
 

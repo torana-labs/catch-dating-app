@@ -160,8 +160,9 @@ class _HostProgramAlertScreenState
               )
             : ready
             ? CatchPageBody.screen(
-                child: CatchErrorState(
+                child: CatchEmptyState(
                   key: const ValueKey<String>('host-programme-alert-missing'),
+                  icon: CatchIcons.noResults,
                   title: l10n.hostProgramAlertMissingTitle,
                   message: l10n.hostProgramMessageMissingBody,
                   actions: const [CatchErrorBackButton()],

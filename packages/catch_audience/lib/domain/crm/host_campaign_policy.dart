@@ -18,3 +18,19 @@ bool hostCampaignTemplateUsesInvite(HostWhatsappTemplate template) =>
 
 bool hostCampaignIsInviteVariable(String name) =>
     name == 'invite_url' || name == 'invite_token';
+
+/// A name Meta keeps, such as "first_name" or "firstName", to read: "First
+/// name".
+String hostCampaignPlainName(String name) {
+  final words = name
+      .replaceAllMapped(
+        RegExp('([a-z])([A-Z])'),
+        (match) => '${match[1]} ${match[2]}',
+      )
+      .replaceAll('_', ' ')
+      .trim()
+      .toLowerCase();
+  return words.isEmpty
+      ? name
+      : words.replaceRange(0, 1, words[0].toUpperCase());
+}

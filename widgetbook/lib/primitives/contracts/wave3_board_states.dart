@@ -132,14 +132,14 @@ Widget catchTableWave3States(BuildContext context) {
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text('Airport to Haveli, 11:40'),
-                CatchTableCell.number(1284, text: '1,284'),
+                CatchTableCell.number(1284),
               ],
             ),
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text(
-                  'Two guests missing',
-                  tone: CatchTableCellTone.warning,
+                  'Haveli to airport, 16:20',
+                  tone: CatchTableCellTone.secondary,
                 ),
                 CatchTableCell.number(7),
               ],
@@ -291,125 +291,6 @@ Widget catchDockWave3States(BuildContext context) {
             onPressed: widgetbookNoop,
             emphasis: CatchDockActionEmphasis.accent,
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
-  type: CatchTabBarIdentity,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchTabBarIdentityWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchTabBarIdentity',
-    contractId: 'catch.tab_bar.identity',
-    states: const ['leading-avatar'],
-    children: [
-      _state(
-        context,
-        label: 'leading-avatar',
-        description: 'A square organisation avatar in the leading slot.',
-        child: SizedBox(
-          width: WidgetbookShellLayout.sidebarSlot,
-          child: CatchTabBarIdentity(
-            name: 'Torana Weddings',
-            note: 'Switch planner',
-            switcher: true,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: 'Torana Weddings',
-              color: CatchAvatarColor.nightsOut,
-              variant: CatchAvatarVariant.square,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
-  type: CatchRangeInput,
-  path: '[Core primitives]/Inputs',
-)
-Widget catchRangeInputWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchRangeInput',
-    contractId: 'catch.range_slider',
-    states: const ['single-value'],
-    children: [
-      _state(
-        context,
-        label: 'single-value',
-        description:
-            'One value on the same track is CatchSliderInput, a member of '
-            'this record.',
-        child: CatchSliderInput(value: 40, onChanged: (_) {}),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchSliderInput,
-  path: '[Core primitives]/Inputs',
-)
-Widget catchSliderInputContractStates(BuildContext context) {
-  String rounds(double value) => '${value.round()} rounds';
-  return WidgetbookContractFrame(
-    title: 'CatchSliderInput',
-    contractId: 'catch.range_slider.single',
-    states: const ['single-value', 'divided', 'value-label', 'disabled'],
-    children: [
-      _state(
-        context,
-        label: 'single-value',
-        description: 'A free value on the Catch track.',
-        child: CatchSliderInput(value: 40, onChanged: (_) {}),
-      ),
-      _state(
-        context,
-        label: 'divided',
-        description: 'Three steps: three, four or five rounds.',
-        child: CatchSliderInput(
-          value: 4,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          onChanged: (_) {},
-        ),
-      ),
-      _state(
-        context,
-        label: 'value-label',
-        description: 'A label at the start and the value at the end.',
-        child: CatchSliderInput(
-          value: 4,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          label: 'Rounds',
-          valueLabelBuilder: rounds,
-          onChanged: (_) {},
-        ),
-      ),
-      _state(
-        context,
-        label: 'disabled',
-        description: 'A null onChanged locks the thumb.',
-        child: CatchSliderInput(
-          value: 4,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          label: 'Rounds',
-          valueLabelBuilder: rounds,
-          onChanged: null,
         ),
       ),
     ],

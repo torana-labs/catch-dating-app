@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_cases.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/domain/event_assistance_case_change.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
@@ -13,19 +14,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_case_editor.g.dart';
 
-enum AssistanceCaseEditorPhase {
-  choosing,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class AssistanceCaseEditorState {
   const AssistanceCaseEditorState();
   bool get canDismiss => switch (this) {
     AssistanceCaseForm(:final phase) =>
-      phase != AssistanceCaseEditorPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     AssistanceCaseIdle() || AssistanceCaseFormUnavailable() => true,
   };
 }
@@ -42,27 +35,26 @@ final class AssistanceCaseFormUnavailable extends AssistanceCaseEditorState {
 final class AssistanceCaseForm extends AssistanceCaseEditorState {
   const AssistanceCaseForm._(
     this._review, {
-    this.phase = AssistanceCaseEditorPhase.choosing,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final EventAssistanceCaseReview _review;
   EventAssistanceCaseReview get review => _review;
-  final AssistanceCaseEditorPhase phase;
+  final EventAssistancePhase phase;
   AssistanceCaseDecision? get decision => change?.decision;
   final EventAssistanceCaseChange? change;
   final EventAssistanceCaseResult? result;
   final Object? error;
-  bool get canSelect =>
-      phase == AssistanceCaseEditorPhase.choosing && review.isCurrent;
+  bool get canSelect => phase == EventAssistancePhase.ready && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == AssistanceCaseEditorPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == AssistanceCaseEditorPhase.choosing ||
-      phase == AssistanceCaseEditorPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   AssistanceCaseForm _after(
-    AssistanceCaseEditorPhase phase, {
+    EventAssistancePhase phase, {
     required EventAssistanceCaseChange change,
     EventAssistanceCaseResult? result,
     Object? error,
@@ -254,7 +246,7 @@ class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor {
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(AssistanceCaseEditorPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -328,11 +320,7 @@ class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor {
       result.requireChange(change);
       _clearPending();
       _publish(
-        form._after(
-          AssistanceCaseEditorPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -360,8 +348,8 @@ class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor {
         _publish(
           form._after(
             definitive
-                ? AssistanceCaseEditorPhase.refreshRequired
-                : AssistanceCaseEditorPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

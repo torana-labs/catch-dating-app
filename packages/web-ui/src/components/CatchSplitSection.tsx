@@ -2,7 +2,6 @@
 
 import {useId, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
@@ -57,7 +56,6 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   /** Defaults to 2. */
   level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
   /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
@@ -111,7 +109,6 @@ export function CatchSplitSection({
   title,
   level = 2,
   kicker,
-  kickerTone,
   kickerAccent,
   lead,
   ticks,
@@ -170,7 +167,7 @@ export function CatchSplitSection({
   const isFlush = flush && media != null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
-      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size="section" title={title} titleId={titleId} />
+      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "indigo", kickerAccent)} lead={lead} level={level} size="section" title={title} titleId={titleId} />
       {tickLines.length > 0 ? (
         <ul className={styles.ticks}>
           {tickLines.map((line, index) => (

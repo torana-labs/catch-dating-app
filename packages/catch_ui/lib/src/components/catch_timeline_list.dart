@@ -2,7 +2,7 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
-import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 enum CatchSectionStepStatus { done, current, next }
 
 /// The tone of a [CatchSectionStepStatus.current] step that waits on something.
-enum CatchSectionStepTone { neutral, warning, danger }
+enum CatchSectionStepTone { neutral, warning }
 
 /// One step of a [CatchTimelineList], shared with `@catch/web-ui`'s
 /// CatchSectionStep.
@@ -42,80 +42,74 @@ class CatchSectionStep {
   final CatchSectionStepTone tone;
 }
 
-/// What a screen reader says before each step's title.
-class CatchTimelineListCopy {
-  const CatchTimelineListCopy({
-    required this.done,
-    required this.current,
-    required this.next,
-  });
-
-  final String done;
-  final String current;
-  final String next;
-}
-
 /// The one schedule: what happened, what is on now and what comes next, joined
 /// by a line. The plan of a night, a route, a wedding's functions, or how a
 /// request got here.
 ///
 /// A step that is over is muted, the step now has a filled dot in its tone, and
 /// a step to come has a ring.
+///
+/// A screen reader hears "Done", "Now" or "Next" before each step, except in a
+/// plan where nothing has started: there every step is still to come.
 class CatchTimelineList extends StatelessWidget {
-  const CatchTimelineList({super.key, required this.steps, required this.copy});
+  const CatchTimelineList({super.key, required this.steps});
 
   final List<CatchSectionStep> steps;
-  final CatchTimelineListCopy copy;
 
   @override
   Widget build(BuildContext context) {
+    final words = CatchCopyScope.of(context);
+    final started = steps.any(
+      (step) => step.status != CatchSectionStepStatus.next,
+    );
     final rows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (index, step) in steps.indexed)
-          CatchTimelineStepScope(
+          CatchIndexRow(
             joinsNext: index < steps.length - 1,
-            child: CatchIndexRow(
-              title: step.title,
-              time: step.time,
-              // Unlike a subtitle, this line wraps and is never cut.
-              meta: step.subtitle,
-              leading: switch (step.status) {
-                CatchSectionStepStatus.done => const CatchMarker(
-                  tone: CatchMarkerTone.muted,
-                ),
-                CatchSectionStepStatus.current => CatchMarker(
-                  tone: switch (step.tone) {
-                    CatchSectionStepTone.neutral => CatchMarkerTone.ink,
-                    CatchSectionStepTone.warning => CatchMarkerTone.warning,
-                    CatchSectionStepTone.danger => CatchMarkerTone.danger,
-                  },
-                ),
-                CatchSectionStepStatus.next => const CatchMarker(
-                  variant: CatchMarkerVariant.ring,
-                ),
-              },
-              emphasis: step.status == CatchSectionStepStatus.done
-                  ? CatchIndexRowEmphasis.done
-                  : CatchIndexRowEmphasis.regular,
-              semanticLabel: [
+            title: step.title,
+            titleMaxLines: 12,
+            time: step.time,
+            // Unlike a subtitle, this line wraps and is never cut.
+            meta: step.subtitle,
+            leading: switch (step.status) {
+              CatchSectionStepStatus.done => const CatchMarker(
+                tone: CatchMarkerTone.muted,
+              ),
+              CatchSectionStepStatus.current => CatchMarker(
+                tone: switch (step.tone) {
+                  CatchSectionStepTone.neutral => CatchMarkerTone.ink,
+                  CatchSectionStepTone.warning => CatchMarkerTone.warning,
+                },
+              ),
+              CatchSectionStepStatus.next => const CatchMarker(
+                variant: CatchMarkerVariant.ring,
+              ),
+            },
+            emphasis: step.status == CatchSectionStepStatus.done
+                ? CatchIndexRowEmphasis.done
+                : CatchIndexRowEmphasis.regular,
+            semanticLabel: [
+              if (started)
                 '${switch (step.status) {
-                  CatchSectionStepStatus.done => copy.done,
-                  CatchSectionStepStatus.current => copy.current,
-                  CatchSectionStepStatus.next => copy.next,
-                }}: ${step.title}',
-                ?step.time,
-                ?step.subtitle,
-                ?step.meta,
-              ].join(', '),
-              onTap: step.onTap,
-              end: step.meta != null
-                  ? CatchRowEnd.value(step.meta)
-                  : step.onTap == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
-            ),
+                  CatchSectionStepStatus.done => words.stepDone,
+                  CatchSectionStepStatus.current => words.stepNow,
+                  CatchSectionStepStatus.next => words.stepNext,
+                }}: ${step.title}'
+              else
+                step.title,
+              ?step.time,
+              ?step.subtitle,
+              ?step.meta,
+            ].join(', '),
+            onTap: step.onTap,
+            end: step.meta != null
+                ? CatchRowEnd.value(step.meta)
+                : step.onTap == null
+                ? const CatchRowEnd.none()
+                : const CatchRowEnd.opens(),
           ),
       ],
     );
