@@ -20,7 +20,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
+import 'package:catch_platform/riverpod_ui/catch_data_failed.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,11 +42,16 @@ class PaymentConfirmationScreen extends ConsumerWidget {
       value: eventAsync,
       onRetry: () => ref.invalidate(watchEventProvider(data.eventId)),
       loadingBuilder: (_) => const PaymentConfirmationLoadingScreen(),
-      errorBuilder: (_, e, _, onBoundaryRetry) => CatchLocalizedErrorScaffold(
-        e,
-        context: AppErrorContext.event,
-        onRetry: onBoundaryRetry,
-      ),
+      errorBuilder: (context, error, _, onRetry) =>
+          PaymentConfirmationLoadingScreen(
+            data: catchDataFailed(
+              context,
+              error,
+              failed: context.l10n.paymentsBookingFailedToLoad,
+              errorContext: AppErrorContext.event,
+              onRetry: onRetry,
+            ),
+          ),
       builder: (context, event) {
         if (event == null) {
           // Nothing failed: the event is not there any more.
@@ -60,6 +65,15 @@ class PaymentConfirmationScreen extends ConsumerWidget {
                 message: context
                     .l10n
                     .paymentsPaymentConfirmationScreenMessageThisEventIsNo,
+                actions: [
+                  CatchButton(
+                    label: context
+                        .l10n
+                        .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+                    onPressed: () =>
+                        context.goNamed(Routes.paymentHistoryScreen.name),
+                  ),
+                ],
               ),
             ),
           );
@@ -212,12 +226,6 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             providerLabel: providerLabel,
             providerLabel2: providerLabel,
           );
-    // The title says by itself how a settled payment ended.
-    final status = outcome != null || cancelled
-        ? null
-        : failed
-        ? l10n.paymentsPaymentConfirmationScreenLabelFailed
-        : l10n.paymentsPaymentConfirmationScreenLabelPending;
     final onOpenCheckout = cancelled || outcome != null
         ? null
         : this.onOpenCheckout;
@@ -249,19 +257,9 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             onPressed: onBackToEvent,
           ),
         ),
-        body: CatchPageBody.sections([
+        body: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
           CatchStack(
             children: [
-              if (status != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchBadge(
-                    label: status,
-                    tone: failed
-                        ? CatchBadgeTone.danger
-                        : CatchBadgeTone.warning,
-                  ),
-                ),
               CatchText(title, variant: CatchTextVariant.pageTitle),
               if (message != null)
                 CatchText(message, tone: CatchTextTone.secondary),
