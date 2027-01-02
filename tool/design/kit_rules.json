@@ -27,10 +27,12 @@
       }
     },
     "options": {
-      "most": 3,
+      "most": 1,
       "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together.",
       "kept": {
-        "catch_copy.dart CatchCopy has 22": "It is the kit's list of words, one option per word."
+        "catch_copy.dart CatchCopy has 22": "It is the kit's list of words, one option per word.",
+        "catch_field_input.dart CatchFieldInput has 26": "No screen sets one: the text, number and stepper fields share this drawing.",
+        "catch_text_input.dart CatchTextInput has 25": "No screen sets one: it is Flutter's text field for the kit's five ways to type."
       }
     },
     "unset": {
