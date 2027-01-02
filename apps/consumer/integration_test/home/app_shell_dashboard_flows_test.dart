@@ -100,6 +100,5 @@ void main() {
       'signed-venue-session',
     );
     expect(find.text('Checked in.'), findsOneWidget);
-    expect(find.text('Checked in.'), findsOneWidget);
   });
 }
