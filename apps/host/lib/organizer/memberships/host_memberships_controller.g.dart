@@ -59,7 +59,7 @@ final class HostMembershipsControllerProvider
 }
 
 String _$hostMembershipsControllerHash() =>
-    r'db280dbc7acaec36108c9ab8981ceb750035ccc9';
+    r'2fb686a3cfa35eee3651b1e4d3443199432087b7';
 
 /// Organizer program and plan administration for the Memberships spoke.
 

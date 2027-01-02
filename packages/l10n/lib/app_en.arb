@@ -20646,8 +20646,6 @@
   "@hostKeyConnectionNeedsKey": {"description": "Payments screen, key-based provider section: badge and status when the provider no longer accepts the saved secret key.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section"},
   "hostKeyConnectionChecking": "Checking the key",
   "@hostKeyConnectionChecking": {"description": "Payments screen, key-based provider section: status while the server is still checking a newly saved key.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section"},
-  "hostKeyConnectionAccountTitle": "{provider} merchant account",
-  "@hostKeyConnectionAccountTitle": {"description": "Payments screen, key-based provider section: row title for one connected merchant account. The key itself is never shown.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section", "placeholders": {"provider": {"type": "String", "example": "Khalti"}}},
   "hostKeyConnectionNeedsKeyTitle": "Paste a fresh key",
   "@hostKeyConnectionNeedsKeyTitle": {"description": "Payments screen, key-based provider section: title of the note shown when the saved key stopped working.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section"},
   "hostKeyConnectionNeedsKeyBody": "{provider} no longer accepts the key you saved, so new checkouts are paused. Copy the live secret key from your {provider} merchant dashboard and paste it below.",

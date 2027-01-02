@@ -1,5 +1,4 @@
 import 'package:catch_host_app/organizer/refunds_section.dart';
-import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -41,59 +40,39 @@ class HostSalesBody extends StatelessWidget {
     // would look like it is still on its way.
     final failed = state.error != null;
     final page = state.page;
-    // A market with one provider names it: every sale there runs through it.
-    final provider = switch (providersForCurrency(state.currencyCode)) {
-      [final only] => only.label,
-      _ => null,
-    };
     String money(int minor) =>
         hostSalesMoney(locale, state.currencyCode, minor);
-    String less(int minor) =>
-        minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
 
     // What the net is made of: sales, refunds and the provider's fees.
     final breakdown = summary == null && failed
         ? null
-        : summary == null
-        ? CatchSkeleton.content(
-            child: CatchSection(
-              children: [
-                for (var index = 0; index < 3; index++)
-                  HostSalesLineRow(
-                    'loading-$index',
-                    CatchSkeleton.sampleRecordTitle,
-                    money(0),
+        : _Loading(
+            loading: summary == null,
+            child: _HostSalesBreakdown(
+              summary:
+                  summary ??
+                  HostSalesSummary(
+                    month: state.month,
+                    paymentCount: 0,
+                    placeCount: 0,
+                    amountMinor: 0,
+                    refundedMinor: 0,
+                    providerFeeMinor: 0,
                   ),
-              ],
+              currency: state.currencyCode,
             ),
-          )
-        : CatchSection(
-            key: const ValueKey<String>('host-sales-breakdown'),
-            children: [
-              HostSalesLineRow(
-                'line-sales',
-                l10n.hostSalesLineSales,
-                money(summary.amountMinor),
-                l10n.hostSalesLineSalesNote(
-                  payments: summary.paymentCount,
-                  tickets: summary.placeCount,
-                ),
-              ),
-              HostSalesLineRow(
-                'line-refunds',
-                l10n.hostSalesLineRefunds,
-                less(summary.refundedMinor),
-              ),
-              HostSalesLineRow(
-                'line-fees',
-                provider == null
-                    ? l10n.hostSalesLineFees
-                    : l10n.hostSalesLineProviderFees(provider: provider),
-                less(summary.providerFeeMinor),
-                state.currencyCode == 'INR' ? l10n.hostSalesLineFeesNote : null,
-              ),
-            ],
           );
+
+    // Two currencies never add up: each has its own lines and its own net.
+    final others = [
+      for (final total in state.otherSales)
+        if (total.currency case final currency?)
+          _HostSalesBreakdown(
+            summary: total,
+            currency: currency,
+            isOther: true,
+          ),
+    ];
 
     // Memberships renew on their own, so they stay out of the net above.
     final totals = state.memberships ?? const [];
@@ -104,17 +83,29 @@ class HostSalesBody extends StatelessWidget {
             title: l10n.hostSalesMembershipsTitle,
             children: [
               for (final total in totals) ...[
-                HostSalesLineRow(
-                  'members-${total.currency}',
-                  l10n.hostSalesMembershipsPaid,
-                  hostSalesMoney(locale, total.currency, total.paidMinor),
-                  l10n.hostSalesMembershipsNote(payments: total.paymentCount),
+                CatchFactRow(
+                  key: ValueKey<String>('host-sales-members-${total.currency}'),
+                  label: l10n.hostSalesMembershipsPaid,
+                  value: hostSalesMoney(
+                    locale,
+                    total.currency,
+                    total.paidMinor,
+                  ),
+                  support: l10n.hostSalesMembershipsNote(
+                    payments: total.paymentCount,
+                  ),
                 ),
                 if (total.receivedMinor != total.paidMinor)
-                  HostSalesLineRow(
-                    'members-received-${total.currency}',
-                    l10n.hostSalesMembershipsReceived,
-                    hostSalesMoney(locale, total.currency, total.receivedMinor),
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-sales-members-received-${total.currency}',
+                    ),
+                    label: l10n.hostSalesMembershipsReceived,
+                    value: hostSalesMoney(
+                      locale,
+                      total.currency,
+                      total.receivedMinor,
+                    ),
                   ),
               ],
             ],
@@ -149,10 +140,10 @@ class HostSalesBody extends StatelessWidget {
             title: l10n.hostSalesChartTitle,
             note: l10n.hostSalesChartNote,
             children: [
-              if (state.history.any((item) => item == null))
-                CatchSkeleton.content(child: chart)
-              else
-                chart,
+              _Loading(
+                loading: state.history.any((item) => item == null),
+                child: chart,
+              ),
             ],
           );
 
@@ -186,7 +177,7 @@ class HostSalesBody extends StatelessWidget {
           ],
         ),
         if (page == null && !failed)
-          CatchSkeleton.content(
+          _Loading(
             child: CatchSection(
               children: [
                 for (var index = 0; index < 3; index++)
@@ -251,7 +242,7 @@ class HostSalesBody extends StatelessWidget {
           OrganizerRefundsSection(
             refunds: toMake,
             now: state.now ?? state.currentMonth.firstDay,
-            confirming: state.confirmingRefundId != null,
+            confirmingId: state.confirmingRefundId,
             failed: state.refundsError != null,
             ownerName: state.ownerName,
             onConfirm: state.isOwner
@@ -280,10 +271,89 @@ class HostSalesBody extends StatelessWidget {
               ],
             ),
           ?breakdown,
+          ...others,
           ?memberships,
           ?history,
           if (page != null || !failed) payments,
         ],
+      ],
+    );
+  }
+}
+
+/// Sales reads its totals, its months and its payments on their own, so each
+/// part waits in grey while the others are there.
+class _Loading extends StatelessWidget {
+  const _Loading({required this.child, this.loading = true});
+
+  final Widget child;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) =>
+      loading ? CatchSkeleton.content(child: child) : child;
+}
+
+/// What a month's net in one currency is made of: sales, refunds and the
+/// provider's fees. With [isOther] it is not the currency the page is in, so
+/// it names itself and its own net.
+class _HostSalesBreakdown extends StatelessWidget {
+  const _HostSalesBreakdown({
+    required this.summary,
+    required this.currency,
+    this.isOther = false,
+  });
+
+  final HostSalesSummary summary;
+  final String currency;
+  final bool isOther;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    // A market with one provider names it: every sale there runs through it.
+    final provider = switch (providersForCurrency(currency)) {
+      [final only] => only.label,
+      _ => null,
+    };
+    String money(int minor) => hostSalesMoney(locale, currency, minor);
+    String less(int minor) =>
+        minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
+    return CatchSection(
+      key: ValueKey<String>(
+        isOther ? 'host-sales-breakdown-$currency' : 'host-sales-breakdown',
+      ),
+      title: isOther ? currency : null,
+      children: [
+        CatchFactRow(
+          key: const ValueKey<String>('host-sales-line-sales'),
+          label: l10n.hostSalesLineSales,
+          value: money(summary.amountMinor),
+          support: l10n.hostSalesLineSalesNote(
+            payments: summary.paymentCount,
+            tickets: summary.placeCount,
+          ),
+        ),
+        CatchFactRow(
+          key: const ValueKey<String>('host-sales-line-refunds'),
+          label: l10n.hostSalesLineRefunds,
+          value: less(summary.refundedMinor),
+        ),
+        CatchFactRow(
+          key: const ValueKey<String>('host-sales-line-fees'),
+          label: provider == null
+              ? l10n.hostSalesLineFees
+              : l10n.hostSalesLineProviderFees(provider: provider),
+          value: less(summary.providerFeeMinor),
+          support: currency == 'INR' ? l10n.hostSalesLineFeesNote : null,
+        ),
+        if (isOther)
+          CatchFactRow(
+            key: ValueKey<String>('host-sales-line-net-$currency'),
+            label: l10n.hostSalesNetKicker,
+            value: money(summary.netMinor),
+          ),
       ],
     );
   }
@@ -303,14 +373,14 @@ class HostSaleRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final name = sale.guestName ?? l10n.hostSalesGuest;
     final date = AppTimeFormatters.monthDayTime(sale.capturedAt);
-    final refund = hostSaleBadge(l10n, sale);
+    final refund = hostSaleRefund(l10n, sale);
     return CatchPersonRow(
       name: name,
       support: [
         // First, so a long event name never cuts the date away.
         refund == null
             ? date
-            : l10n.hostSalesRowRefund(date: date, status: refund.label),
+            : l10n.hostSalesRowRefund(date: date, status: refund),
         hostSaleDetail(l10n, sale),
       ].join('\n'),
       value: hostSalesMoney(locale, sale.currency, sale.amountMinor),
@@ -319,22 +389,15 @@ class HostSaleRow extends StatelessWidget {
   }
 }
 
-/// The refund badge a sale carries, or null when none of it was refunded or
+/// What a sale says about its refund, or null when none of it was refunded or
 /// is still owed back.
-CatchIndexRowBadge? hostSaleBadge(AppLocalizations l10n, HostSale sale) =>
+String? hostSaleRefund(AppLocalizations l10n, HostSale sale) =>
     switch (sale.status) {
-      _ when sale.refundPendingMinor > 0 => CatchIndexRowBadge(
-        label: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
-        tone: CatchBadgeTone.warning,
-      ),
+      _ when sale.refundPendingMinor > 0 =>
+        l10n.paymentsPaymentHistoryScreenLabelRefundPending,
       HostSaleStatus.paid => null,
-      HostSaleStatus.partRefunded => CatchIndexRowBadge(
-        label: l10n.hostSalesPartRefunded,
-      ),
-      HostSaleStatus.refunded => CatchIndexRowBadge(
-        label: l10n.hostSalesRefunded,
-        tone: CatchBadgeTone.danger,
-      ),
+      HostSaleStatus.partRefunded => l10n.hostSalesPartRefunded,
+      HostSaleStatus.refunded => l10n.hostSalesRefunded,
     };
 
 /// What a sale bought and how many tickets; a form fee buys none.
