@@ -6960,6 +6960,8 @@
   "@companionRequestCancelFailed": {"description": "Event guide: over why taking back a request did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionFeedbackFailed": "Your feedback wasn’t sent",
   "@companionFeedbackFailed": {"description": "Event guide: over why the feedback was not sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionFeedbackMissing": "Pick from one to five stars.",
+  "@companionFeedbackMissing": {"description": "Guide, feedback form: under a question without stars after Send was pressed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "companionIncludeMeFailed": "Your choice wasn’t saved",
   "@companionIncludeMeFailed": {"description": "Event guide: over why the switch for groups or pairs did not change.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionRequestedRow": "The person you asked for",

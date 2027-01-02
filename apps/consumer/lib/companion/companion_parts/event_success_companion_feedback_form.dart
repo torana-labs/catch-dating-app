@@ -32,9 +32,13 @@ class EventSuccessFeedbackForm extends StatefulWidget {
 }
 
 class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
-  late int _welcome = widget.existingFeedback?.welcomeRating ?? 4;
-  late int _structure = widget.existingFeedback?.structureRating ?? 4;
-  late int _metPeople = widget.existingFeedback?.metNewPeopleCount ?? 2;
+  // Null until the guest picks: nobody's answer is made up for them.
+  late int? _welcome = widget.existingFeedback?.welcomeRating;
+  late int? _structure = widget.existingFeedback?.structureRating;
+  late int _metPeople = widget.existingFeedback?.metNewPeopleCount ?? 0;
+
+  /// The guest pressed Send, so a question without stars says so.
+  bool _showsMissing = false;
   late bool _safetyConcern = widget.existingFeedback?.safetyConcern ?? false;
   bool _submitPending = false;
   late String _note = widget.existingFeedback?.privateNote ?? '';
@@ -49,11 +53,13 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
           RatingRow(
             label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelWelcome,
             value: _welcome,
+            missing: _showsMissing && _welcome == null,
             onChanged: (value) => setState(() => _welcome = value),
           ),
           RatingRow(
             label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelStructure,
             value: _structure,
+            missing: _showsMissing && _structure == null,
             onChanged: (value) => setState(() => _structure = value),
           ),
           CounterRow(
@@ -103,6 +109,12 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   }
 
   Future<void> _submit() async {
+    final welcome = _welcome;
+    final structure = _structure;
+    if (welcome == null || structure == null) {
+      setState(() => _showsMissing = true);
+      return;
+    }
     setState(() => _submitPending = true);
     try {
       final now = DateTime.now();
@@ -117,8 +129,8 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
         eventId: widget.event.id,
         organizerId: widget.event.organizerId,
         uid: widget.userProfile.uid,
-        welcomeRating: _welcome,
-        structureRating: _structure,
+        welcomeRating: welcome,
+        structureRating: structure,
         metNewPeopleCount: _metPeople,
         safetyConcern: _safetyConcern,
         privateNote: _note.trim().isEmpty ? null : _note.trim(),
@@ -152,17 +164,22 @@ class RatingRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.missing = false,
   });
 
   final String label;
-  final int value;
+  final int? value;
   final ValueChanged<int> onChanged;
+
+  /// Sent without an answer.
+  final bool missing;
 
   @override
   Widget build(BuildContext context) => CatchControlField(
     label: label,
+    error: missing ? context.l10n.companionFeedbackMissing : null,
     child: CatchRating.input(
-      value: value,
+      value: value ?? 0,
       onChanged: onChanged,
       optionLabelBuilder: (stars) =>
           context.l10n.eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(

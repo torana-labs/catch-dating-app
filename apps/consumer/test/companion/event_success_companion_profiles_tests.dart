@@ -90,14 +90,35 @@ void _registerEventSuccessCompanionProfilesTests() {
       await tester.pump();
       await tester.drag(scroll, const Offset(0, -180));
       await tester.pump();
+      final saved = firestore
+          .collection('eventSuccessFeedback')
+          .doc('event-1_runner-1');
       await tester.tap(find.text('Send feedback'));
       await pumpFeatureUi(tester);
 
-      final feedback = await firestore
-          .collection('eventSuccessFeedback')
-          .doc('event-1_runner-1')
-          .get();
+      // Nobody rated anything yet, so nothing is sent and both say so.
+      expect((await saved.get()).exists, isFalse);
+      expect(find.text('Pick from one to five stars.'), findsNWidgets(2));
+      for (final (question, stars) in [
+        ('How welcome did you feel?', 4),
+        ('How well was it run?', 5),
+      ]) {
+        final star = find.bySemanticsLabel('$question $stars of 5');
+        await tester.ensureVisible(star);
+        await tester.pump();
+        await tester.tap(star);
+        await tester.pump();
+      }
+      expect(find.text('Pick from one to five stars.'), findsNothing);
+      await tester.ensureVisible(find.text('Send feedback'));
+      await tester.pump();
+      await tester.tap(find.text('Send feedback'));
+      await pumpFeatureUi(tester);
+
+      final feedback = await saved.get();
       expect(feedback.data()?['welcomeRating'], 4);
+      expect(feedback.data()?['structureRating'], 5);
+      expect(feedback.data()?['metNewPeopleCount'], 0);
       expect(feedback.data()?['safetyConcern'], true);
 
       // The feedback comes first, the messages to send after it.
