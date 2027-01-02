@@ -578,7 +578,8 @@ export async function createOrganizerContactInTransaction(
   if (contactSnap.exists) {
     const existing = contactSnap.data() as OrganizerContactDocument;
     if (existing.organizerId !== params.organizerId) {
-      throw new HttpsError("already-exists", "Contact identity is in use.");
+      throw new HttpsError("already-exists",
+        "Another contact already uses this phone number or email.");
     }
     if (existing.deletedAt !== null || existing.hiddenAt !== null ||
         existing.mergedIntoContactId !== null) {
@@ -2631,7 +2632,7 @@ export function resolveManualTags(params: {
       params.vocabulary.organizerId !== params.organizerId) {
     throw new HttpsError(
       "failed-precondition",
-      "The organizer tag vocabulary is invalid."
+      "Your tags couldn’t be read. Contact support."
     );
   }
   const tags = [...(params.vocabulary?.tags ?? [])];

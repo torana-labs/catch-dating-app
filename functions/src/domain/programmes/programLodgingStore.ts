@@ -24,7 +24,7 @@ import {validateProgramLodgingReceiptDocument} from
 function requireStoredShape(valid: boolean): void {
   if (!valid) {
     throw new HttpsError("failed-precondition",
-      "Invalid stored lodging document shape.");
+      "This program’s rooms couldn’t be read. Contact support.");
   }
 }
 
@@ -122,7 +122,7 @@ export class ProgramLodgingStore {
         source.snapshot.scope);
       if (!source.configuration || !source.labels) {
         throw new HttpsError("failed-precondition",
-          "Canonical lodging review context is unavailable.");
+          "The room plan isn’t ready yet. Refresh and try again.");
       }
       source.persistSource?.();
       return {context: {snapshot: source.snapshot,
@@ -160,12 +160,13 @@ export class ProgramLodgingStore {
       if (proposal.scope.programId !== programId ||
           proposal.scope.organizerId !== access.program.organizerId ||
           proposal.placements.length > snapshot.parties.length) {
-        throw new HttpsError("failed-precondition", "Invalid lodging scope.");
+        throw new HttpsError("failed-precondition",
+          "This program’s rooms couldn’t be read. Contact support.");
       }
       const canonical = immutableLodgingProposal(snapshot, proposal.placements);
       if (canonical.id !== proposal.id) {
         throw new HttpsError("failed-precondition",
-          "Proposal identity changed.");
+          "The room plan changed. Refresh and check it again.");
       }
       const ref = this.proposalRef(canonical.id);
       const existing = await tx.get(ref);
@@ -280,7 +281,7 @@ export class ProgramLodgingStore {
         hotelId);
       if (!source.labels || !source.configuration) {
         throw new HttpsError("failed-precondition",
-          "Canonical lodging board context is unavailable.");
+          "The room plan isn’t ready yet. Refresh and try again.");
       }
       const proposalSnap = await tx.get(this.proposalRef(
         stored.workflow.approvedProposalId));
@@ -321,7 +322,7 @@ export class ProgramLodgingStore {
       }
     } catch {
       throw new HttpsError("failed-precondition",
-        "Saved lodging proposal content does not match its identity.");
+        "This room plan couldn’t be read. Make a new one.");
     }
   }
 

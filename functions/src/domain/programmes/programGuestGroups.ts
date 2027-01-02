@@ -81,7 +81,7 @@ export async function readProgramGuestGroups(
     if (!group) continue;
     if (group.programId !== programId || group.organizerId !== organizerId) {
       throw new HttpsError("failed-precondition",
-        "Guest group ownership needs reconciliation.");
+        "A guest group doesn’t belong to this program. Contact support.");
     }
     groups.set(snap.id, group);
   }
@@ -220,7 +220,8 @@ export async function listProgramGuestGroupsHandler(
     .get();
   if (snap.size > groupInventoryCap) {
     throw new HttpsError("resource-exhausted",
-      `Group inventory exceeds its ${groupInventoryCap}-record limit.`);
+      `This program has more than ${groupInventoryCap} groups, which is the ` +
+        "most it can show.");
   }
   return {
     programId: data.programId,
@@ -228,7 +229,7 @@ export async function listProgramGuestGroupsHandler(
       const group = doc.data() as ProgramGuestGroupDocument;
       if (group.organizerId !== access.program.organizerId) {
         throw new HttpsError("failed-precondition",
-          "Guest group ownership needs reconciliation.");
+          "A guest group doesn’t belong to this program. Contact support.");
       }
       return {
         groupId: doc.id,
@@ -293,7 +294,7 @@ export async function deleteProgramGuestGroupHandler(
       requireProgramDuty(access, "programCoordinator");
       if (access.program.organizerId !== organizerId) {
         throw new HttpsError("failed-precondition",
-          "Guest group ownership needs reconciliation.");
+          "A guest group doesn’t belong to this program. Contact support.");
       }
       let query = db.collection("programGuests")
         .where("programId", "==", data.programId)
@@ -313,7 +314,8 @@ export async function deleteProgramGuestGroupHandler(
         if (guest.programId !== data.programId ||
             guest.organizerId !== organizerId) {
           throw new HttpsError("failed-precondition",
-            "Guest ownership needs reconciliation.");
+            "Some of these guests aren’t in this program. Refresh and " +
+              "choose them again.");
         }
         const {groupIds, selections, suggestions} =
           programMembershipProjection(guest);

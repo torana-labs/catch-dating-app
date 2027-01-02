@@ -317,11 +317,11 @@ export async function upsertProgramHouseholdHandler(
       if (!guest || guest.programId !== data.programId ||
           guest.organizerId !== access.program.organizerId) {
         throw new HttpsError("failed-precondition",
-          "Household guests need reconciliation.");
+          "This household’s guest list has a mistake. Contact support.");
       }
       if (!selected.has(guestSnap.id) && guest.householdId !== ref.id) {
         throw new HttpsError("failed-precondition",
-          "Household and guest membership disagree; reconcile them first.");
+          "This household’s guest list has a mistake. Contact support.");
       }
       guests.set(guestSnap.id, guest);
     }
@@ -445,7 +445,8 @@ export async function listProgramHouseholdsHandler(
       .limit(501));
     if (snap.size > 500) {
       throw new HttpsError("resource-exhausted",
-        "Household inventory exceeds its 500-record limit.");
+        "This program has more than 500 households, which is the most it " +
+          "can show.");
     }
     assertProgramGuestDirectoryCurrent(access, deps.now().toMillis());
     return {
@@ -457,7 +458,8 @@ export async function listProgramHouseholdsHandler(
         const household = doc.data() as ProgramHouseholdDocument;
         if (household.organizerId !== access.program.organizerId) {
           throw new HttpsError("failed-precondition",
-            "Household ownership needs reconciliation.");
+            "This household isn’t in this program any more. Refresh and try " +
+              "again.");
         }
         return {
           householdId: doc.id,

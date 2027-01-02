@@ -21,7 +21,8 @@ export function publishedEventEditPatch(event: EventDocument,
   }
   if (!Number.isSafeInteger(event.setupRevision) || event.setupRevision < 1 ||
       event.setupRevision >= 2147483647) {
-    throw new HttpsError("failed-precondition", "Invalid setup revision.");
+    throw new HttpsError("failed-precondition",
+      "This event couldn’t be opened for editing. Contact support.");
   }
   if (expectedRevision !== event.setupRevision) {
     throw new HttpsError("aborted",

@@ -59,7 +59,8 @@ export function preparePracticeCheckpointManagement(record: Movement,
       availability: checkpoint.availability,
       rosterIds: record.departure.roster!.members.map((m) => m.attendeeId)});
   if (!decision) {
-    throw new HttpsError("aborted", "Checkpoint evidence changed.");
+    throw new HttpsError("aborted",
+      "The practice event changed on another screen. Refresh and try again.");
   }
   return {closeout: {revision: checkpoint.closeout.revision + 1,
     previousRevision: checkpoint.closeout.revision,

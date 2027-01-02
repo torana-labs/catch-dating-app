@@ -15,6 +15,7 @@ import {syncInboxDocument, syncInboxDocumentFromStore} from "./listingEvents";
 import {sourceVersionOf} from "../../../platform/records/sourceVersion";
 import {journeyStepDocument} from "./store";
 import {syncPeopleIndex} from "../peopleSearch";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 /**
  * Every source write re-projects its one inbox item from the source as it is
@@ -47,8 +48,8 @@ export async function wakeSnoozedInboxItems(db: FirebaseFirestore.Firestore, now
   const due = await db.collection(INBOX_ITEMS_COLLECTION).where("status", "==", "snoozed")
     .where("snoozedUntil", "<=", nowIso).limit(200).get();
   let woken = 0;
-  for (const doc of due.docs) {
-    await db.runTransaction(async (tx) => {
+  await eachRecord("Snoozed inbox items", due.docs, (doc) =>
+    db.runTransaction(async (tx) => {
       const snap = await tx.get(doc.ref);
       const item = snap.data() as InboxItemDocument | undefined;
       if (!item || item.status !== "snoozed" || !item.snoozedUntil || item.snoozedUntil > nowIso) return;
@@ -58,8 +59,7 @@ export async function wakeSnoozedInboxItems(db: FirebaseFirestore.Firestore, now
         journeyStepDocument(item.itemId, {stepId, occurredAt: item.snoozedUntil, title: "Snooze ended",
           detail: null, actorUid: null, tone: "ink"}));
       woken += 1;
-    });
-  }
+    }));
   return woken;
 }
 
