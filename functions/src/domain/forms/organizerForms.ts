@@ -1365,12 +1365,14 @@ function materializeTemplate(params: {
     },
     consent: {
       consentCopy:
-        "I consent to this organizer receiving and using my answers for " +
-        "the purpose described on this form.",
-      consentVersion: `${params.template.id}-v${params.template.version}`,
+        "I agree that this organizer can receive my answers and use them " +
+        "for the purpose described on this form.",
+      // c2: the second set of words; the template has its own version.
+      consentVersion:
+        `${params.template.id}-v${params.template.version}-c2`,
       retentionCopy:
-        "The organizer keeps these answers only for its stated operational " +
-        "purpose and applicable legal obligations.",
+        "The organizer decides how long to keep these answers. To have them " +
+        `deleted, ask the organizer or ${BRAND.name}.`,
     },
     completion: {
       title: "Thanks — your response was received",

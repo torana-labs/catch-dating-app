@@ -62,7 +62,7 @@
             },
             "copyVersion": {
               "type": "string",
-              "const": "catch-event-service-whatsapp-v1"
+              "enum": ["catch-event-service-whatsapp-v1", "catch-event-service-whatsapp-v2"]
             },
             "senderHash": {
               "type": "string",

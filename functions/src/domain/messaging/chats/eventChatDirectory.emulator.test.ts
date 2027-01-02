@@ -82,6 +82,7 @@ test("directory rows follow current admission, room and membership",
         membership: {status: "joined", revision: 1,
           notificationsMuted: false},
         profileClaimed: true, termsVersion: "event-chat-v1",
+        currentTermsVersion: "event-chat-v2",
         updatedAtMillis: 1_700_000_000_000});
       assert.equal((await row("imported").get()).data()?.room.status,
         "notCreated");

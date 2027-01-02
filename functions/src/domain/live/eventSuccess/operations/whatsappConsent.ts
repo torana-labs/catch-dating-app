@@ -8,20 +8,42 @@ import {EVENT_ASSISTANCE_CONSENT_RECEIPTS} from "./messageConsentCollections";
 
 export type {ConsentReceipt};
 export const WHATSAPP_CONSENT_RECEIPTS = EVENT_ASSISTANCE_CONSENT_RECEIPTS;
-export const WHATSAPP_CONSENT_VERSION = "catch-event-service-whatsapp-v1";
-export const WHATSAPP_CONSENT_TEXT =
-  "Receive WhatsApp messages from the organizer shown here about joining, " +
-  "changes and follow-up for this event, until 24 hours after it ends. " +
-  "I can turn them off here.";
-export const WHATSAPP_CONSENT_HASH = operationContentHash([
-  WHATSAPP_CONSENT_VERSION, WHATSAPP_CONSENT_TEXT,
-]);
+
+/**
+ * The words people said yes to, by version. Every stored yes carries the hash
+ * of its words, so never change a version that was offered: add one.
+ */
+export const WHATSAPP_CONSENT_TEXTS = {
+  "catch-event-service-whatsapp-v1":
+    "Receive WhatsApp messages from the organizer shown here about joining, " +
+    "changes and follow-up for this event, until 24 hours after it ends. " +
+    "I can turn them off here.",
+  "catch-event-service-whatsapp-v2":
+    "Send me WhatsApp messages from this organizer about joining this " +
+    "event, changes to it and follow-up, until 24 hours after it ends. " +
+    "I can turn them off here.",
+} as const;
+export type WhatsappConsentVersion = keyof typeof WHATSAPP_CONSENT_TEXTS;
+
+/**
+ * The version people are asked with. v2 is accepted and waits for the website
+ * that can show it to be out everywhere.
+ */
+export const WHATSAPP_CONSENT_VERSION: WhatsappConsentVersion =
+  "catch-event-service-whatsapp-v1";
+
+/** What a yes to this version is stored with; null for no such version. */
+export function whatsappConsentHash(version: string): string | null {
+  return Object.hasOwn(WHATSAPP_CONSENT_TEXTS, version) ?
+    operationContentHash([version,
+      WHATSAPP_CONSENT_TEXTS[version as WhatsappConsentVersion]]) : null;
+}
 
 export function parseWhatsappConsentReceipt(value: unknown): ConsentReceipt {
   if (!validateEventWhatsappConsentReceiptDocument(value) ||
       (value.decision === "grant" ?
-        value.copyVersion !== WHATSAPP_CONSENT_VERSION ||
-          value.copyHash !== WHATSAPP_CONSENT_HASH :
+        value.copyVersion === null || value.copyHash === null ||
+          value.copyHash !== whatsappConsentHash(value.copyVersion) :
         value.copyVersion !== null || value.copyHash !== null)) {
     throw new Error("Invalid event WhatsApp consent receipt");
   }

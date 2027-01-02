@@ -4,7 +4,7 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
-import {formMessagingTerms} from "./organizerFormMessagingConsent";
+import {formPurposeCopy} from "./organizerFormMessagingConsent";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../profiles/contactPermissions";
@@ -67,6 +67,7 @@ export async function promoteFormCommunicationIntentHandler(
       "OrganizerFormResponseDocument");
     const intent = requireDoc<Intent>(intentSnap,
       "FormCommunicationConsentIntentDocument");
+    const copy = formPurposeCopy(intent.termsVersion);
     if (response.status !== "submitted" || response.withdrawnAt !== null ||
         response.identity.phoneE164 !== phone ||
         intent.endpointE164 !== phone ||
@@ -74,7 +75,7 @@ export async function promoteFormCommunicationIntentHandler(
         intent.organizerId !== response.organizerId ||
         intent.formId !== response.formId ||
         intent.versionId !== response.versionId ||
-        intent.termsVersion !== "form-whatsapp-v2") {
+        !copy) {
       throw unavailable();
     }
     const ownsSource = response.respondentUid === uid ||
@@ -88,10 +89,9 @@ export async function promoteFormCommunicationIntentHandler(
       throw unavailable();
     }
     const reviewedCopy = {
-      "organizer:eventOperations":
-        formMessagingTerms.organizerOperationsWhatsapp,
-      "organizer:marketing": formMessagingTerms.organizerMarketingWhatsapp,
-      "catch:marketing": formMessagingTerms.catchMarketingWhatsapp,
+      "organizer:eventOperations": copy.organizerOperationsWhatsapp,
+      "organizer:marketing": copy.organizerMarketingWhatsapp,
+      "catch:marketing": copy.catchMarketingWhatsapp,
     } as const;
     const seen = new Set<string>();
     const evidence = intent.decisions.map((decision) => {
@@ -99,11 +99,11 @@ export async function promoteFormCommunicationIntentHandler(
       if (seen.has(key) ||
           (decision.principal === "catch" &&
             decision.purpose !== "marketing")) throw unavailable();
-      const copy = reviewedCopy[key as keyof typeof reviewedCopy];
-      if (!copy ||
+      const words = reviewedCopy[key as keyof typeof reviewedCopy];
+      if (!words ||
           decision.decidedAt.toMillis() > intent.createdAt.toMillis() ||
           decision.copyHash !== sha256([
-            intent.termsVersion, decision.principal, decision.purpose, copy,
+            intent.termsVersion, decision.principal, decision.purpose, words,
           ].join("|"))) throw unavailable();
       seen.add(key);
       const receiptId = "fcpr2_" + sha256([

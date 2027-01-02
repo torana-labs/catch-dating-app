@@ -330,7 +330,8 @@ export function assertReceipt(receipt: Record<string, unknown>,
       (receipt.appliedRevision as number) > 1_000_000_000 ||
       (eventId && receipt.eventId !== eventId)) {
     throw new HttpsError("already-exists",
-      "Request ID was already used for another event change.");
+      "This was already saved with different details. Refresh and try " +
+        "again.");
   }
 }
 
@@ -339,7 +340,7 @@ export function requireRevision(event: Record<string, unknown>): number {
   if (!Number.isSafeInteger(revision) || (revision as number) < 1 ||
       (revision as number) >= 1_000_000_000) {
     throw new HttpsError("failed-precondition",
-      "Event has no progressive setup revision.");
+      "This event couldn’t be opened for editing. Contact support.");
   }
   return revision as number;
 }

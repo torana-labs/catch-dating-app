@@ -42,6 +42,7 @@ import {acceptReviewedReuseAnswers, hasReusableOrganizerQuestions,
   reviewedReuseSuggestions, sameFormReuseSources,
   type PublicFormReuseSource} from "../model/publicFormAnswerReuse";
 import {catchPhoneE164} from "@catch/web-ui/phone";
+import {asksPerPurpose} from "../model/messagingTerms";
 import {activePhoneCountry} from "@content/markets";
 import {useCatchResendCooldown} from "@catch/web-ui";
 import {errorCode, phoneCodeProblem} from "@catch/web-data/errors";
@@ -55,8 +56,9 @@ type MessagingChoices = NonNullable<PublicOrganizerFormDraft["messagingChoices"]
 const uncheckedMessaging: MessagingChoices = {termsVersion: "form-whatsapp-v1",
   organizerWhatsapp: false, catchWhatsapp: false};
 function uncheckedMessagingFor(form: PublicOrganizerForm): MessagingChoices {
-  if (form.messagingOffer?.termsVersion === "form-whatsapp-v2") {
-    return {termsVersion: "form-whatsapp-v2", organizerWhatsapp: false,
+  const termsVersion = form.messagingOffer?.termsVersion;
+  if (asksPerPurpose(termsVersion)) {
+    return {termsVersion, organizerWhatsapp: false,
       catchWhatsapp: false, organizerOperationsWhatsapp: false,
       organizerMarketingWhatsapp: false, catchMarketingWhatsapp: false};
   }
@@ -350,8 +352,15 @@ export function usePublicFormController(publicFormId: string) {
         setDraft(started);
         setAnswers(mergedAnswers);
         setConsentAccepted(mergedConsent);
+        // A saved draft shows the words its ticks were made with.
+        const draftOffer = started.form.messagingOffer;
+        if (draftOffer && draftOffer.termsVersion !== nextForm.messagingOffer?.termsVersion) {
+          const draftForm = {...nextForm, messagingOffer: draftOffer};
+          formRef.current = draftForm;
+          setForm(draftForm);
+        }
         messagingRef.current = started.messagingChoices ??
-          uncheckedMessagingFor(nextForm);
+          uncheckedMessagingFor(formRef.current ?? nextForm);
         setMessagingChoices(messagingRef.current);
         groupingRef.current = started.groupingChoices ?? groupingRef.current;
         setGroupingChoices(groupingRef.current);
@@ -597,8 +606,8 @@ export function usePublicFormController(publicFormId: string) {
     "organizerOperationsWhatsapp" | "organizerMarketingWhatsapp" |
     "catchMarketingWhatsapp", value: boolean) {
     if (!formRef.current?.messagingOffer?.[scope]) return;
-    if (value && formRef.current.messagingOffer.termsVersion ===
-        "form-whatsapp-v2" && !hasMessagingEndpoint(formRef.current,
+    if (value && asksPerPurpose(formRef.current.messagingOffer.termsVersion) &&
+        !hasMessagingEndpoint(formRef.current,
           answersRef.current, userRef.current?.phoneNumber ?? null)) return;
     const choices = {...messagingRef.current, [scope]: value};
     messagingRef.current = choices;
@@ -896,7 +905,7 @@ export function usePublicFormController(publicFormId: string) {
       setStage("form");
       return;
     }
-    if (formRef.current?.messagingOffer?.termsVersion === "form-whatsapp-v2" &&
+    if (asksPerPurpose(formRef.current?.messagingOffer?.termsVersion) &&
         hasSelectedPurpose(messagingRef.current) &&
         !hasMessagingEndpoint(formRef.current, answersRef.current,
           userRef.current?.phoneNumber ?? null)) {
@@ -916,7 +925,7 @@ export function usePublicFormController(publicFormId: string) {
         expectedRevision: current.revision,
         requestId: submitRequestIdRef.current,
       };
-      if (current.form.messagingOffer?.termsVersion === "form-whatsapp-v2" &&
+      if (asksPerPurpose(current.form.messagingOffer?.termsVersion) &&
           hasSelectedPurpose(messagingRef.current)) {
         writeFormStorage("local", consentIntentHintKey(publicFormId),
           JSON.stringify({draftId: current.draftId,
@@ -1145,7 +1154,7 @@ function consentIntentHintKey(publicFormId: string) {
 }
 
 function hasSelectedPurpose(value: MessagingChoices): boolean {
-  return value.termsVersion === "form-whatsapp-v2" &&
+  return asksPerPurpose(value.termsVersion) &&
     (value.organizerOperationsWhatsapp === true ||
       value.organizerMarketingWhatsapp === true ||
       value.catchMarketingWhatsapp === true);
