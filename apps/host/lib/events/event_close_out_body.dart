@@ -76,17 +76,16 @@ class HostEventCloseOutBody extends StatelessWidget {
               CatchStack(
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g8,
-                align: CatchStackAlign.baseline,
+                align: CatchStackAlign.end,
+                wrap: true,
                 children: [
                   CatchText(
                     l10n.hostEventsCloseOutCameCount(count: state.came),
                     variant: CatchTextVariant.displayTitle,
                   ),
-                  Flexible(
-                    child: CatchText(
-                      l10n.hostEventsCloseOutOfBooked(count: state.booked),
-                      tone: CatchTextTone.secondary,
-                    ),
+                  CatchText(
+                    l10n.hostEventsCloseOutOfBooked(count: state.booked),
+                    tone: CatchTextTone.secondary,
                   ),
                 ],
               ),
@@ -110,8 +109,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                       ? true
                       : marks[attendee.id] ??
                             (state.recordedNoShow(attendee) ? false : null),
-                  onCame: () => onMark(attendee, true),
-                  onNoShow: () => onMark(attendee, false),
+                  onMark: (came) => onMark(attendee, came),
                 ),
             ],
           ),

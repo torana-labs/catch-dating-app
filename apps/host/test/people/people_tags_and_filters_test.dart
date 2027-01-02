@@ -148,7 +148,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(find.textContaining('Nobody'), findsNothing);
   });
 
@@ -181,7 +181,7 @@ void main() {
     );
     await tester.tap(_key('host-people-tag-photos'));
     await tester.tap(_key('host-people-more-advocate'));
-    await tester.tap(_key('host-people-filter-reset'));
+    await tester.tap(find.text('Reset all'));
     expect(tags, ['photos']);
     expect(more, [HostAudienceSegment.advocate]);
     expect(resets, 1);
@@ -197,7 +197,7 @@ void main() {
       hostPeopleFilterSheetWith(peopleState()),
       size: const Size(390, 1600),
     );
-    expect(_key('host-people-filter-reset'), findsNothing);
+    expect(find.text('Reset all'), findsNothing);
     expect(_key('host-people-save-group'), findsNothing);
     expect(find.text('Your tags'), findsNothing);
   });
@@ -282,10 +282,10 @@ void main() {
           .widget<CatchSearchField>(_key('host-people-search'))
           .filterCount;
       expect(count(), 2);
-      await tester.tap(_key('host-people-filter-reset'));
+      await tester.tap(find.text('Reset all'));
       await pumpFeatureUi(tester);
       expect(count(), 0);
-      expect(_key('host-people-filter-reset'), findsNothing);
+      expect(find.text('Reset all'), findsNothing);
     });
 
     testWidgets('the filters save as a group, which opens; a failed save '

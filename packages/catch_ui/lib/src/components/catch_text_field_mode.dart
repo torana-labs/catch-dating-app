@@ -9,6 +9,13 @@ enum CatchTextFieldMode {
   /// The name of a person or a place. Every word starts with a capital.
   name,
 
+  /// The person's own first name, which the phone can fill in. Its keyboard
+  /// goes on to the next field.
+  firstName,
+
+  /// The person's own last name, the same way.
+  lastName,
+
   /// An email address.
   email,
 
@@ -17,6 +24,10 @@ enum CatchTextFieldMode {
 
   /// A name on a social app, after an "@".
   handle,
+
+  /// A flight number, a car's plate: letters turn into capitals as they are
+  /// typed, and nothing is corrected.
+  capitals,
 
   /// A code or a password, exactly as typed.
   code,

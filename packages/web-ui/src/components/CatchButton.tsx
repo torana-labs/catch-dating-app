@@ -1,8 +1,9 @@
 "use client";
 
-import {useId, type CSSProperties, type MouseEvent, type ReactNode} from "react";
+import {useContext, useId, type CSSProperties, type MouseEvent, type ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {useCatch} from "./catchRootContext";
+import {CatchRowEndContext} from "./catchRowEndContext";
 import {CatchIcon} from "./CatchIcon";
 import {newTabNote} from "./newTabNote";
 import styles from "./CatchButton.module.css";
@@ -12,7 +13,10 @@ import styles from "./CatchButton.module.css";
  * photos, in the ink of what it sits on) and accent (the event color).
  */
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
-/** Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the default). */
+/**
+ * Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the
+ * default). At the end of a row and in a notice the button is 36px instead.
+ */
 export type CatchButtonSize = "sm" | "md" | "lg";
 /** Flutter `CatchButtonMode`, retiring: both draw the one 10px rectangle (radius-button). */
 export type CatchButtonMode = "pill" | "rounded";
@@ -130,6 +134,7 @@ export function CatchButton(props: CatchButtonProps) {
     props.status === "loading";
   const interactive = props.recipe === undefined || props.recipe === "default" ? props.isInteractive !== false : true;
   const {ground} = useCatch();
+  const rowEnd = useContext(CatchRowEndContext) && recipe === "default";
   const newTabNoteId = useId();
   const action = props.onPressed ?? undefined;
   // A link button needs no handler; null still disables it.
@@ -146,7 +151,7 @@ export function CatchButton(props: CatchButtonProps) {
     case undefined:
     case "default":
       variant = props.variant ?? "primary";
-      size = props.size ?? "lg";
+      size = rowEnd ? "sm" : props.size ?? "lg";
       fullWidth = props.fullWidth ?? props.fill ?? false;
       leading = props.leading ?? (props.leadingIcon ? <CatchIcon name={props.leadingIcon} size={size === "sm" ? 16 : 18} /> : undefined);
       trailing = props.trailing ?? (props.trailingIcon ? <CatchIcon name={props.trailingIcon} size={size === "sm" ? 16 : 18} /> : undefined);
@@ -199,6 +204,7 @@ export function CatchButton(props: CatchButtonProps) {
     "data-full-width": fullWidth || undefined,
     "data-loading": loading || undefined,
     "data-on": ground,
+    "data-place": rowEnd ? "row" : undefined,
     "data-recipe": recipe,
     "data-size": size,
     "data-tone": props.recipe === "text" ? props.tone ?? "primary" : undefined,

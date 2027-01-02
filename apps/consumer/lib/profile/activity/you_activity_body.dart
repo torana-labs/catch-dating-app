@@ -2,8 +2,8 @@ import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your activity's content: the range chips, then the guest's events, profile
@@ -23,31 +23,24 @@ class YouActivityBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ranges = CatchStack(
+    final ranges = CatchPageTabBar<YouActivityRange>.segmented(
       key: const ValueKey<String>('you-activity-ranges'),
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
-      wrap: true,
-      children: [
+      options: [
         for (final range in YouActivityRange.values)
-          CatchChip.choice(
-            key: ValueKey<String>('you-activity-range-${range.name}'),
+          CatchOption(
+            value: range,
             label: switch (range) {
               YouActivityRange.week => l10n.youActivityRange7,
               YouActivityRange.month => l10n.youActivityRange30,
               YouActivityRange.quarter => l10n.youActivityRange90,
             },
-            selected: state.range == range,
-            mode: CatchChipMode.single,
-            size: CatchChipSize.sm,
-            onPressed: () => onRange(range),
           ),
       ],
+      selected: state.range,
+      onChanged: onRange,
     );
-    final stats = CatchStack(
+    final stats = CatchMetricSection(
       key: const ValueKey<String>('you-activity-stats'),
-      direction: CatchStackDirection.row,
-      equal: true,
       children: [
         CatchMetricTile.stat(
           label: l10n.youActivityEvents,
@@ -55,7 +48,8 @@ class YouActivityBody extends StatelessWidget {
         ),
         CatchMetricTile.stat(
           label: l10n.youActivityViews,
-          value: '${state.profileViews}',
+          // A count still being collected is not a zero.
+          value: state.viewsComing ? '–' : '${state.profileViews}',
           note: state.viewsComing
               ? l10n.youActivityViewsComing
               : state.uniqueViewers > 0
@@ -68,10 +62,10 @@ class YouActivityBody extends StatelessWidget {
         ),
       ],
     );
-    final format = switch (state.range.period) {
-      YouActivityPeriod.day => DateFormat('EEE'),
-      YouActivityPeriod.month => DateFormat('MMM'),
-      YouActivityPeriod.week => DateFormat('d MMM'),
+    final dateOf = switch (state.range.period) {
+      YouActivityPeriod.day => AppTimeFormatters.shortWeekday,
+      YouActivityPeriod.month => AppTimeFormatters.shortMonth,
+      YouActivityPeriod.week => AppTimeFormatters.monthDay,
     };
     final tip = switch (state.tip) {
       YouActivityTip.firstEvent => (
@@ -81,10 +75,6 @@ class YouActivityBody extends StatelessWidget {
       YouActivityTip.keepShowingUp => (
         l10n.youActivityTipKeepTitle,
         l10n.youActivityTipKeepBody,
-      ),
-      YouActivityTip.viewsStarting => (
-        l10n.youActivityTipStartingTitle,
-        l10n.youActivityTipStartingBody,
       ),
       null => null,
     };
@@ -118,16 +108,12 @@ class YouActivityBody extends StatelessWidget {
                 YouActivityPeriod.month => l10n.youActivityByMonth,
                 YouActivityPeriod.week => l10n.youActivityByWeek,
               },
-              dividers: CatchSectionPlacement.none,
               children: [
                 CatchBarIndicator.chart(
                   label: l10n.youActivityChartLabel,
                   bars: [
                     for (final (start, count) in state.eventsByPeriod)
-                      CatchBarIndicatorBar(
-                        label: format.format(start),
-                        value: count,
-                      ),
+                      CatchBarIndicatorBar(label: dateOf(start), value: count),
                   ],
                 ),
               ],

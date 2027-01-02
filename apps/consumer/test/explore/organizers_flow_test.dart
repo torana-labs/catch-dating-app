@@ -129,9 +129,8 @@ void main() {
         await tester.pump();
 
         expect(find.byType(CatchScreen), findsOneWidget);
-        expect(find.byType(CatchStateViewport), findsOneWidget);
-        expect(find.byType(CatchSkeleton), findsNothing);
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(CatchSkeleton), findsWidgets);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(find.text('Club not found'), findsNothing);
       },
     );

@@ -3374,7 +3374,7 @@ Every editable canonical control and descriptor instance under production
 recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
 range sliders, toggles, OTP entry, direct and top-bar search fields,
 `CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
-`CatchNumberField`, `CatchMoneyField` and `CatchStepperField` name themselves
+`CatchNumberField`, `CatchMoneyField`, `CatchStepperField` and `PhoneNumberField` name themselves
 with `field:` and take their limits from the form's one map
 (`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
 the name up there; one that saves nothing says why in a `// No contract:`

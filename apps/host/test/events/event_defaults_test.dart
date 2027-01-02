@@ -2,9 +2,9 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -61,10 +61,10 @@ void main() {
           startingPriceMinor: 50000,
         ),
       );
-      expect(find.text('${_symbol(tester, 'NPR')}500'), findsOneWidget);
-      expect(_symbol(tester, 'NPR'), isNot(_symbol(tester, 'INR')));
+      expect(_shown('NPR', '500'), findsOneWidget);
+      expect(_symbol('NPR'), isNot(_symbol('INR')));
 
-      _price(tester).onChanged!(550);
+      await _type(tester, '550');
       expect(saved.single.startingPriceMinor, 55000);
       // Only the price changes: the market currency is not saved for them.
       expect(saved.single.currency, isNull);
@@ -78,7 +78,41 @@ void main() {
           startingPriceMinor: 50000,
         ),
       );
-      expect(find.text('${_symbol(tester, 'INR')}500'), findsOneWidget);
+      expect(_shown('INR', '500'), findsOneWidget);
+    });
+
+    testWidgets('keeps its paise and saves once, when its box is left', (
+      tester,
+    ) async {
+      final saved = await _pumpPrice(
+        tester,
+        marketCurrency: 'INR',
+        preferences: const ManagerEventSetupPreferences(
+          startingPriceMinor: 149950,
+        ),
+      );
+      expect(_shown('INR', '1,499.50'), findsOneWidget);
+      await tester.enterText(_box, '1549.5');
+      await tester.pump();
+      expect(saved, isEmpty);
+      await _leave(tester);
+      expect(saved.single.startingPriceMinor, 154950);
+    });
+
+    testWidgets('can be taken away, and one over the highest says so instead '
+        'of saving', (tester) async {
+      final saved = await _pumpPrice(
+        tester,
+        marketCurrency: 'INR',
+        preferences: const ManagerEventSetupPreferences(
+          startingPriceMinor: 50000,
+        ),
+      );
+      await _type(tester, '1000001');
+      expect(saved, isEmpty);
+      expect(find.text('The highest price is ₹10,00,000'), findsOneWidget);
+      await _type(tester, '');
+      expect(saved.single.startingPriceMinor, isNull);
     });
 
     testWidgets('is in the saved currency, by its own exponent, over the '
@@ -91,9 +125,9 @@ void main() {
           startingPriceMinor: 500,
         ),
       );
-      expect(find.text('${_symbol(tester, 'JPY')}500'), findsOneWidget);
+      expect(_shown('JPY', '500'), findsOneWidget);
 
-      _price(tester).onChanged!(550);
+      await _type(tester, '550');
       expect(saved.single.startingPriceMinor, 550);
       expect(saved.single.currency, 'JPY');
     });
@@ -132,15 +166,28 @@ Future<List<ManagerEventSetupPreferences>> _pumpPrice(
   return saved;
 }
 
-CatchStepper _price(WidgetTester tester) => tester.widget<CatchStepper>(
-  find.byKey(const ValueKey<String>('host-event-defaults-price')),
+final _box = find.descendant(
+  of: find.byKey(const ValueKey<String>('host-event-defaults-price')),
+  matching: find.byType(TextField),
 );
 
-/// The symbol the body shows for [currency] in the app's locale.
-String _symbol(WidgetTester tester, String currency) =>
-    NumberFormat.simpleCurrency(
-      locale: Localizations.localeOf(
-        tester.element(find.byType(HostEventDefaultsBody)),
-      ).toLanguageTag(),
-      name: currency,
-    ).currencySymbol;
+/// The price's box holding [amount] after the sign of [currency].
+Finder _shown(String currency, String amount) => find.byWidgetPredicate(
+  (widget) =>
+      widget is TextField &&
+      widget.controller?.text == amount &&
+      widget.decoration?.prefixText == _symbol(currency),
+);
+
+Future<void> _leave(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+}
+
+Future<void> _type(WidgetTester tester, String price) async {
+  await tester.enterText(_box, price);
+  await _leave(tester);
+}
+
+/// The sign the price's box shows for [currency], from the market data.
+String _symbol(String currency) => fieldCurrency(currency).symbol;

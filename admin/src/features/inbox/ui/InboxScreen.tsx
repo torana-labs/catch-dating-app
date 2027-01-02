@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchAdminLoadBoundary,
@@ -199,7 +200,7 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
       ) : null}
       <CatchSection title="Checks" dividers="none">
         {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="body-small" subtitle={check.detail}
-          trailing={<CatchBadge recipe="status" tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
+          trailing={<CatchBadge tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
       </CatchSection>
     </>
   );
@@ -210,8 +211,7 @@ function timeline(item: InboxItem, journey: readonly JourneyStep[]): CatchSectio
   const steps: CatchSectionStep[] = journey.map((step) => ({
     title: step.title,
     ...(step.detail ? {subtitle: step.detail} : {}),
-    meta: new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"})
-      .format(new Date(step.occurredAt)),
+    meta: weekdayDayMonthTime(step.occurredAt, readerTimeZone),
     state: "done",
     ...(step.tone === "danger" ? {tone: "danger" as const} : step.tone === "warning" ? {tone: "warning" as const} : {}),
   }));
@@ -474,7 +474,7 @@ function DuplicateCheck({review}: {review: ListingReview}) {
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
       <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="body-small"
         subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
-        trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
+        trailing={<CatchBadge tone="warning" label="Check" />} />
       {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="body-small"
         title={candidate.name ?? candidate.organizerId}
         href={`/organizers/${encodeURIComponent(candidate.organizerId)}`}
@@ -521,7 +521,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
   const markets = [{value: "", label: "Choose a launch market"},
     ...launchMarkets.map((market) => ({value: market.id as string, label: market.label as string}))];
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Review ${review.listing.name ?? "listing"}`} subtitle="Inbox"
+    <CatchSheet open onClose={onClose} title={`Review ${review.listing.name ?? "listing"}`} subtitle="Inbox"
       footer={canApprove ? <CatchButton label={controller.isApproving ? "Publishing" : "Approve and publish unclaimed"}
         onPressed={ready && !controller.isApproving ? () => void controller.approveListing({
           listingWorkItemId: review.listingWorkItemId, contentHash: review.listing.contentHash, name: name.trim(), publicSlug, marketId,
@@ -607,7 +607,7 @@ function FillInSheet({controller, item, title, name: startName, onSubmit, onClos
     if (done) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={controller.leadsOnly ? "Website leads" : "Inbox"}
+    <CatchSheet open onClose={onClose} title={title} subtitle={controller.leadsOnly ? "Website leads" : "Inbox"}
       footer={<CatchButton label={controller.isFillingIn ? "Saving" : "Build a new listing"}
         onPressed={ready && !controller.isFillingIn ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -622,8 +622,7 @@ function FillInSheet({controller, item, title, name: startName, onSubmit, onClos
   );
 }
 
-const eventWhen = (iso: string) => new Date(iso).toLocaleString("en-IN",
-  {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata"});
+const eventWhen = (iso: string) => dateTime(iso, "Asia/Kolkata");
 
 /** Publishing puts one imported event on the organizer's page, read-only: guests still book on the source page. */
 function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
@@ -640,7 +639,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
   const reasons = eventCheckReasons(event);
   const request = blocked ? null : listingEventPublishRequest(event, intakeRequestId, form);
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
+    <CatchSheet open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
       footer={blocked ? undefined : <CatchButton label={controller.isPublishingEvent ? "Publishing" : "Publish on the organizer's page"}
         onPressed={request && !controller.isPublishingEvent ? () => void controller.publishEvent(request, title) : null} />}>
       <CatchStack gap={28}>

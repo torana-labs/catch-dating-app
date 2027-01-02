@@ -77,7 +77,7 @@ function EventHeading({view, onShare}: {view: EventPageView; onShare?: () => voi
       </CatchStack>
       <CatchText as="h1" id="event-title" variant="page-title">{view.title}</CatchText>
       {view.womenLed ? (
-        <CatchStack direction="row"><CatchBadge label={organizerPageCopy.labels.womenLed} size="md" tone="brand" /></CatchStack>
+        <CatchStack direction="row"><CatchBadge label={organizerPageCopy.labels.womenLed} /></CatchStack>
       ) : null}
     </CatchStack>
   );

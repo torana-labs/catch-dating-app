@@ -31,20 +31,21 @@ const EDITABLE_SYMBOLS = new Set([
   "toggle",
   "directToggle",
   "settingRow",
+  "choiceRow",
   "otpCodeField",
   "formCustomRow",
   "formMultiChoiceRow",
   "formSingleChoiceRow",
   "formTextRow",
-  "selfProfileSingleChoiceDescriptor",
   "textField",
   "numberField",
   "moneyField",
   "stepperField",
+  "phoneField",
 ]);
 
 /** Fields that find their limits in the form above them, by the name they give. */
-const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField"]);
+const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField", "phoneField"]);
 
 export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
   const callsites = [];
@@ -159,6 +160,10 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "settingRow",
     },
     {
+      expression: /CatchChoiceRow\s*\(/g,
+      symbol: () => "choiceRow",
+    },
+    {
       expression: /CatchFormTextRow(?:<[^>]+>)?\s*\(/g,
       symbol: () => "formTextRow",
     },
@@ -175,6 +180,10 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "formMultiChoiceRow",
     },
     {
+      expression: /\bPhoneNumberField\s*\(/g,
+      symbol: () => "phoneField",
+    },
+    {
       expression: /CatchTextField(?:\.paragraph)?\s*\(/g,
       symbol: () => "textField",
     },
@@ -189,10 +198,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
     {
       expression: /CatchStepperField\s*\(/g,
       symbol: () => "stepperField",
-    },
-    {
-      expression: /SelfProfileSingleChoiceFieldRowDescriptor(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "selfProfileSingleChoiceDescriptor",
     },
   ];
   for (const pattern of patterns) {
@@ -255,8 +260,7 @@ function isBound(entry) {
   }
   if (
     entry.symbol === "formSingleChoiceRow" ||
-    entry.symbol === "formMultiChoiceRow" ||
-    entry.symbol === "selfProfileSingleChoiceDescriptor"
+    entry.symbol === "formMultiChoiceRow"
   ) {
     return entry.contract != null && entry.contractValue != null;
   }

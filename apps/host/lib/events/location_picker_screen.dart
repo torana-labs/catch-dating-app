@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/places_repository.dart'
     show PlaceAutocompleteSuggestion;
 import 'package:catch_host_app/events/location_picker_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -167,7 +168,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             child: SafeArea(
               bottom: false,
               child: MapPickerSearchRow(
-                onBack: () => Navigator.of(context).maybePop(),
+                onBack: () => hostWorkspaceBack(context),
                 searchPanel: PlaceSearchSection(
                   controller: _searchController,
                   suggestions: _suggestions,
@@ -190,7 +191,8 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                 hasSelection: _selected != null,
                 onConfirm: _selected == null || _pendingSuggestion != null
                     ? null
-                    : () => Navigator.of(context).pop(
+                    : () => hostWorkspaceDone(
+                        context,
                         LocationPickerResult(
                           coordinate: _selected!,
                           name: _selectedLabel,
@@ -395,20 +397,11 @@ class MapPickerSearchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: CatchTopBarTokens.controlGap,
       children: [
-        CatchIconAction(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          backgroundColor: t.surface.withValues(
-            alpha: CatchOpacity.locationPickerTopChromeFill,
-          ),
-          onPressed: onBack,
-          child: CatchIcon(CatchIcons.back, size: CatchIconSize.md),
-        ),
-        gapW12,
+        CatchTopBarBackAction(CatchTopBarBack(onPressed: onBack)),
         Expanded(child: searchPanel),
       ],
     );
@@ -440,34 +433,40 @@ class PlaceSearchSection extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title:
-                context.l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
-            contract:
-                CatchContractConstraints.placesAutocompleteCallablePayloadInput,
-            labelMode: CatchFieldLabelTextMode.hidden,
-            controller: controller,
-            onChanged: onChanged,
-            textInputAction: TextInputAction.search,
-            textCapitalization: TextCapitalization.words,
-            placeholder: context
-                .l10n
-                .eventsLocationPickerScreenPlaceholderSearchForAMeeting,
-            errorText: errorText,
-            size: CatchFieldSize.floating,
-            leading: CatchIcon(CatchIcons.search, size: CatchIconSize.md),
-            suffixText: stateText,
-            trailing: isPending
-                ? const Center(
-                    child: SizedBox.square(
-                      dimension: CatchIconSize.md,
-                      child: CatchLoadingIndicator(),
-                    ),
-                  )
-                : null,
-            showClearButton: !isPending,
+        // The map shows through a bare field, so it sits on the surface its
+        // suggestions have.
+        CatchSurface(
+          block: CatchSurfaceBlock.floating,
+          padding: CatchSurfacePadding.none,
+          child: CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(context.l10n),
+              title:
+                  context.l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
+              contract: CatchContractConstraints
+                  .placesAutocompleteCallablePayloadInput,
+              labelMode: CatchFieldLabelTextMode.hidden,
+              controller: controller,
+              onChanged: onChanged,
+              textInputAction: TextInputAction.search,
+              textCapitalization: TextCapitalization.words,
+              placeholder: context
+                  .l10n
+                  .eventsLocationPickerScreenPlaceholderSearchForAMeeting,
+              errorText: errorText,
+              size: CatchFieldSize.floating,
+              leading: CatchIcon(CatchIcons.search, size: CatchIconSize.md),
+              suffixText: stateText,
+              trailing: isPending
+                  ? const Center(
+                      child: SizedBox.square(
+                        dimension: CatchIconSize.md,
+                        child: CatchLoadingIndicator(),
+                      ),
+                    )
+                  : null,
+              showClearButton: !isPending,
+            ),
           ),
         ),
         if (suggestions.isNotEmpty) ...[

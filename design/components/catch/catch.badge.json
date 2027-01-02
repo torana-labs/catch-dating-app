@@ -19,11 +19,11 @@
     "StatusBadge",
     "StatusChip",
     "StatusPill",
-    "MetaBadge"
+    "MetaBadge",
+    "PrivacyBadge"
   ],
   "absorbs": [
-    "CatchCountBadge",
-    "CatchPrivacyBadge"
+    "CatchCountBadge"
   ],
   "summary": "A few words of status on a pale pill, 22 tall, in one text role with no outline.",
   "dart": {
@@ -45,14 +45,10 @@
       "exportName": "Contract",
       "states": [
         "metadata",
-        "functional",
+        "system-tones",
         "semantic-tones",
-        "status",
-        "solid",
-        "live",
-        "on-dark",
-        "privacy",
-        "optional-field",
+        "on-tile",
+        "on-color",
         "icon",
         "dark",
         "truncated"
@@ -60,17 +56,20 @@
       "flutterStates": [
         {
           "states": [
-            "system-tones",
+            "solid",
+            "live",
+            "privacy",
+            "optional-field",
             "system-solid",
             "system-format",
             "system-dot",
             "system-outline"
           ],
-          "reason": "The system badge (info, social and format tones, dot, dashed outline) is drawn by the apps only; the web keeps the named recipes until a web screen needs one of these."
+          "reason": "No web page needs a solid, live, dotted, dashed or event-coloured badge yet; the web adds one on first need."
         }
       ]
     },
-    "notes": "React keeps the older named recipes (functional, solid, onDark, privacy, status), the md and action sizes and the brand, gold and affinity tones until the website and Admin move to the one badge of the apps. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
+    "notes": "The same badge as in the apps: one size, one text role, six tones, and a neutral fill taken from what it sits on. React takes label, tone and icon."
   },
   "design": {
     "figma": {

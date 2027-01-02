@@ -4,12 +4,12 @@
       "routes": [
         "hostInboxScreen"
       ],
-      "file": "apps/host/lib/people/messages_screen.dart",
-      "symbol": "_HostMessagesScreenState",
+      "file": "apps/host/lib/people/group_thread_screen.dart",
+      "symbol": "HostGroupThreadScreen",
       "family": "root",
       "expression": "CatchScreen",
-      "bodyGeometry": "standard",
-      "topEdge": "safe-area"
+      "bodyGeometry": "full-bleed",
+      "topEdge": "route-chrome"
     },
     {
       "routes": [
@@ -34,5 +34,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "The inbox route keeps a conversation on a phone and Sends, each a CatchScreen; a plain inbox link redirects to the People screen's Messages view, and setup remains a pushed route."
+  "reason": "On a phone the inbox route opens a group thread or a person's conversation, each a CatchScreen.thread whose composer takes the place of the tab bar, and Sends. HostConversationScreen is also the pane beside the list, so the group thread is the registered thread frame. A plain inbox link redirects to the People screen's Messages view, and setup remains a pushed route."
 }

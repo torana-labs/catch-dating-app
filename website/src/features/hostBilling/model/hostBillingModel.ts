@@ -1,3 +1,4 @@
+import {monthDay, monthDayYear, monthYearLong} from "@catch/web-data/dates";
 import {formatHomeAmount} from "@catch/web-data/money";
 import {interpolateContent as fill} from "@content/interpolate";
 import {hostBillingCopy as copy} from "../../../content/hostBilling";
@@ -147,12 +148,10 @@ export function parseBills(value: unknown): Bill[] {
 }
 
 const india = "Asia/Kolkata";
-const dayFormat = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric", timeZone: india});
-const dayNoYear = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: india});
 
 /** A date in India time: 19 Nov 2026. */
 export function dayLabel(atMillis: number): string {
-  return dayFormat.format(atMillis);
+  return monthDayYear(atMillis, india);
 }
 
 /** Paise as rupees, Indian grouping: ₹10,000, or ₹1,500.50 with paise. */
@@ -166,11 +165,10 @@ export function percent(basisPoints: number): string {
 /** A bill's period: 9 Nov – 8 Dec 2026 for a cycle, October 2026 for a month. */
 export function billPeriod(bill: Bill): string {
   if (bill.periodKind === "cycle" && bill.periodStartMillis !== null && bill.periodEndMillis !== null) {
-    return `${dayNoYear.format(bill.periodStartMillis)} – ${dayFormat.format(bill.periodEndMillis - 1)}`;
+    return `${monthDay(bill.periodStartMillis, india)} – ${monthDayYear(bill.periodEndMillis - 1, india)}`;
   }
   const [year, month] = bill.month.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-IN", {month: "long", year: "numeric", timeZone: "UTC"})
-    .format(Date.UTC(year, (month || 1) - 1, 15));
+  return monthYearLong(Date.UTC(year, (month || 1) - 1, 15), "UTC");
 }
 
 export function isOverdue(bill: Bill, nowMillis: number): boolean {

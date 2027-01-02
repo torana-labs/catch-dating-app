@@ -53,8 +53,3 @@ String? chatEmptyThreadMessageFor(
   ChatConversationContext.crossPathsEventPlan => l10n.chatEmptyPlan,
   ChatConversationContext.match => null,
 };
-
-String chatShareCardTitleFor(Event? event) {
-  if (event == null) return 'After the event';
-  return 'After ${event.eventFormat.eventTitleLabel.toLowerCase()}';
-}

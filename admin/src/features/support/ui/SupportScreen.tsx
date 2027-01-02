@@ -1,3 +1,4 @@
+import {monthDayTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -164,9 +165,7 @@ const linkKinds: Record<SupportDetail["conversation"]["links"][number][
 };
 
 function timeLabel(ms: number): string {
-  return new Date(ms).toLocaleString("en-GB", {day: "numeric",
-    month: "short", hour: "numeric", minute: "2-digit",
-    timeZone: "Asia/Kolkata"});
+  return monthDayTime(ms, "Asia/Kolkata");
 }
 
 function ConversationDetail({

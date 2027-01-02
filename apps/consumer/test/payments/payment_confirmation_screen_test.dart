@@ -46,7 +46,7 @@ void main() {
       );
 
       expect(find.text("You're in."), findsOneWidget);
-      expect(find.text('Booking confirmed'), findsOneWidget);
+      expect(find.text('Booked'), findsOneWidget);
       expect(find.text('TK-0001-AA'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_ABC123'), findsOneWidget);

@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_create_step_basics",
+    "host_create_step_basics_formats",
     "host_create_step_basics_new",
     "host_create_step_when",
     "host_create_step_when_calendar",
@@ -11,6 +12,7 @@
     "host_create_step_when_end_date",
     "host_create_step_tickets",
     "host_create_step_plan",
+    "host_create_step_plan_clear",
     "host_create_step_plan_still_to_set",
     "host_create_whats_left",
     "host_create_step_share",

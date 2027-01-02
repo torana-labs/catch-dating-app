@@ -17,19 +17,16 @@ class ProfileEditor extends ConsumerWidget {
     super.key,
     required this.user,
     required this.uploadState,
-    required this.builder,
   });
 
   final UserProfile user;
   final PhotoUploadState uploadState;
-  final ProfileTabBodyBuilder builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ProfileTabBody(
       user: user,
       uploadState: uploadState,
-      builder: builder,
       saver: ProfileFieldSaver(
         saveFields: (patch) => ProfileEditController.saveFieldsMutation.run(
           ref,
@@ -51,13 +48,6 @@ class ProfileEditor extends ConsumerWidget {
           photo: request.photo,
           canDelete: request.canDelete,
         ),
-      ),
-      onDeletePhoto: (intent) => unawaited(
-        PhotoUploadController.uploadPhotoMutation.run(ref, (tx) async {
-          await tx
-              .get(photoUploadControllerProvider.notifier)
-              .deletePhoto(intent.index);
-        }),
       ),
       onReorderPhoto: (intent) => unawaited(
         PhotoUploadController.uploadPhotoMutation.run(ref, (tx) async {

@@ -1,16 +1,18 @@
+import 'dart:async';
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,11 +23,16 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
     required this.uid,
     this.initialProfile,
     this.sharedRunTitle,
+    this.onEditOwn,
   });
 
   final String uid;
   final PublicProfile? initialProfile;
   final String? sharedRunTitle;
+
+  /// Opens profile editing from the viewer's own profile; null where the app
+  /// has no such page.
+  final VoidCallback? onEditOwn;
 
   @override
   ConsumerState<PublicProfileScreen> createState() =>
@@ -84,29 +91,16 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       }
     }
 
-    Future<void> report(PublicProfile profile) async {
-      final reason = await showCatchBottomSheet<String>(
-        context: context,
-        builder: (context) => SafeArea(
-          child: PublicProfileReportSheet(
-            profileName: profile.name,
-            onReasonSelected: (reason) => Navigator.of(context).pop(reason),
-          ),
-        ),
-      );
-      if (reason == null) return;
-      if (!context.mounted) return;
-
-      try {
-        await PublicProfileController.reportUserMutation.run(ref, (tx) async {
-          await tx
-              .get(publicProfileControllerProvider.notifier)
-              .reportUser(targetUserId: profile.uid, reasonCode: reason);
-        });
-      } catch (_) {
-        return;
-      }
-    }
+    Future<void> report(PublicProfile profile) => showPersonReportSheet(
+      context,
+      name: profile.name,
+      onSend: (reason) => PublicProfileController.reportUserMutation.run(
+        ref,
+        (tx) => tx
+            .get(publicProfileControllerProvider.notifier)
+            .reportUser(targetUserId: profile.uid, reason: reason),
+      ),
+    );
 
     ref.listen(PublicProfileController.blockUserMutation, (previous, current) {
       if (previous?.isPending == true && current.isSuccess) {
@@ -119,7 +113,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 ),
           );
         }
-        Navigator.of(context).maybePop();
+        CatchWorkspaceBackScope.goBack(context);
       }
     });
 
@@ -137,10 +131,8 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [
-        PublicProfileController.blockUserMutation,
-        PublicProfileController.reportUserMutation,
-      ],
+      // A report that fails says so in its own sheet.
+      mutations: [PublicProfileController.blockUserMutation],
     );
     final safety = screenState.enableSafetyActions && profile != null;
     return CatchRoot(
@@ -154,7 +146,12 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               screenState.title(context.l10n) ??
               (_headerPassed ? profile?.name : null),
           back: const CatchTopBarBack(),
-          action: screenState.showSafetyActions
+          action: screenState.isOwn && widget.onEditOwn != null
+              ? CatchTopBarAction(
+                  label: context.l10n.publicProfileOwnEdit,
+                  onPressed: widget.onEditOwn,
+                )
+              : screenState.showSafetyActions
               ? CatchTopBarAction(
                   label:
                       context.l10n.publicProfilePublicProfileScreenLabelReport,
@@ -178,6 +175,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           child: PublicProfileScreenBody(
             state: screenState,
             headerKey: _headerKey,
+            onBack: () => unawaited(Navigator.of(context).maybePop()),
             onRetry:
                 screenState.retryIntent ==
                     PublicProfileRetryIntent.reloadProfile
@@ -198,11 +196,15 @@ class PublicProfileScreenBody extends StatelessWidget {
     required this.state,
     this.headerKey,
     this.onRetry,
+    this.onBack,
   });
 
   final PublicProfileScreenState state;
   final Key? headerKey;
   final VoidCallback? onRetry;
+
+  /// Leaves a profile that is gone.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -220,13 +222,16 @@ class PublicProfileScreenBody extends StatelessWidget {
       case PublicProfileRouteStatus.unavailable:
         return CatchPane(
           child: CatchEmptyState(
-            icon: CatchIcons.personRemoved,
+            icon: CatchIcons.noResults,
             title: context
                 .l10n
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            message: context
-                .l10n
-                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
+            actions: [
+              CatchButton(
+                label: context.l10n.sharedActionGoBack,
+                onPressed: onBack,
+              ),
+            ],
           ),
         );
       case PublicProfileRouteStatus.ready:
@@ -262,93 +267,6 @@ class PublicProfileBody extends StatelessWidget {
       headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,
-    );
-  }
-}
-
-class PublicProfileReportSheet extends StatelessWidget {
-  const PublicProfileReportSheet({
-    super.key,
-    required this.profileName,
-    required this.onReasonSelected,
-  });
-
-  final String profileName;
-  final ValueChanged<String> onReasonSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchSheet(
-      title: context.l10n
-          .publicProfilePublicProfileScreenTitleReportProfilename(
-            profileName: profileName,
-          ),
-      padding: CatchInsets.contentBlock,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelHarassmentOrAbuse,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelInappropriateContent,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyInappropriateContent,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelOtherSafetyConcern,
-            value:
-                context.l10n.publicProfilePublicProfileScreenVisiblecopyOther,
-            onSelected: onReasonSelected,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class PublicProfileReportReasonTile extends StatelessWidget {
-  const PublicProfileReportReasonTile({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onSelected,
-  });
-
-  final String label;
-  final String value;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
-        title: label,
-        icon: CatchIcons.flag,
-        onTap: () => onSelected(value),
-      ),
     );
   }
 }

@@ -4926,20 +4926,6 @@
         "unit": "px"
       }
     },
-    "statusHorizontalPadding": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
-        "unit": "px"
-      }
-    },
-    "statusVerticalPadding": {
-      "$type": "dimension",
-      "$value": {
-        "value": 2,
-        "unit": "px"
-      }
-    },
     "pageGutter": {
       "$type": "dimension",
       "$value": "{space.s5}"
@@ -5525,58 +5511,6 @@
             0.9882352941
           ],
           "hex": "#E3E6FC"
-        }
-      },
-      "tagCoral": {
-        "$type": "color",
-        "$description": "The coral soft tag's fill: where an event is sold when it is on Catch (the WebOrgV2 board's .src catch). Day only; the board draws it on white.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9921568627,
-            0.9058823529,
-            0.8745098039
-          ],
-          "hex": "#FDE7DF"
-        }
-      },
-      "tagCoralInk": {
-        "$type": "color",
-        "$description": "The coral soft tag's text (the WebOrgV2 board's .src catch).",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.5411764706,
-            0.1843137255,
-            0.0705882353
-          ],
-          "hex": "#8A2F12"
-        }
-      },
-      "tagIndigo": {
-        "$type": "color",
-        "$description": "The indigo soft tag's fill: where an imported event is sold, such as Luma (the WebOrgV2 board's .src luma). Day only; the board draws it on white.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9254901961,
-            0.9215686275,
-            0.9921568627
-          ],
-          "hex": "#ECEBFD"
-        }
-      },
-      "tagIndigoInk": {
-        "$type": "color",
-        "$description": "The indigo soft tag's text (the WebOrgV2 board's .src luma).",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.2274509804,
-            0.2470588235,
-            0.6196078431
-          ],
-          "hex": "#3A3F9E"
         }
       },
       "compareUs": {
@@ -9108,29 +9042,6 @@
         }
       },
       "badge": {
-        "$description": "Deprecated alias of typography.role.labelBadge; P7 deletes it.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{typography.role.labelBadge.family}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelBadge.size}"
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": "{typography.role.labelBadge.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": "{typography.role.labelBadge.weight}"
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelBadge.tracking}"
-        }
-      },
-      "badgeCaps": {
         "$description": "Deprecated alias of typography.role.labelBadge; P7 deletes it.",
         "family": {
           "$type": "fontFamily",

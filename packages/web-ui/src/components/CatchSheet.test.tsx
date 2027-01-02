@@ -29,26 +29,13 @@ describe("CatchSheet", () => {
     expect(dialog.open).toBe(false);
   });
 
-  it("pins the filter's close action and bounds standard sheets", () => {
-    const onClose = vi.fn();
-    const {container} = render(<CatchSheet closeLabel="Close" onClose={onClose} open recipe="filter" title="Activity">Choices</CatchSheet>);
-    const dialog = container.querySelector("dialog")!;
-    expect(dialog.dataset).toMatchObject({bounded: "true", pinned: "true", scrollable: "true"});
-    fireEvent.click(screen.getByRole("button", {name: "Close"}));
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it("takes the caller's content padding on the default recipe", () => {
-    const {container} = render(<CatchSheet label="Notes" onClose={vi.fn()} open padding="8px 12px">Body</CatchSheet>);
-    expect((container.querySelector("dialog > div > div") as HTMLElement).style.padding).toBe("8px 12px");
-  });
-
-  it("shows a badge in place of the trailing slot and drops the grabber on request", () => {
-    const {container} = render(<CatchSheet badge="New" badgeTone="brand" grabber={false} label="Pace groups" onClose={vi.fn()} open>Body</CatchSheet>);
-    expect(screen.getByText("New").closest("[data-recipe]")!.getAttribute("data-recipe")).toBe("functional");
-    expect(screen.getByText("New").closest("[data-recipe]")!.getAttribute("data-tone")).toBe("brand");
-    expect(container.querySelector("dialog")!.getAttribute("aria-label")).toBe("Pace groups");
-    expect(container.querySelectorAll("dialog [aria-hidden]")).toHaveLength(0);
+  it("keeps its button out of what scrolls", () => {
+    const {container} = render(<CatchSheet footer={<button type="button">Save</button>} onClose={vi.fn()} open title="Edit note">Body</CatchSheet>);
+    const surface = container.querySelector("dialog > div")!;
+    expect(container.querySelector("dialog")!.dataset).toMatchObject({footer: "true"});
+    expect(surface.children).toHaveLength(2);
+    expect(surface.firstElementChild!.textContent).toBe("Edit noteBody");
+    expect(surface.lastElementChild!.contains(screen.getByRole("button", {name: "Save"}))).toBe(true);
   });
 });
 

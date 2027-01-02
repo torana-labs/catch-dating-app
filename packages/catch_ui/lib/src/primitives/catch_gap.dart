@@ -15,7 +15,6 @@ const gapH14 = SizedBox(height: CatchSpacing.micro14);
 const gapH16 = SizedBox(height: CatchSpacing.s4);
 const gapH20 = SizedBox(height: CatchSpacing.s5);
 const gapH24 = SizedBox(height: CatchSpacing.s6);
-const gapH32 = SizedBox(height: CatchSpacing.s8);
 
 // Horizontal gaps.
 const gapW2 = SizedBox(width: CatchSpacing.micro2);

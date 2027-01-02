@@ -1,6 +1,5 @@
-import {activeMarket} from "@content/markets";
+import {readerTimeZone, time as timeOf} from "@catch/web-data/dates";
 
-const locale = activeMarket.locale;
 const ordinal = (place: number) => {
   const tens = place % 100;
   const suffix = tens >= 11 && tens <= 13 ? "th" : ["th", "st", "nd", "rd"][place % 10] ?? "th";
@@ -8,7 +7,7 @@ const ordinal = (place: number) => {
 };
 // A time never breaks between its number and "am" or "pm".
 const time = (millis: number) =>
-  new Intl.DateTimeFormat(locale, {hour: "numeric", minute: "2-digit"}).format(millis).replace(/\s/gu, "\u00a0");
+  timeOf(millis, readerTimeZone).replace(" ", "\u00a0");
 
 /** Words the guest page, the judge's page and the big screen share for one event's matches or stage turns. */
 export const eventBoardCopy = {

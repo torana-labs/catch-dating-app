@@ -160,7 +160,7 @@ export async function planHostedCaptures({sourceDir, sourceSha, repository, even
   }
   let nativeChanged = false;
   if (nightly) {
-    // Linux cannot see the macOS font or image, so the nightly asks the probe.
+    // Linux cannot see the macOS font or image, so this run asked the probe.
     // Unknown counts as changed: fail closed and render everything.
     const reused = captures.filter(capture => !renderIds.includes(capture.id)).map(capture => {
       try { return readProvenance(fs.readFileSync(path.join(root, capture.sourcePath))); } catch { return null; }

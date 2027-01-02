@@ -19,7 +19,7 @@ TextStyle buildStyle() {
     test('does not flag semantic CatchTextStyles calls', () {
       final invocation = _methodInvocation('''
 TextStyle buildStyle(BuildContext context) {
-  return CatchTextStyles.titleL(context);
+  return CatchTextStyles.cardTitle(context);
 }
 ''');
 

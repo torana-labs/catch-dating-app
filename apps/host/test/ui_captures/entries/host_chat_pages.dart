@@ -16,10 +16,15 @@ import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../shared/host_routed_shell_capture.dart';
 
 const _uid = 'capture-host';
 const _eventId = 'long-monsoon-trivia';
@@ -111,6 +116,60 @@ EventChatState _quietRoom() => EventChatState(
   nextBeforeSequence: null,
   receivedAt: DateTime(2026, 10, 27, 16),
   serverTimeMillis: DateTime(2026, 10, 27, 16).millisecondsSinceEpoch,
+);
+
+/// The room on the day: the host's announcement, two guests and the host's
+/// ordinary answer.
+EventChatState _busyRoom() {
+  final quiet = _quietRoom();
+  EventChatMessage says(
+    int sequence,
+    String uid,
+    String name,
+    String text, {
+    String kind = 'message',
+  }) => EventChatMessage(
+    messageId: 'message-$sequence',
+    sequence: sequence,
+    sentAt: DateTime(2026, 10, 27, 15, sequence),
+    senderUid: uid,
+    senderName: name,
+    available: true,
+    kind: kind,
+    text: text,
+    reply: null,
+    reactionCounts: const {},
+    myReaction: null,
+    myReactionRevision: 0,
+  );
+  return EventChatState(
+    uid: quiet.uid,
+    access: quiet.access,
+    messages: [
+      says(
+        1,
+        _uid,
+        'Meher Shah',
+        'Doors open at eight. Tables fill up quickly, so come a little early.',
+        kind: 'announcement',
+      ),
+      says(12, _guestUid, 'Lakshmi Venkataraman', 'Is there parking nearby?'),
+      says(14, 'guest-1', 'Dev Patel', 'Behind the hall, last time I came.'),
+      says(20, _uid, 'Meher Shah', 'Yes, behind the hall. See you tonight!'),
+    ],
+    typing: const [],
+    nextBeforeSequence: null,
+    receivedAt: quiet.receivedAt,
+    serverTimeMillis: quiet.serverTimeMillis,
+  );
+}
+
+/// The room as a host opens it, inside the app's own shell: a bar that covers
+/// its composer shows here.
+Widget _inShell() => const HostRoutedShellCapture(
+  initialLocation: '/host/events',
+  activeIndex: 1,
+  child: EventChatScreen(eventId: _eventId),
 );
 
 class _Chat extends EventChatController {
@@ -375,6 +434,39 @@ final hostChatPageCaptures = <ScreenCaptureEntry>[
       () async => throw StateError('Profile could not load'),
     ),
     builder: (context) => const EventProfileScreen(eventId: _eventId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_chat',
+    routeIds: const <String>['eventChatScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _chat(() async => _busyRoom()),
+    builder: (context) => _inShell(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_chat_menu',
+    routeIds: const <String>['eventChatScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _chat(() async => _busyRoom()),
+    builder: (context) => _inShell(),
+    drive: (tester) async {
+      await tester.tap(find.byKey(const ValueKey('event-chat-menu')));
+      await pumpFeatureUi(tester);
+    },
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_chat_announcing',
+    routeIds: const <String>['eventChatScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _chat(() async => _busyRoom()),
+    builder: (context) => _inShell(),
+    drive: (tester) async {
+      await tester.tap(find.byKey(const ValueKey('event-chat-announce')));
+      await pumpFeatureUi(tester);
+    },
   ),
   ScreenCaptureEntry(
     id: 'host_event_chat_empty',
