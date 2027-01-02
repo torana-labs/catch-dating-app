@@ -50,6 +50,21 @@ describe("CatchTable", () => {
     expect(within(list).getByText("Weekly social nights")).toBeTruthy();
   });
 
+  it("lets a column choose its place in a phone's row, and marks no row there", () => {
+    const placed = [
+      {key: "event", label: "Event", kind: "title"}, {key: "when", label: "When", onPhone: "line"},
+      {key: "status", label: "Status", onPhone: "end"}, {key: "city", label: "City"},
+    ] as const;
+    const {container} = render(<CatchViewport sizeClass="compact"><CatchTable columns={placed} label="Events" onRowPressed={() => undefined}
+      rows={[{id: "a", event: {title: "Padel mixer", subtitle: "Harbour Padel"}, when: {text: "Wed, 7:00 PM"}, status: {text: "Full"}, city: "Mumbai"}]}
+      selectedKey="a" /></CatchViewport>);
+    const row = screen.getByRole("listitem");
+    expect(row.textContent).toContain("Harbour Padel · Wed, 7:00 PM");
+    expect(row.textContent).toContain("Full");
+    expect(row.textContent).not.toContain("Mumbai");
+    expect(container.querySelector("[aria-current], [aria-selected='true']")).toBeNull();
+  });
+
   it("keeps the second of two columns on phones when the title has its own second line", () => {
     render(<CatchViewport sizeClass="compact"><CatchTable label="Bookings" rows={[{id: "a", who: {title: "Kavya Rao", subtitle: "Sunday, 11:00"}, state: "To confirm"}]}
       columns={[{key: "who", label: "Host", kind: "title"}, {key: "state", label: "State"}]} /></CatchViewport>);

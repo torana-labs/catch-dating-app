@@ -268,8 +268,9 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
     dock = <CatchDock recipe="pane" primary={{label: "Back in the inbox", isLoading: busy, onPressed: () => void controller.updateItem({
       itemId: item.itemId, action: "reopen", assigneeUid: null, snoozedUntil: null, note: null}, "It's back in the inbox.")}} />;
   } else if (canWork) {
-    const next = controller.nextItem ? `Then ${controller.nextItem.title}` :
-      controller.totals ? "Then the inbox is clear" : "Then back to the inbox";
+    const after = controller.nextItem ? controller.nextItem.title :
+      controller.totals ? "the inbox is clear" : "back to the inbox";
+    const next = `Then ${after}`;
     if (item.type === "claim" && canDecideClaim) {
       dock = <CatchDock recipe="pane"
         primary={{label: "Approve claim", isLoading: busy, onPressed: evidence && !approvalIssue && noteText ? () => void controller.decideClaim({
@@ -287,7 +288,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
           requestId: item.sourceId, decision: "reject", note: noteText}) : null}}
         secondary={{label: "Snooze a day", onPressed: snooze}}
         note={{label: "Note for the owner", placeholder: "What you checked", value: note, onChanged: setNote, required: true}}
-        next={`Only the owner approves claims · ${next.toLowerCase()}`} />;
+        next={`Only the owner approves claims · then ${after}`} />;
     } else if (item.type === "access") {
       dock = <CatchDock recipe="pane"
         primary={{label: "Approve", isLoading: busy, onPressed: noteText ? () => void controller.decideAccess({
@@ -305,7 +306,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
         danger={{label: "Cancel it", onPressed: noteText ? settle("cancel") : null}}
         secondary={holdIt}
         note={{label: "Note for the record", placeholder: "Why. Required to cancel.", value: note, onChanged: setNote}}
-        next={`Confirm on WhatsApp first · ${next.toLowerCase()}`} /> :
+        next={`Confirm on WhatsApp first · then ${after}`} /> :
         <CatchDock recipe="pane" primary={holdIt} next="Only an admin or the owner can confirm or cancel a walkthrough" />;
     } else if (item.type === "enquiry" || item.type === "lead") {
       // One main step at a time: link the host just picked, or answer them, or finish.
@@ -322,11 +323,11 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
         secondary={{label: holdIt.label, onPressed: holdIt.onPressed}}
         note={isLead ? {label: "What you replied", placeholder: "Sent the guide on WhatsApp. Required to close.", value: note, onChanged: setNote} :
           {label: "Note for the record", placeholder: "Why it's not a fit. Required to close.", value: note, onChanged: setNote}}
-        next={lead.chosen ? `Linking opens a deal in Sales; it doesn't approve a claim · ${next.toLowerCase()}` :
-          item.firstReply ? next : `Reply on WhatsApp first · ${next.toLowerCase()}`} />;
+        next={lead.chosen ? `Linking opens a deal in Sales; it doesn't approve a claim · then ${after}` :
+          item.firstReply ? next : `Reply on WhatsApp first · then ${after}`} />;
     } else if (item.type === "takedown") {
       // A listing request takes its own fixed steps in the panel below; here it can be picked up or snoozed.
-      dock = <CatchDock recipe="pane" primary={holdIt} next={`Reply by email; nothing is sent for you · ${next.toLowerCase()}`} />;
+      dock = <CatchDock recipe="pane" primary={holdIt} next={`Reply by email; nothing is sent for you · then ${after}`} />;
     } else if (item.type === "event") {
       const ref = item.listingEvent ?? null;
       dock = <CatchDock recipe="pane"
