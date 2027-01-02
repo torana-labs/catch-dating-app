@@ -839,6 +839,7 @@
   "OrganizerClaimVerificationOptionsCallableResponse",
   "ConfirmOrganizerClaimVerificationCallablePayload",
   "ConfirmOrganizerClaimVerificationCallableResponse",
+  "ConfirmProgramWhatsappCallablePayload",
   "AdminDecideOrganizerClaimCallablePayload",
   "SendEventBroadcastCallablePayload",
   "SendEventBroadcastCallableResponse",
