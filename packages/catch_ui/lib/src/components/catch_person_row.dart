@@ -35,10 +35,6 @@ class CatchPersonRow extends StatelessWidget {
     this.semanticLabel,
   }) : _picks = false,
        assert(
-         support == null || preview == null,
-         'A person row has a line about them or what they wrote, not both.',
-       ),
-       assert(
          secondAction == null || action != null,
          'A second action follows a first one.',
        ),
@@ -81,7 +77,8 @@ class CatchPersonRow extends StatelessWidget {
   /// A line about them. It wraps and is never cut.
   final String? support;
 
-  /// What they wrote last, on two lines at most: the rest is behind the row.
+  /// What they wrote, on two lines at most, over the [support]: the rest is
+  /// behind the row.
   final String? preview;
   final CatchIndexRowBadge? badge;
 

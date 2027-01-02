@@ -33,10 +33,8 @@ class HostApplicationSortRow extends StatelessWidget {
     final answers = hostFormEntryAnswers(entry);
     return CatchPersonRow(
       name: name,
-      support: [
-        if (answers.isNotEmpty) answers,
-        hostFormAgo(l10n, entry.submittedAt, now),
-      ].join('\n'),
+      preview: answers.isEmpty ? null : answers,
+      support: hostFormAgo(l10n, entry.submittedAt, now),
       onTap: onOpen,
       action: hostPileRowEnd(
         l10n,

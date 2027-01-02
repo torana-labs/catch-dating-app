@@ -242,7 +242,8 @@ class EventChatPageBody extends StatelessWidget {
             title: reply == null
                 ? l.eventChatUnavailable
                 : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-            subtitle: reply?.text,
+            // The message itself is above; this only says which one it is.
+            subtitle: reply?.text.characters.take(100).toString(),
             clearLabel: l.eventChatClearReply,
             onClear: () => onReply(null),
           ),
@@ -251,7 +252,7 @@ class EventChatPageBody extends StatelessWidget {
             key: const ValueKey<String>('event-chat-announcement-preview'),
             title: l.eventChatAnnouncement,
             subtitle: l.eventChatAnnounceHelp,
-            clearLabel: l.eventChatAnnounceCancel,
+            clearLabel: l.coreCatchAdaptiveDialogVisiblecopyCancel,
             onClear: () => onAnnouncementChanged?.call(false),
           ),
         if (refused != null)
@@ -294,7 +295,7 @@ class EventChatPageBody extends StatelessWidget {
 }
 
 /// What the next message does beyond its own words, over the composer: the
-/// message it answers, or that it is an announcement. Its close puts the
+/// message it answers, or that it is an announcement. Its button puts the
 /// composer back to an ordinary message.
 class EventChatNextMessageRow extends StatelessWidget {
   const EventChatNextMessageRow({
@@ -320,11 +321,7 @@ class EventChatNextMessageRow extends StatelessWidget {
           label: title,
           value: null,
           support: subtitle,
-          action: CatchRowEndAction(
-            label: context.l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-            semanticLabel: clearLabel,
-            onPressed: onClear,
-          ),
+          action: CatchRowEndAction(label: clearLabel, onPressed: onClear),
         ),
       ],
     ),

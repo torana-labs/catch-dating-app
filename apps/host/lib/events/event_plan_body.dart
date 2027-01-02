@@ -139,23 +139,24 @@ class HostEventPlanBody extends StatelessWidget {
                 )
               : null,
           children: [
-            CatchTimelineList(
-              steps: [
-                for (final (index, step) in state.steps.indexed)
-                  CatchSectionStep(
-                    title: step.step.title,
-                    time: AppTimeFormatters.clock(step.startsAt),
-                    subtitle: switch (step.step.attendeeExperience.trim()) {
-                      '' => null,
-                      final what => what,
-                    },
-                    status: CatchSectionStepStatus.next,
-                    onTap: state.stepsEditable && onEditStep != null
-                        ? () => onEditStep!(index)
-                        : null,
-                  ),
-              ],
-            ),
+            if (state.steps.isNotEmpty)
+              CatchTimelineList(
+                steps: [
+                  for (final (index, step) in state.steps.indexed)
+                    CatchSectionStep(
+                      title: step.step.title,
+                      time: AppTimeFormatters.clock(step.startsAt),
+                      subtitle: switch (step.step.attendeeExperience.trim()) {
+                        '' => null,
+                        final what => what,
+                      },
+                      status: CatchSectionStepStatus.next,
+                      onTap: state.stepsEditable && onEditStep != null
+                          ? () => onEditStep!(index)
+                          : null,
+                    ),
+                ],
+              ),
             if (state.stepsEditable && onAddStep != null)
               CatchField.add(
                 key: const ValueKey<String>('host-event-plan-add-step'),

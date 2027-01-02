@@ -27,6 +27,14 @@ class NotificationRow extends StatelessWidget {
     final (icon, tone) = notificationRowVisual(type);
     final time = this.time.trim();
     final body = this.body.trim();
+    if (onTap == null) {
+      return CatchFactRow(
+        icon: icon,
+        label: title,
+        value: time.isEmpty ? null : time,
+        support: body.isEmpty ? null : body,
+      );
+    }
     return CatchLinkRow(
       icon: icon,
       iconTone: tone,

@@ -852,15 +852,13 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchLinkRow>(find.byType(CatchLinkRow));
+      // Nothing is behind it, so it is no link.
+      expect(find.byType(CatchLinkRow), findsNothing);
       // Only the title: no body and no time.
       expect(
         tester.widgetList<Text>(find.byType(Text)).map((text) => text.data),
         ['Event cancelled'],
       );
-      expect(row.unread, isFalse);
-      expect(row.iconTone, CatchIndexRowTone.danger);
-      expect(row.onTap, isNull);
     });
 
     testWidgets('notifications screen renders grouped notification rows', (
