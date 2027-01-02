@@ -30,10 +30,8 @@ export function AdminPendingOperationProvider({children, onRefused}: {children: 
   const [operationPending, setOperationPending] = useState(false);
 
   const beginOperation = useCallback(() => {
-    if (activeOperation.current) {
-      refused.current = true;
-      return null;
-    }
+    refused.current = Boolean(activeOperation.current);
+    if (activeOperation.current) return null;
     const token = Symbol("admin-operation");
     activeOperation.current = token;
     setOperationPending(true);
