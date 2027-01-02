@@ -116,13 +116,15 @@
     "nesting": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance"],
+      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance", "controls"],
       "properties": {
+        "comment": {"type": "string"},
         "minWidth": {"type": "number", "minimum": 0},
         "minHeight": {"type": "number", "minimum": 0},
         "minRadius": {"type": "number", "minimum": 0},
         "ignoreColors": {"$ref": "#/$defs/colors"},
-        "insideTolerance": {"type": "number", "minimum": 0}
+        "insideTolerance": {"type": "number", "minimum": 0},
+        "controls": {"$ref": "#/$defs/names"}
       }
     },
     "header": {
@@ -342,7 +344,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
+        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "nestBox", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},

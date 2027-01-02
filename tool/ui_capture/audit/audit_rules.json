@@ -52,7 +52,11 @@
     "excludeAncestors": ["CatchButton", "CatchSheet", "CatchDock"],
     "ancestorDepth": 3
   },
-  "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
+  "nesting": {
+    "comment": "No box inside a box (docs/ui_rules.md R5). A control may sit in one: its own ground says that it can be pressed or filled in.",
+    "minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1,
+    "controls": ["CatchButton", "CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"]
+  },
   "header": {
     "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead.",
     "topBar": "CatchTopBar",

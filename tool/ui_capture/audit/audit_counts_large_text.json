@@ -1,1 +1,38 @@
-{}
+{
+  "consumer": {
+    "all": {
+      "cutLargeText": 47,
+      "brokenLargeText": 1,
+      "overflowLargeText": 0
+    },
+    "pages": {
+      "chatScreen": {
+        "cutLargeText": 1
+      },
+      "crossPathsInvitationScreen": {
+        "cutLargeText": 1
+      },
+      "eventDetailScreen": {
+        "cutLargeText": 20
+      },
+      "exploreScreen": {
+        "cutLargeText": 2
+      },
+      "hostAppEventDetailScreen": {
+        "cutLargeText": 1
+      },
+      "hostOrganizerDetailScreen": {
+        "cutLargeText": 6
+      },
+      "onboardingScreen": {
+        "brokenLargeText": 1
+      },
+      "organizerDetailScreen": {
+        "cutLargeText": 14
+      },
+      "paymentConfirmationScreen": {
+        "cutLargeText": 2
+      }
+    }
+  }
+}

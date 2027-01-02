@@ -112,7 +112,7 @@ export function summarize(screens, label) {
       breaks += xs.length;
       if (xs.length) n += 1;
       for (const x of xs) {
-        const key = findingKey(x).slice(0, 70);
+        const key = findingKey(x).slice(0, 120);
         mostly.set(key, (mostly.get(key) ?? 0) + 1);
       }
     }

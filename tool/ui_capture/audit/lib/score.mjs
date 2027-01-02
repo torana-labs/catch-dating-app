@@ -22,6 +22,7 @@ export const CHECKS = [
   ["spot2", "One spotlight block on screen at once"],
   ["nest3", "Blocks nest at most once"],
   ["nestSame", "A tile does not sit in a tile of the same color"],
+  ["nestBox", "A box does not sit in a box"],
   ["header", "The page has a top bar"],
   ["brandFont", "The brand font appears only where the rules allow"],
   ["edge", "Sections start at the page edge inset"],
@@ -301,6 +302,9 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       layerOf(d, a.o, rules) === layer);
     if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
+    else if (par.length === 1 && !chain(d, b.o).some(p => ne.controls.includes(p.n))) {
+      out.nestBox.push(f("nestBox", {piece: owner(d, b.o, rules), value: b.c, at: b.at ?? null, r: b.r}));
+    }
   }
 
   // Rule 4: every page has a top bar.
@@ -444,6 +448,8 @@ export function findingKey(x) {
     case "nest3":
     case "nestSame":
       return x.piece;
+    case "nestBox":
+      return x.at ?? x.piece;
     case "header":
       return "no top bar";
     case "brandFont":

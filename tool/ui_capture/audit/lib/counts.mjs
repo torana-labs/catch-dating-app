@@ -51,18 +51,19 @@ export function countReport(report) {
   const pages = {};
   const screens = {};
   const byId = new Map(report.screens.map(s => [s.id, s]));
-  const add = (id, screen, n) => {
+  const add = (id, screen, n, at) => {
     if (!n || !(id in all)) return;
     const page = pageOf(byId.get(screen));
     all[id] += n;
     (pages[page] ??= {})[id] = (pages[page][id] ?? 0) + n;
     const on = ((screens[page] ??= {})[id] ??= {});
-    on[screen] = (on[screen] ?? 0) + n;
+    const name = at ? `${screen} at ${at}` : screen;
+    on[name] = (on[name] ?? 0) + n;
   };
   for (const s of report.screens) {
     // A capture that draws large text by itself would be at four times here.
     for (const v of s.variants.filter(v => COUNTED_LABELS.includes(v.label) && !(large && v.largeText))) {
-      for (const x of v.findings) add(x.check, s.id, 1);
+      for (const x of v.findings) add(x.check, s.id, 1, x.at);
       const fit = {cut: v.fit.cut, broken: v.fit.broken, overflow: v.fit.errors.filter(e => e.kind === "overflow")};
       for (const id of FIT_IDS) add(large || v.largeText ? atLargeText(id) : id, s.id, fit[id].length);
     }
