@@ -1,4 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_table_fit.dart';
+import 'package:catch_ui/src/components/catch_table_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
@@ -80,6 +82,38 @@ Widget catchTableContractStates(BuildContext context) {
             children: widgetbookTableRows(longCopy: true),
           ),
         ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTableLayout,
+  path: '[Core primitives]/Data display',
+)
+Widget catchTableLayoutContractStates(BuildContext context) {
+  Widget table(double labelScale) => SizedBox(
+    width: WidgetbookPreviewLayout.wideContractWidth,
+    child: CatchTableLayout(
+      fit: CatchTableFit(
+        columns: widgetbookTableColumns,
+        labelScale: labelScale,
+      ),
+      children: widgetbookTableRows(),
+    ),
+  );
+
+  return WidgetbookContractFrame(
+    title: 'CatchTableLayout',
+    contractId: 'catch.table.layout',
+    states: const ['default', 'large-text'],
+    children: [
+      WidgetbookContractStateCard(label: 'default', child: table(1)),
+      WidgetbookContractStateCard(
+        label: 'large-text',
+        description: 'Every label shrinks alike, here to one and a half times.',
+        child: table(1.5),
       ),
     ],
   );
