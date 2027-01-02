@@ -30,6 +30,7 @@ import {defaultProgramDataDeps} from "../programDataDeps";
 import type {ProgramDataDeps} from "../programDataDeps";
 import {requireMutableTravelLeg, travelDestinationKey}
   from "./travelPartyPolicy";
+import {programSaveOnce} from "../programSaveOnce";
 import {programTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
@@ -46,11 +47,12 @@ export async function upsertProgramTravelLegHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramTravelLeg", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramTravelLeg", actorUid,
+    data, existingId: data.legId, now: deps.now});
   const ref = data.legId ?
     db.collection("programTravelLegs").doc(data.legId) :
     db.collection("programTravelLegs").doc();
-  let committedRevision = 0;
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
       db, programId: data.programId, actorUid, now: deps.now(), transaction: tx,
     });
@@ -59,6 +61,8 @@ export async function upsertProgramTravelLegHandler(
     if (!["draft", "active"].includes(access.program.status)) {
       throw new HttpsError("failed-precondition", "This program is closed.");
     }
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     const guestSnap = await tx.get(db.collection("programGuests")
       .doc(data.guestId));
     const guest = guestSnap.data() as ProgramGuestDocument | undefined;
@@ -155,11 +159,11 @@ export async function upsertProgramTravelLegHandler(
     }
     const reconciled = reconcileTravelLegState(
       existing, document, now.toDate());
-    committedRevision = reconciled.revision;
     tx.set(ref, reconciled);
+    once.remember(tx, {entityId: ref.id, revision: reconciled.revision});
+    return {entityId: ref.id, revision: reconciled.revision,
+      alreadyApplied: false};
   });
-  return {entityId: ref.id, revision: committedRevision,
-    alreadyApplied: false};
 }
 
 /**

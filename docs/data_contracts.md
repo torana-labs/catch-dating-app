@@ -5622,8 +5622,9 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
-`upsertProgramFunction`, `upsertProgramHousehold`, `upsertProgramGuestGroup`
-and `upsertProgramGuest` take an optional `requestId` when they save something
+The program planner's `upsertProgram…` calls for a function, household, group,
+guest, hotel, pickup point, journey or travel party, and `upsertTransportVendor`,
+take an optional `requestId` when they save something
 new. The same account sending the same request again gets the first result with
 `alreadyApplied`, through a command receipt kept 30 days; the same id with
 other details is refused. Without a `requestId` every save makes a new record.

@@ -21,6 +21,13 @@
       "minLength": 1,
       "maxLength": 180
     },
+    "requestId": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Names one save of a new hotel, so sending it again after a lost answer returns the one already saved. Not allowed with hotelId; reuse with other details is refused. Leaving it out saves without this protection."
+    },
     "expectedRevision": {
       "type": "integer",
       "minimum": 1,

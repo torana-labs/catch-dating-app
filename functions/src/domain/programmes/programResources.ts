@@ -159,6 +159,8 @@ export async function upsertProgramPickupPointHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramPickupPoint", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramPickupPoint", actorUid,
+    data, existingId: data.pickupPointId, now: deps.now});
   const ref = data.pickupPointId ?
     db.collection("programPickupPoints").doc(data.pickupPointId) :
     db.collection("programPickupPoints").doc();
@@ -188,7 +190,7 @@ export async function upsertProgramPickupPointHandler(
         revision: nextRevision(doc?.revision, now),
       };
       return {document, revision: document.revision};
-    });
+    }, undefined, once);
 }
 
 export async function upsertProgramHotelHandler(
@@ -202,6 +204,8 @@ export async function upsertProgramHotelHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramHotel", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramHotel", actorUid,
+    data, existingId: data.hotelId, now: deps.now});
   const ref = data.hotelId ?
     db.collection("programHotels").doc(data.hotelId) :
     db.collection("programHotels").doc();
@@ -226,7 +230,7 @@ export async function upsertProgramHotelHandler(
         revision: nextRevision(doc?.revision, now),
       };
       return {document, revision: document.revision};
-    });
+    }, undefined, once);
 }
 
 /** Vendors are organizer-owned; program binding is explicit. */
@@ -241,15 +245,18 @@ export async function upsertTransportVendorHandler(
   await deps.checkRateLimit(db, actorUid, "upsertTransportVendor", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertTransportVendor", actorUid,
+    data, existingId: data.vendorId, now: deps.now});
   const ref = data.vendorId ?
     db.collection("transportVendors").doc(data.vendorId) :
     db.collection("transportVendors").doc();
-  let committedRevision = 0;
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     await requireOrganizerManager({
       db, organizerId: data.organizerId, actorUid, transaction: tx,
       need: "events",
     });
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     const snap = await tx.get(ref);
     const existing = snap.data() as TransportVendorDocument | undefined;
     if (snap.exists && existing!.organizerId !== data.organizerId) {
@@ -293,11 +300,11 @@ export async function upsertTransportVendorHandler(
       updatedAt: now,
       revision: nextRevision(existing?.revision, now),
     };
-    committedRevision = document.revision;
     tx.set(ref, document);
+    once.remember(tx, {entityId: ref.id, revision: document.revision});
+    return {entityId: ref.id, revision: document.revision,
+      alreadyApplied: false};
   });
-  return {entityId: ref.id, revision: committedRevision,
-    alreadyApplied: false};
 }
 
 async function runUpsert(

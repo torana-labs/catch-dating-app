@@ -7,12 +7,18 @@ import {baseSeed, deps, now, request} from
 import {upsertProgramGuestGroupHandler} from "./programGuestGroups";
 import {upsertProgramGuestHandler, upsertProgramHouseholdHandler} from
   "./programGuests";
-import {upsertProgramFunctionHandler} from "./programResources";
+import {upsertProgramFunctionHandler, upsertProgramHotelHandler,
+  upsertProgramPickupPointHandler, upsertTransportVendorHandler} from
+  "./programResources";
+import {upsertProgramTravelLegHandler} from "./transport/programTravel";
+import {upsertProgramTravelPartyHandler} from
+  "./transport/programTravelParties";
 
 const requestId = "save-request-000001";
 const code = (expected: string) => (error: unknown) =>
   (error as {code?: string}).code === expected;
 
+const program = {programId: "program-1"};
 const saves = [
   {label: "function", folder: "events", idField: "functionId",
     handler: upsertProgramFunctionHandler, rename: {name: "Mehndi lunch"},
@@ -28,9 +34,25 @@ const saves = [
   {label: "guest", folder: "programGuests", idField: "guestId",
     handler: upsertProgramGuestHandler, rename: {displayName: "Dev Verma"},
     input: {displayName: "Dev"}},
+  {label: "hotel", folder: "programHotels", idField: "hotelId",
+    handler: upsertProgramHotelHandler, rename: {name: "The Lake House"},
+    input: {name: "The Hill House", address: "1 Demo Road"}},
+  {label: "pickup point", folder: "programPickupPoints",
+    idField: "pickupPointId", handler: upsertProgramPickupPointHandler,
+    rename: {label: "Gate 2"}, input: {kind: "airport", label: "Gate 1"}},
+  {label: "journey", folder: "programTravelLegs", idField: "legId",
+    handler: upsertProgramTravelLegHandler,
+    rename: {destinationLabel: "The Lake House"},
+    input: {guestId: "guest-2", kind: "ground", passengers: 1,
+      luggageUnits: 0, requiredCapabilities: [], dedicatedVehicle: false,
+      destinationLabel: "The Hill House"}},
+  {label: "vendor", folder: "transportVendors", idField: "vendorId",
+    handler: upsertTransportVendorHandler, rename: {name: "Lake Cabs"},
+    input: {name: "Hill Cabs"}, scope: {organizerId: "org-1"}},
 ];
 
-for (const {label, folder, idField, handler, input, rename} of saves) {
+for (const {label, folder, idField, handler, input, rename,
+  scope = program} of saves) {
   const nameField = Object.keys(rename)[0];
   const open = () => {
     const db = new FakeFirestore(baseSeed());
@@ -39,7 +61,7 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
     const before = count();
     return {db, added: () => count() - before,
       save: (extra: FakeData = {}, uid = "manager-1") =>
-        handler(request({programId: "program-1", ...input, ...extra}, uid),
+        handler(request({...scope, ...input, ...extra}, uid),
           deps(db))};
   };
 
@@ -54,6 +76,8 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
       // The next new one, and another person's, are records of their own.
       const next = await save({...rename, requestId: "save-request-000002"});
       assert.notEqual(next.entityId, first.entityId);
+      // Only the organizer's managers save vendors.
+      if (scope !== program) return;
       db.updateDoc("programStaffGrants/program-1__dispatcher-1", {
         duties: [{duty: "programCoordinator", pickupPointIds: [],
           expiresAtMillis: now.toMillis() + 60_000, hotelIds: []}]});
@@ -85,6 +109,13 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
 
   test(`a ${label} answer is kept from someone who may not save`, async () => {
     const {db, save} = open();
+    if (scope !== program) {
+      await save({requestId});
+      db.updateDoc("organizers/org-1", {ownerUserId: "other",
+        hostUserId: "other", hostUserIds: ["other"], hostProfiles: []});
+      await assert.rejects(save({requestId}), code("permission-denied"));
+      return;
+    }
     const grant = "programStaffGrants/program-1__dispatcher-1";
     db.updateDoc(grant, {duties: [{duty: "programCoordinator",
       expiresAtMillis: now.toMillis() + 60_000, pickupPointIds: [],
@@ -105,3 +136,17 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
         .some((path) => path.startsWith("commandReceipts/")), false);
     });
 }
+
+test("a new travel party saved again after a lost answer stays one",
+  async () => {
+    const db = new FakeFirestore(baseSeed());
+    const save = (label: string) => upsertProgramTravelPartyHandler(request({
+      ...program, legIds: ["leg-1"], dedicatedVehicle: false, label,
+      requestId}, "manager-1"), deps(db));
+    const first = await save("Sharma car");
+    assert.deepEqual(await save("Sharma car"),
+      {...first, alreadyApplied: true});
+    assert.equal(db.getDoc("programTravelLegs/leg-1")!.partyId,
+      first.entityId);
+    await assert.rejects(save("Another name"), code("failed-precondition"));
+  });
