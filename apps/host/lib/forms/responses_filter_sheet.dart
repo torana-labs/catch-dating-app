@@ -140,7 +140,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
               CatchLinkRow(
                 key: const ValueKey<String>('host-responses-query'),
                 title: l10n.hostResponseQueryOpenAnswers,
-                icon: CatchIcons.magic,
+                icon: CatchIcons.filters,
                 onTap: open,
               ),
             ],

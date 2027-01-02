@@ -13,6 +13,7 @@ import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/host_response_review_detail.dart';
 import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
+import 'package:catch_host_app/forms/response_step.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
@@ -91,6 +92,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
 
   /// The review being saved is Not now, not the main button's.
   bool _declining = false;
+
+  /// The decision sent last, and whether a step may follow it.
+  Future<bool>? _saving;
 
   /// A step is opening the next answer; a second tap waits for it.
   bool _stepping = false;
@@ -193,24 +197,31 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
               : null,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
-            if (queue != null) ...[
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('host-response-previous'),
-                icon: CatchIcons.back,
-                tooltip: l10n.hostFormsResponsePrevious,
-                onPressed: !busy && neighbours.previous
-                    ? () => _step(queue, -1)
-                    : null,
-              ),
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('host-response-next'),
-                icon: CatchIcons.forward,
-                tooltip: l10n.hostFormsResponseNext,
-                onPressed: !busy && neighbours.next
-                    ? () => _step(queue, 1)
-                    : null,
-              ),
-            ],
+            if (queue != null)
+              for (final (id, icon, tooltip, there, way) in [
+                (
+                  'previous',
+                  CatchIcons.back,
+                  l10n.hostFormsResponsePrevious,
+                  neighbours.previous,
+                  -1,
+                ),
+                (
+                  'next',
+                  CatchIcons.forward,
+                  l10n.hostFormsResponseNext,
+                  neighbours.next,
+                  1,
+                ),
+              ])
+                CatchIconAction.toolbar(
+                  key: ValueKey<String>('host-response-$id'),
+                  icon: icon,
+                  tooltip: tooltip,
+                  onPressed: there && (!busy || _saving != null)
+                      ? () => _step(queue, way, after: busy ? _saving : null)
+                      : null,
+                ),
           ],
           action: CatchTopBarAction(
             label: l10n.hostFormsResponseMessage,
@@ -256,11 +267,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                         loading: review.isPending && _declining,
                         onPressed: () {
                           if (busy) return;
-                          unawaited(
-                            _review(
-                              detail.application!,
-                              HostApplicationReviewStatus.declined,
-                            ),
+                          _saving = _review(
+                            detail.application!,
+                            HostApplicationReviewStatus.declined,
                           );
                         },
                       )
@@ -295,16 +304,27 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   }
 
   /// Opens the answer [direction] steps away in place of this one, loading
-  /// further pages (at most ten) when it is past the last loaded answer.
-  Future<void> _step(HostResponsesQueue queue, int direction) async {
+  /// further pages (at most ten) when it is past the last loaded answer. It
+  /// waits for a decision on its way: one that fails is said here.
+  Future<void> _step(
+    HostResponsesQueue queue,
+    int direction, {
+    Future<bool>? after,
+  }) async {
     if (_stepping) return;
+    if (after != null) {
+      _stepping = true;
+      final saved = await after;
+      _stepping = false;
+      if (!saved || !mounted) return;
+    }
     if (queue.sortTab case final tab?) {
       final entries = ref
           .read(hostApplicationSortControllerProvider(queue.request))
           .inTab(tab);
       final target = queue.targetIndex(entries, direction, hasMore: false);
-      if (target >= 0 && target < entries.length) {
-        _openStep(queue, entries, target);
+      if (entries.asMap().containsKey(target)) {
+        openHostResponseStep(context, queue, entries, target);
       }
       return;
     }
@@ -338,7 +358,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       if (!mounted || target < 0 || target >= page.inboxEntries.length) {
         return;
       }
-      _openStep(queue, page.inboxEntries, target);
+      openHostResponseStep(context, queue, page.inboxEntries, target);
     } on Object catch (error) {
       if (mounted) {
         setState(
@@ -351,36 +371,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       }
     } finally {
       _stepping = false;
-    }
-  }
-
-  /// Opens the answer at [target] in place of this one.
-  void _openStep(
-    HostResponsesQueue queue,
-    List<HostFormInboxEntry> entries,
-    int target,
-  ) {
-    final entry = entries[target];
-    final next = HostResponsesQueue(
-      request: queue.request,
-      entryId: entry.entryId,
-      index: target,
-      sortTab: queue.sortTab,
-    );
-    if (entry.application case final application?) {
-      context.pushReplacementNamed(
-        Routes.hostApplicationDetailScreen.name,
-        pathParameters: {'applicationId': application.applicationId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: next,
-      );
-    } else if (entry.response case final response?) {
-      context.pushReplacementNamed(
-        Routes.hostFormResponseDetailScreen.name,
-        pathParameters: {'responseId': response.responseId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: next,
-      );
     }
   }
 
@@ -420,9 +410,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     if (left.isEmpty) {
       hostWorkspaceBack(context);
     } else if (target < left.length) {
-      _openStep(queue, left, target);
+      openHostResponseStep(context, queue, left, target);
     } else {
-      _openStep(queue, left, left.length - 1);
+      openHostResponseStep(context, queue, left, left.length - 1);
     }
   }
 
@@ -598,15 +588,18 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           ),
         );
       case HostResponsePrimary.addToPeople:
-        await _addToPeople(detail.response!);
+        await (_saving = _addToPeople(detail.response!));
       case HostResponsePrimary.offer:
         final application = detail.application;
         if (application != null &&
             application.reviewStatus != HostApplicationReviewStatus.approved) {
-          final approved = await _review(
+          final review = _review(
             application,
             HostApplicationReviewStatus.approved,
           );
+          // The offer opens next, so a step asked for meanwhile stays here.
+          _saving = review.then((_) => false);
+          final approved = await review;
           if (!approved || !mounted) return;
         }
         final response = detail.response?.response;
@@ -715,7 +708,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     );
   }
 
-  Future<void> _addToPeople(HostFormResponseDetail response) async {
+  Future<bool> _addToPeople(HostFormResponseDetail response) async {
     final responseId = response.response.responseId;
     final blocked = context.l10n.hostFormsResponseAddBlocked;
     setState(() => _failure = null);
@@ -741,8 +734,10 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       if (mounted) {
         showCatchNotice(context, context.l10n.hostFormsResponseAdded);
       }
+      return true;
     } on Object {
       // The dock says why until the next try.
+      return false;
     }
   }
 

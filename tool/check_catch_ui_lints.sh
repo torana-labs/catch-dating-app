@@ -1353,7 +1353,7 @@ String kept(Event event) {
 String right(Event event) => AppTimeFormatters.time(event.localStartTime);
 bool over(Event event, DateTime now) => event.endTime.isBefore(now);
 String ago(Event event, DateTime now) =>
-    AppTimeFormatters.compactRelativeTime(event.startTime, now: now);
+    AppTimeFormatters.chatTimestamp(event.startTime, now: now);
 DART
 expect_probe exact "catch_event_time_on_its_own_clock" 3
 
