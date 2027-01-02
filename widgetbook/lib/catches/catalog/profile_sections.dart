@@ -79,18 +79,18 @@ Widget profileCompatibilityStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Prompt states',
-  type: ProfilePromptEditor,
+  type: ProfilePromptSection,
   path: '[P1 product surfaces]/Catches/Sections',
 )
 Widget profilePromptStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'ProfilePromptEditor',
+    title: 'ProfilePromptSection',
     contractId: 'screen.catches.profile.prompt',
     children: [
       WidgetbookPageStateCard(
         label: 'prompt answer',
-        child: ProfilePromptEditor(
-          section: widgetbookCatchesProfileSection<ProfilePromptEditorData>(
+        child: ProfilePromptSection(
+          section: widgetbookCatchesProfileSection<ProfilePromptSectionData>(
             context,
           ),
         ),

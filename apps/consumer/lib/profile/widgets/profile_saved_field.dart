@@ -160,6 +160,7 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
     });
     Object? error;
     try {
+      // provider-graph: ownership-widget-async-callback:_ProfileSavedRowState._save:await:widget.onSave watch CAT156 -- ProfileEditController sends the save and queues it behind the others. The row holds only what is typed, whether it is on its way and why it failed, all of which end with the page.
       await widget.onSave(value);
     } on Object catch (failure) {
       error = failure;
