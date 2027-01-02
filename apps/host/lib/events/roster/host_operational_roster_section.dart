@@ -1,9 +1,9 @@
 // size-exemption: the legacy roster section stays whole until its redraw splits it.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/host_provider_repository.dart';
-import 'package:catch_audience/data/host_roster_file_parser.dart';
 import 'package:catch_audience/data/host_roster_intake_draft_journal.dart';
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_audience/domain/guest_list_import_preview.dart';

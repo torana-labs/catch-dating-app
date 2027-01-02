@@ -15,6 +15,8 @@ import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
+    show HostManualGuest;
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
@@ -327,14 +329,14 @@ class DoorSession extends _$DoorSession {
   );
 
   /// Adds a walk-in to tonight's guest list.
-  Future<EventAttendeeImportResult> addWalkIn(EventAttendeeImportRow row) => ref
+  Future<EventAttendeeImportResult> addWalkIn(HostManualGuest guest) => ref
       .read(hostOperationalRosterControllerProvider)
       .importAttendees(
         eventId: eventId,
-        importKey: 'door-${DateTime.now().microsecondsSinceEpoch}',
+        importKey: guest.importKey,
         fileName: 'manual-entry',
         format: EventAttendeeImportFormat.manual,
-        rows: [row],
+        rows: [guest.row],
       );
 
   Future<void> _roster(

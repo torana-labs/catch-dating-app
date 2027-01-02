@@ -51,7 +51,8 @@ class _Attendees extends Fake implements EventAttendeeRepository {
   _Attendees(this.refusals);
 
   /// What each try is refused for, in order; then they go through.
-  final List<EventAttendeeImportError> refusals;
+  final List<Object> refusals;
+  final importKeys = <String>[];
 
   @override
   Future<EventAttendeeImportResult> importAttendees({
@@ -60,16 +61,21 @@ class _Attendees extends Fake implements EventAttendeeRepository {
     required String fileName,
     required EventAttendeeImportFormat format,
     required List<EventAttendeeImportRow> rows,
-  }) async => EventAttendeeImportResult(
-    importId: 'import-1',
-    status: 'completed',
-    rowCount: 1,
-    createdCount: refusals.isEmpty ? 1 : 0,
-    updatedCount: 0,
-    skippedCount: 0,
-    errors: [if (refusals.isNotEmpty) refusals.removeAt(0)],
-    replayed: false,
-  );
+  }) async {
+    importKeys.add(importKey);
+    final refusal = refusals.isEmpty ? null : refusals.removeAt(0);
+    if (refusal != null && refusal is! EventAttendeeImportError) throw refusal;
+    return EventAttendeeImportResult(
+      importId: 'import-1',
+      status: 'completed',
+      rowCount: 1,
+      createdCount: refusal == null ? 1 : 0,
+      updatedCount: 0,
+      skippedCount: 0,
+      errors: [if (refusal is EventAttendeeImportError) refusal],
+      replayed: false,
+    );
+  }
 }
 
 final _paidEvent = doorEvent.copyWith(priceInPaise: 49900);
@@ -78,7 +84,7 @@ Future<_Payments> _pump(
   WidgetTester tester, {
   DoorAccess access = const DoorAccess(),
   Size size = const Size(390, 1800),
-  List<EventAttendeeImportError> refusals = const [],
+  _Attendees? attendees,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -120,7 +126,7 @@ Future<_Payments> _pump(
         ),
         doorPaymentRepositoryProvider.overrideWithValue(payments),
         eventAttendeeRepositoryProvider.overrideWithValue(
-          _Attendees([...refusals]),
+          attendees ?? _Attendees([]),
         ),
       ],
       child: MaterialApp(
@@ -222,16 +228,15 @@ void main() {
   testWidgets('a walk-in who was refused keeps what was typed and says why', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      refusals: const [
-        EventAttendeeImportError(
-          rowId: 'manual',
-          code: 'invalid-phone',
-          message: '',
-        ),
-      ],
-    );
+    final attendees = _Attendees([
+      const EventAttendeeImportError(
+        rowId: 'manual',
+        code: 'invalid-phone',
+        message: '',
+      ),
+      StateError('no answer'),
+    ]);
+    await _pump(tester, attendees: attendees);
     final add = find.descendant(
       of: find.byType(CatchSheet),
       matching: find.byType(CatchButton),
@@ -255,8 +260,13 @@ void main() {
       findsOneWidget,
     );
 
+    // An answer that never came keeps the key, so a guest who was added after
+    // all isn't added twice.
     await tester.tap(add);
     await pumpFeatureUi(tester);
+    await tester.tap(add);
+    await pumpFeatureUi(tester);
+    expect(attendees.importKeys.toSet(), hasLength(1));
     expect(find.byType(CatchSheet), findsNothing);
     expect(find.textContaining('Asha Shah'), findsOneWidget);
   });

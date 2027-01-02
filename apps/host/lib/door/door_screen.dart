@@ -18,7 +18,7 @@ import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
-    show HostManualAttendeeSheet;
+    show HostManualAttendeeSheet, HostManualGuest, hostManualGuest;
 import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -346,24 +346,22 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
 
   /// Adds someone at the door. Opens again with what was typed and the
   /// [problem] when they could not be added.
-  Future<void> _addWalkIn({
-    EventAttendeeImportRow? typed,
-    Object? problem,
-  }) async {
+  Future<void> _addWalkIn({HostManualGuest? last, Object? problem}) async {
     final row = await showCatchBottomSheet<EventAttendeeImportRow>(
       context: context,
       builder: (context) =>
-          HostManualAttendeeSheet(typed: typed, problem: problem),
+          HostManualAttendeeSheet(typed: last?.row, problem: problem),
     );
     if (row == null || !mounted) return;
+    final guest = hostManualGuest(row, last: last);
     Object? refused;
     try {
-      refused = (await _session.addWalkIn(row)).errors.firstOrNull?.code;
+      refused = (await _session.addWalkIn(guest)).errors.firstOrNull?.code;
     } on Object catch (error) {
       refused = error;
     }
     if (!mounted) return;
-    if (refused != null) return _addWalkIn(typed: row, problem: refused);
+    if (refused != null) return _addWalkIn(last: guest, problem: refused);
     final event =
         ref.read(watchEventProvider(widget.eventId)).value ??
         widget.initialEvent;

@@ -8,36 +8,6 @@ import 'package:catch_events/events.dart';
 import 'package:crypto/crypto.dart';
 import 'package:xml/xml.dart';
 
-/// Produces a retry-safe key for one normalized Host roster upload.
-String hostRosterImportKey({
-  required EventAttendeeImportFormat format,
-  required List<EventAttendeeImportRow> rows,
-  String? fileName,
-}) {
-  final canonical = jsonEncode({
-    'format': format.name,
-    'fileName': fileName,
-    'rows': [
-      for (final row in rows)
-        {
-          'rowId': row.rowId,
-          'displayName': row.displayName,
-          'phone': row.phone,
-          'email': row.email,
-          'cityMarketId': row.cityMarketId,
-          'externalReference': row.externalReference,
-          'arrivalGroup': row.arrivalGroup,
-          'ticketType': row.ticketType,
-          'revenueAmountMinor': row.revenueAmountMinor,
-          'revenueCurrency': row.revenueCurrency,
-          'revenueSource': row.revenueSource?.name,
-          'status': row.status.name,
-        },
-    ],
-  });
-  return 'host-${sha256.convert(utf8.encode(canonical))}';
-}
-
 const maxHostRosterFileBytes = 5 * 1024 * 1024;
 const maxHostRosterExpandedBytes = 25 * 1024 * 1024;
 
