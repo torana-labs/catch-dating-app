@@ -446,10 +446,22 @@
       "reason": "Debt: reads one contact's whole broadcast history for the detail screen; page it."
     },
     {
+      "path": "functions/src/domain/messaging/organizerFollowerWhatsappAllowance.ts",
+      "function": "followerReachedWhatsappLimit",
+      "collection": "organizerCampaignRecipients",
+      "reason": "Transaction counts one follower's messages from one organizer inside the limit window, bounded by the post quota; a cut-off page would undercount."
+    },
+    {
       "path": "functions/src/domain/messaging/organizerPosts.ts",
       "function": "createOrganizerPostHandler",
       "collection": "posts",
       "reason": "Transaction reads one organizer's posts inside the quota window, bounded by the post quota."
+    },
+    {
+      "path": "functions/src/domain/messaging/organizerPosts.ts",
+      "function": "getFollowerUpdateAllowanceHandler",
+      "collection": "posts",
+      "reason": "Reads one organizer's posts inside the limit window, bounded by the post quota."
     },
     {
       "path": "functions/src/domain/organizers/syncOrganizerFollowerStats.ts",

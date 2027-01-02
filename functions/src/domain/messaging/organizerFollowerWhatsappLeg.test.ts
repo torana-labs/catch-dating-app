@@ -174,7 +174,7 @@ test("send time withholds unfollowed, withdrawn or stopped followers",
     endpointHash: hashEndpoint(phone)} as never;
     const check = () => store.runTransaction((tx) =>
       followerRecipientSuppression({tx: tx as never, db: db(store),
-        organizerId: "org-1", recipient}));
+        organizerId: "org-1", recipientId: "recipient-1", recipient, now}));
     assert.equal(await check(), "optedOut");
     store.docs.set(
       "organizerFollows/" + organizerRelationshipId("org-1", "fan"),
