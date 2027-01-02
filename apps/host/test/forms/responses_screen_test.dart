@@ -66,6 +66,31 @@ void main() {
       expect([sorted, opened], [1, 1]);
     });
 
+    testWidgets('a list of one status says it once, over the list', (
+      tester,
+    ) async {
+      for (final filter in [
+        HostResponsesFilter.all,
+        HostResponsesFilter.submitted,
+      ]) {
+        await pumpFormsBody(
+          tester,
+          HostResponsesBody(
+            state: HostResponsesState(
+              status: HostResponsesStatus.content,
+              filter: filter,
+              entries: [formEntries.first],
+            ),
+            now: formsNow,
+            onSearch: (_) {},
+            onOpen: (_) {},
+            onLoadMore: () {},
+          ),
+        );
+        expect(find.text('New'), findsOneWidget);
+      }
+    });
+
     testWidgets('a narrowed list with no answers says nothing matches', (
       tester,
     ) async {

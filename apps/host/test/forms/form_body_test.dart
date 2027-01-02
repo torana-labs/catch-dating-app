@@ -76,6 +76,19 @@ void main() {
       expect([calls.results, calls.payments], [1, 1]);
     });
 
+    testWidgets('says nothing of who waits until it knows', (tester) async {
+      for (final pending in [true, false]) {
+        await _pumpForm(
+          tester,
+          HostFormState(form: formSummary(), waitingPending: pending),
+        );
+        expect(
+          find.text('Waiting for you'),
+          pending ? findsNothing : findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('shows the status, questions, funnel, waiting answers and '
         'what happens next in board order', (tester) async {
       final calls = await _pumpForm(
