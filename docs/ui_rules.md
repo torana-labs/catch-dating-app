@@ -77,8 +77,8 @@ Check: audit `brandFont`.
   owns the screen frame, the scroll owner and the body recipes.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
   sections stand 40 apart. A page runs to 1,080 and no wider, as on the web: its
-  bar, its content and its dock stay one column in the middle, and only panes
-  side by side use the whole window. The screen does it itself. Reading and forms stay in a centered column of 600
+  bar, its content and its dock stay one column in the middle. Only panes side by
+  side use the whole window, and so do the other views of a screen with panes. The screen does it itself. Reading and forms stay in a centered column of 600
   (`lane`). The title card takes that column with the page, and a dock is never
   wider. From 960 what belongs beside the page stands in a second column of 360
   (`aside`); on a narrower window it follows below. Where something in it has to
@@ -207,8 +207,8 @@ builds a text style.
 | `label-code` | 13 / 500, tracked | Codes |
 
 The one exception: the labels of a phone's bottom bar are 12 / 600, and 12 / 700
-on the tab that is open. The token `floatingNavigation` in
-`design/tokens/catch.tokens.json` records that look as decided.
+on the tab that is open. `CatchLayout.tabBarLabelFontSize` and
+`CatchNavigationButton` set them, and nothing else may take them.
 
 The display roles are the brand font, floor 20. Everything else is the
 platform font. `display-hero` (80) and `display-xl` (64) exist for the website

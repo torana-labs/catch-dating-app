@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 /// What a laptop's window, its mouse and its keys ask of the kit.
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) async {
@@ -96,15 +98,17 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     expect(sent, isEmpty);
+    expect(draft.text, 'See you there\n');
 
     draft.value = draft.value.copyWith(
       composing: const TextRange(start: 8, end: 13),
     );
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // Left to the keyboard, which picks the word with it.
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.enter), isFalse);
     expect(sent, isEmpty);
 
     draft.value = draft.value.copyWith(composing: TextRange.empty);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.enter), isTrue);
     expect(sent, ['See you there']);
     expect(draft.text, isEmpty);
   });
@@ -124,15 +128,19 @@ void main() {
       ),
     );
     await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Inside'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Inside'), findsNothing);
   });
 
   testWidgets('a page is one column with its bar and its dock', (tester) async {
-    for (final (width, start) in [(1024.0, 48.0), (1440.0, 180.0)]) {
+    for (final (width, start) in [
+      (1024.0, 48.0),
+      (1440.0, 180.0),
+      (1920.0, 420.0),
+    ]) {
       await pump(
         tester,
         CatchScreen(
@@ -143,17 +151,29 @@ void main() {
           ),
           body: const CatchPageBody.sections([
             SizedBox(key: content, height: 40, width: double.infinity),
+            CatchComposerInput(placeholder: 'Try it', sendLabel: 'Send'),
           ]),
+          dock: CatchDock(
+            primary: CatchDockAction(label: 'Save', onPressed: () {}),
+          ),
         ),
       );
       tester.view.physicalSize = Size(width, 900);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final page = tester.getRect(find.byKey(content));
       expect(page.left, start);
       expect(page.right, width - start);
       expect(
         tester.getRect(find.byType(CatchTopBarBackAction)).left,
         closeTo(start, 8),
+      );
+      final dock = tester.getRect(find.widgetWithText(CatchButton, 'Save'));
+      expect(dock.center.dx, width / 2);
+      expect(dock.left, greaterThanOrEqualTo(start));
+      // A message field inside the page adds no sides of its own.
+      expect(
+        tester.getRect(find.byType(CatchComposerInput)).left,
+        tester.getRect(find.byType(TextField)).left,
       );
     }
   });

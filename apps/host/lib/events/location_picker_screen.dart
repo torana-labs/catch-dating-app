@@ -165,9 +165,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       body: Stack(
         children: [
           Positioned.fill(child: mapLayer),
-          Positioned(
+          PositionedDirectional(
             top: CatchSpacing.s4,
-            left: CatchSpacing.s4,
+            start: CatchSpacing.s4,
             width: floatingWidth,
             child: SafeArea(
               bottom: false,
@@ -186,9 +186,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             bottom: CatchSpacing.s4,
-            left: CatchSpacing.s4,
+            start: CatchSpacing.s4,
             width: floatingWidth,
             child: SafeArea(
               top: false,

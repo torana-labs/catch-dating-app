@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -6,6 +7,7 @@ import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,15 +125,40 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
     if (widget.clearOnSend) _controller.clear();
   }
 
-  /// Enter also picks a word that is still being composed, as in Hindi.
-  void _enter() {
-    if (_controller.value.composing.isCollapsed) _send();
+  /// On a keyboard with keys Enter sends, as the phone's own send key does, and
+  /// Shift and Enter starts a new line. While a word is being composed, as in
+  /// Hindi, Enter picks it.
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    final value = _controller.value;
+    if (event is KeyUpEvent ||
+        event.logicalKey != LogicalKeyboardKey.enter ||
+        !value.composing.isCollapsed) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    if (!HardwareKeyboard.instance.isShiftPressed) {
+      _send();
+    } else if (value.selection.isValid &&
+        value.text.characters.length < (widget.maxLength ?? double.infinity)) {
+      _controller.value = value.replaced(value.selection, '\n');
+    }
+    return KeyEventResult.handled;
   }
+
+  /// A browser on a computer does the field's action on Enter too, so there
+  /// the field has none.
+  static bool get _hasSendKey => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.android => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final gutter = CatchRootScope.gutterOf(context);
+    // Inside a page its sides are the page's.
+    final inPage =
+        CatchFieldInteractionPlaneScope.outsetsOf(context) != EdgeInsets.zero;
+    final gutter = inPage ? 0.0 : CatchRootScope.gutterOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final closedNote = widget.closedNote;
     final leading = widget.leading;
@@ -180,14 +207,10 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                       ),
                       child: Center(
                         heightFactor: 1,
-                        child: CallbackShortcuts(
-                          // On a keyboard with keys Enter sends, as the
-                          // phone's own send key does. Shift and Enter starts
-                          // a new line.
-                          bindings: {
-                            const SingleActivator(LogicalKeyboardKey.enter):
-                                _enter,
-                          },
+                        child: Focus(
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          onKeyEvent: _onKey,
                           child: CatchTextInput(
                             controller: _controller,
                             autofocus: widget.autofocus,
@@ -195,7 +218,9 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                             minLines: 1,
                             maxLines: _mostLines,
                             textCapitalization: TextCapitalization.sentences,
-                            textInputAction: TextInputAction.send,
+                            textInputAction: _hasSendKey
+                                ? TextInputAction.send
+                                : TextInputAction.newline,
                             onSubmitted: (_) => _send(),
                             decoration: InputDecoration(
                               hintText: widget.placeholder,
