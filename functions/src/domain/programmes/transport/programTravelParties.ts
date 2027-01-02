@@ -17,6 +17,7 @@ import {validateUpsertProgramTravelPartyCallablePayload} from
 import {requireMutableTravelLeg, validateTravelPartyMembership} from
   "./travelPartyPolicy";
 import {programTeam} from "../../../platform/callables/policies";
+import {programSaveOnce} from "../programSaveOnce";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
 export async function upsertProgramTravelPartyHandler(
@@ -30,6 +31,8 @@ export async function upsertProgramTravelPartyHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramTravelParty", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramTravelParty", actorUid,
+    data, existingId: data.partyId, now: deps.now});
   const ref = data.partyId ?
     db.collection("programTravelParties").doc(data.partyId) :
     db.collection("programTravelParties").doc();
@@ -41,6 +44,8 @@ export async function upsertProgramTravelPartyHandler(
     if (!["draft", "active"].includes(access.program.status)) {
       throw new HttpsError("failed-precondition", "This program is closed.");
     }
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     const existing = (await tx.get(ref)).data() as
       ProgramTravelPartyDocument | undefined;
     if ((data.partyId && !existing) ||
@@ -99,6 +104,7 @@ export async function upsertProgramTravelPartyHandler(
     };
     validateTravelPartyMembership(ref.id, document, legs);
     tx.set(ref, document);
+    once.remember(tx, {entityId: ref.id, revision: document.revision});
     for (const update of updates) {
       tx.update(db.collection("programTravelLegs").doc(update.id), {
         partyId: update.partyId, revision: update.revision, updatedAt: now,
