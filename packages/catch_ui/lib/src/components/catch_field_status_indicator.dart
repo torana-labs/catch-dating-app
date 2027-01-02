@@ -1,29 +1,22 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
-import 'package:catch_ui/src/components/catch_field_status.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Animated saving/saved feedback for the `CatchField` trailing lane.
-///
-/// Product surfaces normally receive this through `CatchFieldTrailingRow.status`
-/// or `CatchFieldTrailingRow.toggle`. It is public so the field family keeps a
-/// cataloged, directly testable status contract instead of a private widget
-/// destination.
+/// How a field's save goes, at the end of its box: a spinner, then a tick.
 class CatchFieldStatusIndicator extends StatefulWidget {
   const CatchFieldStatusIndicator({
     super.key,
     required this.status,
     required this.savingSemanticLabel,
     required this.savedSemanticLabel,
-    this.includeTrailingGap = false,
   });
 
-  final CatchFieldStatus status;
+  final CatchTextFieldStatus status;
   final String savingSemanticLabel;
   final String savedSemanticLabel;
-  final bool includeTrailingGap;
 
   @override
   State<CatchFieldStatusIndicator> createState() =>
@@ -31,7 +24,7 @@ class CatchFieldStatusIndicator extends StatefulWidget {
 }
 
 class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
-  late CatchFieldStatus _displayedStatus;
+  late CatchTextFieldStatus _displayedStatus;
   bool _appeared = false;
   bool _appearanceScheduled = false;
 
@@ -43,13 +36,13 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
   }
 
   void _scheduleAppearance() {
-    if (_displayedStatus == CatchFieldStatus.idle || _appearanceScheduled) {
+    if (_displayedStatus == CatchTextFieldStatus.idle || _appearanceScheduled) {
       return;
     }
     _appearanceScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _appearanceScheduled = false;
-      if (!mounted || _displayedStatus == CatchFieldStatus.idle) return;
+      if (!mounted || _displayedStatus == CatchTextFieldStatus.idle) return;
       setState(() => _appeared = true);
     });
   }
@@ -69,10 +62,10 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
     final t = CatchTokens.of(context);
     final duration = catchFieldMotionDuration(context, CatchMotion.base);
     final child = switch (_displayedStatus) {
-      CatchFieldStatus.idle => const SizedBox.shrink(
+      CatchTextFieldStatus.idle => const SizedBox.shrink(
         key: ValueKey('catch-field-status-idle'),
       ),
-      CatchFieldStatus.saving => Semantics(
+      CatchTextFieldStatus.saving => Semantics(
         key: const ValueKey('catch-field-status-saving'),
         label: widget.savingSemanticLabel,
         child: ExcludeSemantics(
@@ -88,7 +81,7 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
           ),
         ),
       ),
-      CatchFieldStatus.saved => Semantics(
+      CatchTextFieldStatus.saved => Semantics(
         key: const ValueKey('catch-field-status-saved'),
         label: widget.savedSemanticLabel,
         child: ExcludeSemantics(
@@ -112,17 +105,6 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
         ),
       ),
     };
-    final gappedChild =
-        widget.includeTrailingGap && _displayedStatus != CatchFieldStatus.idle
-        ? Padding(
-            key: child.key,
-            padding: const EdgeInsetsDirectional.only(
-              end: CatchFieldTokens.trailingGap,
-            ),
-            child: KeyedSubtree(child: child),
-          )
-        : child;
-
     return AnimatedSwitcher(
       key: const ValueKey('catch-field-status-switcher'),
       duration: duration,
@@ -145,7 +127,7 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
         );
         return ScaleTransition(scale: scale, child: faded);
       },
-      child: gappedChild,
+      child: child,
     );
   }
 }

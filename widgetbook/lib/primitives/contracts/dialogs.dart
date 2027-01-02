@@ -19,15 +19,11 @@ Widget catchDialogContractStates(BuildContext context) {
       'two-actions',
       'multi-action-stack',
       'adaptive-material',
-      'short-form',
-      'multiline-form',
-      'actions',
-      'no-actions',
     ],
     children: [
       WidgetbookContractStateCard(
         label: 'default',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Join this event?',
           message: 'The host will review your request.',
           actions: _contractDialogActions,
@@ -35,7 +31,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'destructive',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Leave club?',
           message: 'You will stop receiving member-only updates.',
           actions: const [
@@ -46,7 +42,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'no-message',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Confirm?',
           message: '',
           actions: _contractDialogActions,
@@ -54,7 +50,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'two-actions',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Save changes?',
           message: 'This updates your public event page.',
           actions: _contractDialogActions,
@@ -62,7 +58,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       const WidgetbookContractStateCard(
         label: 'multi-action-stack',
-        child: CatchDialog<String>.confirmation(
+        child: CatchDialog<String>(
           title: 'Chat actions',
           message: 'Choose how to handle this conversation.',
           actions: [
@@ -80,52 +76,10 @@ Widget catchDialogContractStates(BuildContext context) {
         label: 'adaptive-material',
         description:
             'Runtime presentation should go through showCatchAdaptiveDialog.',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Material fallback',
           message: 'This is the non-Cupertino dialog body.',
           actions: _contractDialogActions,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'short-form',
-        child: CatchDialog(
-          title: 'Create invite link',
-          actions: [
-            CatchButton(
-              label: 'Cancel',
-              variant: CatchButtonVariant.secondary,
-              onPressed: widgetbookNoop,
-            ),
-            CatchButton(label: 'Create', onPressed: widgetbookNoop),
-          ],
-          child: CatchField.input(
-            title: 'Invite name',
-            initialValue: 'Early access friends',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'multiline-form',
-        child: CatchDialog(
-          title: 'Host note',
-          actions: [CatchButton(label: 'Save note', onPressed: widgetbookNoop)],
-          child: CatchField.input(
-            title: 'Arrival note',
-            initialValue: 'Meet beside the cafe entrance at 7:20 PM.',
-            minLines: 3,
-            maxLines: 4,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'no-actions',
-        child: CatchDialog(
-          title: 'Read-only form',
-          actions: const [],
-          child: CatchField.read(
-            title: 'Club',
-            body: 'Harbour Line Social Run',
-          ),
         ),
       ),
     ],
@@ -187,17 +141,17 @@ class _CatchAdaptivePickerHarnessState
               const SizedBox(height: CatchSpacing.s4),
               CatchSection(
                 children: [
-                  CatchField.read(
-                    title: 'Date',
-                    body: date == null
+                  CatchFactRow(
+                    label: 'Date',
+                    value: date == null
                         ? 'No date selected'
                         : MaterialLocalizations.of(
                             context,
                           ).formatShortDate(date),
                   ),
-                  CatchField.read(
-                    title: 'Time',
-                    body: time == null
+                  CatchFactRow(
+                    label: 'Time',
+                    value: time == null
                         ? 'No time selected'
                         : time.format(context),
                   ),

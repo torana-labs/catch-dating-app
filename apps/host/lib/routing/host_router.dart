@@ -1545,7 +1545,6 @@ EventDetailScreen _eventDetailScreen(GoRouterState state) {
         state.uri.queryParameters['il'] ??
         state.uri.queryParameters['inviteLinkId'],
     initialEvent: extra.initialEvent,
-    heroTag: extra.heroTag,
     attribution: extra.attribution,
   );
 }

@@ -106,7 +106,7 @@ export const eventRehearsalCopy = {
     checkIn: "Check in, so the host sees this sample guest arrive.",
     firstHello: "Follow the prompt, as a guest would on their phone.",
     assignment: "The host can now practice placing guests who are late or new.",
-    rotation: "Keep this page open while the host moves the night along.",
+    rotation: "Keep this page open while the host moves the event along.",
     pause: "You keep your place. The host goes on when they’re ready.",
     reveal: "Your phone shows the reveal as it starts.",
     afterglow: "Last chance to try the guest controls before the practice run ends.",

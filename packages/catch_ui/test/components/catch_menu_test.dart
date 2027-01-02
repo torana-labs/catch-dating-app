@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,6 +60,75 @@ void main() {
     expect(picked, ['edit']);
     expect(find.text('What opens next'), findsOneWidget);
     expect(find.text('Delete'), findsNothing);
+  });
+
+  for (final still in [false, true]) {
+    testWidgets('a menu ${still ? 'stands at once' : 'fades in'} when the '
+        'phone ${still ? 'moves less' : 'moves'}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpMenu(
+        tester,
+        items: const [CatchMenuItem(value: 'edit', label: 'Edit')],
+        onSelected: (_, _) {},
+      );
+      await tester.tap(find.text('More'));
+      await tester.pump();
+      await tester.pump();
+      double shown() => tester
+          .widget<Opacity>(
+            find
+                .ancestor(of: find.text('Edit'), matching: find.byType(Opacity))
+                .last,
+          )
+          .opacity;
+      expect(shown(), still ? 1 : 0);
+      await tester.pump(CatchMotion.fast);
+      expect(shown(), 1);
+    });
+  }
+
+  testWidgets('at 200% no word of a menu is broken', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: CatchActionMenu<int>(
+              tooltip: 'More actions',
+              items: [
+                CatchActionMenuItem(
+                  value: 1,
+                  label: 'Announcements only',
+                  icon: CatchIcons.check,
+                ),
+              ],
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(CatchActionMenu<int>));
+    await pumpUi(tester);
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text('Announcements only'),
+        matching: find.byType(RichText),
+      ),
+    );
+    const word = TextSelection(baseOffset: 0, extentOffset: 13);
+    expect(text.getBoxesForSelection(word), hasLength(1));
+    expect(text.didExceedMaxLines, isFalse);
   });
 
   group('an open menu stays beside its control', () {

@@ -39,7 +39,7 @@ class _Sections extends StatelessWidget {
                 marker: CatchIndexRowTone.warning,
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(label: 'Review', onPressed: () {}),
+                end: CatchRowEndAction(label: 'Review', onPressed: () {}),
               ),
               CatchIndexRow(
                 title: 'A place opened up',
@@ -47,7 +47,7 @@ class _Sections extends StatelessWidget {
                 marker: CatchIndexRowTone.info,
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(label: 'Offer', onPressed: () {}),
+                end: CatchRowEndAction(label: 'Offer', onPressed: () {}),
               ),
             ],
           ),

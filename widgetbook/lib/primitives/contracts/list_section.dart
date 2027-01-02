@@ -41,7 +41,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 marker: CatchIndexRowTone.warning,
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(
+                end: CatchRowEndAction(
                   label: 'Review',
                   onPressed: widgetbookNoop,
                 ),
@@ -52,7 +52,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 marker: CatchIndexRowTone.info,
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(
+                end: CatchRowEndAction(
                   label: 'Offer',
                   onPressed: widgetbookNoop,
                 ),

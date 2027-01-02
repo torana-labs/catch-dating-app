@@ -147,8 +147,8 @@ class CrossPathsEventContextCard extends StatelessWidget {
     final firstName = crossPathsFirstName(suggestion.profile.name);
     final visual = eventActivityVisual(event.activityKind, context: context);
     final dateTimeLabel = context.l10n.crossPathsExploreCardEventDateTime(
-      date: EventFormatters.shortDate(event.startTime),
-      time: EventFormatters.time(event.startTime),
+      date: EventFormatters.shortDate(event.localStartTime),
+      time: EventFormatters.time(event.localStartTime),
     );
     return CatchSurface(
       child: Column(

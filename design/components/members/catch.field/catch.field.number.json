@@ -23,7 +23,7 @@
   "naming": {
     "useCase": "Number",
     "comparedWith": [
-      "catch.field.text",
+      "catch.field",
       "catch.number_stepper.field"
     ],
     "reason": "TextField holds words and reports what was typed. NumberField reports a number, keeps half-typed decimals and refuses letters. StepperField is for a small count people step through; this has no buttons and may be empty."
