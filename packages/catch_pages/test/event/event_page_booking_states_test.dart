@@ -216,7 +216,7 @@ void main() {
         plan: EventSuccessPlan.defaultForEvent(event, now: now),
       );
       expect(
-        find.text('See who you met and stay in touch.', skipOffstage: false),
+        find.text('People you met', skipOffstage: false),
         status == EventParticipationStatus.attended
             ? findsOneWidget
             : findsNothing,

@@ -3228,7 +3228,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageOfferBody": "It’s yours until {time}. After that, someone else can have it.",
+  "eventPageOfferBody": "It’s yours until {time}.",
   "@eventPageOfferBody": {
     "description": "Event page status line: how long an offered place is held.",
     "placeholders": {

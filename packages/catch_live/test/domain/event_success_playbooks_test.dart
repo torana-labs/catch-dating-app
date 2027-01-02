@@ -128,7 +128,7 @@ void main() {
         runDraft.selectedModuleIds,
         contains(EventSuccessModuleCatalog.compatibilityQuestionnaire.id),
       );
-      expect(runDraft.questionnaireConfig.pack.title, 'Balanced singles');
+      expect(runDraft.questionnaireConfig.pack.title, 'Balanced');
     });
 
     test('First Hello is an optional arrival module across playbooks', () {
