@@ -95,7 +95,9 @@ class _OrganizerMembershipsScreenState
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final command = ref.watch(HostMembershipsController.programMutation(organizerId));
+    final command = ref.watch(
+      HostMembershipsController.programMutation(organizerId),
+    );
     final sent = _sent?.organizerId == organizerId ? _sent?.action : null;
     final failed = failedMutationError(command);
     final member = scope == null || organizer == null

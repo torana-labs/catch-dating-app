@@ -43,7 +43,7 @@ class HostSaleScreen extends StatelessWidget {
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
           kicker: hostSaleDetail(l10n, sale),
           title: sale.guestName ?? l10n.hostSalesGuest,
-          status: hostSaleBadge(l10n, sale)?.label,
+          status: hostSaleRefund(l10n, sale),
         ),
         body: CatchPageBody.screen(
           lane: CatchPageBodySize.reading,

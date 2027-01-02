@@ -27,6 +27,7 @@ class HostSalesState {
     required this.filter,
     this.summary,
     this.history = const [],
+    this.otherSales = const [],
     this.memberships,
     this.page,
     this.error,
@@ -39,6 +40,8 @@ class HostSalesState {
     this.ownerName = '',
   });
 
+  /// What [summary] and [history] are in: the market's currency, or the one
+  /// the month sold in when it sold nothing in the market's.
   final String currencyCode;
 
   /// The month on screen.
@@ -54,6 +57,9 @@ class HostSalesState {
   /// Up to six months ending with [month], oldest first; a month still
   /// being read is null.
   final List<HostSalesSummary?> history;
+
+  /// The month's totals in currencies other than [currencyCode].
+  final List<HostSalesSummary> otherSales;
 
   /// What members paid in the month, one total per currency, apart from the
   /// sales above; null while first read.
@@ -103,10 +109,10 @@ class HostSalesState {
   bool get canGoNext => month.compareTo(currentMonth) < 0;
 }
 
-/// Money short enough to stand over a chart's bar: ₹6.1L, ₹950.
+/// Money short enough to stand over a chart's bar: ₹48,000, ₹6.1L.
 String hostSalesCompactMoney(String locale, String currencyCode, int minor) {
   final major = currencyMajorUnits(minor, currencyCode);
-  if (major < 1000) {
+  if (major < 100000) {
     return NumberFormat.simpleCurrency(
       locale: moneyFormatLocale(locale, currencyCode),
       name: currencyCode,

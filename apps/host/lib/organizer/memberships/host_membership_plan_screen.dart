@@ -445,6 +445,21 @@ class _HostMembershipPlanScreenState
                       onChanged: (value) => number(_PlanField.discount, value),
                       help: l10n.hostMembershipsDiscountHelper,
                     ),
+                    CatchTextField.paragraph(
+                      key: const ValueKey('host-membership-plan-perks'),
+                      // No contract: each line is a perk, and _perksError checks them.
+                      field: _PlanField.perks,
+                      label: l10n.hostMembershipsPerks,
+                      optional: true,
+                      value: _texts[_PlanField.perks]!,
+                      onChanged: (value) => text(_PlanField.perks, value),
+                      help: l10n.hostMembershipsPerksHelper,
+                      error: perksError,
+                    ),
+                  ],
+                ),
+                CatchSection(
+                  children: [
                     CatchSettingRow(
                       title: l10n.membershipsBenefitEarlyAccess,
                       support: l10n.hostMembershipsEarlyAccessBody,
@@ -456,17 +471,6 @@ class _HostMembershipPlanScreenState
                       support: l10n.hostMembershipsMembersOnlyBody,
                       value: _membersOnly,
                       onChanged: (value) => _edit(() => _membersOnly = value),
-                    ),
-                    CatchTextField.paragraph(
-                      key: const ValueKey('host-membership-plan-perks'),
-                      // No contract: each line is a perk, and _perksError checks them.
-                      field: _PlanField.perks,
-                      label: l10n.hostMembershipsPerks,
-                      optional: true,
-                      value: _texts[_PlanField.perks]!,
-                      onChanged: (value) => text(_PlanField.perks, value),
-                      help: l10n.hostMembershipsPerksHelper,
-                      error: perksError,
                     ),
                   ],
                 ),

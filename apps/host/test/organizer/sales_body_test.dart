@@ -3,7 +3,6 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_host_app/organizer/widgets/sales_title_card.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -59,7 +58,9 @@ HostSalesState _state({
   HostSalesPage? page,
   HostSalesMonth month = _december,
   List<HostMembershipSales>? memberships,
+  List<HostSalesSummary> otherSales = const [],
 }) => HostSalesState(
+  otherSales: otherSales,
   memberships: memberships,
   currencyCode: 'INR',
   month: month,
@@ -131,7 +132,7 @@ void main() {
     expect(find.textContaining('3 Dec, 6:30 PM'), findsNWidgets(2));
     expect(find.textContaining('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
     expect(find.text('Razorpay fees'), findsOneWidget);
-    expect(find.text('₹3K'), findsOneWidget);
+    expect(find.text('₹3,000'), findsWidgets);
     expect(find.textContaining(Brand.name), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('host-sales-previous')));
@@ -517,14 +518,39 @@ void main() {
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
   });
 
-  test('only a refund on its way asks the host to look', () {
-    final l10n = AppLocalizationsEn();
-    CatchBadgeTone? tone(HostSale sale) => hostSaleBadge(l10n, sale)?.tone;
-    expect(
-      tone(_sale(status: HostSaleStatus.partRefunded, refundedMinor: 60000)),
-      CatchBadgeTone.neutral,
+  testWidgets('sales in a second currency have their own lines and net', (
+    tester,
+  ) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSalesBody(
+        state: _state(
+          page: const HostSalesPage(sales: [], hasMore: false),
+          otherSales: const [
+            HostSalesSummary(
+              month: _december,
+              currency: 'USD',
+              paymentCount: 1,
+              placeCount: 1,
+              amountMinor: 4000,
+              refundedMinor: 0,
+              providerFeeMinor: 100,
+            ),
+          ],
+        ),
+        onAction: (_) {},
+        onOpenSale: (_) {},
+      ),
     );
-    expect(tone(_sale(refundPendingMinor: 120000)), CatchBadgeTone.warning);
+    expect(find.text('₹3,000'), findsWidgets);
+    final other = find.byKey(const ValueKey('host-sales-breakdown-USD'));
+    for (final text in [r'$40', r'−$1', r'$39']) {
+      expect(
+        find.descendant(of: other, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
   });
 
   testWidgets('a refund still owed to the guest says so', (tester) async {
