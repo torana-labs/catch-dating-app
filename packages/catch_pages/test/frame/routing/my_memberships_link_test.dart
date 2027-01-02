@@ -11,14 +11,14 @@ import 'package:go_router/go_router.dart';
 
 // A prepaid membership renewal reminder links
 // `/app/memberships?m=<membershipId>` (#2717). Only `/app/...` addresses open
-// the app; the consumer router sends this one to Your memberships, where the
+// the app; the consumer router sends this one to My memberships, where the
 // member renews.
 
 const _link = '/app/memberships?m=hm_1';
 
 void main() {
   group('the renewal reminder link', () {
-    test('is a consumer route of its own, beside Your memberships', () {
+    test('is a consumer route of its own, beside My memberships', () {
       expect(Routes.myMembershipsLinkScreen.path, '/app/memberships');
       expect(
         Routes.myMembershipsLinkScreen.audience,
@@ -32,7 +32,7 @@ void main() {
       '/app/memberships/?m=hm_1',
       '/app/memberships',
     ]) {
-      testWidgets('redirects $location to Your memberships', (tester) async {
+      testWidgets('redirects $location to My memberships', (tester) async {
         final shown = <Uri>[];
         final router = GoRouter(
           initialLocation: location,
@@ -63,7 +63,7 @@ void main() {
       });
     }
 
-    test('Your memberships and other addresses are not the link route', () {
+    test('My memberships and other addresses are not the link route', () {
       final route = GoRoute(
         path: Routes.myMembershipsLinkScreen.path,
         redirect: (context, state) => Routes.myMembershipsScreen.path,

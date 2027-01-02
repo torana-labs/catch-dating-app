@@ -254,7 +254,7 @@ Widget hostMembershipSectionStates(BuildContext context) =>
 )
 Widget myMembershipsListStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'Your memberships list',
+      title: 'My memberships list',
       catalogId: 'host_memberships.my_list',
       children: [
         for (final (label, state) in [
@@ -284,7 +284,7 @@ Widget myMembershipsListStates(BuildContext context) =>
 Widget myMembershipsBodyStates(BuildContext context) => WidgetbookFixtureScope(
   overrides: _memberOverrides(),
   child: const WidgetbookScrollCatalogFrame(
-    title: 'Your memberships body',
+    title: 'My memberships body',
     catalogId: 'host_memberships.my_body',
     children: [
       WidgetbookUtilityDeviceFrame(

@@ -5523,7 +5523,7 @@ before/after difference, subtracting from the old membership and adding to the
 new one when a use moves, in one transaction with its `commandReceipts`
 dedupe receipt (retention `trigger`), so a redelivery changes nothing.
 `membershipStore.applySubscriptionSnapshot` carries both fields through every
-transition. Your memberships reads only the member's memberships. The Consumer
+transition. My memberships reads only the member's memberships. The Consumer
 cap check reads at most the plan's cap plus two of the member's booked uses for
 the organizer that start after the current hour (`uid`, `organizerId`,
 `state`, `eventStartMillis`), the same index the server's

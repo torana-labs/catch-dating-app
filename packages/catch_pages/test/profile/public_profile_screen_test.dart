@@ -120,7 +120,7 @@ void main() {
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
       expect(
-        find.text('This profile is no longer on ${Brand.name}'),
+        find.text('This profile isn’t available'),
         findsOneWidget,
       );
     },

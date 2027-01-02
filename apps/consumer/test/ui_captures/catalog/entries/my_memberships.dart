@@ -1,4 +1,4 @@
-// Review captures for Your memberships: loading, not loaded, none, signed out,
+// Review captures for My memberships: loading, not loaded, none, signed out,
 // every kind of membership, and a pause on its way or refused. Synthetic names
 // only.
 

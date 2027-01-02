@@ -646,7 +646,7 @@ void main() {
       'Payments and refunds',
       '${Brand.name} Host',
       'Your reviews',
-      'Your memberships',
+      'My memberships',
       'Email',
       'Who can see you',
     ]) {

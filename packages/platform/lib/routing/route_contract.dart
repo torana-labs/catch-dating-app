@@ -79,7 +79,7 @@ enum Routes {
   // website redirects it to `/booking/:eventId` for a guest without the app.
   paymentReturnScreen('/app/booking/:eventId', AppRouteAudience.consumer),
   // A prepaid membership renewal reminder links here, with
-  // `?m=<membershipId>`; it redirects to Your memberships, where the member
+  // `?m=<membershipId>`; it redirects to My memberships, where the member
   // renews. The website shows an open-the-app page for a member without it.
   myMembershipsLinkScreen('/app/memberships', AppRouteAudience.consumer),
   // The website's address for an event, which an invite to a pair or team

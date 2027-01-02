@@ -63,7 +63,7 @@ Every decision made while writing or building this is recorded in
    - lapsed members;
    - members with no attendance in 30 days;
    - non-members with 4 or more events in 60 days.
-8. A consumer "Your memberships" screen shows the price members would otherwise
+8. A consumer "My memberships" screen shows the price members would otherwise
    have paid, as savings.
 9. Checkout shows an upsell when a membership would make the event cheaper or
    free.
@@ -246,7 +246,7 @@ member price. It holds:
 - `listPriceInPaise`, `paidPriceInPaise`, `savingsInPaise`;
 - `eventStartMillis`, `state` (`booked` or `released`), `createdAtMillis`.
 
-It is the source of the savings figure on "Your memberships" and of the booking
+It is the source of the savings figure on "My memberships" and of the booking
 cap.
 
 `eventMembershipRules/{eventId}` holds an event's membership rules. It is
@@ -672,7 +672,7 @@ Segments never use dating-private data. They follow the guardrails in
 - **Organizer page memberships section.** Published plans, with price, benefits,
   perks and a Join button. Join runs `prepare`, opens the Razorpay
   authorization URL, then watches the checkout and membership.
-- **Your memberships** (`/memberships`), reached from the profile:
+- **My memberships** (`/memberships`), reached from the profile:
   - each membership's status chip, plan, price and interval, next renewal or end
     date, and member-since;
   - **Saved so far**, the sum of `savingsInPaise` over unreleased benefit uses;
@@ -694,7 +694,7 @@ Segments never use dating-private data. They follow the guardrails in
     general sale opens Tue 6 pm".
 - **Settings.** A "Memberships" row in the account section of Settings, after
   Payment history, shows one badge per current membership ("Member · Sunday
-  Runners") and opens Your memberships ([D-17](#decisions)).
+  Runners") and opens My memberships ([D-17](#decisions)).
 
 ### 9.2 Host (`apps/host`, `apps/host/lib/presentation/memberships/**`)
 
@@ -807,7 +807,7 @@ Flutter tests:
   - the pricing hint;
   - viewer-state parsing of the new fields and restrictions.
 - Widget tests:
-  - Your memberships, for list, savings and actions;
+  - My memberships, for list, savings and actions;
   - plan draft validation and the Host Memberships section (payout gate,
     billing pause, plan list);
   - the event dock upsell, member price, restrictions and booking-cap note;
@@ -995,7 +995,7 @@ review.
   avoids offering a second concurrent subscription to the same host; plan
   switching is phase 2.
 - **D-17 Badge in Settings.** The consumer app's own-profile surface is the
-  dating profile editor, so the member badges and the Your memberships entry sit
+  dating profile editor, so the member badges and the My memberships entry sit
   in Settings next to Payment history instead. This keeps [D-11](#decisions).
 - **D-18 Account deletion ends memberships.** Account deletion cancels each
   live subscription immediately through the provider and expires the
