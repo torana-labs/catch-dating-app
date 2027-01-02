@@ -8,6 +8,7 @@ import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/consumer_app_shell.dart';
@@ -62,7 +63,7 @@ void main() {
     expect(paymentRepository.bookFreeEventCalled, isTrue);
     expect(paymentRepository.bookedFreeEventId, run.id);
     expect(find.text('You’re in.'), findsOneWidget);
-    expect(find.text('TK-0001-AA'), findsOneWidget);
+    expect(find.byType(CatchQrImage), findsOneWidget);
     expect(find.text('You’re in.'), findsOneWidget);
   });
 
@@ -133,7 +134,7 @@ void main() {
       expect(paymentRepository.lastProcessPaymentCall?.eventId, run.id);
       expect(paymentRepository.lastProcessPaymentCall?.currencyCode, 'USD');
       expect(find.text('You’re in.'), findsOneWidget);
-      expect(find.text('TK-0001-AA'), findsOneWidget);
+      expect(find.byType(CatchQrImage), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_integration_123'), findsOneWidget);
       expect(find.byKey(PaymentConfirmationKeys.backHome), findsOneWidget);

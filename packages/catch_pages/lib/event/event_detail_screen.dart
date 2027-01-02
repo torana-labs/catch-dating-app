@@ -170,7 +170,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     // The chat is for guests with a place, so a booking made or lost here
     // changes the answer.
     ref.listen(
-      viewModel.select((vm) => vm.value?.participation?.status),
+      viewModel.select(
+        (vm) => _catchAsyncState(vm).value?.participation?.status,
+      ),
       (_, _) => ref.invalidate(eventChatAccessProvider(widget.eventId)),
     );
     final vmState = _catchAsyncState(vmAsync);
