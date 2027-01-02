@@ -1,3 +1,5 @@
+import {dayKey, dayOfMonth, isTimeZone, longMonth, longWeekday, monthDay, shortMonth, shortWeekday,
+  time as timeIn, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {catchAvatarInitialsOf, catchFormatAccentOf, catchFormatOf, type CatchFormat, type CatchIconName, type CatchMonogramGround} from "@catch/web-ui";
 import {brand} from "@catch/brand";
 import {listingRequestCopy, listingRequestHref} from "../../../content/listingRequest";
@@ -149,8 +151,6 @@ export interface OrganizerPageView {
 }
 
 const defaultZone = "Asia/Kolkata";
-/** "6:30 AM" */
-const clock: Intl.DateTimeFormatOptions = {hour: "numeric", minute: "2-digit", hour12: true};
 const siteOrigin = brand.web.origin;
 // Sources that describe how a listing was seeded, not a page a visitor can open.
 const internalSourceTypes = new Set(["user_supplied", "embedded_event_data", "catch_demo"]);
@@ -228,7 +228,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     links: links.filter((link) => link !== videoLink),
     video: videoLink && video ? {...video, link: videoLink, stillUrl: hostCover ?? eventCover} : null,
     notes: record.notes.map((note) => ({key: note.id, body: note.text, pinned: note.pinned,
-      when: formatDate(new Date(note.createdAt), defaultZone, {day: "numeric", month: "short"})})),
+      when: monthDay(note.createdAt, defaultZone)})),
     photos: generated ? [] : photosOf(record, hostCover ?? eventCover),
     reviews: {
       readable,
@@ -299,7 +299,7 @@ function claimHrefOf(record: OrganizerPageRecord): string {
 }
 
 function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): OrganizerEventView {
-  const zone = item.event.timezone ?? defaultZone;
+  const zone = zoneOf(item.event.timezone);
   const start = new Date(item.event.startTime);
   const format = catchFormatOf(item.event.activityKind);
   const places = item.source === "catch" ? placesOf(item) : null;
@@ -312,12 +312,12 @@ function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): Organi
     title: item.event.title,
     date: {
       dateTime: dayKey(start, zone),
-      day: formatDate(start, zone, {day: "numeric"}),
-      month: formatDate(start, zone, {month: "short"}),
-      weekday: formatDate(start, zone, {weekday: "short"}),
+      day: dayOfMonth(start, zone),
+      month: shortMonth(start, zone),
+      weekday: shortWeekday(start, zone),
     },
     ...(format ? {format} : {}),
-    detail: [formatDate(start, zone, clock), item.event.location].filter(Boolean).join(" · "),
+    detail: [timeIn(start, zone), item.event.location].filter(Boolean).join(" · "),
     price: item.event.priceLabel,
     status: item.source === "catch" && places === 0 ? item.event.waitlistAvailable ? copy.waitlist : copy.full : null,
     places: places ? copy.spotsLeft(places) : null,
@@ -333,10 +333,10 @@ function placesOf(item: Extract<OrganizerPageEvent, {source: "catch"}>): number 
 }
 
 function nextUpView(row: OrganizerEventView, item: OrganizerPageEvent, readAt: number): OrganizerNextUpView {
-  const zone = item.event.timezone ?? defaultZone;
+  const zone = zoneOf(item.event.timezone);
   const start = new Date(item.event.startTime);
   const days = Math.round((Date.parse(dayKey(start, zone)) - Date.parse(dayKey(new Date(readAt), zone))) / 86_400_000);
-  const when = `${row.date.weekday} ${row.date.day} ${row.date.month}, ${formatDate(start, zone, clock)}`;
+  const when = weekdayDayMonthTime(start, zone);
   const shared = {...row, label: [headings.nextUp.next, copy.countdown(days)].join(" · "),
     when: [when, item.event.location.split(",")[0]?.trim()].filter(Boolean).join(" · ")};
   if (item.source === "external") {
@@ -402,7 +402,7 @@ function photosOf(record: OrganizerPageRecord, coverUrl: string | null): Organiz
     const imageUrl = item.source === "catch" ? item.event.photoUrl?.trim() : null;
     if (item.source !== "catch" || !imageUrl || shown.has(imageUrl)) return [];
     shown.add(imageUrl);
-    const month = formatDate(new Date(item.event.startTime), item.event.timezone ?? defaultZone, {month: "long"});
+    const month = longMonth(item.event.startTime, zoneOf(item.event.timezone));
     return [{
       key: `photo-${item.eventId}`,
       imageUrl,
@@ -436,9 +436,9 @@ function factsOf(record: OrganizerPageRecord, reviewsReadable: boolean): Organiz
  */
 function habitsOf(record: OrganizerPageRecord): OrganizerFactView[] {
   const all = [...record.upcomingEvents, ...record.pastMoments];
-  const starts = all.length < 2 ? [] : all.map((item) => ({at: new Date(item.event.startTime), zone: item.event.timezone ?? defaultZone}));
-  const day = mostCommon(starts.map(({at, zone}) => formatDate(at, zone, {weekday: "long"})));
-  const time = mostCommon(starts.map(({at, zone}) => formatDate(at, zone, clock)));
+  const starts = all.length < 2 ? [] : all.map((item) => ({at: new Date(item.event.startTime), zone: zoneOf(item.event.timezone)}));
+  const day = mostCommon(starts.map(({at, zone}) => longWeekday(at, zone)));
+  const time = mostCommon(starts.map(({at, zone}) => timeIn(at, zone)));
   const whenSaid = record.profile.facts.some((fact) => fact.label.trim().toLowerCase() === "when");
   const came = record.pastMoments.flatMap((item) => item.source === "catch" && item.event.checkedInCount > 0 ?
     [item.event.checkedInCount] : []);
@@ -556,24 +556,5 @@ function mostCommon<T>(values: readonly T[]): T | null {
   return best;
 }
 
-/** Day-first dates ("Sun 2 Nov") and 12-hour times ("6:30 AM"), in the event's zone. */
-function formatDate(date: Date, timeZone: string, options: Intl.DateTimeFormatOptions): string {
-  const locale = options.hour ? "en-US" : "en-GB";
-  try {
-    return new Intl.DateTimeFormat(locale, {...options, timeZone}).format(date);
-  } catch {
-    return new Intl.DateTimeFormat(locale, {...options, timeZone: defaultZone}).format(date);
-  }
-}
-
-/** The calendar day in the event's zone, as YYYY-MM-DD. */
-function dayKey(date: Date, timeZone: string): string {
-  let parts: Intl.DateTimeFormatPart[];
-  try {
-    parts = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", timeZone}).formatToParts(date);
-  } catch {
-    parts = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", timeZone: defaultZone}).formatToParts(date);
-  }
-  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
+/** The event's own clock, or India's for a zone nobody knows. */
+const zoneOf = (timeZone: string | null | undefined): string => timeZone && isTimeZone(timeZone) ? timeZone : defaultZone;

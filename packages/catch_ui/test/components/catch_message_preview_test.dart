@@ -54,6 +54,27 @@ void main() {
     expect(sent, 1);
   });
 
+  testWidgets('says why it failed between the message and its buttons', (
+    tester,
+  ) async {
+    const error = 'WhatsApp did not open. Copy the message instead.';
+    await pump(
+      tester,
+      CatchMessagePreview(
+        title: 'Tara gets this on WhatsApp',
+        text: _text,
+        error: error,
+        actions: [CatchButton(label: 'Copy', onPressed: () {})],
+      ),
+    );
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top(_text), lessThan(top(error)));
+    expect(top(error), lessThan(top('Copy')));
+    final notice = tester.widget<CatchNotice>(find.byType(CatchNotice));
+    expect(notice.notice.tone, CatchNoticeTone.danger);
+  });
+
   testWidgets('shows the whole message at double text size', (tester) async {
     await pump(
       tester,

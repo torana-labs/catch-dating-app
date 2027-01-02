@@ -1104,7 +1104,8 @@ page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
 owns interaction and takes sealed `CatchRecordLayout` or
 `CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
-cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`.
+cannot accept callbacks. A value with an action of its own, such as Copy, is a
+`CatchFactRow`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal
@@ -1138,7 +1139,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
-  view, the status banner under the top bar, and clearance above a floating
+  view, the clear space under the top bar, and clearance above a floating
   bottom bar, without forcing unlike routes into one visual form.
 - A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
   destination with peer views (People with Messages and Forms, an event's
@@ -1248,14 +1249,14 @@ Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`.
-`CatchScreen` consumes that scope once, shows the
-banner under its top bar and clears the scope for nested content. Standard
-body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
+`CatchTopBar` reads that scope and draws it as its last line; `CatchScreen`
+draws it only where there is no bar, and clears the scope for nested content.
+Standard body spacing remains 16 pt after the line. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
-`CatchBanner.statuses` owns full-width paint, common icon/label/detail/action
-lanes, wrapping and touch targets. It does not read providers, position an
+`CatchBanner.statuses` owns the line's icon, words, link, wrapping and touch
+target, and paints no ground of its own. It does not read providers, position an
 overlay, dismiss itself or infer retry/sync behavior. The resolved
 `catch_status_strip_is_layout_owned` lint prohibits feature construction
 (including aliases and constructor tear-offs); features supply data instead.
@@ -1642,7 +1643,6 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.sectionHeader` for compact rail and list headers.
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
-- `CatchInsets.formStepBody` for create and edit form steps.
 - `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
   internals.
 
@@ -2470,7 +2470,7 @@ notices. F6 or Shift+F6 transfers focus between notice controls and the prior
 route focus; showing a notice never steals keyboard focus. Text wraps and
 long actions move below the content when their measured widths do not fit.
 Arrival cards never consume header/body layout space. They sit
-above title, tabs and persistent status strips, including on pushed routes.
+above title, tabs and the bar's last line, including on pushed routes.
 `catch_notice_host_is_app_owned` rejects route-local hosts and
 `catch_notification_delivery_is_service_owned` rejects raw foreground SDK
 subscriptions outside `FcmService`; both rules resolve aliases/tear-offs.
@@ -3585,9 +3585,7 @@ qualifier today.
   Policy and resolved geometry stay distinct: only a contained section can
   establish a section clip, and gutter ownership does not imply a paint shape.
   Editorial display sizes are the `CatchTextStylesSize` axis of the typography
-  foundation. Event Success countdown and run-of-show position state remains
-  feature-owned as `EventSuccessProgressStatus`; it has no shared component
-  owner and is not a Catch UI variant axis.
+  foundation.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
@@ -4872,8 +4870,8 @@ Reference files:
 - `widgetbook/lib/catches/catalog/profile_media.dart`
 
 Entity material is a presentation contract, not feature-local decoration:
-events use the event card and ticket, and person identity uses
-`CatchPolaroid`.
+events use the event card and ticket. A profile's photos use
+`ProfilePhotoCard`, and a person in Explore uses `CatchPolaroid`.
 Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
@@ -4883,39 +4881,20 @@ The organizer page follows the page the website shares instead of a poster.
 `packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart` draws
 them.
 
-The shared Profile reference composition is:
+On a profile the photo fills its card and the words stand under it:
 
 ```dart
-child: CatchPolaroid(
-  media: ProfilePhoto(
-    image: data.heroPhoto,
-    activity: data.kickerActivity,
-  ),
-  mediaOverlay: onReact != null && reaction != null
-      ? Stack(
-          children: [
-            Positioned(
-              top: CatchSpacing.s3,
-              right: CatchSpacing.s3,
-              child: ProfileReactionAction(
-                target: reaction,
-                onReact: onReact!,
-                style: ProfileReactionActionVariant.overlay,
-                enabled: reactionsEnabled,
-                isPending: reactionsPending,
-              ),
-            ),
-          ],
-        )
-      : null,
-  kicker: data.kicker,
-  accentColor: accent,
-  name: context.l10n.swipesCatchProfileViewTextNameAge(
-    name: data.name,
-    age: data.age,
-  ),
-  meta: data.metaLine,
-),
+CatchStack(
+  gap: CatchStackGap.g12,
+  children: [
+    ProfilePhotoCard(
+      url: data.heroPhotoUrl,
+      reaction: data.heroReaction,
+      onReact: onReact,
+    ),
+    CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
+  ],
+)
 ```
 
 Context such as organizer authority, reactions, or eventual event overlap is
@@ -5540,7 +5519,7 @@ class CalendarEventSummary {
 Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField` and `CatchFormChoiceField` members
+- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormSingleChoiceField` members
 - `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `apps/host/lib/organizer/page_edit_body.dart`
@@ -5562,8 +5541,9 @@ The descriptor family is shared, provider-free data. Its generic visitor retains
 each choice row's item type; the form list owns all row construction, schema
 assertions and editor keys inside `build`. Descriptors have no rendering methods.
 
-`CatchFormChoiceField.single` and `.multiple` share selection draft, save and
-error handling. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
+`CatchFormChoiceField` drafts several choices in the row and saves them with
+Done. `CatchFormSingleChoiceField` opens its list in a sheet and saves a pick at
+once; a save that fails brings the saved choice back. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 

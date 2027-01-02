@@ -1,6 +1,7 @@
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// One suggested car with its parties named from the roster and whether
@@ -38,6 +39,12 @@ class StaffDispatchState {
 
   const StaffDispatchState.loading()
     : this(status: StaffDispatchStatus.loading);
+
+  /// Cars of the usual shape, drawn grey while the real ones load.
+  static final sample = StaffDispatchState(
+    status: StaffDispatchStatus.content,
+    cars: [_sampleCar, _sampleCar],
+  );
 
   const StaffDispatchState.error() : this(status: StaffDispatchStatus.error);
 
@@ -96,3 +103,30 @@ class StaffDispatchState {
   /// When this phone saved the plan it shows, while offline.
   final DateTime? savedAt;
 }
+
+const _sampleParty = StaffDispatchParty(
+  title: CatchSkeleton.samplePersonName,
+  passengers: 2,
+  ready: true,
+);
+
+final _sampleCar = StaffDispatchCarState(
+  group: TransportGroupSuggestion(
+    legIds: const ['loading'],
+    partyIds: const [],
+    destinationHotelId: null,
+    destinationLabel: CatchSkeleton.sampleLocationText,
+    readiness: TransportGroupReadiness.ready,
+    vehicleClassId: 'loading',
+    vehicleClassLabel: CatchSkeleton.sampleRecordTitle,
+    passengers: 4,
+    luggageUnits: 0,
+    earliestCurbAt: DateTime(2026),
+    latestCurbAt: DateTime(2026),
+    dispatchBy: null,
+    waitOverdue: false,
+  ),
+  seats: 6,
+  sent: false,
+  parties: const [_sampleParty, _sampleParty],
+);

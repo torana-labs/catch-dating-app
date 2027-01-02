@@ -1,10 +1,11 @@
+import {monthDayYear} from "@catch/web-data/dates";
 import {
   CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
 } from "@catch/web-ui";
 import {marketLabel} from "../../../shared/config/launchMarkets";
 import type {FoundingOffer} from "../api/foundingPlacesRepository";
 import {
-  foundingReasonMaxLength, foundingTimeZone, type FoundingPlacesController, type FoundingPlacesEditor,
+  foundingReasonMaxLength, foundingTimeZone, foundingZoneName, type FoundingPlacesController, type FoundingPlacesEditor,
 } from "../controllers/useFoundingPlacesController";
 
 /** Settings → Payments' founding places, for the Admin Owner; nothing for anyone else. */
@@ -15,8 +16,7 @@ export function renderFoundingPlaces(controller: FoundingPlacesController) {
 /** "38 of 50 left · Ends 31 Jan 2027", "Sold out · 50 of 50 taken". */
 function placesLine(offer: FoundingOffer): string {
   const {cap, endsAtMillis, marketId, placesLeft, status, takenCount} = offer;
-  const ends = endsAtMillis === null ? null : new Intl.DateTimeFormat("en-IN",
-    {dateStyle: "medium", timeZone: foundingTimeZone(marketId)}).format(endsAtMillis);
+  const ends = endsAtMillis === null ? null : monthDayYear(endsAtMillis, foundingTimeZone(marketId));
   return [
     status === "soldOut" ? "Sold out" : status === "closed" ? "Closed" : null,
     status === "open" ? `${placesLeft} of ${cap} left` : `${takenCount} of ${cap} taken`,
@@ -44,9 +44,7 @@ function FoundingPlaces({controller}: {controller: FoundingPlacesController}) {
 }
 
 function endDateHelp(marketId: string | null): string {
-  const zone = marketId === null ? null : new Intl.DateTimeFormat("en-US",
-    {timeZone: foundingTimeZone(marketId), timeZoneName: "longGeneric"}).formatToParts(0)
-    .find((part) => part.type === "timeZoneName")?.value;
+  const zone = marketId === null ? null : foundingZoneName(foundingTimeZone(marketId));
   return `Closes at the end of this day${zone ? `, ${zone}` : ""}. A past date closes the city now.`;
 }
 

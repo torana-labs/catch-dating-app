@@ -6,6 +6,7 @@ import 'package:catch_events/data/read_models/host_event_setup_default_view_read
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -16,8 +17,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'event_publish_controller.g.dart';
 
 /// The publication screen, read through the event's setup view listener:
-/// its name, whether it is published and listed, whether it can be, its
-/// guest settings, its saved booking choice and its setup revision.
+/// its name, whether it is published and listed, its guest settings, its saved
+/// booking choice, why any of them cannot change, and its setup revision.
 @riverpod
 HostEventPublishState hostEventPublishController(
   Ref ref,
@@ -34,7 +35,6 @@ HostEventPublishState hostEventPublishController(
   final defaultsRead = catchAsyncStateFromAsyncValue(
     ref.watch(managerEventSetupDefaultsViewProvider(request.organizerId)),
   );
-  final defaults = defaultsRead.value?.defaults;
   final view = viewValue.value;
   if (view == null) {
     return switch (viewValue) {
@@ -54,6 +54,8 @@ HostEventPublishState hostEventPublishController(
   final published = summary.publicationState == 'published';
   // A published event books as its admission says; before that, the choice
   // is the event's booking preference.
+  final now = ref.watch(appClockProvider).now().millisecondsSinceEpoch;
+  final endsAt = summary.eventDetails.endTimeMillis ?? summary.startTimeMillis;
   final booking = published
       ? settings.publishedBookingMode
       : summary.eventPreferences?.resolvedValues['bookingMode'];
@@ -61,7 +63,7 @@ HostEventPublishState hostEventPublishController(
     status: HostEventPublishStatus.ready,
     eventTitle: summary.name,
     published: published,
-    canPublish: summary.publicationReadiness?.canPublish ?? false,
+    publishLock: _publishLock(summary),
     setupRevision: view.setupRevision ?? summary.setupRevision,
     listing: settings.listing,
     showGuestList: settings.showGuestList,
@@ -72,10 +74,32 @@ HostEventPublishState hostEventPublishController(
       'anyone' => HostEventBookingMode.anyone,
       _ => null,
     },
-    canChangeBooking:
-        summary.status == 'active' && (published || defaults != null),
+    bookingLock: summary.status != 'active'
+        ? HostEventBookingLock.canceled
+        : endsAt <= now
+        ? HostEventBookingLock.over
+        : settings.externalBookingUrl != null
+        ? HostEventBookingLock.soldElsewhere
+        : null,
     bookingError: published || defaultsRead.hasData ? null : defaultsRead.error,
   );
+}
+
+/// Why an unpublished event cannot be published, the reason no edit of the
+/// event can lift first.
+HostEventPublishLock? _publishLock(PrivateEventBasicSummary summary) {
+  final readiness = summary.publicationReadiness;
+  if (summary.publicationState == 'published' ||
+      (readiness?.canPublish ?? false)) {
+    return null;
+  }
+  if (summary.status != 'active') return HostEventPublishLock.canceled;
+  final missing = readiness?.missing ?? const <String>[];
+  return missing.contains('futureActive')
+      ? HostEventPublishLock.started
+      : missing.contains('organizerVisibility')
+      ? HostEventPublishLock.organizerPage
+      : HostEventPublishLock.details;
 }
 
 /// The commands the publication screen commits beyond publishing: who can

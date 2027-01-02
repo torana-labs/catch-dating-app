@@ -39,7 +39,7 @@
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",
-    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchBanner", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
+    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
   },
   "spotlight": {
     "formatColors": ["fff5c451", "ff5ccb9f", "ffe58ac8", "fff07a55", "fff08aa0", "ff8c9bf2"],
@@ -52,7 +52,10 @@
   },
   "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
   "header": {
-    "topBar": "CatchTopBar"
+    "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead.",
+    "topBar": "CatchTopBar",
+    "page": "CatchScreen",
+    "sheetTitle": "CatchSheetHeader"
   },
   "brandFont": {
     "comment": "Host speaks in the platform font (owner decision, 22 Dec 2026). The brand display font appears only on screens whose top bar kind is listed in allowedBars, or inside a piece listed in allowedOwners (previews of what guests see).",

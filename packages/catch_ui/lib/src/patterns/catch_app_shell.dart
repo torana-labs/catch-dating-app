@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_tab_bar_item.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the shell put the navigation, for the screens inside it.
@@ -240,7 +241,8 @@ class _CatchAppShellState extends State<CatchAppShell>
             ),
           ),
           if (floats) Positioned(left: 0, right: 0, bottom: 0, child: bar),
-          if (overlay != null) Positioned.fill(child: overlay),
+          if (overlay != null)
+            Positioned.fill(child: CatchOverlayScope(child: overlay)),
         ],
       ),
     );

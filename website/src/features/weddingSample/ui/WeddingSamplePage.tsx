@@ -1,3 +1,4 @@
+import {time} from "@catch/web-data/dates";
 import {CatchButton, CatchCtaSection, CatchDeviceFrame, CatchPageTabBar, CatchRoot, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {brand} from "@content/brand";
@@ -12,7 +13,6 @@ import {ProgrammeHotelHandoverView} from "../../programmes/ui/ProgrammeHotelHand
 import {ProgrammeItineraryView} from "../../programmes/ui/ProgrammeItineraryPage";
 import {ProgrammeRunSheetView} from "../../programmes/ui/ProgrammeRunSheetPage";
 import {downloadRoomingList} from "../../programmes/model/programmeHotelHandoverModel";
-import {programmeTime} from "../../programmes/model/programmeLinkModel";
 import {useWeddingSampleController, type WeddingSampleController} from "../controllers/useWeddingSampleController";
 import {driverTrip, familyView, guestIds, hotelHandover, momentOf, plannerBoard, roleOfView, vendorRunSheet} from "../model/weddingSampleModel";
 import {WeddingSamplePlannerBoard} from "./WeddingSamplePlannerBoard";
@@ -76,7 +76,7 @@ export function WeddingSamplePage() {
           <CatchSurface block="floating" padding="md">
             <CatchStack align="center" collapseBelow="medium" direction="row" gap={16} justify="between">
               <CatchStack aria-live="polite" gap={4}>
-                <CatchText tone="info" variant="label-kicker">{copy.clock(programmeTime(moment.at, world.timezone))}</CatchText>
+                <CatchText tone="info" variant="label-kicker">{copy.clock(time(moment.at, world.timezone))}</CatchText>
                 <CatchText as="h2" variant="title-bar">{moment.title}</CatchText>
                 <CatchText tone="secondary" variant="body-small">{moment.body}</CatchText>
               </CatchStack>

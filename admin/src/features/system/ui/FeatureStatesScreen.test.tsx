@@ -24,8 +24,8 @@ describe("FeatureStatesScreen", () => {
       expect.stringMatching(/^On/u),
     ]);
     for (const {title} of entries) expect(screen.getByText(title)).toBeTruthy();
-    expect(screen.getByText("Guests · Review was due Dec 1, 2026")).toBeTruthy();
-    expect(screen.getByText("Planners · Look again Jan 31, 2027")).toBeTruthy();
+    expect(screen.getByText("Guests · Review was due 1 Dec 2026")).toBeTruthy();
+    expect(screen.getByText("Planners · Look again 31 Jan 2027")).toBeTruthy();
   });
 
   it("searches the titles, reasons and switches", () => {

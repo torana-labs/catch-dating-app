@@ -13,7 +13,7 @@ const CLOSE = ")]}";
 
 /**
  * Every `Catch…(` call in Dart `source`, and every call of a function that
- * shows a message, such as `showCatchNotice(`: `{name, options, danger, line}`.
+ * shows a message, such as `showCatchNotice(`: `{name, options, danger, body, line}`.
  */
 export function catchCalls(source) {
   const {code} = scanDartSource(source);
@@ -24,7 +24,7 @@ export function catchCalls(source) {
     if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;
     const at = m.index + m[0].length;
     const {names, end} = options(code, at);
-    out.push({name, options: names, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), line: code.slice(0, m.index).split("\n").length});
+    out.push({name, options: names, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), body: code.slice(at, end), line: code.slice(0, m.index).split("\n").length});
   }
   return out;
 }
@@ -56,12 +56,15 @@ const matches = (name, pattern) => {
   return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
 };
 
+/** Whether what a call passes matches the pattern its way gives for that name. */
+const says = (way, call) => Object.entries(way.says ?? {}).every(([name, pattern]) => !matches(call.name, name) || new RegExp(pattern, "u").test(call.body));
+
 /** How many calls in Dart `source` use the old and the new form of each way. */
 export function countWays(source, ways) {
   const calls = catchCalls(source);
   const {code} = scanDartSource(source);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger)).length,
+    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }
@@ -76,9 +79,18 @@ function dartFiles(dir) {
   }).sort();
 }
 
-/** The folders a pattern list names; `dir/*` is every folder in `dir`, and `dir` for the files beside them. */
+/**
+ * The folders a pattern list names. `dir/*` is every folder in `dir`, and
+ * `dir` for the files beside them; `dir/*\/lib` is the `lib` of each of them.
+ */
 export function expandFolders(patterns, root = repoRoot) {
   return patterns.flatMap(pattern => {
+    const [parent, inner] = pattern.split("/*/");
+    if (inner) {
+      if (!fs.existsSync(path.join(root, parent))) return [];
+      const each = fs.readdirSync(path.join(root, parent)).sort().map(name => `${parent}/${name}/${inner}`);
+      return each.filter(name => fs.existsSync(path.join(root, name))).map(name => ({name, deep: true}));
+    }
     if (!pattern.endsWith("/*")) return fs.existsSync(path.join(root, pattern)) ? [{name: pattern, deep: true}] : [];
     const dir = pattern.slice(0, -2);
     if (!fs.existsSync(path.join(root, dir))) return [];
@@ -87,20 +99,29 @@ export function expandFolders(patterns, root = repoRoot) {
   });
 }
 
-/** One row per folder with its counts and, per file, the counts that are not zero. */
+/**
+ * One row per folder with its counts and, per file, the counts that are not
+ * zero. A way with `folders` of its own counts in those and nowhere else, and
+ * a folder of its own is a row only while it still uses that way.
+ */
 export function readFolders(config, {root = repoRoot, only = null} = {}) {
   const rows = [];
-  for (const folder of expandFolders(config.folders, root)) {
-    if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
-    const dir = path.join(root, folder.name);
-    const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
-    const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: countWays(fs.readFileSync(f, "utf8"), config.ways)}));
-    const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
-      old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
-      new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
-    }]));
-    if (files.length) rows.push({folder: folder.name, files: files.length, counts, perFile});
-  }
+  const none = Object.fromEntries(config.ways.map(({id}) => [id, {old: 0, new: 0}]));
+  const read = (folders, ways, own) => {
+    for (const folder of expandFolders(folders, root)) {
+      if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
+      const dir = path.join(root, folder.name);
+      const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
+      const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: {...none, ...countWays(fs.readFileSync(f, "utf8"), ways)}}));
+      const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
+        old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
+        new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
+      }]));
+      if (files.length && (!own || totalOld(counts))) rows.push({folder: folder.name, files: files.length, counts, perFile});
+    }
+  };
+  read(config.folders, config.ways.filter(w => !w.folders), false);
+  for (const way of config.ways.filter(w => w.folders)) read(way.folders, [way], true);
   return rows;
 }
 

@@ -5,7 +5,6 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 enum HostOrganizerDetailRetryIntent { reloadDetail }
@@ -90,6 +89,7 @@ class OrganizerDetailBodyState {
     required this.followState,
     this.links = const [],
     this.hasMemberships = false,
+    this.isPreview = false,
   });
 
   factory OrganizerDetailBodyState.fromContent(
@@ -105,7 +105,6 @@ class OrganizerDetailBodyState {
     page: content.page,
     organizer: content.organizer,
     upcomingEvents: content.upcomingEvents,
-    userProfile: content.userProfile,
     uid: content.uid,
     isHost: content.isHost,
     isMember: content.isMember,
@@ -116,6 +115,7 @@ class OrganizerDetailBodyState {
     isOrganizerPushMutating: isOrganizerPushMutating,
     isMessageHostPending: isMessageHostPending,
     hasMemberships: hasMemberships,
+    isPreview: appRole.isHost,
     now: now,
   );
 
@@ -125,7 +125,6 @@ class OrganizerDetailBodyState {
     required OrganizerPage page,
     Organizer? organizer,
     List<PageEvent>? upcomingEvents,
-    UserProfile? userProfile,
     String? uid,
     bool isHost = false,
     bool isMember = false,
@@ -135,6 +134,7 @@ class OrganizerDetailBodyState {
     bool isAuthenticated = false,
     bool isMessageHostPending = false,
     bool hasMemberships = false,
+    bool isPreview = false,
     AppRole appRole = AppRole.consumer,
     DateTime? now,
   }) {
@@ -144,11 +144,7 @@ class OrganizerDetailBodyState {
     final canReachHosts =
         organizer?.supplyCapabilities.hostContactEnabled ?? false;
     final hosts = organizer?.displayHostProfiles ?? const [];
-    final canMessageHosts =
-        isGuest &&
-        isAuthenticated &&
-        canReachHosts &&
-        userProfile?.hasSocialReadyProfileOn(readAt) == true;
+    final canMessageHosts = isGuest && isAuthenticated && canReachHosts;
     return OrganizerDetailBodyState(
       page: page,
       hosts: hosts,
@@ -188,6 +184,7 @@ class OrganizerDetailBodyState {
           : null,
       // Guests join plans from the page; hosts manage them in the Host app.
       hasMemberships: hasMemberships && !isHost && isAuthenticated,
+      isPreview: isPreview,
     );
   }
 
@@ -211,6 +208,10 @@ class OrganizerDetailBodyState {
 
   /// The organizer has a plan a guest can join.
   final bool hasMemberships;
+
+  /// The Host app shows its team the page guests see, and nothing around it
+  /// says so.
+  final bool isPreview;
 
   PageEvent? get nextEvent => upcomingEvents.firstOrNull;
 

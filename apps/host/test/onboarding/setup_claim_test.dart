@@ -184,7 +184,7 @@ void main() {
       expect(find.text('Already on the page'), findsOneWidget);
       expect(find.text('You add once it is yours'), findsOneWidget);
       expect(find.text('Name · City'), findsOneWidget);
-      expect(find.text('A line about your nights'), findsOneWidget);
+      expect(find.text('A line about your events'), findsOneWidget);
       await tester.tap(find.text('Verify on the website now'));
       expect(verified, 1);
     });
@@ -221,7 +221,13 @@ void main() {
         ),
         'Riya Kapoor',
       );
+      await ensureCentered(tester, find.text('Your role'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-setup-claim-role')),
+      );
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Founder'));
+      await pumpFeatureUi(tester);
       await tester.pump();
       await tester.tap(find.text('Send claim'));
       await pumpFeatureUi(tester);

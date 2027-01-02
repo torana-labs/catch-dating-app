@@ -11,8 +11,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -282,6 +284,13 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
             ),
             gapH8,
           ],
+          if (mutation.error case final error? when !mutation.isLoading) ...[
+            CatchLocalizedErrorBanner(
+              writeFailure(error),
+              context: AppErrorContext.explore,
+            ),
+            gapH8,
+          ],
           CatchButton(
             key: const ValueKey('cross-paths-invitation-action'),
             label: _invitationActionLabel(
@@ -413,14 +422,8 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
       if (context.mounted) {
         showCatchNotice(context, context.l10n.crossPathsInvitationSentMessage);
       }
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the button says why.
     }
   }
 
@@ -439,14 +442,8 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
           AnalyticsParameters.surface: 'explore_profile',
         },
       );
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the button says why.
     }
   }
 }

@@ -9,6 +9,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -67,6 +68,9 @@ class CatchSheet extends StatelessWidget {
   /// as Done. What went wrong with either ([error]) stands above them. While
   /// one of them loads, the rest keeps its look and takes no taps, so a screen
   /// switches nothing off by hand.
+  ///
+  /// It also works as a `CatchScreen`'s overlay: there it dims the page and
+  /// stands on its bottom edge, as on a route.
   const CatchSheet.sections(
     List<Widget> children, {
     super.key,
@@ -272,7 +276,7 @@ class CatchSheet extends StatelessWidget {
     }
     final sections = _sections;
     if (sections != null) {
-      return CatchSheetLayout(
+      final sheet = CatchSheetLayout(
         busy: CatchActionRow.isBusy(primary, secondary),
         header: CatchSheetHeader(
           title: title,
@@ -284,6 +288,26 @@ class CatchSheet extends StatelessWidget {
             ? null
             : CatchActionRow(primary: primary, secondary: secondary),
         child: CatchSectionsLayout.column(children: sections),
+      );
+      if (!CatchOverlayScope.of(context)) return sheet;
+      // A route dims the page, holds the sheet to the bottom edge and names
+      // it to a screen reader. In its page's overlay the sheet does all three.
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: ColoredBox(color: CatchTokens.of(context).scrim),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: title,
+              child: sheet,
+            ),
+          ),
+        ],
       );
     }
     final badge = this.badge;

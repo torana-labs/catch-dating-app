@@ -191,37 +191,41 @@ class HostProgramMessageBody extends StatelessWidget {
                 onTap: onPickDate,
               )
             else
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
+              CatchChoiceField<int>(
+                key: const ValueKey<String>('host-programme-message-offset'),
+                label: l10n.hostProgramMessageOffset,
+                value: draft.offsetMinutes,
+                options: [
                   for (final offset in hostProgramMessageOffsetsFor(
                     draft.anchorKind,
                   ))
-                    CatchChip.choice(
-                      key: ValueKey<String>(
-                        'host-programme-message-offset-$offset',
-                      ),
+                    CatchSelectionMenuItem(
+                      value: offset,
                       label: hostProgramMessageOffsetLabel(l10n, offset),
-                      selected: draft.offsetMinutes == offset,
-                      mode: CatchChipMode.single,
-                      onPressed: () => onChanged(_with(offsetMinutes: offset)),
                     ),
                 ],
+                onChanged: (offset) => onChanged(_with(offsetMinutes: offset)),
               ),
           ],
         ),
         CatchSection(
           title: l10n.hostProgramMessageWho,
-          dividers: CatchSectionPlacement.spaced,
+          footer: draft.leavesByHotel
+              ? CatchNotice.inline(
+                  key: const ValueKey<String>(
+                    'host-programme-message-by-hotel',
+                  ),
+                  tone: CatchNoticeTone.neutral,
+                  icon: CatchIcons.hotel,
+                  body: l10n.hostProgramMessageCarsTiming,
+                )
+              : null,
           children: [
             for (final audience in ProgramMessageAudience.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>(
                   'host-programme-message-who-${audience.name}',
                 ),
-                variant: CatchChoiceTileVariant.row,
                 contractExemption: 'Planned message audience.',
                 title: switch (audience) {
                   ProgramMessageAudience.coming when !tiedToFunction =>
@@ -247,13 +251,6 @@ class HostProgramMessageBody extends StatelessWidget {
                     .firstWhere((function) => function.functionId == id)
                     .name,
                 onChanged: (id) => onChanged(_with(audienceFunctionId: id)),
-              ),
-            if (draft.leavesByHotel)
-              CatchNotice.inline(
-                key: const ValueKey<String>('host-programme-message-by-hotel'),
-                tone: CatchNoticeTone.neutral,
-                icon: CatchIcons.hotel,
-                body: l10n.hostProgramMessageCarsTiming,
               ),
           ],
         ),

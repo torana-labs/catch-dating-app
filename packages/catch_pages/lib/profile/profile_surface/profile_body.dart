@@ -1,16 +1,17 @@
 // architecture: provider-free
+import 'package:catch_connections/domain/swipe_extensions.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_reaction_action.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The one profile body: the Person view, the Cross Paths preview and the
 /// profile preview all render it.
 ///
-/// A polaroid hero, then each [ProfileSectionData] as a system section in the
-/// reading lane. Pure presentation over a [ProfileView]; real data is mapped
+/// The photo with the name under it, then each [ProfileSectionData] as a
+/// system section in the reading lane. Pure presentation over a [ProfileView]; real data is mapped
 /// on via `profileViewFromCardContent`. When [onReact] is non-null every
 /// reactable section shows like and comment controls; in read-only modes it
 /// is null and the body is calm.
@@ -47,10 +48,6 @@ class ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activity = data.kickerActivity == null
-        ? null
-        : ActivityPalette.resolve(context, data.kickerActivity!);
-
     return NotificationListener<OverscrollNotification>(
       onNotification: (notification) {
         if (notification.depth == 0 &&
@@ -72,7 +69,6 @@ class ProfileBody extends StatelessWidget {
             ProfileHeader(
               key: headerKey,
               data: data,
-              accent: activity?.accent,
               onReact: onReact,
               reactionsEnabled: reactionsEnabled,
               reactionsPending: reactionsPending,
@@ -97,82 +93,122 @@ class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
     required this.data,
-    this.accent,
     this.onReact,
     this.reactionsEnabled = true,
     this.reactionsPending = false,
   });
 
   final ProfileView data;
-  final Color? accent;
   final ProfileReactionCallback? onReact;
   final bool reactionsEnabled;
   final bool reactionsPending;
 
   @override
   Widget build(BuildContext context) {
-    final reaction = data.heroReaction;
+    final kicker = data.kicker?.trim();
+    final meta = data.metaLine?.trim();
+    return CatchStack(
+      children: [
+        ProfilePhotoCard(
+          url: data.heroPhotoUrl,
+          reaction: data.heroReaction,
+          onReact: onReact,
+          reactionsEnabled: reactionsEnabled,
+          reactionsPending: reactionsPending,
+        ),
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            if (kicker != null && kicker.isNotEmpty)
+              CatchText(kicker, variant: CatchTextVariant.labelKicker),
+            Semantics(
+              header: true,
+              child: CatchText(
+                context.l10n.swipesCatchProfileViewTextNameAge(
+                  name: data.name,
+                  age: data.age,
+                ),
+                variant: CatchTextVariant.displaySection,
+              ),
+            ),
+            if (meta != null && meta.isNotEmpty)
+              CatchText(
+                meta,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
 
-    return CatchPolaroid(
-      media: ProfilePhoto(url: data.heroPhotoUrl),
-      mediaOverlay: onReact != null && reaction != null
-          ? Stack(
-              children: [
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Padding(
-                    padding: CatchInsets.contentDense,
-                    child: ProfileReactionAction(
-                      target: reaction,
-                      onReact: onReact!,
-                      style: ProfileReactionActionVariant.overlay,
-                      enabled: reactionsEnabled,
-                      isPending: reactionsPending,
-                    ),
+/// One photo of a profile. It fills its card to the round corners, with the
+/// like and comment controls on it while reacting is allowed.
+class ProfilePhotoCard extends StatelessWidget {
+  const ProfilePhotoCard({
+    super.key,
+    required this.url,
+    this.reaction,
+    this.onReact,
+    this.reactionsEnabled = true,
+    this.reactionsPending = false,
+  });
+
+  final String? url;
+  final ProfileReactionTarget? reaction;
+  final ProfileReactionCallback? onReact;
+  final bool reactionsEnabled;
+  final bool reactionsPending;
+
+  @override
+  Widget build(BuildContext context) {
+    final reaction = this.reaction;
+    final onReact = this.onReact;
+    return AspectRatio(
+      aspectRatio: CatchAspectRatio.portrait4x5,
+      child: CatchPosterImage(
+        media: ProfilePhoto(url: url),
+        mediaOverlay: onReact == null || reaction == null
+            ? null
+            : Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: CatchInsets.contentDense,
+                  child: ProfileReactionAction(
+                    target: reaction,
+                    onReact: onReact,
+                    style: ProfileReactionActionVariant.overlay,
+                    enabled: reactionsEnabled,
+                    isPending: reactionsPending,
                   ),
                 ),
-              ],
-            )
-          : null,
-      kicker: data.kicker,
-      accentColor: accent,
-      name: context.l10n.swipesCatchProfileViewTextNameAge(
-        name: data.name,
-        age: data.age,
+              ),
       ),
-      meta: data.metaLine,
     );
   }
 }
 
 /// A profile photo, graded, or the system image fallback when there is none.
 class ProfilePhoto extends StatelessWidget {
-  const ProfilePhoto({super.key, required this.url, this.aspect});
+  const ProfilePhoto({super.key, required this.url});
 
   /// A network URL or a bundled asset path.
   final String? url;
 
-  /// Width over height; null fills the parent, as the polaroid hero does.
-  final double? aspect;
-
   @override
   Widget build(BuildContext context) {
+    // The page behind a profile photo is the plain ground, so an empty photo
+    // takes the tile colour: otherwise its box disappears.
+    final fallback = CatchImageFallbackSurface(
+      backgroundColor: CatchTokens.of(context).tile,
+      icon: CatchIcons.person,
+    );
     final photo = url?.trim();
-    if (photo == null || photo.isEmpty) {
-      final fallback = CatchImageFallbackSurface(icon: CatchIcons.person);
-      return aspect == null
-          ? fallback
-          : AspectRatio(aspectRatio: aspect!, child: fallback);
-    }
+    if (photo == null || photo.isEmpty) return fallback;
     return CatchGradedImage(
-      child: CatchNetworkImage(
-        photo,
-        aspect: aspect,
-        errorBuilder: (context, _, _) =>
-            CatchImageFallbackSurface(icon: CatchIcons.person),
-      ),
+      child: CatchNetworkImage(photo, errorBuilder: (_, _, _) => fallback),
     );
   }
 }
@@ -233,7 +269,7 @@ class ProfileSection extends StatelessWidget {
   }
 }
 
-/// "What you have in common": the reasons, then the confidence signals as tags.
+/// "What you have in common": the reasons, then what backs them up.
 class ProfileCompatibilitySection extends StatelessWidget {
   const ProfileCompatibilitySection({
     super.key,
@@ -259,14 +295,10 @@ class ProfileCompatibilitySection extends StatelessWidget {
               ],
             ),
             if (section.confidence.isNotEmpty)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final signal in section.confidence)
-                    CatchChip.tag(label: signal),
-                ],
+              CatchText(
+                section.confidence.join(' · '),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ?reaction,
           ],
@@ -341,34 +373,16 @@ class ProfilePhotoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reaction = section.reaction;
     final caption = section.caption?.trim();
     return CatchStack(
       gap: CatchStackGap.g8,
       children: [
-        Stack(
-          children: [
-            ProfilePhoto(
-              url: section.imageUrl,
-              aspect: CatchAspectRatio.portrait4x5,
-            ),
-            if (onReact != null && reaction != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Padding(
-                  padding: CatchInsets.contentDense,
-                  child: ProfileReactionAction(
-                    target: reaction,
-                    onReact: onReact!,
-                    style: ProfileReactionActionVariant.overlay,
-                    enabled: reactionsEnabled,
-                    isPending: reactionsPending,
-                  ),
-                ),
-              ),
-          ],
+        ProfilePhotoCard(
+          url: section.imageUrl,
+          reaction: section.reaction,
+          onReact: onReact,
+          reactionsEnabled: reactionsEnabled,
+          reactionsPending: reactionsPending,
         ),
         if (caption != null && caption.isNotEmpty)
           CatchText(

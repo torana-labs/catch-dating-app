@@ -1,3 +1,4 @@
+import {dateTime as dayAndTime, monthDay, monthYear, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchBarIndicator,
   CatchButton,
@@ -336,14 +337,11 @@ function whole(value: number | undefined): string {
 function periodLabel(value: string, grouping: PersonActivityGrouping): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", grouping === "month" ?
-    {month: "short", year: "numeric", timeZone: "UTC"} :
-    {day: "numeric", month: "short", timeZone: "UTC"}).format(date);
+  return grouping === "month" ? monthYear(date, "UTC") : monthDay(date, "UTC");
 }
 
 function dateTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {dateStyle: "medium",
-    timeStyle: "short"}).format(date);
+  return dayAndTime(date, readerTimeZone);
 }

@@ -91,7 +91,7 @@ class HostDuplicateReviewPages extends _$HostDuplicateReviewPages {
 HostDuplicatesState hostDuplicatesController(
   Ref ref,
   String organizerId,
-  HostDuplicatesView view,
+  HostDuplicatesFilter view,
 ) {
   final review = catchAsyncStateFromAsyncValue(
     ref.watch(hostDuplicateReviewPagesProvider(organizerId)),
@@ -110,8 +110,8 @@ HostDuplicatesState hostDuplicatesController(
     status: HostDuplicatesStatus.ready,
     view: view,
     pairs: switch (view) {
-      HostDuplicatesView.open => pages.open,
-      HostDuplicatesView.markedDifferent => pages.marked,
+      HostDuplicatesFilter.open => pages.open,
+      HostDuplicatesFilter.markedDifferent => pages.marked,
     },
     openCount: pages.open.length,
     markedCount: pages.marked.length,

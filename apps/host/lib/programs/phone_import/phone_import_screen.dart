@@ -208,16 +208,29 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
           title: context.l10n.phoneImportTitle,
           back: const CatchTopBarBack(),
         ),
-        body: CatchPageBody.screen(
-          child: _loading
-              ? const CatchLoadingIndicator()
-              : CatchLocalizedErrorState(
+        body: _loading
+            ? const CatchPageBody.sections([
+                CatchSkeleton.content(
+                  child: CatchSection(
+                    title: CatchSkeleton.sampleContextText,
+                    children: [_sampleRow, _sampleRow, _sampleRow],
+                  ),
+                ),
+              ], lane: CatchPageBodySize.reading)
+            : CatchPageBody.screen(
+                child: CatchLocalizedErrorState(
                   _error!,
                   context: AppErrorContext.event,
                   onRetry: _reload,
                 ),
-        ),
+              ),
       ),
     );
   }
 }
+
+/// One person of the usual shape, drawn grey while the saved list opens.
+const _sampleRow = CatchPersonRow(
+  name: CatchSkeleton.samplePersonName,
+  support: CatchSkeleton.sampleMetadataText,
+);

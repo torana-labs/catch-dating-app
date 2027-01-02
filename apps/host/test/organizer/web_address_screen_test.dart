@@ -183,7 +183,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('We can’t find the TXT record'), findsOneWidget);
-    expect(find.textContaining('Add them by Jan 5.'), findsOneWidget);
+    expect(find.textContaining('Add them by 5 Jan.'), findsOneWidget);
     // Names are given the way most providers ask for them.
     expect(find.text('www'), findsOneWidget);
     expect(find.text('_domain-verify.www'), findsOneWidget);
