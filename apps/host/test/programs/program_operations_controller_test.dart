@@ -161,6 +161,43 @@ void main() {
     },
   );
 
+  for (final (reason, code) in [
+    (
+      ProgramDoorRejectionReason.functionCheckInDisabled,
+      'door-check-in-closed',
+    ),
+    (ProgramDoorRejectionReason.invalidTransition, 'door-changed-meanwhile'),
+    // Somebody else checked them in first: they are in, as wanted.
+    (ProgramDoorRejectionReason.alreadyCheckedIn, null),
+  ]) {
+    test('a door change the server refuses says why: ${reason.name}', () async {
+      offline = false;
+      update();
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      Future<bool> record(String action) => controller.doorAction(
+        functionId: 'function-1',
+        guestId: 'guest-1',
+        action: action,
+      );
+      mutator.doorRefusal = reason;
+      expect(await record('checkIn'), code == null);
+      final state = container.read(provider).requireValue;
+      expect((state.error as AppException?)?.code, code);
+      expect(
+        state.outbox
+            .refusedForDoorGuest('function-1', 'guest-1')
+            .map((entry) => entry.lastErrorCode),
+        [?code],
+      );
+      // The next try takes its place.
+      expect(await record('markNoShow'), isTrue);
+      final after = container.read(provider).requireValue;
+      expect(after.error, isNull);
+      expect(after.outbox.entries, isEmpty);
+    });
+  }
+
   test('a second tap while the first is being saved waits its turn', () async {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);

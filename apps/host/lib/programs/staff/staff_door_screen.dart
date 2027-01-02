@@ -15,6 +15,8 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -72,8 +74,13 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   /// so this is what warns before a second payment.
   final _recordedMinor = <String, int>{};
 
+  var _guestNames = const <String, String>{};
+
   @override
   String get operationsProgramId => widget.programId;
+
+  @override
+  Map<String, String> get operationsGuestNames => _guestNames;
 
   @override
   Widget build(BuildContext context) {
@@ -98,12 +105,32 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
       AsyncError() => const StaffDoorState.error(),
       _ => const StaffDoorState.loading(),
     };
+    _guestNames = {
+      for (final guest in state.guests) guest.guestId: guest.displayName,
+    };
     final view = state.view;
     final currency = _currency(view?.organizerId);
     final selected = state.doorOpen ? state.selected : null;
     final openSheet = _walkIn ?? selected?.guestId;
     final failedHere = openSheet != null && _failed == openSheet;
-    final sheetError = failedHere ? operationsErrorMessage(operations) : null;
+    // A change that was refused after its sheet closed, or while this phone was
+    // offline, says why over its guest too.
+    final refused = selected == null
+        ? null
+        : operations.outbox
+              .refusedForDoorGuest(widget.functionId, selected.guestId)
+              .firstOrNull;
+    final sheetError = failedHere
+        ? operationsErrorMessage(operations)
+        : refused == null
+        ? null
+        : appErrorMessage(
+            ValidationException(
+              'The door change was refused.',
+              code: refused.lastErrorCode ?? 'program-operation-needs-review',
+            ),
+            l10n: l10n,
+          );
     final notices = operationsNotices(
       operations,
       savedAt: state.savedAt,

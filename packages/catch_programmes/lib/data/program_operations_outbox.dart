@@ -308,7 +308,7 @@ class ProgramOperationsOutbox {
           departedAt: entry.createdAt,
         );
       case ProgramOperationKind.doorAction:
-        await _mutator.recordDoorAction(
+        final batch = await _mutator.recordDoorAction(
           programId: entry.programId,
           functionId: entry.payload['functionId']! as String,
           operation: {
@@ -319,6 +319,14 @@ class ProgramOperationsOutbox {
             'note': entry.payload['note'],
           },
         );
+        for (final result in batch.results) {
+          if (result.refusalCode case final code?) {
+            throw ValidationException(
+              'The door change was refused.',
+              code: code,
+            );
+          }
+        }
       case ProgramOperationKind.walkIn:
         await _mutator.createWalkIn(
           programId: entry.programId,

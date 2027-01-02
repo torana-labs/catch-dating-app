@@ -9,6 +9,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +66,7 @@ Future<_Payments> _pump(
   WidgetTester tester, {
   required String market,
   ProgramFunctionAttendanceStatus? shah,
+  List<ProgramOperationOutboxEntry> refused = const [],
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -75,9 +77,13 @@ Future<_Payments> _pump(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('pooja')),
         isObviouslyOfflineProvider.overrideWithValue(false),
-        programOperationsStateProvider(
-          staffProgramId,
-        ).overrideWithValue(const AsyncData(ProgramOperationsState())),
+        programOperationsStateProvider(staffProgramId).overrideWithValue(
+          AsyncData(
+            ProgramOperationsState(
+              outbox: ProgramOperationOutboxSummary(refused),
+            ),
+          ),
+        ),
         programFunctionDoorViewWithSnapshotProvider(
           staffProgramId,
           staffSangeetId,
@@ -214,6 +220,42 @@ void main() {
       ('shah', 'checkIn', null),
       ('shah', 'partySizeAdjust', 3),
     ]);
+  });
+
+  testWidgets('a change that was refused says so on the row, and why over the '
+      'guest', (tester) async {
+    final entry = ProgramOperationOutboxEntry.doorAction(
+      programId: staffProgramId,
+      functionId: staffSangeetId,
+      guestId: 'shah',
+      action: 'checkIn',
+      clientOperationId: 'door_1',
+      createdAt: staffNightNow,
+    ).toJson();
+    await _pump(
+      tester,
+      market: 'np-p3-kathmandu',
+      refused: [
+        ProgramOperationOutboxEntry.fromJson({
+          ...entry,
+          'status': 'needsReview',
+          'lastErrorCode': 'door-check-in-closed',
+        }),
+      ],
+    );
+    const why = 'Check-in is closed for this function, so this wasn’t saved.';
+    expect(find.text('Refused'), findsOneWidget);
+    await tester.tap(find.text('Look at them'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Check in'), findsWidgets);
+    expect(find.textContaining('Shah'), findsWidgets);
+    await tester.tap(find.text('Done'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('staff-door-guest-shah')),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text(why), findsOneWidget);
   });
 }
 

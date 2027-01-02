@@ -299,6 +299,18 @@ class ProgramOperationOutboxSummary {
     return null;
   }
 
+  /// The guest's door changes that were refused, the one that says why first:
+  /// those after it only failed because of it.
+  List<ProgramOperationOutboxEntry> refusedForDoorGuest(
+    String functionId,
+    String guestId,
+  ) => [
+    for (final entry in entries)
+      if (entry.status == ProgramOperationOutboxStatus.needsReview &&
+          entry.affectsDoorGuest(functionId, guestId))
+        entry,
+  ];
+
   /// Queued walk-ins at one function, in submission order.
   List<ProgramOperationOutboxEntry> walkInsFor(String functionId) => entries
       .where(

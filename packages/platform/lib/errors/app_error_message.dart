@@ -174,6 +174,8 @@ String _localizedExceptionMessage(
     'arrival-observation-needs-review' => l10n.programsOperationsNeedsReview,
     'program-manifest-reload-required' ||
     'dispatch-manifest-needs-review' => l10n.programsOperationsReloadManifest,
+    'door-check-in-closed' => l10n.programsOperationsDoorClosed,
+    'door-changed-meanwhile' => l10n.programsOperationsDoorChanged,
     'dispatch-passengers-not-ready' =>
       l10n.programsOperationsPassengersNotReady,
     'invalid-phone-number' =>

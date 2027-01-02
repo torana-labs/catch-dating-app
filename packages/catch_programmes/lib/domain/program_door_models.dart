@@ -238,6 +238,21 @@ class ProgramDoorOperationResult {
   final ProgramDoorOperationOutcome outcome;
   final String? journalId;
   final ProgramDoorRejectionReason? reason;
+
+  /// Why the change does not stand, as an error code; null when it does. A
+  /// guest somebody else checked in, or whose check-in somebody else undid, is
+  /// where this change wanted them.
+  String? get refusalCode => outcome != ProgramDoorOperationOutcome.rejected
+      ? null
+      : switch (reason) {
+          ProgramDoorRejectionReason.alreadyCheckedIn ||
+          ProgramDoorRejectionReason.notCheckedIn ||
+          ProgramDoorRejectionReason.duplicateJournalId => null,
+          ProgramDoorRejectionReason.functionCheckInDisabled =>
+            'door-check-in-closed',
+          ProgramDoorRejectionReason.invalidTransition ||
+          null => 'door-changed-meanwhile',
+        };
 }
 
 class ProgramDoorJournalBatch {
