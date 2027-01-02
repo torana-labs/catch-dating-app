@@ -13,7 +13,7 @@ import {
 import {useState} from "react";
 import type {WalkthroughHours} from "../../../shared/api/walkthroughsApi";
 import {hoursProblem, timeChoices, weekdayLabels} from "../model/walkthroughHours";
-import {DaysField} from "../../../shared/ui/DaysField";
+import {inDays} from "../../../shared/ui/inDays";
 
 type Window = WalkthroughHours["weeklyWindows"][number];
 
@@ -100,8 +100,8 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
               onChanged={(slotMinutes) => change({slotMinutes: slotMinutes as WalkthroughHours["slotMinutes"]})} />
             <CatchDurationField label="Notice you need" minutes={hours.leadTimeMinutes} steps={leads} zero="None"
               onChanged={(leadTimeMinutes) => change({leadTimeMinutes})} />
-            <DaysField label="How far ahead hosts can book" days={hours.horizonDays} steps={horizons}
-              onChanged={(horizonDays) => change({horizonDays})} />
+            <CatchDurationField label="How far ahead hosts can book"
+              {...inDays({days: hours.horizonDays, steps: horizons, onChanged: (horizonDays) => change({horizonDays})})} />
           </CatchStack>
         </CatchSection>
         <CatchSection title="Days off" dividers="none">

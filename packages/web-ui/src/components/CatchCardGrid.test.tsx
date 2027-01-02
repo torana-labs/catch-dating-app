@@ -62,9 +62,10 @@ describe("CatchCardGrid", () => {
         title="Cities"
       />,
     );
-    expect(screen.getByRole("heading", {level: 3, name: "First city"}).closest("[data-ground]")!.getAttribute("data-ground")).toBe("white");
-    expect(screen.getByRole("link", {name: "See more"}).dataset).toMatchObject({size: "sm", variant: "secondary"});
-    expect(screen.getByRole("link", {name: "Notify me"}).dataset.variant).toBe("secondary");
+    expect(screen.getByRole("heading", {level: 3, name: "First city"}).closest('[data-ground="white"]')).toBeTruthy();
+    expect(screen.getByRole("link", {name: "See more"}).dataset).toMatchObject({on: "ground", size: "sm", variant: "secondary"});
+    // On cream the gray button turns white, as on a tile.
+    expect(screen.getByRole("link", {name: "Notify me"}).dataset).toMatchObject({on: "tile", variant: "secondary"});
   });
 
   it("draws person, story, review and organizer cards", () => {

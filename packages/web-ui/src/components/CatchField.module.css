@@ -39,10 +39,7 @@
   letter-spacing: var(--catch-typography-web-field-label-tracking);
 }
 
-.field .optional {
-  color: var(--catch-theme-ink3);
-  font-weight: 400;
-}
+.field .optional { font-weight: 400; }
 
 .field .optional::before { content: " · " / ""; }
 

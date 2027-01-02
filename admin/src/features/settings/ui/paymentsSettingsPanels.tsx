@@ -5,6 +5,7 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchDialog,
+  CatchDurationField,
   CatchField,
   CatchIndexRow,
   CatchMoneyField,
@@ -44,7 +45,7 @@ import {
   type RoutingScope,
 } from "../model/paymentRoutingForm";
 import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
-import {DaysField} from "../../../shared/ui/DaysField";
+import {inDays} from "../../../shared/ui/inDays";
 
 const everyMarket = "all";
 const scopeValues = [everyMarket, ...generatedMarketCountries.map((country) => country.isoCode)];
@@ -371,7 +372,7 @@ function TermsFieldInput({field, value, onChange}: {field: TermsField; value: Te
   const shared = {error: number === null ? undefined : termsFieldProblem(field.id, number), help: field.helperText, label: field.label};
   switch (field.kind) {
     case "percent": return <PercentField {...shared} basisPoints={number} onChanged={onChange} />;
-    case "days": return <DaysField {...shared} days={number} onChanged={onChange} steps={[7, 14, 30, 45, 60, 90, 180, 365]}
+    case "days": return <CatchDurationField {...shared} {...inDays({days: number, onChanged: onChange, steps: [7, 14, 30, 45, 60, 90, 180, 365]})}
       zero={field.id === "trialDays" ? "No trial" : undefined} />;
     default: return <CatchMoneyField {...shared} amount={number} currency={home} onChanged={onChange} />;
   }
@@ -636,7 +637,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
         <CatchSection title="Partner credit">
           <PercentField basisPoints={rate} label={`Credit, of what the organizer pays ${brand.name} before GST`} onChanged={setRate} />
           <CatchNumberField label="For, from their first paid bill" onChanged={setMonths} unit="months" value={months} />
-          <DaysField days={lapse} label="A nomination lapses after" onChanged={setLapse} steps={[30, 60, 90, 120, 180, 365]} />
+          <CatchDurationField label="A nomination lapses after" {...inDays({days: lapse, onChanged: setLapse, steps: [30, 60, 90, 120, 180, 365]})} />
           <CatchMoneyField amount={minimum} currency={home} label="Smallest payout; less rolls over" onChanged={setMinimum} />
           <CatchNumberField label="Paid on this day of the month" onChanged={setPayoutDay} value={payoutDay} />
           {roleOptions.map((role) => (

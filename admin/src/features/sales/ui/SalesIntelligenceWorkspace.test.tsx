@@ -133,13 +133,13 @@ it("lets an owner configure seven factors without seeded strategy", async () => 
   // seven factors took most of the test's time, which made it time out on a busy machine.
   const names = screen.getAllByLabelText(/^Factor \d name$/u);
   const weights = screen.getAllByLabelText(/^Factor \d weight out of 100$/u);
-  const ages = screen.getAllByLabelText(/^Factor \d evidence age limit in days$/u);
+  const ages = screen.getAllByLabelText(/^Factor \d oldest evidence$/u);
   const evidenceKinds = screen.getAllByLabelText(/^Current operations · factor \d$/u);
   expect(names).toHaveLength(7);
   names.forEach((name, index) => {
     fireEvent.change(name, {target: {value: `Factor ${index + 1}`}});
     fireEvent.change(weights[index]!, {target: {value: index === 6 ? "16" : "14"}});
-    fireEvent.change(ages[index]!, {target: {value: "30"}});
+    fireEvent.change(ages[index]!, {target: {value: String(30 * 1440)}});
     fireEvent.click(evidenceKinds[index]!);
   });
   fireEvent.change(screen.getByLabelText("High priority begins at"),
@@ -175,8 +175,8 @@ it("preserves unchanged existing factor IDs when editing an owner policy", async
     {name: "Review policy settings"}));
   await waitFor(() => expect(screen.getByLabelText("Factor 1 name"))
     .toHaveProperty("value", "A.One"));
-  fireEvent.change(screen.getByLabelText("Factor 1 evidence age limit in days"),
-    {target: {value: "31"}});
+  fireEvent.change(screen.getByLabelText("Factor 1 oldest evidence"),
+    {target: {value: String(60 * 1440)}});
   fireEvent.click(screen.getByRole("button", {name: "Save reviewed policy"}));
   await waitFor(() => expect(api.savePolicy).toHaveBeenCalledOnce());
   const request = vi.mocked(api.savePolicy).mock.calls[0][0];

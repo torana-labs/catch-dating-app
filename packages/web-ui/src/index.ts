@@ -215,7 +215,7 @@ export {CatchFeatureTile} from "./components/CatchFeatureTile";
 export type {CatchFeatureTileProps} from "./components/CatchFeatureTile";
 export {CatchControlField} from "./components/CatchControlField";
 export type {CatchControlFieldProps} from "./components/CatchControlField";
-export {CatchDurationField, durationText} from "./components/CatchDurationField";
+export {CatchDurationField} from "./components/CatchDurationField";
 export type {CatchDurationFieldProps} from "./components/CatchDurationField";
 export {CatchDateField} from "./components/CatchDateField";
 export type {CatchDateFieldProps} from "./components/CatchDateField";

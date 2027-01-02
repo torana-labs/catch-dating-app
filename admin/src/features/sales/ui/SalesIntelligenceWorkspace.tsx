@@ -1,7 +1,20 @@
 import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow,
-  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
+import {
+  CatchButton,
+  CatchCheckboxInput,
+  CatchDurationField,
+  CatchEmptyState,
+  CatchField,
+  CatchIndexRow,
+  CatchMetaRow,
+  CatchMomentField,
+  CatchNumberField,
+  CatchSection,
+  CatchSkeleton,
+  CatchStack,
+  CatchText,
+} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import {selectChoices} from "../model/salesLabels";
@@ -11,7 +24,7 @@ import type {ApprovedClause, IntelligenceApi,
 import {useSalesIntelligenceController} from
   "../controllers/useSalesIntelligenceController";
 import {salesLinkOpensText, salesLinkText} from "../model/salesLinkText";
-import {DaysField} from "../../../shared/ui/DaysField";
+import {inDays} from "../../../shared/ui/inDays";
 import {salesOutreachCompositionReview} from
   "./SalesOutreachCompositionReview";
 
@@ -168,8 +181,8 @@ function PolicyPanel({c}: {c: Controller}) {
             <CatchField recipe="input" title={`Factor ${index + 1} name`} value={row.name} onChanged={(name) => changeFactor(index, {name})} inputMode={mode} />
             <CatchNumberField label={`Factor ${index + 1} weight out of 100`} value={row.weight}
               onChanged={locked ? null : (weight) => changeFactor(index, {weight})} />
-            <DaysField label={`Factor ${index + 1} oldest evidence`} days={row.maxAgeDays} steps={[7, 14, 30, 60, 90, 180, 365]}
-              onChanged={locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})} />
+            <CatchDurationField label={`Factor ${index + 1} oldest evidence`} {...inDays({days: row.maxAgeDays, steps: [7, 14, 30, 60, 90, 180, 365],
+              onChanged: locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})})} />
             <CatchText tone="secondary" as="p" variant="body-small">Evidence kinds for factor {index + 1}</CatchText>
             {claimOptions.map((option) => <CatchCheckboxInput key={`${index}-${option.value}`} value={row.claimKeys.includes(option.value)}
               label={`${option.label} · factor ${index + 1}`}
