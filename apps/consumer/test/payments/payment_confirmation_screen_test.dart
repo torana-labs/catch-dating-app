@@ -45,7 +45,7 @@ void main() {
         organizer: organizer,
       );
 
-      expect(find.text("You’re in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('Booked'), findsOneWidget);
       expect(find.text('TK-0001-AA'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
         ticket: (_) async => null,
       );
 
-      expect(find.text("You’re in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('TK-0001-AA'), findsNothing);
       expect(find.text('Try again'), findsNothing);
     });
@@ -85,7 +85,7 @@ void main() {
         },
       );
 
-      expect(find.text("You’re in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       await tester.ensureVisible(find.text('Try again'));
       await tester.pump();
@@ -223,7 +223,7 @@ void main() {
         payment: payment,
       );
       expect(find.text('Booking canceled'), findsWidgets);
-      expect(find.text("You’re in."), findsNothing);
+      expect(find.text('You’re in.'), findsNothing);
       expect(find.text('Open Stripe checkout'), findsNothing);
       expect(find.text('View payment history'), findsOneWidget);
       expect(tester.takeException(), isNull);

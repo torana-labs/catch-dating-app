@@ -165,7 +165,7 @@ void main() {
     await _save(tester);
     expect(opened.sent, isEmpty);
     expect(
-      find.text("Enter the reference from the guest’s app."),
+      find.text('Enter the reference from the guest’s app.'),
       findsOneWidget,
     );
 

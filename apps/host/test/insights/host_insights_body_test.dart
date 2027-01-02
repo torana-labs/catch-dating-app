@@ -161,7 +161,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text("Couldn’t refresh. Updated 4 min ago"), findsOneWidget);
+    expect(find.text('Couldn’t refresh. Updated 4 min ago'), findsOneWidget);
     expect(find.text('312'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(retries, 1);
