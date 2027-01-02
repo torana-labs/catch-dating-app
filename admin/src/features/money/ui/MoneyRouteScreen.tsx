@@ -10,7 +10,7 @@ const outcomeNotices = {
   admitted: "Booking confirmed. The guest gets their ticket.",
   applied: "Membership updated. The member has the period they paid for.",
   stillWaiting: "The payment provider hasn't settled this yet, so it stays open.",
-  refunding: "There was no room left, so their refund has started.",
+  refunding: "Their refund has started.",
   refunded: "Refunded. The issue is closed.",
   closed: "Closed.",
 } as const;

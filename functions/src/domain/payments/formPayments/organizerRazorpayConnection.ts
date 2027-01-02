@@ -167,19 +167,25 @@ export class OrganizerRazorpayConnectionService {
       lastErrorCode: connection.lastErrorCode};
   }
 
-  /** Stops new checkout; retains server credentials for existing payments. */
-  async disconnect(organizerId: string, actorUid: string, connectionId: string):
-    Promise<void> {
+  /** Stops new checkout; retains server credentials for existing payments.
+   * `mayDisconnect` is asked in the same transaction, and a no keeps the
+   * account connected. Answers whether it is disconnected now.
+   */
+  async disconnect(organizerId: string, actorUid: string, connectionId: string,
+    mayDisconnect?: (tx: FirebaseFirestore.Transaction) => Promise<boolean>):
+    Promise<boolean> {
     await this.ownedConnection(organizerId, actorUid, connectionId);
-    await this.deps.db.runTransaction(async (tx) => {
+    return this.deps.db.runTransaction(async (tx) => {
       const ref = this.connectionRef(connectionId);
       const connection = requireDoc<Connection>(await tx.get(ref),
         "OrganizerPaymentConnectionDocument");
       if (connection.organizerId !== organizerId) invalidCallback();
-      if (connection.status === "disconnected") return;
+      if (connection.status === "disconnected") return true;
+      if (mayDisconnect && !await mayDisconnect(tx)) return false;
       const now = Timestamp.fromMillis(this.now());
       tx.update(ref, {status: "disconnected", disconnectedAt: now,
         updatedAt: now, revision: connection.revision + 1});
+      return true;
     });
   }
 

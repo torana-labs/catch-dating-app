@@ -40,8 +40,12 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
   readAdmission: EventPaymentAdmissionReader<P>;
   db: FirebaseFirestore.Firestore; paymentId: string; nowMillis: number;
   guest?: {uid: string; expectedRefundAmountPaise: number};
+  /** The guest deleted their account before deletions cancelled bookings. The
+   * terms of that moment count, whether or not the event has been since. */
+  pastDeletion?: {deletedAtMillis: number; expectedRefundAmountPaise: number};
 }): Promise<boolean> {
-  const {db, paymentId, nowMillis} = input;
+  const {db, paymentId, nowMillis, pastDeletion} = input;
+  const byGuest = input.guest ?? pastDeletion;
   if (!Number.isSafeInteger(nowMillis) || nowMillis <= 0) unavailable();
   return db.runTransaction(async (tx) => {
     const ref = db.collection(input.ledger.collection).doc(paymentId);
@@ -49,6 +53,8 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
     if (input.guest && payment.recipientUid !== input.guest.uid) {
       throw new HttpsError("permission-denied", "Admission unavailable.");
     }
+    // Its refund is saved already; it never gets a second one.
+    if (payment.cancellation && pastDeletion) return false;
     if (payment.cancellation) {
       if (input.guest && (payment.cancellation.reason !== "guestCancelled" ||
           payment.cancellation.refundAmountPaise !==
@@ -81,8 +87,8 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
     const stored = (await tx.get(eventRef)).data();
     const event = stored ?
       await readEventWithCohortCounts(tx, db, eventId, stored) : stored;
-    const quote = input.guest ? eventGuestCancellationQuote(payment,
-      nowMillis) : {refundAmountPaise: payment.amountPaise};
+    const quote = byGuest ? eventGuestCancellationQuote(payment,
+      pastDeletion?.deletedAtMillis ?? nowMillis) : {refundAmountPaise: payment.amountPaise};
     if (input.guest) {
       const startsAt = event?.startTime?.toMillis?.();
       if (!quote || quote.refundAmountPaise !==
@@ -91,6 +97,10 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
         throw new HttpsError("failed-precondition",
           "Cancellation terms changed. Refresh before confirming.");
       }
+    } else if (pastDeletion) {
+      if (!event || event.status === "cancelled" ||
+          quote?.refundAmountPaise !==
+            pastDeletion.expectedRefundAmountPaise) return false;
     } else if (event?.status !== "cancelled") return false;
     if (!quote) unavailable();
     const [receipt, participationSnap] = await Promise.all([
@@ -105,8 +115,8 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
     const attendee = (await tx.get(attendeeRef)).data();
     if (!validateEventAttendeeDocument(attendee) ||
         attendee.eventId !== eventId || attendee.organizerId !== organizerId ||
-        attendee.linkedUid !== recipientUid ||
-        !(input.guest ? ["registered"] : ["registered", "checkedIn"])
+        attendee.linkedUid !== (pastDeletion ? null : recipientUid) ||
+        !(byGuest ? ["registered"] : ["registered", "checkedIn"])
           .includes(attendee.status) ||
         attendee.revenueOrderReference !== payment.providerOrderId ||
         attendee.revenueAmountMinor !== payment.amountPaise) {
@@ -176,7 +186,7 @@ export async function cancelPaidEventAdmission<P extends EventSeatPaymentState>(
       preCheckInStatus: null, updatedAt: now});
     tx.update(ref, {status: quote.refundAmountPaise > 0 ?
       "refundPending" : "cancelled", reservationReleased: true,
-    cancellation: {reason: input.guest ? "guestCancelled" : "eventCancelled",
+    cancellation: {reason: byGuest ? "guestCancelled" : "eventCancelled",
       requestedAtMillis: nowMillis,
       attendeeId: receipt.attendeeId, refundAmountPaise:
         quote.refundAmountPaise,
