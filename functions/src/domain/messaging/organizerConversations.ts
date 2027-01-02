@@ -213,7 +213,7 @@ async function startOrganizerConversationCore(
           match.organizerId !== data.organizerId) {
         throw new HttpsError(
           "failed-precondition",
-          "This conversation id is unavailable."
+          "This conversation isn’t available any more."
         );
       }
       if (match.status === "blocked") {

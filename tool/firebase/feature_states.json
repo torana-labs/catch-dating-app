@@ -1026,6 +1026,19 @@
       "for": "hosts",
       "state": "on",
       "code": "apps/host/lib/live/matches"
+    },
+    {
+      "id": "host-follower-allowance",
+      "title": "Hosts see how many updates still fit on WhatsApp before they send one",
+      "for": "hosts",
+      "state": "unfinished",
+      "gates": [
+        "callable:getFollowerUpdateAllowance"
+      ],
+      "why": "The Host app shows it in its own change, after the backend is released.",
+      "next": "Remove this entry when that Host app change calls it.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     }
   ]
 }

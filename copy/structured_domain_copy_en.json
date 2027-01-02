@@ -183,7 +183,7 @@
     "eventSuccessPromptPairedRotations": {"value": "Find your next partner and ask what they are hoping to play next.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptTeamRotations": {"value": "Find someone on your team and ask what brought them here.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptSeatedTable": {"value": "Ask someone at your table what made them say yes to tonight.", "description": "Default Event Success attendee prompt."},
-    "eventSuccessPromptFreeFormMixer": {"value": "Find someone nearby and ask what answer from tonight surprised them.", "description": "Default Event Success attendee prompt."},
+    "eventSuccessPromptFreeFormMixer": {"value": "Find someone nearby and ask what answer from today surprised them.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptRouteStops": {"value": "On the way to the next stop, ask someone which stop they would come back to.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptOpenFormat": {"value": "Find someone near you and ask what brought them here.", "description": "Default Event Success attendee prompt."},
     "eventSuccessDefaultHostGoal": {"value": "Help attendees meet at least two new people.", "description": "Default Event Success host goal."},

@@ -238,13 +238,14 @@ describe("form consent and authenticated draft ownership", () => {
       .toEqual({termsVersion: "form-whatsapp-v1", organizerWhatsapp: false, catchWhatsapp: false});
   });
 
-  it("does not propose activation after every v2 choice stays unchecked",
-    async () => {
-      const v2 = {...form, messagingOffer: {termsVersion:
-        "form-whatsapp-v2", organizerWhatsapp: null, catchWhatsapp: null,
+  it.each(["form-whatsapp-v2", "form-whatsapp-v3"])(
+    "does not propose activation after every %s choice stays unchecked",
+    async (termsVersion) => {
+      const perPurpose = {...form, messagingOffer: {termsVersion,
+        organizerWhatsapp: null, catchWhatsapp: null,
         organizerOperationsWhatsapp: "Application updates"}};
-      getPublicOrganizerForm.mockResolvedValue(v2);
-      beginOrganizerFormResponse.mockResolvedValue({...draft, form: v2});
+      getPublicOrganizerForm.mockResolvedValue(perPurpose);
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: perPurpose});
       const {result} = renderHook(() => usePublicFormController(
         "public-form-1"), {wrapper: wrapper()});
       await waitFor(() => expect(result.current.stage).toBe("form"));
@@ -252,9 +253,27 @@ describe("form consent and authenticated draft ownership", () => {
       await act(async () => {await result.current.submit();});
       expect(result.current.stage).toBe("complete");
       expect(result.current.pendingConsentResponseId).toBeNull();
+      expect(saveOrganizerFormResponseDraft.mock.calls[0][0].messagingChoices.termsVersion)
+        .toBe(termsVersion);
       expect(window.localStorage.getItem(
         "catch:form:public-form-1:consent-intent-hint")).toBeNull();
     });
+
+  it("keeps a saved draft's ticks beside the words they were made with", async () => {
+    const offer = (termsVersion: string, organizerOperationsWhatsapp: string) => ({
+      ...form, messagingOffer: {termsVersion, organizerWhatsapp: null,
+        catchWhatsapp: null, organizerOperationsWhatsapp}});
+    const choices = {termsVersion: "form-whatsapp-v2", organizerWhatsapp: false,
+      catchWhatsapp: false, organizerOperationsWhatsapp: true,
+      organizerMarketingWhatsapp: false, catchMarketingWhatsapp: false};
+    getPublicOrganizerForm.mockResolvedValue(offer("form-whatsapp-v3", "New words"));
+    beginOrganizerFormResponse.mockResolvedValue({...draft, messagingChoices: choices,
+      form: offer("form-whatsapp-v2", "Earlier words")});
+    const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+    await waitFor(() => expect(result.current.stage).toBe("form"));
+    expect(result.current.form?.messagingOffer?.organizerOperationsWhatsapp).toBe("Earlier words");
+    expect(result.current.messagingChoices).toEqual(choices);
+  });
 
   for (const step of ["intent", "upload", "finalize"] as const) {
     for (const outcome of ["success", "failure"] as const) {

@@ -76,7 +76,7 @@ export function membershipPaymentId(membershipId: string,
 
 function needsReconciliation(): never {
   throw new HttpsError("failed-precondition",
-    "Membership payment needs reconciliation.");
+    "We couldn’t match this payment to the membership. Contact support.");
 }
 
 /**

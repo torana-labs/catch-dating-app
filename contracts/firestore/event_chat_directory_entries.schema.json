@@ -71,6 +71,7 @@
     },
     "profileClaimed": {"type": "boolean", "x-catch-ownership": "trigger-owned"},
     "termsVersion": {"type": "string", "enum": ["event-chat-v1"], "x-catch-ownership": "trigger-owned"},
+    "currentTermsVersion": {"type": "string", "enum": ["event-chat-v2"], "x-catch-ownership": "trigger-owned"},
     "updatedAtMillis": {"type": "integer", "minimum": 0, "x-catch-ownership": "trigger-owned"}
   }
 }

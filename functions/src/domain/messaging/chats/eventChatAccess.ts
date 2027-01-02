@@ -40,7 +40,13 @@ export function requireEventChatActor(uid: string, expectedUid: string) {
   }
 }
 
+/**
+ * What a person is told when they join, by version. Apps people already have
+ * show the first words and send back termsVersion, so that stays the first
+ * version; a newer app reads currentTermsVersion and shows those words.
+ */
 export const eventChatTermsVersion = "event-chat-v1";
+export const currentEventChatTermsVersion = "event-chat-v2";
 const hash = (value: unknown) => createHash("sha256")
   .update(JSON.stringify(value)).digest("hex");
 export const eventChatMembershipId = (eventId: string, uid: string) =>
@@ -141,7 +147,8 @@ export async function readEventChatAccess(db: FirebaseFirestore.Firestore,
       member?.status !== "removed" && member?.status !== "banned",
     canReadMessages,
     canPostMessages: canReadMessages && canPostEventChatMode(mode, host),
-    profileClaimRequired: !claimed, termsVersion: eventChatTermsVersion};
+    profileClaimRequired: !claimed, termsVersion: eventChatTermsVersion,
+    currentTermsVersion: currentEventChatTermsVersion};
   return {event, room, member, user, view};
 }
 
@@ -175,7 +182,7 @@ export async function updateEventChatAccessHandler(
   requireEventChatActor(uid, data.expectedUid);
   if (data.action === "join") {
     requireVerifiedParticipant(request);
-    if (data.termsVersion !== eventChatTermsVersion) {
+    if (data.termsVersion === null) {
       throw new HttpsError("failed-precondition",
         "Review the room disclosure.");
     }
@@ -268,7 +275,7 @@ export async function updateEventChatAccessHandler(
         revision = (access.member?.revision ?? 0) + 1;
         tx.set(memberRef, {eventId: data.eventId,
           organizerId: access.view.organizerId, uid, revision, status: "joined",
-          termsVersion: eventChatTermsVersion, joinedAt: now, leftAt: null,
+          termsVersion: data.termsVersion!, joinedAt: now, leftAt: null,
           notificationsMuted: access.member?.notificationsMuted ?? false,
           removedAt: null, removedByUid: null,
           createdAt: access.member?.createdAt ?? now, updatedAt: now} satisfies

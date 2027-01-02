@@ -5050,8 +5050,11 @@ all client access.
 
 `organizerFormResponseDrafts.messagingDecision` stores independent organizer
 application/event operations, organizer future-event marketing and Catch
-future-experience marketing choices for `form-whatsapp-v2`, each with its own
-decision timestamp and reviewed server copy. All choices start unchecked.
+future-experience marketing choices for `form-whatsapp-v2` and
+`form-whatsapp-v3`, each with its own decision timestamp and reviewed server
+copy. The versions differ only in wording: a yes keeps the version and hash of
+the words it was given for, a saved draft keeps showing them, and an offered
+version's words never change. All choices start unchecked.
 Legacy v1 organizer/Catch choices remain phone-verified-first; ambiguous v1
 form copy does not gain new operations or marketing scope. Missing choices grant
 nothing. Paid checkout includes choices in the frozen-content hash; finalization
@@ -5077,7 +5080,7 @@ may message a person: `users/{uid}/contactPermissions/{senderKey}`, where
 `granted`, the sorted keys that are effective now. An opt-in covers only its
 `endpointE164`; a withdrawal covers every number; a later decision replaces
 an earlier one. An opt-in is effective only with a number, a receipt and
-approved copy: form copy (`form-whatsapp-v1`, `form-whatsapp-v2`) awaits
+approved copy: form copy (`form-whatsapp-v1` to `form-whatsapp-v3`) awaits
 provider review, and follower updates need the reviewed follow-by-phone copy,
 so such answers stay in `grants` without entering `granted`. The first form
 copy named no purpose and is recorded as a marketing answer that never
@@ -5378,6 +5381,11 @@ joined state, mute, room readability and sender status at dispatch time, and
 uses a fixed generic preview without message or applicant text. A later
 provider/outbox activation must preserve those checks and cannot infer
 WhatsApp permission from room membership.
+
+Joining records the version of the words the person saw. `termsVersion` in
+`getEventChatAccess` stays the first version, which released apps show and send
+back; a newer app shows and sends `currentTermsVersion`. A membership joined
+under earlier words stays valid.
 
 `actOnEventChatMessage` offers separate report, block and remove actions. The
 server derives the target from an immutable, currently readable room message;
@@ -6606,7 +6614,11 @@ also goes to followers whose `followerUpdates` WhatsApp purpose is bound to
 their verified phone, through a follower campaign
 (`recipientSource.kind = organizerFollowers`, `organizerPostId`); the
 operation's optional `whatsapp` leg mirrors that campaign's counts, and
-recipient receipts carry an optional `whatsappStatus`. Clients may read authenticated posts, but
+recipient receipts carry an optional `whatsappStatus`. An organizer reaches a
+follower on WhatsApp at most 4 times in any 30 days
+(`organizerFollowerWhatsappAllowance.ts`): the fifth update goes out in the app
+alone, and the transaction that claims a send counts what that follower already
+got, messages with an unknown outcome included. Clients may read authenticated posts, but
 direct writes are denied. The callable verifies organizer-manager authority,
 validates optional linked events against the same organizer, enforces the
 rolling three-posts-per-seven-days quota, writes the canonical post, and fans

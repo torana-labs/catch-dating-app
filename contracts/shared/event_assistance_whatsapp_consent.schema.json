@@ -164,7 +164,7 @@
                 },
                 "copyVersion": {
                   "type": "string",
-                  "const": "catch-event-service-whatsapp-v1"
+                  "enum": ["catch-event-service-whatsapp-v1", "catch-event-service-whatsapp-v2"]
                 },
                 "acceptedAt": {
                   "type": "integer",
@@ -345,7 +345,7 @@
                     },
                     "copyVersion": {
                       "type": "string",
-                      "const": "catch-event-service-whatsapp-v1"
+                      "enum": ["catch-event-service-whatsapp-v1", "catch-event-service-whatsapp-v2"]
                     },
                     "acceptedAt": {
                       "type": "integer",
@@ -516,7 +516,7 @@
                 },
                 {
                   "type": "string",
-                  "const": "catch-event-service-whatsapp-v1"
+                  "enum": ["catch-event-service-whatsapp-v1", "catch-event-service-whatsapp-v2"]
                 }
               ]
             },
@@ -802,7 +802,7 @@
           "properties": {
             "version": {
               "type": "string",
-              "const": "catch-event-service-whatsapp-v1"
+              "enum": ["catch-event-service-whatsapp-v1", "catch-event-service-whatsapp-v2"]
             },
             "text": {
               "type": "string",

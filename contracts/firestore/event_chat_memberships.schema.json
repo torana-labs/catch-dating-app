@@ -43,7 +43,8 @@
     "termsVersion": {
       "type": "string",
       "enum": [
-        "event-chat-v1"
+        "event-chat-v1",
+        "event-chat-v2"
       ]
     },
     "joinedAt": {

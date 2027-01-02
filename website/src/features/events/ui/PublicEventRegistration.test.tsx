@@ -55,7 +55,7 @@ it.each(["registered", "alreadyRegistered"])("offers separate event texts after 
   expect((await screen.findByRole("region", {name: "Event WhatsApp preferences"})).textContent)
     .toBe("event-1:verified-guest");
   expect(api.register.mock.calls[0][0].organizerUpdates)
-    .toEqual({whatsapp: false, sms: false, termsVersion: "organizer-updates-v1"});
+    .toEqual({whatsapp: false, sms: false, termsVersion: "organizer-updates-v2"});
 });
 it("does not offer event-service texts for a waitlist place", async () => {
   api.register.mockResolvedValue({eventId: "event-1", attendeeId: "waitlisted", status: "waitlisted"});

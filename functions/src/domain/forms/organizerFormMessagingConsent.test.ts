@@ -3,7 +3,7 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {createFormPaymentFixture} from
   "./formPayments/formPaymentTestStore";
-import {formMessagingOffer, formMessagingTerms,
+import {formMessagingOffer, formMessagingTerms, formPurposeCopy,
   normalizeFormMessagingDecision} from "./organizerFormMessagingConsent";
 import {submitOrganizerFormResponseHandler} from "./organizerFormResponses";
 import {promoteFormCommunicationIntentHandler} from
@@ -202,89 +202,116 @@ test("deleted participant cannot be re-subscribed by a delayed payment",
     assert.equal(h.records("users").length, 0);
   });
 
-test("v2 keeps unverified choices pending until same-source verified claim",
-  async () => {
-    const h = createFormPaymentFixture();
-    h.version.definition.messagingConsent = {
-      organizerWhatsapp: false, catchWhatsapp: false,
-      organizerOperationsWhatsapp: true,
-      organizerMarketingWhatsapp: true, catchMarketingWhatsapp: true,
-    };
-    const choices = {termsVersion: "form-whatsapp-v2" as const,
-      organizerWhatsapp: false, catchWhatsapp: false,
-      organizerOperationsWhatsapp: true,
-      organizerMarketingWhatsapp: false, catchMarketingWhatsapp: true};
+test("a saved draft keeps the words its ticks were made with", () => {
+  const h = createFormPaymentFixture();
+  h.version.definition.messagingConsent = {organizerWhatsapp: false,
+    catchWhatsapp: false, organizerOperationsWhatsapp: true,
+    organizerMarketingWhatsapp: true, catchMarketingWhatsapp: true};
+  const today = formMessagingOffer(h.version.definition);
+  assert.equal(today.termsVersion, formMessagingTerms.purposeTermsVersion);
+  for (const termsVersion of ["form-whatsapp-v2",
+    "form-whatsapp-v3"] as const) {
     const decision = normalizeFormMessagingDecision({
-      choices, previous: undefined, definition: h.version.definition,
-      phoneVerified: false, now: chosenAt,
-    });
-    assert.equal(decision?.organizerOperationsWhatsapp, true);
-    h.store.records.set("organizerFormResponseDrafts/draft",
-      {...h.draft, messagingDecision: decision});
-    const {paymentId} = await h.reserve();
-    h.capture(paymentId);
-    assert.equal(await h.finalize(paymentId), "submitted");
-    const responseId = [...h.store.records.keys()].find((path) =>
-      path.startsWith("organizerFormResponses/"))!.split("/")[1];
-    const pending = h.store.records.get(
-      `formCommunicationConsentIntents/${responseId}`)!;
-    assert.equal(pending.endpointE164, "+919000000001");
-    assert.equal([...h.store.records.keys()].filter((path) =>
-      path.startsWith("contactPermissionReceipts/")).length, 0);
-    const request = {data: {responseId, withdrawalToken: null,
-      requestId: "promote-1"}, auth: {uid: "person",
-      token: {phone_number: "+919000000001"}}};
-    const callableRequest = request as never;
-    const deps = {db: () => h.db, now: () => now,
-      rateLimit: async () => undefined} as never;
-    await assert.rejects(
-      promoteFormCommunicationIntentHandler({
-        ...request, auth: {uid: "person",
-          token: {phone_number: "+919000000099"}},
-      } as never, deps), /unavailable/u);
-    await assert.rejects(
-      promoteFormCommunicationIntentHandler({
-        ...request, auth: {uid: "another",
-          token: {phone_number: "+919000000001"}},
-      } as never, deps), /unavailable/u);
-    const validIntent = pending;
-    h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      {...validIntent, decisions: (
-        validIntent.decisions as Array<Record<string, unknown>>
-      ).map((entry) => ({...entry, copyHash: "tampered"}))});
-    await assert.rejects(
-      promoteFormCommunicationIntentHandler(callableRequest, deps),
-      /unavailable/u);
-    h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      {...validIntent, createdAt: Timestamp.fromMillis(1100)});
-    await assert.rejects(
-      promoteFormCommunicationIntentHandler(callableRequest, deps),
-      /unavailable/u);
-    h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      validIntent);
-    const promoted = await promoteFormCommunicationIntentHandler(
-      callableRequest, deps);
-    assert.deepEqual(promoted.promotedPurposes,
-      ["organizer:eventOperations", "catch:marketing"]);
-    // Promoted form choices are recorded, bound to the verified phone, and
-    // wait for provider review before any send gate honours them.
-    const organizer = h.store.records.get(organizerPath) as unknown as
-      ContactPermission;
-    assert.equal(validPermission(organizer), true);
-    assert.equal(organizer.grants["whatsapp:eventOperations"]?.endpointE164,
-      "+919000000001");
-    assert.deepEqual(organizer.granted, []);
-    assert.equal((h.store.records.get(catchPath) as unknown as
-      ContactPermission).grants["whatsapp:marketing"]?.status, "optedIn");
-    for (const [path, receipt] of h.store.records) {
-      if (path.startsWith("contactPermissionReceipts/")) {
-        assert.equal(validReceipt(receipt), true);
-      }
-    }
-    assert.equal((await promoteFormCommunicationIntentHandler(
-      callableRequest, deps))
-      .replayed, true);
+      choices: {termsVersion, organizerWhatsapp: false, catchWhatsapp: false,
+        organizerOperationsWhatsapp: true, organizerMarketingWhatsapp: false,
+        catchMarketingWhatsapp: false}, previous: undefined,
+      definition: h.version.definition, phoneVerified: false, now: chosenAt});
+    assert.deepEqual(formMessagingOffer(h.version.definition, decision), {
+      termsVersion, organizerWhatsapp: null, catchWhatsapp: null,
+      ...formPurposeCopy(termsVersion)});
+  }
+  assert.equal(formPurposeCopy("form-whatsapp-v1"), null);
+  assert.equal(formPurposeCopy("toString"), null);
+});
+
+for (const termsVersion of ["form-whatsapp-v2", "form-whatsapp-v3"] as const) {
+  test(`${termsVersion} keeps unverified choices pending until same-source ` +
+    "verified claim", () => pendingUntilClaimed(termsVersion));
+}
+
+async function pendingUntilClaimed(
+  termsVersion: "form-whatsapp-v2" | "form-whatsapp-v3") {
+  const h = createFormPaymentFixture();
+  h.version.definition.messagingConsent = {
+    organizerWhatsapp: false, catchWhatsapp: false,
+    organizerOperationsWhatsapp: true,
+    organizerMarketingWhatsapp: true, catchMarketingWhatsapp: true,
+  };
+  const choices = {termsVersion,
+    organizerWhatsapp: false, catchWhatsapp: false,
+    organizerOperationsWhatsapp: true,
+    organizerMarketingWhatsapp: false, catchMarketingWhatsapp: true};
+  const decision = normalizeFormMessagingDecision({
+    choices, previous: undefined, definition: h.version.definition,
+    phoneVerified: false, now: chosenAt,
   });
+  assert.equal(decision?.organizerOperationsWhatsapp, true);
+  h.store.records.set("organizerFormResponseDrafts/draft",
+    {...h.draft, messagingDecision: decision});
+  const {paymentId} = await h.reserve();
+  h.capture(paymentId);
+  assert.equal(await h.finalize(paymentId), "submitted");
+  const responseId = [...h.store.records.keys()].find((path) =>
+    path.startsWith("organizerFormResponses/"))!.split("/")[1];
+  const pending = h.store.records.get(
+    `formCommunicationConsentIntents/${responseId}`)!;
+  assert.equal(pending.endpointE164, "+919000000001");
+  assert.equal([...h.store.records.keys()].filter((path) =>
+    path.startsWith("contactPermissionReceipts/")).length, 0);
+  const request = {data: {responseId, withdrawalToken: null,
+    requestId: "promote-1"}, auth: {uid: "person",
+    token: {phone_number: "+919000000001"}}};
+  const callableRequest = request as never;
+  const deps = {db: () => h.db, now: () => now,
+    rateLimit: async () => undefined} as never;
+  await assert.rejects(
+    promoteFormCommunicationIntentHandler({
+      ...request, auth: {uid: "person",
+        token: {phone_number: "+919000000099"}},
+    } as never, deps), /unavailable/u);
+  await assert.rejects(
+    promoteFormCommunicationIntentHandler({
+      ...request, auth: {uid: "another",
+        token: {phone_number: "+919000000001"}},
+    } as never, deps), /unavailable/u);
+  const validIntent = pending;
+  h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
+    {...validIntent, decisions: (
+      validIntent.decisions as Array<Record<string, unknown>>
+    ).map((entry) => ({...entry, copyHash: "tampered"}))});
+  await assert.rejects(
+    promoteFormCommunicationIntentHandler(callableRequest, deps),
+    /unavailable/u);
+  h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
+    {...validIntent, createdAt: Timestamp.fromMillis(1100)});
+  await assert.rejects(
+    promoteFormCommunicationIntentHandler(callableRequest, deps),
+    /unavailable/u);
+  h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
+    validIntent);
+  const promoted = await promoteFormCommunicationIntentHandler(
+    callableRequest, deps);
+  assert.deepEqual(promoted.promotedPurposes,
+    ["organizer:eventOperations", "catch:marketing"]);
+  // Promoted form choices are recorded, bound to the verified phone, and
+  // wait for provider review before any send gate honours them.
+  const organizer = h.store.records.get(organizerPath) as unknown as
+    ContactPermission;
+  assert.equal(validPermission(organizer), true);
+  assert.equal(organizer.grants["whatsapp:eventOperations"]?.endpointE164,
+    "+919000000001");
+  assert.deepEqual(organizer.granted, []);
+  assert.equal((h.store.records.get(catchPath) as unknown as
+    ContactPermission).grants["whatsapp:marketing"]?.status, "optedIn");
+  for (const [path, receipt] of h.store.records) {
+    if (path.startsWith("contactPermissionReceipts/")) {
+      assert.equal(validReceipt(receipt), true);
+    }
+  }
+  assert.equal((await promoteFormCommunicationIntentHandler(
+    callableRequest, deps))
+    .replayed, true);
+}
 
 test("pending v2 choice cannot revive a later sender STOP", async () => {
   const h = createFormPaymentFixture();

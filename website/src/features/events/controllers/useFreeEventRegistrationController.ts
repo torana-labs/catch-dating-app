@@ -148,7 +148,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
         organizerUpdates: {
           whatsapp: whatsappUpdates,
           sms: smsUpdates,
-          termsVersion: "organizer-updates-v1",
+          termsVersion: "organizer-updates-v2",
         },
         inviteToken,
       });

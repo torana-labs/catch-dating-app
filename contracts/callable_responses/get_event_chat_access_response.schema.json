@@ -108,7 +108,15 @@
       "type": "string",
       "enum": [
         "event-chat-v1"
-      ]
+      ],
+      "description": "What apps that don't read currentTermsVersion show and send back."
+    },
+    "currentTermsVersion": {
+      "type": "string",
+      "enum": [
+        "event-chat-v2"
+      ],
+      "description": "The words to show before joining; send this version back. Absent from earlier servers."
     }
   }
 }

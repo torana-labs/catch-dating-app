@@ -9,8 +9,8 @@ import {ProgressFirestore} from "./groupProgressTestFixtures";
 import type {SetEventWhatsappPreferenceCallablePayload as Submission} from
   "../../../../platform/generated/setEventWhatsappPreferenceCallablePayload";
 import {
-  WHATSAPP_CONSENT_HASH, WHATSAPP_CONSENT_RECEIPTS,
-  WHATSAPP_CONSENT_TEXT, WHATSAPP_CONSENT_VERSION, parseWhatsappConsentReceipt,
+  WHATSAPP_CONSENT_RECEIPTS, WHATSAPP_CONSENT_TEXTS, WHATSAPP_CONSENT_VERSION,
+  parseWhatsappConsentReceipt, whatsappConsentHash,
   whatsappPermissionHasReceipt,
 } from "./whatsappConsent";
 import {parseWhatsappPermission, WHATSAPP_PERMISSIONS,
@@ -25,6 +25,8 @@ import {
 import {readEventContactPermission} from
   "../../../../platform/contact/eventContactPermissions";
 import {permissionFromEventGrant} from "./eventContactGrants";
+import {operationContentHash} from
+  "../../../../platform/operations/durableActions";
 const start = Date.parse("2026-09-07T12:00:00Z");
 
 test("a reviewed WhatsApp grant cannot move to a changed verified number",
@@ -156,7 +158,7 @@ test("verified opt-in records exact consent without changing the roster",
     const before = await h.store.get(h.actor, h.scope);
     assert.equal(before.view.preference, "notSet");
     assert.equal(before.view.canEnable, true);
-    assert.equal(before.view.consent.text, WHATSAPP_CONSENT_TEXT);
+    assert.equal(before.view.consent.text, WHATSAPP_CONSENT_TEXTS[WHATSAPP_CONSENT_VERSION]);
     const result = await h.store.set(h.actor, h.grant);
     assert.equal(result.outcome, "applied");
     assert.equal(result.view.preference, "enabled");
@@ -166,7 +168,7 @@ test("verified opt-in records exact consent without changing the roster",
     const permission = parseWhatsappPermission(await h.read(h.permissionPath));
     const receipt = parseWhatsappConsentReceipt(await h.read(
       WHATSAPP_CONSENT_RECEIPTS + "/" + permission.currentReceiptId));
-    assert.equal(receipt.copyHash, WHATSAPP_CONSENT_HASH);
+    assert.equal(receipt.copyHash, whatsappConsentHash(WHATSAPP_CONSENT_VERSION));
     assert.equal(whatsappPermissionHasReceipt(permission, receipt), true);
     assert.deepEqual(await h.read(h.attendeePath), roster);
     // The only write under users/ is the guest's event consent document
@@ -179,6 +181,54 @@ test("verified opt-in records exact consent without changing the roster",
       h.context.eventId)!;
     assert.deepEqual(permissionFromEventGrant("whatsapp", h.actor.uid, document,
       document.grants["whatsapp:eventService"]!), permission);
+  });
+
+test("a yes stays tied to the words it was given for when they change",
+  async () => {
+    // Stored with every yes given so far: this must never change.
+    assert.equal(whatsappConsentHash("catch-event-service-whatsapp-v1"),
+      operationContentHash(["catch-event-service-whatsapp-v1",
+        "Receive WhatsApp messages from the organizer shown here about " +
+        "joining, changes and follow-up for this event, until 24 hours " +
+        "after it ends. I can turn them off here."]));
+    for (const given of ["catch-event-service-whatsapp-v1",
+      "catch-event-service-whatsapp-v2"] as const) {
+      const h = await harness();
+      // The page was opened while these were the words.
+      const page = (await new WhatsappPreferenceStore(h.db,
+        () => h.clock.now, given).get(h.actor, h.scope)).view;
+      assert.equal(page.consent.text, WHATSAPP_CONSENT_TEXTS[given]);
+      const other = given === "catch-event-service-whatsapp-v1" ?
+        "catch-event-service-whatsapp-v2" : "catch-event-service-whatsapp-v1";
+      // Sent after the words changed, and once more after a lost answer.
+      for (const offered of [other, given] as const) {
+        const store = new WhatsappPreferenceStore(h.db, () => h.clock.now,
+          offered);
+        if (offered === other) {
+          // Words and version that don't belong together are refused.
+          const view = (await store.get(h.actor, h.scope)).view;
+          await assert.rejects(store.set(h.actor, {...h.grant,
+            requestId: "mixed", decision: {...h.grant.decision,
+              copyVersion: given, reviewHash: view.reviewHash}}),
+          {code: "failed-precondition"});
+        }
+        const result = await store.set(h.actor, {...h.grant,
+          requestId: "given", decision: {...h.grant.decision,
+            copyVersion: given, reviewHash: page.reviewHash}});
+        assert.ok(["applied", "replayed"].includes(result.outcome));
+        assert.equal(result.view.preference, "enabled");
+        assert.equal(result.view.consent.version, offered);
+      }
+      const permission = parseWhatsappPermission(
+        await h.read(h.permissionPath));
+      const receipt = parseWhatsappConsentReceipt(await h.read(
+        WHATSAPP_CONSENT_RECEIPTS + "/" + permission.currentReceiptId));
+      assert.equal(permission.evidence?.copyVersion, given);
+      assert.equal(receipt.copyHash, whatsappConsentHash(given));
+      assert.equal(whatsappPermissionHasReceipt(permission, receipt), true);
+      assert.throws(() => parseWhatsappConsentReceipt({...receipt,
+        copyHash: "0".repeat(64)}));
+    }
   });
 
 test("replayed grants cannot undo withdrawal or change request meaning",

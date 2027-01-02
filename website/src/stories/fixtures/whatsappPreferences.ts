@@ -8,8 +8,8 @@ export const whatsappPreferenceFixture: Response = {outcome: "read", view: {
   revision: null, preference: "notSet", canEnable: true, availability: "ready",
   phoneLastFour: "9999", expiresAt: null, stopRecordHash: null, reviewHash: "d".repeat(64),
   sender: {displayName: "Courtyard Social Club", displayPhoneNumber: "+91 88888 88888", bindingHash: "a".repeat(64)},
-  consent: {version: "catch-event-service-whatsapp-v1",
-    text: "Receive WhatsApp messages from the organizer shown here about joining, changes and follow-up for this event, until 24 hours after it ends. I can turn them off here."},
+  consent: {version: "catch-event-service-whatsapp-v2",
+    text: "Send me WhatsApp messages from this organizer about joining this event, changes to it and follow-up, until 24 hours after it ends. I can turn them off here."},
 }};
 export const whatsappEnabledFixture: Response = {outcome: "applied", view: {...whatsappPreferenceFixture.view,
   preference: "enabled", revision: 1, serverTime: 1001, expiresAt: 100_000}};

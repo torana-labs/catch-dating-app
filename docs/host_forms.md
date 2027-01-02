@@ -482,7 +482,7 @@ private review pointers and does not claim, publish or share a profile.
 
 The Settings workspace offers independently unchecked organizer application and
 event updates, organizer future-event marketing, and Catch future-experience
-marketing choices on new `form-whatsapp-v2` forms. Legacy v1 organizer/Catch
+marketing choices on new `form-whatsapp-v3` forms. Legacy v1 organizer/Catch
 choices remain verified-phone-first and retain only their established scope;
 their broader copy never becomes a v2 operational grant. The public review step
 uses versioned server-owned copy and explains that v2 choices need a valid

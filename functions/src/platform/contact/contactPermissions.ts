@@ -52,7 +52,8 @@ export const organizerWhatsappKeys = ["whatsapp:eventOperations",
   "whatsapp:marketing", "whatsapp:followerUpdates"] as const;
 
 /** Form copy that is captured but not yet approved for sending. */
-const unreviewedFormTerms = new Set(["form-whatsapp-v1", "form-whatsapp-v2"]);
+const unreviewedFormTerms = new Set(["form-whatsapp-v1", "form-whatsapp-v2",
+  "form-whatsapp-v3"]);
 /** The reviewed follow-by-phone copy (organizerFollowerWhatsapp). */
 const followerTerms = "follower-whatsapp-v1";
 

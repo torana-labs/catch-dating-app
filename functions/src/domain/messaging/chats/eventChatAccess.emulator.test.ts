@@ -42,9 +42,9 @@ test("Firestore room access follows current authority and explicit choices",
     data: {expectedUid: uid, ...data as object}}) as
       unknown as CallableRequest<unknown>;
     const change = (uid: string, action: string, expectedRevision: number,
-      requestId = randomUUID()) => request(uid, {eventId, action,
-      expectedRevision, requestId,
-      termsVersion: action === "join" ? "event-chat-v1" : null});
+      requestId = randomUUID(), terms = "event-chat-v1") => request(uid, {
+      eventId, action, expectedRevision, requestId,
+      termsVersion: action === "join" ? terms : null});
     const view = (uid: string) => get({...request(uid, {}),
       data: {eventId}}, deps);
     const member = (uid: string) => ref("eventChatMemberships",
@@ -92,6 +92,8 @@ test("Firestore room access follows current authority and explicit choices",
         termsVersion: null}}, deps), {code: "failed-precondition"});
       await assert.rejects(update({...join, auth: {...join.auth!, token: {}}} as
         CallableRequest<unknown>, deps), {code: "failed-precondition"});
+      await assert.rejects(update(change(person, "join", 0, randomUUID(),
+        "event-chat-v9"), deps), {code: "invalid-argument"});
       const joins = await Promise.all([update(join, deps), update(join, deps)]);
       assert.deepEqual(joins.map((r) => r.replayed).sort(), [false, true]);
       assert.equal(validMember((await member(person).get()).data()), true);
@@ -138,7 +140,17 @@ test("Firestore room access follows current authority and explicit choices",
       const attendee = {eventId, organizerId, linkedUid: imported,
         status: "registered"};
       await ref("eventAttendees", attendeeId).set(attendee);
-      await update(change(imported, "join", 0), deps);
+      // A newer app shows the current words; who joined before stays in.
+      assert.equal((await member(person).get()).data()?.termsVersion,
+        "event-chat-v1");
+      const shown = await view(imported);
+      assert.equal(validView(shown), true);
+      assert.equal(shown.termsVersion, "event-chat-v1");
+      await update(change(imported, "join", 0, randomUUID(),
+        shown.currentTermsVersion), deps);
+      const joined = (await member(imported).get()).data();
+      assert.equal(validMember(joined), true);
+      assert.equal(joined?.termsVersion, "event-chat-v2");
       assert.equal((await view(imported)).canReadMessages, true);
       await ref("eventAttendees", duplicateId).set(attendee);
       await assert.rejects(view(imported), {code: "permission-denied"});

@@ -10,6 +10,8 @@ const preferences = {notSet: true, enabled: true, disabled: true, expired: true}
 const availability = {ready: true, senderUnavailable: true, eventClosed: true,
   notAdmitted: true, verifyPhone: true} satisfies Record<WhatsappPreferenceView["availability"], true>;
 const outcomes = {read: true, applied: true, replayed: true, conflict: true} satisfies Record<Response["outcome"], true>;
+const consentVersions = {"catch-event-service-whatsapp-v1": true,
+  "catch-event-service-whatsapp-v2": true} satisfies Record<WhatsappPreferenceView["consent"]["version"], true>;
 const invalid = () => new Error("Invalid WhatsApp preference response");
 
 export function whatsappPreferenceResponse(value: unknown, scope: SenderPreferenceScope,
@@ -28,7 +30,8 @@ export function whatsappPreferenceResponse(value: unknown, scope: SenderPreferen
       v.stopRecordHash !== null && !hash(v.stopRecordHash) ||
       v.phoneLastFour !== null && (typeof v.phoneLastFour !== "string" || !/^\d{4}$/.test(v.phoneLastFour)) ||
       !record(v.consent) || !keys(v.consent, "text,version") ||
-      v.consent.version !== "catch-event-service-whatsapp-v1" || !string(v.consent.text, 500) ||
+      typeof v.consent.version !== "string" ||
+      !Object.hasOwn(consentVersions, v.consent.version) || !string(v.consent.text, 500) ||
       v.sender !== null && (!record(v.sender) || !keys(v.sender, "bindingHash,displayName,displayPhoneNumber") ||
         !string(v.sender.displayName, 160) || !string(v.sender.displayPhoneNumber, 32) || v.sender.displayPhoneNumber.length < 7 ||
         !hash(v.sender.bindingHash))) throw invalid();
@@ -40,7 +43,7 @@ export function whatsappPreferenceResponse(value: unknown, scope: SenderPreferen
     availability: v.availability as WhatsappPreferenceView["availability"],
     canEnable: v.canEnable, phoneLastFour: v.phoneLastFour, expiresAt: v.expiresAt,
     stopRecordHash: v.stopRecordHash, reviewHash: v.reviewHash,
-    consent: {version: v.consent.version, text: v.consent.text},
+    consent: {version: v.consent.version as WhatsappPreferenceView["consent"]["version"], text: v.consent.text},
     sender: v.sender === null ? null : {displayName: v.sender.displayName as string,
       displayPhoneNumber: v.sender.displayPhoneNumber as string, bindingHash: v.sender.bindingHash as string},
   }};
