@@ -176,7 +176,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       final event = selectedExternal.event;
       card = EventMapCard(
         key: ValueKey<String>('explore-map-sheet-external-${event.id}'),
-        when: exploreWhenLabel(l10n, event.startTime, now),
+        when: exploreWhenLabel(
+          l10n,
+          event.localStartTime,
+          event.localTime(now),
+        ),
         title: event.title,
         lines: [
           l10n.exploreExternalSource(platform: event.platformLabel),
