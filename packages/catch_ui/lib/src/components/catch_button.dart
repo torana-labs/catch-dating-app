@@ -222,7 +222,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
 
   /// Whether it fills the column it stands in. In one wider than 600 it is as
   /// wide as its words, at least 200, at the start edge.
-  @override
   final bool fullWidth;
   final String? semanticsLabel;
 

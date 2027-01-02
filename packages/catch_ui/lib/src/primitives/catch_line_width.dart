@@ -13,9 +13,6 @@ abstract interface class CatchLineWidth {
   /// The least width that still holds the label on one line.
   double leastLineWidthOf(BuildContext context);
 
-  /// Whether it fills the width it is given, as it must once it is stacked.
-  bool get fullWidth;
-
   /// Whether it is words without a box: beside something in a row it needs
   /// more room than a box does.
   bool get bare;
