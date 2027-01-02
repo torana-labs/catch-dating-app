@@ -95,32 +95,20 @@ class HostProgramLiveBoardBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramLiveTravel,
           children: [
-            for (final (title, icon, count, word) in [
+            for (final (title, icon, count) in [
               (
                 l10n.hostProgramLiveLanding,
                 CatchIcons.arrivals,
                 board.expected,
-                null,
               ),
-              (
-                l10n.hostProgramLiveAtCurb,
-                CatchIcons.taxi,
-                board.atCurb,
-                l10n.hostProgramLiveBusy,
-              ),
+              (l10n.hostProgramLiveAtCurb, CatchIcons.taxi, board.atCurb),
               (
                 l10n.hostProgramLiveDisrupted,
                 CatchIcons.safetyAlert,
                 board.disrupted,
-                l10n.hostProgramLiveCheck,
               ),
             ])
-              CatchFactRow(
-                label: title,
-                icon: icon,
-                support: count > 0 ? word : null,
-                value: '$count',
-              ),
+              CatchFactRow(label: title, icon: icon, value: '$count'),
           ],
         ),
         if (board.tonight.isEmpty || coming(board).isNotEmpty)
