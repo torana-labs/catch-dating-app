@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 enum CatchSectionStepStatus { done, current, next }
 
 /// The tone of a [CatchSectionStepStatus.current] step that waits on something.
-enum CatchSectionStepTone { neutral, warning, danger }
+enum CatchSectionStepTone { neutral, warning }
 
 /// One step of a [CatchTimelineList], shared with `@catch/web-ui`'s
 /// CatchSectionStep.
@@ -93,7 +93,6 @@ class CatchTimelineList extends StatelessWidget {
                   tone: switch (step.tone) {
                     CatchSectionStepTone.neutral => CatchMarkerTone.ink,
                     CatchSectionStepTone.warning => CatchMarkerTone.warning,
-                    CatchSectionStepTone.danger => CatchMarkerTone.danger,
                   },
                 ),
                 CatchSectionStepStatus.next => const CatchMarker(

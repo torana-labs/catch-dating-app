@@ -68,9 +68,9 @@ export function renderLeadSection({actions, controller, onCreateHost, replyHere}
               helperText={`Opens WhatsApp to ${lead.whatsapp.phone} with this typed in. You press send there.`} />
             {replyHere || item.firstReply ? (
               <CatchStack direction="row" gap={12} wrap>
-                <CatchButton label={item.firstReply ? "Write again on WhatsApp" : "Reply on WhatsApp"} size="sm" variant="secondary"
+                <CatchButton label={item.firstReply ? "Write again on WhatsApp" : "Reply on WhatsApp"} variant="secondary"
                   onPressed={busy ? null : actions.reply ?? null} />
-                {item.firstReply ? <CatchButton label="It wasn't sent" size="sm" variant="secondary" onPressed={busy ? null : actions.undoReply} /> : null}
+                {item.firstReply ? <CatchButton label="It wasn't sent" variant="secondary" onPressed={busy ? null : actions.undoReply} /> : null}
               </CatchStack>
             ) : null}
           </CatchStack>
@@ -84,7 +84,7 @@ export function renderLeadSection({actions, controller, onCreateHost, replyHere}
             {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
               subtitle={match.city ?? undefined} selected={match.organizerId === actions.hostId} onTap={() => actions.setHostId(match.organizerId)} />)}
             {controller.hostSearchFailed ? <CatchEmptyState title="Organizers could not be searched"
-              actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryHostSearch} />} /> : null}
+              actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retryHostSearch} />} /> : null}
           </> : null}
           {canCreate ? <CatchIndexRow titleVariant="body-small" title="Not listed yet?"
             subtitle="Start their listing. Once it's approved, this lead links to it."
@@ -98,7 +98,7 @@ export function renderLeadSection({actions, controller, onCreateHost, replyHere}
           <CatchStack gap={12}>
             <CatchField recipe="input" title="Follow up on" keyboardType="date" value={actions.day} onChanged={actions.setDay} />
             <CatchStack direction="row" gap={12} wrap>
-              <CatchButton label={item.followUpAt ? "Change the day" : "Set follow-up"} size="sm" variant="secondary"
+              <CatchButton label={item.followUpAt ? "Change the day" : "Set follow-up"} variant="secondary"
                 onPressed={busy ? null : actions.setFollowUp} />
             </CatchStack>
           </CatchStack>

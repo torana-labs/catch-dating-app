@@ -70,7 +70,6 @@ class CatchTextInput extends StatelessWidget {
     this.onChanged,
     this.onTapOutside,
     this.onTap,
-    this.onEditingComplete,
   });
 
   final TextEditingController controller;
@@ -99,7 +98,6 @@ class CatchTextInput extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final void Function(PointerDownEvent)? onTapOutside;
   final VoidCallback? onTap;
-  final VoidCallback? onEditingComplete;
 
   @override
   Widget build(BuildContext context) {
@@ -120,8 +118,10 @@ class CatchTextInput extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
-      // What is typed in capitals is a code, never a word to correct.
-      autocorrect: textCapitalization != TextCapitalization.characters,
+      // What is typed in capitals or hidden is a code, never a word to correct.
+      autocorrect:
+          variant == CatchTextInputVariant.plain &&
+          textCapitalization != TextCapitalization.characters,
       // A field asked only for its least height grows as it is written in.
       maxLines: (maxLines ?? 0) < (minLines ?? 0) ? null : maxLines,
       minLines: minLines,
@@ -146,7 +146,6 @@ class CatchTextInput extends StatelessWidget {
       onChanged: onChanged,
       onTapOutside: onTapOutside,
       onTap: onTap,
-      onEditingComplete: onEditingComplete,
     );
   }
 }

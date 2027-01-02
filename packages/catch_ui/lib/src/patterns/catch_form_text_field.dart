@@ -1,10 +1,8 @@
-import 'dart:async';
-
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/patterns/catch_form_list.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Form-owned text draft, normalization and validation with list-owned commit policy.
+/// Form-owned text draft, normalization and validation.
 class CatchFormTextField<P> extends StatefulWidget {
   const CatchFormTextField({
     super.key,
@@ -47,9 +45,6 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
   String get _savedText =>
       _hasCommittedValue ? _lastCommittedText! : widget.descriptor.currentValue;
 
-  bool get _usesExplicitCommit =>
-      widget.scope.textCommitMode == CatchFormListMode.explicit;
-
   @override
   void initState() {
     super.initState();
@@ -71,8 +66,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
       _lastCommittedValue = null;
       _hasCommittedValue = false;
     }
-    if (_usesExplicitCommit &&
-        oldWidget.scope.isExpanded &&
+    if (oldWidget.scope.isExpanded &&
         !widget.scope.isExpanded &&
         !_saveState.saving &&
         _saveState.status != CatchFieldStatus.saved) {
@@ -138,7 +132,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
     if (value == comparable ||
         ((value == null || value == '') &&
             (comparable == null || comparable == ''))) {
-      if (_usesExplicitCommit) widget.scope.collapse();
+      widget.scope.collapse();
       return;
     }
     final saved = await _saveState.submit(
@@ -148,7 +142,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
     _lastCommittedValue = value;
     _hasCommittedValue = true;
     _lastCommittedText = normalized;
-    if (_usesExplicitCommit) widget.scope.collapse();
+    widget.scope.collapse();
   }
 
   @override
@@ -160,76 +154,37 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
         (saveError == null
             ? null
             : widget.errorTextBuilder(context, saveError));
-    if (_usesExplicitCommit) {
-      return CatchField.inputActions(
-        copy: _isClearDraft
-            ? widget.scope.fieldCopy.copyWith(
-                doneLabel: widget.scope.fieldCopy.clearLabel,
-              )
-            : widget.scope.fieldCopy,
-        icon: descriptor.icon,
-        title: descriptor.label,
-        contract: descriptor.contract,
-        placeholder: descriptor.placeholder,
-        emptyValueText: descriptor.emptyValueText,
-        inputHint: descriptor.inputHint,
-        controller: _controller,
-        showClearButton: descriptor.showClearButton,
-        onFocusChanged: (focused) => _hasFocus = focused,
-        open: widget.scope.isExpanded,
-        onOpenChanged: (_) => widget.scope.toggle(),
-        onCancel: () {
-          _controller.text = _savedText;
-          _validationError = null;
-          _saveState.reset();
-          widget.scope.collapse();
-        },
-        onSubmit: _submit,
-
-        status: _saveState.status,
-        keyboardType: descriptor.keyboardType,
-        textInputAction: descriptor.maxLines == 1
-            ? TextInputAction.done
-            : TextInputAction.newline,
-        textCapitalization: descriptor.textCapitalization,
-        inputFormatters: descriptor.effectiveInputFormatters,
-        autofillHints: descriptor.autofillHints,
-        maxLines: descriptor.maxLines,
-        minLines: descriptor.minLines,
-        maxLength: descriptor.effectiveMaxLength,
-        states: <WidgetState>{if (_saveState.saving) WidgetState.disabled},
-        error: error,
-        onSubmitted: descriptor.maxLines == 1 ? (_) => _submit() : null,
-      );
-    }
-    return CatchField.input(
-      copy: widget.scope.fieldCopy,
+    return CatchField.inputActions(
+      copy: _isClearDraft
+          ? widget.scope.fieldCopy.copyWith(
+              doneLabel: widget.scope.fieldCopy.clearLabel,
+            )
+          : widget.scope.fieldCopy,
       icon: descriptor.icon,
       title: descriptor.label,
       contract: descriptor.contract,
-      placeholder: descriptor.placeholder,
       emptyValueText: descriptor.emptyValueText,
-      inputHint: descriptor.inputHint,
-      leadingUnit: descriptor.leadingUnit,
-      showClearButton: descriptor.showClearButton,
       controller: _controller,
+      onFocusChanged: (focused) => _hasFocus = focused,
+      open: widget.scope.isExpanded,
+      onOpenChanged: (_) => widget.scope.toggle(),
+      onCancel: () {
+        _controller.text = _savedText;
+        _validationError = null;
+        _saveState.reset();
+        widget.scope.collapse();
+      },
+      onSubmit: _submit,
+
+      status: _saveState.status,
       keyboardType: descriptor.keyboardType,
       textInputAction: TextInputAction.done,
       textCapitalization: descriptor.textCapitalization,
-      autofillHints: descriptor.autofillHints,
       inputFormatters: descriptor.effectiveInputFormatters,
-      maxLines: descriptor.maxLines,
-      minLines: descriptor.minLines,
+      autofillHints: descriptor.autofillHints,
       maxLength: descriptor.effectiveMaxLength,
-      inputMode: _saveState.saving
-          ? CatchTextInputMode.inactiveWithoutSelection
-          : CatchTextInputMode.editable,
-      status: _saveState.status,
+      states: <WidgetState>{if (_saveState.saving) WidgetState.disabled},
       error: error,
-      onFocusChanged: (focused) {
-        _hasFocus = focused;
-        if (!focused) unawaited(_submit());
-      },
       onSubmitted: (_) => _submit(),
     );
   }

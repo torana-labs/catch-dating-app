@@ -102,19 +102,29 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pump();
     expect(find.text('Choose your city'), findsOneWidget);
-    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.text('Choose at least one event type'), findsOneWidget);
 
-    container.read(launchAccessControllerProvider.notifier)
-      ..setCity('in-mh-mumbai')
-      ..setEventTypes({LaunchAccessEventType.coffee})
-      ..setAvailabilityWindows({
-        LaunchAccessAvailabilityWindow.weekdayEvenings,
-      });
+    final draft = container.read(launchAccessControllerProvider.notifier)
+      ..setCity('in-mh-mumbai');
     await tester.pump();
     await tester.tap(find.text('Next'));
     await tester.pump();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+
+    draft.setEventTypes({LaunchAccessEventType.coffee});
+    await tester.pump();
+    expect(find.text('Choose at least one event type'), findsNothing);
+    await tester.tap(find.text('Next'));
+    await tester.pump();
     expect(find.text('Step 2 of 2'), findsOneWidget);
-    expect(find.text('Submit application'), findsOneWidget);
+    await tester.tap(find.text('Submit application'));
+    await tester.pump();
+    expect(find.text('Choose at least one time'), findsOneWidget);
+    draft.setAvailabilityWindows({
+      LaunchAccessAvailabilityWindow.weekdayEvenings,
+    });
+    await tester.pump();
+    expect(find.text('Choose at least one time'), findsNothing);
 
     await tester.tap(findByTooltip('Back'));
     await tester.pump();

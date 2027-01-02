@@ -176,12 +176,12 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           ],
         ),
       );
-      final press = option.enabled && onChanged != null
-          ? () {
+      final press = onChanged == null
+          ? null
+          : () {
               if (!on) catchSelectionHaptic();
               onChanged!(option.value);
-            }
-          : null;
+            };
       return Semantics(
         selected: on,
         button: true,

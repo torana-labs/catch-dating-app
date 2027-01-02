@@ -97,8 +97,7 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
       );
     }
 
-    VoidCallback? tapOf(CatchOption<T> option) =>
-        option.enabled && widget.onChanged != null
+    VoidCallback? tapOf(CatchOption<T> option) => widget.onChanged != null
         ? () {
             if (option.value != widget.selected) catchSelectionHaptic();
             widget.onChanged!(option.value);

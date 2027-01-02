@@ -90,6 +90,7 @@ class _HostProgramIdTrackerScreenState
     }
     // The buttons wait for the ID as it is now: the old one would be refused.
     try {
+      // provider-graph: ownership-widget-async:_HostProgramIdTrackerScreenState._decide:await:programIdTrackerProvider.future watch CAT156 -- Waits for the list as it is after a decision, which the planner's commands send and the provider reads again. The screen keeps which guests are being decided and why one was not.
       await ref.read(read.future);
     } on Object {
       // The page says itself that it did not load.

@@ -1,6 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,16 +81,17 @@ class _ActivityPigmentGrid extends StatelessWidget {
       runSpacing: CatchSpacing.s3,
       children: [
         for (final kind in kinds)
-          _ActivityColorTile(activity: palette.getActivity(kind)),
+          _ActivityColorTile(kind: kind, swatch: palette.forKind(kind)),
       ],
     );
   }
 }
 
 class _ActivityColorTile extends StatelessWidget {
-  const _ActivityColorTile({required this.activity});
+  const _ActivityColorTile({required this.kind, required this.swatch});
 
-  final ActivityStyle activity;
+  final ActivityKind kind;
+  final ActivitySwatch swatch;
 
   @override
   Widget build(BuildContext context) {
@@ -100,8 +100,8 @@ class _ActivityColorTile extends StatelessWidget {
       width: WidgetbookPreviewLayout.foundationActivityTileWidth,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: activity.soft,
-          border: Border.all(color: activity.deep.withValues(alpha: 0.22)),
+          color: swatch.soft,
+          border: Border.all(color: swatch.deep.withValues(alpha: 0.22)),
           borderRadius: BorderRadius.circular(CatchRadius.md),
         ),
         child: Padding(
@@ -109,8 +109,8 @@ class _ActivityColorTile extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                activity.glyph,
-                color: activity.deep,
+                ActivityPalette.glyphs[kind],
+                color: swatch.deep,
                 size: CatchIconSize.md,
               ),
               gapW10,
@@ -119,12 +119,12 @@ class _ActivityColorTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      activity.label,
+                      kind.label,
                       style: CatchTextStyles.statusLabel(context),
                     ),
                     gapH2,
                     Text(
-                      widgetbookFoundationColorHex(activity.accent),
+                      widgetbookFoundationColorHex(swatch.accent),
                       style: CatchTextStyles.monoLabelS(context, color: t.ink2),
                     ),
                   ],

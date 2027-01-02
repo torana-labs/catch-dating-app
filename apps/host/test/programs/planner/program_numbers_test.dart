@@ -10,6 +10,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -187,8 +188,31 @@ void main() {
     expect(find.text('Nobody has checked in yet.'), findsOneWidget);
     expect(find.text('20 said yes'), findsOneWidget);
     expect(find.textContaining('0 came'), findsNothing);
-    await tester.tap(find.text('Export'));
+    await tester.tap(find.text('Download'));
     expect(exported, 1);
+  });
+
+  testWidgets('a download that failed says why until the next try', (
+    tester,
+  ) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramAttendanceBody(
+        state: HostProgramReport(
+          program: plannerState,
+          value: hostProgramAttendanceSample,
+        ),
+        exportFailure: 'No connection',
+        exporting: true,
+        onExport: () {},
+        onArchive: null,
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('No connection'), findsOneWidget);
+    // It is being tried again: the button keeps its word and turns.
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('with no functions there is nothing to export, and the program '
@@ -196,7 +220,7 @@ void main() {
     var closed = 0;
     await pumpPlannerBody(tester, _report(const [], onArchive: () => closed++));
     expect(find.text('Nothing to count yet'), findsOneWidget);
-    expect(find.text('Export'), findsNothing);
+    expect(find.text('Download'), findsNothing);
     await tester.tap(find.text('Close'));
     expect(closed, 1);
   });

@@ -124,12 +124,12 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
         audit records, external exports, or copies held by other systems.</CatchText>
       {c.caseQuery.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading the current privacy case…</CatchText> : null}
       {c.caseQuery.isError ? <CatchEmptyState title="The current case could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.caseQuery.refetch()} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void c.caseQuery.refetch()} />} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.pending ? <CatchStack gap={8}>
         <CatchText as="p" variant="body-small" role="alert">Outcome unconfirmed.</CatchText>
-        <CatchButton label="Retry the same request" variant="secondary" size="sm" onPressed={c.busy ? null : () => void c.retryPending()} />
+        <CatchButton label="Retry the same request" variant="secondary" onPressed={c.busy ? null : () => void c.retryPending()} />
       </CatchStack> : null}
       {ownerCase && !ownerCase.restricted ? <CatchSection title="1. Restrict private Sales processing" dividers="none">
         <CatchStack gap={12}>
@@ -160,7 +160,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
             {c.policyConflict ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Another owner changed the retention
               decision. Your draft is still here but cannot be submitted against the
               new version. Discard it and review the current policy before editing.</CatchText> : null}
-            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Discard draft and review current policy" variant="secondary" size="sm"
+            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Discard draft and review current policy" variant="secondary"
               onPressed={!canEdit || c.caseQuery.isFetching ? null : () => void discardAndReviewCurrentPolicy()} /> : null}
             <CatchField recipe="input" title="Reviewed policy reference" value={policyReference}
               onChanged={(value) => {
@@ -179,14 +179,14 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
             <CatchField recipe="input" title="Why audit records remain held for review" maxLines={2} value={auditReason}
               onChanged={(value) => {touchPolicy(); setAuditReason(value);}}
               required maxLength={500} inputMode={!canEdit ? "inactive" : "editable"} />
-            <CatchButton label="Save reviewed retention decision" variant="secondary" size="sm"
+            <CatchButton label="Save reviewed retention decision" variant="secondary"
               onPressed={!canEdit || hashingBusy || c.policyConflict || !policyHash || !policyReference.trim() || !financeReason.trim() ||
                 !auditReason.trim() ? null : submitPolicy} />
           </CatchStack>
         </CatchSection>
         <CatchSection title="3. Review exact private inventory" dividers="none">
           <CatchStack gap={12}>
-            <CatchButton label={c.previewBusy ? "Reviewing inventory…" : "Preview internal cleanup"} variant="secondary" size="sm"
+            <CatchButton label={c.previewBusy ? "Reviewing inventory…" : "Preview internal cleanup"} variant="secondary"
               onPressed={!canEdit || !ownerCase.policy || c.previewBusy ? null : () => void c.loadPreview()} />
             {c.preview ? <>
               <CatchText tone="secondary" as="p" variant="body-small" role="status">This preview found {c.preview.counts.deletable}
@@ -200,7 +200,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
                 plan.policyHash === c.preview.policyHash ?
                   <CatchText tone="secondary" as="p" variant="body-small" role="status">The current reviewed plan matches this inventory.
                     Continue from its saved batch position.</CatchText> :
-                <CatchButton label={plan ? "Replace stale plan with this reviewed inventory" : "Review this exact plan"} variant="secondary" size="sm"
+                <CatchButton label={plan ? "Replace stale plan with this reviewed inventory" : "Review this exact plan"} variant="secondary"
                   onPressed={!canEdit || c.preview.counts.deletable + c.preview.counts.retained === 0 ? null : () => {
                     setReviewedPlanKey(null); void c.reviewPlan();
                   }} />}

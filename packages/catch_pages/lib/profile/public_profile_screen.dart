@@ -289,6 +289,7 @@ class PublicProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSurface(
       profile: profile,
+      mode: ProfileSurfaceMode.publicProfile,
       headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,

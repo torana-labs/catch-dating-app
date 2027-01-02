@@ -46,6 +46,8 @@ describe("HostListingSections", () => {
     const follow = screen.getByRole("button", {name: "Follow"});
     const nextUp = screen.getByRole("link", {name: /Next up · in 2 days/u});
     const links = screen.getByRole("navigation", {name: "Links"});
+    // The page's own action ends its line: small, and light on the dark block.
+    expect(nextUp.querySelector<HTMLElement>("[data-recipe]")?.dataset).toMatchObject({size: "sm", variant: "light"});
     const order = [name, follow, nextUp, links, ...["More dates", "Notes", "What it’s like", "What people say", "About"]
       .map((heading) => screen.getByRole("heading", {name: heading})), container.querySelector("footer")!];
     for (let index = 1; index < order.length; index += 1) expect(follows(order[index - 1], order[index])).toBe(true);

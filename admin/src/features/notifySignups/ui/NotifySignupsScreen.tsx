@@ -76,7 +76,7 @@ function OpeningSection({opening, canApprove, controller}: {
           canApprove ? null : <CatchText as="p" variant="body-small">Only the owner can approve this.</CatchText>}
         <CatchStack align="start">
           <CatchButton label={controller.isWorking ? "Working" : `Message ${people(opening.people)}`}
-            onPressed={ready ? () => setConfirming(true) : null} size="sm" />
+            onPressed={ready ? () => setConfirming(true) : null} />
         </CatchStack>
       </CatchStack>
       <CatchDialog
@@ -137,7 +137,7 @@ export function NotifySignupsScreen({controller, onExport}: {controller: NotifyS
         <CatchWorkspaceHeader title="Get notified" />
         <CatchPaneLayout
           main={controller.loadState === "error" ? <CatchEmptyState title="Sign-ups could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading sign-ups</CatchText>}
           pattern="feed"
         />

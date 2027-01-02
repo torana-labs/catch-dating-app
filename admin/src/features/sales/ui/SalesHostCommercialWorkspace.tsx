@@ -350,7 +350,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
         itemLabelBuilder={(id) => stageLabel(options.find((option) => option.id === id)?.stage ?? id)}
         onChanged={(value) => model.selectDeal(value)} /> : null}
       {model.recordFailed ? <CatchEmptyState title="This deal's terms could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryRecord} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryRecord} />} /> : null}
       {record ? <>
         <CatchSection title="Pilot" dividers="none" action={{label: pilot ? "Edit" : "Plan a pilot", onPressed: () => setSheet("pilot")}}>
           {pilot ? <CatchMetaRow columns={2} entries={[
@@ -376,7 +376,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
           ]} /> : <CatchEmptyState title="No quote yet" />}
         </CatchSection>
         {quote && quote.status !== "accepted_reviewed" ? <CatchButton label={quote.status === "draft" ? "Approve this quote" : "Record acceptance"}
-          variant="secondary" size="sm" onPressed={() => setSheet("decision")} /> : null}
+          variant="secondary" onPressed={() => setSheet("decision")} /> : null}
         <CatchSection title="Payment and close" dividers="none">
           {paid ? <CatchMetaRow columns={2} entries={[
             {label: "Paid", value: moneyLabel(paid.amountMinor, paid.currency)},
@@ -388,9 +388,9 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
             ...(won ? [{label: "Deal", value: "Closed as won", tone: "success" as const}] : []),
           ]} /> : <CatchEmptyState title="No payment recorded" message="Payment stays unknown until the owner records it." />}
         </CatchSection>
-        {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary" size="sm"
+        {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary"
           onPressed={() => setSheet("collection")} /> : null}
-        {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" size="sm" onPressed={() => setSheet("close")} /> : null}
+        {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" onPressed={() => setSheet("close")} /> : null}
         <CatchSection title="Stage history" dividers="none" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
           empty={<CatchEmptyState title="No stage changes yet" />}>
           {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="body-small"
@@ -400,11 +400,11 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
       </> : null}
       <CatchSection title="Every deal with this host" dividers="none" note="Booked revenue stays unset until finance reconciles it."
         empty={model.reportFailed ? <CatchEmptyState title="These could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryReport} />} /> :
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryReport} />} /> :
           <CatchEmptyState title={model.reportLoading ? "Loading deals…" : "No deals yet"} />}>
         {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="body-small" subtitle={reportSubtitle(row)} />)}
       </CatchSection>
-      {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" size="sm" onPressed={model.moreReport} /> : null}
+      {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" onPressed={model.moreReport} /> : null}
       {shared && sheet === "pilot" ? <PilotSheet {...shared} /> : null}
       {shared && sheet === "quote" ? <QuoteSheet {...shared} /> : null}
       {shared && sheet === "decision" ? <QuoteDecisionSheet {...shared} /> : null}

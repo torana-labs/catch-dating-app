@@ -106,7 +106,7 @@ function ChangeAccess({agent, scopes, ticked, tick, save, saving, failed, close}
     >
       <CatchStack gap={16}>
         {agent ? scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id} label={scope.title}
-          semanticLabel={scope.title} onChanged={saving ? null : (value) => tick(scope.id, value)} value={ticked.includes(scope.id)} />) : null}
+          onChanged={saving ? null : (value) => tick(scope.id, value)} value={ticked.includes(scope.id)} />) : null}
         {failed ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText> : null}
       </CatchStack>
     </CatchDialog>

@@ -55,34 +55,18 @@ void main() {
                   label: 'Nom',
                   copy: copy,
                   mode: CatchFieldLabelTextMode.optional,
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
             ),
           ),
         );
-        expect(
-          find.text('Facultatif'),
-          scale == 1 ? findsOneWidget : findsNothing,
-        );
+        expect(find.text(' (facultatif)'), findsOneWidget);
         expect(
           tester.getSemantics(find.byType(CatchFieldLabelText)).label,
           'Nom, facultatif',
         );
       }
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          home: Scaffold(
-            body: CatchFieldLabelText.inline(
-              label: 'Nom',
-              copy: copy,
-              mode: CatchFieldLabelTextMode.optional,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ),
-        ),
-      );
-      expect(find.text(' (facultatif)'), findsOneWidget);
     } finally {
       semantics.dispose();
     }
@@ -108,6 +92,7 @@ void main() {
                   optionalSemantics: (label) => '$label, facultatif',
                 ),
                 mode: mode,
+                style: const TextStyle(fontSize: 16),
               ),
             ),
           ),

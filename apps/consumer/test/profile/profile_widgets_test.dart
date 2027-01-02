@@ -29,7 +29,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets;
+    show CatchFieldTokens, CatchInsets, CatchMotion;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,9 +154,7 @@ Future<void> _dragProfileTabUntilVisible(
 
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
-      widget is CatchField &&
-      (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row,
+      widget is CatchField && (widget.title == label || widget.body == label),
 );
 
 Finder _editableTextForProfileField(String label) => find.descendant(
@@ -199,14 +197,6 @@ Finder _catchChip(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchChip && widget.mode != null && widget.label == label,
 );
-
-int _loadingCatchButtonCount(WidgetTester tester) => find
-    .descendant(
-      of: find.byKey(const ValueKey('catch-field-done')),
-      matching: find.byKey(const ValueKey('catch-field-spinner')),
-    )
-    .evaluate()
-    .length;
 
 int _promptAnswerSavingCount(int index) => find
     .descendant(

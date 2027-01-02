@@ -338,8 +338,8 @@ There is no independent Theme-based selector or redundant platform build flag.
 macOS uses Apple metrics; other desktop targets use the Android baseline.
 
 Rows use a 40-unit marker/avatar, a 12-unit leading gap, 8-unit vertical padding,
-a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These belong to
-`CatchRecordTokens`, backed by canonical layout tokens. Sections retain outer
+a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
+layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
 Field caption and value extents derive from typography, so a scale change also
 updates disclosure and save-status alignment.
@@ -347,9 +347,8 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
-rounded rectangle with selected semantics; a `CatchToolRow` holds the sort and
-filter actions. Color communicates positive, attention, or affinity
+enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
+communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
 feature-local Audience preview typography and palette.
 
@@ -727,12 +726,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
-- A typed form section owns one text-commit model for all of its sibling rows.
-  Explicit confirmation with Cancel and Done is the default for new
-  `CatchFormList` sections. An existing surface may opt the complete section
-  into on-blur commit while it awaits a reviewed product migration; individual
-  row descriptors cannot mix policies or choose their own commit chrome.
-  Consumer profile text rows now use this explicit default. Text editors keep
+- Every text row of a `CatchFormList` is confirmed with Done and left with
+  Cancel, so sibling rows cannot mix ways to save. Text editors keep
   the outlined Cancel and existing field chrome; their character count occupies
   the leading side of the commit row. Short errors replace the caption while
   retaining the input's accessible name; longer errors wrap naturally. Generated
@@ -807,8 +802,8 @@ from the live Flutter API and carries this doctrine's forbidden storytelling
 surfaces for review. Run `npm run design:fields:facades:check` after changing
 the field or section API.
 
-Field-local terse binary and multi-select labels use `CatchField.choices` and
-selectable chips. Page-level scalar filters follow the option-group/adaptive
+One of several terse labels is a `CatchChoiceField`, several of them a
+`CatchMultiChoiceField`. Page-level scalar filters follow the option-group/adaptive
 selection rule above.
 Mutually exclusive options with per-option guidance stand in view: one
 `CatchChoiceRow` per option with its sentence as `support`, in a `CatchSection`

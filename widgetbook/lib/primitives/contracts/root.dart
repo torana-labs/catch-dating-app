@@ -113,6 +113,7 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             chooseTime: 'Choisir une heure',
             chooseSeveral: 'Choisir',
             keepOne: CatchCopy.english.keepOne,
+            pickUpTo: CatchCopy.english.pickUpTo,
             outsideLimits: CatchCopy.english.outsideLimits,
           ),
           child: CatchStack(

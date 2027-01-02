@@ -33,6 +33,7 @@ final _french = CatchCopy(
   chooseTime: 'Choisir une heure',
   chooseSeveral: 'Choisir',
   keepOne: CatchCopy.english.keepOne,
+  pickUpTo: CatchCopy.english.pickUpTo,
   outsideLimits: CatchCopy.english.outsideLimits,
 );
 

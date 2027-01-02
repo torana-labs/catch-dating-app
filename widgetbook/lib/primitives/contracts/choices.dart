@@ -1,6 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -130,12 +127,6 @@ Widget catchChipContractStates(BuildContext context) {
 )
 Widget catchChoiceInputContractStates(BuildContext context) {
   const values = ['English', 'Hindi', 'Tamil', 'Marathi'];
-  final t = CatchTokens.of(context);
-  const options = [
-    CatchOption(value: 'all', label: 'All'),
-    CatchOption(value: 'going', label: 'Going'),
-    CatchOption(value: 'hosting', label: 'Hosting'),
-  ];
   return WidgetbookContractFrame(
     title: 'CatchChoiceInput',
     contractId: 'catch.chip.field',
@@ -148,20 +139,9 @@ Widget catchChoiceInputContractStates(BuildContext context) {
       'allow-empty-selection',
       'retain-final-selection',
       'wrapped',
-      'form-validation',
-      'label-free',
       'described-selected',
       'described-unselected',
       'described-disabled',
-      'segmented-label',
-      'segmented-mono',
-      'segmented-operational',
-      'segmented-selected',
-      'segmented-disabled',
-      'segmented-accented',
-      'segmented-trailing',
-      'segmented-overflow',
-      'segmented-summary',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -197,37 +177,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'form · validation',
-        child: Form(
-          autovalidateMode: AutovalidateMode.always,
-          child: CatchChoiceInput<String>.form(
-            label: 'Languages',
-            copy: catchFieldLabelTextCopy(context.l10n),
-            values: values,
-            itemLabelBuilder: (value) => value,
-            selected: const {},
-            mode: CatchChipMode.multiple,
-            onValidate: (value) => value == null || value.isEmpty
-                ? 'Choose at least one language'
-                : null,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'form · label supplied by surrounding content',
-        child: CatchChoiceInput<String>.form(
-          label: null,
-          copy: catchFieldLabelTextCopy(context.l10n),
-          values: values,
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.single,
-          onChanged: (_) {},
-        ),
-      ),
-
-      WidgetbookContractStateCard(
         label: 'selected / unselected',
         child: CatchChoiceInput<String>.described(
           values: const ['open', 'invite'],
@@ -249,117 +198,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
           itemLabelBuilder: (_) => 'Standard',
           itemSubtitleBuilder: (_) =>
               'Refunds step down as the event approaches.',
-        ),
-      ),
-
-      WidgetbookContractStateCard(
-        label: 'segmented · summary',
-        child: CatchChoiceInput<int>.segmented(
-          options: const [
-            CatchOption(value: 0, label: 'All 214'),
-            CatchOption(value: 1, label: 'Returning 148'),
-            CatchOption(value: 2, label: 'New 19'),
-          ],
-          selected: 0,
-          variant: CatchChoiceInputVariant.summary,
-          contractExemption: 'Local Widgetbook scope preview.',
-          onChanged: (_) {},
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · label',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'all',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · mono',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'going',
-            variant: CatchChoiceInputVariant.mono,
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · selected',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'hosting',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · operational',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: [
-              CatchOption(value: 'now', label: 'Now', icon: CatchIcons.time),
-              CatchOption(
-                value: 'guests',
-                label: 'Guests',
-                icon: CatchIcons.people,
-              ),
-              CatchOption(value: 'room', label: 'Room', icon: CatchIcons.grid),
-            ],
-            selected: 'room',
-            variant: CatchChoiceInputVariant.operational,
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'segmented · disabled',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'all',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · accented',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'going',
-            accent: t.primary,
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · trailing',
-        child: WidgetbookContractFieldWidth(
-          child: CatchChoiceInput<String>.segmented(
-            options: options,
-            selected: 'all',
-            trailing: const CatchBadge(label: '12'),
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'segmented · overflow',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.compactComponentWidth,
-          child: CatchChoiceInput<String>.segmented(
-            options: const [
-              CatchOption(value: 'attending', label: 'Attending tonight'),
-              CatchOption(value: 'waitlist', label: 'Waitlist'),
-              CatchOption(value: 'declined', label: 'Declined invites'),
-            ],
-            selected: 'attending',
-            onChanged: widgetbookIgnoreString,
-          ),
         ),
       ),
     ],

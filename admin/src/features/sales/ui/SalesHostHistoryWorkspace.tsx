@@ -26,7 +26,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
   if (c.rows.isError || c.records.isError) {
     return <CatchSection title="Imported source history" dividers="none">
       <CatchEmptyState title="Imported history is unavailable for this host or your current access"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => {
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => {
           void c.rows.refetch(); void c.records.refetch();
         }} />} />
     </CatchSection>;

@@ -18,10 +18,12 @@ extension _CatchFieldRendering on _CatchFieldState {
             tapRegionGroupId: _textFieldTapRegionGroup,
             onValidationErrorChanged: _setTextEntryValidationError,
             onSubmitted: _handleSubmitted,
-            mode: _usesUnderlineChrome
-                ? CatchFieldInputMode.standalone
-                : widget._explicitSaveInput
-                ? CatchFieldInputMode.explicitSave
+            mode: !widget._explicitSaveInput
+                ? CatchFieldInputMode.box
+                : _inlineTextAddAtRest
+                ? CatchFieldInputMode.addRow
+                : _isOpen
+                ? CatchFieldInputMode.openRow
                 : CatchFieldInputMode.row,
             states: {
               if (_active) WidgetState.selected,
@@ -30,9 +32,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             emptyValueText: _emptyEditableValueText,
             inputHintText: _inputHintText,
             addTextSpan: _inlineAddTextSpan(CatchTokens.of(context)),
-            headerTrailingReserve: _contentTrailingReserve,
-            expanded: _isOpen,
-            inlineAddAtRest: _inlineTextAddAtRest,
             leading: boxLeading,
             trailing: boxTrailing,
           );
@@ -51,19 +50,15 @@ extension _CatchFieldRendering on _CatchFieldState {
           focusNode: _focusNode,
           enabled: widget.enabled,
           showLabel: widget.showLabel,
-          size: widget.size,
           placeholder: widget.placeholder,
           leading: widget.leading,
           error: _displayError,
           helperText: widget.helperText,
-          helperTone: widget.helperTone,
-          boxPadding: widget._outlinedSelect ? _rowPadding : null,
+          padding: _rowPadding,
           status: widget.focused || widget.states.contains(WidgetState.selected)
               ? CatchFieldContentRowStatus.active
               : CatchFieldContentRowStatus.idle,
         );
-      case _EditConfig _ when _usesUnderlineChrome:
-        field = textEntry!;
       case _EditConfig _ || _RowConfig _ || _ToggleConfig _ || _ControlConfig _:
         final t = CatchTokens.of(context);
         final Widget configuredRow;
@@ -112,11 +107,7 @@ extension _CatchFieldRendering on _CatchFieldState {
           } else {
             rowAction = null;
           }
-          final centerVertically =
-              _showsInlineAddAtRest ||
-              _isToggle ||
-              (widget._contentRow &&
-                  widget.emphasis == CatchFieldEmphasis.title);
+          final centerVertically = _showsInlineAddAtRest || _isToggle;
           final leadingTopPadding = widget.add || centerVertically
               ? 0.0
               : widget._contentRow
@@ -132,7 +123,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               contractExemption: widget.toggleContractExemption,
               semanticLabel: _title,
               status: widget.status,
-              topPadding: 0,
             );
           } else if (_statusLaneActive &&
               !_visibleCommitBarOwnsSavingIndicator &&
@@ -141,14 +131,11 @@ extension _CatchFieldRendering on _CatchFieldState {
               copy: _copy,
               status: widget.status,
             );
-          } else if (!_isSaving && widget.valid && !_hasError) {
-            rawTrailingSlot = CatchFieldTrailingRow.valid(topPadding: 0);
           } else if (_usesRowTextEntryTrailing) {
-            final fallbackContent = widget.actions ?? widget.trailing;
+            final fallbackContent = widget.trailing;
             final fallback = fallbackContent == null
                 ? null
                 : CatchFieldTrailingRow.custom(
-                    topPadding: 0,
                     color: t.ink3,
                     child: fallbackContent,
                   );
@@ -167,7 +154,6 @@ extension _CatchFieldRendering on _CatchFieldState {
                       _controller.clear();
                       widget.onChanged?.call('');
                     },
-                    topPadding: 0,
                   );
                 },
               );
@@ -176,7 +162,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             rawTrailingSlot = CatchFieldTrailingRow.rotatingChevron(
               open: _isOpen,
               color: _active ? t.ink : t.ink3,
-              topPadding: 0,
             );
           } else {
             final includeChevron = _isNavigation && _shouldShowChevron;
@@ -189,24 +174,19 @@ extension _CatchFieldRendering on _CatchFieldState {
                 CatchFieldTrailingRow.valueText(
                   text: valueText,
                   maxLines: widget.valueMaxLines,
-                  topPadding: 0,
                 ),
               );
             }
-            final custom = !widget._hasRowActions
+            final custom = widget.actions == null
                 ? null
                 : CatchFieldTrailingRow.custom(
-                    topPadding: 0,
                     color: t.ink3,
                     child: widget.actions!,
                   );
             if (custom != null) children.add(custom);
             if (children.isEmpty) {
               rawTrailingSlot = includeChevron
-                  ? CatchFieldTrailingRow.fixedChevron(
-                      color: t.ink3,
-                      topPadding: 0,
-                    )
+                  ? CatchFieldTrailingRow.fixedChevron(color: t.ink3)
                   : null;
             } else {
               final group = children.length == 1
@@ -225,10 +205,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                       children: [
                         Flexible(child: group),
                         const SizedBox(width: CatchSpacing.s2),
-                        CatchFieldTrailingRow.fixedChevron(
-                          color: t.ink3,
-                          topPadding: 0,
-                        ),
+                        CatchFieldTrailingRow.fixedChevron(color: t.ink3),
                       ],
                     );
             }
@@ -329,9 +306,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               titleMaxLines: widget.titleMaxLines,
               isOptional: widget.isOptional && widget.showLabel,
               badgeLabel: widget.badgeLabel,
-              badgeTone: widget.badgeTone,
               tone: widget.tone,
-              helperTone: widget.helperTone,
               headerTrailingReserve: _contentTrailingReserve,
               label: inlineAddAtRest ? null : _title,
               body: input,
@@ -364,7 +339,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               titleColor: hasError
                   ? t.danger
                   : _toneColor(t, primaryFallback: t.ink),
-              bodyColor: t.ink2,
             );
           } else {
             final title = _title?.trim();
@@ -382,9 +356,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               titleMaxLines: widget.titleMaxLines,
               isOptional: widget.isOptional && widget.showLabel,
               badgeLabel: widget.badgeLabel,
-              badgeTone: widget.badgeTone,
               tone: widget.tone,
-              helperTone: widget.helperTone,
               headerTrailingReserve: _contentTrailingReserve,
               label: title,
               value: value,
@@ -584,8 +556,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                     offstage: _disclosureOffstage,
                     revealTargetKey: _disclosureRevealTargetKey,
                     body: widget.child,
-                    meta: widget._explicitSaveInput ? widget.meta : null,
-                    actions: widget._explicitSaveInput ? widget.actions : null,
+                    meta: widget.meta,
                     footer: actionBar,
                     startPadding: disclosureStartPadding,
                     endPadding: rowPadding.right,

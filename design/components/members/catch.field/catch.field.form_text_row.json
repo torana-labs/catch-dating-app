@@ -4,8 +4,7 @@
   "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
   "summary": "Text row description with caller-resolved validation and typed patch construction.",
   "states": [
-    "explicit",
-    "on-blur"
+    "explicit"
   ],
   "governance": {
     "conceptRole": "member",

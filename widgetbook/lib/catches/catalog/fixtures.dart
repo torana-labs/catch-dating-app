@@ -1,3 +1,4 @@
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
@@ -122,6 +123,11 @@ T widgetbookCatchesProfileSection<T extends ProfileSectionData>(
 ) {
   return widgetbookCatchesProfileView(context).sections.whereType<T>().first;
 }
+
+Future<void> widgetbookCatchesNoopReaction(
+  ProfileReactionTarget target,
+  String? comment,
+) async {}
 
 NetworkException widgetbookCatchesOfflineException({required String action}) {
   return obviousOfflineException(

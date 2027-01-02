@@ -41,6 +41,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   chooseTime: l10n.coreCatchFieldChooseTime,
   chooseSeveral: l10n.coreCatchFieldChooseSeveral,
   keepOne: l10n.coreCatchFieldKeepOne,
+  pickUpTo: (max) => l10n.coreCatchFieldPickUpTo(max: max),
   outsideLimits: (min, max) => switch ((min, max)) {
     (final min?, final max?) => l10n.coreCatchFieldBetween(min: min, max: max),
     (final min?, null) => l10n.coreCatchFieldAtLeast(min: min),

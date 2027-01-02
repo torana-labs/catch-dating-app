@@ -170,6 +170,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                   payment: payment,
                   onOpenResponse: null,
                   onCopy: (text) async {
+                    // provider-graph: ownership-widget-async:_HostResponseScreenState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copies a payment's number through the platform's clipboard controller and says so. Nothing is kept.
                     await ref.read(clipboardControllerProvider).copyText(text);
                     if (sheetContext.mounted) {
                       showCatchNotice(
@@ -319,6 +320,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     _stepping = true;
     try {
       final provider = hostFormResponsesControllerProvider(queue.request);
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._step:await:hostFormResponsesControllerProvider.future watch CAT156 -- Waits for the list this answer came from, which its controller owns, to open the next answer in place of this one. The screen keeps only why that failed.
       var page = await ref.read(provider.future);
       var target = queue.targetIndex(
         page.inboxEntries,
@@ -330,6 +332,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         target >= page.inboxEntries.length && page.canLoadMore && pages < 10;
         pages++
       ) {
+        // provider-graph: ownership-widget-async:_HostResponseScreenState._step:await:hostFormResponsesControllerProvider.loadMore watch CAT156 -- The list's controller owns its pages and their error. Next only asks it for more, at most ten times, and reads what it holds.
         await ref.read(provider.notifier).loadMore();
         final loaded = ref.read(provider).asData?.value;
         if (loaded == null) break;
@@ -763,6 +766,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     setState(() => _failure = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._message:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opens WhatsApp through the platform's link controller. The screen keeps only that it did not open, said until the next try.
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._message:await:externalLinkControllerProvider.open watch CAT156 -- Opens the mail app through the platform's link controller. The screen keeps only that it did not open, said until the next try.
       opened = digits != null && digits.isNotEmpty
           ? await links.openExternal(Uri.https('wa.me', '/$digits'))
           : email != null &&
@@ -779,6 +784,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     setState(() => _fileFailure = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._openFile:await:externalLinkControllerProvider.open watch CAT156 -- Opens one sent file through the platform's link controller. The screen keeps only which file did not open, said over its row until the next try.
       opened = await ref
           .read(externalLinkControllerProvider)
           .open(Uri.parse(file.downloadUrl));

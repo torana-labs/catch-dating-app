@@ -16,7 +16,7 @@ void main() {
         builder: (context) => Padding(
           padding: const EdgeInsets.all(24),
           child: DefaultTextStyle(
-            style: CatchTextStyles.bodyL(context),
+            style: CatchTextStyles.bodyInput(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -24,19 +24,16 @@ void main() {
             spacing: 12,
             children: [
               for (final enabled in [true, false])
-                for (final hasError in [false, true])
-                  for (final focused in [false, true])
-                    CatchControlSurface(
-                      status: hasError
-                          ? CatchControlSurfaceStatus.error
-                          : focused
-                          ? CatchControlSurfaceStatus.focused
-                          : CatchControlSurfaceStatus.resting,
+                for (final focused in [false, true])
+                  CatchControlSurface(
+                    status: focused
+                        ? CatchControlSurfaceStatus.focused
+                        : CatchControlSurfaceStatus.resting,
 
-                      enabled: enabled,
+                    enabled: enabled,
 
-                      child: Text('Enabled $enabled · error $hasError'),
-                    ),
+                    child: Text('Enabled $enabled · focused $focused'),
+                  ),
               const CatchSheetDragIndicator(),
               const Align(child: CatchStatusIndicator()),
               const SizedBox(height: 64, child: CatchImageFallbackSurface()),

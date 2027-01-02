@@ -30,11 +30,11 @@
     "AppButton",
     "ActionButton",
     "CtaButton",
-    "CatchToolbarButton"
+    "CatchToolbarButton",
+    "CatchChoiceButton"
   ],
   "absorbs": [
-    "CatchNavigationButton",
-    "CatchChoiceButton"
+    "CatchNavigationButton"
   ],
   "summary": "Canonical labelled action with CTA, row, answer, floating and native text-action recipes.",
   "dart": {

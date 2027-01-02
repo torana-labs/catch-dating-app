@@ -9,8 +9,8 @@ import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
@@ -161,28 +161,32 @@ class _HostProgramLodgingScreenState
     // A failed or reloading read never keeps showing the older private view.
     final settled = read.isSettledData ? read.value : null;
     final (:title, :close, :body, :dock) = switch (read.error) {
-      final error? => _planner(
-        CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.event,
-          onRetry: () => ref.invalidate(_provider),
-        ),
-      ),
-      null when settled == null => _planner(
-        CatchPageBody.sections([
-          for (var section = 0; section < 2; section++)
-            CatchSkeleton.content(
-              child: CatchSection(
+      null when settled != null => _view(context, settled),
+      final error => _planner(
+        CatchDataBody<int>(
+          data: error == null
+              ? const CatchData.loading()
+              : catchDataFailed(
+                  context,
+                  error,
+                  failed: l10n.hostProgramPageErrorTitle,
+                  errorContext: AppErrorContext.event,
+                  onRetry: () => ref.invalidate(_provider),
+                ),
+          // The families and the rooms of the board.
+          sample: 2,
+          sectionsBuilder: (sections) => [
+            for (var section = 0; section < sections; section++)
+              CatchSection(
                 title: l10n.hostProgramLodgingParties,
                 children: const [
                   CatchPersonRow(name: CatchSkeleton.samplePersonName),
                   CatchPersonRow(name: CatchSkeleton.samplePersonName),
                 ],
               ),
-            ),
-        ]),
+          ],
+        ),
       ),
-      null => _view(context, settled!),
     };
     const key = ValueKey<String>('host-programme-lodging-screen');
     final topBar = CatchTopBar(

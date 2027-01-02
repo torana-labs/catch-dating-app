@@ -47,7 +47,6 @@ Widget fieldSelectControlStates(BuildContext context) {
         itemLabelBuilder: (value) => value,
         value: 'City centre',
         showLabel: false,
-        size: CatchFieldSize.compact,
         onChanged: (_) {},
       ),
       CatchField<String>.select(

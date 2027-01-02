@@ -22,8 +22,6 @@ Widget _host({ValueChanged<String>? onChanged}) => MaterialApp(
         dialCode: '+91',
         country: 'IN',
         countries: _countries,
-        searchHint: 'Search countries',
-        noMatches: 'No country matches',
         onChanged: onChanged,
       ),
     ),

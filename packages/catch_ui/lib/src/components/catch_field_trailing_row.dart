@@ -21,11 +21,9 @@ class CatchFieldTrailingRow extends StatelessWidget {
     Key? key,
     required Widget child,
     Color? color,
-    double topPadding = CatchSpacing.micro2,
   }) {
     return CatchFieldTrailingRow._(
       key: key,
-      topPadding: topPadding,
       builder: (context) {
         final t = CatchTokens.of(context);
         final resolvedColor = color ?? t.ink3;
@@ -48,37 +46,27 @@ class CatchFieldTrailingRow extends StatelessWidget {
     Key? key,
     required TextEditingController controller,
     required String clearTooltip,
-    Widget? actions,
     Widget? trailing,
     bool showClearButton = false,
     ValueChanged<String>? onChanged,
   }) => CatchFieldTrailingRow._(
     key: key,
-    topPadding: 0,
     builder: (context) {
       final t = CatchTokens.of(context);
-      final child = actions ?? trailing;
-      Widget? fallback;
-      if (child != null) {
-        fallback = IconTheme(
-          data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
-          child: DefaultTextStyle.merge(
-            style: CatchTextStyles.bodyInput(context, color: t.ink3),
-            child: child,
-          ),
-        );
-        if (actions != null) {
-          fallback = Padding(
-            padding: const EdgeInsets.only(left: CatchSpacing.s2),
-            child: fallback,
-          );
-        }
-      }
-      if (!showClearButton) return fallback ?? const SizedBox.shrink();
+      final fallback = trailing == null
+          ? const SizedBox.shrink()
+          : IconTheme(
+              data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
+              child: DefaultTextStyle.merge(
+                style: CatchTextStyles.bodyInput(context, color: t.ink3),
+                child: trailing,
+              ),
+            );
+      if (!showClearButton) return fallback;
       return ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
         builder: (_, value, _) {
-          if (value.text.isEmpty) return fallback ?? const SizedBox.shrink();
+          if (value.text.isEmpty) return fallback;
           return IconButton(
             tooltip: clearTooltip,
             icon: Icon(CatchIcons.close, size: CatchIconSize.xs),
@@ -96,11 +84,9 @@ class CatchFieldTrailingRow extends StatelessWidget {
     Key? key,
     required String text,
     int maxLines = 1,
-    double topPadding = CatchSpacing.micro2,
   }) {
     return CatchFieldTrailingRow._(
       key: key,
-      topPadding: topPadding,
       builder: (context) {
         final t = CatchTokens.of(context);
         final lines = catchFieldTextLines(context, maxLines);
@@ -124,24 +110,18 @@ class CatchFieldTrailingRow extends StatelessWidget {
     );
   }
 
-  factory CatchFieldTrailingRow.fixedChevron({
-    Key? key,
-    Color? color,
-    double topPadding = CatchSpacing.micro2,
-  }) => CatchFieldTrailingRow._(
-    key: key,
-    topPadding: topPadding,
-    builder: (context) => CatchDisclosureIcon(color: color),
-  );
+  factory CatchFieldTrailingRow.fixedChevron({Key? key, Color? color}) =>
+      CatchFieldTrailingRow._(
+        key: key,
+        builder: (context) => CatchDisclosureIcon(color: color),
+      );
 
   factory CatchFieldTrailingRow.rotatingChevron({
     Key? key,
     required bool open,
     Color? color,
-    double topPadding = CatchSpacing.micro2,
   }) => CatchFieldTrailingRow._(
     key: key,
-    topPadding: topPadding,
     builder: (context) => AnimatedRotation(
       turns: open ? 0.5 : 0,
       duration: catchFieldMotionDuration(context, CatchMotion.base),
@@ -163,10 +143,8 @@ class CatchFieldTrailingRow extends StatelessWidget {
     String? contractExemption,
     String? semanticLabel,
     CatchFieldStatus status = CatchFieldStatus.idle,
-    double topPadding = CatchSpacing.micro2,
   }) => CatchFieldTrailingRow._(
     key: key,
-    topPadding: topPadding,
     builder: (context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -191,10 +169,8 @@ class CatchFieldTrailingRow extends StatelessWidget {
     required CatchFieldCopy copy,
     Key? key,
     required CatchFieldStatus status,
-    double topPadding = 0,
   }) => CatchFieldTrailingRow._(
     key: key,
-    topPadding: topPadding,
     builder: (context) => CatchFieldStatusIndicator(
       savingSemanticLabel: copy.savingSemanticLabel,
       savedSemanticLabel: copy.savedSemanticLabel,
@@ -206,10 +182,8 @@ class CatchFieldTrailingRow extends StatelessWidget {
     Key? key,
     required String tooltip,
     required VoidCallback onPressed,
-    double topPadding = CatchSpacing.micro2,
   }) => CatchFieldTrailingRow._(
     key: key,
-    topPadding: topPadding,
     builder: (context) => IconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.standard,
@@ -228,31 +202,10 @@ class CatchFieldTrailingRow extends StatelessWidget {
     ),
   );
 
-  factory CatchFieldTrailingRow.valid({
-    Key? key,
-    double topPadding = CatchSpacing.micro2,
-  }) => CatchFieldTrailingRow._(
-    key: key,
-    topPadding: topPadding,
-    builder: (context) => Icon(
-      CatchIcons.success,
-      size: CatchIconSize.md,
-      color: CatchTokens.of(context).success,
-    ),
-  );
-
-  const CatchFieldTrailingRow._({
-    super.key,
-    required this.builder,
-    this.topPadding = CatchSpacing.micro2,
-  });
+  const CatchFieldTrailingRow._({super.key, required this.builder});
 
   final WidgetBuilder builder;
-  final double topPadding;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: topPadding),
-    child: builder(context),
-  );
+  Widget build(BuildContext context) => builder(context);
 }

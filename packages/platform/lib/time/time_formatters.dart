@@ -51,6 +51,18 @@ abstract final class AppTimeFormatters {
 
   static String time(DateTime dateTime) => _timeOfDay.format(dateTime);
 
+  /// 9:00 to 9:20 AM, and 11:30 AM to 1:00 PM across noon. The end says its
+  /// day once it is noon or later the day after, or a whole day later.
+  static String timeSpan(DateTime start, DateTime end) {
+    final nextNoon = DateTime(start.year, start.month, start.day + 1, 12);
+    if (!end.isBefore(nextNoon) || end.difference(start).inHours >= 24) {
+      return '${time(start)} to ${monthDayTime(end)}';
+    }
+    final sameHalf =
+        start.day == end.day && (start.hour < 12) == (end.hour < 12);
+    return '${sameHalf ? clock(start) : time(start)} to ${time(end)}';
+  }
+
   /// 6:30, for the narrow time column of a row.
   static String clock(DateTime dateTime) => _clock.format(dateTime);
 

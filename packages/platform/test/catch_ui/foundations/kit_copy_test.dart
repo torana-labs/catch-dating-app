@@ -22,6 +22,7 @@ Map<String, String?> _words(CatchCopy copy) {
     :chooseTime,
     :chooseSeveral,
     :keepOne,
+    :pickUpTo,
     :outsideLimits,
   ) = copy;
   final validation = field.validation;
@@ -41,6 +42,7 @@ Map<String, String?> _words(CatchCopy copy) {
     'choose time': chooseTime,
     'choose several': chooseSeveral,
     'keep one': keepOne,
+    'pick up to': pickUpTo(3),
     for (final (min, max) in [('1', '9'), ('1', null), (null, '9')])
       'outside $min $max': outsideLimits(min, max),
     'optional': field.label.optionalLabel,

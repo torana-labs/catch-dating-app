@@ -508,7 +508,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
         <CatchMetaRow columns={2} entries={facts} />
         {controller.creditsFailed && nominator.role !== "associate" ? (
           <CatchEmptyState title="Credit details could not be loaded" message="The amounts here are from the growth report."
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryCredits} />} />
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retryCredits} />} />
         ) : null}
         {waiting.length > 0 && nominator.role !== "associate" ? (
           <Callout message={`${waiting.map((organizer) => organizer.name).join(", ")} ${waiting.length === 1 ? "has" : "have"} a bill not paid yet, so that credit waits until they pay.`} title="More credit is waiting on bills" />
