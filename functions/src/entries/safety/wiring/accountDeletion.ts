@@ -16,7 +16,7 @@ import {
   queueInviteOwnerErasure,
   queueSentInviteErasure,
 } from "../../../domain/events/inviteLinkErasure";
-import {callable, noPayload} from "../../../platform/callables/callable";
+import {callableWithSecrets, noPayload} from "../../../platform/callables/callable";
 import {signedIn} from "../../../platform/callables/policies";
 import {
   accountDeletionPlatformDeps,
@@ -25,9 +25,40 @@ import {
 } from "../../../domain/safety/accountDeletion";
 import {removeNameFromContests} from
   "../../../domain/live/eventSuccess/contestNameErasure";
+import {cancelBookingsBeforeDeletion, type DeletionBookingDeps} from
+  "../../../domain/bookings/accountDeletionBookings";
+import {cancelEventSignUpHandler, safetyCancelSignUpDeps} from
+  "../../../domain/bookings/cancelEventSignUp";
+import {cancelPaidEventAdmission} from
+  "../../../domain/bookings/eventCheckout/eventPaymentCancellation";
+import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
+  "../../../domain/bookings/joinEventWaitlist";
+import {readPublicPaidAdmission} from
+  "../../../domain/bookings/publicRegistration/admissionProof";
+import {cancelPaidOfferForCancelledEvent} from
+  "../../../domain/forms/offerPayments/offerPaymentCancellation";
+import {publicPaymentLedger} from
+  "../../../domain/payments/publicEventPayments";
+import {razorpayKeySecret} from "../../../domain/payments/razorpay";
+import {stripeSecretKey} from "../../../domain/payments/stripe";
+import {guestRequest} from "../../../domain/safety/accountActionBookings";
 import {deleteAccountEventParticipations} from "../../../domain/bookings/accountDeletionSeats";
 
+const bookingDeps: DeletionBookingDeps = {
+  cancelSignUp: (uid, eventId) => cancelEventSignUpHandler(
+    guestRequest(uid, eventId), safetyCancelSignUpDeps),
+  leaveWaitlist: (uid, eventId) => leaveEventWaitlistHandler(
+    guestRequest(uid, eventId), safetyLeaveWaitlistDeps),
+  cancelPaidAdmission: {
+    publicEvent: (input) => cancelPaidEventAdmission({...input,
+      ledger: publicPaymentLedger, readAdmission: readPublicPaidAdmission}),
+    offer: cancelPaidOfferForCancelledEvent,
+  },
+};
+
 export const accountDeletionContextSteps: AccountDeletionContextSteps = {
+  cancelUpcomingBookings: (params) =>
+    cancelBookingsBeforeDeletion(params, bookingDeps),
   deleteEventParticipations: deleteAccountEventParticipations,
   removeNameFromContests,
   releasePairHold: releaseCrossPathsPairHold,
@@ -41,13 +72,16 @@ export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   queueTryItWorkspaceErasure,
 };
 
-export const requestAccountDeletion = callable({
-  name: "requestAccountDeletion",
-  policy: signedIn,
-  input: noPayload,
-  handler: (request) => requestAccountDeletionHandler(
-    request as CallableRequest<null>, {
-      ...accountDeletionPlatformDeps,
-      contextSteps: accountDeletionContextSteps,
-    }),
-});
+// Refunds of bookings paid to us start here. Each booking is cancelled on
+// its own, so allow five minutes.
+export const requestAccountDeletion = callableWithSecrets(
+  [razorpayKeySecret, stripeSecretKey], {timeoutSeconds: 300}, {
+    name: "requestAccountDeletion",
+    policy: signedIn,
+    input: noPayload,
+    handler: (request) => requestAccountDeletionHandler(
+      request as CallableRequest<null>, {
+        ...accountDeletionPlatformDeps,
+        contextSteps: accountDeletionContextSteps,
+      }),
+  });
