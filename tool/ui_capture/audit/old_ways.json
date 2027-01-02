@@ -40,7 +40,7 @@
     {
       "id": "leadText", "what": "The text size for a person's own words, on something else",
       "old": [], "new": [],
-      "text": ["\\bCatchTextVariant\\.bodyLead\\b"],
+      "text": ["\\bCatchTextVariant\\.bodyLead\\b", "(?<![\\w)\\]?!])\\.bodyLead\\b"],
       "right": {"packages/catch_pages/lib/profile/profile_surface/profile_body.dart": "An answer on someone's profile is theirs."},
       "most": 0, "instead": "A sentence of the app is the plain CatchText. The line under a person's name is CatchPersonHeader's `about`."
     },

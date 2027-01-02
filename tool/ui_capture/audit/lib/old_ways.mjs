@@ -150,12 +150,15 @@ function dropsIn(code) {
     .map(m => code.slice(0, m.index).split("\n").length);
 }
 
+/** How often the code matches any of `patterns`, for a way that is a word and not a call. */
+const textsIn = (code, patterns) => patterns.reduce((n, p) => n + [...code.matchAll(new RegExp(p, "gu"))].length, 0);
+
 /** How many calls in Dart `source` use the old and the new form of each way; none of the old where the way is right in `file`. */
 export function countWays(source, ways, file = null) {
   const {code} = scanDartSource(source);
   const calls = callsIn(code);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: file in (way.right ?? {}) ? 0 : way.drops ? dropsIn(code).length : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger || (way.failing && new RegExp(way.failing, "u").test(c.body))) && !allowed(way, c) && !fine(way, c)).length,
+    old: file in (way.right ?? {}) ? 0 : way.drops ? dropsIn(code).length : way.text ? textsIn(code, way.text) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger || (way.failing && new RegExp(way.failing, "u").test(c.body))) && !allowed(way, c) && !fine(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }

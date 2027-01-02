@@ -80,6 +80,14 @@ test("a state where the kit takes it is at home, one a screen places is not", ()
   assert.equal(states("Widget build(c) { if (on) return const CatchLoadingIndicator(); return CatchPage(x); }"), 1);
 });
 
+test("the size for a person's own words counts on anything else, written in full or short", () => {
+  assert.equal(count("final a = CatchText('x', variant: CatchTextVariant.bodyLead);", "leadText"), 1);
+  assert.equal(count("final a = CatchText('x', variant: big ? .bodyLead : .body);", "leadText"), 1);
+  assert.equal(count("// CatchTextVariant.bodyLead\nfinal a = ['CatchTextVariant.bodyLead', .bodyLeadStrong, styles.bodyLead];", "leadText"), 0);
+  const right = Object.keys(config.ways.find(way => way.id === "leadText").right)[0];
+  assert.equal(countWays("final a = CatchTextVariant.bodyLead;", config.ways, right).leadText.old, 0);
+});
+
 test("a file where a way is right does not count for it", () => {
   const ways = [{id: "rows", old: ["CatchIndexRow"], new: [], right: {"a/b.dart": "Why."}}];
   const source = "final a = CatchIndexRow(title: 'a');";
