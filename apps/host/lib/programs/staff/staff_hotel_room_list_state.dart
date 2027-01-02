@@ -1,4 +1,5 @@
 import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the room list is: reading, showing, or unable to read.
@@ -20,6 +21,29 @@ class StaffHotelRoomListState {
 
   const StaffHotelRoomListState.error()
     : this(status: StaffHotelRoomListStatus.error);
+
+  /// A list of the usual shape, drawn grey while the real one loads.
+  static final sample = StaffHotelRoomListState(
+    status: StaffHotelRoomListStatus.content,
+    rooms: [
+      // Each row needs its own id: the page builds its keys from them.
+      for (var index = 0; index < 5; index++)
+        ProgramLodgingHotelRoom(
+          partyId: 'loading-$index',
+          inventoryId: 'loading-$index',
+          roomType: '',
+          roomLabel: '100',
+          guests: [
+            ProgramLodgingHotelGuest(
+              guestId: 'loading-$index',
+              displayName: CatchSkeleton.samplePersonName,
+              arrival: DateTime(2026),
+              departure: DateTime(2026, 1, 3),
+            ),
+          ],
+        ),
+    ],
+  );
 
   /// The board's rooms sorted by room label, numbers in number order, with
   /// rooms whose exact number is still to come last.

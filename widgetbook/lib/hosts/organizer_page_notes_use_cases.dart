@@ -42,11 +42,7 @@ Widget organizerPageNotesSectionPreview(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: OrganizerPageNotesSection(
-                notes: notes,
-                onAdd: () {},
-                onNote: (_) {},
-              ),
+              child: OrganizerPageNotesSection(notes: notes, onNote: (_) {}),
             ),
           ),
       ],

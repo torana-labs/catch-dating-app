@@ -1,6 +1,6 @@
 /*
  * Website store badge (proposal L8): the store's official artwork at a fixed
- * height, the D20 large (48px) or medium (40px) button height. The badge is
+ * height, the page button's 48px or a smaller 40px. The badge is
  * shown as it comes: no fill, overlay or press scale over it. A 2px ring sits
  * outside it on keyboard focus.
  */

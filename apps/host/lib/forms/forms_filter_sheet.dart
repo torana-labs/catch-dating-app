@@ -92,7 +92,7 @@ class HostFormsFilterSheet extends StatelessWidget {
             ),
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-forms-filter-done'),
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: onDone,
       ),
     );

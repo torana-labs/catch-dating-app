@@ -84,7 +84,7 @@ final class HostRehearsalControllerProvider
 }
 
 String _$hostRehearsalControllerHash() =>
-    r'950fed6eb8e7e4ac1e868086bcb756ceb5c077e4';
+    r'e9f9002346652d6b7ebf59b2f632e6e681593a72';
 
 /// The rehearsal screen, composed from the rehearsal session read: its
 /// event's name, its made-up guests and the plan's steps up to the one

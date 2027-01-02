@@ -39,6 +39,14 @@
 :global([data-size="compact"]) .bar:has(.views) .actions { flex: 1 1 100%; min-width: 0; }
 :global([data-size="compact"]) .bar:has(.views) .views { flex: 0 1 auto; min-width: 0; }
 
+/* Words beside a page's own title move under it when both don't fit. A record's arrows are glyphs: they stay beside it. */
+:global([data-size="compact"]) .bar:has(.actions):not(:has(.position, .iconButton)) {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--catch-viewport-bar-height, 56px);
+  padding-block: var(--catch-space-s3);
+}
+
 .title {
   display: flex;
   flex: 1 1 auto;
@@ -199,3 +207,7 @@
 
 /* Phones keep the title and count; the summary note gives way. */
 :global([data-size="compact"]) .note { display: none; }
+
+/* A phone has no room for filters beside a search: the search takes a row of its own, under them. */
+:global([data-size="compact"]) .filters { flex-wrap: wrap; }
+:global([data-size="compact"]) :is(.chips, .search) { flex: 1 1 100%; margin-left: 0; }

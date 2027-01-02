@@ -2,6 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -31,12 +32,17 @@ class EventChatPageBody extends StatelessWidget {
     required this.onReaction,
     this.onViewProfile,
     this.onMessageAction,
+    this.notice,
   });
   final EventChatState state;
   final TextEditingController draft;
   final CatchMessageListController scrollController;
   final DateTime now;
   final String? replyId, reactionId;
+
+  /// Why what a host chose in the menu was not done; it stands over the
+  /// composer, or over Open while the chat is closed.
+  final String? notice;
 
   /// Whether a host's next message goes out as an announcement, which
   /// notifies everyone right away. A room for announcements only sends every
@@ -60,78 +66,78 @@ class EventChatPageBody extends StatelessWidget {
     final reacting = state.messages
         .where((m) => m.messageId == reactionId && m.available)
         .firstOrNull;
+    final refused = switch (notice) {
+      final notice? => CatchNotice.inline(
+        body: notice,
+        tone: CatchNoticeTone.danger,
+      ),
+      null => null,
+    };
     final typing = state.typingAt(now).map((p) => p.displayName).join(', ');
     if (!access.canReadMessages || !state.active) {
       final busy = state.busy
           ? CatchButtonStatus.loading
           : CatchButtonStatus.idle;
       return CatchPane(
-        child: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: CatchStack(
-            gap: CatchStackGap.g24,
+        child: CatchPageBody.sections([
+          CatchStack(
             children: [
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchText(
-                    access.membershipUnavailable
-                        ? l.eventChatMembershipRemoved
-                        : !access.isRoomOpen
-                        ? l.eventChatNotOpen
-                        : l.eventChatJoinTitle,
-                    variant: CatchTextVariant.pageTitle,
-                  ),
-                  CatchText(
-                    !access.isRoomOpen
-                        ? access.canManage
-                              ? l.eventChatHostSetup
-                              : l.eventChatGuestWaiting
-                        : l.eventChatJoinDisclosure,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
+              CatchText(
+                access.membershipUnavailable
+                    ? l.eventChatMembershipRemoved
+                    : access.isRoomClosed
+                    ? l.eventChatClosed
+                    : !access.isRoomOpen
+                    ? l.eventChatNotOpen
+                    : l.eventChatJoinTitle,
+                variant: CatchTextVariant.pageTitle,
               ),
-              if (access.canManage &&
-                  !access.isRoomOpen &&
-                  access.roomStatus != 'archived')
-                CatchButton(
-                  label: l.eventChatOpen,
-                  fullWidth: true,
-                  status: busy,
-                  onPressed: state.busy
-                      ? null
-                      : () => onAction(EventChatAction.open),
-                ),
-              if (access.profileClaimRequired)
-                CatchNotice.inline(
-                  key: const ValueKey<String>('event-chat-profile-required'),
-                  title: l.eventChatProfileRequired,
-                  body: onReviewProfile == null
-                      ? l.eventChatProfileHostHelp
-                      : l.eventChatProfileHelp,
-                  tone: CatchNoticeTone.neutral,
-                  icon: CatchIcons.person,
-                  actions: [
-                    if (onReviewProfile != null)
-                      CatchNoticeAction(
-                        label: l.eventChatReviewProfile,
-                        onPressed: onReviewProfile!,
-                      ),
-                  ],
-                )
-              else if (access.canJoin)
-                CatchButton(
-                  label: l.eventChatJoin,
-                  fullWidth: true,
-                  status: busy,
-                  onPressed: state.busy
-                      ? null
-                      : () => onAction(EventChatAction.join),
+              if (!access.isRoomClosed || access.canManage)
+                CatchText(
+                  !access.isRoomOpen
+                      ? access.canManage
+                            ? l.eventChatHostSetup
+                            : l.eventChatGuestWaiting
+                      : l.eventChatJoinDisclosure,
+                  tone: CatchTextTone.secondary,
                 ),
             ],
           ),
-        ),
+          ?refused,
+          if (access.canManage &&
+              !access.isRoomOpen &&
+              access.roomStatus != 'archived')
+            CatchButton(
+              label: l.eventChatOpen,
+              fullWidth: true,
+              status: busy,
+              onPressed: () => onAction(EventChatAction.open),
+            ),
+          if (access.profileClaimRequired)
+            CatchNotice.inline(
+              key: const ValueKey<String>('event-chat-profile-required'),
+              title: l.eventChatProfileRequired,
+              body: onReviewProfile == null
+                  ? l.eventChatProfileHostHelp
+                  : l.eventChatProfileHelp,
+              tone: CatchNoticeTone.neutral,
+              icon: CatchIcons.person,
+              actions: [
+                if (onReviewProfile != null)
+                  CatchNoticeAction(
+                    label: l.eventChatReviewProfile,
+                    onPressed: onReviewProfile!,
+                  ),
+              ],
+            )
+          else if (access.canJoin)
+            CatchButton(
+              label: l.eventChatJoin,
+              fullWidth: true,
+              status: busy,
+              onPressed: () => onAction(EventChatAction.join),
+            ),
+        ], lane: CatchPageBodySize.reading),
       );
     }
     final format = CatchFormat.games;
@@ -152,9 +158,9 @@ class EventChatPageBody extends StatelessWidget {
       children: [
         Expanded(
           child: state.messages.isEmpty
-              ? CatchPane(
-                  child: CatchPageBody(
-                    child: CatchEmptyState(
+              ? ChatThreadStateBody(
+                  CatchData.empty(
+                    CatchEmptyState(
                       icon: CatchIcons.chat,
                       title: l.eventChatEmptyTitle,
                       message: l.eventChatEmptyBody,
@@ -170,8 +176,9 @@ class EventChatPageBody extends StatelessWidget {
                       : CatchButton(
                           label: l.eventChatEarlier,
                           variant: CatchButtonVariant.quiet,
-                          size: CatchButtonSize.sm,
-                          onPressed: state.busy ? null : onLoadEarlier,
+                          onPressed: () {
+                            if (!state.busy) onLoadEarlier();
+                          },
                         ),
                   itemBuilder: (context, message, older, newer) {
                     final mine = message.senderUid == state.uid;
@@ -185,9 +192,8 @@ class EventChatPageBody extends StatelessWidget {
                           older.available &&
                           older.senderUid == message.senderUid &&
                           older.kind == message.kind,
-                      enabled: state.canSend,
-                      safetyEnabled:
-                          state.active && access.canReadMessages && !state.busy,
+                      enabled: state.canWrite,
+                      safetyEnabled: state.active && access.canReadMessages,
                       onReport: onMessageAction != null && !mine
                           ? () => onMessageAction!(
                               message,
@@ -220,44 +226,59 @@ class EventChatPageBody extends StatelessWidget {
         ),
         if (typing.isNotEmpty)
           CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
+            padding: EdgeInsets.symmetric(
+              horizontal: CatchRootScope.gutterOf(context),
+            ),
             child: CatchText(
               l.eventChatTyping(names: typing),
               variant: CatchTextVariant.bodyMeta,
               tone: CatchTextTone.secondary,
             ),
           ),
-        if (reacting != null && state.canSend)
+        if (reacting != null && state.canWrite)
           EventChatReactionSection(
             selected: reacting.myReaction,
             onClose: () => onShowReactions(null),
             onSelected: (reaction) => onReaction(reacting, reaction),
           ),
-        if (replyId != null && reacting == null && state.canSend)
-          EventChatNextMessageRow(
-            key: const ValueKey<String>('event-chat-reply-preview'),
-            title: reply == null
-                ? l.eventChatUnavailable
-                : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-            subtitle: reply?.text,
-            clearLabel: l.eventChatClearReply,
-            onClear: () => onReply(null),
-          ),
-        if (reacting == null && announcing)
-          EventChatNextMessageRow(
-            key: const ValueKey<String>('event-chat-announcement-preview'),
-            title: l.eventChatAnnouncement,
-            subtitle: l.eventChatAnnounceHelp,
-            clearLabel: l.eventChatAnnounceCancel,
-            onClear: () => onAnnouncementChanged?.call(false),
+        if (refused != null)
+          CatchPageBody(
+            padding: CatchInsets.pageHorizontal.copyWith(
+              left: CatchRootScope.gutterOf(context),
+              right: CatchRootScope.gutterOf(context),
+              bottom: CatchSpacing.s2,
+            ),
+            child: refused,
           ),
         if (reacting == null)
           ChatInput(
             controller: draft,
-            sending: state.busy,
+            sending: state.sending,
             showImageButton: false,
-            placeholder: announcing || access.announcementsOnly
-                ? l.eventChatAnnouncePlaceholder
+            next: !state.canWrite
+                ? null
+                : replyId != null
+                ? CatchComposerNext(
+                    key: const ValueKey<String>('event-chat-reply-preview'),
+                    title: reply == null
+                        ? l.eventChatUnavailable
+                        : l.eventChatReplyingTo(name: reply.senderName ?? ''),
+                    quote: reply?.text,
+                    clearLabel: l.eventChatClearReply,
+                    onClear: () => onReply(null),
+                  )
+                : announcing || access.announcementsOnly
+                ? CatchComposerNext(
+                    key: const ValueKey<String>(
+                      'event-chat-announcement-preview',
+                    ),
+                    title: l.eventChatAnnouncement,
+                    support: l.eventChatAnnounceHelp,
+                    clearLabel: l.eventChatAnnounceCancel,
+                    onClear: announcing
+                        ? () => onAnnouncementChanged?.call(false)
+                        : null,
+                  )
                 : null,
             leading: canAnnounce
                 ? CatchIconAction.icon(
@@ -281,46 +302,4 @@ class EventChatPageBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What the next message does beyond its own words, over the composer: the
-/// message it answers, or that it is an announcement. Its close puts the
-/// composer back to an ordinary message.
-class EventChatNextMessageRow extends StatelessWidget {
-  const EventChatNextMessageRow({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.clearLabel,
-    required this.onClear,
-  });
-
-  final String title;
-  final String? subtitle;
-  final String clearLabel;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) => CatchPageBody(
-    padding: CatchInsets.pageHorizontal,
-    child: CatchSection(
-      dividers: CatchSectionPlacement.none,
-      children: [
-        CatchIndexRow(
-          title: title,
-          subtitle: subtitle,
-          density: CatchIndexRowSize.compact,
-          end: CatchRowEnd.control(
-            CatchIconAction.icon(
-              icon: CatchIcons.close,
-              tooltip: clearLabel,
-              variant: CatchIconActionVariant.plain,
-              onPressed: onClear,
-            ),
-          ),
-          onTap: null,
-        ),
-      ],
-    ),
-  );
 }

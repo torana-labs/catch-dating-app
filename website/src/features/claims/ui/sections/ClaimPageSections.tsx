@@ -50,7 +50,7 @@ export function ClaimSearchSection({controller}: {controller: ClaimFlowControlle
   return (
     <CatchStack gap={24}>
       <CatchSearchField
-        copy={{searchLabel: landing.search.label, clearTooltip: (value) => fill(landing.search.clear, {query: value}), closeSearchLabel: landing.search.close}}
+        copy={{searchLabel: landing.search.label, clearTooltip: (value) => fill(landing.search.clear, {query: value})}}
         onChanged={setQuery}
         placeholder={landing.search.placeholder}
         semanticLabel={landing.search.label}

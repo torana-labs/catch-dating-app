@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// [CatchFactRow]: CatchFactRow
 /// [CatchSettingRow]: CatchSettingRow
-class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
+class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   const CatchLinkRow({
     super.key,
     required this.title,
@@ -23,8 +23,12 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     this.support,
     this.icon,
     this.value,
+    this.badge,
+    this.iconTone = CatchIndexRowTone.neutral,
+    this.emphasis = CatchIndexRowEmphasis.regular,
     this.busy = false,
     this.destructive = false,
+    this.semanticLabel,
   });
 
   final String title;
@@ -42,11 +46,29 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
   /// What is chosen now, or one short count or status.
   final String? value;
 
+  /// One status after the title that is not the normal case, such as
+  /// "6 min over".
+  final CatchIndexRowBadge? badge;
+
+  /// The icon's color, where it says what kind of thing the row is about.
+  final CatchIndexRowTone iconTone;
+
+  /// Unread while nobody has opened it: the title is bold, with a dot at the
+  /// end.
+  final CatchIndexRowEmphasis emphasis;
+
   /// It is opening: a spinner takes the chevron's place.
   final bool busy;
 
   /// What opens deletes something, so the title is in the danger ink.
   final bool destructive;
+
+  /// The full words for a screen reader, where [title] leaves something out,
+  /// such as whom a "Disconnect" is about.
+  final String? semanticLabel;
+
+  @override
+  bool get deletes => destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +77,7 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     final held = onTap == null && value != null && !busy;
     final row = CatchIndexRow(
       title: title,
+      titleMaxLines: 12,
       titleStyle: destructive
           ? CatchTextVariant.titleRow
                 .style(
@@ -65,10 +88,11 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
                 .copyWith(color: CatchTokens.of(context).danger)
           : null,
       meta: support,
+      semanticLabel: semanticLabel,
+      badge: badge,
       icon: icon,
-      iconTone: destructive
-          ? CatchIndexRowTone.danger
-          : CatchIndexRowTone.neutral,
+      iconTone: destructive ? CatchIndexRowTone.danger : iconTone,
+      emphasis: emphasis,
       onTap: held ? () {} : onTap,
       end: busy || value == null
           ? CatchRowEnd.opens(busy: busy)
@@ -78,7 +102,8 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     return Semantics(
       button: true,
       enabled: false,
-      label: [title, ?support, ?value].join(', '),
+      label:
+          semanticLabel ?? [title, ?badge?.label, ?support, ?value].join(', '),
       excludeSemantics: true,
       child: ExcludeFocus(child: AbsorbPointer(child: row)),
     );

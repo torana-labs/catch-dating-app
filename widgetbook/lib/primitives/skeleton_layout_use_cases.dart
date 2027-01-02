@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -12,40 +10,25 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 Widget catchSkeletonContentCatalogState(BuildContext context) {
   return Scaffold(
     body: CatchSkeleton.content(
-      child: CatchSectionList.inset(
-        emptyStateOmitted: true,
-        children: [
-          CatchSection(
-            title: 'Customer details',
-            children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Name',
-                body: 'Customer name',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Mobile number',
-                body: '+919876543210',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Email',
-                body: 'customer@example.com',
-              ),
-            ],
-          ),
-          CatchSection(
-            title: 'Attendance',
-            children: [
-              Text(
-                'Two events attended out of three expected.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: CatchPageBody.sections([
+        CatchSection(
+          title: 'Customer details',
+          children: [
+            CatchFactRow(label: 'Name', value: 'Customer name'),
+            CatchFactRow(label: 'Mobile number', value: '+919876543210'),
+            CatchFactRow(label: 'Email', value: 'customer@example.com'),
+          ],
+        ),
+        CatchSection(
+          title: 'Attendance',
+          children: [
+            Text(
+              'Two events attended out of three expected.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ]),
     ),
   );
 }

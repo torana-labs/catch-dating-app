@@ -55,6 +55,7 @@ export const markdownReaders = {
 export const markdownMentions = {
   "tool/architecture/promote_context_package.mjs": "the new-context scaffolder run by hand; it adds the context's row to docs/app_architecture.md and writes the package's README, and CI runs only its fixture tests and --verify",
   "tool/ci/flutter_package_scope.mjs": "classifies Markdown as outside package code",
+  "tool/ci/local_pr_gates.mjs": "leaves Markdown out when it asks whether anything but a document changed",
   "tool/ci/ci_metrics.mjs": "names the ci-metrics.md report it writes; the file it reads is the previous run's JSON artifact",
   "tool/ci/main_red_alert.mjs": "names docs/release_operations.md in an issue body; the file it reads is the Actions event payload",
   "tool/contracts/generate_market_catalog.mjs": "a path filter that leaves documents out of the scan",

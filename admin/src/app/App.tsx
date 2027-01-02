@@ -306,7 +306,6 @@ function SignInScreen({error, isSigningIn, onGoogleSignIn}: {
         fill
         label="Sign in with Google"
         onPressed={pending ? null : () => {phoneCode.reset(); onGoogleSignIn();}}
-        size="md"
         variant="secondary"
       />
       <CatchPhoneCodeStep {...phoneCode.field} fieldCopy={phoneFieldCopy} pending={pending} />
@@ -346,9 +345,8 @@ function UnauthorizedAdminScreen({
           fill
           label={isPending ? "Refreshing" : "Refresh claims"}
           onPressed={isPending ? null : onRefreshClaims}
-          size="md"
         />
-        <CatchButton fill label="Sign out" onPressed={isPending ? null : onSignOut} size="md" variant="secondary" />
+        <CatchButton fill label="Sign out" onPressed={isPending ? null : onSignOut} variant="secondary" />
       </CatchStack>
     </CatchAdminEntryLayout>
   );

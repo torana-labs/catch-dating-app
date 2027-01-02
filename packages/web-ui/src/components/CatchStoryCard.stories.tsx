@@ -21,21 +21,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: linked with a figure on a coral photo box, unlinked on mint, and the title alone, on the plain and ink bands. */
+/** Every state: linked with a figure, unlinked, and the title alone, on the plain and ink bands. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
       <CatchSurface block="band">
         <CatchStack direction="row" equal gap={16}>
-          <CatchStoryCard {...sample} ground="coral" />
-          <CatchStoryCard {...sample} ground="mint" href={undefined} />
+          <CatchStoryCard {...sample} />
+          <CatchStoryCard {...sample} href={undefined} />
           <CatchStoryCard title="A title alone" />
         </CatchStack>
       </CatchSurface>
       <CatchSurface block="band" color="ink">
         <CatchStack direction="row" equal gap={16}>
-          <CatchStoryCard {...sample} ground="yellow" />
-          <CatchStoryCard {...sample} ground="indigo" />
+          <CatchStoryCard {...sample} />
+          <CatchStoryCard {...sample} href={undefined} />
           <CatchStoryCard {...sample} />
         </CatchStack>
       </CatchSurface>

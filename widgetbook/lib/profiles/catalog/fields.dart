@@ -1,9 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -32,29 +29,25 @@ Widget profileFieldRowSectionStates(BuildContext context) {
               CatchSection(
                 title: 'Running',
                 children: [
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.pace,
+                  CatchLinkRow(
                     title: 'Pace range',
-                    body: '9:00-9:00/km',
+                    value: '9:00-9:00/km',
+                    onTap: null,
                   ),
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.measure,
+                  CatchLinkRow(
                     title: 'Preferred distances',
-                    body: '5 km, 10 km, 21 km',
+                    value: '5 km, 10 km, 21 km',
+                    onTap: null,
                   ),
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.activity,
+                  CatchLinkRow(
                     title: 'Why I event',
-                    body: 'Weight loss',
+                    value: 'Weight loss',
+                    onTap: null,
                   ),
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.twilight,
+                  CatchLinkRow(
                     title: 'Favorite event times',
-                    body: 'Early morning, Morning',
+                    value: 'Early morning, Morning',
+                    onTap: null,
                   ),
                 ],
               ),
@@ -73,17 +66,15 @@ Widget profileFieldRowSectionStates(BuildContext context) {
                 title: 'Prompts',
                 note: '3 of 3 answered',
                 children: [
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.quote,
+                  CatchLinkRow(
                     title: 'A perfect event with me looks like...',
-                    body: 'Catch me if you can',
+                    value: 'Catch me if you can',
+                    onTap: null,
                   ),
-                  CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.quote,
+                  CatchLinkRow(
                     title: 'After an event, you can usually find me...',
-                    body: 'ABCD',
+                    value: 'ABCD',
+                    onTap: null,
                   ),
                 ],
               ),
@@ -104,17 +95,10 @@ Widget profileFieldRowSectionStates(BuildContext context) {
                   'Footer content stays below the field-row section.',
                 ),
                 children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.safety,
-                    title: 'Blocked users',
-                    valueText: '0',
-                  ),
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    icon: CatchIcons.show,
-                    title: 'Who can see you',
-                    valueText: 'Runners on my events',
+                  CatchFactRow(label: 'Blocked users', value: '0'),
+                  CatchFactRow(
+                    label: 'Who can see you',
+                    value: 'Runners on my events',
                   ),
                 ],
               ),
@@ -127,33 +111,28 @@ Widget profileFieldRowSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Prompt entry adapter states',
-  type: ProfilePromptRow,
+  name: 'Question over its answer',
+  type: ProfilePromptEditor,
   path: '[P1 product surfaces]/Profiles/Sections',
 )
 Widget profilePromptEntryStates(BuildContext context) {
   final editState = SelfProfileEditTabState.fromProfile(
-    l10n: context.l10n,
     user: widgetbookProfileViewer,
-    today: ProfileSurfaceFixtures.now,
     uploadState: widgetbookProfileIdlePhotoUploadState,
   );
   final slot = editState.promptSlots.first;
 
   return WidgetbookProfileProfileCatalog(
-    title: 'ProfilePromptRow',
+    title: 'ProfilePromptEditor',
     contractId: 'screen.profile.edit_tab.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
         label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.activityArtHeight,
-          child: ProfilePromptRow(
-            saver: widgetbookProfileFieldSaver,
+          child: ProfilePromptEditor(
             slot: slot,
-            isExpanded: false,
-            onTap: () {},
-            onSaved: () {},
+            saver: widgetbookProfileFieldSaver,
           ),
         ),
       ),

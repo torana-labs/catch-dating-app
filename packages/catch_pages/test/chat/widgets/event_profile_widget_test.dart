@@ -10,12 +10,13 @@ import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
-import 'package:catch_pages/chat/widgets/event_profile_editor_section.dart';
+import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/repo_file.dart';
@@ -30,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../catch_messaging/test/domain/event_chat_profile_test.dart';
 import '../event_chat_widget_test.dart' show fixture;
 import '../event_profile_controller_test.dart'
-    show CardsRepository, ProfileRepository, miniProfile;
+    show CardsRepository, ProfileRepository, miniProfile, summary;
 
 final pixel = repoFile('test/goldens/fixtures/portrait.jpg').readAsBytesSync();
 const captureKey = ValueKey('event-profile-capture');
@@ -149,7 +150,10 @@ void main() {
             ),
           ]) {
             expect(
-              tester.widget<CatchField>(find.byKey(key)).title?.toLowerCase(),
+              switch (tester.widget(find.byKey(key))) {
+                final CatchTextField field => field.label.toLowerCase(),
+                _ => null,
+              },
               label,
               reason: 'The full event-specific label must remain configured',
             );
@@ -186,7 +190,7 @@ void main() {
         );
         await pumpProfile(
           tester,
-          EventProfileIdentitySection(profile: participant(withPhoto: true)),
+          _SharedProfile(profile: participant(withPhoto: true)),
           dark: dark,
           scale: scale,
         );
@@ -229,7 +233,7 @@ void main() {
       expect(
         tester
             .widgetList<CatchToggleInput>(find.byType(CatchToggleInput))
-            .every((s) => !s.value),
+            .every((s) => s.value == false),
         true,
       );
       final age = toggle('Age');
@@ -266,7 +270,10 @@ void main() {
         tester,
         editor(editorState(card: false, busy: true), onSave: saved.add),
       );
-      expect(tester.widget<CatchToggleInput>(toggle('Age')).onChanged, isNull);
+      // While it saves the switch keeps its look, and a tap changes nothing.
+      tester.widget<CatchToggleInput>(toggle('Age')).onChanged!(false);
+      await tester.pump();
+      expect(tester.widget<CatchToggleInput>(toggle('Age')).value, true);
       await pumpProfile(tester, editor(editorState(), onSave: saved.add));
       expect(tester.widget<CatchToggleInput>(toggle('Age')).value, true);
       expect(tester.widget<CatchToggleInput>(toggle('drink')).value, false);
@@ -281,6 +288,30 @@ void main() {
       expect(saved.single!.card, isNull);
     },
   );
+  testWidgets('only what was pressed shows that it is on its way', (
+    tester,
+  ) async {
+    await pumpProfile(
+      tester,
+      editor(editorState(shared: true), onSave: (_) {}),
+    );
+    final stop = find.widgetWithText(CatchButton, 'Stop sharing extra details');
+    final preview = find.widgetWithText(
+      CatchButton,
+      'See what people in this chat see',
+    );
+    await tester.ensureVisible(stop);
+    await tester.pump();
+    await tester.tap(stop);
+    await pumpProfile(
+      tester,
+      editor(editorState(shared: true, busy: true), onSave: (_) {}),
+    );
+    CatchButtonStatus status(Finder button) =>
+        tester.widget<CatchButton>(button).status;
+    expect(status(preview), CatchButtonStatus.idle);
+    expect(status(stop), CatchButtonStatus.loading);
+  });
   testWidgets('new server revision discards stale local choices', (
     tester,
   ) async {
@@ -294,7 +325,7 @@ void main() {
     expect(
       tester
           .widgetList<CatchToggleInput>(find.byType(CatchToggleInput))
-          .every((s) => !s.value),
+          .every((s) => s.value == false),
       true,
     );
   });
@@ -350,6 +381,61 @@ void main() {
     expect(firstName, findsNothing);
     expect(introduction, findsNothing);
   });
+  testWidgets('a card picked on a phone is taken, and nothing typed is lost '
+      'by it, by a failed read or by reading again', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final repo = ProfileRepository();
+    final cards = CardsRepository()
+      ..page = (_) async =>
+          FormProfilePage(items: [summary('rsvp')], nextCursor: null);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('person')),
+          eventChatRepositoryProvider.overrideWithValue(repo),
+          formProfileRepositoryProvider.overrideWithValue(cards),
+          watchUserProfileProvider.overrideWith((_) => Stream.value(null)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventProfileScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final introduction = find.descendant(
+      of: find.byKey(const ValueKey('event-profile-introduction')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(introduction, 'Happy to meet everyone');
+    await pumpFeatureUi(tester);
+
+    final field = find.byType(CatchChoiceField<String>);
+    await tester.ensureVisible(field);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('No card selected'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Dinner'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Dinner'), findsOneWidget);
+    expect(find.text('Happy to meet everyone'), findsOneWidget);
+
+    repo.readSettings = (_) async => throw StateError('offline');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await pumpFeatureUi(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpFeatureUi(tester);
+    expect(find.text('This profile didn’t load'), findsOneWidget);
+    repo.readSettings = (_) async => settingsFixture();
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Happy to meet everyone'), findsOneWidget);
+  });
   testWidgets('owned preview confirmation saves the reviewed selection', (
     tester,
   ) async {
@@ -386,6 +472,7 @@ void main() {
     await tester.pump();
     await tester.tap(preview);
     await pumpUntilFound(tester, find.byType(EventProfileIdentitySection));
+    await pumpFeatureUi(tester);
     expect(find.byType(EventProfileIdentitySection), findsOneWidget);
     expect(repo.writes, isEmpty);
     await tester.tap(find.widgetWithText(CatchButton, 'Save sharing choices'));
@@ -537,7 +624,7 @@ void main() {
   ) async {
     await pumpProfile(
       tester,
-      EventProfileIdentitySection(
+      _SharedProfile(
         profile: EventParticipantProfile(
           eventId: 'event',
           participantUid: 'sara',
@@ -569,9 +656,9 @@ void main() {
   ) async {
     await pumpProfile(
       tester,
-      EventProfileIdentitySection(profile: participant(photoOnly: true)),
+      _SharedProfile(profile: participant(photoOnly: true)),
     );
-    expect(find.byType(CatchEmptyState), findsNothing);
+    expect(find.text('Only their name is shared'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
@@ -615,16 +702,28 @@ Finder toggle(String label) => find.byWidgetPredicate(
   (widget) => widget is CatchToggleInput && widget.semanticLabel == label,
 );
 
-EventProfileEditorSection editor(
+EventProfileEditorBody editor(
   EventProfileEditorState state, {
   ValueChanged<EventProfileSelection?>? onSave,
-}) => EventProfileEditorSection(
-  state: state,
-  onSave: onSave ?? (_) {},
-  onChooseCard: (_) {},
+}) => EventProfileEditorBody(
+  data: CatchData.ready(state),
+  onSave: (_, selection) => onSave?.call(selection),
+  onChooseCard: (_, _) {},
   onLoadMore: () {},
   onReload: () {},
 );
+
+/// What someone shares, as the page shows it.
+class _SharedProfile extends StatelessWidget {
+  const _SharedProfile({required this.profile});
+
+  final EventParticipantProfile profile;
+
+  @override
+  Widget build(BuildContext context) =>
+      CatchPageBody.sections(eventProfileSections(context, profile));
+}
+
 Future<void> pumpProfile(
   WidgetTester tester,
   Widget child, {
@@ -656,10 +755,12 @@ Future<void> pumpProfile(
               title: 'Event profile',
               back: CatchTopBarBack(),
             ),
-            body: CatchPageBody.screen(
-              lane: CatchPageBodySize.reading,
-              child: child,
-            ),
+            body: child is EventProfileEditorBody || child is _SharedProfile
+                ? child
+                : CatchPageBody.screen(
+                    lane: CatchPageBodySize.reading,
+                    child: child,
+                  ),
           ),
         ),
       ),

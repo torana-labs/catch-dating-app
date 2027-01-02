@@ -1,9 +1,6 @@
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where Applications is: still reading, or showing who is waiting.
-enum HostApplicationsStatus { loading, content }
-
 /// The people waiting on one form, the longest wait first.
 @immutable
 class HostApplicationsGroup {
@@ -25,7 +22,6 @@ class HostApplicationsGroup {
 @immutable
 class HostApplicationsState {
   const HostApplicationsState({
-    required this.status,
     this.groups = const <HostApplicationsGroup>[],
     this.canLoadMore = false,
     this.loadingMore = false,
@@ -47,7 +43,6 @@ class HostApplicationsState {
       (byForm[entry.response?.formId] ??= []).add(entry);
     }
     return HostApplicationsState(
-      status: HostApplicationsStatus.content,
       groups: List.unmodifiable([
         for (final MapEntry(key: formId, value: entries) in byForm.entries)
           HostApplicationsGroup(
@@ -62,7 +57,6 @@ class HostApplicationsState {
     );
   }
 
-  final HostApplicationsStatus status;
   final List<HostApplicationsGroup> groups;
 
   /// More people wait than the ones listed.
@@ -71,8 +65,7 @@ class HostApplicationsState {
   final bool loadMoreFailed;
 
   /// How many wait, or null until every one is listed.
-  int? get total =>
-      status == HostApplicationsStatus.loading || canLoadMore || loadingMore
+  int? get total => canLoadMore || loadingMore
       ? null
       : groups.fold<int>(0, (total, group) => total + group.entries.length);
 }

@@ -14,32 +14,20 @@ export interface CatchMetaEntry {
 
 export interface CatchMetaRowProps {
   entries: readonly CatchMetaEntry[];
-  /** grid: label over value, in columns (a record's facts). flow: values only, dot-separated on one line. */
-  recipe?: "grid" | "flow";
-  /** grid only. */
   columns?: 1 | 2 | 3 | 4;
 }
 
 /**
- * Flutter's CatchMetaRow on the web: facts about one record, read at a glance. The grid recipe
- * sets labels over values in columns, folding to one column on phones; the flow recipe reads as
- * one dot-separated line.
+ * Flutter's CatchMetaRow on the web: facts about one record, read at a glance, as
+ * labels over values in columns that fold to one on phones.
  */
-export function CatchMetaRow({entries, recipe = "grid", columns = 2}: CatchMetaRowProps) {
-  const value = (entry: CatchMetaEntry) => (entry.href ? <a className={styles.link} href={entry.href}>{entry.value}</a> : entry.value);
-  if (recipe === "flow") {
-    return (
-      <p className={styles.flow}>
-        {entries.map((entry, index) => <span data-tone={entry.tone} key={`${index}-${entry.label}`}>{value(entry)}</span>)}
-      </p>
-    );
-  }
+export function CatchMetaRow({entries, columns = 2}: CatchMetaRowProps) {
   return (
     <dl className={styles.grid} style={{"--catch-meta-columns": columns} as CSSProperties}>
       {entries.map((entry, index) => (
         <div className={styles.entry} data-wide={entry.wide ? "" : undefined} key={`${index}-${entry.label}`}>
           <dt>{entry.label}</dt>
-          <dd data-tone={entry.tone}>{value(entry)}</dd>
+          <dd data-tone={entry.tone}>{entry.href ? <a className={styles.link} href={entry.href}>{entry.value}</a> : entry.value}</dd>
         </div>
       ))}
     </dl>

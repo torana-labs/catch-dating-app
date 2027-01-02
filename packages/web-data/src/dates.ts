@@ -123,6 +123,27 @@ export const time = (at: Moment, timeZone: TimeZone): string => timeOf(partsOf(a
 /** 6:30, where the line says AM or PM once. */
 export const clock = (at: Moment, timeZone: TimeZone): string => clockOf(partsOf(at, timeZone));
 
+/**
+ * 9:00 to 9:20 AM, 8:00 PM to 1:00 AM, and 9:00 AM to Sun 13 Dec, 8:00 AM. The
+ * end names its day, except a night that ends by 6:00 AM the next morning and
+ * lasts less than 12 hours.
+ */
+export function timeSpan(start: Moment, end: Moment, timeZone: TimeZone): string {
+  const clockMillis = (at: Moment) => {
+    const {year, month, day, hour24, minute} = partsOf(at, timeZone);
+    return Date.UTC(Number(year), month - 1, day, hour24, Number(minute));
+  };
+  const hour = 3_600_000;
+  const from = clockMillis(start);
+  const to = clockMillis(end);
+  const midnight = (Math.floor(from / (24 * hour)) + 1) * 24 * hour;
+  if (to >= midnight && (to > midnight + 6 * hour || to - from >= 12 * hour)) {
+    return `${time(start, timeZone)} to ${weekdayDayMonthTime(end, timeZone)}`;
+  }
+  const sameHalf = to < midnight && hourOfDay(start, timeZone) < 12 === hourOfDay(end, timeZone) < 12;
+  return `${sameHalf ? clock(start, timeZone) : time(start, timeZone)} to ${time(end, timeZone)}`;
+}
+
 /** 12 Dec 2026 · 6:30 PM */
 export function dateTime(at: Moment, timeZone: TimeZone): string {
   const parts = partsOf(at, timeZone);

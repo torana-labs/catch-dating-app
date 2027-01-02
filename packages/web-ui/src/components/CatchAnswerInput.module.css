@@ -1,0 +1,68 @@
+/*
+ * Flutter CatchAnswerInput and CatchButton.answer: 36px faces of one width, 8px
+ * apart, with the button's corners and the row button's fill; the given answer
+ * is ink. Flutter measures the longest label. Here its letters are added up, so
+ * the server's page has the same lines: all side by side while the longest
+ * label and 8px at each side fit a share, else as many as fit, down to one.
+ */
+.answers {
+  --catch-answer-gaps: calc((var(--catch-answer-count) - 1) * var(--catch-space-s2));
+  --catch-answer-label: calc(var(--catch-answer-chars) * 1ch);
+  /* The room at a label's two sides when there is space for it. */
+  --catch-answer-sides: calc(2 * var(--catch-space-micro14));
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(100%, max(var(--catch-answer-label) + 2 * var(--catch-space-s2), (100% - var(--catch-answer-gaps)) / var(--catch-answer-count))),
+      1fr
+    )
+  );
+  gap: var(--catch-space-s2);
+  max-width: calc(var(--catch-answer-count) * (var(--catch-answer-label) + var(--catch-answer-sides)) + var(--catch-answer-gaps));
+  font-family: var(--catch-font-function), system-ui, sans-serif;
+  font-size: var(--catch-typography-role-label-action-size);
+  font-weight: 600;
+  line-height: var(--catch-typography-role-label-action-line-height);
+}
+
+.answer {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0;
+  padding: var(--catch-space-s1) var(--catch-space-s2);
+  border: 0;
+  border-radius: var(--catch-radius-button);
+  background: var(--catch-theme-tile);
+  color: var(--catch-theme-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The press reaches 44px, as in the apps. */
+.answer::after { position: absolute; inset: -4px 0; content: ""; }
+
+/* On a tile, and on anything but the page or a white box, the face is the white of a box in a box. */
+.answers:not([data-on="ground"], [data-on="nested"]) > .answer { background: var(--catch-theme-nested); }
+
+.answers > .answer[aria-pressed="true"] {
+  background: var(--catch-theme-primary);
+  color: var(--catch-theme-primary-ink);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .answers > .answer[aria-pressed="false"]:enabled:hover { background-image: linear-gradient(color-mix(in srgb, var(--catch-theme-ink) 8%, transparent) 0 0); }
+}
+.answers > .answer[aria-pressed="false"]:enabled:active { background-image: linear-gradient(color-mix(in srgb, var(--catch-theme-ink) 14%, transparent) 0 0); }
+
+/* The given answer stays clear once it can't change. */
+.answer:disabled { cursor: not-allowed; }
+.answer[aria-pressed="false"]:disabled { opacity: 0.4; }
+
+.answer:focus-visible {
+  outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
+  outline-offset: var(--catch-space-micro2);
+}

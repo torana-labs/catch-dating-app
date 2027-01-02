@@ -43,6 +43,7 @@ class CatchTaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
+    titleMaxLines: 12,
     marker: tone,
     meta: support,
     onTap: onTap,

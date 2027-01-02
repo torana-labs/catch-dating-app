@@ -7,11 +7,12 @@ import 'package:catch_host_app/forms/forms_body.dart';
 import 'package:catch_host_app/forms/forms_filter_sheet.dart';
 import 'package:catch_host_app/forms/forms_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -82,19 +83,23 @@ class _HostFormsDirectoryBodyState
     final scope = (uid: uid, accountGeneration: 0, request: request);
     final directory = _directory(scope);
     final value = directory.value;
-    if (directory.hasError && value == null) {
-      return CatchLocalizedErrorState(
-        directory.error!,
-        context: AppErrorContext.forms,
-        onRetry: () {
-          ref
-              .read(hostFormsDirectoryControllerProvider(request).notifier)
-              .retry();
-          ref.invalidate(hostFormsAccountDirectoryProvider(scope));
-        },
-      );
-    }
     return HostFormsBody(
+      failed: directory.hasError && value == null
+          ? catchDataFailed(
+              context,
+              directory.error!,
+              failed: context.l10n.hostFormsLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: () {
+                ref
+                    .read(
+                      hostFormsDirectoryControllerProvider(request).notifier,
+                    )
+                    .retry();
+                ref.invalidate(hostFormsAccountDirectoryProvider(scope));
+              },
+            )
+          : null,
       state: value == null
           ? HostFormsState.loading(
               search: _search,

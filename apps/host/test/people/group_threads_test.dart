@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -134,6 +133,7 @@ void main() {
         onOpenThread: (_) {},
         onOpenGroup: opened.add,
         onRetry: () {},
+        onMore: () {},
       ),
     );
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -155,7 +155,9 @@ void main() {
       tester
           .widgetList<CatchBadge>(
             find.descendant(
-              of: find.byType(HostGroupThreadRow),
+              of: find.byWidgetPredicate(
+                (widget) => widget is CatchPersonRow && widget.square,
+              ),
               matching: find.byType(CatchBadge),
             ),
           )
@@ -177,8 +179,8 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Tuesday Trivia Night, Guests, You sent an announcement, 6:20 PM, '
-        '28 people',
+        'Tuesday Trivia Night, Guests, You sent an announcement, 28 people, '
+        '6:20 PM',
       ),
       findsOneWidget,
     );
@@ -348,11 +350,14 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
       size: const Size(320, 800),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('6:20 PM · 28 people'), findsOneWidget);
+    // When it went out and to how many, each said once.
+    expect(find.textContaining('6:20 PM'), findsOneWidget);
+    expect(find.textContaining('28 people'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Guests')).dy,
       greaterThan(tester.getTopLeft(find.text('Tuesday Trivia Night')).dy),

@@ -78,7 +78,7 @@ final class HostEventPlanControllerProvider
 }
 
 String _$hostEventPlanControllerHash() =>
-    r'98d599c4745b48e28c96e6a2e589fed2b1d35e23';
+    r'8a2527cb97c319a25cbbf623983c686d063ee5aa';
 
 /// The plan screen, composed from the event and its plan listeners.
 

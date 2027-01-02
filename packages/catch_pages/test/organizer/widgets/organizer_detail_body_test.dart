@@ -185,11 +185,7 @@ void main() {
   ) async {
     await _pump(tester, _state());
     expect(
-      find.text(
-        '4.6 from 12 reviews · 48 followers'
-            .replaceAll(' ', '\u00A0')
-            .replaceAll('\u00A0·\u00A0', ' · '),
-      ),
+      find.text('4.6\u00A0from 12\u00A0reviews · 48\u00A0followers'),
       findsOneWidget,
     );
 
@@ -259,10 +255,7 @@ void main() {
     );
 
     expect(find.textContaining('Unclaimed'), findsOneWidget);
-    expect(
-      find.text('3 waiting for the next event'.replaceAll(' ', '\u00A0')),
-      findsOneWidget,
-    );
+    expect(find.text('3\u00A0waiting for the next event'), findsOneWidget);
     expect(
       _top(tester, OrganizerClaimSection),
       greaterThan(_top(tester, OrganizerAboutSection)),
@@ -336,10 +329,10 @@ void main() {
     );
 
     final rows = tester
-        .widgetList<CatchIndexRow>(
+        .widgetList<CatchLinkRow>(
           find.descendant(
             of: find.byType(OrganizerLinksSection),
-            matching: find.byType(CatchIndexRow),
+            matching: find.byType(CatchLinkRow),
           ),
         )
         .map((row) => row.title)
@@ -351,8 +344,8 @@ void main() {
 
     expect(
       tester
-          .widget<CatchIndexRow>(
-            find.widgetWithText(CatchIndexRow, 'Follow our Instagram'),
+          .widget<CatchLinkRow>(
+            find.widgetWithText(CatchLinkRow, 'Follow our Instagram'),
           )
           .icon,
       CatchIcons.link,
@@ -386,7 +379,7 @@ void main() {
       _state(isMember: true),
       handlers: OrganizerFollowHandlers(
         onUnfollow: () => unfollows++,
-        onToggleNotifications: () => toggles++,
+        onToggleNotifications: (_) => toggles++,
       ),
     );
 
@@ -396,6 +389,43 @@ void main() {
     expect(find.byType(OrganizerNotificationsRow), findsOneWidget);
     await tester.tap(find.byType(CatchToggleInput));
     expect(toggles, 1);
+  });
+
+  testWidgets('the notifications switch shows what was asked from the tap on', (
+    tester,
+  ) async {
+    final asked = <bool>[];
+    Future<void> show({
+      bool on = false,
+      bool busy = false,
+      bool failed = false,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: CatchRoot(
+          child: OrganizerNotificationsRow(
+            enabled: on,
+            busy: busy,
+            failed: failed,
+            onToggle: asked.add,
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byType(CatchToggleInput);
+    bool value() => tester.widget<CatchToggleInput>(toggle).value!;
+
+    await show();
+    await tester.tap(toggle);
+    await show(busy: true);
+    expect(value(), isTrue);
+    await show(on: true);
+    expect(value(), isTrue);
+
+    await tester.tap(toggle);
+    await show(on: true, failed: true);
+    expect(value(), isTrue);
+    expect(asked, [true, false]);
   });
 
   testWidgets('a tablet keeps every section in one reading lane', (
@@ -414,33 +444,66 @@ void main() {
     expect(nextUp.dy, greaterThan(identity.dy));
   });
 
-  testWidgets(
-    'a desktop puts Follow beside who they are and a wide rail at the start',
-    (tester) async {
-      await _pump(
-        tester,
-        _state(),
-        size: const Size(1440, 1000),
-        sizeClass: CatchWindowSize.expanded,
-      );
+  testWidgets('a desktop stands what they are like beside what a guest does', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(),
+      size: const Size(1440, 1000),
+      sizeClass: CatchWindowSize.expanded,
+    );
 
-      final identity = tester.getRect(find.byType(OrganizerIdentitySection));
-      final follow = tester.getRect(find.byType(OrganizerFollowSection));
-      final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
-      final events = tester.getRect(find.byType(OrganizerEventsSection));
-      expect(follow.left, greaterThan(identity.right));
-      expect(follow.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(nextUp.left, identity.left);
-      expect(nextUp.top, greaterThan(identity.bottom));
-      expect(nextUp.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(events.left, greaterThan(nextUp.right));
-      expect(events.top, nextUp.top);
-      expect(
-        events.right - nextUp.left,
-        lessThanOrEqualTo(GeneratedCatchWebsiteTokens.profileContentMax),
-      );
-    },
-  );
+    final identity = tester.getRect(find.byType(OrganizerIdentitySection));
+    final follow = tester.getRect(find.byType(OrganizerFollowSection));
+    final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
+    final events = tester.getRect(find.byType(OrganizerEventsSection));
+    final about = tester.getRect(find.byType(OrganizerAboutSection));
+    // Follow, the next date and the later ones, one under another.
+    for (final part in [follow, nextUp, events]) {
+      expect(part.left, identity.left);
+      expect(part.width, follow.width);
+    }
+    // The button fills its column, never the page.
+    expect(
+      tester.getSize(find.byKey(OrganizerActionKeys.joinButton)).width,
+      follow.width,
+    );
+    expect(follow.top, greaterThan(identity.bottom));
+    expect(nextUp.top, greaterThan(follow.bottom));
+    expect(events.top, greaterThan(nextUp.bottom));
+    expect(about.left, greaterThan(follow.right));
+    expect(about.top, follow.top);
+    expect(about.width, GeneratedCatchLayoutTokens.paneList);
+    expect(
+      about.right - nextUp.left,
+      lessThanOrEqualTo(GeneratedCatchWebsiteTokens.profileContentMax),
+    );
+  });
+
+  testWidgets('the name on a color starts with the text of a box', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(),
+      size: const Size(700, 1600),
+      sizeClass: CatchWindowSize.medium,
+    );
+    final header = find.byType(OrganizerColorHeader);
+    expect(
+      tester
+              .getTopLeft(
+                find.descendant(
+                  of: header,
+                  matching: find.byType(CatchScreenTitleMarker),
+                ),
+              )
+              .dx -
+          tester.getTopLeft(header).dx,
+      CatchSurfacePadding.md.extent,
+    );
+  });
 
   testWidgets('below expanded the rail stacks above the rest in page order', (
     tester,

@@ -24,6 +24,13 @@ final _saysFailed = RegExp(
   caseSensitive: false,
 );
 
+/// A line that says what was pressed did not work. A second try that fails the
+/// same way leaves it as it is.
+final _saysRefused = RegExp(
+  '${_saysFailed.pattern}|(?:was|were)n.t (?:saved|sent)|can.t find',
+  caseSensitive: false,
+);
+
 /// A line that says there is nothing, which a failed load cannot know.
 final _claimsNothing = RegExp(
   r'^(?:no |none\b|nothing\b|nobody\b|not (?:set|saved|connected)|0$)',
@@ -210,11 +217,12 @@ class ScreenSweep {
       final refused = backend.requests
           .where((it) => it.kind == 'refused')
           .where((it) => it.door == 'call' || it.door == 'commit')
+          .where((it) => !it.why.startsWith(_expected[it.name] ?? '\n'))
           .firstOrNull;
       final shown = texts;
       if (refused != null &&
           shown.difference(before).isEmpty &&
-          !before.any(_saysFailed.hasMatch) &&
+          !before.any(_saysRefused.hasMatch) &&
           // A second try is refused in the words of the first, which stay.
           !shown.contains(refused.why.replaceFirst(_refusalCode, '').trim())) {
         note('says nothing though ${refused.name} was refused: ${refused.why}');

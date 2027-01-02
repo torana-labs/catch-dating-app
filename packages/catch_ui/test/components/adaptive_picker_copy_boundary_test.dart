@@ -3,16 +3,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/french_words.dart';
 import '../support/pump_helpers.dart';
 
-const _copy = CatchPickerCopy(
-  title: 'Datum auswählen',
-  cancelLabel: 'Abbrechen',
-  doneLabel: 'Fertig',
-);
+final _date = frenchWords.datePicker;
 
 void main() {
-  testWidgets('shared date picker uses resolved copy and clamps its date', (
+  testWidgets('the date picker says the scope\'s words and clamps its date', (
     tester,
   ) async {
     DateTime? selected;
@@ -20,7 +17,6 @@ void main() {
       _wrap((context) async {
         selected = await showCatchDatePicker(
           context: context,
-          copy: _copy,
           initialDate: DateTime(2025),
           firstDate: DateTime(2026, 5, 1, 12),
           lastDate: DateTime(2026, 5, 31, 23),
@@ -29,8 +25,8 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await pumpUi(tester);
-    expect(find.text(_copy.title), findsOneWidget);
-    expect(find.text(_copy.cancelLabel), findsOneWidget);
+    expect(find.text(_date.title), findsOneWidget);
+    expect(find.text(_date.cancelLabel), findsOneWidget);
     expect(find.text('Done'), findsNothing);
     final picker = tester.widget<CupertinoDatePicker>(
       find.byType(CupertinoDatePicker),
@@ -38,7 +34,7 @@ void main() {
     expect(picker.initialDateTime, DateTime(2026, 5));
     expect(picker.minimumDate, DateTime(2026, 5));
     expect(picker.maximumDate, DateTime(2026, 5, 31));
-    await tester.tap(find.text(_copy.doneLabel));
+    await tester.tap(find.text(_date.doneLabel));
     await pumpUi(tester);
     expect(selected, DateTime(2026, 5));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
@@ -51,17 +47,16 @@ void main() {
         _wrap((context) async {
           selected = await showCatchTimePicker(
             context: context,
-            copy: _copy,
-            title: 'Uhrzeit auswählen',
+            title: 'Heure du départ',
             initialTime: const TimeOfDay(hour: 7, minute: 30),
           );
         }),
       );
       await tester.tap(find.text('Open'));
       await pumpUi(tester);
-      expect(find.text('Uhrzeit auswählen'), findsOneWidget);
-      expect(find.text(_copy.title), findsNothing);
-      await tester.tap(find.text(_copy.cancelLabel));
+      expect(find.text('Heure du départ'), findsOneWidget);
+      expect(find.text(frenchWords.timePicker.title), findsNothing);
+      await tester.tap(find.text(_date.cancelLabel));
       await pumpUi(tester);
       expect(selected, isNull);
     },
@@ -75,7 +70,6 @@ void main() {
       _wrap((context) async {
         await showCatchDatePicker(
           context: context,
-          copy: _copy,
           initialDate: DateTime(2026, 5, 12),
           firstDate: DateTime(2026, 5),
           lastDate: DateTime(2026, 5, 31),
@@ -86,10 +80,10 @@ void main() {
     await pumpUi(tester);
     expect(find.byType(DatePickerDialog), findsOneWidget);
     expect(find.byType(CatchWheelPickerSheet), findsNothing);
-    expect(find.text(_copy.title), findsNothing);
+    expect(find.text(_date.title), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('shared confirmation resolves supplied defaults and overrides', (
+  testWidgets('a question says the scope\'s answer, or its page\'s own', (
     tester,
   ) async {
     bool? selected;
@@ -97,27 +91,23 @@ void main() {
       _wrap((context) async {
         selected = await showCatchConfirmDialog(
           context: context,
-          title: 'Entwurf löschen?',
-          copy: const CatchDialogCopy(
-            cancelLabel: 'Abbrechen',
-            confirmLabel: 'Bestätigen',
-          ),
-          confirmLabel: 'Löschen',
+          title: 'Supprimer le brouillon ?',
+          confirmLabel: 'Supprimer',
           danger: true,
         );
       }),
     );
     await tester.tap(find.text('Open'));
     await pumpUi(tester);
-    expect(find.text('Abbrechen'), findsOneWidget);
-    expect(find.text('Bestätigen'), findsNothing);
+    expect(find.text('Annuler'), findsOneWidget);
+    expect(find.text('Confirmer'), findsNothing);
     expect(
       tester
-          .widget<CatchButton>(find.widgetWithText(CatchButton, 'Löschen'))
+          .widget<CatchButton>(find.widgetWithText(CatchButton, 'Supprimer'))
           .variant,
       CatchButtonVariant.danger,
     );
-    await tester.tap(find.text('Löschen'));
+    await tester.tap(find.text('Supprimer'));
     await pumpUi(tester);
     expect(selected, isTrue);
   });
@@ -126,6 +116,7 @@ void main() {
 Widget _wrap(Future<void> Function(BuildContext) onOpen) => MaterialApp(
   theme: CatchTheme.light,
   localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  builder: (context, app) => CatchCopyScope(copy: frenchWords, child: app!),
   home: Scaffold(
     body: Builder(
       builder: (context) =>

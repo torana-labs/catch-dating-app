@@ -23,7 +23,7 @@ export function stepFailure(failure: HostStartError | null, retry?: () => void):
       <CatchStack gap={4} role="alert">
         {hostStartProblemLines(failure).map((line) => <CatchText as="p" key={line} tone="danger" variant="body-small">{line}</CatchText>)}
       </CatchStack>
-      {retry ? <CatchButton label={copy.problem.retry} onPressed={retry} size="md" variant="secondary" /> : null}
+      {retry ? <CatchButton label={copy.problem.retry} onPressed={retry} variant="secondary" /> : null}
     </CatchStack>
   );
 }

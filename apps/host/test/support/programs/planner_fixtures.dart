@@ -368,7 +368,13 @@ ProgramDepartureRow _departure(
   state: state,
 );
 
-final plannerTravel = HostProgramTravelState(
+final plannerTravel = plannerTravelWith(null);
+
+/// Travel, after a change that gave [failure].
+HostProgramTravelState plannerTravelWith(
+  HostProgramTravelFailure? failure,
+) => HostProgramTravelState(
+  failure: failure,
   program: plannerState,
   departures: [
     _departure(

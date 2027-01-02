@@ -1,4 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,6 +122,43 @@ void main() {
     await pump(tester, const CatchData.loading(), width: 1280);
     expect(of(tester, 'Later').top, of(tester, 'Guests').top);
     expect(of(tester, 'Later').left, greaterThan(of(tester, 'Guests').right));
+  });
+
+  testWidgets('the order without an aside loads as it will stand', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final data in [
+      const CatchData<String>.loading(),
+      const CatchData.ready('Asha'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: CatchDataBody<String>(
+                data: data,
+                sample: 'Name',
+                sectionsBuilder: (name) => [Text('$name first')],
+                asideBuilder: (name) => [Text('$name beside')],
+                stackedBuilder: (name) => [
+                  Text('$name beside'),
+                  Text('$name first'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.textContaining('beside')).dy,
+        lessThan(tester.getTopLeft(find.textContaining('first')).dy),
+      );
+    }
   });
 
   testWidgets('a form or a page to read keeps its lane in every state', (

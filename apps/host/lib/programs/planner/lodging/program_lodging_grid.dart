@@ -1,11 +1,12 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// How the stay planner lays out one floor's rooms.
 enum HostProgramLodgingGridLayout {
-  /// Rooms in board order, four to a row.
+  /// Rooms in board order, four to a row, and two on a phone.
   list,
 
   /// Rooms where the hotel recorded them on the floor: one row per
@@ -51,8 +52,6 @@ class HostProgramLodgingGrid extends StatelessWidget {
   /// a call is on its way.
   final ValueChanged<String>? onSelectParty;
 
-  static const _perRow = 4;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -81,7 +80,6 @@ class HostProgramLodgingGrid extends StatelessWidget {
           'host-programme-lodging-room-${unit.inventoryId}',
         ),
         variant: CatchChoiceTileVariant.tile,
-        contractExemption: 'A room on the stay planner board.',
         title: unit.layoutUnit.label,
         subtitle: names.isEmpty ? l10n.hostProgramRoomsFree : names.join(', '),
         meta: unit.provisional ? l10n.hostProgramLodgingProvisional : null,
@@ -99,25 +97,25 @@ class HostProgramLodgingGrid extends StatelessWidget {
       );
     }
 
+    final perRow =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 4;
     final rows =
         switch (layout) {
           HostProgramLodgingGridLayout.floorMap => _floorRows(units),
           HostProgramLodgingGridLayout.list => null,
         } ??
         [
-          for (var start = 0; start < units.length; start += _perRow)
+          for (var start = 0; start < units.length; start += perRow)
             [
-              for (var index = start; index < start + _perRow; index++)
+              for (var index = start; index < start + perRow; index++)
                 index < units.length ? units[index] : null,
             ],
         ];
     return CatchStack(
       key: ValueKey<String>('host-programme-lodging-rooms-${layout.name}'),
-      gap: CatchStackGap.g8,
       children: [
         for (final row in rows)
           CatchStack.gridLine(
-            gap: CatchStackGap.g8,
             children: [
               for (final unit in row)
                 if (unit == null)

@@ -4,7 +4,6 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -64,35 +63,23 @@ Widget suvbotActionBarPrimitiveStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Primitive states',
-  type: SuvbotResetActionRow,
+  type: SuvbotActionsSheet,
   path: '[P1 product surfaces]/Matches and chat/Primitives',
 )
-Widget suvbotResetActionRowPrimitiveStates(BuildContext context) {
-  const resetActionIds = {
-    'resetChats',
-    'resetBookings',
-    'resetNotifications',
-    'clearDemoState',
-  };
-  final resetActions = MatchesChatSurfaceFixtures.suvbotActions
-      .where((action) => resetActionIds.contains(action.id))
-      .toList(growable: false);
-
+Widget suvbotActionsSheetStates(BuildContext context) {
   return WidgetbookMatchesAppRoleBoundary(
     role: AppRole.consumer,
     child: WidgetbookPageCatalogFrame(
-      title: 'SuvbotResetActionRow',
-      contractId: 'primitive.messaging.suvbot_reset_action_row',
+      title: 'SuvbotActionsSheet',
+      contractId: 'primitive.messaging.suvbot_actions_sheet',
       children: [
         WidgetbookPageStateCard(
-          label: 'destructive reset actions',
-          child: _SuvbotResetActionRowsFrame(actions: resetActions),
-        ),
-        WidgetbookPageStateCard(
-          label: 'pending disabled',
-          child: _SuvbotResetActionRowsFrame(
-            actions: resetActions,
-            pending: true,
+          label: 'every control',
+          child: WidgetbookMatchesDeviceFrame(
+            height: WidgetbookPreviewLayout.matchesTallPreviewHeight,
+            child: SuvbotActionsSheet(
+              actions: MatchesChatSurfaceFixtures.suvbotActions,
+            ),
           ),
         ),
       ],
@@ -130,57 +117,6 @@ class _SuvbotDockPrimitiveFrame extends StatelessWidget {
                     onRetry: () {},
                   ),
                 ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _SuvbotResetActionRowsFrame extends StatelessWidget {
-  const _SuvbotResetActionRowsFrame({
-    required this.actions,
-    this.pending = false,
-  });
-
-  final List<SuvbotActionItem> actions;
-  final bool pending;
-
-  @override
-  Widget build(BuildContext context) {
-    return WidgetbookMatchesDeviceFrame(
-      height: WidgetbookPreviewLayout.exploreMediaPreviewHeight,
-      child: Builder(
-        builder: (context) {
-          final t = CatchTokens.of(context);
-          return Scaffold(
-            backgroundColor: t.bg,
-            body: SafeArea(
-              child: Padding(
-                padding: CatchInsets.content,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.surface,
-                    border: Border.all(color: t.line),
-                    borderRadius: BorderRadius.circular(CatchRadius.md),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (index, action) in actions.indexed) ...[
-                        SuvbotResetActionRow(
-                          action: action,
-                          pending: pending,
-                          onTap: () {},
-                        ),
-                        if (index != actions.length - 1)
-                          const CatchDivider.fieldRow(indent: 0),
-                      ],
-                    ],
-                  ),
-                ),
               ),
             ),
           );

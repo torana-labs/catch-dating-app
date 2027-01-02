@@ -21,15 +21,6 @@ const phoneCopy = {
     notMobile: "Not a mobile number in {country}"},
 };
 
-function PinGlyph() {
-  return (
-    <svg aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-      <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
-  );
-}
-
 function Fields() {
   const [name, setName] = useState("");
   const [bio, setBio] = useState("Sunday runs along the Yamuna.");
@@ -42,7 +33,7 @@ function Fields() {
         onChanged={setName} />
       <CatchField recipe="input" title="Club" value="Fort Greene Run Club" />
       <CatchField recipe="input" title="Invite code" helperText="Invite code is available."
-        helperTone="success" value="RUNCLUB" />
+        value="RUNCLUB" />
       <CatchField recipe="input" title="Email" errorText="Enter a valid email address"
         keyboardType="emailAddress" value="team@catch" />
       <CatchField recipe="input" title="Handle" inputMode="readOnly" value="@catch-hosts" />
@@ -54,7 +45,7 @@ function Fields() {
         value={city} onChanged={setCity} />
       <CatchField recipe="select" title="Neighborhood" hintText="Choose a neighborhood"
         values={cities} itemLabelBuilder={(item) => item} value={null} />
-      <CatchField recipe="select" title="Home city" leading={<PinGlyph />} values={cities}
+      <CatchField recipe="select" title="Home city" values={cities}
         itemLabelBuilder={(item) => item} value="Delhi" />
       <CatchField recipe="select" title="Closed city" inputMode="inactive" values={cities} itemLabelBuilder={(item) => item} value="Delhi" />
       <CatchField recipe="select" title="Event city" errorText="Choose a city" hintText="Choose a city" values={cities}
@@ -66,9 +57,9 @@ function Fields() {
       <CatchField recipe="input" title="Longest run" suffixText="km" keyboardType="decimal" value="21.1" />
       <CatchField recipe="phone" title="Mobile number" copy={phoneCopy} countryCode="IN" inputHint="98765 43210"
         value={phone} onChanged={setPhone} />
-      <CatchField recipe="phone" title="WhatsApp number" copy={phoneCopy} countryCode="IN" initialValue="+61 412 345 678" />
+      <CatchField recipe="phone" title="WhatsApp number" copy={phoneCopy} countryCode="IN" value="+61 412 345 678" />
       <CatchField recipe="phone" title="Verified number" copy={phoneCopy} countryCode="IN" inputMode="readOnly"
-        initialValue="+91 98765 43210" />
+        value="+91 98765 43210" />
       <CatchField recipe="toggle" title="Show reminders" body="A note the evening before each plan"
         value={reminders} onChanged={setReminders} />
       <CatchField recipe="toggle" title="Locked setting" value onChanged={null} />

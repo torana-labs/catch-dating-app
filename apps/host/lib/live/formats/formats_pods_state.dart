@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where pace pods are: still reading, a run with no pods on its route,
@@ -52,7 +53,6 @@ class HostFormatsPodsState {
     required this.status,
     this.pods = const <HostFormatsPod>[],
     this.unplaced = const <HostFormatsUnplaced>[],
-    this.runners = 0,
     this.checking = false,
     this.podsError,
     this.error,
@@ -61,12 +61,22 @@ class HostFormatsPodsState {
   const HostFormatsPodsState.loading()
     : this(status: HostFormatsPodsStatus.loading);
 
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsPodsState(
+    status: HostFormatsPodsStatus.ready,
+    pods: [
+      for (var index = 1; index <= 3; index++)
+        HostFormatsPod(
+          id: 'loading-$index',
+          label: CatchSkeleton.sampleRecordTitle,
+          runners: List.filled(4, CatchSkeleton.samplePersonName),
+        ),
+    ],
+  );
+
   final HostFormatsPodsStatus status;
   final List<HostFormatsPod> pods;
   final List<HostFormatsUnplaced> unplaced;
-
-  /// Everyone booked to run.
-  final int runners;
 
   /// Some runners' pods are still being read, so the lists may grow.
   final bool checking;

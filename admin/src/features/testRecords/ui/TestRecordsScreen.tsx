@@ -33,7 +33,7 @@ function PhoneForm({controller}: {controller: TestRecordsController}) {
     <CatchStack gap={12}>
       <CatchField recipe="input" title="Phone number" inputHint="+91 90000 00000" value={phone} onChanged={setPhone} />
       <CatchField recipe="input" title="Whose phone it is (optional)" maxLength={300} value={note} onChanged={setNote} />
-      <CatchButton label="Mark as a test phone" onPressed={ready ? () => void save() : null} size="sm" variant="secondary" />
+      <CatchButton label="Mark as a test phone" onPressed={ready ? () => void save() : null} variant="secondary" />
       <CatchText as="p" tone="secondary" variant="body-meta">Covers its enquiries, walkthroughs and drafts, and every organizer its account owns, now and later.</CatchText>
     </CatchStack>
   );
@@ -52,7 +52,7 @@ export function TestRecordsScreen({controller}: {controller: TestRecordsControll
         {header}
         <CatchPaneLayout
           main={controller.loadState === "error" ? <CatchEmptyState title="Test records could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading test records</CatchText>}
           pattern="feed"
         />

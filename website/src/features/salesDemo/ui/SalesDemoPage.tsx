@@ -62,11 +62,10 @@ function SalesDemoInvitation({invitationId, api, auth}: {
       <Block>
         <CatchStack gap={12}>
           <CatchStack align="start" direction="row" gap={8} wrap>
-            <CatchButton label={salesDemoCopy.tryAgain} onPressed={() => void controller.retryPreview()} size="md" />
+            <CatchButton label={salesDemoCopy.tryAgain} onPressed={() => void controller.retryPreview()} />
             {controller.continuationId ? <CatchButton href={`/claim/?continuation=${encodeURIComponent(controller.continuationId)}`}
-              label={salesDemoCopy.continuePreservedSetup} size="md" variant="secondary" /> : controller.canRecoverPreservation ?
-              <CatchButton label={salesDemoCopy.recoverSetup} onPressed={controller.pending ? null : () => void controller.preserveSetup()}
-                size="md" variant="secondary" /> : null}
+              label={salesDemoCopy.continuePreservedSetup} variant="secondary" /> : controller.canRecoverPreservation ?
+              <CatchButton label={salesDemoCopy.recoverSetup} onPressed={controller.pending ? null : () => void controller.preserveSetup()} variant="secondary" /> : null}
           </CatchStack>
           {controller.setupNotice || controller.notice ? <Problem message={controller.setupNotice || controller.notice} /> : null}
         </CatchStack>
@@ -224,10 +223,8 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
   const busy = authPending || phoneCode.field.pending || controller.pending || skipping;
   if (controller.authReady && controller.canTry && onSkip) return <Module title={salesDemoCopy.nextChoice}>
     <Actions>
-      <CatchButton label={salesDemoCopy.setItUpNow} onPressed={busy ? null : onSkip}
-        size="md" status={skipping ? "loading" : "idle"} />
-      <CatchButton label={salesDemoCopy.openInteractiveExample} onPressed={busy ? null : () => void controller.start()}
-        size="md" variant="secondary" />
+      <CatchButton label={salesDemoCopy.setItUpNow} onPressed={busy ? null : onSkip} status={skipping ? "loading" : "idle"} />
+      <CatchButton label={salesDemoCopy.openInteractiveExample} onPressed={busy ? null : () => void controller.start()} variant="secondary" />
     </Actions>
     {skipping ? <Line status>{salesDemoCopy.startingSetup}</Line> : null}
     <CatchText as="p" tone="secondary" variant="body-small">
@@ -244,23 +241,22 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
         <Line>{salesDemoCopy.signedInAs}{" "}{controller.viewer?.email ||
           controller.viewer?.phoneNumber || salesDemoFlowCopy.verifiedAccount}{salesDemoCopy.theServerWillCheckThisIdentity}</Line>
         <Actions>
-          <CatchButton label={salesDemoCopy.openInteractiveExample} onPressed={busy ? null : () => void controller.start()}
-            size="md" status={controller.pending ? "loading" : "idle"} />
+          <CatchButton label={salesDemoCopy.openInteractiveExample} onPressed={busy ? null : () => void controller.start()} status={controller.pending ? "loading" : "idle"} />
           {controller.canRestartSample ? <CatchButton label={salesDemoCopy.restartSample}
-            onPressed={busy ? null : () => void controller.restartSample()} size="md" variant="secondary" /> : null}
+            onPressed={busy ? null : () => void controller.restartSample()} variant="secondary" /> : null}
           {signIn ? null : <CatchButton label={salesDemoFlowCopy.differentAccount}
-            onPressed={busy ? null : () => setOtherAccount(true)} size="md" variant="quiet" />}
+            onPressed={busy ? null : () => setOtherAccount(true)} variant="quiet" />}
         </Actions>
       </> : null}
       {signIn ? <>
         <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.useTheInvitedEmailOrVerify}</CatchText>
         <Actions>
           <CatchButton label={controller.viewer ? salesDemoCopy.verifyGoogle : salesDemoCopy.continueGoogle}
-            onPressed={busy ? null : () => void google()} size="md" status={authPending ? "loading" : "idle"} variant="secondary" />
+            onPressed={busy ? null : () => void google()} status={authPending ? "loading" : "idle"} variant="secondary" />
           {controller.viewer && auth.signOut ? <CatchButton label={salesDemoCopy.signOut}
             onPressed={busy ? null : async () => {
               phoneCode.reset(); setAuthError(""); await auth.signOut?.();
-            }} size="md" variant="quiet" /> : null}
+            }} variant="quiet" /> : null}
         </Actions>
         <CatchPhoneCodeStep
           {...phoneStepField}
@@ -306,16 +302,13 @@ function DemoSessionView({controller, onSkip}: {controller: Controller; onSkip: 
       {!controller.fresh ? <Line>{salesDemoCopy.checkTheLatestSessionBeforeContinuing}</Line> : null}
       <Actions>
         {retry ? <CatchButton label={fill(salesDemoFlowCopy.retryAction, {action: salesDemoActionTitle(retry.action, retry.choice)})}
-          onPressed={blocked ? null : () => act(retry.action, retry.choice)} size="md" /> :
+          onPressed={blocked ? null : () => act(retry.action, retry.choice)} /> :
           <DemoStepActions session={session} disabled={blocked} onAction={act} />}
         {available("skipSample") && session.status !== "completed" && !retry ?
-          <CatchButton label={salesDemoCopy.setItUpNow} onPressed={blocked ? null : onSkip}
-            size="md" variant="secondary" /> : null}
+          <CatchButton label={salesDemoCopy.setItUpNow} onPressed={blocked ? null : onSkip} variant="secondary" /> : null}
         {available("requestAssistance") && !session.assistanceRequested && !retry ?
-          <CatchButton label={salesDemoCopy.requestHelpWithThisDemo} onPressed={blocked ? null : () => act("requestAssistance")}
-            size="md" variant="secondary" /> : null}
-        <CatchButton label={salesDemoCopy.refreshSampleStatus} onPressed={controller.pending ? null : () => void controller.refresh()}
-          size="md" variant="quiet" />
+          <CatchButton label={salesDemoCopy.requestHelpWithThisDemo} onPressed={blocked ? null : () => act("requestAssistance")} variant="secondary" /> : null}
+        <CatchButton label={salesDemoCopy.refreshSampleStatus} onPressed={controller.pending ? null : () => void controller.refresh()} variant="quiet" />
       </Actions>
       {session.assistanceRequested ? <Line status>{salesDemoCopy.assistanceRequestedThisRecordsAnInproduct}</Line> : null}
       {session.status === "completed" ? <Line status>{salesDemoCopy.youCompletedThisSyntheticWorkflowA}</Line> : null}
@@ -332,8 +325,7 @@ function DemoSetupView({controller}: {controller: Controller}) {
   return <><Module title={salesDemoCopy.realSetupHandoff}>
     <Line>{salesDemoCopy.realSetupIsSeparate}</Line>
     {!setup || !controller.setupFresh ? <Actions><CatchButton label={salesDemoCopy.reviewSetupOptions}
-      onPressed={controller.pending || !controller.fresh ? null : () => {setConfirm(false); void controller.readSetup();}}
-      size="md" /></Actions> : null}
+      onPressed={controller.pending || !controller.fresh ? null : () => {setConfirm(false); void controller.readSetup();}} /></Actions> : null}
     {controller.setupNotice ? <Problem message={controller.setupNotice} /> : null}
     {setup && controller.setupFresh ? <>
       <CatchSection dividers="between" title={setup.plan.mode === "template" ?
@@ -348,9 +340,9 @@ function DemoSetupView({controller}: {controller: Controller}) {
         <Actions>
           {controller.continuationId ? <CatchButton
             href={`/claim/?continuation=${encodeURIComponent(controller.continuationId)}`}
-            label={salesDemoCopy.openClaimSetup} size="md" /> : controller.canPreserve ?
+            label={salesDemoCopy.openClaimSetup} /> : controller.canPreserve ?
             <CatchButton label={salesDemoCopy.preserveSetup}
-              onPressed={controller.pending || !controller.fresh ? null : () => void controller.preserveSetup()} size="md" /> : null}
+              onPressed={controller.pending || !controller.fresh ? null : () => void controller.preserveSetup()} /> : null}
         </Actions>
         <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.preservedSetupGuidance}</CatchText>
       </> : null}
@@ -358,12 +350,11 @@ function DemoSetupView({controller}: {controller: Controller}) {
         <Line>{salesDemoCopy.templateDraftNotPublished}</Line>
         <Actions>
           {!confirm ? <CatchButton label={salesDemoCopy.prepareTemplateDraft}
-            onPressed={controller.pending ? null : () => setConfirm(true)} size="md" /> : <>
+            onPressed={controller.pending ? null : () => setConfirm(true)} /> : <>
             <CatchButton label={salesDemoCopy.confirmPrepareTemplateDraft}
               onPressed={controller.pending || !controller.fresh || !controller.setupFresh ? null :
-                () => {setConfirm(false); void controller.prepareSetup();}} size="md" />
-            <CatchButton label={salesDemoCopy.cancel} onPressed={controller.pending ? null : () => setConfirm(false)}
-              size="md" variant="quiet" />
+                () => {setConfirm(false); void controller.prepareSetup();}} />
+            <CatchButton label={salesDemoCopy.cancel} onPressed={controller.pending ? null : () => setConfirm(false)} variant="quiet" />
           </>}
         </Actions>
       </> : null}
@@ -372,7 +363,7 @@ function DemoSetupView({controller}: {controller: Controller}) {
       </> : null}
       <Actions>
         <CatchButton label={salesDemoCopy.refreshSetup}
-          onPressed={controller.pending ? null : () => {setConfirm(false); void controller.readSetup();}} size="md" variant="quiet" />
+          onPressed={controller.pending ? null : () => {setConfirm(false); void controller.readSetup();}} variant="quiet" />
       </Actions>
     </> : null}
   </Module>
@@ -389,20 +380,18 @@ function DemoStepActions({session, disabled, onAction}: {
     disabled ? null : () => onAction(action, choice);
   if (session.step === "application" &&
       session.allowedActions.includes("reviewApplication")) return <>
-    <CatchButton label={salesDemoCopy.approveSampleApplication} onPressed={press("reviewApplication", "approve")} size="md" />
-    <CatchButton label={salesDemoCopy.askSampleApplicantForMoreInformation} onPressed={press("reviewApplication", "needs_info")}
-      size="md" variant="secondary" />
+    <CatchButton label={salesDemoCopy.approveSampleApplication} onPressed={press("reviewApplication", "approve")} />
+    <CatchButton label={salesDemoCopy.askSampleApplicantForMoreInformation} onPressed={press("reviewApplication", "needs_info")} variant="secondary" />
   </>;
   if (session.step === "reply" && session.allowedActions.includes("prepareReply")) {
     return session.application.review === "needs_info" ?
-      <CatchButton label={salesDemoCopy.prepareClarificationExample} onPressed={press("prepareReply", "clarify")} size="md" /> : <>
-      <CatchButton label={salesDemoCopy.prepareWelcomeExample} onPressed={press("prepareReply", "welcome")} size="md" />
-      <CatchButton label={salesDemoCopy.prepareClarificationExample} onPressed={press("prepareReply", "clarify")}
-        size="md" variant="secondary" />
+      <CatchButton label={salesDemoCopy.prepareClarificationExample} onPressed={press("prepareReply", "clarify")} /> : <>
+      <CatchButton label={salesDemoCopy.prepareWelcomeExample} onPressed={press("prepareReply", "welcome")} />
+      <CatchButton label={salesDemoCopy.prepareClarificationExample} onPressed={press("prepareReply", "clarify")} variant="secondary" />
     </>;
   }
   if (session.step === "admission" && session.allowedActions.includes("admitGuest")) {
-    return <CatchButton label={salesDemoCopy.admitSampleGuest} onPressed={press("admitGuest")} size="md" />;
+    return <CatchButton label={salesDemoCopy.admitSampleGuest} onPressed={press("admitGuest")} />;
   }
   return <Line>{salesDemoCopy.noFurtherSampleStepIsAvailable}</Line>;
 }

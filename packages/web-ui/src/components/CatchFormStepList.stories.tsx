@@ -47,9 +47,9 @@ export const Contract: Story = {
         <CatchStack collapseBelow="medium" direction="row" equal gap={40}>
           <CatchStack gap={24}>
             <State name="complete"><CatchFormStepList items={steps(["complete", "complete", "complete"])} label="Complete" statusLabelBuilder={statusLabelBuilder} /></State>
-            <State name="needs-information"><CatchFormStepList items={steps(["needsInformation", "needsInformation"])} label="Needs information" onStepSelected={() => undefined} statusLabelBuilder={statusLabelBuilder} /></State>
+            <State name="needs-information"><CatchFormStepList items={steps(["needsInformation", "needsInformation"])} label="Needs information" statusLabelBuilder={statusLabelBuilder} /></State>
             <State name="optional"><CatchFormStepList items={steps(["optional", "optional"])} label="Optional" statusLabelBuilder={statusLabelBuilder} /></State>
-            <State name="mixed-progress"><CatchFormStepList current={1} items={steps(["complete", "needsInformation", "optional"])} label="Mixed" onStepSelected={() => undefined} statusLabelBuilder={statusLabelBuilder} /></State>
+            <State name="mixed-progress"><CatchFormStepList current={1} items={steps(["complete", "needsInformation", "optional"])} label="Mixed" statusLabelBuilder={statusLabelBuilder} /></State>
             <State name="long-title">
               <CatchFormStepList
                 items={steps(["complete", "needsInformation"], ["A long sample step title that wraps onto a second line on a narrow column", "Review"])}

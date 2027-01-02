@@ -106,7 +106,10 @@ class CatchSurface extends StatelessWidget {
     final radius = corners ?? look.radius;
 
     final vertical = (padding ?? look.padding).extent;
-    final horizontal = block == CatchSurfaceBlock.band
+    // A band across the page starts its words where the page does; in a box,
+    // where the box does.
+    final horizontal =
+        block == CatchSurfaceBlock.band && !CatchBoxScope.of(context)
         ? CatchRootScope.gutterOf(context)
         : vertical;
     Widget content = Padding(
@@ -148,6 +151,7 @@ class CatchSurface extends StatelessWidget {
       data: CatchRootScopeData(
         theme: childTheme,
         sizeClass: parent?.sizeClass ?? CatchWindowSize.compact,
+        paneClass: parent?.paneClass,
         format: childFormat,
         register: CatchRootScope.registerOf(context),
         ground: look.childGround,
@@ -271,7 +275,7 @@ class _SurfaceLook {
                 : tokens.nested,
             radius: tileCorners,
             childGround: ground.isNight
-                ? CatchGround.night
+                ? CatchGround.nightNested
                 : CatchGround.nested,
             padding: padding,
           );

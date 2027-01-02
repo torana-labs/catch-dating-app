@@ -79,6 +79,10 @@ The next direction is to move away from the deck/card paradigm entirely. Now tha
 - Cleaned visible user-facing copy away from "swipe" language in profile-completion, Catches empty states, hub copy, attended-event labels, block copy, dashboard copy, and event-success playbook copy. Backend/domain/storage names still use `Swipe`/`swipes` pending a separate migration decision.
 - Deferred profile-quality coaching and compatibility-reason expansion for a guided follow-up pass.
 
+### 2027-01-01: One Mapping Step
+
+- `profileViewFromPublicProfile(...)` maps a `PublicProfile` straight onto `ProfileView`; it replaces `ProfileCardContent` and `profileViewFromCardContent`. Details and lifestyle are label and value rows. The reaction targets and modes stay as they were.
+
 ## Current Product Decisions
 
 - Do not add photo verification as a profile-card trust signal. Catch users meet at an event before seeing the profile, so photo verification is not the main trust problem.

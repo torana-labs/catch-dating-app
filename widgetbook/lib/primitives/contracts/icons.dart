@@ -24,7 +24,6 @@ Widget catchIconTileContractStates(BuildContext context) {
       'sized',
       'error',
       'custom-icon',
-      'compact-error',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -56,10 +55,6 @@ Widget catchIconTileContractStates(BuildContext context) {
         label: 'custom-icon',
         child: CatchIconTile.error(icon: CatchIcons.info),
       ),
-      const WidgetbookContractStateCard(
-        label: 'compact-error',
-        child: CatchIconTile.error(size: 40, iconSize: 20),
-      ),
       WidgetbookContractStateCard(
         label: 'icon styles',
         child: WidgetbookContractWrap(
@@ -71,12 +66,6 @@ Widget catchIconTileContractStates(BuildContext context) {
             CatchIconTile.empty(
               icon: CatchIcons.people,
               variant: CatchIconTileVariant.bubble,
-            ),
-            CatchIconTile.empty(
-              icon: CatchIcons.search,
-              variant: CatchIconTileVariant.bubble,
-              iconSize: 24,
-              size: 56,
             ),
           ],
         ),

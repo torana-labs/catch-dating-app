@@ -67,7 +67,7 @@ final class EventAssistanceCaseEditorProvider
 }
 
 String _$eventAssistanceCaseEditorHash() =>
-    r'995cf0d307e7b65d886d66416c84457b1f30d56c';
+    r'3cb7d6c174d52403d666217dcd8f0bf79b1fcde7';
 
 /// One case owns one pending decision across page refresh and sheet closure.
 

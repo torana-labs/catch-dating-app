@@ -23,7 +23,7 @@ class HostEventsPhoneDraftRow extends StatelessWidget {
         : DateTime.tryParse(
             '${draft.eventLocalDate}T${draft.eventLocalStartTime}',
           );
-    return CatchIndexRow(
+    return CatchEventRow(
       title: name.isEmpty ? l10n.hostEventsDraftUntitled : name,
       onTap: onTap,
       date: day == null
@@ -32,10 +32,10 @@ class HostEventsPhoneDraftRow extends StatelessWidget {
               day: EventFormatters.shortWeekday(day),
               date: '${day.day}',
             ),
-      meta: start == null
+      support: start == null
           ? l10n.hostEventsDraftOnPhone
           : l10n.hostEventsDraftOnPhoneAt(time: EventFormatters.time(start)),
-      end: CatchRowEnd.value(l10n.hostEventsDraftStatus),
+      status: l10n.hostEventsDraftStatus,
     );
   }
 }

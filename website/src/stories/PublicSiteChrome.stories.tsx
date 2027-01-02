@@ -144,7 +144,7 @@ export const MinimalHeader390: Story = {...at390, name: "Minimal header · 390",
 /** A product page's header: its name, its sections and its action. */
 export const ProductPageHeaderStory: Story = {
   render: () => <CatchRoot theme="day">
-    <PublicSiteHeader actions={<CatchButton href="#apply" label="Apply for a pilot" size="sm" />}
+    <PublicSiteHeader actions={<CatchButton href="#apply" label="Apply for a pilot" />}
       links={[{href: "#night", label: "On the night"}, {href: "#layers", label: `Ways to use ${brand.name}`}, {href: "#pricing", label: "Pricing"}]} title={`${brand.name} for hosts`} />
   </CatchRoot>,
 };

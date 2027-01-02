@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
@@ -17,13 +16,11 @@ class FormProfilePhotoField extends ConsumerWidget {
     required this.responseId,
     required this.field,
     required this.selected,
-    required this.busy,
     required this.onChanged,
   });
   final String responseId;
   final FormProfileField field;
   final bool selected;
-  final bool busy;
   final ValueChanged<bool> onChanged;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,12 +35,39 @@ class FormProfilePhotoField extends ConsumerWidget {
       retainDataOn: const {},
       errorContext: AppErrorContext.profile,
       onRetry: () => ref.invalidate(provider),
+      // One photo of several: what went wrong stays at this one.
+      errorBuilder: (context, _, _, onRetry) => CatchNotice.inline(
+        tone: CatchNoticeTone.danger,
+        title: field.label,
+        body: context.l10n.formProfilePhotoFailed,
+        actions: [
+          CatchNoticeAction.reload(
+            label: context.l10n.sharedActionTryAgain,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+      loadingBuilder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 4 / 5,
+            child: CatchSkeleton.box(height: double.infinity),
+          ),
+          CatchSettingRow(
+            title: field.label,
+            support: context.l10n.formProfileUsePhoto,
+            value: selected,
+            onChanged: null,
+          ),
+        ],
+      ),
       builder: (context, photo) => FormProfilePhotoSelectionField(
         key: ObjectKey(photo),
         photo: photo,
         label: field.label,
         selected: selected,
-        onChanged: busy ? null : onChanged,
+        onChanged: onChanged,
         onRetry: () => ref.invalidate(provider),
       ),
     );
@@ -132,17 +156,11 @@ class _FormProfilePhotoSelectionFieldState
           onPressed: widget.onRetry,
           variant: CatchButtonVariant.secondary,
         ),
-      CatchFieldLanes.single(
-        child: CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          title: widget.label,
-          helperText: context.l10n.formProfileUsePhoto,
-          titleMaxLines: 3,
-          contractExemption:
-              'Photo selection uses the exact source question after owned preview; claim revalidates and safety-checks the original bytes.',
-          value: widget.selected,
-          onChanged: _decoded ? widget.onChanged : null,
-        ),
+      CatchSettingRow(
+        title: widget.label,
+        support: context.l10n.formProfileUsePhoto,
+        value: widget.selected,
+        onChanged: _decoded ? widget.onChanged : null,
       ),
     ],
   );

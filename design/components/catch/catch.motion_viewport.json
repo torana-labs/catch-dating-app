@@ -13,13 +13,12 @@
     "FadeInView",
     "RevealTransition"
   ],
-  "summary": "Owns the derived animation lifetime and reveal effects for route content and stationary native media.",
+  "summary": "Owns the derived animation lifetime and reveal of content on its caller's clock.",
   "dart": {
     "symbol": "CatchRevealViewport",
     "file": "packages/catch_ui/lib/src/primitives/catch_reveal_viewport.dart",
     "constructors": [
-      "CatchRevealViewport",
-      "CatchRevealViewport.stationary"
+      "CatchRevealViewport"
     ]
   },
   "design": {
@@ -51,24 +50,12 @@
         "type": "widget",
         "dartType": "Widget",
         "required": true
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "dartType": "CatchRevealViewportVariant",
-        "required": false,
-        "default": "content",
-        "values": [
-          "content",
-          "stationaryMedia"
-        ]
       }
     ],
     "states": [
       "initial",
       "mid-transition",
       "settled",
-      "mid-reveal",
       "reduced-motion"
     ],
     "slots": [
@@ -117,7 +104,7 @@
       "catch.surface"
     ],
     "notes": [
-      "Callers own route state, input Animation/controller lifetime, Hero tags and child content. RevealViewport owns and disposes its derived CurvedAnimation."
+      "Callers own the input Animation/controller lifetime and child content. RevealViewport owns and disposes its derived CurvedAnimation."
     ]
   },
   "level": "L2",
@@ -125,8 +112,8 @@
   "naming": {
     "useCase": "Reveal",
     "comparedWith": [
-      "catch.motion_viewport.hero"
+      "catch.screen.body_viewport"
     ],
-    "reason": "Owns effects driven by a caller-supplied Animation, including stationary-media reveal and flight scale. HeroViewport owns shared-element identity, gesture-enabled flight and optional shuttle selection; its ticket recipe delegates the effect here."
+    "reason": "Owns an entrance driven by its caller's Animation. A screen's viewport scrolls and never fades."
   }
 }

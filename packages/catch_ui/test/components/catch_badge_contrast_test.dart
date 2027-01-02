@@ -49,8 +49,6 @@ void main() {
                 tone: tone,
                 emphasis: emphasis,
               ),
-          const CatchBadge.optional(label: 'optional'),
-          const CatchBadge.optional(label: 'optional error', hasError: true),
           const CatchBadge.live(label: 'live'),
         ];
         await tester.pumpWidget(

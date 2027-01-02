@@ -5,12 +5,12 @@ import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_location_links.dart';
 import 'package:catch_events/domain/external_event.dart';
-import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
@@ -21,6 +21,7 @@ import 'package:catch_pages/event_map/event_map_view_model.dart'
         ExternalEventMapItem,
         hasEventMapPin,
         hasExternalEventMapPin;
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -103,22 +104,18 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     final hasDeviceLocation = deviceLocationState.value != null;
     final locationLoading = deviceLocationState.isLoading;
     final ringKm = exploreDistanceFilterKm(filters.distanceFilter);
-    final distanceValue = ringKm == null
-        ? l10n.exploreExploreMapScreenValueAnyDistance
-        : l10n.exploreExploreMapScreenValueDistanceKm(
-            distanceKm: ringKm.round(),
-          );
-    final distanceLabel = locationLoading
+    String distanceOf(ExploreDistanceFilter filter) =>
+        switch (exploreDistanceFilterKm(filter)) {
+          final km? => l10n.exploreExploreMapScreenValueDistanceKm(
+            distanceKm: km.round(),
+          ),
+          null => l10n.exploreExploreMapScreenValueAnyDistance,
+        };
+    final locationLabel = locationLoading
         ? l10n.exploreExploreMapScreenActionLocating
-        : hasDeviceLocation
-        ? l10n.exploreExploreMapScreenLabelDistance
         : l10n.exploreExploreMapScreenActionUseMyLocation;
-    final distanceSemantics = locationLoading
+    final locationSemantics = locationLoading
         ? l10n.exploreExploreMapScreenSemanticsLocating
-        : hasDeviceLocation
-        ? l10n.exploreExploreMapScreenSemanticsDistanceValue(
-            distance: distanceValue,
-          )
         : l10n.exploreExploreMapScreenSemanticsUseMyLocation;
     final emptyDistanceKm = ringKm?.round();
     final widerFilter = widerExploreMapDistanceFilter(filters.distanceFilter);
@@ -128,104 +125,126 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
 
     final selectedItem = _selectedItem(feed);
     final selectedExternal = _selectedExternal(feed);
-    // The picked Catch event: its date, title, organiser and place, the
-    // time, price and places left, then the way to its page and directions.
-    // An event hosted elsewhere names its source and links out.
-    final Widget? sheet;
+    // The picked event on a card: when, what, who and where, and what it
+    // costs, then the way to its page and directions to it. An event hosted
+    // elsewhere names its source and links out.
+    final Widget? card;
     if (selectedItem != null) {
       final event = selectedItem.event;
-      final start = event.localStartTime;
       final spots = event.capacityLimit > 0 ? event.spotsRemaining : null;
-      sheet = CatchSheet.contained(
+      final price = eventPriceLabel(
+        l10n,
+        event,
+        quotedPriceInPaise: selectedItem.availability?.quotedPriceInPaise,
+      );
+      card = EventMapCard(
         key: ValueKey<String>('explore-map-sheet-${event.id}'),
-        scrim: false,
-        overMap: true,
-        footer: CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          equal: true,
-          children: [
-            CatchButton(
-              key: const ValueKey<String>('explore-map-open'),
-              label: l10n.exploreMapSeeEvent,
-              fullWidth: true,
-              onPressed: () => _openEvent(event),
-            ),
-            CatchButton(
-              key: const ValueKey<String>('explore-map-directions'),
-              label: l10n.exploreMapDirections,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.directions, size: CatchIconSize.xs),
-              fullWidth: true,
-              onPressed: () => unawaited(
-                ref
-                    .read(externalLinkControllerProvider)
-                    .openExternal(directionsUriForEvent(event)),
-              ),
-            ),
-          ],
-        ),
-        child: CatchIndexRow(
-          title: event.title,
-          titleMaxLines: 2,
-          subtitle: [
+        when: exploreWhenLabel(l10n, event.localStartTime, now),
+        title: event.title,
+        lines: [
+          [
             selectedItem.organizer.name,
             event.locationName,
           ].where((part) => part.trim().isNotEmpty).join(' · '),
-          meta: [
-            EventFormatters.time(start),
-            eventPriceLabel(
-              l10n,
-              event,
-              quotedPriceInPaise: selectedItem.availability?.quotedPriceInPaise,
-            ),
-            if (spots != null && spots > 0)
-              l10n.exploreMapPlacesLeft(count: spots),
-          ].join(' · '),
-          date: CatchIndexRowDate(
-            day: EventFormatters.shortWeekday(start),
-            date: '${start.day}',
-            format: catchFormatForActivity(event.activityKind),
+          if (spots != null && spots > 0)
+            l10n.explorePriceWithPlaces(price: price, count: spots)
+          else
+            price,
+        ],
+        actions: [
+          CatchButton(
+            key: const ValueKey<String>('explore-map-open'),
+            label: l10n.exploreMapSeeEvent,
+            fullWidth: true,
+            onPressed: () => _openEvent(event),
           ),
-          onTap: () => _openEvent(event),
-          end: const CatchRowEnd.opens(),
-        ),
+          CatchButton(
+            key: const ValueKey<String>('explore-map-directions'),
+            label: l10n.exploreMapDirections,
+            variant: CatchButtonVariant.secondary,
+            leading: CatchIcon(CatchIcons.directions, size: CatchIconSize.xs),
+            fullWidth: true,
+            onPressed: () => unawaited(
+              ref
+                  .read(externalLinkControllerProvider)
+                  .openExternal(directionsUriForEvent(event)),
+            ),
+          ),
+        ],
       );
     } else if (selectedExternal != null) {
       final event = selectedExternal.event;
-      final start = event.startTime;
-      sheet = CatchSheet.contained(
+      card = EventMapCard(
         key: ValueKey<String>('explore-map-sheet-external-${event.id}'),
-        scrim: false,
-        overMap: true,
-        footer: CatchButton(
-          key: const ValueKey<String>('explore-map-open'),
-          label: l10n.exploreMapOpenSource(platform: event.platformLabel),
-          leading: CatchIcon(CatchIcons.openExternal, size: CatchIconSize.xs),
-          fullWidth: true,
-          onPressed: event.primaryExternalUri == null
-              ? null
-              : () => _openExternal(event),
+        when: exploreWhenLabel(
+          l10n,
+          event.localStartTime,
+          event.localTime(now),
         ),
-        child: CatchIndexRow(
-          title: event.title,
-          titleMaxLines: 2,
-          subtitle: l10n.exploreExternalSource(platform: event.platformLabel),
-          meta: [
-            exploreWhenLabel(l10n, start, now),
-            externalEventPriceLabel(l10n, event),
-          ].join(' · '),
-          date: CatchIndexRowDate(
-            day: EventFormatters.shortWeekday(start),
-            date: '${start.day}',
-            format: catchFormatForActivity(event.activityKind),
+        title: event.title,
+        lines: [
+          l10n.exploreExternalSource(platform: event.platformLabel),
+          externalEventPriceLabel(l10n, event),
+        ],
+        actions: [
+          CatchButton(
+            key: const ValueKey<String>('explore-map-open'),
+            label: l10n.exploreMapOpenSource(platform: event.platformLabel),
+            leading: CatchIcon(CatchIcons.openExternal, size: CatchIconSize.xs),
+            fullWidth: true,
+            onPressed: event.primaryExternalUri == null
+                ? null
+                : () => _openExternal(event),
           ),
-          onTap: null,
-          end: const CatchRowEnd.none(),
-        ),
+        ],
+      );
+    } else if (feed?.isEmpty ?? false) {
+      card = EventMapCard(
+        title: emptyDistanceKm != null
+            ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
+                distanceKm: emptyDistanceKm,
+              )
+            : filters.hasActiveFilters
+            ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
+            : l10n.exploreEmptyTitle(city: city.label),
+        lines: [
+          if (emptyDistanceKm != null)
+            l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
+              cityLabel: city.label,
+            )
+          else if (filters.hasActiveFilters)
+            l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
+          else
+            l10n.exploreEmptyMessage,
+        ],
+        actions: [
+          if (widerFilter != null && widerKm != null)
+            CatchButton(
+              label: l10n.exploreExploreMapScreenActionExpandToDistance(
+                distanceKm: widerKm,
+              ),
+              fullWidth: true,
+              onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
+            ),
+          if (emptyDistanceKm != null)
+            CatchButton(
+              label: l10n.exploreExploreMapScreenActionShowAll,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () =>
+                  unawaited(_applyDistanceFilter(ExploreDistanceFilter.any)),
+            )
+          else if (filters.hasActiveFilters)
+            CatchButton(
+              label: l10n.exploreExploreScreenLabelClearFilters,
+              fullWidth: true,
+              onPressed: () =>
+                  ref.read(exploreFiltersProvider.notifier).clear(),
+            ),
+        ],
       );
     } else {
-      sheet = null;
+      card = null;
     }
 
     void backToList() {
@@ -246,74 +265,33 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       },
       city: city.label,
     );
-    void changeDistance() {
-      if (!locationLoading) unawaited(_cycleDistance());
+    // Finding the guest starts with the nearest events.
+    void useLocation() {
+      if (locationLoading) return;
+      catchTransitionHaptic();
+      unawaited(
+        _applyDistanceFilter(
+          ringKm == null ? ExploreDistanceFilter.oneKm : filters.distanceFilter,
+        ),
+      );
     }
 
     const distanceKey = ValueKey<String>('explore-map-distance');
-    final distancePill = CatchTooltip(
-      message: distanceSemantics,
-      mode: CatchTooltipMode.silent,
-      child: CatchButton.floating(
-        key: distanceKey,
-        icon: CatchIcons.nearMe,
-        // A set distance speaks for itself; "Any" alone does not.
-        label: hasDeviceLocation && !locationLoading && ringKm != null
-            ? distanceValue
-            : distanceLabel,
-        value: hasDeviceLocation && ringKm == null ? distanceValue : null,
-        semanticsLabel: distanceSemantics,
-        onPressed: changeDistance,
-      ),
-    );
-    final emptyState = feed?.isEmpty != true
+    final distanceMenu = !hasDeviceLocation
         ? null
-        : CatchEmptyState(
-            surface: true,
-            variant: CatchEmptyStateVariant.inline,
-            icon: emptyDistanceKm != null ? CatchIcons.nearMe : CatchIcons.map,
-            title: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
-                    distanceKm: emptyDistanceKm,
-                  )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
-                : l10n.exploreEmptyTitle(city: city.label),
-            message: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
-                    cityLabel: city.label,
-                  )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
-                : l10n.exploreEmptyMessage,
-            actions: [
-              if (widerFilter != null && widerKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionExpandToDistance(
-                    distanceKm: widerKm,
-                  ),
-                  size: CatchButtonSize.md,
-                  onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
-                ),
-              if (emptyDistanceKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionShowAll,
-                  size: CatchButtonSize.md,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => unawaited(
-                    _applyDistanceFilter(ExploreDistanceFilter.any),
-                  ),
-                )
-              else if (filters.hasActiveFilters)
-                CatchButton(
-                  label: l10n.exploreExploreScreenLabelClearFilters,
-                  size: CatchButtonSize.md,
-                  onPressed: () =>
-                      ref.read(exploreFiltersProvider.notifier).clear(),
-                ),
+        : CatchToolMenu<ExploreDistanceFilter>.floating(
+            key: distanceKey,
+            icon: CatchIcons.nearMe,
+            options: [
+              for (final filter in ExploreDistanceFilter.values)
+                CatchOption(value: filter, label: distanceOf(filter)),
             ],
+            selected: filters.distanceFilter,
+            semanticsLabel: l10n.exploreExploreMapScreenSemanticsDistanceValue(
+              distance: distanceOf(filters.distanceFilter),
+            ),
+            onChanged: (filter) => unawaited(_applyDistanceFilter(filter)),
           );
-
     final wide =
         CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) ==
         CatchWindowSize.expanded;
@@ -342,11 +320,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       CatchSpacing.s2,
       CatchSpacing.s2,
     );
-    final emptyInset = CatchInsets.contentHorizontal.copyWith(
-      top: CatchSpacing.s4,
-      bottom: chromePadding.bottom,
-    );
-
+    final mapRead = catchAsyncStateFromAsyncValue(map).value != null;
     final overlay = wide
         ? Stack(
             children: [
@@ -357,11 +331,27 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     top: CatchSpacing.s4,
                     bottom: 0,
                   ),
-                  child: distancePill,
+                  child: !mapRead
+                      ? null
+                      : distanceMenu ??
+                            CatchTooltip(
+                              message: locationSemantics,
+                              mode: CatchTooltipMode.silent,
+                              child: CatchButton.floating(
+                                key: distanceKey,
+                                icon: CatchIcons.nearMe,
+                                label: locationLabel,
+                                semanticsLabel: locationSemantics,
+                                onPressed: useLocation,
+                              ),
+                            ),
                 ),
               ),
-              if (emptyState != null)
-                Align(alignment: Alignment.bottomCenter, child: emptyState),
+              if (card != null)
+                Align(
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: Padding(padding: CatchInsets.content, child: card),
+                ),
             ],
           )
         : Stack(
@@ -378,64 +368,55 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: CatchInsets.contentHorizontal,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        spacing: CatchSpacing.s2,
-                        children: [
-                          if (catchAsyncStateFromAsyncValue(map).value != null)
+                    // Nothing to move or measure until there is a map.
+                    if (mapRead)
+                      Padding(
+                        padding: CatchInsets.contentHorizontal,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          spacing: CatchSpacing.s2,
+                          children: [
                             CatchIconAction(
                               key: const ValueKey<String>(
                                 'explore-map-overview',
                               ),
                               variant: CatchIconActionVariant.float,
-                              borderRadius: CatchRadius.pill,
                               tooltip: l10n
                                   .eventsEventPinsMapTooltipShowAllEventsAndDistance,
                               onPressed: () =>
                                   setState(() => _overviewRequest += 1),
                               child: CatchIcon(CatchIcons.fitToView),
                             ),
-                          // The glyph alone asks for the location; once it is
-                          // known the pill always shows the distance a tap
-                          // changes.
-                          if (hasDeviceLocation)
-                            distancePill
-                          else
-                            Semantics(
-                              container: true,
-                              button: true,
-                              enabled: true,
-                              label: distanceSemantics,
-                              excludeSemantics: true,
-                              onTap: changeDistance,
-                              child: CatchIconAction(
-                                key: distanceKey,
-                                variant: CatchIconActionVariant.float,
-                                borderRadius: CatchRadius.pill,
-                                tooltip: distanceLabel,
-                                onPressed: changeDistance,
-                                child: CatchIcon(CatchIcons.nearMe),
-                              ),
-                            ),
-                        ],
+                            // The glyph alone asks for the location; once it is
+                            // known the menu names the distance.
+                            distanceMenu ??
+                                Semantics(
+                                  container: true,
+                                  button: true,
+                                  enabled: true,
+                                  label: locationSemantics,
+                                  excludeSemantics: true,
+                                  onTap: useLocation,
+                                  child: CatchIconAction(
+                                    key: distanceKey,
+                                    variant: CatchIconActionVariant.float,
+                                    tooltip: locationLabel,
+                                    onPressed: useLocation,
+                                    child: CatchIcon(CatchIcons.nearMe),
+                                  ),
+                                ),
+                          ],
+                        ),
                       ),
-                    ),
                     // The sheet floats 8 in from the edges; 8 more lines it up
                     // with the controls above it.
-                    if (sheet != null)
+                    if (card != null)
                       Flexible(
                         child: SingleChildScrollView(
+                          // The map beside it keeps its taps and drags.
+                          hitTestBehavior: HitTestBehavior.deferToChild,
                           padding: sheetInset,
-                          child: sheet,
-                        ),
-                      )
-                    else if (emptyState != null)
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: emptyInset,
-                          child: emptyState,
+                          child: card,
                         ),
                       )
                     else
@@ -450,17 +431,9 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       viewModel: map,
       deviceLocation: deviceLocationAsync,
       distanceRingRadiusKm: ringKm,
-      distanceRingLabel: ringKm == null
-          ? null
-          : l10n.exploreExploreMapScreenLabelWithinDistance(
-              distanceKm: ringKm.round(),
-            ),
-      distanceRingSemanticHint: l10n.exploreExploreMapScreenHintChangeDistance,
-      onDistanceRingTapped: () => unawaited(_cycleDistance()),
       showOverviewControl: wide,
       overviewRequest: _overviewRequest,
       chromePadding: wide ? EdgeInsets.zero : chromePadding,
-      preserveCanvasWhenEmpty: true,
       selectedEventId: _selectedId,
       overlay: overlay,
       onRetry: () => ref.retryFailedReads(
@@ -482,16 +455,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                 ],
               )
             : body,
-        // On a phone the card sits in the column under the map's controls.
-        overlay: wide ? sheet : null,
       ),
     );
-  }
-
-  Future<void> _cycleDistance() async {
-    catchTransitionHaptic();
-    final current = ref.read(exploreFiltersProvider).distanceFilter;
-    await _applyDistanceFilter(nextExploreMapDistanceFilter(current));
   }
 
   Future<void> _applyDistanceFilter(ExploreDistanceFilter filter) async {
@@ -500,18 +465,10 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         .applyDistanceFilter(filter);
     if (!mounted || failure == null) return;
     final l10n = context.l10n;
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
+    final canOpenSettings = exploreLocationNeedsSettings(failure);
     showCatchNotice(
       context,
-      switch (failure) {
-        DeviceLocationFailure.servicesDisabled =>
-          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-        DeviceLocationFailure.permissionDeniedForever =>
-          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
-      },
+      exploreLocationFailureMessage(l10n, failure),
       actionLabel: canOpenSettings
           ? l10n.exploreExploreMapScreenActionOpenSettings
           : null,
@@ -596,19 +553,6 @@ EventMapViewModel exploreMapViewModelFromFeed(ExploreFeedViewModel feed) {
     pinnedItems: List.unmodifiable(items),
     externalPinnedItems: List.unmodifiable(externalPinnedItems),
   );
-}
-
-@visibleForTesting
-ExploreDistanceFilter nextExploreMapDistanceFilter(
-  ExploreDistanceFilter current,
-) {
-  return switch (current) {
-    ExploreDistanceFilter.any => ExploreDistanceFilter.oneKm,
-    ExploreDistanceFilter.oneKm => ExploreDistanceFilter.threeKm,
-    ExploreDistanceFilter.threeKm => ExploreDistanceFilter.fiveKm,
-    ExploreDistanceFilter.fiveKm => ExploreDistanceFilter.tenKm,
-    ExploreDistanceFilter.tenKm => ExploreDistanceFilter.any,
-  };
 }
 
 @visibleForTesting

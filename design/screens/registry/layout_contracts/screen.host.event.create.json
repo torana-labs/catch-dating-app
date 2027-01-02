@@ -15,8 +15,8 @@
       "routes": [
         "hostCreateEventScreen"
       ],
-      "file": "apps/host/lib/create/create_screen.dart",
-      "symbol": "_CreateScreenState",
+      "file": "apps/host/lib/create/create_whats_left_screen.dart",
+      "symbol": "CreateWhatsLeftScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
@@ -28,6 +28,28 @@
       ],
       "file": "apps/host/lib/create/widgets/create_step_layout.dart",
       "symbol": "CreateStepLayout",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "hostCreateEventScreen"
+      ],
+      "file": "apps/host/lib/create/create_share_screen.dart",
+      "symbol": "CreateShareScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "hostCreateEventScreen"
+      ],
+      "file": "apps/host/lib/create/create_editor_screen.dart",
+      "symbol": "CreateEditorScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

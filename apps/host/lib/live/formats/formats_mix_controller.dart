@@ -1,6 +1,7 @@
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -101,7 +102,7 @@ HostFormatsMixState hostFormatsMixState({
   final active = steps.isEmpty
       ? 0
       : plan.activeStepIndex.clamp(0, steps.length - 1);
-  var startsAt = event.startTime;
+  var startsAt = event.localStartTime;
   for (final step in steps.take(active)) {
     startsAt = startsAt.add(Duration(minutes: step.durationMinutes));
   }

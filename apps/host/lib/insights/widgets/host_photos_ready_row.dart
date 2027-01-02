@@ -11,31 +11,36 @@ class HostPhotosReadyRow extends StatelessWidget {
     super.key,
     required this.notice,
     required this.onTell,
+    this.telling = false,
   });
 
   final EventPhotosReadyNotice notice;
 
-  /// Null while guests are being told.
-  final VoidCallback? onTell;
+  final VoidCallback onTell;
+
+  /// Guests are being told.
+  final bool telling;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final toldAt = notice.toldAt;
-    return CatchIndexRow(
-      icon: CatchIcons.send,
+    if (toldAt != null) {
+      return CatchFactRow(
+        label: l10n.hostPhotosReadyTold(
+          date: EventFormatters.shortDate(toldAt),
+        ),
+        value: null,
+      );
+    }
+    return CatchTaskRow.action(
       title: l10n.hostPhotosReadyTitle,
-      titleMaxLines: 3,
-      subtitle: toldAt == null
-          ? l10n.hostPhotosReadyBody
-          : l10n.hostPhotosReadyTold(date: EventFormatters.shortDate(toldAt)),
-      onTap: null,
-      end: toldAt == null
-          ? CatchRowEnd.action(
-              label: l10n.hostPhotosReadySend,
-              onPressed: onTell,
-            )
-          : const CatchRowEnd.none(),
+      support: l10n.hostPhotosReadyBody,
+      action: CatchRowEndAction(
+        label: l10n.hostPhotosReadySend,
+        busy: telling,
+        onPressed: onTell,
+      ),
     );
   }
 }

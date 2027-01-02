@@ -163,9 +163,11 @@ export async function deliverProgramReminder(params: {
     moment, run, facts, recipient, action, now());
   let messageId = programDeliveryMessageId(candidate);
   let existing = await outbox.get(messageId);
-  // An earlier run already carried this message. Send it again only if that
-  // copy never left, and close that copy first so it no longer can.
-  while (existing && existing.intent.workflow.runId !== run.runId) {
+  // An earlier run already carried this message, or this run did before the
+  // moment was paused or edited. Send it again only if that copy never left,
+  // and close that copy first so it no longer can.
+  while (existing && (existing.intent.workflow.runId !== run.runId ||
+      existing.intent.instructionRevision !== moment.revision)) {
     if (mayHaveGoneOut(existing) || candidate.revision >= MAX_REPLACEMENTS) {
       return {kind: "suppressed", reason: "superseded"};
     }

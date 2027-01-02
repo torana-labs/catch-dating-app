@@ -16,28 +16,22 @@ class OrganizerNotesSection extends StatelessWidget {
     final l10n = context.l10n;
     return CatchSection(
       title: l10n.organizerPageNotes,
-      dividers: CatchSectionPlacement.none,
+      dividers: CatchSectionPlacement.spaced,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            for (final note in notes)
-              CatchSurface(
-                key: ValueKey<String>('organizer-note-${note.id}'),
-                child: CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    CatchText(note.text),
-                    CatchText(
-                      organizerNoteDetail(note, l10n),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
+        for (final note in notes)
+          CatchSurface(
+            key: ValueKey<String>('organizer-note-${note.id}'),
+            child: CatchStack(
+              children: [
+                CatchText(note.text),
+                CatchText(
+                  organizerNoteDetail(note, l10n),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
-              ),
-          ],
-        ),
+              ],
+            ),
+          ),
       ],
     );
   }

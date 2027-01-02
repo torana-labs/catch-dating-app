@@ -31,16 +31,11 @@ class HostProgramAlertBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         if (error case final error?)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.error,
-            body: error,
-          ),
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
         if (nobodyGetsIt && duty != null)
           CatchNotice.inline(
             key: const ValueKey<String>('host-programme-alert-nobody'),
             tone: CatchNoticeTone.warning,
-            icon: CatchIcons.error,
             body: l10n.hostProgramAlertNobody(
               duty: programDutyLabel(l10n, duty),
             ),
@@ -49,15 +44,13 @@ class HostProgramAlertBody extends StatelessWidget {
           title: l10n.hostProgramMessageWhat,
           note: l10n.hostProgramAlertBody,
           children: [
-            CatchIndexRow(
-              title: alert.title,
-              subtitle: switch (alert.trigger) {
-                final trigger? => hostProgramAlertWhen(l10n, trigger),
-                null => null,
-              },
-              meta: hostProgramAlertAudience(l10n, alert),
-              end: const CatchRowEnd.none(),
-              onTap: null,
+            CatchFactRow(
+              label: alert.title,
+              value: [
+                if (alert.trigger case final trigger?)
+                  hostProgramAlertWhen(l10n, trigger),
+                hostProgramAlertAudience(l10n, alert),
+              ].join('\n'),
             ),
           ],
         ),
@@ -69,7 +62,6 @@ class HostProgramAlertBody extends StatelessWidget {
                 key: ValueKey<String>(
                   'host-programme-alert-level-${level.name}',
                 ),
-                contractExemption: 'Staff alert level.',
                 title: switch (level) {
                   ProgramAlertLevel.info => l10n.hostMomentSeverityInfo,
                   ProgramAlertLevel.warning => l10n.hostMomentSeverityWarning,

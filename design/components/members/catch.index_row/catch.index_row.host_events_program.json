@@ -22,6 +22,6 @@
     "comparedWith": [
       "catch.index_row"
     ],
-    "reason": "Binds a program to the system row beside its own functions and ordinary events. CatchIndexRow owns the row anatomy, density and tap target; this member adds no layout or painting of its own."
+    "reason": "Binds a program to the system row beside its own functions and ordinary events. CatchIndexRow owns the row anatomy and tap target; this member adds no layout or painting of its own."
   }
 }

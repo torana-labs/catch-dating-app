@@ -27,7 +27,7 @@ export function EventSenderPreferencesCard({state, navigation, enable, disable, 
       {state.kind === "loading" ? <CatchSkeleton count={2} label={copy.loading} shape="rows" /> : null}
       {state.kind === "error" ? <>
         <Status error message={copy.loadFailed} />
-        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={navigating(refresh)} size="md" variant="secondary" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={navigating(refresh)} variant="secondary" /></CatchStack>
       </> : null}
       {state.kind === "ready" ? <>
         <CatchStack gap={2}>
@@ -42,22 +42,22 @@ export function EventSenderPreferencesCard({state, navigation, enable, disable, 
         {state.view.preference !== "notSet" ? <Status message={
           state.view.preference === "enabled" ? copy.enabled :
             state.view.preference === "disabled" ? copy.disabled : copy.expired} /> : null}
-        {state.uncertain ? <CatchStack align="start"><CatchButton label={copy.retry} onPressed={retry} size="md" /></CatchStack> :
+        {state.uncertain ? <CatchStack align="start"><CatchButton label={copy.retry} onPressed={retry} /></CatchStack> :
           state.view.preference === "enabled" ?
             <CatchStack align="start"><CatchButton label={state.pending ? copy.saving : copy.turnOff}
-              onPressed={disable} size="md" status={state.pending ? "loading" : "idle"} variant="secondary" /></CatchStack> :
+              onPressed={disable} status={state.pending ? "loading" : "idle"} variant="secondary" /></CatchStack> :
             !state.earlier && state.view.canEnable ?
               <CatchStack align="start"><CatchButton label={state.pending ? copy.saving : copy.turnOn}
-                onPressed={enable} size="md" status={state.pending ? "loading" : "idle"} /></CatchStack> :
+                onPressed={enable} status={state.pending ? "loading" : "idle"} /></CatchStack> :
               !state.earlier ? <CatchText as="p" tone="secondary" variant="body-small">{unavailableText}</CatchText> : null}
         {state.notice ? <Status error={state.uncertain || state.notice === copy.rejected ||
           state.notice === copy.changed} message={state.notice} /> : null}
       </> : null}
       <CatchStack direction="row" gap={8} wrap>
-        {navigation.showEarlier ? <CatchButton label={copy.manageEarlier} onPressed={navigating(manageEarlier)} size="md" variant="secondary" /> : null}
-        {navigation.showPrevious ? <CatchButton label={copy.previousSender} onPressed={navigating(previous)} size="md" variant="secondary" /> : null}
-        {navigation.showNext ? <CatchButton label={copy.nextSender} onPressed={navigating(() => void next())} size="md" variant="secondary" /> : null}
-        {navigation.showCurrent ? <CatchButton label={copy.backToCurrent} onPressed={navigating(current)} size="md" variant="secondary" /> : null}
+        {navigation.showEarlier ? <CatchButton label={copy.manageEarlier} onPressed={navigating(manageEarlier)} size="sm" variant="secondary" /> : null}
+        {navigation.showPrevious ? <CatchButton label={copy.previousSender} onPressed={navigating(previous)} size="sm" variant="secondary" /> : null}
+        {navigation.showNext ? <CatchButton label={copy.nextSender} onPressed={navigating(() => void next())} size="sm" variant="secondary" /> : null}
+        {navigation.showCurrent ? <CatchButton label={copy.backToCurrent} onPressed={navigating(current)} size="sm" variant="secondary" /> : null}
       </CatchStack>
     </CatchStack>
   </CatchGroundCard>;

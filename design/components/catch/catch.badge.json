@@ -31,8 +31,7 @@
     "file": "packages/catch_ui/lib/src/components/catch_badge.dart",
     "constructors": [
       "CatchBadge",
-      "CatchBadge.live",
-      "CatchBadge.optional"
+      "CatchBadge.live"
     ]
   },
   "react": {
@@ -59,7 +58,6 @@
             "solid",
             "live",
             "privacy",
-            "optional-field",
             "system-solid",
             "system-format",
             "system-dot",
@@ -230,7 +228,6 @@
       "live",
       "privacy",
       "truncated",
-      "optional-field",
       "system-tones",
       "system-solid",
       "system-format",
@@ -311,7 +308,7 @@
   "surfaceComparisons": [
     {
       "entry": "website:shared_note_card",
-      "reason": "One note from an organizer's team on their public page. It composes catch.badge to say the note is pinned; the card itself is the note's date, words, optional photo and optional link on a tile, not a status label."
+      "reason": "One note from an organizer's team on their public page. It composes catch.badge to say the note is pinned; the card itself is the note's date and words on a tile, not a status label."
     }
   ],
   "system": {
