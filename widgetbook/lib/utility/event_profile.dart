@@ -3,7 +3,7 @@ import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
-import 'package:catch_pages/chat/event_profile_editor.dart';
+import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

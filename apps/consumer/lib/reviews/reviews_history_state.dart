@@ -37,14 +37,9 @@ final class ReviewsHistoryEmpty extends ReviewsHistoryState {
 enum ReviewsHistoryRetryTarget { profile, reviews }
 
 final class ReviewsHistoryError extends ReviewsHistoryState {
-  const ReviewsHistoryError({
-    required this.title,
-    required this.message,
-    required this.retryTarget,
-  });
+  const ReviewsHistoryError({required this.error, required this.retryTarget});
 
-  final String title;
-  final String message;
+  final Object error;
   final ReviewsHistoryRetryTarget retryTarget;
 }
 

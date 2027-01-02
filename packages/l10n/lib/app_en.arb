@@ -6690,20 +6690,6 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
-  "@reviewsReviewsHistoryScreenTitleSignInToSee": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_screen"
-  },
-  "reviewsReviewsHistoryScreenMessageYourPastEventReviews": "Reviews you write show up here.",
-  "@reviewsReviewsHistoryScreenMessageYourPastEventReviews": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_screen"
-  },
   "reviewsReviewsHistoryScreenTitleReviewHistory": "Your reviews",
   "@reviewsReviewsHistoryScreenTitleReviewHistory": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
@@ -9333,20 +9319,6 @@
   "reviewsReviewsHistoryViewModelTitleReviewsUnavailable": "Your reviews didn’t load",
   "@reviewsReviewsHistoryViewModelTitleReviewsUnavailable": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_view_model"
-  },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": "Try again in a moment.",
-  "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_view_model"
-  },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": "Try again in a moment.",
-  "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
@@ -18806,6 +18778,8 @@
   "@messagingPermissionsStopPurpose": {"description": "Withdraw one WhatsApp purpose while leaving other purposes unchanged.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsStopShort": "Stop",
   "@messagingPermissionsStopShort": {"description": "WhatsApp permissions: the small button at the end of one kind of message. A screen reader hears messagingPermissionsStopPurpose.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsStopAll": "Stop all",
+  "@messagingPermissionsStopAll": {"description": "On the row of an organizer that sends several kinds of WhatsApp message: stops them all.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.messaging_permissions"},
   "messagingPermissionsRefresh": "Refresh permissions",
   "@messagingPermissionsRefresh": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsSettingsHelp": "Choose who can send you updates: Outmore, and each organizer.",
