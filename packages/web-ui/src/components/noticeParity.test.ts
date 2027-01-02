@@ -11,7 +11,6 @@ const notice = read("../../../catch_ui/lib/src/components/catch_notice.dart");
 const errorState = read("../../../catch_ui/lib/src/components/catch_error_state.dart");
 const stateLayout = read("../../../catch_ui/lib/src/components/catch_state_layout.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const toneDart = read("../../../catch_ui/lib/src/components/catch_notice_tone.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const iconRoles = JSON.parse(read("../../../../design/tokens/catch.icons.json")) as {roles: Record<string, {glyph: string}>};
@@ -161,8 +160,6 @@ describe("CatchErrorState parity", () => {
     expect(errorTs).toContain(`maxLines={${lines}}`);
     const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
     expect(errorCss).toContain(`max-width: ${width}px;`);
-    expect(stateLayout).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
-    expect(errorCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
     expect(errorState).toMatch(/CatchErrorStateMode\.compact\s+\? CatchSpacing\.s4\s+: CatchSpacing\.s5/);
     expect(errorCss).toContain('.error[data-mode="compact"] { padding: var(--catch-space-s4); }');
   });

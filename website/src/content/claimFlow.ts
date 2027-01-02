@@ -11,7 +11,7 @@ export const claimFlowCopy = {
     kicker: "For organizers",
     title: "Claim your page.",
     body: `If you run events, ${brand.name} may already have a page for your club or venue, made from its public events. Find it, sign in with your phone and prove it’s yours. It’s free.`,
-    search: {label: "Search for your page", placeholder: "Name, activity or city", clear: "Clear {query}", close: "Close search"},
+    search: {label: "Search for your page", placeholder: "Name, activity or city", clear: "Clear {query}"},
     resultsTitle: "Pages you can claim",
     matchesTitle: "Matches for “{query}”",
     row: "{category} · {city}",

@@ -13,7 +13,7 @@
     "InfoRow",
     "DetailRow"
   ],
-  "summary": "One passive fact: an icon and its label. The web sets a record's facts in a grid or a dot-separated line.",
+  "summary": "One passive fact: an icon and its label. The web sets a record's facts in a grid.",
   "dart": {
     "symbol": "CatchMetaRow",
     "file": "packages/catch_ui/lib/src/components/catch_meta_row.dart",
@@ -68,24 +68,12 @@
         "notes": "Web only: the facts, each with a label, value, tone, href and width."
       },
       {
-        "name": "recipe",
-        "type": "enum",
-        "required": false,
-        "default": "grid",
-        "tsType": "\"grid\" | \"flow\"",
-        "values": [
-          "grid",
-          "flow"
-        ],
-        "notes": "Web only: label over value in columns, or one dot-separated line."
-      },
-      {
         "name": "columns",
         "type": "number",
         "required": false,
         "default": 2,
         "tsType": "number",
-        "notes": "Web only: how many columns the grid takes."
+        "notes": "Web only: how many columns the facts take."
       }
     ],
     "states": [
@@ -153,7 +141,7 @@
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, and the text. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     }
   ],
   "react": {
@@ -166,13 +154,12 @@
       "exportName": "Contract",
       "states": [
         "grid",
-        "flow",
         "tones",
         "link",
         "wide"
       ]
     },
-    "notes": "Design system v15 MetaRow: a record's facts as label over value in columns (folding to one on phones), or the flow recipe's dot-separated line. Entries carry tone, href and wide."
+    "notes": "Design system v15 MetaRow: a record's facts as label over value in columns (folding to one on phones). Entries carry tone, href and wide."
   },
   "system": {
     "name": "MetaRow",

@@ -2,9 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
-import {CatchDateTile} from "./CatchDateTile";
 import {CatchStack} from "./CatchStack";
-import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchSkeleton} from "./CatchSkeleton";
 import {CatchText} from "./CatchText";
 
@@ -30,25 +28,15 @@ function States() {
   return (
     <CatchStack columns={3}>
       <State label="card"><CatchSkeleton shape="card" /></State>
-      <State label="box"><CatchSkeleton height={72} radius={14} shape="box" width={72} /></State>
+      <State label="box"><CatchSkeleton height={72} shape="box" width={72} /></State>
       <State label="text"><CatchSkeleton shape="text" width="70%" /></State>
-      <State label="text-block"><CatchSkeleton lines={3} shape="textBlock" /></State>
-      <State label="derived-content">
-        <CatchSkeleton shape="content">
-          <CatchIndexRow
-            leading={<CatchDateTile dateTime="2026-11-02" day="2" ground="paper" month="Nov" weekday="Sun" />}
-            subtitle="Loading location"
-            title="Loading event"
-          />
-        </CatchSkeleton>
-      </State>
+      <State label="rows"><CatchSkeleton count={3} label="Loading events" shape="rows" /></State>
     </CatchStack>
   );
 }
 
 /**
- * catch.skeleton on the web: every shape and paint derived from a real event
- * row. No board capture shows a loading state.
+ * catch.skeleton on the web: every shape, and a list of rows. No board capture shows a loading state.
  */
 export const Contract: Story = {
   render: () => (

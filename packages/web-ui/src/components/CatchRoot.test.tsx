@@ -26,17 +26,10 @@ describe("CatchRoot", () => {
   });
 
   it("maps night to the sheet's dark theme and the night ground", () => {
-    render(<CatchRoot format="nightsOut" register="quiet" size="expanded" theme="night"><Probe /></CatchRoot>);
+    render(<CatchRoot format="nightsOut" size="expanded" theme="night"><Probe /></CatchRoot>);
     const root = screen.getByTestId("probe").parentElement!;
-    expect(root.dataset).toMatchObject({catchTheme: "dark", format: "nightsOut", register: "quiet", size: "expanded"});
-    expect(screen.getByTestId("probe").textContent).toBe("night quiet expanded night nightsOut false");
-  });
-
-  it("passes className and style through", () => {
-    render(<CatchRoot className="page" style={{minHeight: 10}}><Probe /></CatchRoot>);
-    const root = screen.getByTestId("probe").parentElement!;
-    expect(root.className).toContain("page");
-    expect(root.style.minHeight).toBe("10px");
+    expect(root.dataset).toMatchObject({catchTheme: "dark", format: "nightsOut", size: "expanded"});
+    expect(screen.getByTestId("probe").textContent).toBe("night app expanded night nightsOut false");
   });
 
   it("leaves the size class to the stylesheet on the server and in the first client render", () => {

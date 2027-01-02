@@ -34,9 +34,6 @@
         "empty",
         "filled",
         "focused",
-        "disabled",
-        "collapsed",
-        "expanded",
         "large-text"
       ],
       "flutterStates": [
@@ -62,7 +59,7 @@
         }
       ]
     },
-    "notes": "Flutter's search is always open, which is the web's recipe=\"field\". The web's recipe=\"expanding\" has no twin in the apps. copy carries the localized search label and clear tooltip that Flutter reads from its localizations, and a close label on the web alone. Explore, the claim page and the city picker use the field recipe."
+    "notes": "Always open, as in the apps. copy carries the localized search label and clear tooltip that Flutter reads from its localizations. Explore, the claim page and the city picker use it."
   },
   "design": {
     "figma": {

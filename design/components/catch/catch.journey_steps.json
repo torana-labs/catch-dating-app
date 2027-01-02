@@ -33,12 +33,11 @@
       "states": [
         "numbered-trace",
         "titles-only",
-        "accented",
         "timed",
         "dark"
       ]
     },
-    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. Markers, such as a time, and tags are web only. accent is a CSS colour; the caller picks one that reads on its ground."
+    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. Markers, such as a time, and tags are web only. Numbers, nodes and tags take the theme primary."
   },
   "design": {
     "figma": {
@@ -65,14 +64,6 @@
         "dartType": "List<CatchStepRowData>",
         "tsType": "CatchStepRowData[]",
         "notes": "Each step has a title and a body. Marker and tag are web only."
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Web only: Flutter's numbers take the theme primary."
       }
     ],
     "states": [

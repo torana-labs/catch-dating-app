@@ -217,7 +217,7 @@
         "on-tile"
       ]
     },
-    "notes": "The system Slider under the Flutter symbol: one value, or a [low, high] range, over native range inputs (arrow keys step, values announced). React takes the system props (min, max, step, value, defaultValue, onChange, label), not Flutter's values/onChanged pair."
+    "notes": "The system Slider under the Flutter symbol: one value, or a [low, high] range, over native range inputs (arrow keys step, values announced). React takes the system props (min, max, step, value, onChange, label), not Flutter's values/onChanged pair."
   },
   "system": {
     "name": "Slider",

@@ -1500,12 +1500,11 @@
         "status": "planned",
         "states": [
           "split",
-          "photo",
           "proof",
           "phone"
         ]
       },
-      "notes": "Website T4 under D18: the kit's KitHero and KitPhotoHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page."
+      "notes": "Website T4 under D18: the kit's KitHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page."
     },
     {
       "id": "shared_offer_bar",
@@ -5288,7 +5287,7 @@
           "hero"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-251). The organizer page's identity: a cover photo or ground, a logo over its foot, the name with an optional verified seal that stays with its last word, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout runs the cover across the content width, puts a kicker over the name, sets the actions across from the copy, and sets the heading in the color when there is no photo (website.profile.* tokens)."
+      "notes": "Website T4 under D18 (CAT-251). The organizer page's identity: a cover photo or ground, a logo over its foot, the name with an optional verified seal that stays with its last word, a tag, the headline, a stats line and the caller's actions. The hero layout runs the cover across the content width, puts a kicker over the name, sets the actions across from the copy, and sets the heading in the color when there is no photo (website.profile.* tokens)."
     },
     {
       "id": "shared_ground_card",
@@ -5375,9 +5374,6 @@
           "row",
           "verified",
           "unverified",
-          "owner-reply",
-          "reply-action",
-          "unclaimed-note",
           "card",
           "card-verified",
           "card-unverified",
@@ -5385,7 +5381,7 @@
           "board-reference-cards"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The home page's quote card; the organizer and event pages draw reviews as rows (PublicPageReviewRow)."
+      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified) and the text. The home page's quote card; the organizer and event pages draw reviews as rows (PublicPageReviewRow)."
     },
     {
       "id": "shared_photo_tile",
@@ -5415,13 +5411,11 @@
         "states": [
           "photo",
           "ground",
-          "figure",
           "phone-size",
-          "board-reference",
-          "placeholder"
+          "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe."
+      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile has only a small title and a caption, so it is not a CatchPoster recipe."
     },
     {
       "id": "shared_video_embed",
@@ -5451,7 +5445,7 @@
           "playing"
         ]
       },
-      "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video."
+      "notes": "One YouTube or Vimeo video as a still with a play button, its source on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video."
     },
     {
       "id": "shared_note_card",
@@ -5475,7 +5469,7 @@
           "plain"
         ]
       },
-      "notes": "One note from an organizer's team on their page: when it was posted, whether it is pinned, and the note, with an optional photo and link. The Host app shows the same notes with its own rows."
+      "notes": "One note from an organizer's team on their page: when it was posted, whether it is pinned, and the note. The Host app shows the same notes with its own rows."
     },
     {
       "id": "shared_qr_code",
@@ -5719,7 +5713,6 @@
         "states": [
           "column",
           "centered",
-          "row",
           "page-headline",
           "compact"
         ]
@@ -5755,7 +5748,6 @@
           "trail",
           "current-only",
           "on-ink",
-          "on-ground",
           "phone-wrap"
         ]
       },
@@ -5792,8 +5784,6 @@
         "states": [
           "closed",
           "open",
-          "current-section",
-          "end-aligned",
           "on-ink",
           "sections"
         ]

@@ -3,21 +3,16 @@
 import {useEffect, useRef, type PointerEvent} from "react";
 import styles from "./CatchStepper.module.css";
 
-/** Flutter's `CatchStepper`: each step is clamped to `min` and `max`. */
+/** Flutter's `CatchStepper`: steps by one, clamped to `min` and `max`. */
 export interface CatchStepperProps {
   /** Accessible name of the minus control, such as "One fewer place". */
   decreaseSemanticLabel: string;
   enabled?: boolean;
   /** Accessible name of the plus control, such as "One more place". */
   increaseSemanticLabel: string;
-  /** Web only: the id of visible text that names the stepper as a group. */
-  labelledBy?: string;
   max?: number;
   min?: number;
   onChanged?: (value: number) => void;
-  step?: number;
-  /** Shown after the number, such as "km". */
-  unit?: string;
   value: number;
   /** Formats the value instead of the default number text. */
   valueLabelBuilder?: (value: number) => string;
@@ -107,26 +102,22 @@ export function CatchStepper({
   decreaseSemanticLabel,
   enabled = true,
   increaseSemanticLabel,
-  labelledBy,
   max,
   min,
   onChanged,
-  step = 1,
-  unit,
   value,
   valueLabelBuilder,
 }: CatchStepperProps) {
   let decrease: (() => void) | undefined;
   let increase: (() => void) | undefined;
   if (enabled && onChanged) {
-    if (min === undefined || value > min) decrease = () => onChanged(stepperNextValue(value, -step, min, max));
-    if (max === undefined || value < max) increase = () => onChanged(stepperNextValue(value, step, min, max));
+    if (min === undefined || value > min) decrease = () => onChanged(stepperNextValue(value, -1, min, max));
+    if (max === undefined || value < max) increase = () => onChanged(stepperNextValue(value, 1, min, max));
   }
-  const number = valueLabelBuilder?.(value) ?? String(value);
   return (
-    <div aria-labelledby={labelledBy} className={styles.stepper} data-catch-stepper="" role={labelledBy ? "group" : undefined}>
+    <div className={styles.stepper} data-catch-stepper="">
       <RepeatButton direction="decrease" label={decreaseSemanticLabel} onStep={decrease} />
-      <span aria-live="polite" className={styles.value}>{unit ? `${number} ${unit}` : number}</span>
+      <span aria-live="polite" className={styles.value}>{valueLabelBuilder?.(value) ?? String(value)}</span>
       <RepeatButton direction="increase" label={increaseSemanticLabel} onStep={increase} />
     </div>
   );

@@ -11,7 +11,7 @@ import styles from "./CatchViewport.module.css";
 export interface CatchViewportProps {
   /** quiet for Admin, set once here; every part inside reads it, so screens never restyle parts. */
   register?: CatchViewportRegister;
-  /** auto measures the viewport's own width; or force a size class. */
+  /** auto measures the viewport's own width. No page forces a size class; stories and tests do. */
   sizeClass?: CatchViewportSizeClass | "auto";
   /** window fills the browser window; parent fills the box it sits in (a story, a preview). */
   fill?: "window" | "parent";
@@ -19,8 +19,6 @@ export interface CatchViewportProps {
   navigation?: ReactNode;
   /** A CatchTopBar over the body. */
   topBar?: ReactNode;
-  /** A bottom action bar under the body. */
-  dock?: ReactNode;
   /** Overlays (sheets, dialogs, toasts) drawn over the screen. */
   overlay?: ReactNode;
   /** The scrolling body: a CatchWorkspaceHeader and a CatchPaneLayout, or a page body. */
@@ -34,7 +32,7 @@ function initialSizeClass(): CatchViewportSizeClass {
 /**
  * Flutter's CatchViewport on the web: a whole screen. It measures its size class, places the
  * navigation at the bottom, in a rail or in a sidebar, and lays out the top bar, the scrolling
- * body, the dock and overlays. The body tells the top bar when it has scrolled.
+ * body and overlays. The body tells the top bar when it has scrolled.
  */
 export function CatchViewport({
   register = "app",
@@ -42,7 +40,6 @@ export function CatchViewport({
   fill = "window",
   navigation,
   topBar,
-  dock,
   overlay,
   children,
 }: CatchViewportProps) {
@@ -77,7 +74,6 @@ export function CatchViewport({
         {navigation != null ? <div className={styles.navigation}>{navigation}</div> : null}
         {topBar != null ? <div className={styles.top}>{topBar}</div> : null}
         <div className={styles.body} data-catch-viewport-body="" onScroll={onBodyScroll}>{children}</div>
-        {dock != null ? <div className={styles.dock}>{dock}</div> : null}
         {overlay}
       </div>
     </CatchViewportContext.Provider>
