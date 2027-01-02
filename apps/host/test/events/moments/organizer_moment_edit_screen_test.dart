@@ -25,6 +25,7 @@ const _program = OrganizerMomentScope.program('program-1');
 class _Moments extends Fake implements OrganizerMomentsRepository {
   final saved = <(OrganizerMomentAudience, OrganizerMomentAction)>[];
   final begins = <OrganizerMomentInitiation>[];
+  final ids = <String?>[];
 
   /// Holds each save until it completes.
   Future<void>? held;
@@ -45,6 +46,7 @@ class _Moments extends Fake implements OrganizerMomentsRepository {
   }) async {
     saved.add((audience, action));
     begins.add(initiation);
+    ids.add(momentId);
     await held;
     return _moment(scope, duty: audience.duty, scopeIds: audience.scopeIds);
   }
@@ -146,7 +148,11 @@ final _journeyPush = OrganizerMoment.fromCallableData({
   'revision': 1,
 });
 
-Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
+Future<_Moments> _pump(
+  WidgetTester tester,
+  OrganizerMoment moment, {
+  bool isNew = false,
+}) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -168,7 +174,7 @@ Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
         supportedLocales: AppLocalizations.supportedLocales,
         home: OrganizerMomentEditScreen(
           scope: moment.scope,
-          initialMoment: moment,
+          initialMoment: isNew ? null : moment,
           onSaved: () {},
           onCancel: () {},
         ),
@@ -257,6 +263,25 @@ void main() {
     expect(audience.duty, 'functionCheckIn');
     expect(audience.scopeIds, isEmpty);
     expect(action.duty, 'eventLead');
+  });
+
+  testWidgets('a new message saved again after a lost answer is the same one', (
+    tester,
+  ) async {
+    final moments = await _pump(tester, _moment(_event), isNew: true);
+    await tester.enterText(find.byType(EditableText).first, 'Bring a jacket');
+    await _choose(tester, 'moment-notification-type', 'Event reminder');
+    final lost = Completer<void>();
+    moments.held = lost.future;
+    await tester.tap(find.byKey(const ValueKey('moment-save')));
+    await tester.pump();
+    lost.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    moments.held = null;
+    await _save(tester);
+    expect(moments.ids, hasLength(2));
+    expect(moments.ids.first, isNotEmpty);
+    expect(moments.ids.toSet(), hasLength(1));
   });
 
   testWidgets('a program message keeps its duty and places', (tester) async {

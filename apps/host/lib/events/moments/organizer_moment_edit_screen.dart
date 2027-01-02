@@ -74,6 +74,11 @@ class _OrganizerMomentEditScreenState
   late OrganizerMomentActionKind _actionKind;
   late OrganizerMomentAttentionSeverity _severity;
 
+  /// One id for every try, so saving again after a lost answer finds the
+  /// message instead of making another.
+  late final String _momentId =
+      widget.initialMoment?.momentId ?? newPrivateEventRequestId();
+
   bool _busy = false;
   Object? _error;
   String? _validation;
@@ -762,7 +767,7 @@ class _OrganizerMomentEditScreenState
       await ref
           .read(organizerMomentsControllerProvider(widget.scope).notifier)
           .save(
-            momentId: widget.initialMoment?.momentId,
+            momentId: _momentId,
             name: _name.text.trim(),
             initiation: _buildInitiation(),
             sense: _sense,
