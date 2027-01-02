@@ -52,7 +52,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
         HostFormatsCourtsStatus.loading => const CatchData.loading(),
         HostFormatsCourtsStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsCourtsFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,

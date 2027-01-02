@@ -69,7 +69,7 @@ class HostFormatsRunBody extends StatelessWidget {
         HostFormatsRunStatus.loading => const CatchData.loading(),
         HostFormatsRunStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsRunFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
@@ -223,7 +223,7 @@ class HostFormatsRunBody extends StatelessWidget {
                 title: sweep.out.isEmpty && sweep.checkedIn > 0
                     ? l10n.hostFormatsRunCloseAllBack
                     : l10n.hostFormatsRunClose,
-                icon: CatchIcons.flag,
+                icon: CatchIcons.checklist,
                 onTap: onClose,
               ),
             ],
