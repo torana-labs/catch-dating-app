@@ -198,6 +198,13 @@ class _WebAddresses extends Fake implements OrganizerWebAddressRepository {
       WebAddressStanding(available: true, canManage: true, address: address);
 }
 
+List<Object> _withAddress(OrganizerWebAddress? address) => [
+  ..._with(),
+  organizerWebAddressRepositoryProvider.overrideWithValue(
+    _WebAddresses(address),
+  ),
+];
+
 List<Object> _withNotes(List<OrganizerNote> notes) => [
   ..._with(),
   hostOrganizerScopeProvider(organizerId: _id).overrideWithValue((
@@ -319,19 +326,20 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
   ),
   // The organizer's own web address, before one is added and while its
   // settings are missing.
-  for (final (id, address) in [('new', null), ('waiting', _webAddress)])
-    ScreenCaptureEntry(
-      id: 'host_organizer_web_address_$id',
-      routeIds: const <String>['hostOrganizerScreen'],
-      device: CaptureDevice.claudePhone390,
-      providerOverrides: [
-        ..._with(),
-        organizerWebAddressRepositoryProvider.overrideWithValue(
-          _WebAddresses(address),
-        ),
-      ],
-      builder: (context) => OrganizerWebAddressScreen(initialOrganizerId: _id),
-    ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_web_address_new',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withAddress(null),
+    builder: (context) => OrganizerWebAddressScreen(initialOrganizerId: _id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_web_address_waiting',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withAddress(_webAddress),
+    builder: (context) => OrganizerWebAddressScreen(initialOrganizerId: _id),
+  ),
   // Edit page before it can be shown, and as a host who is not the owner.
   ScreenCaptureEntry(
     id: 'host_organizer_page_edit_first',
