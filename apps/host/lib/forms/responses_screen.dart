@@ -8,6 +8,7 @@ import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_screen.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -28,8 +29,7 @@ import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -306,11 +306,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final responses = HostResponsesBody(
       failed: error == null || page != null
           ? null
-          : catchDataFailed(
+          : hostFormUnread(
               context,
-              error,
+              CatchAsyncState<void>.error(error),
               failed: l10n.hostFormsResponsesLoadFailed,
-              errorContext: AppErrorContext.formResponses,
               onRetry: () => request == null
                   ? ref.invalidate(
                       hostFormEditorControllerProvider(

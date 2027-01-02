@@ -1,12 +1,12 @@
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -157,7 +157,7 @@ class HostFormAutomationsBody extends StatelessWidget {
                         l10n.hostFormAutomationsTitle,
                     value:
                         '${hostFormAutomationRunStatusText(l10n, run.status)} · '
-                        '${AppTimeFormatters.compactRelativeTime(run.createdAt)}\n'
+                        '${hostFormAgo(l10n, run.createdAt, DateTime.now())}\n'
                         '${hostFormAutomationRunBody(l10n, run)}',
                   ),
               ],
