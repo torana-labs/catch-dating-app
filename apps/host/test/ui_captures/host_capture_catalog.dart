@@ -35,6 +35,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
@@ -3701,7 +3702,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         payment: AsyncData(
           HostFormPaymentSetupState(
             setup: razorpaySetup(connected: false),
-            pending: true,
+            running: HostFormPaymentConnectionAction.begin,
           ),
         ),
       ),
@@ -3743,7 +3744,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       ...organizerCaptureOverrides(
         payment: AsyncData(
-          HostFormPaymentSetupState(setup: razorpaySetup(), pending: true),
+          HostFormPaymentSetupState(
+            setup: razorpaySetup(),
+            running: HostFormPaymentConnectionAction.refresh,
+          ),
         ),
       ),
     ],
