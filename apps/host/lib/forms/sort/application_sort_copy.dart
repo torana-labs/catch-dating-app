@@ -1,6 +1,7 @@
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 
 /// The piles to choose between, from no to yes.
 const hostSortChoices = [
@@ -34,6 +35,12 @@ String hostSortMovedText(
       ? l10n.hostSortMovedOne(name: name, pile: where)
       : l10n.hostSortMovedMany(count: count, pile: where);
 }
+
+/// Why a move was not saved.
+String hostPileFailureText(AppLocalizations l10n, Object error) =>
+    error == HostApplicationSortOutcome.changed
+    ? l10n.hostSortNoteChanged
+    : appErrorMessage(error, l10n: l10n, context: AppErrorContext.applications);
 
 /// Why someone was not answered, and what the host can do about it.
 String hostAnswerOutcomeText(

@@ -15,6 +15,7 @@ class HostOfferSettingsUnreadBody extends StatelessWidget {
   Widget build(BuildContext context) => CatchDataBody<HostOfferSettingsMode?>(
     data: data,
     sample: null,
+    lane: CatchPageBodySize.reading,
     sectionsBuilder: (mode) => [
       HostOfferSettingsModeSection(
         mode: mode,
