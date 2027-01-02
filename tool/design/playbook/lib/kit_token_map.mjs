@@ -100,9 +100,6 @@ export const colorMap = [
   color("#4D4549", "website.color.inkList", ".pg .kgroup ul, .pg .cmp td", {
     description: "List and table body text on white.",
   }),
-  color("#D6CEC7", "website.color.controlLine", ".pg .in, .pg .chipsel button", {
-    description: "Outline of fields, chips, steppers and choice buttons on white.",
-  }),
   color("#EEE7E1", "website.color.lineRow", ".pg .krow, .pg .cmp th", {
     description: "Row hairlines and quiet tags on white.",
   }),
@@ -115,6 +112,7 @@ export const colorMap = [
 // stay listed so that a color the canvas adds still fails the check until
 // somebody decides about it. Move a row to colorMap when a page needs it.
 export const boardOnlyColors = [
+  {hex: "#D6CEC7", sample: ".pg .in, .pg .chipsel button", role: "Outline of fields and choice buttons on white; the site draws the apps' field line."},
   {hex: "#6B6266", sample: ".pg .crumb, .pg .consent", role: "Breadcrumbs, consent lines and sources on white."},
   {hex: "#A39A93", sample: ".pg .cmp td.na", role: "Not-applicable comparison cells."},
   {hex: "#B5ACA5", sample: ".pg .crumb span", role: "Breadcrumb separators."},

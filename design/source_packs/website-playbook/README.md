@@ -96,7 +96,6 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .ktag.info` | `#1E2550` | `palette.indigoInk` | own |
 | `.pg .bar nav, .pg .kp` | `#2B2427` | `website.color.inkBody` | own |
 | `.pg .kgroup ul, .pg .cmp td` | `#4D4549` | `website.color.inkList` | own |
-| `.pg .in, .pg .chipsel button` | `#D6CEC7` | `website.color.controlLine` | own |
 | `.pg .krow, .pg .cmp th` | `#EEE7E1` | `website.color.lineRow` | own |
 | `.pg .mbar .b.wab` | `#25D366` | `website.color.whatsapp` | own |
 | `.pg` font-family | `Inter` | `font.family.function` | own |

@@ -116,7 +116,7 @@ function validateRequiredSourceContracts(readSource = readRepoSource) {
     },
     {
       path: "packages/web-ui/src/components/CatchField.module.css",
-      includes: [".field:has(.control:focus-visible)"],
+      includes: [".field > .control:focus-visible"],
     },
   ];
   const findings = [];
