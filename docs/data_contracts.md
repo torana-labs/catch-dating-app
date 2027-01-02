@@ -5595,7 +5595,10 @@ also updates the `programFunctionGuests` row and recomputes
 the function's checked-in count inside the same transaction; rejected
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
-`invalidTransition`) without blocking the batch's valid writes.
+`invalidTransition`) without blocking the batch's valid writes. At an
+`allGuests` function a program guest without a row is expected, as on the door
+list: the first fact creates their row as invited with no answer. At a
+`selectedGuests` function only a walk-in may create one.
 
 Money taken at a door is a separate fact from attendance.
 `recordProgramDoorPayment` and `recordEventDoorPayment` write one
