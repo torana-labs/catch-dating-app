@@ -969,7 +969,11 @@ test("a host sees money only with sales and the rest only with events", () => {
   assert.ok(!cards(["events"]).includes("revenue"));
   const plain = seen(["events"]);
   assert.ok(plain.trend.every(({metrics}) => metrics.revenueMinor === 0));
-  assert.ok(plain.topEvents.every((event) => event.grossRevenueMinor === 0));
+  assert.ok(response.topEvents.some((event) =>
+    event.paymentCompletedCount > 0));
+  assert.ok(plain.topEvents.every((event) => event.grossRevenueMinor === 0 &&
+    event.paymentCompletedCount === 0 && event.paymentFailedCount === 0 &&
+    event.paymentRefundedCount === 0));
   assert.equal(validateHostAnalyticsCallableResponse(plain), true);
   assert.deepEqual(cards(["sales"]), ["revenue"]);
   assert.deepEqual(seen(["sales"]).topEvents, []);
