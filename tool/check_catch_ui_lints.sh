@@ -1416,7 +1416,7 @@ class TokenConsumerProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-    width: CatchFieldTokens.leadingIconExtent,
+    width: CatchFieldTokens.disclosureGlyphExtent,
     height: CatchFieldTokens.boxMinHeight,
   );
 }

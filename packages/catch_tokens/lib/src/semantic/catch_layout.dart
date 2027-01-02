@@ -44,8 +44,6 @@ abstract final class CatchLayout {
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
   static const double fieldRowTextLaneInset = CatchFieldTokens.textLaneInset;
-  static const double fieldTrailingValueMaxWidth =
-      CatchFieldTokens.trailingValueMaxWidth;
   static const double searchFieldIconSize = 15.0;
   static const double searchFieldIconGap = 10.0;
   static const double searchFieldClearSize = 32.0;

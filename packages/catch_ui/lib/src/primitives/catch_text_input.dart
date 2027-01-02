@@ -3,32 +3,8 @@ import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Native editing and focus ownership for a text control.
-enum CatchTextInputMode {
-  editable,
-  readOnly,
-  inactive,
-  editableWithoutSelection,
-  readOnlyWithoutSelection,
-  inactiveWithoutSelection;
-
-  bool get readOnlyText => switch (this) {
-    editable || editableWithoutSelection => false,
-    _ => true,
-  };
-
-  bool get canRequestFocus => switch (this) {
-    inactive || inactiveWithoutSelection => false,
-    _ => true,
-  };
-
-  bool get allowsSelection => switch (this) {
-    editableWithoutSelection ||
-    readOnlyWithoutSelection ||
-    inactiveWithoutSelection => false,
-    _ => true,
-  };
-}
+/// Whether what is typed can be selected, which a code of single digits can't.
+enum CatchTextInputMode { editable, editableWithoutSelection }
 
 /// Whether the native field inherits its decoration's enabled state or overrides it.
 enum CatchTextInputStatus { inherited, enabled, disabled }
@@ -46,7 +22,6 @@ class CatchTextInput extends StatelessWidget {
     super.key,
     required this.controller,
     this.inputKey,
-    this.groupId = EditableText,
     this.mode = CatchTextInputMode.editable,
     this.variant = CatchTextInputVariant.plain,
     this.focusNode,
@@ -69,12 +44,10 @@ class CatchTextInput extends StatelessWidget {
     this.onSubmitted,
     this.onChanged,
     this.onTapOutside,
-    this.onTap,
   });
 
   final TextEditingController controller;
   final Key? inputKey;
-  final Object groupId;
   final CatchTextInputMode mode;
   final CatchTextInputVariant variant;
   final FocusNode? focusNode;
@@ -97,15 +70,11 @@ class CatchTextInput extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final void Function(PointerDownEvent)? onTapOutside;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       key: inputKey,
-      groupId: groupId,
-      readOnly: mode.readOnlyText,
-      canRequestFocus: mode.canRequestFocus,
       obscureText: variant == CatchTextInputVariant.obscured,
       controller: controller,
       focusNode: focusNode,
@@ -140,12 +109,11 @@ class CatchTextInput extends StatelessWidget {
           EdgeInsets.only(
             bottom: CatchFieldVisibilityScope.bottomObstructionOf(context),
           ),
-      enableInteractiveSelection: mode.allowsSelection,
+      enableInteractiveSelection: mode == CatchTextInputMode.editable,
       showCursor: showCursor,
       onSubmitted: onSubmitted,
       onChanged: onChanged,
       onTapOutside: onTapOutside,
-      onTap: onTap,
     );
   }
 }
