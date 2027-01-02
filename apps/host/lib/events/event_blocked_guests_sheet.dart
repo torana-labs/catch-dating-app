@@ -71,9 +71,7 @@ Future<void> showHostBlockedGuestsSheet(
                   ? CatchSectionMore(
                       label: l10n.hostEventsRetry,
                       error: l10n.hostEventsGuestsBlockedErrorTitle,
-                      onPressed: () => ref.invalidate(
-                        organizerGuestBlocksProvider(organizerId),
-                      ),
+                      onPressed: () => _retryList(ref, organizerId),
                     )
                   : listed == null
                   ? CatchSectionMore(
@@ -119,3 +117,6 @@ Future<void> showHostBlockedGuestsSheet(
     ),
   );
 }
+
+void _retryList(WidgetRef ref, String organizerId) =>
+    ref.invalidate(organizerGuestBlocksProvider(organizerId));

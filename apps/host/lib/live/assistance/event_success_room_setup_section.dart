@@ -178,6 +178,7 @@ class _EventSuccessLayoutAuthorSheetState
               ),
               CatchStepperField(
                 title: l10n.hostsEventSuccessStepRoomLayoutUnits,
+                // No contract: the list bounds them, see the limits above.
                 field: _LayoutField.units,
                 value: _unitCount,
                 decreaseSemanticLabel:
@@ -201,6 +202,8 @@ class _EventSuccessLayoutAuthorSheetState
               ),
               CatchStepperField(
                 title: l10n.hostsEventSuccessStepRoomLayoutColumns,
+                // No contract: a row holds no more than there are, see the
+                // limits above.
                 field: _LayoutField.columns,
                 value: _columnCount,
                 decreaseSemanticLabel:
