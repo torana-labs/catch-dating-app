@@ -18,14 +18,14 @@
       "nestSame": 0,
       "header": 22,
       "brandFont": 0,
-      "edge": 24,
+      "edge": 3,
       "gap": 0,
       "badgeSentence": 71,
       "looseRow": 0,
-      "repeat": 2,
+      "repeat": 4,
       "rowLook": 0,
       "switchers": 0,
-      "styles": 24,
+      "styles": 26,
       "boxEdge": 8,
       "controlSize": 0,
       "cut": 21,
@@ -57,18 +57,18 @@
         "styles": 9
       },
       "eventDetailScreen": {
-        "edge": 15,
         "styles": 6,
         "cut": 19,
         "cutLargeText": 1
       },
       "eventRecapScreen": {
-        "repeat": 1
+        "repeat": 1,
+        "styles": 1
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
-        "edge": 5,
-        "repeat": 1
+        "repeat": 3,
+        "styles": 1
       },
       "exploreMapScreen": {
         "shadow": 1
@@ -87,7 +87,6 @@
         "cut": 1
       },
       "hostAppEventDetailScreen": {
-        "edge": 1,
         "cut": 1
       },
       "hostChatScreen": {
@@ -123,7 +122,7 @@
   },
   "host": {
     "all": {
-      "size": 4,
+      "size": 5,
       "bar20": 0,
       "weight": 0,
       "textPair": 66,
@@ -138,19 +137,19 @@
       "spot2": 0,
       "nest3": 0,
       "nestSame": 0,
-      "header": 18,
+      "header": 16,
       "brandFont": 11,
-      "edge": 14,
-      "gap": 10,
+      "edge": 13,
+      "gap": 1,
       "badgeSentence": 45,
       "looseRow": 0,
       "repeat": 0,
       "rowLook": 4,
       "switchers": 0,
-      "styles": 45,
+      "styles": 47,
       "boxEdge": 1,
       "controlSize": 0,
-      "cut": 14,
+      "cut": 12,
       "broken": 0,
       "overflow": 0,
       "cutLargeText": 0,
@@ -165,7 +164,7 @@
         "boxEdge": 1
       },
       "eventChatScreen": {
-        "cut": 4
+        "cut": 5
       },
       "eventParticipantProfileScreen": {
         "size": 1
@@ -200,8 +199,7 @@
         "styles": 1
       },
       "hostEventRehearsalPracticeToolsScreen": {
-        "header": 1,
-        "edge": 1
+        "header": 1
       },
       "hostEventRosterScreen": {
         "primaryScreen": 1,
@@ -222,9 +220,6 @@
       "hostFormResponseDetailScreen": {
         "styles": 3
       },
-      "hostFormTemplatesScreen": {
-        "gap": 4
-      },
       "hostHomeScreen": {
         "textPair": 3,
         "badgeSentence": 1,
@@ -232,13 +227,12 @@
       },
       "hostInboxScreen": {
         "textPair": 3,
-        "gap": 3,
-        "styles": 1,
-        "cut": 3
+        "styles": 1
       },
       "hostOrganizerScreen": {
         "textPair": 18,
-        "styles": 2
+        "styles": 2,
+        "size": 1
       },
       "hostOrganizersScreen": {
         "textPair": 3
@@ -261,6 +255,9 @@
       "hostProgramsScreen": {
         "edge": 1
       },
+      "hostResponseOfferReviewScreen": {
+        "styles": 2
+      },
       "hostResponseOfferScreen": {
         "primaryScreen": 2
       },
@@ -282,12 +279,6 @@
       },
       "hostWorkEventScreen": {
         "styles": 1
-      },
-      "hostWorkHotelScreen": {
-        "gap": 2
-      },
-      "loadingScreen": {
-        "header": 2
       }
     }
   }

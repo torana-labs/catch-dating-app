@@ -9,13 +9,14 @@ import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_hours_sheet.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
+import 'package:catch_pages/profile/guest_form_check_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -421,8 +422,10 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         onAction: (action) => unawaited(_handleAccessAction(action, state.uid)),
         onReviewProfile: AppConfig.appRole.isHost
             ? null
-            : () => context.push(
-                profileCompletionLocation(
+            : () => unawaited(
+                openProfileToFinish(
+                  context,
+                  hasForm: ref.read(guestFormCheckProvider).hasForm(state.uid),
                   from: Routes.eventChatScreen.path.replaceFirst(
                     ':eventId',
                     Uri.encodeComponent(widget.eventId),
