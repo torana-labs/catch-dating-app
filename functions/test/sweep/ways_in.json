@@ -381,7 +381,7 @@
 "upsertProgramPhoto": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"programPhotos/program0000000000001_a_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},
 "upsertProgramPickupPoint": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertProgramStay": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"record":"programStays/stay0000000000000001","set":{"guestId":"programStays"}}]},
-"upsertProgramTravelLeg": {"person":"owner","reaches":"ok","payload":"everything","steps":[{"make":"programHotels/destinationHot000001"}]},
+"upsertProgramTravelLeg": {"person":"owner","reaches":"ok","payload":"with requestId","steps":[{"payload":{"destinationLabel":"Sample Hall"}}]},
 "upsertProgramTravelParty": {"person":"owner","reaches":"outside","payload":"required only","steps":[]},
 "upsertProgramWhatsappCannedReply": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"programWhatsappCannedReplies/program0000000000001_sweep-value-00000001"}]},
 "upsertTransportVendor": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
