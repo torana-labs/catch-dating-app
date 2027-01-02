@@ -66,6 +66,7 @@ import {callableWithLimits} from "../../platform/callables/callable";
 import {
   PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
 } from "../../platform/records/programEvents";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -293,7 +294,7 @@ export async function updateOrganizerProgramHandler(
     if (data.status === "archived") {
       throw new HttpsError(
         "failed-precondition",
-        "Archive programs through archiveProgram so the retention clock starts."
+        "Use Archive to close this program."
       );
     }
     if (data.transportSettings) {
@@ -385,7 +386,7 @@ export async function updateOrganizerProgramHandler(
       }
     } catch (error) {
       logger.warn("Program-update replan deferred to sweep",
-        {programId: data.programId, error});
+        {programId: data.programId, error: errorFacts(error)});
     }
   }
   return {

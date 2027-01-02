@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.pane_edge",
+  "symbol": "CatchPaneEdgeViewport",
+  "file": "packages/catch_ui/lib/src/patterns/catch_pane_edge_viewport.dart",
+  "summary": "Marks a screen's first pane and where its words start. The screen's top bar starts there too, so a list beside its detail has one left edge with its title.",
+  "states": [
+    "list-beside-detail",
+    "one-pane"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "PaneEdge",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "The pane layout knows where its first pane stands; the top bar is the screen frame's and would not. This internal member carries that from one to the other, so no screen passes anything."
+  }
+}

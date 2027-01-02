@@ -69,12 +69,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     saveError: failedMutationError(mutation),
   );
 
-  /// What is being saved is fixed, so a pick now would be lost.
-  bool get _saving =>
-      ref.read(OnboardingController.saveProfileMutation).isPending;
-
   void _pickGender(Gender gender) {
-    if (_saving) return;
     ref
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
@@ -83,7 +78,6 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
   }
 
   void _pickInterest(Set<Gender> genders) {
-    if (_saving) return;
     ref
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
@@ -161,25 +155,21 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
       ),
       children: [
-        // Its list would be in the way when the step closes after its save.
-        AbsorbPointer(
-          absorbing: state.isSaving,
-          child: CatchChoiceField<Gender>(
-            key: OnboardingFormKeys.gender,
-            label: l10n.onboardingSetupAboutLabelGender,
-            help: l10n.onboardingSetupAboutHelpGender,
-            value: state.gender,
-            options: [
-              for (final gender in SetupAboutState.genderOrder)
-                CatchSelectionMenuItem(
-                  value: gender,
-                  label: _genderLabel(l10n, gender),
-                ),
-            ],
-            onChanged: (gender) {
-              if (gender != null) _pickGender(gender);
-            },
-          ),
+        CatchChoiceField<Gender>(
+          key: OnboardingFormKeys.gender,
+          label: l10n.onboardingSetupAboutLabelGender,
+          help: l10n.onboardingSetupAboutHelpGender,
+          value: state.gender,
+          options: [
+            for (final gender in SetupAboutState.genderOrder)
+              CatchSelectionMenuItem(
+                value: gender,
+                label: _genderLabel(l10n, gender),
+              ),
+          ],
+          onChanged: (gender) {
+            if (gender != null) _pickGender(gender);
+          },
         ),
         CatchMultiChoiceField<Gender>(
           key: OnboardingFormKeys.interestedIn,

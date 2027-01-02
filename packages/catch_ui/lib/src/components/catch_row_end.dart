@@ -27,7 +27,6 @@ sealed class CatchRowEnd {
     String? text, {
     CatchIndexRowTone tone,
     String? detail,
-    CatchIndexRowTone detailTone,
   }) = CatchRowEndValue;
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
@@ -56,7 +55,6 @@ final class CatchRowEndValue extends CatchRowEnd {
     this.text, {
     this.tone = CatchIndexRowTone.neutral,
     this.detail,
-    this.detailTone = CatchIndexRowTone.neutral,
   });
 
   final String? text;
@@ -66,7 +64,6 @@ final class CatchRowEndValue extends CatchRowEnd {
 
   /// A second, smaller line of the same value: a group's size under its time.
   final String? detail;
-  final CatchIndexRowTone detailTone;
 }
 
 /// What a person's row may end in to do something about them: one button, or

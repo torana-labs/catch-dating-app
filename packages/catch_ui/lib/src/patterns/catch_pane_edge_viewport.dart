@@ -13,7 +13,15 @@ class CatchPaneEdge extends ValueNotifier<double?> {
 
   void _set(Object pane, double? start) {
     start == null ? _panes.remove(pane) : _panes[pane] = start;
-    value = _panes.values.lastOrNull;
+    if (!_gone) value = _panes.values.lastOrNull;
+  }
+
+  bool _gone = false;
+
+  @override
+  void dispose() {
+    _gone = true;
+    super.dispose();
   }
 }
 
@@ -69,10 +77,7 @@ class _CatchPaneEdgeViewportState extends State<CatchPaneEdgeViewport> {
   @override
   void dispose() {
     final edge = _edge;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Nobody listens to a screen that is gone too.
-      if (edge != null && edge.hasListeners) edge._set(this, null);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => edge?._set(this, null));
     super.dispose();
   }
 

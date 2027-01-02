@@ -634,7 +634,7 @@ test("referenced host row cannot bypass a legacy phone-key booking",
     await assert.rejects(importEventAttendeesForHost({hostUid: "host-1",
       payload}, {firestore: () => firestore as never,
       checkRateLimit: async () => undefined, timestamp: () => now}),
-    /matches another event attendee/u);
+    /already on the guest list/u);
     assert.equal(firestore.get(path)?.displayName, "Booked Guest");
     assert.equal(firestore.entries("eventAttendees").length, 1);
     assert.equal(firestore.entries("eventAttendeeImports").length, 0);
@@ -662,7 +662,7 @@ test("phone-key upload cannot bypass an existing attendee reference",
     await assert.rejects(importEventAttendeesForHost({hostUid: "host-1",
       payload}, {firestore: () => firestore as never,
       checkRateLimit: async () => undefined, timestamp: () => now}),
-    /matches another event attendee/u);
+    /already on the guest list/u);
     assert.equal(firestore.entries("eventAttendees").length, 1);
     assert.equal(firestore.entries("eventAttendeeImports").length, 0);
   });
@@ -691,7 +691,7 @@ test("email-only upload cannot overwrite an existing event attendee",
     await assert.rejects(importEventAttendeesForHost({hostUid: "host-1",
       payload}, {firestore: () => firestore as never,
       checkRateLimit: async () => undefined, timestamp: () => now}),
-    /Email-only identity needs separate review/u);
+    /matches a guest by email only/u);
     assert.equal(firestore.get(attendeePath)?.displayName, "Earlier Guest");
     assert.equal(firestore.entries("eventAttendeeImports").length, 0);
   });

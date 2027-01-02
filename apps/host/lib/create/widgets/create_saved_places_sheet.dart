@@ -11,12 +11,16 @@ class CreateSavedPlacesSheet extends StatefulWidget {
     super.key,
     required this.venues,
     required this.onRemove,
+    this.removing = false,
     this.error,
   });
 
   final List<OrganizerEventVenue> venues;
 
   final ValueChanged<OrganizerEventVenue> onRemove;
+
+  /// The one whose Remove was pressed is being taken off.
+  final bool removing;
 
   /// Why the last one could not be removed.
   final Object? error;
@@ -27,6 +31,7 @@ class CreateSavedPlacesSheet extends StatefulWidget {
 
 class _CreateSavedPlacesSheetState extends State<CreateSavedPlacesSheet> {
   bool _editing = false;
+  String? _pressedId;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +54,12 @@ class _CreateSavedPlacesSheetState extends State<CreateSavedPlacesSheet> {
                     semanticLabel: l10n.hostCreateSavedPlaceRemoveNamed(
                       place: venue.label,
                     ),
-                    onPressed: () => widget.onRemove(venue),
+                    busy: widget.removing && _pressedId == venue.venueId,
+                    onPressed: () {
+                      if (widget.removing) return;
+                      setState(() => _pressedId = venue.venueId);
+                      widget.onRemove(venue);
+                    },
                   ),
                 )
               else

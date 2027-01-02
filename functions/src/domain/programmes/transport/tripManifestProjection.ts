@@ -35,7 +35,7 @@ export function readTripDispatchSnapshot(
       snapshot.manifest.reduce((sum, entry) => sum + entry.passengers, 0) !==
         trip.passengerCount) {
     throw new HttpsError("failed-precondition",
-      "The recorded trip manifest needs reconciliation.");
+      "This trip’s guest list couldn’t be read. Contact support.");
   }
   return snapshot;
 }

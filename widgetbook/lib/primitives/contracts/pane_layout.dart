@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+// An internal member of the screen frame: exported to no page.
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
@@ -107,3 +109,68 @@ class _Pane extends StatelessWidget {
     ),
   );
 }
+
+Widget _paneWindow({required bool detail}) => WidgetbookShellWindow(
+  width: WidgetbookShellLayout.laptop,
+  height: WidgetbookShellLayout.screenHeight,
+  sizeClass: CatchWindowSize.expanded,
+  child: CatchScreen.fixed(
+    topBar: const CatchTopBar(
+      variant: CatchTopBarVariant.tabHome,
+      title: 'People',
+    ),
+    body: CatchPaneLayout(
+      pattern: CatchPaneLayoutMode.listDetail,
+      children: [
+        for (final words in ['The list', if (detail) 'One person'])
+          CatchPane(child: CatchPageBody.sections([CatchText(words)])),
+      ],
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchPaneEdgeViewport,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchPaneEdgeViewportContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchPaneEdgeViewport',
+      contractId: 'catch.screen.pane_edge',
+      states: const ['list-beside-detail', 'one-pane'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'list-beside-detail',
+          description: 'The title starts where the words of the list do.',
+          child: _paneWindow(detail: true),
+        ),
+        WidgetbookContractStateCard(
+          label: 'one-pane',
+          child: _paneWindow(detail: false),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchPaneEdgeScope,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchPaneEdgeScopeContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchPaneEdgeScope',
+      contractId: 'catch.screen.pane_edge_scope',
+      states: const ['list-beside-detail', 'one-pane'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'list-beside-detail',
+          description: 'The title starts where the words of the list do.',
+          child: _paneWindow(detail: true),
+        ),
+        WidgetbookContractStateCard(
+          label: 'one-pane',
+          child: _paneWindow(detail: false),
+        ),
+      ],
+    );

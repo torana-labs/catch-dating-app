@@ -8,7 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
-import 'package:catch_ui/src/patterns/catch_pane_edge.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
@@ -497,7 +497,8 @@ class _CatchScreenState extends State<CatchScreen>
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
                 titleCard: widget.titleCard,
-                // While the dock saves, the page takes no taps but scrolls.
+                // While the dock saves, the page takes no taps but scrolls. An
+                // open field keeps its words for the next try.
                 child: AbsorbPointer(
                   absorbing: dock?.holdsPage ?? false,
                   child: body,
@@ -553,8 +554,8 @@ class _CatchScreenState extends State<CatchScreen>
                               : 0.0;
                           final listened = NotificationListener<Notification>(
                             onNotification: _handleScroll,
-                            child: CatchBannerStatusScope(
-                              statuses: const [],
+                            child: CatchBannerStatusScope.drawn(
+                              context,
                               child: CatchScreenBodyInset(
                                 covered:
                                     constraints is CatchScreenBodyConstraints

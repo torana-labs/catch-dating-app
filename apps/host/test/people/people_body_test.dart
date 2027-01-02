@@ -145,7 +145,7 @@ void main() {
           state: personState(),
           pane: true,
           onMessage: () => calls.message++,
-          onAddTag: () => calls.tag++,
+          onEditTags: () => calls.tag++,
           onRetry: () => calls.retry++,
           onRetryHistory: () {},
         ),
@@ -163,12 +163,15 @@ void main() {
     expect(find.text('Notes and tags'), findsOneWidget);
     expect(find.text('Only your team sees these'), findsOneWidget);
     expect(find.textContaining('Trivia regular'), findsOneWidget);
-    expect(find.text('Add a tag'), findsOneWidget);
+    // The tags' row does both, so nothing else offers a tag.
+    expect(find.text('Add a tag'), findsNothing);
 
     await tester.tap(find.text('Filter'));
     expect(filters, 1);
     await tester.tap(find.text('Aanya Sharma'));
-    await tester.tap(find.text('Add a tag'));
+    await tester.ensureVisible(find.text('Edit tags'));
+    await tester.pump();
+    await tester.tap(find.text('Edit tags'));
     await tester.enterText(find.byType(EditableText), 'Kabir');
     expect(calls.people.single.contactId, 'as');
     expect(calls.tag, 1);
@@ -184,7 +187,7 @@ void main() {
       HostPersonBody(
         state: personState(),
         onMessage: () => message++,
-        onAddTag: () => tag++,
+        onEditTags: () => tag++,
         onRetryHistory: () {},
         onRetry: () {},
       ),
@@ -202,12 +205,13 @@ void main() {
     expect(find.textContaining('Loves the food round'), findsOneWidget);
 
     await tester.tap(find.text('Message'));
-    await tester.tap(find.text('Add a tag'));
+    await tester.tap(find.text('Edit tags'));
     expect(message, 1);
     expect(tag, 1);
   });
 
   testWidgets('a person with no nights says so', (tester) async {
+    var tag = 0;
     await pumpPeopleBody(
       tester,
       HostPersonBody(
@@ -216,13 +220,16 @@ void main() {
           detail: peopleDetail(events: const [], nights: 0, tags: const []),
         ),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () => tag++,
         onRetryHistory: () {},
         onRetry: () {},
       ),
     );
     expect(find.text('No events with you yet'), findsOneWidget);
     expect(find.text('No events yet.'), findsOneWidget);
+    // Without a tag there is no row to edit them in.
+    await tester.tap(find.text('Add a tag'));
+    expect(tag, 1);
     expect(find.text('never a no-show'), findsNothing);
   });
 }

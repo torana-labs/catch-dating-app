@@ -125,18 +125,21 @@ final _memberships = [
   _membership(
     id: 'membership-paused',
     planName: 'Lantern Lane Quiz Club',
+    periodEnd: DateTime(2026, 12, 6),
     status: HostMembershipStatus.paused,
     pausedBy: HostMembershipPauseInitiator.member,
   ),
   _membership(
     id: 'membership-prepaid',
     planName: 'Harbour Coffee Mornings',
+    periodEnd: DateTime(2026, 11, 29),
     billing: HostMembershipBilling.prepaid,
     atPeriodEnd: HostMembershipPrepaidAtPeriodEnd.remind,
   ),
   _membership(
     id: 'membership-past-due',
     planName: 'Courtside Evenings',
+    periodEnd: DateTime(2026, 11, 25),
     status: HostMembershipStatus.pastDue,
   ),
 ];
@@ -150,6 +153,7 @@ HostMembership _membership({
   HostMembershipBilling billing = HostMembershipBilling.subscription,
   HostMembershipPrepaidAtPeriodEnd? atPeriodEnd,
   int savedInPaise = 0,
+  DateTime? periodEnd,
 }) => HostMembership(
   id: id,
   organizerId: 'organizer-1',
@@ -160,7 +164,7 @@ HostMembership _membership({
   status: status,
   priceInPaise: 49900,
   currency: 'INR',
-  currentPeriodEnd: DateTime(2026, 11, 22),
+  currentPeriodEnd: periodEnd ?? DateTime(2026, 11, 22),
   trialEndsAt: null,
   cancelAtPeriodEnd: false,
   pauseInitiator: pausedBy,
