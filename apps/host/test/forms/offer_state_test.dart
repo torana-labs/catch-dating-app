@@ -16,8 +16,8 @@ void main() {
     ).nothingToSend;
 
     expect(nothing(), isTrue);
-    expect(nothing(failed: true), isTrue);
-    expect(nothing(stage: HostOfferStage.loading, failed: true), isTrue);
+    expect(nothing(error: Exception('offline')), isTrue);
+    expect(nothing(stage: HostOfferStage.loading, error: Exception('offline')), isTrue);
     expect(nothing(stage: HostOfferStage.loading), isFalse);
     expect(nothing(busy: true), isFalse);
     expect(nothing(stale: true), isFalse);
