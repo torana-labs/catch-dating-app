@@ -2,6 +2,8 @@ import 'dart:ui' show Tristate;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -38,12 +40,7 @@ CatchIndexRow _row(
   CatchRowEnd end, {
   VoidCallback? onTap,
   String title = 'Tuesday run',
-}) => CatchIndexRow(
-  title: title,
-  density: CatchIndexRowSize.compact,
-  onTap: onTap,
-  end: end,
-);
+}) => CatchIndexRow(title: title, onTap: onTap, end: end);
 
 final _chevron = find.byIcon(CatchIcons.disclosure);
 
@@ -116,12 +113,6 @@ void main() {
       );
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a value draws its text and its second line', (tester) async {
-    await _pump(tester, _row(const CatchRowEnd.value('9:41', detail: '28')));
-    expect(find.text('9:41'), findsOneWidget);
-    expect(find.text('28'), findsOneWidget);
-  });
 
   testWidgets('an action is a 36 px chip with a full tap target', (
     tester,
@@ -416,7 +407,6 @@ void main() {
         tester,
         CatchIndexRow(
           title: 'Rhea Kapoor',
-          density: CatchIndexRowSize.compact,
           onTap: () {},
           end: end,
           footer: const SizedBox(key: footer, height: 24),

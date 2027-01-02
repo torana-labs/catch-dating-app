@@ -341,6 +341,7 @@ class _EventSuccessCompanionScreenState
         WingmanRequestSection(
           candidates: screenState.wingmanCandidates,
           loading: widget.wingmanCandidatesLoading,
+          othersHere: widget.wingmanRequestCandidates.isNotEmpty,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,

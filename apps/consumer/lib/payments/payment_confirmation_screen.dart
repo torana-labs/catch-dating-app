@@ -30,9 +30,17 @@ import 'package:material_ui/material_ui.dart';
 export 'package:catch_consumer_app/payments/payment_confirmation_loading_screen.dart';
 
 class PaymentConfirmationScreen extends ConsumerWidget {
-  const PaymentConfirmationScreen({super.key, required this.data});
+  const PaymentConfirmationScreen({
+    super.key,
+    required this.data,
+    this.inHistory = true,
+  });
 
   final PaymentConfirmationData data;
+
+  /// Whether the payment history lists this payment. It lists what was paid
+  /// to us, not what an organizer was paid.
+  final bool inHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,13 +74,22 @@ class PaymentConfirmationScreen extends ConsumerWidget {
                     .l10n
                     .paymentsPaymentConfirmationScreenMessageThisEventIsNo,
                 actions: [
-                  CatchButton(
-                    label: context
-                        .l10n
-                        .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
-                    onPressed: () =>
-                        context.goNamed(Routes.paymentHistoryScreen.name),
-                  ),
+                  if (inHistory)
+                    CatchButton(
+                      label: context
+                          .l10n
+                          .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+                      onPressed: () =>
+                          context.goNamed(Routes.paymentHistoryScreen.name),
+                    )
+                  else
+                    CatchButton(
+                      label: context
+                          .l10n
+                          .eventsEventJoinedCelebrationScreenLabelBackToHome,
+                      onPressed: () =>
+                          context.goNamed(Routes.dashboardScreen.name),
+                    ),
                 ],
               ),
             ),
@@ -93,8 +110,9 @@ class PaymentConfirmationScreen extends ConsumerWidget {
                 data.status == PaymentStatus.refundFailed,
             cancelled: data.status == PaymentStatus.refunded,
             providerLabel: _providerLabel(data.provider),
-            onViewPaymentHistory: () =>
-                context.goNamed(Routes.paymentHistoryScreen.name),
+            onViewPaymentHistory: inHistory
+                ? () => context.goNamed(Routes.paymentHistoryScreen.name)
+                : null,
             onBackToEvent: () => context.goNamed(
               Routes.eventDetailScreen.name,
               pathParameters: {
@@ -185,7 +203,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
     this.cancelled = false,
     this.outcome,
     required this.providerLabel,
-    required this.onViewPaymentHistory,
+    this.onViewPaymentHistory,
     required this.onBackToEvent,
     this.onOpenCheckout,
   });
@@ -200,7 +218,10 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
   final PaymentOutcomeCopy? outcome;
   final String providerLabel;
   final VoidCallback? onOpenCheckout;
-  final VoidCallback onViewPaymentHistory;
+
+  /// Null for a payment the history doesn't list; the way back to the event
+  /// takes its place.
+  final VoidCallback? onViewPaymentHistory;
   final VoidCallback onBackToEvent;
 
   @override
@@ -236,8 +257,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
         : l10n.paymentsPaymentConfirmationScreenLabelOpenProviderlabelCheckout(
             providerLabel: providerLabel,
           );
-    // The history lists what was paid to us, not what an organizer was paid.
-    final historyAction = outcome != null && !outcome.inHistory
+    final otherAction = onViewPaymentHistory == null
         ? CatchDockAction(
             label: l10n.paymentsPaymentConfirmationScreenLabelBackToEvent,
             onPressed: onBackToEvent,
@@ -286,14 +306,14 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
           ),
         ]),
         dock: onOpenCheckout == null
-            ? CatchDock(primary: historyAction)
+            ? CatchDock(primary: otherAction)
             : CatchDock(
                 primary: CatchDockAction(
                   label: checkoutLabel,
                   icon: CatchIcons.openExternal,
                   onPressed: onOpenCheckout,
                 ),
-                secondary: historyAction,
+                secondary: otherAction,
               ),
       ),
     );
@@ -302,7 +322,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
 
 /// What became of a payment that gave no place. [message] is null when the
 /// title says it all.
-typedef PaymentOutcomeCopy = ({String title, String? message, bool inHistory});
+typedef PaymentOutcomeCopy = ({String title, String? message});
 
 PaymentOutcomeCopy? _returnOutcomeCopy(
   AppLocalizations l10n,
@@ -311,22 +331,18 @@ PaymentOutcomeCopy? _returnOutcomeCopy(
   PaymentReturnOutcome.refundPending => (
     title: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
     message: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580,
-    inHistory: false,
   ),
   PaymentReturnOutcome.refunded => (
     title: l10n.paymentsPaymentHistoryScreenLabelRefunded,
     message: null,
-    inHistory: false,
   ),
   PaymentReturnOutcome.noRefund => (
     title: l10n.paymentsCancellationLabel,
     message: l10n.paymentsCancellationNoRefund,
-    inHistory: false,
   ),
   PaymentReturnOutcome.needsReview => (
     title: l10n.coreAppErrorMessageVisiblecopyPaymentVerificationFailed,
     message: l10n.coreAppErrorMessageVisiblecopyPaymentCouldNotBe,
-    inHistory: false,
   ),
   null => null,
 };
@@ -336,7 +352,6 @@ PaymentOutcomeCopy _bookingFailedCopy(Payment payment, AppLocalizations l10n) {
   return (
     title: l10n.paymentsPaymentHistoryScreenLabelBookingFailed,
     message: state.detail,
-    inHistory: true,
   );
 }
 

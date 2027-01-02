@@ -234,9 +234,7 @@ Widget catchSheetLayoutContractStates(BuildContext context) {
 Widget catchSheetScopeContractStates(BuildContext context) {
   const guests = CatchSection(
     title: 'Guests',
-    children: [
-      CatchIndexRow(title: 'Asha Rao', onTap: null, end: CatchRowEnd.none()),
-    ],
+    children: [CatchPersonRow(name: 'Asha Rao')],
   );
   return const WidgetbookContractFrame(
     title: 'CatchSheetScope',

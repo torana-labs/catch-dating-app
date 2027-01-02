@@ -4,9 +4,12 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_details_se
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _CustomiseField { guests }
 
 /// Changes one rehearsal before it starts: its kind, its guests, its details and
 /// what is in it. The organizer's own settings stay as they are.
@@ -51,115 +54,124 @@ class _EventRehearsalCustomiseSheetState
     final l10n = context.l10n;
     final texts = _texts ??= _read(l10n);
     final event = _draft.sourceEvent;
-    return CatchSheet.sections(
-      [
-        CatchSection(
-          children: [
-            CatchChoiceField<ActivityKind>(
-              key: const ValueKey('rehearsal.customise.kind'),
-              label: l10n.hostRehearsalEventType,
-              value: _draft.format.activityKind,
-              options: [
-                for (final kind in {
-                  ...ActivityKind.eventCreationDefaults,
-                  _draft.format.activityKind,
-                })
-                  CatchSelectionMenuItem(value: kind, label: kind.label),
-              ],
-              onChanged: (kind) => _changeKind(l10n, kind!),
-            ),
-            if (_draft.useSimulatedGuests)
-              CatchStepperField(
-                key: const ValueKey('rehearsal.customise.guests'),
-                title: l10n.hostRehearsalGuestCount,
-                contract: CatchContractConstraints
-                    .createEventRehearsalCallablePayloadActorCount,
-                value: _draft.actorCount,
-                min: 2,
-                max: 50,
-                onChanged: (count) => setState(
-                  () => _draft = _draft.copyWith(
-                    actorCount: count,
-                    customActorCount: true,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        if (event != null)
+    return CatchFormScope(
+      limits: {
+        _CustomiseField.guests: CatchContractConstraints
+            .createEventRehearsalCallablePayloadActorCount
+            .limits,
+      },
+      child: CatchSheet.sections(
+        [
           CatchSection(
             children: [
-              CatchSettingRow(
-                key: const ValueKey('rehearsal.customise.simulated'),
-                title: l10n.hostRehearsalSimulatedGuests,
-                support: _draft.useSimulatedGuests
-                    ? null
-                    : l10n.hostRehearsalCopiedGuests(
-                        count: _draft.sourceGuestCount ?? event.signedUpCount,
-                      ),
-                value: _draft.useSimulatedGuests,
-                onChanged: (value) =>
-                    setState(() => _draft = _draft.changeGuestSource(value)),
+              CatchChoiceField<ActivityKind>(
+                key: const ValueKey('rehearsal.customise.kind'),
+                label: l10n.hostRehearsalEventType,
+                value: _draft.format.activityKind,
+                options: [
+                  for (final kind in {
+                    ...ActivityKind.eventCreationDefaults,
+                    _draft.format.activityKind,
+                  })
+                    CatchSelectionMenuItem(value: kind, label: kind.label),
+                ],
+                onChanged: (kind) => _changeKind(l10n, kind!),
               ),
+              if (_draft.useSimulatedGuests)
+                CatchStepperField(
+                  key: const ValueKey('rehearsal.customise.guests'),
+                  title: l10n.hostRehearsalGuestCount,
+                  field: _CustomiseField.guests,
+                  value: _draft.actorCount,
+                  onChanged: (count) => setState(
+                    () => _draft = _draft.copyWith(
+                      actorCount: count,
+                      customActorCount: true,
+                    ),
+                  ),
+                ),
             ],
           ),
-        EventRehearsalDetailsSection(
-          texts: texts,
-          minutes: _minutes,
-          checked: _checked,
-          onMinutes: (minutes) => setState(
-            () => _draft = _draft.copyWith(durationMinutes: minutes),
+          if (event != null)
+            CatchSection(
+              children: [
+                CatchSettingRow(
+                  key: const ValueKey('rehearsal.customise.simulated'),
+                  title: l10n.hostRehearsalSimulatedGuests,
+                  support: _draft.useSimulatedGuests
+                      ? null
+                      : l10n.hostRehearsalCopiedGuests(
+                          count: _draft.sourceGuestCount ?? event.signedUpCount,
+                        ),
+                  value: _draft.useSimulatedGuests,
+                  onChanged: (value) =>
+                      setState(() => _draft = _draft.changeGuestSource(value)),
+                ),
+              ],
+            ),
+          EventRehearsalDetailsSection(
+            texts: texts,
+            minutes: _minutes,
+            checked: _checked,
+            onMinutes: (minutes) => setState(
+              () => _draft = _draft.copyWith(durationMinutes: minutes),
+            ),
+            onText: (detail, text) => setState(() {
+              texts[detail] = text;
+              _draft = switch (detail) {
+                EventRehearsalDetail.title => _draft.copyWith(title: text),
+                EventRehearsalDetail.venue => _draft.copyWith(
+                  locationName: text,
+                ),
+                EventRehearsalDetail.goal => _draft.copyWith(hostGoal: text),
+                EventRehearsalDetail.prompt => _draft.copyWith(
+                  attendeePrompt: text,
+                ),
+              };
+            }),
           ),
-          onText: (detail, text) => setState(() {
-            texts[detail] = text;
-            _draft = switch (detail) {
-              EventRehearsalDetail.title => _draft.copyWith(title: text),
-              EventRehearsalDetail.venue => _draft.copyWith(locationName: text),
-              EventRehearsalDetail.goal => _draft.copyWith(hostGoal: text),
-              EventRehearsalDetail.prompt => _draft.copyWith(
-                attendeePrompt: text,
-              ),
-            };
+          CatchSection(
+            title: l10n.hostRehearsalPlaybook,
+            children: [
+              for (final module in _draft.availableModules)
+                CatchSettingRow(
+                  key: ValueKey('rehearsal.customise.${module.name}'),
+                  title: eventRehearsalConfigurationModuleLabel(l10n, module),
+                  support: _draft.canConfigureModule(module)
+                      ? null
+                      : l10n.hostRehearsalRequiredModule,
+                  value: _draft.selectedModules.contains(module),
+                  onChanged: !_draft.canConfigureModule(module)
+                      ? null
+                      : (selected) => setState(
+                          () => _draft = _draft.copyWith(
+                            moduleOverrides: {
+                              ..._draft.moduleOverrides,
+                              module: selected,
+                            },
+                          ),
+                        ),
+                ),
+            ],
+          ),
+        ],
+        title: l10n.hostRehearsalCustomise,
+        subtitle: l10n.hostRehearsalChangesLocal,
+        error: _checked && _draft.selectedModules.isEmpty
+            ? l10n.hostRehearsalSelectModule
+            : null,
+        primary: CatchDockAction(
+          label: l10n.sharedActionDone,
+          onPressed: _done,
+        ),
+        secondary: CatchDockAction(
+          label: l10n.hostRehearsalReset,
+          onPressed: () => setState(() {
+            _draft = _draft.reset();
+            _checked = false;
+            _texts = null;
           }),
         ),
-        CatchSection(
-          title: l10n.hostRehearsalPlaybook,
-          children: [
-            for (final module in _draft.availableModules)
-              CatchSettingRow(
-                key: ValueKey('rehearsal.customise.${module.name}'),
-                title: eventRehearsalConfigurationModuleLabel(l10n, module),
-                support: _draft.canConfigureModule(module)
-                    ? null
-                    : l10n.hostRehearsalRequiredModule,
-                value: _draft.selectedModules.contains(module),
-                onChanged: !_draft.canConfigureModule(module)
-                    ? null
-                    : (selected) => setState(
-                        () => _draft = _draft.copyWith(
-                          moduleOverrides: {
-                            ..._draft.moduleOverrides,
-                            module: selected,
-                          },
-                        ),
-                      ),
-              ),
-          ],
-        ),
-      ],
-      title: l10n.hostRehearsalCustomise,
-      subtitle: l10n.hostRehearsalChangesLocal,
-      error: _checked && _draft.selectedModules.isEmpty
-          ? l10n.hostRehearsalSelectModule
-          : null,
-      primary: CatchDockAction(label: l10n.sharedActionDone, onPressed: _done),
-      secondary: CatchDockAction(
-        label: l10n.hostRehearsalReset,
-        onPressed: () => setState(() {
-          _draft = _draft.reset();
-          _checked = false;
-          _texts = null;
-        }),
       ),
     );
   }

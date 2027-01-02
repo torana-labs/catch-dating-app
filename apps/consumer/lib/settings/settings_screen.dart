@@ -16,6 +16,7 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
@@ -271,7 +272,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     key: SettingsKeys.setupRow,
                     title: l10n.safetySettingsScreenTitleAccountUnavailable,
                     support: l10n.safetySettingsScreenMessageSignOutAndSign,
-                    onTap: open(Routes.formProfilesScreen.name),
+                    onTap: () => unawaited(
+                      context.push(
+                        profileCompletionLocation(
+                          from: Routes.settingsScreen.path,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

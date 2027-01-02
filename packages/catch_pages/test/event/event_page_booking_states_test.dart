@@ -1,3 +1,4 @@
+import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
@@ -7,6 +8,8 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/event_page.dart';
@@ -18,6 +21,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -41,6 +45,7 @@ void main() {
     EventPage? page,
     bool hasPage = true,
     bool isSaved = false,
+    EventSuccessPlan? plan,
   }) async {
     await pumpEventsTestApp(
       tester,
@@ -79,6 +84,9 @@ void main() {
             ),
           ),
         ),
+        watchEventSuccessPlanProvider(
+          event.id,
+        ).overrideWith((ref) => Stream.value(plan)),
         paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
         nativeCalendarLauncherProvider.overrideWithValue(
           (_) async => calendarOpens,
@@ -148,6 +156,98 @@ void main() {
     expect(find.text(_l10n.eventPageApprovedTitle), findsOneWidget);
     expect(find.text(_l10n.eventPageRequestedTitle), findsNothing);
     expect(button(_l10n.eventsEventViewerBookingUnavailable), findsOneWidget);
+  });
+
+  testWidgets('a clash names the other event and when it is', (tester) async {
+    final event = buildEvent(startTime: start);
+    await open(
+      tester,
+      event: event,
+      viewer: AsyncData(
+        viewerFixture(
+          reason: 'scheduleConflict',
+          conflict: guestEventCardOf(buildEvent(id: 'other', startTime: start)),
+        ),
+      ),
+    );
+    expect(find.textContaining('You’re going to'), findsOneWidget);
+    expect(button(_l10n.eventsEventViewerBookingUnavailable), findsOneWidget);
+  });
+
+  testWidgets('the guide is offered only where the host made one', (
+    tester,
+  ) async {
+    final event = buildEvent(startTime: start);
+    for (final plan in [
+      EventSuccessPlan.defaultForEvent(event, now: now),
+      null,
+    ]) {
+      await open(
+        tester,
+        event: event,
+        viewer: AsyncData(viewerFixture(admission: 'nativeParticipation')),
+        participation: standing(event, EventParticipationStatus.signedUp),
+        plan: plan,
+      );
+      expect(
+        find.text('Event guide', skipOffstage: false),
+        plan == null ? findsNothing : findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('only a guest who came can stay in touch afterwards', (
+    tester,
+  ) async {
+    final event = buildEvent(
+      startTime: now.subtract(const Duration(hours: 5)),
+      endTime: now.subtract(const Duration(hours: 3)),
+    );
+    for (final status in [
+      EventParticipationStatus.attended,
+      EventParticipationStatus.signedUp,
+    ]) {
+      await open(
+        tester,
+        event: event,
+        viewer: AsyncData(viewerFixture(reason: 'past')),
+        participation: standing(event, status),
+        plan: EventSuccessPlan.defaultForEvent(event, now: now),
+      );
+      expect(
+        find.text('See who you met and stay in touch.', skipOffstage: false),
+        status == EventParticipationStatus.attended
+            ? findsOneWidget
+            : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a booking that failed shows on its own event only', (
+    tester,
+  ) async {
+    final event = buildEvent(startTime: start);
+    for (final failed in ['another-event', event.id]) {
+      await open(
+        tester,
+        event: event,
+        viewer: AsyncData(viewerFixture(route: 'catchFreeBooking')),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(EventDetailScreen)),
+      );
+      await EventBookingController.bookMutation(failed)
+          .run(container, (_) async => throw StateError('refused'))
+          .then((_) {}, onError: (Object _) {});
+      await pumpFeatureUi(tester);
+      expect(
+        find.text('Something went wrong. Try again.'),
+        failed == event.id ? findsWidgets : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   for (final saved in [false, true]) {

@@ -17,6 +17,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -55,6 +56,7 @@ class _OrganizerMessagingScreenState
   late final AppLifecycleListener _lifecycle;
   OrganizerMessagingAction? _running;
   bool _sendingTest = false;
+  final _commands = WritesInTurn<void>();
 
   /// Why the last command, or the last test, did not go through.
   String? _failure;
@@ -257,15 +259,22 @@ class _OrganizerMessagingScreenState
       );
       _checksLeft = hostWhatsappTestChecks;
       if (mounted) showCatchNotice(context, context.l10n.hostWhatsappTestSent);
-    });
+    }, phone: phone);
   }
 
-  /// Runs one command at a time; without an [action] it is the test.
+  /// Runs one command after another; without an [action] it is the test, to
+  /// [phone].
   Future<void> _run(
+    OrganizerMessagingAction? action,
+    Future<void> Function() command, {
+    String? phone,
+  }) => _commands.run(() => _runNow(action, command), action: (action, phone));
+
+  Future<void> _runNow(
     OrganizerMessagingAction? action,
     Future<void> Function() command,
   ) async {
-    if (_running != null || _sendingTest || !mounted) return;
+    if (!mounted) return;
     setState(() {
       _running = action;
       _sendingTest = action == null;
@@ -273,7 +282,7 @@ class _OrganizerMessagingScreenState
       _testError = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and why it failed.
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._runNow:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _runNow only holds the local running flag and why it failed.
       await command();
     } on Object catch (error) {
       if (mounted) {
