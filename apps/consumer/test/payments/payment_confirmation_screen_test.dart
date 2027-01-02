@@ -321,6 +321,7 @@ void main() {
 
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('We can’t find this event'), findsOneWidget);
+      expect(find.text('It may have been taken down.'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
     });
 
@@ -345,7 +346,6 @@ void main() {
       expect(find.text('Your booking didn’t load'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.textContaining('payment'), findsNothing);
-      expect(find.text('It may have been taken down.'), findsOneWidget);
     });
   });
 }
