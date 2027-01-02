@@ -38,7 +38,7 @@
         "dark"
       ]
     },
-    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. accent is a CSS colour; the caller picks one that reads on its ground."
+    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. Markers, such as a time, and tags are web only. accent is a CSS colour; the caller picks one that reads on its ground."
   },
   "design": {
     "figma": {

@@ -97,7 +97,6 @@ class EventMapViewModel {
   final List<EventMapItem> pinnedItems;
   final List<ExternalEventMapItem> externalPinnedItems;
 
-  bool get isEmpty => effectivePinItems.isEmpty;
   List<EventMapItem> get effectiveItems => items.isEmpty && events.isNotEmpty
       ? [
           for (final event in events)

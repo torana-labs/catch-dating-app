@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// On a phone the card spans the foot of the map. Wider, it keeps a phone's
 /// width at the reading side, so the map leads. Both the Explore map and an
-/// event's own map show it.
+/// event's own map show it, and Explore's says on it that there are no pins.
 class EventMapCard extends StatelessWidget {
   const EventMapCard({
     super.key,
@@ -38,7 +38,7 @@ class EventMapCard extends StatelessWidget {
   /// Why the last button did not do its work; it stands over them.
   final String? failure;
 
-  /// One or two buttons, the first of them the main one.
+  /// At most two buttons, the first of them the main one.
   final List<Widget> actions;
   final bool _loading;
 
@@ -48,16 +48,10 @@ class EventMapCard extends StatelessWidget {
       for (final line in lines)
         if (line.trim().isNotEmpty) line.trim(),
     ];
-    final about = CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        for (final line in shown)
-          CatchText(
-            line,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-      ],
+    final about = CatchText(
+      shown.join('\n'),
+      variant: CatchTextVariant.bodySmall,
+      tone: CatchTextTone.secondary,
     );
     return Align(
       alignment: AlignmentDirectional.bottomStart,
@@ -76,11 +70,10 @@ class EventMapCard extends StatelessWidget {
           overMap: true,
           kicker: when,
           title: _loading ? null : title,
-          footer: _loading
+          footer: _loading || actions.isEmpty
               ? null
               : CatchStack(
                   direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
                   equal: true,
                   children: actions,
                 ),
@@ -89,7 +82,6 @@ class EventMapCard extends StatelessWidget {
           child: _loading
               ? CatchSkeleton.content(
                   child: CatchStack(
-                    gap: CatchStackGap.g16,
                     children: [
                       CatchText(title, variant: CatchTextVariant.titleBar),
                       about,

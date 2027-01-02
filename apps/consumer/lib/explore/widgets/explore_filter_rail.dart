@@ -236,10 +236,9 @@ class ExploreFilterSheet extends StatelessWidget {
         CatchSection(
           title: l10n.exploreExploreFilterRailTextOrganizers,
           children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
+            CatchRail(
+              label: l10n.exploreExploreFilterRailTextOrganizers,
+              wrap: CatchRailMode.always,
               children: [
                 if (showJoinedOnly)
                   CatchChip.choice(

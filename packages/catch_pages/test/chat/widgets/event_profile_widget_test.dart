@@ -704,8 +704,7 @@ EventProfileEditorBody editor(
   EventProfileEditorState state, {
   ValueChanged<EventProfileSelection?>? onSave,
 }) => EventProfileEditorBody(
-  value: AsyncData(state),
-  onRetry: () {},
+  data: CatchData.ready(state),
   onSave: (_, selection) => onSave?.call(selection),
   onChooseCard: (_, _) {},
   onLoadMore: () {},
