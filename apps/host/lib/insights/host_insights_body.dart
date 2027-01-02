@@ -69,7 +69,16 @@ class HostInsightsBody extends StatelessWidget {
         ? null
         : CatchNotice.inline(
             key: const ValueKey<String>('host-insights-refresh-failed'),
-            body: l10n.hostInsightsRefreshFailed(minutes: refreshFailedMinutes),
+            body: l10n.hostInsightsRefreshFailed(
+              minutes: refreshFailedMinutes,
+              // Past two hours the minutes no longer matter.
+              length: CatchCopyScope.of(context).duration(
+                refreshFailedMinutes > 2 * Duration.minutesPerHour
+                    ? refreshFailedMinutes -
+                          refreshFailedMinutes % Duration.minutesPerHour
+                    : refreshFailedMinutes,
+              ),
+            ),
             tone: CatchNoticeTone.neutral,
             actions: [
               if (onRetryRefresh != null)

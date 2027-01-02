@@ -828,13 +828,15 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 48
   },
-  "hostInsightsRefreshFailed": "{minutes, plural, =0{Couldn’t refresh. Updated just now} =1{Couldn’t refresh. Updated 1 min ago} other{Couldn’t refresh. Updated {minutes} min ago}}",
+  "hostInsightsRefreshFailed": "{minutes, plural, =0{Couldn’t refresh. Updated just now} other{Couldn’t refresh. Updated {length} ago}}",
   "@hostInsightsRefreshFailed": {
-    "description": "Insights notice above a report kept on screen after its background refresh failed or timed out; minutes is the report's age.",
+    "description": "Insights notice above a report kept on screen after its background refresh failed or timed out; length is the report's age, such as 4 min or 3 hours.",
     "placeholders": {
       "minutes": {
-        "type": "int",
-        "format": "decimalPattern"
+        "type": "int"
+      },
+      "length": {
+        "type": "String"
       }
     },
     "x-audience": "host",
