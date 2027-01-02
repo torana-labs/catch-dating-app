@@ -661,8 +661,9 @@ async function loadHostAnalytics(
 
 /**
  * What one host may see of the numbers. Without "sales" on every organizer in
- * scope no money is left in them; without "events" only the money is. The
- * snapshot keeps them all, so a permission counts from the next read.
+ * scope no money is left in them, nor how many payments there were; without
+ * "events" only the money is. The snapshot keeps them all, so a permission
+ * counts from the next read.
  * @param {HostAnalyticsCallableResponse} response Every number.
  * @param {OrganizerRecord[]} organizers The organizers in scope.
  * @param {string} uid The host.
@@ -684,7 +685,8 @@ export function hostAnalyticsFor(response: HostAnalyticsCallableResponse,
     trend: response.trend.map((bucket) => ({...bucket,
       metrics: {...bucket.metrics, revenueMinor: 0}})),
     topEvents: response.topEvents.map((event) =>
-      ({...event, grossRevenueMinor: 0}))};
+      ({...event, grossRevenueMinor: 0, paymentCompletedCount: 0,
+        paymentFailedCount: 0, paymentRefundedCount: 0}))};
 }
 
 /**
