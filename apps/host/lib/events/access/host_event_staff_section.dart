@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/events/access/host_event_staff_controller.dart';
 import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
 import 'package:catch_host_app/events/access/staff_phone.dart';
@@ -70,6 +72,15 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final staff = catchAsyncStateFromAsyncValue(_staff);
     final error = staff.error;
     final loading = !staff.hasData && error == null;
+    final event = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventProvider(widget.eventId)),
+    ).value;
+    String ends(HostEventStaffMember member) {
+      final at = event?.localTime(member.expiresAt) ?? member.expiresAt;
+      return '${AppTimeFormatters.weekdayDayMonth(at)}, '
+          '${AppTimeFormatters.time(at)}';
+    }
+
     final members = loading
         ? _sample
         : _activeFirst(staff.value?.members ?? const []);
@@ -133,11 +144,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                         digits: member.phoneLastFour,
                       ),
                       if (member.status != HostEventStaffStatus.revoked)
-                        l10n.hostsEventStaffExpires(
-                          date:
-                              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
-                              '${AppTimeFormatters.time(member.expiresAt)}',
-                        ),
+                        l10n.hostsEventStaffExpires(date: ends(member)),
                     ].join(' · '),
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(

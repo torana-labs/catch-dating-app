@@ -114,6 +114,31 @@ class EventContest {
   final List<num>? scores;
   final String? winnerEntryId;
 
+  /// The same contest with its times on another clock; see
+  /// [EventContestBoard.onClock].
+  EventContest _onClock(DateTime Function(DateTime instant) localTime) =>
+      EventContest(
+        id: id,
+        stage: stage,
+        sides: sides,
+        status: status,
+        poolIndex: poolIndex,
+        roundIndex: roundIndex,
+        order: order,
+        resourceUnitId: resourceUnitId,
+        startsAt: switch (startsAt) {
+          null => null,
+          final at => localTime(at),
+        },
+        endsAt: switch (endsAt) {
+          null => null,
+          final at => localTime(at),
+        },
+        reports: reports,
+        scores: scores,
+        winnerEntryId: winnerEntryId,
+      );
+
   /// The sides that are known, in order: what a command says it saw.
   List<String> get sideEntryIds => [for (final side in sides) ?side.entryId];
 
@@ -257,6 +282,27 @@ class EventContestBoard {
   /// Each pool's table, best first.
   final List<List<EventContestPoolRow>> pools;
   final List<EventContestPlacing> placings;
+
+  /// The same board with every time read on the event's own clock, so a phone
+  /// in another time zone says and picks the same hours. [localTime] is the
+  /// event's `localTime`; the instants stay what they are.
+  EventContestBoard onClock(DateTime Function(DateTime instant) localTime) =>
+      EventContestBoard(
+        eventId: eventId,
+        revision: revision,
+        progression: progression,
+        result: result,
+        startsAt: localTime(startsAt),
+        endsAt: localTime(endsAt),
+        entries: entries,
+        resources: resources,
+        contests: [for (final contest in contests) contest._onClock(localTime)],
+        pools: pools,
+        placings: placings,
+        shown: shown,
+        revealed: revealed,
+        knockoutBegun: knockoutBegun,
+      );
 
   bool get isJudged => result.kind == EventResultKind.judged;
 

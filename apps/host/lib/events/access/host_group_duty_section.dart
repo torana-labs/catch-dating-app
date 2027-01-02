@@ -151,7 +151,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   support: [
                     _label(l10n, groups, duty.groupId),
                     assistanceGroupDutyLabel(l10n, duty.duty),
-                    _ends(l10n, duty, now),
+                    _ends(l10n, event, duty, now),
                   ].join(' · '),
                   action: CatchRowEndAction(
                     label: l10n.hostEventRehearsalStaffRemove,
@@ -299,8 +299,15 @@ EventGroupStaffDuty _sample(DateTime now) => EventGroupStaffDuty(
   expiresAt: now.millisecondsSinceEpoch + 1,
 );
 
-String _ends(AppLocalizations l10n, EventGroupStaffDuty duty, DateTime now) {
-  final end = DateTime.fromMillisecondsSinceEpoch(duty.expiresAt);
+String _ends(
+  AppLocalizations l10n,
+  Event event,
+  EventGroupStaffDuty duty,
+  DateTime now,
+) {
+  final end = event.localTime(
+    DateTime.fromMillisecondsSinceEpoch(duty.expiresAt),
+  );
   return end.isAfter(now)
       ? l10n.hostsEventStaffExpires(
           date:
