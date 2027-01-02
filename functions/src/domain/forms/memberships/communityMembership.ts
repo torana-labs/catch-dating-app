@@ -116,7 +116,8 @@ export async function decideOrganizerCommunityMembershipHandler(
       ) {
         throw new HttpsError(
           "failed-precondition",
-          "This request ID belongs to a different decision."
+          "This was already saved with different details. Refresh and try " +
+            "again."
         );
       }
       return {

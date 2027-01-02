@@ -58,7 +58,7 @@ export async function readCommunityMembership(params: {
   const fail = (): never => {
     throw new HttpsError(
       "failed-precondition",
-      "Community membership authority is unavailable."
+      "Your membership couldn’t be checked. Contact the organizer."
     );
   };
   if (

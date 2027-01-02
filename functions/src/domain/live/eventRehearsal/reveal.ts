@@ -44,12 +44,13 @@ export function preparePracticeReveal(
   const state = settlePracticeReveal(session);
   if (command.expectedLiveRevision !== state.revision) {
     throw new HttpsError("aborted",
-      "Practice reveal state changed. Review it again.");
+      "The practice event changed on another screen. Refresh and try again.");
   }
   if (state.lastDecisionId === command.decisionId) {
     if (state.lastAction !== command.action) {
       throw new HttpsError("aborted",
-        "This reveal decision id already belongs to another action.");
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     return {state, replayed: true, publishedNow: false};
   }
@@ -61,7 +62,8 @@ export function preparePracticeReveal(
   }
   if (state.revision >= 2147483647) {
     throw new HttpsError("resource-exhausted",
-      "The practice reveal revision limit has been reached.");
+      "This practice event has reached its limit of reveals. Reset it to " +
+        "continue.");
   }
   const common = {revision: state.revision + 1,
     lastDecisionId: command.decisionId, lastAction: command.action};

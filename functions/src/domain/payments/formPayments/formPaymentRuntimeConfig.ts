@@ -161,5 +161,5 @@ function secret(value: unknown): value is string {
 
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "Form payments are not configured. Complete the Razorpay partner setup.");
+    "Paid forms aren’t available yet. Contact support.");
 }
