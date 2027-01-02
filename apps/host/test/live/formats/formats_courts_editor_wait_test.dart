@@ -7,6 +7,7 @@ import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_preference.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -50,8 +51,9 @@ HostFormatsCourtsState _board(int revision) => hostFormatsCourtsState(
 
 /// Sends a round and asks for the editor while it is on its way.
 Future<(Completer<void>, ProviderContainer)> _askWhileSending(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  Stream<List<EventSuccessPreference>>? preferences,
+}) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -75,7 +77,7 @@ Future<(Completer<void>, ProviderContainer)> _askWhileSending(
       ).overrideWith((ref) => Stream.value(courtsAssignments())),
       watchEventSuccessPreferencesProvider(
         courtsEvent.id,
-      ).overrideWith((ref) => Stream.value(const [])),
+      ).overrideWith((ref) => preferences ?? Stream.value(const [])),
       eventSuccessAssignmentPeerProfilesProvider.overrideWith(
         (ref, key) async => const [],
       ),
@@ -139,6 +141,28 @@ void main() {
     await tester.pump();
     container.read(_revision.notifier).moveUp();
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(find.byType(EventSuccessRotationOverrideSheet), findsNothing);
+  });
+
+  testWidgets('nor while it still reads who opted out', (tester) async {
+    final preferences = StreamController<List<EventSuccessPreference>>();
+    addTearDown(preferences.close);
+    final (sent, container) = await _askWhileSending(
+      tester,
+      preferences: preferences.stream,
+    );
+    sent.complete();
+    await tester.pump();
+    container.read(_revision.notifier).moveUp();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(_waiting(tester), isTrue);
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    await tester.tap(find.text(l10n.hostFormatsCourtsSetUp));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    preferences.add(const []);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(find.byType(HostFormatsCourtsSetupScreen), findsOneWidget);
     expect(find.byType(EventSuccessRotationOverrideSheet), findsNothing);
   });
 }

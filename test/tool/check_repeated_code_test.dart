@@ -65,6 +65,22 @@ void main() {
     ]);
   });
 
+  test('an option called part or library is code', () {
+    final code = '${lines(0, 4)}\npart: one,\nlibrary: two,\n${lines(4, 3)}';
+    expect(findRepeatedRuns({'a.dart': code, 'b.dart': code}).single.lines, 9);
+  });
+
+  test('a run whose end first stood elsewhere stays one run', () {
+    expect(
+      findRepeatedRuns({
+        'a.dart': lines(3, 9),
+        'b.dart': '${lines(0, 9)}\nother();',
+        'c.dart': lines(0, 12),
+      }).last,
+      (lines: 12, first: 'b.dart:1', second: 'c.dart:1'),
+    );
+  });
+
   test('a list of alike lines is no copy of itself', () {
     expect(
       findRepeatedRuns({'a.dart': List.filled(12, 'null,').join('\n')}),

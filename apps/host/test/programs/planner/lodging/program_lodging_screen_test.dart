@@ -118,6 +118,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('another group can be picked while the rooms of the first one '
+      'load', (tester) async {
+    final repository = FakeLodgingRepository()
+      ..current = ProgramLodgingReview.fromCallableData(
+        lodgingTwoHotelReviewJson(),
+      );
+    await _pump(tester, repository, size: const Size(1440, 1600));
+    bool picked(String id) => tester
+        .widget<CatchPersonRow>(_key('host-programme-lodging-party-$id'))
+        .selected;
+    Future<void> pick(String id) async {
+      await tester.tap(_key('host-programme-lodging-party-$id'));
+      await pumpFeatureUi(tester);
+      expect(picked(id), isTrue);
+    }
+
+    await pick('party');
+    await pick('party2');
+    expect(repository.lookups.keys, ['party', 'party2']);
+    for (final lookup in repository.lookups.values) {
+      lookup.complete(const []);
+    }
+    await pumpFeatureUi(tester);
+    expect(picked('party2'), isTrue);
+    expect(find.byType(CatchNotice), findsNothing);
+  });
+
   testWidgets('the proposal lays out at desktop width and text scale 2', (
     tester,
   ) async {

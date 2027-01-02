@@ -166,22 +166,40 @@ class HostProgramLodgingController extends _$HostProgramLodgingController {
     );
   }
 
+  /// The rooms a party can move to. It changes nothing, so the board stays
+  /// open meanwhile and another party can be looked up.
   Future<List<ProgramLodgingDestination>> destinations(
     String proposalId,
     String partyId,
-  ) {
+  ) async {
     _ensureEditing();
     final view = _current(proposalId);
-    return _run(
-      view,
-      () => _repository.destinations(
+    // The same reading of the same plan, for the same person.
+    bool shown() {
+      final now = ref.mounted ? state.asData?.value : null;
+      return identical(now?.setup, view.setup) &&
+          now?.review?.proposal.id == proposalId;
+    }
+
+    try {
+      final rooms = await _repository.destinations(
         _programId,
         view.review!.proposal,
         partyId,
         expectedRevisions: lodgingJsonMap(view.review!.snapshot['revisions']),
-      ),
-      (_) => view,
-    );
+      );
+      if (!shown()) throw programReadSuperseded;
+      return rooms;
+    } catch (error, stack) {
+      // The board is out of date; a command on its way finds that out itself.
+      if (shown() &&
+          !state.requireValue.busy &&
+          isDefinitiveLodgingRejection(error)) {
+        _epoch++;
+        _hideStaleView(error, stack);
+      }
+      rethrow;
+    }
   }
 
   Future<void> move(

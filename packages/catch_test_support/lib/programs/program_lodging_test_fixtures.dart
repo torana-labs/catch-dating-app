@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_programmes/data/program_lodging_repository.dart';
+import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_review.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,6 +201,17 @@ class FakeLodgingRepository extends Fake implements ProgramLodgingRepository {
       '${departure}T12:00:00Z',
     ).millisecondsSinceEpoch,
   );
+
+  /// The lookups of where a party can move, by party, until they are answered.
+  final lookups = <String, Completer<List<ProgramLodgingDestination>>>{};
+
+  @override
+  Future<List<ProgramLodgingDestination>> destinations(
+    String programId,
+    ProgramLodgingProposal current,
+    String partyId, {
+    Map<String, Object?>? expectedRevisions,
+  }) => (lookups[partyId] = Completer()).future;
 
   ProgramLodgingReview current = ProgramLodgingReview.fromCallableData(
     lodgingReviewJson(),

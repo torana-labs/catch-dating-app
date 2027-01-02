@@ -93,7 +93,7 @@ final class HostProgramLodgingControllerProvider
 }
 
 String _$hostProgramLodgingControllerHash() =>
-    r'4e4483ab4f3016da8fe2fcb29531e8ede19ff8e8';
+    r'59fd9808dabc48a5ecf467e978ed99ce522c202a';
 
 /// The stay planner's one state owner, over `manageProgramLodging`.
 ///

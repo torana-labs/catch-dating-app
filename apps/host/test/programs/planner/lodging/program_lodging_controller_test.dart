@@ -181,6 +181,24 @@ void main() {
     },
   );
 
+  test('looking up rooms keeps the board open, and a command makes it '
+      'late', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final first = controller.destinations(lodgingFixtureId, 'party');
+    final second = controller.destinations(lodgingFixtureId, 'party2');
+    expect(container.read(provider).requireValue.busy, false);
+    repository.lookups['party2']!.complete(const []);
+    expect(await second, isEmpty);
+    await controller.saveMembership(
+      await controller.loadMembership('guest'),
+      [],
+    );
+    repository.lookups['party']!.complete(const []);
+    await expectLater(first, throwsA(same(programReadSuperseded)));
+    expect(container.read(provider).hasError, false);
+  });
+
   test('busy regeneration rejects a second mutation', () async {
     await container.read(provider.future);
     final gate = Completer<ProgramLodgingReview>();

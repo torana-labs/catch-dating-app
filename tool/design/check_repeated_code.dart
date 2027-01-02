@@ -101,7 +101,11 @@ List<RepeatedRun> findRepeatedRuns(Map<String, String> files) {
   var first = -1;
   var end = 0;
   void close() {
-    if (end > start) {
+    // A few lines more that stand with other ones first are the same run.
+    if (end - start case final more && > 0 && < repeatedRun) {
+      final run = runs.removeLast();
+      runs.add((lines: run.lines + more, first: run.first, second: run.second));
+    } else if (end > start) {
       runs.add((
         lines: end - start,
         first: '${code[first].file}:${code[first].number}',
@@ -116,7 +120,7 @@ List<RepeatedRun> findRepeatedRuns(Map<String, String> files) {
     if (window.any((line) => line.number == 0)) continue;
     final text = window.map((line) => line.text).join('\n');
     final before = firsts.putIfAbsent(text, () => i);
-    // A list of alike lines is no copy of itself.
+    // A list of alike lines is no copy of the line before.
     if (before + repeatedRun > i) continue;
     if (i > end || before - first != i - start) {
       close();
@@ -148,7 +152,7 @@ Iterable<_Line> _codeLines(String path, String source) sync* {
 }
 
 final _import = RegExp(
-  r'^(import\b|library\b|part\b'
-  r'''|export\s+(type\s+)?([*{'"]))''',
+  r"""^((import|export)\s+(type\s+)?([*{'"]|\w+(\s+from\b|,))"""
+  r"""|part\s+(of\b|['"])|library(\s+[\w.]+)?;)""",
 );
 final _word = RegExp(r'\w');

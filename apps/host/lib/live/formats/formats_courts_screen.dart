@@ -122,53 +122,18 @@ class _HostFormatsCourtsScreenState
   /// rotation override.
   Future<void> _editRotations() async {
     final event = widget.event;
-    setState(() => _editError = null);
-    // A round being sent changes what the editor saves on, so it opens once
-    // that round is on the board, and only once however often it was asked.
-    if (_rotation case final rotation?) {
-      if (_editorWaits) return;
-      setState(() => _editorWaits = true);
-      final sent = await rotation;
-      if (!mounted) return;
-      setState(() => _editorWaits = false);
-      // Who went on to another page meanwhile is not called back.
-      if (!sent || ModalRoute.of(context)?.isCurrent == false) return;
-    }
-    final state = ref.read(hostFormatsCourtsControllerProvider(event));
-    final List<EventSuccessAssignment> assignments;
-    final List<PublicProfile> profiles;
-    try {
-      final rotations = await ref.readFirstValue(
-        watchEventSuccessRotationAssignmentsProvider(event.id).future,
-      );
-      // The editor opens on this screen: once it is gone, stop reading.
-      if (!mounted) return;
-      final preferences = await ref.readFirstValue(
-        watchEventSuccessPreferencesProvider(event.id).future,
-      );
-      final optedOut = {
-        for (final preference in preferences)
-          if (preference.guidedRotationsOptedOut) preference.uid,
-      };
-      assignments = [
-        for (final assignment in rotations)
-          if (!optedOut.contains(assignment.uid)) assignment,
-      ];
-      final key = eventSuccessPeerUidsKey(
-        eventSuccessAssignmentParticipantUids(assignments),
-      );
-      if (!mounted) return;
-      // provider-graph: ownership-widget-async:_HostFormatsCourtsScreenState._editRotations:await:eventSuccessAssignmentPeerProfilesProvider.future watch CAT156 -- Reads the players' names once to open the editor. Their provider owns the read; the screen keeps only why the editor did not open, said on the board until the next try.
-      profiles = key.isEmpty
-          ? const <PublicProfile>[]
-          : await ref.read(
-              eventSuccessAssignmentPeerProfilesProvider(key).future,
-            );
-    } on Object catch (error) {
-      if (mounted) setState(() => _editError = error);
-      return;
-    }
-    if (!mounted || assignments.isEmpty) return;
+    // It opens once, however often it was asked.
+    if (_editorWaits) return;
+    setState(() {
+      _editError = null;
+      _editorWaits = true;
+    });
+    final read = await _readEditor();
+    if (!mounted) return;
+    setState(() => _editorWaits = false);
+    // Who went on to another page meanwhile is not called back.
+    if (read == null || ModalRoute.of(context)?.isCurrent == false) return;
+    final (:assignments, :profiles, :revision) = read;
     var open = true;
     await showCatchBottomSheet<void>(
       context: context,
@@ -184,7 +149,7 @@ class _HostFormatsCourtsScreenState
                 .get(eventSuccessControllerProvider.notifier)
                 .overrideGuidedRotations(
                   eventId: event.id,
-                  expectedRevision: state.liveControlRevision,
+                  expectedRevision: revision,
                   rounds: rounds,
                 ),
           ),
@@ -192,6 +157,60 @@ class _HostFormatsCourtsScreenState
       ),
     );
     open = false;
+  }
+
+  /// What the rotation editor opens with; null when it does not open.
+  Future<
+    ({
+      List<EventSuccessAssignment> assignments,
+      List<PublicProfile> profiles,
+      int revision,
+    })?
+  >
+  _readEditor() async {
+    final event = widget.event;
+    // A round being sent changes what the editor saves on, so it waits until
+    // that round is on the board.
+    if (_rotation case final rotation?) {
+      final sent = await rotation;
+      if (!sent || !mounted) return null;
+    }
+    final revision = ref
+        .read(hostFormatsCourtsControllerProvider(event))
+        .liveControlRevision;
+    try {
+      final rotations = await ref.readFirstValue(
+        watchEventSuccessRotationAssignmentsProvider(event.id).future,
+      );
+      // The editor opens on this screen: once it is gone, stop reading.
+      if (!mounted) return null;
+      final preferences = await ref.readFirstValue(
+        watchEventSuccessPreferencesProvider(event.id).future,
+      );
+      final optedOut = {
+        for (final preference in preferences)
+          if (preference.guidedRotationsOptedOut) preference.uid,
+      };
+      final assignments = [
+        for (final assignment in rotations)
+          if (!optedOut.contains(assignment.uid)) assignment,
+      ];
+      final key = eventSuccessPeerUidsKey(
+        eventSuccessAssignmentParticipantUids(assignments),
+      );
+      if (!mounted) return null;
+      // provider-graph: ownership-widget-async:_HostFormatsCourtsScreenState._readEditor:await:eventSuccessAssignmentPeerProfilesProvider.future watch CAT156 -- Reads the players' names once to open the editor. Their provider owns the read; the screen keeps only why the editor did not open, said on the board until the next try.
+      final profiles = key.isEmpty
+          ? const <PublicProfile>[]
+          : await ref.read(
+              eventSuccessAssignmentPeerProfilesProvider(key).future,
+            );
+      if (assignments.isEmpty) return null;
+      return (assignments: assignments, profiles: profiles, revision: revision);
+    } on Object catch (error) {
+      if (mounted) setState(() => _editError = error);
+      return null;
+    }
   }
 
   /// Runs [save], and keeps why it failed for this page when [closed].
