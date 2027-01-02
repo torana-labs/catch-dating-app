@@ -41,7 +41,6 @@ test("a way with an option counts only the calls that pass it", () => {
 
 test("a failure said in a message that leaves counts, a success does not", () => {
   assert.equal(count("showCatchNoticeError(context, error);", "leavingErrors"), 1);
-  assert.equal(count("listenToCatchMutationErrors(context, ref, mutations: [save]);", "leavingErrors"), 1);
   assert.equal(count("showCatchNotice(context, failed, tone: CatchNoticeTone.danger);", "leavingErrors"), 1);
   assert.equal(count("showCatchNotice(context, copied, tone: CatchNoticeTone.success); f(CatchNoticeTone.danger);", "leavingErrors"), 0);
 });

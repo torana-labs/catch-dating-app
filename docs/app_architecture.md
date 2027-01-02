@@ -268,8 +268,8 @@ in `tool/lib/organizer_name_findings.mjs`.
 
 7. The old project context names some pre-migration error files. The current
    error owner is this document; app-facing errors must use the
-   `CatchErrorState` family, `CatchLocalizedErrorBanner.mutation`,
-   `listenToCatchMutationErrors`, or `showCatchNoticeError` as appropriate.
+   `CatchErrorState` family, `CatchLocalizedErrorBanner.mutation` or
+   `showCatchNoticeError` as appropriate.
 
 8. Private helper widgets are not an acceptable long-term destination for
    reusable UI. A widget must be public and catalogable, merged into a canonical
@@ -1353,9 +1353,7 @@ shrink-wrapped builder list is permitted for dynamic rows. R2 in
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
 on tap. Immediate filters have Reset all as the `action` beside the title and one
-`secondary`, Done. Editors put what saves in `primary`. `CatchSheet.standard`
-takes one child whose screen still spaces its parts and draws its buttons;
-no new sheet uses it. Native wheel pickers and capturable
+`secondary`, Done. Editors put what saves in `primary`. Native wheel pickers and capturable
 share cards retain their distinct shared interaction contracts.
 
 Root-screen overlays that still coexist with the floating tab bar should use
@@ -2032,7 +2030,7 @@ empty, retry, stale data, and mutation failure are handled.
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
 | Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
-| Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation`, `listenToCatchMutationErrors`, or `showCatchNoticeError` |
+| Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation` or `showCatchNoticeError` |
 | Form validation | Form/controller/domain validator | field error text or inline form banner |
 | Optional enrichment failure | Repository/view model | keep primary UI alive, log through error context when useful |
 | Platform/plugin failure | Service/repository/controller seam | typed app error, transient CatchNotice for a brief user action failure |
@@ -2206,11 +2204,6 @@ delivery channels:
 - `CatchLocalizedErrorBanner.mutation` is the persistent Riverpod mutation recipe
   on that notice, with app-localized copy. Callers retain the mutation subscription; the
   recipe renders only its error state through the same copy/recovery boundary.
-- `listenToCatchMutationErrors` subscribes during the owning Consumer build,
-  in the branch that owns the action. It preserves keyed mutation handles,
-  subscribes once per distinct handle, and publishes only pending-to-error
-  transitions. Riverpod cancels the subscriptions when that branch or widget
-  leaves; rebuilds never replay an existing failure.
 - `showCatchNoticeError` is the canonical transient action failure surface.
 - `CatchFrameworkErrorState` is only for `ErrorWidget.builder` / framework
   build/render crashes. It is a placement adapter, not a second anatomy: it
@@ -2354,8 +2347,7 @@ Rules:
   `CatchLocalizedErrorState` when the input is an app error object.
 - Persistent mutation/form failures use `CatchLocalizedErrorBanner` or
   `CatchLocalizedErrorBanner.mutation`.
-- Transient action failures use `listenToCatchMutationErrors` or
-  `showCatchNoticeError`.
+- Transient action failures use `showCatchNoticeError`.
 - Flutter framework/build/layout crashes use `CatchFrameworkErrorState`, the
   family's `ErrorWidget.builder` placement adapter, not an app-facing adapter
   with retry or mapped copy.
@@ -2400,18 +2392,6 @@ return Column(
     ),
   ],
 );
-```
-
-For transient errors, subscribe in the owning Consumer build branch:
-
-```dart
-listenToCatchMutationErrors(
-  context,
-  ref,
-  mutations: [EventBookingController.joinMutation],
-  errorContext: AppErrorContext.event,
-);
-return EventDetailBody(...);
 ```
 
 Use try/catch in controllers only for adding useful context, rollback, converting
@@ -5161,12 +5141,6 @@ Widget build(BuildContext context) {
       ),
     );
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventDetailController.toggleSavedEventMutation],
-      errorContext: AppErrorContext.event,
-    );
     return Scaffold(
       backgroundColor: style.pageBackground,
       body: EventDetailBody(

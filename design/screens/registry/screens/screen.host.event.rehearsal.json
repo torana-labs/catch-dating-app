@@ -146,7 +146,7 @@
       "id": "host_event_rehearsal_mutation",
       "kind": "mutation",
       "status": "implemented",
-      "source": "EventRehearsalController mutation families and listenToCatchMutationErrors",
+      "source": "EventRehearsalController mutation families, whose failures the page says",
       "tests": [
         "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],

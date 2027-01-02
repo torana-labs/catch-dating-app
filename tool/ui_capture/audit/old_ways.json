@@ -7,9 +7,9 @@
     {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"],
       "most": 17, "instead": "Name what the row is: CatchPersonRow, CatchEventRow, CatchTaskRow, CatchLinkRow, CatchSettingRow or CatchFactRow."},
     {"id": "contract", "what": "A screen hands one field the limits of its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": ["CatchFormScope"],
-      "most": 26, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
+      "most": 25, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
     {"id": "states", "what": "A loading, empty or error state placed by hand",
-      "old": ["CatchLoadingIndicator", "CatchSkeleton.box", "CatchSkeleton.card", "CatchSkeleton.text", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"],
+      "old": ["CatchLoadingIndicator", "CatchSkeleton.box", "CatchSkeleton.card", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"],
       "fine": {
         "CatchEmptyState*": ["CatchData.empty", ".empty", "empty:", "emptyBuilder:", "unselected:", "sectionsBuilder:", "CatchPane", "CatchScreen*", "CatchSheet.sections", "CatchSection", "ChromelessMapScaffold", "HostNavigationWorkspace", "Stack"],
         "CatchErrorState*": ["CatchData.failed", ".failed", "CatchPane", "CatchScreen*", "CatchSection", "CatchSheet.sections", "ChromelessMapScaffold"],
@@ -22,7 +22,7 @@
         "packages/catch_pages/lib/startup/splash_screen.dart": "The app itself is starting; there is no page yet."
       },
       "most": 47, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
-    {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.standard", "CatchSheet.contained"], "new": ["CatchSheet.sections"],
+    {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.contained"], "new": ["CatchSheet.sections"],
       "most": 2, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {
       "id": "handLabel", "what": "A label drawn by hand over a control",
@@ -40,7 +40,7 @@
       "most": 0, "instead": "Leave the size out: the place decides it. At the end of a row use the row's action, in a message CatchNotice.inline, above a list a CatchToolRow. Anywhere else a button is 48 tall, and words without a box are a quiet button."},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
-      "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
+      "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
       "most": 7, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {

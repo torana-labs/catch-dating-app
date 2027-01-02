@@ -20,7 +20,7 @@ export function catchCalls(source) {
   const {code} = scanDartSource(source);
   const out = [];
   const around = enclosing(code);
-  for (const m of code.matchAll(/\b(Catch\w+|showCatch\w+|listenToCatch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
+  for (const m of code.matchAll(/\b(Catch\w+|showCatch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
     const name = m[1] + (m[2] ?? "");
     // `class CatchThing(…)` and `CatchThing.of(context)` are not pieces.
     if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;

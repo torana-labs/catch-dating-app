@@ -53,7 +53,7 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
     final path = context.definingUnit.file.path.replaceAll(r'\', '/');
     if (path.endsWith('.g.dart') || path.endsWith('.freezed.dart')) return;
     final capture = path.contains('/ui_captures/');
-    final page = !capture && path.contains('/lib/') && !_hasOwnDrawing(context);
+    final page = !capture && path.contains('/lib/') && !_drawsItsOwn(path);
     if (!capture && !page) return;
     registry.addInstanceCreationExpression(
       this,
@@ -69,12 +69,9 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
   }
 
   /// The kit draws its own parts, and its gallery shows each of them.
-  static bool _hasOwnDrawing(RuleContext context) {
-    final library = context.libraryElement?.uri;
-    return library?.scheme == 'package' &&
-        (library!.path.startsWith('catch_ui/') ||
-            library.path.startsWith('widgetbook_workspace/'));
-  }
+  static bool _drawsItsOwn(String path) =>
+      path.contains('/packages/catch_ui/lib/') ||
+      path.contains('/widgetbook/lib/');
 }
 
 class _Visitor extends SimpleAstVisitor<void> {

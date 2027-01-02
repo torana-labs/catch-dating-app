@@ -22,7 +22,6 @@
     "constructors": [
       "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ]
   },
@@ -94,7 +93,6 @@
     "states": [
       "card",
       "box",
-      "text",
       "derived-content"
     ],
     "slots": [
@@ -116,7 +114,6 @@
     "dartRoles": [
       "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ],
     "goldens": [],

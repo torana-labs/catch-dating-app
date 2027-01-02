@@ -23,11 +23,12 @@ class HostProgramStarterScheduleSheet extends StatefulWidget {
 
   final OrganizerProgramSettings program;
 
-  /// Adds the functions in order and answers how many went in, and why it
-  /// stopped there, or null once all are in.
-  final Future<({int added, String? error})> Function(
-    List<HostProgramFunctionDraft> drafts,
-  )
+  /// Adds the functions in order and answers why it stopped, or null once all
+  /// are in. It tells `wentIn` how many it added before it stopped.
+  final Future<String?> Function(
+    List<HostProgramFunctionDraft> drafts, {
+    required ValueChanged<int> wentIn,
+  })
   onAdd;
 
   @override
@@ -64,11 +65,9 @@ class _HostProgramStarterScheduleSheetState
         ),
   ];
 
-  Future<String?> _add(List<HostProgramFunctionDraft> drafts) async {
-    final l10n = context.l10n;
-    final (:added, :error) = await widget.onAdd(drafts);
-    if (error == null || added == 0 || !mounted) return error;
-    // The ones that went in leave the list, so trying again adds the rest.
+  /// Takes the first [added] out of the list, so trying again adds the rest.
+  void _wentIn(int added) {
+    if (!mounted) return;
     var gone = added;
     setState(() {
       _schedule = [
@@ -76,11 +75,6 @@ class _HostProgramStarterScheduleSheetState
           if (_left.contains(function.choice) || gone-- <= 0) function,
       ];
     });
-    return l10n.hostProgramStarterPartial(
-      count: added,
-      total: drafts.length,
-      why: error,
-    );
   }
 
   @override
@@ -136,7 +130,9 @@ class _HostProgramStarterScheduleSheetState
           loading: saving,
           onPressed: drafts.isEmpty || _venue.trim().isEmpty
               ? null
-              : () => unawaited(save(() => _add(drafts))),
+              : () => unawaited(
+                  save(() => widget.onAdd(drafts, wentIn: _wentIn)),
+                ),
         ),
       ),
     );

@@ -546,7 +546,7 @@
       "id": "mutation_error_listener",
       "kind": "mutation",
       "status": "tested",
-      "source": "The chat build subscribes to send, image, report, block, and Suvbot mutation failures through listenToCatchMutationErrors with chat error context. Focused Host Chat tests verify report/block failure feedback.",
+      "source": "The chat says send, image, report, block and Suvbot failures with chat error context. Focused Host Chat tests verify report/block failure feedback.",
       "nextAction": "Add send/image-specific failure captures only if host conversations retain image attachment support.",
       "previewIds": [
         "ChatScreen/Host chat states"

@@ -132,7 +132,7 @@
     {
       "id": "filters_save_error",
       "status": "captured",
-      "notes": "Route-level save failure seeded through FiltersController.saveFiltersMutation and listenToCatchMutationErrors."
+      "notes": "Route-level save failure seeded through FiltersController.saveFiltersMutation and said on the page."
     },
     {
       "id": "filters_text_scale_2",
@@ -263,7 +263,7 @@
       "id": "save_error",
       "kind": "mutation",
       "status": "captured",
-      "source": "listenToCatchMutationErrors surfaces save failures from FiltersController.saveFiltersMutation.",
+      "source": "The page says save failures from FiltersController.saveFiltersMutation.",
       "captureIds": [
         "filters_save_error"
       ],

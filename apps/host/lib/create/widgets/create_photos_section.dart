@@ -66,7 +66,6 @@ class CreatePhotosSection extends StatelessWidget {
             maxPhotos: maxPhotos ?? _contract.maxItems,
             addLabel: l10n.hostCreateAddPhoto,
             addKey: const ValueKey<String>('create-add-photo'),
-            contract: _contract,
             // A cancelled event shows its photos and takes no more.
             showAdd: !(edit?.cancelled ?? false),
             onAdd: open ? onAdd : null,

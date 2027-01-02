@@ -822,16 +822,11 @@ expect_code_count \
   1
 
 stage_probe "mutation pending per-mutation clean case" <<'DART'
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-void listenToCatchMutationErrors(
-  BuildContext context,
-  WidgetRef ref, {
-  required List<Mutation<dynamic>> mutations,
-}) {}
 
 class EventDetailMutationProbeController {
   static final saveMutation = Mutation<void>();
@@ -852,12 +847,12 @@ class CatchUiMutationProbe extends ConsumerWidget {
     if (saveMutation.hasError) {
       return const CatchText('Failed');
     }
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [deleteMutationHandle],
+    return Column(
+      children: [
+        CatchLocalizedErrorBanner.mutation(mutation: deleteMutation),
+        CatchText(deleteMutation.isPending ? 'Deleting' : 'Ready'),
+      ],
     );
-    return CatchText(deleteMutation.isPending ? 'Deleting' : 'Ready');
   }
 }
 DART
