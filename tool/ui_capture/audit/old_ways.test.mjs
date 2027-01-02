@@ -29,13 +29,12 @@ test("comments, strings, classes and lookups are not calls", () => {
 });
 
 test("typed and named constructors count", () => {
-  assert.equal(count("final a = CatchField<String>.choices(title: 'x', contract: d);", "contract"), 1);
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchStepperField(contract: d);", "contract"), 1);
 });
 
 test("a way with an option counts only the calls that pass it", () => {
-  assert.equal(count("final a = CatchField.input(copy: c);", "contract"), 0);
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchTextField(label: a);", "contract"), 0);
+  assert.equal(count("final a = CatchTextField(label: a, contract: d);", "contract"), 1);
 });
 
 test("a failure said in a message that leaves counts, a success does not", () => {
@@ -47,9 +46,18 @@ test("a failure said in a message that leaves counts, a success does not", () =>
 test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
   assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
   assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
-  assert.equal(count("CatchField.input(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("CatchTextField(enabled: !state.isPending);", "handBusy"), 1);
   assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
+});
+
+test("a tap dropped while something runs counts, unless the control shows the work", () => {
+  assert.equal(count("row(onTap: () { if (!busy) open(x); });", "droppedTap"), 1);
+  assert.equal(count("row(onTap: on ? (value) async { if (state.isSaving) return; save(value); } : null);", "droppedTap"), 1);
+  assert.equal(count("row(onTap: () { if (ref.read(removal).isPending) return; open(x); });", "droppedTap"), 1);
+  assert.equal(count("CatchLinkRow(busy: id == changing, onTap: () { if (!busy) open(x); });", "droppedTap"), 0);
+  assert.equal(count("row(onTap: () { if (name.isEmpty) return; save(); });", "droppedTap"), 0);
+  assert.equal(count("Future<void> _save() async { if (_saving) return; }", "droppedTap"), 0);
 });
 
 test("a way with a limit fails above it and asks to lower it below", () => {
@@ -121,7 +129,7 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
   for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length || way.drops) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 

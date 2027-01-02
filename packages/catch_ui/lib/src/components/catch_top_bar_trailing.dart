@@ -165,12 +165,15 @@ class CatchTopBarTrailing {
 
   double _labelExtent(CatchTopBarFit fit, int index) {
     final action = fit.labels[index];
-    return CatchTopBarTokens.labelExtent(
-      _labelTextWidth(action.label, wrap: fit.wrap) +
-          (action.picks
-              ? CatchTopBarTokens.chevronGap + CatchTopBarTokens.chevronSize
-              : 0),
-      afterGlyph: index == 0 && _iconsOf(fit) > 0,
+    return math.max(
+      CatchTopBarTokens.controlExtent,
+      CatchTopBarTokens.labelExtent(
+        _labelTextWidth(action.label, wrap: fit.wrap) +
+            (action.picks
+                ? CatchTopBarTokens.chevronGap + CatchTopBarTokens.chevronSize
+                : 0),
+        afterGlyph: index == 0 && _iconsOf(fit) > 0,
+      ),
     );
   }
 
@@ -195,6 +198,8 @@ class CatchTopBarTrailing {
       for (final (index, action) in fit.labels.indexed)
         ConstrainedBox(
           constraints: BoxConstraints(
+            minWidth: CatchTopBarTokens.controlExtent,
+            minHeight: CatchTopBarTokens.controlExtent,
             maxWidth: fit.wrap ? _labelExtent(fit, index) : double.infinity,
           ),
           child: CatchButton.text(
@@ -210,17 +215,13 @@ class CatchTopBarTrailing {
                     size: CatchTopBarTokens.chevronSize,
                   )
                 : null,
-            leadingGap: CatchTopBarTokens.chevronGap,
-            shape: const StadiumBorder(),
             textStyle: _labelStyle,
-            minimumSize: const Size.square(CatchTopBarTokens.controlExtent),
             padding: EdgeInsetsDirectional.only(
               start: index == 0 && _iconsOf(fit) > 0
                   ? CatchTopBarTokens.labelPaddingAfterGlyph
                   : CatchTopBarTokens.labelPadding,
               end: CatchTopBarTokens.labelPadding,
             ),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
     ];

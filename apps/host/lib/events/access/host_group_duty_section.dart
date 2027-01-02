@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/access/host_group_duty_sheet.dart';
 import 'package:catch_host_app/events/access/staff_phone.dart';
@@ -84,7 +85,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     );
     final saving = ref.watch(hostGroupDutyMutation(eventId));
     final now = ref.watch(appClockProvider).now();
-    final window = AssistanceGroupDutyWindow(event.endTime);
+    final window = AssistanceGroupDutyWindow(event.localEndTime);
     final groups = _groups(l10n, event);
     final duties = catchAsyncStateFromAsyncValue(ref.watch(staff));
     final loading = !duties.hasData && duties.error == null;

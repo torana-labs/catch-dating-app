@@ -319,7 +319,7 @@ void main() {
         ),
       );
       expect(find.text('0 home'), findsOneWidget);
-      expect(find.text('of 10 · 10 still out'), findsOneWidget);
+      expect(find.text('of 10 checked in'), findsOneWidget);
       expect(find.text('Still out'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('formats-out-mark-attendee-0')),
@@ -342,7 +342,7 @@ void main() {
         ),
       );
       expect(find.text('3 back'), findsOneWidget);
-      expect(find.text('of 4 · 1 still out'), findsOneWidget);
+      expect(find.text('of 4 checked in'), findsOneWidget);
     });
   });
 

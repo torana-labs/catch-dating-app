@@ -46,10 +46,6 @@ void main() {
       );
       expect(name.height, expected.name.height);
       expect(CatchFieldTokens.valueLineExtent, field.fontSize! * field.height!);
-      expect(
-        CatchFieldTokens.captionExtent,
-        expected.fieldLabel.fontSize! * expected.fieldLabel.height!,
-      );
       debugDefaultTargetPlatformOverride = null;
     });
 

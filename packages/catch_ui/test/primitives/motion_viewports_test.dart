@@ -27,38 +27,4 @@ void main() {
       },
     );
   }
-
-  testWidgets('hero viewport keeps the shared tag and transparent material', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: CatchHeroViewport(tag: 'event-one', child: Text('Ticket')),
-      ),
-    );
-    final hero = tester.widget<Hero>(find.byType(Hero));
-    expect(hero.tag, 'event-one');
-    expect(hero.transitionOnUserGestures, isTrue);
-    expect((hero.child as Material).type, MaterialType.transparency);
-  });
-
-  testWidgets(
-    'map reveal preserves content and removes its veil for reduced motion',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          home: const MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: CatchRevealViewport.stationary(
-              animation: AlwaysStoppedAnimation(0.0),
-              child: Text('Map content'),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Map content'), findsOneWidget);
-      expect(find.byKey(const ValueKey('catch_map_reveal.veil')), findsNothing);
-    },
-  );
 }

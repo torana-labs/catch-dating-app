@@ -34,7 +34,6 @@ class CatchIndexRowBadge {
     this.format,
     this.icon,
     this.emphasis = CatchBadgeEmphasis.soft,
-    this.dot = false,
   });
 
   final String label;
@@ -46,9 +45,6 @@ class CatchIndexRowBadge {
 
   /// Solid draws the tone at full strength, as [CatchBadge.emphasis] does.
   final CatchBadgeEmphasis emphasis;
-
-  /// A leading dot in the label colour.
-  final bool dot;
 }
 
 /// The day-and-date tile that leads an event row, tinted by its format.

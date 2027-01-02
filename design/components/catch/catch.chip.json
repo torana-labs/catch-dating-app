@@ -161,7 +161,7 @@
       {
         "name": "mode",
         "type": "enum",
-        "tsType": "CatchChipMode",
+        "tsType": "\"single\" | \"multiple\"",
         "required": false,
         "values": [
           "single",

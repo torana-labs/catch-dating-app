@@ -249,72 +249,11 @@
         ]
       },
       {
-        "name": "disabledForegroundColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "disabledBackgroundColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "side",
-        "type": "object",
-        "required": false,
-        "dartType": "BorderSide?",
-        "tsType": "CSSProperties[\"border\"]",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "shape",
-        "type": "object",
-        "required": false,
-        "dartType": "OutlinedBorder?",
-        "tsType": null
-      },
-      {
         "name": "textStyle",
         "type": "object",
         "required": false,
         "dartType": "TextStyle?",
         "tsType": "CSSProperties",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "leadingGap",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "focusNode",
-        "type": "object",
-        "required": false,
-        "dartType": "FocusNode?",
-        "tsType": null
-      },
-      {
-        "name": "tapTargetSize",
-        "type": "object",
-        "required": false,
-        "dartType": "MaterialTapTargetSize?",
-        "tsType": null
-      },
-      {
-        "name": "minimumSize",
-        "type": "object",
-        "required": false,
-        "dartType": "Size",
-        "tsType": "{width: number; height: number}",
         "notes": "Apps only: no web page sets it."
       },
       {

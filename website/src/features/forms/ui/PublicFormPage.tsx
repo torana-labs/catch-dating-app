@@ -1018,6 +1018,11 @@ function PaymentStage({controller}: {controller: Controller}) {
   const {payment, pending, pay, refresh, status} = controller.payments;
   const fee = controller.form?.definition.payment;
   const busy = pending || controller.pending;
+  const [paying, setPaying] = useState(false);
+  const press = (pays: boolean, run: () => Promise<unknown>) => busy ? null : () => {
+    setPaying(pays);
+    void run().finally(() => setPaying(false));
+  };
   return (
     <>
       <FormHead body={publicFormsCopy.paymentBody} kicker={publicFormsCopy.paymentKicker}
@@ -1026,13 +1031,13 @@ function PaymentStage({controller}: {controller: Controller}) {
         payment ? publicFormPaymentStatuses[payment.status] : publicFormsCopy.paymentPreparing}</Note>
       {payment?.mode === "test" ? <Note>{publicFormsCopy.paymentTestMode}</Note> : null}
       <CatchMetaRow columns={1} entries={[{label: publicFormsCopy.paymentRefundPolicy, value: payment?.refundPolicy ?? fee?.refundPolicy ?? ""}]} />
-      <CatchStack gap={4}>
+      <CatchStack gap={8}>
         {canPay(payment) ? (
-          <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : formFeePayLabel(payment.amountPaise, payment.currency)}
-            onPressed={() => void pay(controller.form?.organizer.name ?? publicFormsCopy.brand)} status={busy ? "loading" : "idle"} />
+          <CatchButton fill label={busy && paying ? publicFormsCopy.paymentChecking : formFeePayLabel(payment.amountPaise, payment.currency)}
+            onPressed={press(true, () => pay(controller.form?.organizer.name ?? publicFormsCopy.brand))} status={busy && paying ? "loading" : "idle"} />
         ) : null}
-        <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : publicFormsCopy.paymentCheck}
-          onPressed={() => void refresh()} status={busy ? "loading" : "idle"} variant="secondary" />
+        <CatchButton fill label={busy && !paying ? publicFormsCopy.paymentChecking : publicFormsCopy.paymentCheck}
+          onPressed={press(false, refresh)} status={busy && !paying ? "loading" : "idle"} variant="secondary" />
         {payment && ["expired", "refunded"].includes(payment.status) ? (
           <CatchButton fill label={publicFormsCopy.paymentRestart} onPressed={busy ? null : () => void controller.restartAfterPayment()}
             variant="quiet" />

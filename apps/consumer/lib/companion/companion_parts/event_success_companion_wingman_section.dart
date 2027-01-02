@@ -14,6 +14,7 @@ class WingmanRequestSection extends StatefulWidget {
   const WingmanRequestSection({
     super.key,
     required this.candidates,
+    this.loading = false,
     required this.actionState,
     required this.onSaveRequest,
     required this.onWithdrawRequest,
@@ -21,6 +22,9 @@ class WingmanRequestSection extends StatefulWidget {
   });
 
   final List<PublicProfile> candidates;
+
+  /// Who has checked in is still being read.
+  final bool loading;
   final WingmanRequestActionState actionState;
   final Future<void> Function(PublicProfile target, String note) onSaveRequest;
   final Future<void> Function() onWithdrawRequest;
@@ -73,7 +77,18 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           onChanged: (note) => setState(() => _note = note),
           lines: 2,
         ),
-        if (widget.candidates.isEmpty && requestedTargetUid == null)
+        if (widget.loading && requestedTargetUid == null)
+          CatchSkeleton.content(
+            child: CatchPersonRow(
+              name: CatchSkeleton.samplePersonName,
+              action: CatchRowEndAction(
+                label:
+                    l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost,
+                onPressed: () {},
+              ),
+            ),
+          )
+        else if (widget.candidates.isEmpty && requestedTargetUid == null)
           CatchText(
             l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
             tone: CatchTextTone.secondary,

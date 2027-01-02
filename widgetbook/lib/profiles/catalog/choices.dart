@@ -116,52 +116,6 @@ Widget profileMultiChipValueStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Canonical collapsed choice states',
-  type: CatchField,
-  path: '[P1 product surfaces]/Profiles/Inline Editors',
-)
-Widget profileChipPlaceholderStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'Choices in a closed row',
-    contractId: 'catch.field.choices.collapsed',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'empty and selected values',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
-          child: Column(
-            children: [
-              CatchField<Language>.control(
-                title: 'Languages',
-                child: CatchChoiceInput<Language>(
-                  values: const [Language.english, Language.hindi],
-                  itemLabelBuilder: (value) => value.label,
-                  selected: const {},
-                  onChanged: (_) {},
-                ),
-              ),
-              CatchField<Language>.control(
-                title: 'Languages',
-                body: const {
-                  Language.english,
-                  Language.hindi,
-                }.map((value) => value.label).join(' · '),
-                child: CatchChoiceInput<Language>(
-                  values: const [Language.english, Language.hindi],
-                  itemLabelBuilder: (value) => value.label,
-                  selected: const {Language.english, Language.hindi},
-                  onChanged: (_) {},
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Canonical choice option states',
   type: CatchChoiceInput,
   path: '[P1 product surfaces]/Profiles/Inline Editors',

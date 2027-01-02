@@ -41,11 +41,15 @@ Future<_Calls> _pump(
 }
 
 /// Getting paid in the market that prices in [currency].
-OrganizerPaymentsState _market(String currency, {bool connected = true}) =>
-    OrganizerPaymentsState(
-      currencyCode: currency,
-      setup: razorpaySetup(connected: connected),
-    );
+OrganizerPaymentsState _market(
+  String currency, {
+  bool connected = true,
+  HostFormPaymentConnectionAction? running,
+}) => OrganizerPaymentsState(
+  currencyCode: currency,
+  setup: razorpaySetup(connected: connected),
+  connectionRunning: running,
+);
 
 /// A market whose providers the app cannot connect, as Nepal was before
 /// Khalti.
@@ -267,12 +271,12 @@ void main() {
     const stripe = CatalogPaymentProvider.stripe;
     OrganizerPaymentsState us(
       HostPaymentConnectionState? onboarded, {
-      bool pending = false,
+      HostPaymentConnectionAction? running,
       Object? error,
     }) => OrganizerPaymentsState(
       currencyCode: 'USD',
       onboarded: onboarded,
-      onboardedPending: pending,
+      onboardedRunning: running,
       onboardedError: error,
     );
     Finder button(String name) => find.byKey(ValueKey('payments-stripe-$name'));
@@ -367,10 +371,14 @@ void main() {
       ]);
     });
 
-    testWidgets('while a command runs, nothing else is sent', (tester) async {
+    testWidgets('a command shows on its own button only, and another is sent '
+        'to go after it', (tester) async {
       final calls = await _pump(
         tester,
-        us(HostPaymentConnectionState.connecting, pending: true),
+        us(
+          HostPaymentConnectionState.connecting,
+          running: HostPaymentConnectionAction.connect,
+        ),
       );
       expect(
         tester.widget<CatchButton>(button('connect')).status,
@@ -381,7 +389,9 @@ void main() {
         CatchButtonStatus.idle,
       );
       await tester.tap(button('refresh'));
-      expect(calls.connections, isEmpty);
+      expect(calls.connections, [
+        (stripe, HostPaymentConnectionAction.refresh),
+      ]);
     });
 
     testWidgets('a failed command keeps the state and says so', (tester) async {
@@ -423,6 +433,26 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-refresh')));
     expect(calls.connections, [
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.refresh),
+    ]);
+  });
+
+  testWidgets('Disconnect tapped while Check again runs is sent', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      _market('INR', running: HostFormPaymentConnectionAction.refresh),
+    );
+    CatchButton button(String name) => tester.widget<CatchButton>(
+      find.byKey(ValueKey('payments-razorpay-$name')),
+    );
+    expect(button('refresh').status, CatchButtonStatus.loading);
+    expect(button('disconnect').status, CatchButtonStatus.idle);
+    await tester.tap(
+      find.byKey(const ValueKey('payments-razorpay-disconnect')),
+    );
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.disconnect),
     ]);
   });
 

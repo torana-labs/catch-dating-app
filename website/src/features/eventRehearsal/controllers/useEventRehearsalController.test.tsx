@@ -206,7 +206,7 @@ describe("rehearsal assistance replies", () => {
       {wrapper: wrapper()});
     await waitFor(() => expect(result.current.bootstrap).not.toBeNull());
     act(() => result.current.reply(choice));
-    await waitFor(() => expect(result.current.replyState.notice).toMatch(/could not confirm/));
+    await waitFor(() => expect(result.current.replyState.notice).toMatch(/couldn’t confirm/));
     const first = submitEventRehearsalGuestAction.mock.calls[0][0];
     act(() => {
       result.current.reply({...choice, choiceId: "not-coming"});
@@ -241,7 +241,7 @@ describe("rehearsal assistance replies", () => {
       {wrapper: wrapper()});
     await waitFor(() => expect(result.current.bootstrap).not.toBeNull());
     act(() => result.current.reply(choice));
-    await waitFor(() => expect(result.current.replyState.notice).toMatch(/could not confirm/));
+    await waitFor(() => expect(result.current.replyState.notice).toMatch(/couldn’t confirm/));
     const next = {...waiting, session: {...waiting.session, runtimeRevision: 3},
       actor: {...waiting.actor, assistanceMessage: {...instruction,
         messageId: `outbox:${"c".repeat(64)}`}}};

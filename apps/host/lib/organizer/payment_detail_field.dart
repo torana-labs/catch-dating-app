@@ -25,7 +25,7 @@ class HostPaymentDetailField extends StatefulWidget with CatchOutlinedField {
   final Object? field;
   final String label;
 
-  /// What is saved now.
+  /// What is saved now, or will be.
   final String value;
 
   /// What the box holds.
@@ -99,7 +99,7 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
             onChanged: _type,
             onDone: _save,
           ),
-        if (unsaved)
+        if (unsaved || widget.saving)
           CatchButton(
             key: const ValueKey<String>('payment-detail-save'),
             label: context.l10n.hostOrganizerProfileSave,
@@ -107,7 +107,7 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
                 '${context.l10n.hostOrganizerProfileSave}, '
                 '${widget.label}',
             variant: CatchButtonVariant.secondary,
-            status: widget.saving
+            status: widget.saving && !unsaved
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
             onPressed: widget.onSave == null ? null : () => _save(widget.typed),

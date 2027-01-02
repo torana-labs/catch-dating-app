@@ -8,6 +8,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
@@ -316,6 +317,70 @@ Widget catchScreenBodyViewportContractStates(BuildContext context) {
     ],
   );
 }
+
+/// A wide window whose page keeps to [lane], with the card and the button that
+/// follow it.
+Widget _laneWindow(CatchPageBodySize lane) => WidgetbookShellWindow(
+  width: WidgetbookShellLayout.laptop,
+  height: WidgetbookShellLayout.screenHeight,
+  sizeClass: CatchWindowSize.expanded,
+  child: CatchScreen(
+    topBar: _tool,
+    titleCard: const CatchTitleCard(line: '24 guests'),
+    dock: const CatchDock(
+      primary: CatchDockAction(label: 'Save', onPressed: widgetbookNoop),
+    ),
+    body: CatchPageBody.sections(const [
+      CatchText('The card, the page and the button stand in one column.'),
+    ], lane: lane),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchReadingLaneLayout,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchReadingLaneLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchReadingLaneLayout',
+      contractId: 'catch.screen.reading_lane',
+      states: const ['page-in-the-lane', 'page-at-full-width'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'page-in-the-lane',
+          child: _laneWindow(CatchPageBodySize.reading),
+        ),
+        WidgetbookContractStateCard(
+          label: 'page-at-full-width',
+          child: _laneWindow(CatchPageBodySize.full),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchReadingLaneScope,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchReadingLaneScopeContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchReadingLaneScope',
+      contractId: 'catch.screen.reading_lane_scope',
+      states: const ['in-the-lane', 'full-width'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'in-the-lane',
+          description: 'The page reads in the lane, so its card follows.',
+          child: _laneWindow(CatchPageBodySize.reading),
+        ),
+        WidgetbookContractStateCard(
+          label: 'full-width',
+          description: 'The page takes the whole width, and so does its card.',
+          child: _laneWindow(CatchPageBodySize.full),
+        ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Contract states',

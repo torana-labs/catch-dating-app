@@ -5,7 +5,7 @@ import {WebAddressesWorkspace} from "../features/settings/ui/WebAddressesWorkspa
 
 const meta = {
   title: "Admin Dashboard/Web addresses",
-  parameters: {catchComponentRegistry: {path: "design/admin/components.json"}},
+  parameters: {adminFrame: "pane", catchComponentRegistry: {path: "design/admin/components.json"}},
 } satisfies Meta;
 
 export default meta;

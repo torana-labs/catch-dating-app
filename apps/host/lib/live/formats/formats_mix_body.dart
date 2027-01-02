@@ -57,7 +57,7 @@ class HostFormatsMixBody extends StatelessWidget {
         HostFormatsMixStatus.loading => const CatchData.loading(),
         HostFormatsMixStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsMixFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
