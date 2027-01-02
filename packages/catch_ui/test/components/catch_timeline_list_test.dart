@@ -58,14 +58,14 @@ void main() {
     );
     final markers = [
       for (final marker in find.byType(CatchMarker).evaluate())
-        tester.getRect(find.byWidget(marker.widget)),
+        tester.getRect(find.byElementPredicate((other) => other == marker)),
     ];
     final lines = [
       for (final line
           in find
               .byKey(const ValueKey('catch-index-row-timeline-line'))
               .evaluate())
-        tester.getRect(find.byWidget(line.widget)),
+        tester.getRect(find.byElementPredicate((other) => other == line)),
     ];
     expect(lines, hasLength(2));
     for (final (index, line) in lines.indexed) {
