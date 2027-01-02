@@ -184,10 +184,10 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         currencyCode: currencyCode,
         organizerType: organizer.organizerType,
         setup: setupState?.setup,
-        connectionPending: setupState?.pending ?? false,
+        connectionRunning: setupState?.running,
         connectionError: setupState?.error ?? connection?.error,
         onboarded: onboardedState?.connectionState,
-        onboardedPending: onboardedState?.pending ?? false,
+        onboardedRunning: onboardedState?.running,
         onboardedError: onboardedState?.error ?? onboarded?.error,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its

@@ -184,8 +184,8 @@ void main() {
     expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
   });
 
-  testWidgets('while a check runs, only its button shows it and nothing else '
-      'is sent', (tester) async {
+  testWidgets('while a check runs, only its button shows it and the others '
+      'are sent to go after it', (tester) async {
     final calls = await _pump(
       tester,
       settle: false,
@@ -212,10 +212,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Disconnect account'));
     await tester.pump();
-    expect(calls.connected, isEmpty);
-    expect(find.text('Disconnect Khalti?'), findsNothing);
-    // What was pasted waits for the check to end.
-    expect(_input(tester).controller.text, 'live_secret_key_example');
+    expect(calls.connected, ['live_secret_key_example']);
+    expect(_input(tester).controller.text, isEmpty);
+    expect(find.text('Disconnect Khalti?'), findsOneWidget);
   });
 }
 

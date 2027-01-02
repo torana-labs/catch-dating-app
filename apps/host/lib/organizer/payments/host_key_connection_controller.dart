@@ -1,5 +1,6 @@
 import 'package:catch_payments/data/organizer_key_connection_repository.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -42,6 +43,8 @@ class HostKeyConnectionState {
 
 @riverpod
 class HostKeyConnectionController extends _$HostKeyConnectionController {
+  final _commands = WritesInTurn<void>();
+
   @override
   Future<HostKeyConnectionState> build(
     String organizerId,
@@ -57,6 +60,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
 
   Future<void> refresh() => _run(
     HostKeyConnectionCommand.refresh,
+    null,
     () => _repository.list(provider: provider, organizerId: organizerId),
   );
 
@@ -67,6 +71,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
     if (key.isEmpty) return Future.value();
     return _run(
       HostKeyConnectionCommand.connect,
+      key,
       () => _repository.connect(
         provider: provider,
         organizerId: organizerId,
@@ -77,6 +82,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
 
   Future<void> check(String connectionId) => _run(
     HostKeyConnectionCommand.check,
+    connectionId,
     () => _repository.check(
       provider: provider,
       organizerId: organizerId,
@@ -86,6 +92,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
 
   Future<void> disconnect(String connectionId) => _run(
     HostKeyConnectionCommand.disconnect,
+    connectionId,
     () => _repository.disconnect(
       provider: provider,
       organizerId: organizerId,
@@ -93,12 +100,25 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
     ),
   );
 
+  /// One command at a time: another waits for it, also when the page closes
+  /// meanwhile. [what] is the key or the connection it is about.
   Future<void> _run(
+    HostKeyConnectionCommand running,
+    String? what,
+    Future<List<OrganizerKeyConnection>> Function() command,
+  ) {
+    final open = ref.keepAlive();
+    return _commands
+        .run(() => _runNow(running, command), action: (running, what))
+        .whenComplete(open.close);
+  }
+
+  Future<void> _runNow(
     HostKeyConnectionCommand running,
     Future<List<OrganizerKeyConnection>> Function() command,
   ) async {
     final current = state.asData?.value;
-    if (current == null || current.running != null) return;
+    if (current == null) return;
     state = AsyncData(
       HostKeyConnectionState(
         connections: current.connections,

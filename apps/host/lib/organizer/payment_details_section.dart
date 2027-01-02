@@ -9,6 +9,7 @@ import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
 import 'package:catch_host_app/organizer/payment_detail_field.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
@@ -56,25 +57,105 @@ class _OrganizerPaymentDetailsSectionState
   /// The details typed and not saved yet, by their name.
   Map<String, String> _typed = const {};
 
-  /// The names of those on their way, which need no draft: a save that goes
-  /// through after the page has closed must not come back as unsaved.
-  Set<String> _sending = const {};
+  /// The changes on their way, and those made since, which wait for that save
+  /// to end. The page shows both at once.
+  Map<_PaymentField, Object?> _onItsWay = const {};
+  final _waiting = <_PaymentField, Object?>{};
 
-  /// What the last save leaves the details as, for sending it again.
-  Map<_PaymentField, String?> _lastSent = const {};
+  /// Why this page's last save failed, until the next one.
+  Object? _failure;
 
-  /// The page has closed, so the draft is the only place left for them.
-  @override
-  void defaultsSaveFailedLater() {
-    _sending = const {};
+  /// The host went back while something waited; the page closes after it.
+  bool _leaving = false;
+
+  static ManagerEventSetupPreferences _with(
+    ManagerEventSetupPreferences preferences,
+    Map<_PaymentField, Object?> changes,
+  ) => changes.entries.fold(
+    preferences,
+    (shown, change) => switch (change.key) {
+      _PaymentField.way => shown.copyWith(collectionPreference: change.value),
+      _PaymentField.instructions => shown.copyWith(
+        paymentInstructions: change.value,
+      ),
+      _PaymentField.currency => shown.copyWith(currency: change.value),
+      _PaymentField.payee || _PaymentField.link => shown,
+    },
+  );
+
+  static OrganizerCollectionMethods _methodsWith(
+    OrganizerCollectionMethods methods,
+    Map<_PaymentField, Object?> changes,
+  ) => changes.values.fold(
+    methods,
+    (shown, value) => switch (value) {
+      final LocalTransferMethod transfer => shown.withLocalTransfer(transfer),
+      final PaymentLink link => shown.withPaymentLink(link),
+      _ => shown,
+    },
+  );
+
+  void _change(Map<_PaymentField, Object?> changes) {
+    setState(() {
+      _waiting.addAll(changes);
+      _failure = null;
+    });
+    _sendWaiting();
+  }
+
+  void _sendWaiting() {
+    final newest = newestDefaults;
+    if (newest == null || savingDefaults || retryDefaultsSave != null) return;
+    final changes = {..._waiting};
+    _waiting.clear();
+    if (changes.isEmpty) return;
+    final sent = saveNewestDefaults(
+      _with(newest.preferences, changes),
+      methods: _methodsWith(newestCollectionMethods, changes),
+    );
+    if (sent) setState(() => _onItsWay = changes);
     keepDraft();
   }
 
   @override
+  void defaultsSaveEnded({required bool saved}) {
+    setState(() {
+      // One that may have arrived keeps what it holds on the page, and what
+      // waits behind it. One that did not leaves the page as the server has
+      // it, and the page says why.
+      if (retryDefaultsSave == null) _onItsWay = const {};
+      if (!saved) {
+        _failure = failedMutationError(
+          ref.read(HostEventCommands.defaultsMutation),
+        );
+        if (retryDefaultsSave == null) _waiting.clear();
+      }
+    });
+    keepDraft();
+    if (saved) _sendWaiting();
+    final leaves = _leaving && saved && _waiting.isEmpty;
+    if (!saved || leaves) _leaving = false;
+    // Not when something opened over the page meanwhile: that would close.
+    if (leaves && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      hostWorkspaceDone(context);
+    }
+  }
+
+  /// Once the page has closed, the draft is the only place left for what was
+  /// typed.
+  @override
+  void defaultsSaveFailedLater() {
+    _onItsWay = const {};
+    keepDraft();
+  }
+
+  /// A text on its way needs no draft: a save that goes through after the page
+  /// has closed must not come back as unsaved.
+  @override
   Map<String, Object?>? get draftValues {
     final kept = {
       for (final MapEntry(:key, :value) in _typed.entries)
-        if (!_sending.contains(key)) key: value,
+        if (_textOf(_onItsWay, key) != value.trim()) key: value,
     };
     return kept.isEmpty ? null : kept;
   }
@@ -90,81 +171,84 @@ class _OrganizerPaymentDetailsSectionState
     showCatchNotice(context, context.l10n.hostDraftBack);
   }
 
-  /// A save of this page's is on its way: others share the mutation.
-  bool _mine = false;
-
-  /// Why this page's last save failed, until the next one.
-  Object? _failure;
-
-  /// Runs [save], which leaves the details as [saved] says.
-  void _send(
-    bool Function() save, [
-    Map<_PaymentField, String?> saved = const {},
-  ]) {
-    if (!save()) return;
-    setState(() {
-      _mine = true;
-      _failure = null;
-      _lastSent = saved;
-      _sending = {
-        for (final MapEntry(key: field, :value) in saved.entries)
-          if (_typed[field.name]?.trim() == (value ?? '')) field.name,
+  /// The text [changes] hold for the detail named [name]; null without one.
+  static String? _textOf(Map<_PaymentField, Object?> changes, String name) {
+    for (final MapEntry(:key, :value) in changes.entries) {
+      if (key.name != name) continue;
+      return switch (value) {
+        final LocalTransferMethod transfer => transfer.payee ?? '',
+        final PaymentLink link => link.url ?? '',
+        final String text => text,
+        _ => '',
       };
-    });
-    keepDraft();
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(HostEventCommands.defaultsMutation, (previous, next) {
-      if (!_mine || next.isPending) return;
-      setState(() {
-        _mine = false;
-        _failure = next.hasError ? failedMutationError(next) : null;
-        if (next.hasError) _sending = const {};
-      });
-      keepDraft();
-    });
     watchDraft('payment-details/${widget.organizerId}');
-    final save = ref.watch(HostEventCommands.defaultsMutation);
+    final read = ref.watch(
+      hostEventDefaultsControllerProvider(widget.organizerId),
+    );
+    final newest = newestDefaults;
+    final changes = {..._onItsWay, ..._waiting};
+    final shown = newest == null
+        ? read
+        : read.showing(
+            _with(newest.preferences, changes),
+            _methodsWith(newestCollectionMethods, changes),
+          );
     final retry = retryDefaultsSave;
-    return OrganizerPaymentDetailsSectionList(
-      state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
-      marketCurrency: widget.marketCurrency,
-      saving: save.isPending,
-      failure: save.hasError ? _failure : null,
-      typed: _typed,
-      onTyped: (typed) {
-        setState(() {
-          _sending = {
-            for (final name in _sending)
-              if (typed[name] == _typed[name]) name,
-          };
-          _typed = typed;
-        });
-        keepDraft();
+    return PopScope(
+      canPop: _waiting.isEmpty || retry != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leaving = true;
       },
-      onChange: (next) => _send(() => saveDefaults(next), {
-        _PaymentField.instructions: next.paymentInstructions,
-      }),
-      onCollectionMethods: (next) => _send(() => saveCollectionMethods(next), {
-        _PaymentField.payee: next.localTransfer.payee,
-        _PaymentField.link: next.paymentLink.url,
-      }),
-      onRetryUpdate: retry == null
-          ? null
-          : () => _send(() {
-              retry();
-              return true;
-            }, _lastSent),
-      onRetry: () => ref.invalidate(
-        managerEventSetupDefaultsViewProvider(widget.organizerId),
+      child: OrganizerPaymentDetailsSectionList(
+        state: shown,
+        marketCurrency: widget.marketCurrency,
+        saving: savingDefaults,
+        sending: {for (final field in changes.keys) field.name},
+        failure: _failure,
+        typed: _typed,
+        onTyped: (typed) {
+          setState(() => _typed = typed);
+          keepDraft();
+        },
+        onChange: (next) {
+          final before = shown.preferences;
+          _change({
+            if (next.collectionPreference != before?.collectionPreference)
+              _PaymentField.way: next.collectionPreference,
+            if (next.paymentInstructions != before?.paymentInstructions)
+              _PaymentField.instructions: next.paymentInstructions,
+            if (next.currency != before?.currency)
+              _PaymentField.currency: next.currency,
+          });
+        },
+        onCollectionMethods: (next) => _change({
+          if (next.localTransfer != shown.collectionMethods.localTransfer)
+            _PaymentField.payee: next.localTransfer,
+          if (next.paymentLink != shown.collectionMethods.paymentLink)
+            _PaymentField.link: next.paymentLink,
+        }),
+        onRetryUpdate: retry == null
+            ? null
+            : () {
+                setState(() => _failure = null);
+                retry();
+              },
+        onRetry: () => ref.invalidate(
+          managerEventSetupDefaultsViewProvider(widget.organizerId),
+        ),
       ),
     );
   }
 }
 
-enum _PaymentField { payee, link, instructions }
+/// What the page saves; the first three are typed.
+enum _PaymentField { payee, link, instructions, way, currency }
 
 /// As long as the save takes them; the address and the link have their own
 /// checks.
@@ -176,9 +260,9 @@ const _limits = <Object, CatchFieldLimits>{
 
 /// How guests usually pay, then where their money goes besides a connected
 /// provider: the transfer address or QR, the payment link, the instructions
-/// and the currency. Each change saves on its own; while one is on its way
-/// the rest keeps its look and waits, and while one could not be confirmed the
-/// rest can only be read.
+/// and the currency. Each change saves on its own and shows at once; one made
+/// while another is on its way goes after it. While one could not be confirmed
+/// the rest can only be read.
 ///
 /// The payment link and the instructions show when the chosen way needs them
 /// or when they are filled in; one row brings the others.
@@ -194,6 +278,7 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
     ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
     this.onRetryUpdate,
     this.saving = false,
+    this.sending = const {},
     this.failure,
     this.typed = const {},
     this.onTyped,
@@ -212,6 +297,10 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
   /// is none.
   final VoidCallback? onRetryUpdate;
   final bool saving;
+
+  /// The names of what is on its way or waits for that; [state] already shows
+  /// it.
+  final Set<String> sending;
 
   /// Why the last change was not saved.
   final Object? failure;
@@ -233,10 +322,7 @@ class _OrganizerPaymentDetailsSectionListState
     extends State<OrganizerPaymentDetailsSectionList> {
   late Map<String, String> _typed = widget.typed;
 
-  /// The detail on its way.
-  _PaymentField? _sending;
-
-  /// What is saved for [field] now.
+  /// What is saved for [field] now, or will be.
   static String _savedOf(HostEventDefaultsState state, _PaymentField field) {
     final methods = state.collectionMethods;
     return switch (field) {
@@ -245,14 +331,20 @@ class _OrganizerPaymentDetailsSectionListState
           _PaymentField.link =>
             methods.paymentLink.enabled ? methods.paymentLink.url : null,
           _PaymentField.instructions => state.preferences?.paymentInstructions,
+          // Chosen from a list, never typed.
+          _PaymentField.way || _PaymentField.currency => null,
         } ??
         '';
   }
 
+  bool _isSending(_PaymentField field) => widget.sending.contains(field.name);
+
   void _type(_PaymentField field, String typed) {
     setState(() {
       _typed = {..._typed, field.name: typed};
-      if (typed.trim() == _savedOf(state, field)) _typed.remove(field.name);
+      if (typed.trim() == _savedOf(state, field) && !_isSending(field)) {
+        _typed.remove(field.name);
+      }
     });
     widget.onTyped?.call(_typed);
   }
@@ -264,7 +356,7 @@ class _OrganizerPaymentDetailsSectionListState
     final open = {
       for (final field in _PaymentField.values)
         if (_typed[field.name] case final typed?
-            when typed.trim() != _savedOf(state, field))
+            when _isSending(field) || typed.trim() != _savedOf(state, field))
           field.name: typed,
     };
     // Once it is saved, what was typed follows what is saved.
@@ -293,8 +385,6 @@ class _OrganizerPaymentDetailsSectionListState
       switch (widget.onChange) {
         null => null,
         final save => (next) {
-          if (widget.saving) return;
-          _sending = null;
           _ways =
               next.collectionPreference !=
               state.preferences?.collectionPreference;
@@ -305,7 +395,6 @@ class _OrganizerPaymentDetailsSectionListState
       switch (widget.onCollectionMethods) {
         null => null,
         final save => (next) {
-          if (widget.saving) return;
           _ways = false;
           save(next);
         },
@@ -442,6 +531,7 @@ class _OrganizerPaymentDetailsSectionListState
                           null => l10n.hostPaymentQrAdded,
                         },
                   icon: CatchIcons.scanQr,
+                  busy: widget.saving && _isSending(_PaymentField.payee),
                   onTap: onCollectionMethods == null
                       ? null
                       : () => _scanPayee(context, rail),
@@ -475,7 +565,7 @@ class _OrganizerPaymentDetailsSectionListState
                   value: payee ?? '',
                   typed: _typed['payee'] ?? payee ?? '',
                   onType: (typed) => _type(_PaymentField.payee, typed),
-                  saving: widget.saving && _sending == _PaymentField.payee,
+                  saving: widget.saving && _isSending(_PaymentField.payee),
                   example: rail.payeeExample,
                   help: l10n.hostsEventDefaultsPayeeNote,
                   problem: (typed) => isTransferPayee(rail, typed)
@@ -497,7 +587,7 @@ class _OrganizerPaymentDetailsSectionListState
                   value: linkUrl ?? '',
                   typed: _typed['link'] ?? linkUrl ?? '',
                   onType: (typed) => _type(_PaymentField.link, typed),
-                  saving: widget.saving && _sending == _PaymentField.link,
+                  saving: widget.saving && _isSending(_PaymentField.link),
                   example: l10n.hostsEventDefaultsReusablePageHint,
                   help: l10n.hostsEventDefaultsReusablePagePrivacyNote,
                   problem: (typed) => isCanonicalPublicPaymentPageUrl(typed)
@@ -519,18 +609,16 @@ class _OrganizerPaymentDetailsSectionListState
                       '',
                   onType: (typed) => _type(_PaymentField.instructions, typed),
                   saving:
-                      widget.saving && _sending == _PaymentField.instructions,
+                      widget.saving && _isSending(_PaymentField.instructions),
                   example: l10n.hostsEventDefaultsPaymentInstructionsHint,
                   onSave: change == null
                       ? null
                       : (typed) {
-                          if (widget.saving) return;
                           change(
                             preferences.copyWith(
                               paymentInstructions: typed.isEmpty ? null : typed,
                             ),
                           );
-                          _sending = _PaymentField.instructions;
                         },
                 ),
               CurrencyField(
@@ -561,14 +649,13 @@ class _OrganizerPaymentDetailsSectionListState
 
   Future<void> _submitPaymentLink(BuildContext context, String value) async {
     final save = onCollectionMethods;
-    if (save == null || widget.saving) return;
+    if (save == null) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.paymentLink;
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       if (current != PaymentLink.off) {
-        _sending = _PaymentField.link;
         save(methods.withPaymentLink(PaymentLink.off));
       }
       return;
@@ -594,9 +681,10 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
-    _sending = _PaymentField.link;
     // A co-host may have changed the other method while this was open.
-    save(state.collectionMethods.withPaymentLink(PaymentLink.on(trimmed)));
+    (onCollectionMethods ?? save)(
+      state.collectionMethods.withPaymentLink(PaymentLink.on(trimmed)),
+    );
   }
 
   /// Reads the organizer's own payment QR and saves the text inside it.
@@ -604,7 +692,6 @@ class _OrganizerPaymentDetailsSectionListState
     BuildContext context,
     CatalogTransferRail rail,
   ) async {
-    if (widget.saving) return;
     final text = await showHostPaymentQrSheet(context, rail);
     if (text == null || !context.mounted) return;
     await _submitPayee(context, rail, text);
@@ -618,14 +705,13 @@ class _OrganizerPaymentDetailsSectionListState
     String value,
   ) async {
     final save = onCollectionMethods;
-    if (save == null || widget.saving) return;
+    if (save == null) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.localTransfer;
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       if (current != LocalTransferMethod.off) {
-        _sending = _PaymentField.payee;
         save(methods.withLocalTransfer(LocalTransferMethod.off));
       }
       return;
@@ -658,9 +744,10 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
-    _sending = _PaymentField.payee;
     // A co-host may have changed the other method while this was open.
-    save(state.collectionMethods.withLocalTransfer(next));
+    (onCollectionMethods ?? save)(
+      state.collectionMethods.withLocalTransfer(next),
+    );
   }
 }
 

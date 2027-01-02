@@ -20,14 +20,17 @@ class HostEventDefaultsState {
   const HostEventDefaultsState.loading()
     : this(status: HostEventDefaultsStatus.loading);
 
-  /// The same state showing [shown] instead, once it has anything to show.
-  HostEventDefaultsState showing(ManagerEventSetupPreferences? shown) =>
-      HostEventDefaultsState(
-        status: status,
-        preferences: preferences == null ? null : shown ?? preferences,
-        collectionMethods: collectionMethods,
-        error: error,
-      );
+  /// The same state showing [shown], and [methods], instead, once it has
+  /// anything to show.
+  HostEventDefaultsState showing(
+    ManagerEventSetupPreferences? shown, [
+    OrganizerCollectionMethods? methods,
+  ]) => HostEventDefaultsState(
+    status: status,
+    preferences: preferences == null ? null : shown ?? preferences,
+    collectionMethods: methods ?? collectionMethods,
+    error: error,
+  );
 
   final HostEventDefaultsStatus status;
 

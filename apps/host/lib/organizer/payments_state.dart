@@ -88,10 +88,10 @@ class OrganizerPaymentsState {
     this.canDisconnect = true,
     this.ownerName = '',
     this.setup,
-    this.connectionPending = false,
+    this.connectionRunning,
     this.connectionError,
     this.onboarded,
-    this.onboardedPending = false,
+    this.onboardedRunning,
     this.onboardedError,
   });
 
@@ -111,8 +111,8 @@ class OrganizerPaymentsState {
   /// while it is first read.
   final HostFormPaymentSetup? setup;
 
-  /// A connect, reconnect, refresh or disconnect is running.
-  final bool connectionPending;
+  /// What is running on that connection; the next command waits for it.
+  final HostFormPaymentConnectionAction? connectionRunning;
 
   /// The last connection read or command failed.
   final Object? connectionError;
@@ -122,8 +122,8 @@ class OrganizerPaymentsState {
   /// it is first read, or when it could not be read.
   final HostPaymentConnectionState? onboarded;
 
-  /// An onboarding link or a read of that account is running.
-  final bool onboardedPending;
+  /// What is running on that account: an onboarding link or a read.
+  final HostPaymentConnectionAction? onboardedRunning;
 
   /// The last read of that account, or the last onboarding link, failed.
   final Object? onboardedError;

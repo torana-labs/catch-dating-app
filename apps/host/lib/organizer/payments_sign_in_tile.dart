@@ -54,10 +54,8 @@ class PaymentsSignInTile extends StatelessWidget {
     final l10n = context.l10n;
     final setup = state.setup;
     final error = state.connectionError;
-    // One command at a time; only its own button shows it.
-    void send(HostPaymentConnectionAction action) {
-      if (!state.connectionPending) onConnection(provider, action);
-    }
+    void send(HostPaymentConnectionAction action) =>
+        onConnection(provider, action);
 
     if (setup == null) {
       return error == null
@@ -86,15 +84,26 @@ class PaymentsSignInTile extends StatelessWidget {
       HostPaymentConnectionAction action,
       String label, {
       bool opensBrowser = false,
-      bool running = false,
     }) => HostConnectionCommand(
       id: '$keyPrefix-${action.name}',
       label: label,
       opensBrowser: opensBrowser,
-      running: running,
+      // Only the button of the command that runs shows it; another waits for
+      // it.
+      running: switch (state.connectionRunning) {
+        HostFormPaymentConnectionAction.begin =>
+          action == HostPaymentConnectionAction.connect ||
+              action == HostPaymentConnectionAction.reconnect,
+        HostFormPaymentConnectionAction.list ||
+        HostFormPaymentConnectionAction.refresh =>
+          action == HostPaymentConnectionAction.refresh,
+        HostFormPaymentConnectionAction.disconnect =>
+          action == HostPaymentConnectionAction.disconnect,
+        null => false,
+      },
       onPressed: () => send(action),
     );
-    final pending = state.connectionPending;
+    final pending = state.connectionRunning != null;
     final card = switch (connection) {
       HostPaymentConnectionState.ready => (
         lines: [l10n.hostOrganizerPaymentAccountReadyBody(providerLabel: name)],
@@ -106,7 +115,6 @@ class PaymentsSignInTile extends StatelessWidget {
           HostPaymentConnectionAction.reconnect,
           l10n.hostOrganizerPaymentAccountReconnect(providerLabel: name),
           opensBrowser: true,
-          running: pending,
         ),
       ),
       HostPaymentConnectionState.needsReconnect => (
@@ -119,7 +127,6 @@ class PaymentsSignInTile extends StatelessWidget {
           HostPaymentConnectionAction.reconnect,
           l10n.hostOrganizerPaymentAccountReconnect(providerLabel: name),
           opensBrowser: true,
-          running: pending,
         ),
       ),
       HostPaymentConnectionState.notConnected => (
@@ -135,7 +142,6 @@ class PaymentsSignInTile extends StatelessWidget {
           HostPaymentConnectionAction.connect,
           l10n.hostOrganizerPaymentAccountConnect(providerLabel: name),
           opensBrowser: true,
-          running: pending,
         ),
       ),
     };
@@ -169,7 +175,6 @@ class PaymentsSignInTile extends StatelessWidget {
           command(
             HostPaymentConnectionAction.refresh,
             l10n.hostOrganizerPaymentAccountRefresh,
-            running: pending,
           ),
         if (setup.available &&
             state.canDisconnect &&

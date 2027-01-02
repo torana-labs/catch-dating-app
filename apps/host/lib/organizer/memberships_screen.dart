@@ -51,9 +51,6 @@ class _OrganizerMembershipsScreenState
       final provider = hostMembershipsControllerProvider(organizerId);
       final change = HostMembershipsController.programMutation(organizerId);
       void run(HostMembershipProgramCommand command) {
-        if (ref.read(change).isPending) {
-          return;
-        }
         setState(() => _sent = (organizerId: organizerId, action: action));
         unawaited(
           change

@@ -1,5 +1,6 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/payments/host_onboarded_connection_controller.dart';
+import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_payments/data/host_payment_account_repository.dart';
 import 'package:catch_payments/data/payment_callable_responses.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
@@ -230,7 +231,7 @@ void main() {
       final state = await container.read(provider.future);
       expect(repository.calls, ['refresh']);
       expect(state.connectionState, HostPaymentConnectionState.ready);
-      expect(state.pending, isFalse);
+      expect(state.running, isNull);
       expect(state.error, isNull);
     });
 
@@ -256,7 +257,7 @@ void main() {
         final state = container.read(provider).requireValue;
         expect(state.connectionState, HostPaymentConnectionState.ready);
         expect(state.error, isA<ExternalActionException>());
-        expect(state.pending, isFalse);
+        expect(state.running, isNull);
       },
     );
 
@@ -305,6 +306,31 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await pumpEventQueue();
       expect(repository.calls, hasLength(4));
+    });
+
+    test('Connect tapped while the account is read opens onboarding after '
+        'it', () async {
+      final repository = _Repository();
+      final (:container, :opened) = setUp(repository);
+      await container.read(provider.future);
+
+      final read = container.read(provider.notifier).refresh();
+      final connect = container
+          .read(provider.notifier)
+          .connect(country: 'US', currency: 'USD');
+      expect(
+        container.read(provider).requireValue.running,
+        HostPaymentConnectionAction.refresh,
+      );
+      await Future.wait([read, connect]);
+      expect(opened, hasLength(1));
+      expect(repository.calls, [
+        'refresh',
+        'refresh',
+        'link HostPaymentProvider.stripe US USD',
+        'refresh',
+      ]);
+      expect(container.read(provider).requireValue.running, isNull);
     });
 
     test('a link that cannot open is an error, with no read', () async {
