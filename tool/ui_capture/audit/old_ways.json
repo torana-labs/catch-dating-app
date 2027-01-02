@@ -30,11 +30,12 @@
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "failing": "\\b\\w*(?:[fF]ailed|[fF]ailure|(?<!Number)[nN]ot(?:Added|Copied|Kept|Opened|Saved|Sent|Shared))(?:Message|Title|Body)?\\b", "new": [],
       "right": {
+        "apps/consumer/lib/profile/widgets/profile_saved_field.dart": "The page with the field is closed; while it is open the reason stands under the field.",
         "apps/host/lib/people/people_sheet_saving.dart": "The sheet or page it was pressed on is gone, so nothing else is left to say it in.",
         "apps/host/lib/programs/planner/inbox/program_inbox_screen.dart": "The planner opened another conversation meanwhile.",
         "apps/host/lib/programs/planner/program_commands.dart": "The sheet it was pressed on is gone."
       },
-      "most": 2, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed. Only once that page is closed does the app say it."
+      "most": 0, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed. Only once that page is closed does the app say it."
     },
     {
       "id": "leadText", "what": "The text size for a person's own words, on something else",
@@ -48,9 +49,11 @@
       "old": [], "new": [], "drops": true,
       "right": {
         "apps/consumer/lib/catches/filters_screen.dart": "Leaving mid-save would hide a save that fails, and the saving button stands in view.",
-        "apps/host/lib/events/moments/organizer_moment_edit_screen.dart": "The same."
+        "apps/host/lib/events/moments/organizer_moment_edit_screen.dart": "The same.",
+        "apps/host/lib/forms/form_new_body.dart": "The card that was pressed shows its work, and its new form opens over this page; another card would make a second form.",
+        "apps/host/lib/live/rehearsal/widgets/event_rehearsal_simulator_body.dart": "A tool only our own testers see: one fault is set at a time."
       },
-      "most": 2, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
+      "most": 0, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
     }
   ]
 }

@@ -79,7 +79,8 @@ class DoorPayee {
 }
 
 /// Something at the door that did not go through, and the guest it was for.
-typedef DoorFailure = ({Object error, String? attendeeId});
+/// [title] says what it was where no guest on the list does.
+typedef DoorFailure = ({Object error, String? attendeeId, String? title});
 
 /// Everything the door body shows, as plain values.
 @immutable

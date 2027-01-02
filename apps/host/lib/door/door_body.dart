@@ -212,12 +212,13 @@ class DoorBody extends StatelessWidget {
               // Away from their row, the message says who it is about.
               name: failedInList
                   ? null
-                  : state.guests
-                        .where(
-                          (guest) => guest.attendeeId == failure.attendeeId,
-                        )
-                        .firstOrNull
-                        ?.name,
+                  : failure.title ??
+                        state.guests
+                            .where(
+                              (guest) => guest.attendeeId == failure.attendeeId,
+                            )
+                            .firstOrNull
+                            ?.name,
             );
       final requestsShown = state.filtersRequests
           ? requests

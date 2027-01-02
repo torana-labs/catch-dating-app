@@ -198,7 +198,7 @@ void main() {
     await _pump(
       tester,
       doorBoardState(),
-      failure: (error: error, attendeeId: 'rk'),
+      failure: (error: error, attendeeId: 'rk', title: null),
     );
     final before = find.byKey(const ValueKey<String>('door-guest-dp'));
     expect(
@@ -213,7 +213,7 @@ void main() {
     await _pump(
       tester,
       doorBoardState(),
-      failure: (error: error, attendeeId: null),
+      failure: (error: error, attendeeId: null, title: null),
     );
     expect(
       tester.getRect(banner).bottom,
@@ -224,7 +224,7 @@ void main() {
     await _pump(
       tester,
       doorBoardState(filter: DoorFilter.checkedIn),
-      failure: (error: error, attendeeId: 'rk'),
+      failure: (error: error, attendeeId: 'rk', title: null),
     );
     expect(
       find.descendant(of: banner, matching: find.text('Rhea Kapoor')),

@@ -8,6 +8,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/door_payment_repository.dart';
 import 'package:catch_payments/domain/door_payment.dart';
@@ -48,6 +49,10 @@ class _Payments extends Fake implements DoorPaymentRepository {
 }
 
 class _Attendees extends Fake implements EventAttendeeRepository {
+  _Attendees({this.refused = const []});
+
+  final List<EventAttendeeImportError> refused;
+
   @override
   Future<EventAttendeeImportResult> importAttendees({
     required String eventId,
@@ -55,14 +60,14 @@ class _Attendees extends Fake implements EventAttendeeRepository {
     required String fileName,
     required EventAttendeeImportFormat format,
     required List<EventAttendeeImportRow> rows,
-  }) async => const EventAttendeeImportResult(
+  }) async => EventAttendeeImportResult(
     importId: 'import-1',
     status: 'completed',
     rowCount: 1,
-    createdCount: 1,
+    createdCount: 1 - refused.length,
     updatedCount: 0,
     skippedCount: 0,
-    errors: [],
+    errors: refused,
     replayed: false,
   );
 }
@@ -73,6 +78,7 @@ Future<_Payments> _pump(
   WidgetTester tester, {
   DoorAccess access = const DoorAccess(),
   Size size = const Size(390, 1800),
+  List<EventAttendeeImportError> refused = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -113,7 +119,9 @@ Future<_Payments> _pump(
           ),
         ),
         doorPaymentRepositoryProvider.overrideWithValue(payments),
-        eventAttendeeRepositoryProvider.overrideWithValue(_Attendees()),
+        eventAttendeeRepositoryProvider.overrideWithValue(
+          _Attendees(refused: refused),
+        ),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -134,6 +142,27 @@ Future<_Payments> _pump(
 
 Future<void> _save(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey<String>('door-payment-save')));
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _addWalkIn(WidgetTester tester) async {
+  await tester.tap(find.text('Add walk-in'));
+  await pumpFeatureUi(tester);
+  await tester.enterText(
+    find
+        .descendant(
+          of: find.byType(CatchSheet),
+          matching: find.byType(EditableText),
+        )
+        .first,
+    'Tara Menon',
+  );
+  await tester.tap(
+    find.descendant(
+      of: find.byType(CatchSheet),
+      matching: find.byType(CatchButton),
+    ),
+  );
   await pumpFeatureUi(tester);
 }
 
@@ -187,28 +216,35 @@ void main() {
     tester,
   ) async {
     final payments = await _pump(tester);
-    await tester.tap(find.text('Add walk-in'));
-    await pumpFeatureUi(tester);
-    await tester.enterText(
-      find
-          .descendant(
-            of: find.byType(CatchSheet),
-            matching: find.byType(EditableText),
-          )
-          .first,
-      'Tara Menon',
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CatchSheet),
-        matching: find.byType(CatchButton),
-      ),
-    );
-    await pumpFeatureUi(tester);
+    await _addWalkIn(tester);
     await tester.tap(find.text('Record payment'));
     await pumpFeatureUi(tester);
     await _save(tester);
     expect(payments.attendeeIds, ['design-door-tm']);
+  });
+
+  testWidgets('a walk-in the list refuses stays named on the page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      refused: const [
+        EventAttendeeImportError(
+          rowId: 'row-1',
+          code: 'shared-phone-identity',
+          message: 'refused',
+        ),
+      ],
+    );
+    await _addWalkIn(tester);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(
+      find.descendant(
+        of: find.byType(HostFailureBanner),
+        matching: find.text('Tara Menon wasn’t added'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a manager can show where to pay; other door staff cannot', (

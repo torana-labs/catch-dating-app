@@ -144,7 +144,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             : l10n.hostsOperationalRosterClaimRejected,
       );
     } on Object catch (error) {
-      if (mounted) setState(() => _failure = (error: error, attendeeId: null));
+      _fail(error, null);
     } finally {
       if (mounted) setState(() => _reviewingClaims.remove(claim.uid));
     }
@@ -225,8 +225,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       onFilter: _session.setFilter,
       onSearch: _session.setQuery,
       onLabel: _session.setLabel,
-      onGuestAction: (guest) =>
-          unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
+      onGuestAction: (guest) => unawaited(
+        _guard(() => _session.act(guest), attendeeId: guest.attendeeId),
+      ),
       onScan: _openScanner,
       onOpenGuest: access.checkIn
           ? (guest) => unawaited(_openGuest(guest, event))
@@ -310,7 +311,10 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     if (!mounted) return;
     switch (choice) {
       case DoorGuestChoice.undo:
-        await _guard(() => _session.undo(guest.attendeeId), guest.attendeeId);
+        await _guard(
+          () => _session.undo(guest.attendeeId),
+          attendeeId: guest.attendeeId,
+        );
       case DoorGuestChoice.pay when event != null:
         await _recordPayment(guest, event);
       case DoorGuestChoice.pay || null:
@@ -350,27 +354,24 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       builder: (context) => const HostManualAttendeeSheet(),
     );
     if (row == null || !mounted) return;
-    await _guard(() async {
+    final failed = context.l10n.doorWalkInFailed(name: row.displayName);
+    await _guard(title: failed, () async {
       final result = await _session.addWalkIn(row);
       if (!mounted) return;
+      if (result.errors.firstOrNull case final error?) {
+        _fail(error, null, title: failed);
+        return;
+      }
       final event =
           ref.read(watchEventProvider(widget.eventId)).value ??
           widget.initialEvent;
-      final mayPay =
-          result.errors.isEmpty &&
-          widget.access.checkIn &&
-          event != null &&
-          !event.isFree;
+      final mayPay = widget.access.checkIn && event != null && !event.isFree;
       showCatchNotice(
         context,
-        result.errors.isEmpty
-            ? context.l10n.doorWalkInAdded(name: row.displayName)
-            : context.l10n.doorWalkInFailed(name: row.displayName),
+        context.l10n.doorWalkInAdded(name: row.displayName),
         actionLabel: mayPay ? context.l10n.doorPaymentSave : null,
         onAction: mayPay ? () => _payWalkIn(row.displayName, event) : null,
-        tone: result.errors.isEmpty
-            ? CatchNoticeTone.success
-            : CatchNoticeTone.warning,
+        tone: CatchNoticeTone.success,
       );
     });
   }
@@ -401,22 +402,23 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   /// Undoes the last scanned ticket. The scanner has no list to say a failure
   /// in, so it then closes.
   Future<void> _undoScanned(String? attendeeId) async {
-    await _guard(_session.undoScanned, attendeeId);
+    await _guard(_session.undoScanned, attendeeId: attendeeId);
     if (mounted && _failure != null) setState(() => _scanning = false);
   }
 
   /// Runs a door command and keeps its failure on the page, over
   /// [attendeeId]'s row when it is about one guest.
   Future<void> _guard(
-    Future<void> Function() command, [
+    Future<void> Function() command, {
     String? attendeeId,
-  ]) async {
+    String? title,
+  }) async {
     if (_failure != null) setState(() => _failure = null);
     try {
       // provider-graph: ownership-widget-async-callback:_DoorScreenState._guard:await:command watch CAT156 -- Every command is one of DoorSession's own, which owns the write and its flight. The screen keeps only what last failed, to show it over the guest it was for, and that ends with the screen.
       await command();
     } on Object catch (error) {
-      _fail(error, attendeeId);
+      _fail(error, attendeeId, title: title);
     }
   }
 
@@ -430,8 +432,10 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     }
   }
 
-  void _fail(Object error, String? attendeeId) {
+  void _fail(Object error, String? attendeeId, {String? title}) {
     if (!mounted) return;
-    setState(() => _failure = (error: error, attendeeId: attendeeId));
+    setState(
+      () => _failure = (error: error, attendeeId: attendeeId, title: title),
+    );
   }
 }
