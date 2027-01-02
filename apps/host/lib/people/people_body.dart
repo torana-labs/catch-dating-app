@@ -23,6 +23,7 @@ class HostPeopleBody extends StatelessWidget {
     required this.onOpenPerson,
     required this.onLoadMore,
     required this.onRetry,
+    this.onAdd,
     this.onOpenRemoved,
     this.selectedContactId,
     this.duplicates,
@@ -37,6 +38,9 @@ class HostPeopleBody extends StatelessWidget {
   final ValueChanged<HostAudienceContact> onOpenPerson;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
+
+  /// Adds a person, from an empty list; null for a host who may not.
+  final VoidCallback? onAdd;
 
   /// Opens the people removed from the list, from an empty one; otherwise the
   /// filter sheet does.
@@ -88,6 +92,11 @@ class HostPeopleBody extends StatelessWidget {
                 title: l10n.hostPeopleEmptyTitle,
                 message: l10n.hostPeopleEmptyBody,
                 actions: [
+                  if (onAdd case final add?)
+                    CatchButton(
+                      label: l10n.hostPeopleAddPerson,
+                      onPressed: add,
+                    ),
                   if (onOpenRemoved case final open?)
                     CatchButton(
                       label: l10n.hostPeopleRemovedTitle,

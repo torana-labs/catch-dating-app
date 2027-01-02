@@ -156,12 +156,7 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
             statusLabel: working
                 ? l10n.hostPaymentConnectionWorking
                 : hostKeyConnectionStatusLabel(l10n, connection),
-            lines: [
-              intro,
-              if (connection.ready &&
-                  connection.mode == OrganizerKeyConnectionMode.live)
-                l10n.hostFormPaymentLive,
-            ],
+            lines: [intro],
             warnings: [
               // Nobody is charged in test mode, so the organizer must know.
               if (connection.mode == OrganizerKeyConnectionMode.test)
@@ -177,7 +172,7 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
               if (widget.canDisconnect)
                 HostConnectionCommand(
                   id: 'host-key-connection-disconnect',
-                  label: l10n.hostFormPaymentDisconnect,
+                  label: l10n.hostOrganizerPaymentAccountDisconnect,
                   running: state.running == HostKeyConnectionCommand.disconnect,
                   onPressed: () => unawaited(
                     _confirmDisconnect(
@@ -225,7 +220,9 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
             ),
         CatchButton(
           key: const ValueKey<String>('host-key-connection-connect'),
-          label: l10n.hostKeyConnectionConnect(provider: provider),
+          label: live.isEmpty
+              ? l10n.hostKeyConnectionConnect(provider: provider)
+              : l10n.hostKeyConnectionReplace,
           // A working account needs nothing more.
           variant: state.ready
               ? CatchButtonVariant.secondary
@@ -279,7 +276,8 @@ String hostKeyConnectionStatusLabel(
   OrganizerKeyConnection connection,
 ) => switch (connection.status) {
   OrganizerKeyConnectionStatus.connecting => l10n.hostKeyConnectionChecking,
-  OrganizerKeyConnectionStatus.ready => l10n.hostFormPaymentReady,
+  OrganizerKeyConnectionStatus.ready =>
+    l10n.hostOrganizerPaymentAccountConnected,
   OrganizerKeyConnectionStatus.needsAttention => l10n.hostKeyConnectionNeedsKey,
   OrganizerKeyConnectionStatus.disconnected => l10n.hostFormPaymentDisconnected,
 };

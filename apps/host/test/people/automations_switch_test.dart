@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_host_app/forms/form_automation_editor.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -13,6 +14,30 @@ import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
 
 void main() {
+  testWidgets('Add opens the form that makes an automatic message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: hostPeopleCaptureOverrides(),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: hostAutomationsCapture(),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.ensureVisible(find.text('Add an automatic message'));
+    await tester.tap(find.text('Add an automatic message'));
+    await pumpFeatureUi(tester);
+    final editor = find.byType(HostFormAutomationEditor);
+    expect(editor, findsOneWidget);
+    expect(tester.widget<HostFormAutomationEditor>(editor).initialRule, isNull);
+  });
+
   for (final leaves in [false, true]) {
     testWidgets('two quick taps end on the second one'
         '${leaves ? ', also after leaving' : ''}', (tester) async {

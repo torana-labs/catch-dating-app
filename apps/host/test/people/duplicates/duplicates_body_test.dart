@@ -288,7 +288,8 @@ void main() {
       expect(
         find.text(
           'Rhea K’s events, sources and contact details move to Rhea '
-          'Kapoor, and Rhea K leaves your People list.',
+          'Kapoor, and Rhea K leaves your People list. Notes, tags and calls '
+          'saved for Rhea K don’t move.',
         ),
         findsOneWidget,
       );

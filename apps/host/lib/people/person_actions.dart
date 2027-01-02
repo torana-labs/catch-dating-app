@@ -168,7 +168,7 @@ Future<void> whatsappHostPersonByHand(
   await showCatchBottomSheet<String>(
     context: context,
     builder: (_) => HostPeopleTextSheet(
-      title: context.l10n.hostPeopleWhatsappByHand,
+      title: context.l10n.hostPeopleWhatsappWrite,
       fieldTitle: context.l10n.hostPeopleWhatsappByHandField,
       saveLabel: context.l10n.hostPeopleWhatsappByHandNext,
       maxLength: CatchContractConstraints

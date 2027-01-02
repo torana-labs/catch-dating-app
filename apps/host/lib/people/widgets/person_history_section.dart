@@ -303,20 +303,19 @@ class HostPersonWhatsappRow extends StatelessWidget {
         : date;
     final otherNumber =
         status == HostAudiencePermissionStatus.optedIn && !usable;
+    final support = [
+      if (status != HostAudiencePermissionStatus.unknown) ?proof,
+      if (otherNumber) l10n.hostPeopleWhatsappOtherNumber,
+    ].join(' · ');
     return CatchFactRow(
       key: ValueKey<String>('host-person-whatsapp-$id'),
       label: title,
       value: switch (status) {
         HostAudiencePermissionStatus.unknown => l10n.hostPeopleWhatsappUnknown,
-        HostAudiencePermissionStatus.optedIn ||
-        HostAudiencePermissionStatus.optedOut => [
-          status == HostAudiencePermissionStatus.optedIn
-              ? l10n.hostPeopleWhatsappYes
-              : l10n.hostPeopleWhatsappNo,
-          ?proof,
-          if (otherNumber) l10n.hostPeopleWhatsappOtherNumber,
-        ].join(' · '),
+        HostAudiencePermissionStatus.optedIn => l10n.hostPeopleWhatsappYes,
+        HostAudiencePermissionStatus.optedOut => l10n.hostPeopleWhatsappNo,
       },
+      support: support.isEmpty ? null : support,
     );
   }
 }

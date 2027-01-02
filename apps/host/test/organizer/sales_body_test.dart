@@ -353,7 +353,7 @@ void main() {
 
     // The month's title card leads the page; its breakdown follows these.
     double breakdownTop(WidgetTester tester) =>
-        tester.getTopLeft(find.text('Ticket sales')).dy;
+        tester.getTopLeft(find.text('Paid by guests')).dy;
 
     testWidgets('no refunds, or none read yet, show no section', (
       tester,

@@ -230,7 +230,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
   );
 }
 
-/// What the programme does and whether it is on, with Turn on memberships
+/// What the programme does, whether it is off or only a test, and Turn on memberships
 /// when it can be.
 class HostMembershipProgramCard extends StatelessWidget {
   const HostMembershipProgramCard({
@@ -265,17 +265,12 @@ class HostMembershipProgramCard extends StatelessWidget {
                 l10n.hostMembershipsProgramTitle,
                 variant: CatchTextVariant.titleRow,
               ),
-              CatchBadge(
-                label: !program.enabled
-                    ? l10n.hostMembershipsProgramOff
-                    : program.testMode
-                    ? l10n.hostMembershipsProgramTestMode
-                    : l10n.hostMembershipsProgramLive,
-                tone: program.enabled
-                    ? CatchBadgeTone.success
-                    : CatchBadgeTone.neutral,
-                dot: program.enabled,
-              ),
+              if (!program.enabled || program.testMode)
+                CatchBadge(
+                  label: program.enabled
+                      ? l10n.hostMembershipsProgramTestMode
+                      : l10n.hostMembershipsProgramOff,
+                ),
             ],
           ),
           CatchText(

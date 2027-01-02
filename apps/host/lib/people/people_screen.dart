@@ -179,6 +179,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 request: _request(organizerId!),
                 expanded: expanded,
                 selectedContactId: _selectedContactId,
+                onAdd: peopleButton?.onPressed,
                 onFilters: () => unawaited(_openFilters(organizerId)),
                 onSearch: (value) => setState(() {
                   _exportError = null;
@@ -472,12 +473,16 @@ class HostPeopleListBody extends ConsumerWidget {
     required this.onSearch,
     required this.onSelectPerson,
     required this.onPersonRemoved,
+    this.onAdd,
   });
 
   /// The organizer, and the filters and search in use.
   final HostPeopleRequest request;
   final bool expanded;
   final String? selectedContactId;
+
+  /// Adds a person, from an empty list.
+  final VoidCallback? onAdd;
 
   /// Opens the filter sheet, from the search field.
   final VoidCallback onFilters;
@@ -510,6 +515,7 @@ class HostPeopleListBody extends ConsumerWidget {
         Routes.hostPeopleDuplicatesScreen.name,
         queryParameters: {'organizerId': organizerId},
       ),
+      onAdd: onAdd,
       onOpenRemoved: () =>
           unawaited(showHostRemovedPeople(context, organizerId)),
       onSearch: onSearch,

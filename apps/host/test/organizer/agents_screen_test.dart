@@ -390,6 +390,18 @@ void main() {
     );
   });
 
+  testWidgets('with one connected, the address for another stands below it', (
+    tester,
+  ) async {
+    final copied = <String?>[];
+    await _pump(tester, _Agents([_mine]), copied: copied);
+
+    expect(find.text('Connect another'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('organizer-agents-copy')));
+    await pumpFeatureUi(tester);
+    expect(copied, ['${Brand.webOrigin}/mcp']);
+  });
+
   testWidgets('a failed read offers another try', (tester) async {
     final agents = _Agents([_mine])..listError = StateError('offline');
     await _pump(tester, agents);

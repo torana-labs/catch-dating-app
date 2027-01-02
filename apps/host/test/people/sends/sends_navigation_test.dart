@@ -121,7 +121,7 @@ void main() {
     );
     reports.answer('c-1');
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('New campaign'));
+    await tester.tap(find.text('Write another'));
     await pumpFeatureUi(tester);
     expect(find.byType(HostNewMessageBody), findsOneWidget);
 

@@ -111,12 +111,13 @@ class HostPersonState {
   /// Nights they booked and did not come to.
   int get missed => detail?.traits.noShowCount ?? 0;
 
-  /// Their first night with the organizer, when one is on record.
+  /// The first night they came to, when one is on record. A booking, an
+  /// invitation or a night they missed is not one.
   DateTime? get since {
     DateTime? first;
     for (final event in detail?.events ?? const <HostAudienceEventFact>[]) {
       final start = event.eventStartAt;
-      if (start == null) continue;
+      if (start == null || !event.checkedIn) continue;
       if (first == null || start.isBefore(first)) first = start;
     }
     return first;

@@ -255,17 +255,11 @@ class _HostPersonStats extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final numbers = NumberFormat.decimalPattern(locale);
-    final since = state.since;
     final spent = state.spent;
     final tiles = [
       CatchMetricTile.stat(
         label: l10n.hostPeopleStatNights,
         value: numbers.format(state.nights),
-        note: since == null
-            ? null
-            : l10n.hostPeopleStatNightsSince(
-                month: AppTimeFormatters.longMonth(since),
-              ),
       ),
       if (spent != null)
         CatchMetricTile.stat(

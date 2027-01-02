@@ -17,7 +17,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('live-guide-read')), findsOneWidget);
-    expect(find.text('Add it to new events'), findsOneWidget);
+    expect(find.text('Use your own plan'), findsOneWidget);
     expect(find.text('Off'), findsOneWidget);
   });
 
@@ -38,7 +38,7 @@ void main() {
     expect(find.byKey(const ValueKey('live-guide-read')), findsNothing);
     expect(find.text('Could not save.'), findsOneWidget);
     final guideToggle = find.descendant(
-      of: find.widgetWithText(CatchSettingRow, 'Add it to new events'),
+      of: find.widgetWithText(CatchSettingRow, 'Use your own plan'),
       matching: find.byType(CatchToggleInput),
     );
     await tester.tap(guideToggle);

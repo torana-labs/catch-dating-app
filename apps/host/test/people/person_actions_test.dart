@@ -474,7 +474,7 @@ void main() {
           eventRepositoryProvider.overrideWithValue(_Events()),
         ],
       );
-      await _pick(tester, 'WhatsApp by hand');
+      await _pick(tester, 'Write on WhatsApp');
       await write(tester, 'See you on Saturday!');
       expect(find.text('Continue'), findsOneWidget, reason: 'It failed');
 
@@ -497,7 +497,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('More actions'));
       await pumpFeatureUi(tester);
       expect(find.text('Log a call'), findsOneWidget);
-      expect(find.text('WhatsApp by hand'), findsNothing);
+      expect(find.text('Write on WhatsApp'), findsNothing);
     });
   });
 

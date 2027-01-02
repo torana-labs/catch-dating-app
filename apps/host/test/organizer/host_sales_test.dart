@@ -172,10 +172,13 @@ void main() {
         ),
       );
       await pump(leavesOut: false);
-      expect(find.text('Ticket sales before refunds and fees'), findsOneWidget);
+      expect(
+        find.text('Paid by guests, before refunds and fees'),
+        findsOneWidget,
+      );
       await pump(leavesOut: true);
       expect(
-        find.text('Ticket sales before refunds and fees · INR'),
+        find.text('Paid by guests, before refunds and fees · INR'),
         findsOneWidget,
       );
     });

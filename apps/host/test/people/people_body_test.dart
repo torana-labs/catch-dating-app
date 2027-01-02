@@ -17,6 +17,7 @@ class _Calls {
   int filters = 0;
   int more = 0;
   int retry = 0;
+  int added = 0;
   int message = 0;
   int tag = 0;
 }
@@ -32,6 +33,7 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
       onOpenPerson: calls.people.add,
       onLoadMore: () => calls.more++,
       onRetry: () => calls.retry++,
+      onAdd: () => calls.added++,
     ),
   );
   return calls;
@@ -116,11 +118,13 @@ void main() {
     await _pumpPhone(tester, peopleState(status: HostPeopleStatus.loading));
     expect(find.byType(CatchSkeleton), findsOneWidget);
 
-    await _pumpPhone(
+    final empty = await _pumpPhone(
       tester,
       const HostPeopleState(status: HostPeopleStatus.ready),
     );
     expect(find.text('Nobody here yet'), findsOneWidget);
+    await tester.tap(find.text('Add person'));
+    expect(empty.added, 1);
     expect(find.byType(CatchSearchField), findsNothing);
   });
 
@@ -223,7 +227,6 @@ void main() {
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Coming since March'), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
-    expect(find.text('since March'), findsOneWidget);
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);

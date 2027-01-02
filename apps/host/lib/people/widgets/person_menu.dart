@@ -62,7 +62,7 @@ class HostPersonMenu extends StatelessWidget {
             (detail.phoneE164 != null && !detail.whatsappAdminSuppressed))
           CatchActionMenuItem(
             value: HostPersonMenuAction.whatsappByHand,
-            label: l10n.hostPeopleWhatsappByHand,
+            label: l10n.hostPeopleWhatsappWrite,
             icon: CatchIcons.chat,
           ),
         CatchActionMenuItem(

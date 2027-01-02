@@ -199,10 +199,7 @@ void main() {
   ) async {
     await _pump(tester);
     expect(_in('whatsapp-marketing', 'Agreed'), findsOneWidget);
-    expect(
-      _in('whatsapp-marketing', 'Agreed · Supper club sign-up, '),
-      findsOneWidget,
-    );
+    expect(_in('whatsapp-marketing', 'Supper club sign-up, '), findsOneWidget);
     expect(_in('whatsapp-eventOperations', 'Said no'), findsOneWidget);
     // The form belongs to the first answer only.
     expect(_in('whatsapp-eventOperations', 'Supper club'), findsNothing);

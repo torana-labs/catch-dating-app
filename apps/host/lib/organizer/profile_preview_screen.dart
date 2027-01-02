@@ -53,9 +53,6 @@ class HostProfilePreviewScreen extends StatelessWidget {
             name: profile.displayName,
             imageUrl: profile.avatarUrl,
             status: hostProfileStatusLabel(profile.status, l10n),
-            statusTone: profile.isActive
-                ? CatchBadgeTone.success
-                : CatchBadgeTone.neutral,
             line: role == null || role.isEmpty ? null : role,
             about: bio == null || bio.isEmpty ? null : bio,
           ),
@@ -78,12 +75,12 @@ class HostProfilePreviewScreen extends StatelessWidget {
   }
 }
 
-/// The label for a host profile status.
-String hostProfileStatusLabel(
+/// The label for a host profile status; an active one needs none.
+String? hostProfileStatusLabel(
   HostProfileStatus status,
   AppLocalizations l10n,
 ) => switch (status) {
-  HostProfileStatus.active => l10n.hostsProfileStatusActive,
+  HostProfileStatus.active => null,
   HostProfileStatus.pending => l10n.hostsProfileStatusPending,
   HostProfileStatus.suspended => l10n.hostsProfileStatusSuspended,
 };

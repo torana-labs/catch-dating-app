@@ -417,13 +417,16 @@ void main() {
     );
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Around each event'), lessThan(top('Reminder the day before')));
     expect(
-      top('Reminder the day before'),
-      lessThan(top('Thanks the morning after')),
+      top('Around each event'),
+      lessThan(top('Reminder before the start')),
     );
     expect(
-      top('Thanks the morning after'),
+      top('Reminder before the start'),
+      lessThan(top('Ask how it was the morning after')),
+    );
+    expect(
+      top('Ask how it was the morning after'),
       lessThan(top('Welcome when you let someone in')),
     );
     expect(find.text('After someone answers a form'), findsOneWidget);
@@ -433,8 +436,8 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Reminder the day before'));
-    await tester.tap(find.text('Thanks the morning after'));
+    await tester.tap(find.text('Reminder before the start'));
+    await tester.tap(find.text('Ask how it was the morning after'));
     expect(saved, [
       const EventAutoMessages(thankYou: true, arrival: false),
       const EventAutoMessages(thankYou: false, arrival: true),
@@ -470,7 +473,7 @@ void main() {
     );
     expect(find.text('Not connected'), findsOneWidget);
     expect(find.textContaining('You pay what WhatsApp charges'), findsOne);
-    await tester.tap(find.text('Reminder the day before'));
+    await tester.tap(find.text('Reminder before the start'));
     expect(saved, isEmpty);
     await tester.tap(find.text('Save it again'));
     expect(retried, 1);
@@ -489,7 +492,7 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('Reminder the day before'), findsNothing);
+    expect(find.text('Reminder before the start'), findsNothing);
     expect(find.text('Welcome when you let someone in'), findsOneWidget);
   });
 

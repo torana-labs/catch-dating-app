@@ -10,9 +10,10 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What the member's agents ask them to approve, then the organizer's
-/// connected agents, each under its name: See activity, with who connected it
-/// and when, when it was last active and what it can do, then Disconnect. With
-/// none, the address an agent connects to and a way to copy it.
+/// connected agents, a box each: its name, which opens what it did, with who
+/// connected it and when, when it was last active and what it can do, then
+/// Disconnect. Last, the address one more agent connects to, with Copy; with no
+/// agent it is the whole page.
 class OrganizerAgentsBody extends StatelessWidget {
   const OrganizerAgentsBody({
     super.key,
@@ -66,6 +67,25 @@ class OrganizerAgentsBody extends StatelessWidget {
       sectionsBuilder: (state) {
         final limits = state.limits;
         final mine = limits?.mine ?? AgentLimit.same;
+        final connect = CatchSection(
+          title: state.agents.isEmpty
+              ? null
+              : l10n.hostOrganizerAgentsConnectAnother,
+          note: state.agents.isEmpty ? null : l10n.hostOrganizerAgentsEmptyBody,
+          children: [
+            if (state.copyError case final words?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
+            CatchFactRow(
+              label: address,
+              value: null,
+              action: CatchRowEndAction(
+                key: const ValueKey<String>('organizer-agents-copy'),
+                label: l10n.hostOrganizerAgentsCopyAddress,
+                onPressed: onCopyAddress,
+              ),
+            ),
+          ],
+        );
         return [
           ...organizerAgentApprovals(
             context,
@@ -88,21 +108,7 @@ class OrganizerAgentsBody extends StatelessWidget {
               title: l10n.hostOrganizerAgentsEmptyTitle,
               message: l10n.hostOrganizerAgentsEmptyBody,
             ),
-            CatchSection(
-              children: [
-                if (state.copyError case final words?)
-                  CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
-                CatchFactRow(
-                  label: address,
-                  value: null,
-                  action: CatchRowEndAction(
-                    key: const ValueKey<String>('organizer-agents-copy'),
-                    label: l10n.hostOrganizerAgentsCopyAddress,
-                    onPressed: onCopyAddress,
-                  ),
-                ),
-              ],
-            ),
+            connect,
           ] else ...[
             if (limits != null && mine != AgentLimit.same)
               CatchNotice.inline(
@@ -118,20 +124,13 @@ class OrganizerAgentsBody extends StatelessWidget {
             for (final agent in state.agents)
               CatchSection(
                 key: ValueKey<String>('organizer-agent-${agent.id}'),
-                title: organizerAgentName(l10n, agent.agentName),
                 children: [
                   CatchLinkRow(
                     key: ValueKey<String>(
                       'organizer-agent-activity-${agent.id}',
                     ),
-                    title: l10n.hostOrganizerAgentsSeeActivity,
+                    title: organizerAgentName(l10n, agent.agentName),
                     support: _facts(context, state, agent).join('\n'),
-                    semanticLabel: _spoken(
-                      l10n,
-                      l10n.hostOrganizerAgentsSeeActivity,
-                      agent,
-                      _facts(context, state, agent),
-                    ),
                     onTap: () => onActivity(agent),
                   ),
                   if (limits?.hostToChange(agent) case final host?)
@@ -168,21 +167,17 @@ class OrganizerAgentsBody extends StatelessWidget {
                   ),
                 ],
               ),
+            if (mine != AgentLimit.off) connect,
           ],
         ];
       },
     );
   }
 
-  /// A row's words for a screen reader, which hears a row without the heading
-  /// over it: the agent's name follows the [action].
-  String _spoken(
-    AppLocalizations l10n,
-    String action,
-    AgentConnection agent, [
-    List<String> facts = const [],
-  ]) =>
-      [action, organizerAgentName(l10n, agent.agentName), ...facts].join(', ');
+  /// A row's words for a screen reader, which hears a row without the one over
+  /// it: the agent's name follows the [action].
+  String _spoken(AppLocalizations l10n, String action, AgentConnection agent) =>
+      '$action, ${organizerAgentName(l10n, agent.agentName)}';
 
   /// Who connected [agent] and when, when it was last active, and what it can
   /// do.

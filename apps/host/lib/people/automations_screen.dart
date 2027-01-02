@@ -5,6 +5,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
+import 'package:catch_host_app/forms/form_automation_editor.dart';
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -23,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// It watches [hostAutomationsControllerProvider]; a switch runs the
 /// existing turn-on-or-off command, the two built-in messages save with the
 /// event defaults through [HostEventDefaultsSaving], the WhatsApp row opens
-/// the existing setup, and Add opens the compose screen.
+/// the existing setup, and Add opens the rule editor in place.
 class HostAutomationsScreen extends ConsumerStatefulWidget {
   const HostAutomationsScreen({
     super.key,
@@ -53,6 +54,8 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
   @override
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
 
+  /// A new message is being set up, in this page's place.
+  bool _adding = false;
   final _changing = <String, bool>{};
   final _failed = <String, Object>{};
 
@@ -65,6 +68,18 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_adding) {
+      return HostFormAutomationEditor(
+        organizerId: widget.organizerId,
+        onCancel: () => setState(() => _adding = false),
+        onSaved: () {
+          setState(() => _adding = false);
+          ref
+              .read(hostAutomationsReadActionsProvider)
+              .refreshHostAutomations(widget.organizerId);
+        },
+      );
+    }
     final l10n = context.l10n;
     final now = widget.now ?? ref.read(appClockProvider).now();
     final state = ref.watch(
@@ -112,10 +127,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
             pathParameters: {'organizerId': widget.organizerId},
           ),
           onSwitch: (rule, enabled) => unawaited(_switch(rule, enabled)),
-          onAdd: () => context.pushNamed(
-            Routes.hostNewMessageScreen.name,
-            queryParameters: {'organizerId': widget.organizerId},
-          ),
+          onAdd: () => setState(() => _adding = true),
           onRetry: () => ref
               .read(hostAutomationsReadActionsProvider)
               .refreshHostAutomations(widget.organizerId),

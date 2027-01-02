@@ -89,7 +89,8 @@ class HostConnectionCard extends StatelessWidget {
   /// What this card is waiting for.
   final HostConnectionCommand? command;
 
-  /// The commands beside or under it, two at most.
+  /// The commands beside or under it, two at most. The last one, Disconnect,
+  /// is words; one before it is outlined.
   final List<HostConnectionCommand> quietCommands;
 
   @override
@@ -131,7 +132,8 @@ class HostConnectionCard extends StatelessWidget {
       onPressed: command.onPressed,
     );
     final quiet = [
-      for (final command in quietCommands) actionOf(command, quiet: true),
+      for (final (index, command) in quietCommands.indexed)
+        actionOf(command, quiet: index == quietCommands.length - 1),
     ];
     return CatchSurface(
       child: CatchStack(

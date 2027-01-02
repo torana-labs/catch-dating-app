@@ -39,7 +39,7 @@ final hostPersonalMessagePhoneCapture = ScreenCaptureEntry(
   drive: (tester) async {
     await tester.tap(find.byType(HostPersonMenu));
     await pumpFeatureUi(tester);
-    await tester.tap(_menuItem('WhatsApp by hand'));
+    await tester.tap(_menuItem('Write on WhatsApp'));
     await pumpFeatureUi(tester);
     await tester.enterText(
       find.descendant(

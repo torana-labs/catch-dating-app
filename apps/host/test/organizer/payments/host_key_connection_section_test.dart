@@ -86,7 +86,7 @@ void main() {
     });
   }
 
-  testWidgets('a ready account shows its mode, checks again and confirms '
+  testWidgets('a ready account says it is connected, checks again and confirms '
       'disconnect', (tester) async {
     final calls = await _pump(
       tester,
@@ -101,8 +101,7 @@ void main() {
         ],
       ),
     );
-    expect(_badge('Ready for payments'), findsOneWidget);
-    expect(find.text('Live payments'), findsOneWidget);
+    expect(_badge('Connected'), findsOneWidget);
     expect(find.text('No Khalti merchant account yet?'), findsNothing);
     expect(find.textContaining('replaces the one in use'), findsOneWidget);
 
@@ -111,16 +110,17 @@ void main() {
     await tester.tap(find.text('Check again'));
     expect(calls.checked, ['kpc_example']);
 
-    await tester.ensureVisible(find.text('Disconnect account'));
+    await tester.ensureVisible(find.text('Disconnect'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Disconnect account'));
+    await tester.tap(find.text('Disconnect'));
     await pumpFeatureUi(tester);
     expect(
       find.textContaining('stops new checkouts through Khalti'),
       findsOneWidget,
     );
     expect(find.text('Disconnect Khalti?'), findsOneWidget);
-    await tester.tap(find.text('Disconnect'));
+    // The card's own Disconnect is under the dialog.
+    await tester.tap(find.text('Disconnect').last);
     await pumpFeatureUi(tester);
     expect(calls.disconnected, ['kpc_example']);
     _readable(tester);
@@ -202,15 +202,15 @@ void main() {
           .status,
       CatchButtonStatus.loading,
     );
-    expect(_button(tester, 'Connect Khalti').status, CatchButtonStatus.idle);
+    expect(_button(tester, 'Replace key').status, CatchButtonStatus.idle);
     await tester.enterText(_inputFinder, 'live_secret_key_example');
     await tester.pump();
-    await tester.ensureVisible(find.text('Connect Khalti'));
+    await tester.ensureVisible(find.text('Replace key'));
     await tester.pump();
-    await tester.tap(find.text('Connect Khalti'));
-    await tester.ensureVisible(find.text('Disconnect account'));
+    await tester.tap(find.text('Replace key'));
+    await tester.ensureVisible(find.text('Disconnect'));
     await tester.pump();
-    await tester.tap(find.text('Disconnect account'));
+    await tester.tap(find.text('Disconnect'));
     await tester.pump();
     expect(calls.connected, ['live_secret_key_example']);
     expect(_input(tester).controller.text, isEmpty);
