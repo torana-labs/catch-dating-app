@@ -5182,7 +5182,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        heroTag: widget.heroTag,
       ),
       bottomNavigationBar: _eventDetailBottomNavigationBar(
         event: vm.event,
@@ -5209,7 +5208,6 @@ Widget build(BuildContext context) {
     return EventDetailOptimisticBody(
       event: widget.initialEvent!,
       organizerId: widget.organizerId,
-      heroTag: widget.heroTag,
       inviteCode: widget.inviteCode,
       inviteLinkId: widget.inviteLinkId,
     );

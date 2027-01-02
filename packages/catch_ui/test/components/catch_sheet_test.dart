@@ -443,6 +443,60 @@ void main() {
     expect(colors.last, t.ink);
   });
 
+  testWidgets('a sheet that saves waits for a swipe, a tap outside and Back', (
+    tester,
+  ) async {
+    final saving = ValueNotifier(true);
+    addTearDown(saving.dispose);
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => CatchButton(
+          label: 'Edit',
+          onPressed: () => showCatchBottomSheet<void>(
+            context: context,
+            builder: (_) => ValueListenableBuilder(
+              valueListenable: saving,
+              builder: (_, loading, _) => CatchSheet.sections(
+                const [Text('Body')],
+                title: 'Edit note',
+                primary: CatchDockAction(
+                  label: 'Save',
+                  loading: loading,
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final ways = <(String, Future<void> Function())>[
+      (
+        'swipe',
+        () => tester.fling(find.text('Body'), const Offset(0, 400), 2000),
+      ),
+      ('tap outside', () => tester.tapAt(const Offset(20, 20))),
+      ('Back', () => tester.binding.handlePopRoute()),
+    ];
+    for (final (name, close) in ways) {
+      saving.value = false;
+      await tester.tap(find.text('Edit'));
+      await pumpUi(tester);
+      saving.value = true;
+      await tester.pump();
+      final stood = _sheet(tester);
+      await close();
+      await pumpUi(tester);
+      expect(_sheet(tester), stood, reason: name);
+      saving.value = false;
+      await tester.pump();
+      await close();
+      await pumpUi(tester);
+      expect(find.byType(CatchSheet), findsNothing, reason: name);
+    }
+  });
+
   testWidgets('a panel that floats has the same room on all four sides', (
     tester,
   ) async {

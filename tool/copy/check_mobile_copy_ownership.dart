@@ -154,7 +154,6 @@ const _technicalArgumentNames = <String>{
   'dedupeKey',
   'fileName',
   'fontFamily',
-  'heroTag',
   'id',
   'key',
   'path',

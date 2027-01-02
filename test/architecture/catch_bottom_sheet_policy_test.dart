@@ -10,11 +10,21 @@ const _hostRoots = [
   // The guest companion keeps the sheet policy it had beside live mode.
   'apps/consumer/lib/companion/',
 ];
+
+/// What opens a page, a dialog or a sheet with a look or a movement of its
+/// own, and the kit files that may: the kit opens each as the phone does.
+const _kit = 'packages/catch_ui/lib/src/components';
 const _rawPresenters = {
-  'showModalBottomSheet',
-  'showBottomSheet',
-  'showCupertinoModalPopup',
-  'BottomSheet',
+  'showModalBottomSheet': '$_kit/catch_sheet.dart',
+  'showCupertinoModalPopup': '$_kit/catch_adaptive_picker.dart',
+  'showDialog': '$_kit/catch_dialog.dart',
+  'showCupertinoDialog': '$_kit/catch_dialog.dart',
+  'showBottomSheet': null,
+  'BottomSheet': null,
+  'showGeneralDialog': null,
+  'PageRouteBuilder': null,
+  'CustomTransitionPage': null,
+  'Hero': null,
 };
 
 List<String> _violations(String path, String source) {
@@ -34,14 +44,7 @@ class _SheetPolicy extends RecursiveAstVisitor<void> {
     String? constructor,
     ArgumentList arguments,
   ) {
-    final sharedPresenter =
-        path == 'packages/catch_ui/lib/src/components/catch_sheet.dart';
-    final nativePicker =
-        path ==
-        'packages/catch_ui/lib/src/components/catch_adaptive_picker.dart';
-    if (_rawPresenters.contains(name) &&
-        !(sharedPresenter && name == 'showModalBottomSheet') &&
-        !(nativePicker && name == 'showCupertinoModalPopup')) {
+    if (_rawPresenters.containsKey(name) && _rawPresenters[name] != path) {
       failures.add('$path: raw $name');
     }
     if (!_hostRoots.any(path.startsWith)) return;
@@ -100,13 +103,11 @@ void main() {
     final failures = <String>[];
     var hostSheets = 0;
     for (final root in [
-      // The shared pages, once lib/pages/ (#3094).
       'packages/catch_pages/lib',
       'packages/catch_ui/lib',
-      // Live assistance, rehearsal and the guest companion moved out of lib/
-      // and keep the scan they had there.
-      'apps/host/lib/live',
-      'apps/consumer/lib/companion',
+      'packages/platform/lib',
+      'apps/host/lib',
+      'apps/consumer/lib',
     ]) {
       for (final entity in Directory(root).listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
@@ -132,6 +133,9 @@ void main() {
       'void f() { material.showModalBottomSheet(context: c, builder: b); }',
       'void f() { Scaffold.of(c).showBottomSheet(b); }',
       'void f() { showCupertinoModalPopup(context: c, builder: b); }',
+      'void f() { showDialog<bool>(context: c, builder: b); }',
+      'final a = CustomTransitionPage<void>(child: child, transitionsBuilder: t);',
+      'final a = Hero(tag: tag, child: child);',
       'void f() { BottomSheet(onClosing: f, builder: b); }',
       'void f() { const BottomSheet(onClosing: f, builder: b); }',
       'final a = CatchSheet.page(footer: CatchButton(label: save, onPressed: save), child: child);',
