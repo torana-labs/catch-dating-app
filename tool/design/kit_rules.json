@@ -27,12 +27,13 @@
       }
     },
     "options": {
-      "most": 1,
+      "most": 0,
       "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together.",
       "kept": {
         "catch_copy.dart CatchCopy has 22": "It is the kit's list of words, one option per word.",
         "catch_field_input.dart CatchFieldInput has 26": "No screen sets one: the text, number and stepper fields share this drawing.",
-        "catch_text_input.dart CatchTextInput has 25": "No screen sets one: it is Flutter's text field for the kit's five ways to type."
+        "catch_text_input.dart CatchTextInput has 25": "No screen sets one: it is Flutter's text field for the kit's five ways to type.",
+        "catch_index_row.dart CatchIndexRow has 23": "No screen sets one: the kit's named rows share this drawing."
       }
     },
     "unset": {
@@ -46,7 +47,6 @@
         "catch_empty_state.dart CatchEmptyState variant": "The website's twin takes it too, and the two stay alike.",
         "catch_empty_state.dart CatchEmptyState padding": "The website's twin takes it too, and the two stay alike.",
         "catch_page_tab_bar.dart CatchPageTabBar.segmented fill": "The website's twin takes it too, and the two stay alike.",
-        "catch_section.dart CatchSection timeline": "The website's twin takes it too, and the two stay alike.",
         "catch_page_body.dart CatchPageBody.screen gutter": "The website's twin takes it too, and the two stay alike.",
         "catch_marker.dart CatchMarker live": "The website's twin takes it too, and the two stay alike.",
         "catch_stack.dart CatchStack minShare": "The website's twin takes it too, and the two stay alike.",

@@ -16,7 +16,6 @@ export 'src/primitives/catch_icon_size.dart';
 export 'src/primitives/catch_radius.dart';
 export 'src/primitives/catch_spacing.dart';
 export 'src/primitives/catch_stroke.dart';
-export 'src/semantic/catch_band_ground.dart';
 export 'src/semantic/catch_border.dart';
 export 'src/semantic/catch_elevation.dart';
 export 'src/semantic/catch_format.dart';

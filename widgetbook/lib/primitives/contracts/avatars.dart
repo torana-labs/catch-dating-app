@@ -17,15 +17,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatar',
     contractId: 'catch.person_avatar',
-    states: const [
-      'photo',
-      'fallback-initials',
-      'ring',
-      'square',
-      'monogram',
-      'monogram-display',
-      'editable',
-    ],
+    states: const ['photo', 'fallback-initials', 'ring', 'square', 'editable'],
     children: [
       const WidgetbookContractStateCard(
         label: 'photo',
@@ -54,22 +46,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           size: 56,
           name: 'Host team',
           variant: CatchAvatarVariant.square,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram',
-        child: CatchAvatar.monogram(
-          size: 36,
-          name: 'Riya S.',
-          ground: CatchBandGround.pink,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram-display',
-        child: CatchAvatar.monogram(
-          size: 88,
-          name: 'Driftwood Bay Runners',
-          ground: CatchBandGround.coral,
         ),
       ),
       WidgetbookContractStateCard(

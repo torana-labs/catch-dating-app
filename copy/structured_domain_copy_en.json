@@ -143,32 +143,32 @@
     "eventSuccessLayerSafetyLabel": {"value": "Safety layer", "description": "Event Success product-layer label."},
     "eventSuccessLayerSafetyDescription": {"value": "Applies blocks, reports, visibility, and opt-outs everywhere.", "description": "Event Success product-layer description."},
     "eventSuccessUnitWholeGroupLabel": {"value": "Whole group", "description": "Event Success unit-kind label."},
-    "eventSuccessUnitPodsLabel": {"value": "Pods", "description": "Event Success unit-kind label."},
+    "eventSuccessUnitPodsLabel": {"value": "Small groups", "description": "Event Success unit-kind label."},
     "eventSuccessUnitPairsLabel": {"value": "Pairs", "description": "Event Success unit-kind label."},
     "eventSuccessUnitTeamsLabel": {"value": "Teams", "description": "Event Success unit-kind label."},
     "eventSuccessUnitTablesLabel": {"value": "Tables", "description": "Event Success unit-kind label."},
     "eventSuccessUnitWholeGroupSingular": {"value": "group", "description": "Singular Event Success unit label."},
-    "eventSuccessUnitPodSingular": {"value": "pod", "description": "Singular Event Success unit label."},
+    "eventSuccessUnitPodSingular": {"value": "small group", "description": "Singular Event Success unit label."},
     "eventSuccessUnitPairSingular": {"value": "pair", "description": "Singular Event Success unit label."},
     "eventSuccessUnitTeamSingular": {"value": "team", "description": "Singular Event Success unit label."},
     "eventSuccessUnitTableSingular": {"value": "table", "description": "Singular Event Success unit label."},
-    "eventSuccessUnitWholeGroupSetupHint": {"value": "Everyone stays in one shared flow; prompts happen at planned pauses.", "description": "Event Success structure setup guidance."},
-    "eventSuccessUnitPodsSetupHint": {"value": "Small groups make arrival and first conversations less awkward.", "description": "Event Success structure setup guidance."},
-    "eventSuccessUnitPairsSetupHint": {"value": "Pairings work for racket sports, speed rounds, and direct rotations.", "description": "Event Success structure setup guidance."},
-    "eventSuccessUnitTeamsSetupHint": {"value": "Teams fit quizzes and collaborative activities with shared goals.", "description": "Event Success structure setup guidance."},
-    "eventSuccessUnitTablesSetupHint": {"value": "Tables fit dinners and seated formats where movement is limited.", "description": "Event Success structure setup guidance."},
-    "eventSuccessUnitWholeGroupPeoplePerLabel": {"value": "Attendance target", "description": "Event Success structure field label."},
-    "eventSuccessUnitPodsPeoplePerLabel": {"value": "People per pod", "description": "Event Success structure field label."},
-    "eventSuccessUnitPairsPeoplePerLabel": {"value": "People per pair", "description": "Event Success structure field label."},
-    "eventSuccessUnitTeamsPeoplePerLabel": {"value": "People per team", "description": "Event Success structure field label."},
-    "eventSuccessUnitTablesPeoplePerLabel": {"value": "People per table", "description": "Event Success structure field label."},
-    "eventSuccessUnitWholeGroupCountLabel": {"value": "Group count", "description": "Event Success structure count label."},
-    "eventSuccessUnitPodsCountLabel": {"value": "Pod count", "description": "Event Success structure count label."},
-    "eventSuccessUnitPairsCountLabel": {"value": "Pair count", "description": "Event Success structure count label."},
-    "eventSuccessUnitTeamsCountLabel": {"value": "Team count", "description": "Event Success structure count label."},
-    "eventSuccessUnitTablesCountLabel": {"value": "Table count", "description": "Event Success structure count label."},
+    "eventSuccessUnitWholeGroupSetupHint": {"value": "Everyone stays together, and you give people things to talk about in the breaks.", "description": "Event Success structure setup guidance."},
+    "eventSuccessUnitPodsSetupHint": {"value": "Small groups make it easier to arrive and start talking.", "description": "Event Success structure setup guidance."},
+    "eventSuccessUnitPairsSetupHint": {"value": "Pairs fit racket sports, short rounds and changing partners.", "description": "Event Success structure setup guidance."},
+    "eventSuccessUnitTeamsSetupHint": {"value": "Teams fit quizzes and anything people do together.", "description": "Event Success structure setup guidance."},
+    "eventSuccessUnitTablesSetupHint": {"value": "Tables fit dinners and anything where people sit.", "description": "Event Success structure setup guidance."},
+    "eventSuccessUnitWholeGroupPeoplePerLabel": {"value": "How many guests", "description": "Event Success structure field label."},
+    "eventSuccessUnitPodsPeoplePerLabel": {"value": "People in each group", "description": "Event Success structure field label."},
+    "eventSuccessUnitPairsPeoplePerLabel": {"value": "People in each pair", "description": "Event Success structure field label."},
+    "eventSuccessUnitTeamsPeoplePerLabel": {"value": "People in each team", "description": "Event Success structure field label."},
+    "eventSuccessUnitTablesPeoplePerLabel": {"value": "People at each table", "description": "Event Success structure field label."},
+    "eventSuccessUnitWholeGroupCountLabel": {"value": "Number of groups", "description": "Event Success structure count label."},
+    "eventSuccessUnitPodsCountLabel": {"value": "Number of groups", "description": "Event Success structure count label."},
+    "eventSuccessUnitPairsCountLabel": {"value": "Number of pairs", "description": "Event Success structure count label."},
+    "eventSuccessUnitTeamsCountLabel": {"value": "Number of teams", "description": "Event Success structure count label."},
+    "eventSuccessUnitTablesCountLabel": {"value": "Number of tables", "description": "Event Success structure count label."},
     "eventSuccessRepeatAvoid": {"value": "Avoid repeats", "description": "Event Success rotation-repeat strategy label."},
-    "eventSuccessRepeatAllowWhenExhausted": {"value": "Allow when rounds run long", "description": "Event Success rotation-repeat strategy label."},
+    "eventSuccessRepeatAllowWhenExhausted": {"value": "Repeat once everyone has met", "description": "Event Success rotation-repeat strategy label."},
     "eventSuccessAttributePace": {"value": "Pace", "description": "Event Success assignment attribute label."},
     "eventSuccessAttributeSkill": {"value": "Skill", "description": "Event Success assignment attribute label."},
     "eventSuccessAttributeRole": {"value": "Role", "description": "Event Success assignment attribute label."},
@@ -182,8 +182,8 @@
     "eventSuccessPromptPacePods": {"value": "Find someone running your pace and ask what route they want to try next.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptPairedRotations": {"value": "Find your next partner and ask what they are hoping to play next.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptTeamRotations": {"value": "Find someone on your team and ask what brought them here.", "description": "Default Event Success attendee prompt."},
-    "eventSuccessPromptSeatedTable": {"value": "Ask someone at your table what made them say yes to tonight.", "description": "Default Event Success attendee prompt."},
-    "eventSuccessPromptFreeFormMixer": {"value": "Find someone nearby and ask what answer from tonight surprised them.", "description": "Default Event Success attendee prompt."},
+    "eventSuccessPromptSeatedTable": {"value": "Ask someone at your table what made them say yes to this.", "description": "Default Event Success attendee prompt."},
+    "eventSuccessPromptFreeFormMixer": {"value": "Find someone near you and ask which answer surprised them.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptRouteStops": {"value": "On the way to the next stop, ask someone which stop they would come back to.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptOpenFormat": {"value": "Find someone near you and ask what brought them here.", "description": "Default Event Success attendee prompt."},
     "eventSuccessDefaultHostGoal": {"value": "Help attendees meet at least two new people.", "description": "Default Event Success host goal."},
@@ -583,7 +583,7 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.summary.1": {
-      "value": "A night with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.",
+      "value": "An event with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.",
       "description": "Event Success library copy for barCrawl.summary."
     },
     "library.barCrawl.attendeePromise.1": {
@@ -887,7 +887,7 @@
       "description": "Event Success modules copy for crowdBalance.attendeePromise."
     },
     "modules.crowdBalance.hostPromise.1": {
-      "value": "Shows waitlist, cohort, skill, and pace gaps before the event.",
+      "value": "Shows gaps in your waitlist, groups, levels and pace before the event.",
       "description": "Event Success modules copy for crowdBalance.hostPromise."
     },
     "modules.crowdBalance.setupSteps.1": {
@@ -911,7 +911,7 @@
       "description": "Event Success modules copy for crowdBalance.riskControls."
     },
     "modules.checkIn.title.1": {
-      "value": "Attendance and live roster",
+      "value": "Who came, and the guest list",
       "description": "Event Success modules copy for checkIn.title."
     },
     "modules.checkIn.attendeePromise.1": {
@@ -1207,7 +1207,7 @@
       "description": "Event Success modules copy for contextualOpeners.riskControls."
     },
     "modules.decomposedFeedback.title.1": {
-      "value": "Attendee feedback",
+      "value": "Guest feedback",
       "description": "Event Success modules copy for decomposedFeedback.title."
     },
     "modules.decomposedFeedback.attendeePromise.1": {
@@ -1351,123 +1351,123 @@
       "description": "Event Success metrics copy for dimensionRatings.target."
     },
     "coach.analyze.title.1": {
-      "value": "Review comfort and safety before the next event",
+      "value": "Look into safety before your next event",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.1": {
-      "value": "Safety incidents should block optimization work until the host has a clear escalation and prevention plan.",
+      "value": "Something was reported about safety. Find out what happened, and decide what you’ll do if it happens again.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.title.2": {
-      "value": "Tighten arrival and attendance capture",
+      "value": "Check more people in at the door",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.2": {
-      "value": "Low check-in makes assignments, reviews, and host coaching less trustworthy.",
+      "value": "Too few guests were checked in, so your groups, reviews and this report miss people.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.1": {
-      "value": "Arrival data is reliable enough for after-event picks and reports.",
+      "value": "Most guests were checked in, so you can rely on this report.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.3": {
-      "value": "Decide pending requests before demand goes cold",
+      "value": "Answer everyone who asked to join",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.3": {
-      "value": "Request-to-join works only if people hear back while the event still feels timely.",
+      "value": "Some people are still waiting. They lose interest when they hear back late.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.title.4": {
-      "value": "Make waitlist offers easier to accept",
+      "value": "Make it easier to take a place from the waitlist",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.4": {
-      "value": "Offers are being sent, but not enough people are converting. Shorter expiry windows and clearer arrival expectations usually help.",
+      "value": "Fewer than half of the places you offered were taken. Say when to arrive, and give people less time to answer.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.2": {
-      "value": "A meaningful share of attendees came back.",
+      "value": "At least 1 in 4 guests came back.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.5": {
-      "value": "Create more social permission during the event",
+      "value": "Help more people meet during the event",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.5": {
-      "value": "Movement-heavy events need light pods and cooldown prompts instead of phone-heavy live tasks.",
+      "value": "When people are moving, small groups and a chat at the end work better than things to do on the phone.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.rationale.6": {
-      "value": "Stationary events can use teams, rotations, or prompts to reduce approach anxiety.",
+      "value": "Teams, changing partners or a question to ask make it easier to talk to someone new.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.3": {
-      "value": "Most attendees met multiple people.",
+      "value": "Most guests met at least two new people.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.strength.4": {
-      "value": "Assignments reached most active attendees.",
+      "value": "Most guests had a group or a partner.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.6": {
-      "value": "Refresh assignments from the live roster",
+      "value": "Make the groups again once people have arrived",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.7": {
-      "value": "Low assignment coverage means attendees may be missing the structured moments that make the event feel intentional.",
+      "value": "Many guests had no group or partner, so they may have missed what you planned.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.title.7": {
-      "value": "Make structured participation feel easier to opt into",
+      "value": "Make it easier to join in",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.8": {
-      "value": "A high opt-out rate usually means pods or rotations need clearer framing, shorter rounds, or softer host facilitation.",
+      "value": "At least 1 in 4 guests chose not to be put in a group or a pair. Say what will happen, or keep the rounds shorter.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.5": {
-      "value": "Some attendees trusted the host enough to ask for help live.",
+      "value": "Some guests trusted you enough to ask for an introduction.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.8": {
-      "value": "Use host-help requests before the final reveal",
+      "value": "Introduce people while the event is still going",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.9": {
-      "value": "Host-visible help requests are strongest while the room is still live, before attendees lose momentum.",
+      "value": "Many guests asked you to introduce them. It works best before people start to leave.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.title.9": {
-      "value": "Give mutual picks event-specific openers",
+      "value": "Give people who picked each other something to say",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.10": {
-      "value": "Mutual picks are forming, but chat is not starting reliably. Shared event context should make the first message easier.",
+      "value": "They picked each other, but many haven’t started to chat. Suggest a first message about something from the event.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.6": {
-      "value": "Mutual picks are converting into chat starts.",
+      "value": "Most people who picked each other started to chat.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.10": {
-      "value": "Make the host opening clearer and warmer",
+      "value": "Give a warmer welcome",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.11": {
-      "value": "A weak welcome can make attendees feel like strangers sharing space instead of participants in the same event.",
+      "value": "Guests gave the welcome a low rating. Say at the start what will happen, and that it’s fine to talk to anyone.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.title.11": {
-      "value": "Adjust the amount of live structure",
+      "value": "Change how much you plan for your guests",
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.12": {
-      "value": "Structure should create permission to connect without making the event feel controlled or artificial.",
+      "value": "Guests gave the way the event was run a low rating. Give them reasons to meet, but don’t plan every minute.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "coach.analyze.strength.7": {
-      "value": "Feedback response is strong enough to trust the report.",
+      "value": "Enough guests gave feedback to trust this report.",
       "description": "Event Success coach copy for analyze.strength."
     },
     "coach.analyze.title.12": {
@@ -1475,7 +1475,7 @@
       "description": "Event Success coach copy for analyze.title."
     },
     "coach.analyze.rationale.13": {
-      "value": "A thin feedback sample makes the coach less reliable. Prompting checked-in attendees sooner gives the host a clearer read.",
+      "value": "Fewer than 4 in 10 guests gave feedback. Ask the people who came soon after the event.",
       "description": "Event Success coach copy for analyze.rationale."
     },
     "eventPolicyCohort.menInterestedInWomen.label.1": {

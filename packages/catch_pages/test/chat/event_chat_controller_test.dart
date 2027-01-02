@@ -189,10 +189,12 @@ void main() {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);
     final first = controller.send(' Hello ', reviewedUid: 'person');
-    expect(await controller.send('Hello', reviewedUid: 'person'), false);
+    // The same one again is the same send.
+    final again = controller.send('Hello', reviewedUid: 'person');
     expect(repository.sends, hasLength(1));
     repository.sends.last.$4.completeError(StateError('connection lost'));
     expect(await first, false);
+    expect(await again, false);
     // The chat stays, and says why until the next try.
     final kept = container.read(provider).requireValue;
     expect(kept.messages.single.text, 'Initial');
@@ -206,6 +208,33 @@ void main() {
     expect(await retry, true);
     expect(container.read(provider).requireValue.failure, isNull);
     expect(repository.sends.last.$1, 'Hello');
+  });
+
+  test('a reaction picked while a message is sent waits for it', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final message = container.read(provider).requireValue.messages.single;
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    final liked = controller.react(
+      message,
+      EventChatReaction.like,
+      reviewedUid: 'person',
+    );
+    // A second thought before the first was saved counts too.
+    final loved = controller.react(
+      message,
+      EventChatReaction.love,
+      reviewedUid: 'person',
+    );
+    expect(repository.reactions, isEmpty);
+    repository.sends.last.$4.complete();
+    expect(await sent, true);
+    expect(await liked, true);
+    expect(await loved, true);
+    expect(repository.reactions.map((reaction) => reaction.$2), [
+      EventChatReaction.like,
+      EventChatReaction.love,
+    ]);
   });
 
   test(

@@ -215,17 +215,6 @@ Widget assistanceReviewSheet(BuildContext context) =>
     const _AssistancePreview(surface: _Surface.practiceVisit);
 
 @widgetbook.UseCase(
-  name: 'The shape of a few rows',
-  type: EventAssistanceLoadingSection,
-  path: _path,
-)
-Widget assistanceLoadingSection(BuildContext context) => const Scaffold(
-  body: SingleChildScrollView(
-    child: CatchPageBody(child: EventAssistanceLoadingSection()),
-  ),
-);
-
-@widgetbook.UseCase(
   name: 'Something that is not there any more',
   type: EventAssistanceMissingSheet,
   path: _path,

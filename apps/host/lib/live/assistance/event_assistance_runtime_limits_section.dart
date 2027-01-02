@@ -1,9 +1,12 @@
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _LimitField { attempts, perChannel, gap }
 
 /// When messages stop and how often each is tried: a list to read, and fields
 /// once [onCustomize] asked for them. The live and the practice form share it.
@@ -61,96 +64,100 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
       ],
       ?this.note,
     ].join(' ');
-    return CatchSection(
-      title: l.eventAssistanceSettingsLimits,
-      action: onCustomize == null
-          ? null
-          : CatchSectionAction(
-              label: customizing
-                  ? l.eventAssistanceSettingsHide
-                  : l.eventAssistanceSettingsChange,
-              onPressed: onCustomize,
+    return CatchFormScope(
+      limits: {
+        _LimitField.attempts: CatchContractConstraints
+            .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts
+            .limits,
+        _LimitField.perChannel: CatchContractConstraints
+            .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttemptsPerRoute
+            .limits,
+        _LimitField.gap: CatchContractConstraints
+            .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds
+            .limits,
+      },
+      child: CatchSection(
+        title: l.eventAssistanceSettingsLimits,
+        action: onCustomize == null
+            ? null
+            : CatchSectionAction(
+                label: customizing
+                    ? l.eventAssistanceSettingsHide
+                    : l.eventAssistanceSettingsChange,
+                onPressed: onCustomize,
+              ),
+        footer: note.isEmpty
+            ? null
+            : CatchText(
+                note,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+        children: [
+          if (!customizing) ...[
+            if (until != null)
+              CatchFactRow(label: l.eventAssistanceRuntimeUntil, value: until),
+            CatchFactRow(
+              label: l.eventAssistanceRuntimeDeadline,
+              value: deadline ?? l.eventAssistanceRuntimeNoDeadline,
             ),
-      footer: note.isEmpty
-          ? null
-          : CatchText(
-              note,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+            CatchFactRow(
+              label: l.eventAssistanceRuntimeAttempts,
+              value: '${policy.maxAttempts}',
             ),
-      children: [
-        if (!customizing) ...[
-          if (until != null)
-            CatchFactRow(label: l.eventAssistanceRuntimeUntil, value: until),
-          CatchFactRow(
-            label: l.eventAssistanceRuntimeDeadline,
-            value: deadline ?? l.eventAssistanceRuntimeNoDeadline,
-          ),
-          CatchFactRow(
-            label: l.eventAssistanceRuntimeAttempts,
-            value: '${policy.maxAttempts}',
-          ),
-          CatchFactRow(
-            label: l.eventAssistanceRuntimePerChannel,
-            value: '${policy.maxAttemptsPerRoute}',
-          ),
-          CatchFactRow(
-            label: l.eventAssistanceRuntimeGap,
-            value: '${policy.minimumRetrySeconds}',
-          ),
-        ] else ...[
-          if (onExpiry != null)
+            CatchFactRow(
+              label: l.eventAssistanceRuntimePerChannel,
+              value: '${policy.maxAttemptsPerRoute}',
+            ),
+            CatchFactRow(
+              label: l.eventAssistanceRuntimeGap,
+              value: '${policy.minimumRetrySeconds}',
+            ),
+          ] else ...[
+            if (onExpiry != null)
+              CatchPickerField(
+                key: const ValueKey('runtime.until'),
+                label: l.eventAssistanceRuntimeUntil,
+                placeholder: l.eventAssistanceRuntimeUseEventEnd,
+                text: onUseEventEnd == null ? null : until,
+                icon: CatchIcons.time,
+                onOpen: onExpiry,
+                onClear: onUseEventEnd,
+              ),
             CatchPickerField(
-              key: const ValueKey('runtime.until'),
-              label: l.eventAssistanceRuntimeUntil,
-              placeholder: l.eventAssistanceRuntimeUseEventEnd,
-              text: onUseEventEnd == null ? null : until,
+              key: const ValueKey('runtime.deadline'),
+              label: l.eventAssistanceRuntimeDeadline,
+              help: l.eventAssistanceRuntimeDeadlineBody,
+              placeholder: l.eventAssistanceRuntimeNoDeadline,
+              text: deadline,
               icon: CatchIcons.time,
-              onOpen: onExpiry,
-              onClear: onUseEventEnd,
+              onOpen: onDeadline,
+              onClear: onClearDeadline,
             ),
-          CatchPickerField(
-            key: const ValueKey('runtime.deadline'),
-            label: l.eventAssistanceRuntimeDeadline,
-            help: l.eventAssistanceRuntimeDeadlineBody,
-            placeholder: l.eventAssistanceRuntimeNoDeadline,
-            text: deadline,
-            icon: CatchIcons.time,
-            onOpen: onDeadline,
-            onClear: onClearDeadline,
-          ),
-          CatchStepperField(
-            key: const ValueKey('runtime.attempts'),
-            title: l.eventAssistanceRuntimeAttempts,
-            contract: CatchContractConstraints
-                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts,
-            value: policy.maxAttempts,
-            min: 1,
-            max: 6,
-            onChanged: (v) => change(total: v),
-          ),
-          CatchStepperField(
-            key: const ValueKey('runtime.perChannel'),
-            title: l.eventAssistanceRuntimePerChannel,
-            contract: CatchContractConstraints
-                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttemptsPerRoute,
-            value: policy.maxAttemptsPerRoute,
-            min: 1,
-            max: 3,
-            onChanged: (v) => change(perRoute: v),
-          ),
-          CatchStepperField(
-            key: const ValueKey('runtime.retryGap'),
-            title: l.eventAssistanceRuntimeGap,
-            contract: CatchContractConstraints
-                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds,
-            value: policy.minimumRetrySeconds,
-            min: 1,
-            max: 3600,
-            onChanged: (v) => change(gap: v),
-          ),
+            CatchStepperField(
+              key: const ValueKey('runtime.attempts'),
+              title: l.eventAssistanceRuntimeAttempts,
+              field: _LimitField.attempts,
+              value: policy.maxAttempts,
+              onChanged: (v) => change(total: v),
+            ),
+            CatchStepperField(
+              key: const ValueKey('runtime.perChannel'),
+              title: l.eventAssistanceRuntimePerChannel,
+              field: _LimitField.perChannel,
+              value: policy.maxAttemptsPerRoute,
+              onChanged: (v) => change(perRoute: v),
+            ),
+            CatchStepperField(
+              key: const ValueKey('runtime.retryGap'),
+              title: l.eventAssistanceRuntimeGap,
+              field: _LimitField.gap,
+              value: policy.minimumRetrySeconds,
+              onChanged: (v) => change(gap: v),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

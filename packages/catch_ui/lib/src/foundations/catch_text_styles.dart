@@ -191,7 +191,7 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// Initials on a palette-ground monogram. From 24px up they take the
+  /// An avatar's initials. From 24px up they take the
   /// display voice (D19), as an organiser's mark does; smaller initials, and
   /// every size in the quiet register, keep the avatar initials role.
   static TextStyle avatarMonogram(

@@ -36,9 +36,6 @@
     "catch_icon_button_requires_tooltip": [
       "catch.icon_button"
     ],
-    "catch_index_row_keeps_its_date_tile": [
-      "catch.index_row"
-    ],
     "catch_label_belongs_to_its_field": [
       "catch.text"
     ],

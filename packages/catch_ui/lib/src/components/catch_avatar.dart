@@ -89,8 +89,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     this.borderWidth = 0,
     this.borderColor,
     this.variant = CatchAvatarVariant.circle,
-  }) : ground = null,
-       imageBytes = null,
+  }) : imageBytes = null,
        onEdit = null,
        editLabel = null,
        _system = null;
@@ -121,25 +120,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
        size = size.extent,
        _system = (size: size, color: color ?? CatchAvatarColor.of(name)),
        borderWidth = 0,
-       borderColor = null,
-       ground = null;
-
-  /// Initials on a palette ground (Website v2): the ground's fill and ink. At
-  /// sizes where the initials reach 24px they take the display voice.
-  const CatchAvatar.monogram({
-    super.key,
-    required this.size,
-    required CatchBandGround this.ground,
-    this.name = '',
-    this.variant = CatchAvatarVariant.circle,
-  }) : initials = null,
-       borderWidth = 0,
-       borderColor = null,
-       imageUrl = null,
-       imageBytes = null,
-       onEdit = null,
-       editLabel = null,
-       _system = null;
+       borderColor = null;
 
   final double size;
   final String name;
@@ -158,8 +139,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
   /// What a tap does, for assistive technology. Null draws a plain avatar.
   final String? editLabel;
 
-  /// The palette ground of a [CatchAvatar.monogram].
-  final CatchBandGround? ground;
   final ({CatchAvatarSize size, CatchAvatarColor color})? _system;
 
   @override
@@ -205,24 +184,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
               url,
               errorBuilder: (context, _, _) => initialsLayer,
             );
-    } else if (ground case final ground?) {
-      final label = catchAvatarInitialsOf(name);
-      content = ColoredBox(
-        color: ground.fillColor,
-        child: label.isEmpty
-            ? null
-            : CatchAvatarViewport.label(
-                size: innerSize,
-                child: Text(
-                  label,
-                  style: CatchTextStyles.avatarMonogram(
-                    context,
-                    size: innerSize * CatchLayout.personAvatarInitialsScale,
-                    color: ground.inkColor,
-                  ),
-                ),
-              ),
-      );
     } else if (imageUrl != null && imageUrl!.isNotEmpty) {
       content = CatchNetworkImage(
         imageUrl!,
