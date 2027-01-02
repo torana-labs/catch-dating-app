@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
@@ -104,7 +105,7 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
   }
 }
 
-enum _LayoutField { name }
+enum _LayoutField { name, units, capacity, columns }
 
 class _EventSuccessLayoutAuthorSheet extends StatefulWidget {
   const _EventSuccessLayoutAuthorSheet();
@@ -125,11 +126,9 @@ class _EventSuccessLayoutAuthorSheetState
 
   @override
   Widget build(BuildContext context) {
-    final unitListContract =
+    const units =
         CatchContractConstraints.upsertEventSuccessLayoutCallablePayloadUnits;
-    final capacityContract = CatchContractConstraints
-        .upsertEventSuccessLayoutCallablePayloadUnitsItemsCapacity;
-    final gridContract = CatchContractConstraints
+    const lastColumn = CatchContractConstraints
         .upsertEventSuccessLayoutCallablePayloadUnitsItemsGridX;
     final l10n = context.l10n;
     return CatchFormScope(
@@ -137,6 +136,19 @@ class _EventSuccessLayoutAuthorSheetState
         _LayoutField.name: CatchContractConstraints
             .upsertEventSuccessLayoutCallablePayloadLabel
             .limits,
+        // The list of units, by how many it holds.
+        _LayoutField.units: CatchFieldLimits(
+          min: units.minItems,
+          max: units.maxItems,
+        ),
+        _LayoutField.capacity: CatchContractConstraints
+            .upsertEventSuccessLayoutCallablePayloadUnitsItemsCapacity
+            .limits,
+        // Places count from 0, and a row never holds more than there are.
+        _LayoutField.columns: CatchFieldLimits(
+          min: 1,
+          max: min(lastColumn.maximum!.toInt() + 1, _unitCount),
+        ),
       },
       child: CatchSheet.sections(
         [
@@ -166,10 +178,9 @@ class _EventSuccessLayoutAuthorSheetState
               ),
               CatchStepperField(
                 title: l10n.hostsEventSuccessStepRoomLayoutUnits,
-                contract: unitListContract,
+                // No contract: the list bounds them, see the limits above.
+                field: _LayoutField.units,
                 value: _unitCount,
-                min: unitListContract.minItems ?? 1,
-                max: unitListContract.maxItems ?? 200,
                 decreaseSemanticLabel:
                     l10n.hostsEventSuccessStepRoomLayoutDecreaseUnits,
                 increaseSemanticLabel:
@@ -181,10 +192,8 @@ class _EventSuccessLayoutAuthorSheetState
               ),
               CatchStepperField(
                 title: l10n.hostsEventSuccessStepRoomLayoutCapacity,
-                contract: capacityContract,
+                field: _LayoutField.capacity,
                 value: _unitCapacity,
-                min: capacityContract.minimum?.toInt() ?? 1,
-                max: capacityContract.maximum?.toInt() ?? 1000,
                 decreaseSemanticLabel:
                     l10n.hostsEventSuccessStepRoomLayoutDecreaseCapacity,
                 increaseSemanticLabel:
@@ -193,13 +202,10 @@ class _EventSuccessLayoutAuthorSheetState
               ),
               CatchStepperField(
                 title: l10n.hostsEventSuccessStepRoomLayoutColumns,
-                contract: gridContract,
+                // No contract: a row holds no more than there are, see the
+                // limits above.
+                field: _LayoutField.columns,
                 value: _columnCount,
-                min: 1,
-                max: ((gridContract.maximum?.toInt() ?? 199) + 1).clamp(
-                  1,
-                  _unitCount,
-                ),
                 decreaseSemanticLabel:
                     l10n.hostsEventSuccessStepRoomLayoutDecreaseColumns,
                 increaseSemanticLabel:

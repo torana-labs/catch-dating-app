@@ -25587,8 +25587,6 @@
   "@hostRehearsalLateJoinPublish": {"description": "Late joiner sheet: publishes the joining directions to the made-up guest now.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostRehearsalLateJoinPublishNeedsAutomatic": "To send directions, first choose Send automatically.",
   "@hostRehearsalLateJoinPublishNeedsAutomatic": {"description": "Late joiner sheet: why Publish directions is unavailable in another help mode.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostRehearsalLateJoinResume": "Turn automatic messages back on",
-  "@hostRehearsalLateJoinResume": {"description": "Late joiner sheet: resumes paused practice automation for the guest.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostRehearsalLateJoinLatest": "Latest directions",
   "@hostRehearsalLateJoinLatest": {"description": "Late joiner sheet: the most recent directions the made-up guest was sent.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostRehearsalLateJoinReplied": "They answered: {choice}",

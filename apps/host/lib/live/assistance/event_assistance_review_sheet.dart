@@ -85,8 +85,15 @@ class _EventAssistanceReviewSheetState<T>
               value: widget.value,
               initialLoadTimeout: null,
               onRetry: widget.onReload,
-              loadingBuilder: (_) => CatchSheet.sections(const [
-                EventAssistanceLoadingSection(),
+              loadingBuilder: (_) => CatchSheet.sections([
+                CatchSection(
+                  more: CatchSectionMore(
+                    label: context.l10n.hostEventsStillLoading,
+                    status: CatchButtonStatus.loading,
+                    onPressed: () {},
+                  ),
+                  children: const [],
+                ),
               ], title: widget.title),
               errorBuilder: (_, error, _, retry) => CatchSheet.sections([
                 CatchLocalizedErrorBanner(error, onRetry: retry),
@@ -96,31 +103,6 @@ class _EventAssistanceReviewSheetState<T>
             ),
     );
   }
-}
-
-/// The shape of a few rows while they are being read.
-class EventAssistanceLoadingSection extends StatelessWidget {
-  const EventAssistanceLoadingSection({super.key, this.rows = 2, this.title});
-
-  final int rows;
-
-  /// The section's title, when it is known before its rows are.
-  final String? title;
-
-  @override
-  Widget build(BuildContext context) => CatchSkeleton.content(
-    child: CatchSection(
-      title: title,
-      children: [
-        for (var row = 0; row < rows; row += 1)
-          CatchLinkRow(
-            title: CatchSkeleton.sampleRecordTitle,
-            support: CatchSkeleton.sampleDescriptionText,
-            onTap: () {},
-          ),
-      ],
-    ),
-  );
 }
 
 /// What the sheet was opened for is not there: one sentence, and a way to

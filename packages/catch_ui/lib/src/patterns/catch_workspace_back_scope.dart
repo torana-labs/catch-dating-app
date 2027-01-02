@@ -32,21 +32,13 @@ class CatchWorkspaceBackScope extends InheritedWidget {
   /// callbacks: it does not rebuild with the scope.
   static ({VoidCallback onBack, VoidCallback onDone})? maybeOf(
     BuildContext context,
-  ) {
-    final element = context
-        .getElementForInheritedWidgetOfExactType<CatchWorkspaceBackScope>();
-    if (element == null || ModalRoute.of(element) != ModalRoute.of(context)) {
-      return null;
-    }
-    final scope = element.widget as CatchWorkspaceBackScope;
-    return (onBack: scope.onBack, onDone: scope.onDone ?? scope.onBack);
-  }
+  ) => _standingIn(ModalRoute.of(context), context);
 
   /// Goes back from the page [context] is in: what every back arrow and close
   /// does.
   static void goBack(BuildContext context) {
     if (maybeOf(context) case final scope?) return scope.onBack();
-    final last = _aboveNavigator(context);
+    final last = _standingIn(null, context);
     unawaited(
       Navigator.of(context).maybePop().then((heard) {
         if (!heard) last?.onBack();
@@ -58,16 +50,21 @@ class CatchWorkspaceBackScope extends InheritedWidget {
   static void finish(BuildContext context) {
     if (maybeOf(context) case final scope?) return scope.onDone();
     final navigator = Navigator.of(context);
-    final last = navigator.canPop() ? null : _aboveNavigator(context);
-    last == null ? navigator.pop() : (last.onDone ?? last.onBack)();
+    final last = navigator.canPop() ? null : _standingIn(null, context);
+    last == null ? navigator.pop() : last.onDone();
   }
 
-  static CatchWorkspaceBackScope? _aboveNavigator(BuildContext context) {
+  /// What the nearest scope answers when it stands in [route]. The one above
+  /// the app's Navigator stands in none.
+  static ({VoidCallback onBack, VoidCallback onDone})? _standingIn(
+    ModalRoute<Object?>? route,
+    BuildContext context,
+  ) {
     final element = context
         .getElementForInheritedWidgetOfExactType<CatchWorkspaceBackScope>();
-    return element == null || ModalRoute.of(element) != null
-        ? null
-        : element.widget as CatchWorkspaceBackScope;
+    if (element == null || ModalRoute.of(element) != route) return null;
+    final scope = element.widget as CatchWorkspaceBackScope;
+    return (onBack: scope.onBack, onDone: scope.onDone ?? scope.onBack);
   }
 
   @override

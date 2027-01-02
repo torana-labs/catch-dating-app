@@ -155,4 +155,15 @@ final hostRehearsalSheetCaptures = <ScreenCaptureEntry>[
       actorId: 'actor-01',
     ),
   ),
+  ScreenCaptureEntry(
+    id: 'host_rehearsal_late_guest_sheet_automatic',
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _run(lateJoinAutomaticSnapshot('departed')),
+    builder: (_) => const HostRehearsalLateJoinSheet(
+      sessionId: 'session-1',
+      actorId: 'actor-01',
+    ),
+  ),
 ];
