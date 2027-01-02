@@ -40,7 +40,7 @@ Future<_Calls> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen.fixed(
+        child: CatchScreen(
           body: DoorBody(
             state: state,
             onFilter: calls.filters.add,
@@ -316,8 +316,10 @@ void main() {
       size: const Size(1194, 834),
     );
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
-    expect(find.text('Scanner'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Scanner')).dx,
+      greaterThan(tester.getTopRight(find.text('Dev Patel')).dx),
+    );
     expect(find.text('Kabir Rao is in'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));

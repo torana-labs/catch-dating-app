@@ -151,7 +151,8 @@ class HostEventReportBody extends StatelessWidget {
                   label: l10n.hostEventReportStayInTouchTitle(
                     count: stayInTouch,
                   ),
-                  value: l10n.hostEventReportStayInTouchBody,
+                  value: null,
+                  support: l10n.hostEventReportStayInTouchBody,
                 ),
               ],
             ),

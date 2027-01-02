@@ -159,16 +159,10 @@ class HostFormatsOutRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final phone = person.phone;
-    // Both ways to settle someone still out stay one tap away at night, which
-    // no named row has room for.
-    return CatchIndexRow(
-      title: person.name,
-      titleMaxLines: 3,
-      subtitle: person.group,
-      onTap: null,
-      marker: CatchIndexRowTone.warning,
-      density: CatchIndexRowSize.roomy,
-      end: CatchRowEnd.action(
+    return CatchPersonRow(
+      name: person.name,
+      support: person.group,
+      action: CatchRowEndAction(
         key: ValueKey<String>('formats-out-mark-${person.attendeeId}'),
         label: crawl
             ? l10n.hostFormatsSweepMarkHome
@@ -176,12 +170,11 @@ class HostFormatsOutRow extends StatelessWidget {
         busy: pending,
         onPressed: onAccounted,
       ),
-      footer: phone == null
+      secondAction: phone == null
           ? null
-          : CatchButton(
+          : CatchRowEndAction(
               key: ValueKey<String>('formats-out-call-${person.attendeeId}'),
               label: l10n.hostFormatsSweepCall,
-              variant: CatchButtonVariant.quiet,
               onPressed: () => onCall(phone),
             ),
     );

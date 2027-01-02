@@ -294,7 +294,7 @@ void main() {
     );
 
     expect(find.text('Scores after round 1'), findsOneWidget);
-    expect(find.text('Quizzy Rascals'), findsOneWidget);
+    expect(find.text('1. Quizzy Rascals'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Scores after round 1')).dx,
       lessThan(tester.getTopLeft(find.text('Needs you now')).dx),
