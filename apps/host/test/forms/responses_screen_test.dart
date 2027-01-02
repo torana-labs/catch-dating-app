@@ -57,7 +57,8 @@ void main() {
       // What it is narrowed to says more than the version it is narrowed in.
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
       expect(find.textContaining('Published version'), findsNothing);
-      expect(find.textContaining('${Brand.name} form'), findsWidgets);
+      // Coming through the form itself is no news.
+      expect(find.textContaining('${Brand.name} form'), findsNothing);
 
       await tester.tap(find.text('Oldest first'));
       await tester.tap(find.text('Filter'));

@@ -56,6 +56,7 @@ class HostResponseBody extends StatelessWidget {
             CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger),
           CatchPersonHeader(
             name: state.name ?? l10n.hostFormsAnonymous,
+            kicker: state.sent,
             status: review == null ? null : hostFormReviewText(l10n, review),
             statusTone: review == null
                 ? CatchBadgeTone.neutral

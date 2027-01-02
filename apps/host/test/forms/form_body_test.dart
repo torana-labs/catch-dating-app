@@ -120,7 +120,7 @@ void main() {
       );
       expect(calls.letIn.single.entryId, 'entry-tara');
       await tester.tap(find.byKey(const ValueKey('host-form-see-all')));
-      await tester.tap(find.text('Change what happens'));
+      await tester.tap(find.text('Change'));
       await tester.ensureVisible(find.text('Edit questions'));
       await tester.tap(find.text('Share the form'));
       await tester.tap(find.text('Edit questions'));

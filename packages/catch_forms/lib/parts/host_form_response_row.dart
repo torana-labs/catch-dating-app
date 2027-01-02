@@ -44,28 +44,17 @@ String? hostFormAnswerText(Object? answer) {
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// Where an answer came from: the application's source, the response's
-/// link label, or the form's direct link.
-String hostFormEntrySource(AppLocalizations l10n, HostFormInboxEntry entry) {
-  if (entry.application case final application?) {
-    return hostApplicationSourceText(l10n, application.sourceKind);
-  }
-  final label = entry.response?.sourceLabel?.trim();
-  return label == null || label.isEmpty
-      ? l10n.hostFormResponseDirectSource
-      : label;
+/// Where an answer came from, when it isn't simply the form: an import, a
+/// connected tool, or the name of the link it was sent through.
+String? hostFormEntrySource(AppLocalizations l10n, HostFormInboxEntry entry) {
+  final link = entry.response?.sourceLabel?.trim() ?? '';
+  return switch (entry.application?.sourceKind) {
+    HostApplicationSourceKind.tabularImport =>
+      l10n.hostApplicationsSourceImport,
+    HostApplicationSourceKind.connector => l10n.hostApplicationsSourceConnector,
+    HostApplicationSourceKind.native || null => link.isEmpty ? null : link,
+  };
 }
-
-/// How an application reached the host: their form, an import or a
-/// connected tool.
-String hostApplicationSourceText(
-  AppLocalizations l10n,
-  HostApplicationSourceKind source,
-) => switch (source) {
-  HostApplicationSourceKind.native => l10n.hostApplicationsSourceNative,
-  HostApplicationSourceKind.tabularImport => l10n.hostApplicationsSourceImport,
-  HostApplicationSourceKind.connector => l10n.hostApplicationsSourceConnector,
-};
 
 /// How long ago an answer arrived, in words up to a week and then by its date.
 String hostFormAgo(AppLocalizations l10n, DateTime at, DateTime now) {
@@ -86,6 +75,7 @@ class HostFormResponseRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     this.action,
+    this.showStatus = true,
   }) : waiting = false;
 
   /// One person waiting in Applications. Everyone listed waits, so only
@@ -96,6 +86,7 @@ class HostFormResponseRow extends StatelessWidget {
     required this.now,
     required this.onTap,
   }) : action = null,
+       showStatus = true,
        waiting = true;
 
   final HostFormInboxEntry entry;
@@ -107,6 +98,9 @@ class HostFormResponseRow extends StatelessWidget {
   /// Let in, on the form page's waiting rows.
   final CatchRowEndAction? action;
   final bool waiting;
+
+  /// Whether the row says where they stand; a list of one status says it once.
+  final bool showStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -122,11 +116,11 @@ class HostFormResponseRow extends StatelessWidget {
       name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
       support: [
         if (answers.isNotEmpty) answers,
-        if (plain) hostFormEntrySource(l10n, entry),
+        if (plain) ?hostFormEntrySource(l10n, entry),
       ].join(' · '),
       badge:
           review != null &&
-              (plain ||
+              (plain && showStatus ||
                   waiting && review == HostApplicationReviewStatus.inReview)
           ? CatchIndexRowBadge(
               label: hostFormReviewText(l10n, review),

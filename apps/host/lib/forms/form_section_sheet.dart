@@ -1,6 +1,5 @@
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
-import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -185,7 +184,7 @@ class HostFormSectionSheet extends StatelessWidget {
             ],
           ),
       ],
-      title: hostFormSectionTitle(l10n, title, index),
+      title: l10n.hostFormsSectionEdit,
       subtitle: l10n.hostFormQuestionCount(count: questionCount),
       secondary: CatchDockAction(
         label: l10n.sharedActionDone,
