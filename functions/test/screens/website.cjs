@@ -32,8 +32,13 @@ const SIGNED_IN = {
   "/judge/:eventId/": "staff",
 };
 
-/** Google's visitor check, which only ever says yes here. */
-const VISITOR_CHECK = "window.grecaptcha = {enterprise: {ready: (then) => then(), render: () => 0, execute: async () => 'sample'}};";
+/**
+ * Google's visitor check, which only ever says yes here. Firebase waits 30
+ * seconds for the callback it names in the script's address.
+ */
+const VISITOR_CHECK = `window.grecaptcha = {render: () => 0, reset: () => {}, execute: async () => "sample", getResponse: () => "sample",
+  enterprise: {ready: (then) => then(), render: () => 0, execute: async () => "sample"}};
+window[new URL(document.currentScript.src).searchParams.get("onload")]?.();`;
 
 const freePort = () => new Promise((resolve) => {
   const server = net.createServer().listen(0, "127.0.0.1", () => {
@@ -178,7 +183,10 @@ async function sweepWebsite({shard = 1, shards = 1, only = null, workers = 3, sh
       through: ({hostname}) => hostname === "firestore.googleapis.com", browserArgs: database.browserArgs,
       local: ({pathname}) => pathname === "/api/join-waitlist" ? {ok: true, alreadyJoined: false} : undefined,
       fulfil: (url) => {
-        if (/recaptcha/u.test(url.pathname)) return VISITOR_CHECK;
+        if (/^\/recaptcha\//u.test(url.pathname)) return VISITOR_CHECK;
+        // Firebase asks which check to use, and then sends the phone its code.
+        if (/\/recaptcha(?:Config|Params)$/u.test(url.pathname)) return {recaptchaSiteKey: "sample"};
+        if (/accounts:sendVerificationCode$/u.test(url.pathname)) return {sessionInfo: "sample"};
         if (/:exchange\w+Token$/u.test(url.pathname)) return {token: "sample", ttl: "3600s"};
         if (/accounts:lookup$/u.test(url.pathname) && account) return {users: [account.user]};
         return undefined;
