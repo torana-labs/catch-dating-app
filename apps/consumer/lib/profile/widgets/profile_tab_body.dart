@@ -97,20 +97,16 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                     label: l10n.profilePromptAdd,
                     onPressed: () => setState(() => _addingTo = answered),
                   ),
-            dividers: CatchSectionPlacement.none,
+            dividers: CatchSectionPlacement.spaced,
             children: [
-              CatchStack(
-                children: [
-                  for (final slot in editState.promptSlots.take(
-                    answered + (adding ? 1 : 0),
-                  ))
-                    ProfilePromptEditor(
-                      key: ValueKey('profile-prompt-${slot.index}'),
-                      slot: slot,
-                      saver: widget.saver,
-                    ),
-                ],
-              ),
+              for (final slot in editState.promptSlots.take(
+                answered + (adding ? 1 : 0),
+              ))
+                ProfilePromptEditor(
+                  key: ValueKey('profile-prompt-${slot.index}'),
+                  slot: slot,
+                  saver: widget.saver,
+                ),
             ],
           ),
           CatchSection(

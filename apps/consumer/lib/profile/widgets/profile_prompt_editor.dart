@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// A new prompt is saved with its first answer, as one without an answer can't
 /// be kept.
-class ProfilePromptEditor extends StatefulWidget {
+class ProfilePromptEditor extends StatefulWidget with CatchOutlinedField {
   const ProfilePromptEditor({
     super.key,
     required this.slot,

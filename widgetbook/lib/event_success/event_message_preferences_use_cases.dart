@@ -70,10 +70,18 @@ class _Preview extends StatelessWidget {
       ),
     ],
     child: Scaffold(
-      body: surface == _Surface.sheet
-          ? const Align(
+      body: surface == _Surface.sheet || surface == _Surface.sender
+          ? Align(
               alignment: Alignment.bottomCenter,
-              child: EventMessagePreferencesSheet(eventId: _eventId),
+              child: surface == _Surface.sheet
+                  ? const EventMessagePreferencesSheet(eventId: _eventId)
+                  : EventMessageSenderSection.sheet(
+                      scope: EventSenderPreferenceScope(
+                        channel: EventSenderChannel.whatsapp,
+                        eventId: _eventId,
+                        attendeeId: _attendeeId,
+                      ),
+                    ),
             )
           : SingleChildScrollView(
               child: CatchPageBody(
@@ -82,19 +90,8 @@ class _Preview extends StatelessWidget {
                     const EventMessagePreferencesNavigationSection(
                       eventId: _eventId,
                     ),
-                  _Surface.sender => CatchSection(
-                    children: [
-                      EventMessageSenderSection(
-                        scope: EventSenderPreferenceScope(
-                          channel: EventSenderChannel.whatsapp,
-                          eventId: _eventId,
-                          attendeeId: _attendeeId,
-                        ),
-                      ),
-                    ],
-                  ),
                   _Surface.preference => _permissionSection(),
-                  _Surface.sheet => const SizedBox.shrink(),
+                  _Surface.sheet || _Surface.sender => const SizedBox.shrink(),
                 },
               ),
             ),
