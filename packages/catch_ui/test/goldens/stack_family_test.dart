@@ -50,7 +50,7 @@ void main() {
                       width: 72,
                       child: CatchText(
                         gap.name,
-                        variant: CatchTextVariant.labelBadge,
+                        variant: CatchTextVariant.labelKicker,
                       ),
                     ),
                     const _Cell('a'),
