@@ -87,7 +87,7 @@ void main() {
       ),
     );
 
-    expect(find.text('3 places · paid ₹998'), findsOneWidget);
-    expect(find.text('paid ₹500'), findsOneWidget);
+    expect(find.text('3 places · Paid ₹998'), findsOneWidget);
+    expect(find.text('Paid ₹500'), findsOneWidget);
   });
 }

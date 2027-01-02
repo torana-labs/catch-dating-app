@@ -49,17 +49,16 @@ void main() {
     await tester.pump();
     expect(find.text('After closing'), findsOneWidget);
     expect(find.text('Send the thank-you at 10 AM'), findsOneWidget);
-    expect(find.text('Open stay-in-touch picks'), findsOneWidget);
-    expect(find.text('Tell no-shows about next week'), findsOneWidget);
+    // Nothing acts on the other two yet, so they promise nothing.
+    expect(find.text('Open stay-in-touch picks'), findsNothing);
+    expect(find.text('Tell no-shows about next week'), findsNothing);
     await tester.tap(
       find.descendant(
-        of: find.byKey(
-          const ValueKey<String>('host-event-close-out-stayInTouchPicks'),
-        ),
+        of: find.byKey(const ValueKey<String>('host-event-close-out-thankYou')),
         matching: find.byType(CatchToggleInput),
       ),
     );
-    expect(flipped, ['stayInTouchPicks true']);
+    expect(flipped, ['thankYou false']);
   });
 
   testWidgets('a mark that failed says so over its guest and is taken back', (

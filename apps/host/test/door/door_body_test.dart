@@ -80,7 +80,7 @@ void main() {
     // The numbers count who asked and who waits.
     expect(find.textContaining('asked to join'), findsNothing);
     expect(find.text('Dev Patel'), findsOneWidget);
-    expect(find.text('paid ₹998'), findsOneWidget);
+    expect(find.text('Paid ₹998'), findsOneWidget);
     expect(find.text('5 events with you'), findsOneWidget);
     expect(find.text('New'), findsNWidgets(2));
     expect(find.text('Check in'), findsNWidgets(4));

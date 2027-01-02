@@ -141,9 +141,22 @@ class HostBookingProviderSection extends StatelessWidget {
             ],
           );
         }
-        final connects =
-            provider == ExternalBookingProvider.luma &&
-            entry.availability == HostProviderAvailability.available;
+        if (provider == ExternalBookingProvider.luma &&
+            entry.availability == HostProviderAvailability.available) {
+          return CatchSection(
+            title: l10n.hostsOperationalRosterProviderTitle,
+            footer: problem,
+            children: [
+              CatchLinkRow(
+                key: const ValueKey<String>('host-booking-source-connect'),
+                title: l10n.hostsOperationalRosterProviderConnect,
+                support: entry.requirement,
+                busy: busy.contains(HostGuestIntakeAction.connecting),
+                onTap: onConnect,
+              ),
+            ],
+          );
+        }
         return CatchSection(
           title: l10n.hostsOperationalRosterProviderTitle,
           footer: CatchStack(
@@ -164,13 +177,6 @@ class HostBookingProviderSection extends StatelessWidget {
               label: entry.displayName,
               value: _providerAvailability(context, entry.availability),
             ),
-            if (connects)
-              CatchLinkRow(
-                key: const ValueKey<String>('host-booking-source-connect'),
-                title: l10n.hostsOperationalRosterProviderConnect,
-                busy: busy.contains(HostGuestIntakeAction.connecting),
-                onTap: onConnect,
-              ),
           ],
         );
       },

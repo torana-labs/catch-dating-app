@@ -28,7 +28,6 @@ class HostEventCloseOutRow extends StatelessWidget {
     final onMark = this.onMark;
     return CatchPersonRow(
       name: attendee.displayName,
-      support: l10n.hostEventsCloseOutRowNote,
       action: CatchRowEndAnswer(
         options: [
           CatchOption(value: true, label: l10n.hostEventsCloseOutCame),

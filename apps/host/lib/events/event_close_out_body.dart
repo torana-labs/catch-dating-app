@@ -163,7 +163,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                       onRetry: onRetry,
                     )
                   else
-                    for (final option in HostEventCloseOutOption.values)
+                    for (final option in HostEventCloseOutOption.offered)
                       HostEventCloseOutOptionRow(
                         key: ValueKey<String>(
                           'host-event-close-out-${option.name}',

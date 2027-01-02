@@ -7,8 +7,16 @@ import 'package:flutter/foundation.dart';
 /// Where close-out is: reading the guest list, showing it, or unable to.
 enum HostEventCloseOutStatus { loading, ready, error }
 
-/// The after-closing switches the Close out dock saves.
-enum HostEventCloseOutOption { thankYou, stayInTouchPicks, noShowNote }
+/// The after-closing choices the Close out dock saves.
+enum HostEventCloseOutOption {
+  thankYou,
+  stayInTouchPicks,
+  noShowNote;
+
+  /// The ones a host is asked. The server only writes the others down: nothing
+  /// opens the picks or sends the note yet, so a switch would promise it.
+  static const offered = [thankYou];
+}
 
 /// Everything close-out shows, as plain values.
 @immutable

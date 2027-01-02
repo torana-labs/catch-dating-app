@@ -118,7 +118,7 @@ class HostFormatsSweepBody extends StatelessWidget {
             CatchSection(
               title: l10n.hostFormatsSweepThen,
               children: [
-                for (final option in HostEventCloseOutOption.values)
+                for (final option in HostEventCloseOutOption.offered)
                   HostEventCloseOutOptionRow(
                     key: ValueKey<String>('formats-sweep-${option.name}'),
                     option: option,
