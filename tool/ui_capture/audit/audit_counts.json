@@ -1,10 +1,10 @@
 {
   "consumer": {
     "all": {
-      "size": 33,
+      "size": 9,
       "bar20": 0,
       "weight": 0,
-      "textPair": 2,
+      "textPair": 0,
       "corner": 8,
       "btnH": 0,
       "chipH": 0,
@@ -16,8 +16,8 @@
       "spot2": 15,
       "nest3": 0,
       "nestSame": 0,
-      "nestBox": 16,
-      "header": 22,
+      "nestBox": 3,
+      "header": 21,
       "brandFont": 0,
       "edge": 3,
       "gap": 0,
@@ -26,7 +26,7 @@
       "repeat": 4,
       "rowLook": 0,
       "switchers": 0,
-      "styles": 22,
+      "styles": 6,
       "boxEdge": 8,
       "controlSize": 0,
       "cut": 21,
@@ -43,47 +43,36 @@
         "header": 15,
         "boxEdge": 8
       },
-      "blockedPeopleScreen": {
-        "nestBox": 2
-      },
       "chatScreen": {
         "size": 2,
         "nestBox": 2,
         "header": 2
       },
       "crossPathsInvitationScreen": {
-        "textPair": 1,
         "corner": 4,
         "outline": 1,
         "shadow": 1
       },
       "dashboardScreen": {
-        "nestBox": 1,
         "badgeSentence": 9,
-        "styles": 9
+        "styles": 6
       },
       "eventDetailScreen": {
-        "styles": 2,
         "cut": 19,
         "cutLargeText": 1
       },
       "eventRecapScreen": {
-        "nestBox": 2,
-        "repeat": 1,
-        "styles": 1
+        "repeat": 1
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
-        "nestBox": 2,
-        "repeat": 3,
-        "styles": 1
+        "nestBox": 1,
+        "repeat": 3
       },
       "exploreMapScreen": {
         "shadow": 1
       },
       "exploreScreen": {
-        "size": 1,
-        "textPair": 1,
         "corner": 4,
         "outline": 1,
         "shadow": 1,
@@ -91,7 +80,6 @@
         "header": 2,
         "edge": 2,
         "badgeSentence": 48,
-        "styles": 9,
         "cut": 1
       },
       "hostAppEventDetailScreen": {
@@ -105,13 +93,7 @@
         "cutLargeText": 1
       },
       "matchesListScreen": {
-        "size": 2
-      },
-      "messagingPermissionsScreen": {
-        "nestBox": 1
-      },
-      "notificationsScreen": {
-        "nestBox": 1
+        "size": 1
       },
       "onboardingScreen": {
         "spot2": 2,
@@ -121,28 +103,21 @@
       "organizerDetailScreen": {
         "cutLargeText": 1
       },
-      "profileScreen": {
-        "size": 5
-      },
       "publicProfileScreen": {
-        "size": 19,
-        "header": 1
+        "size": 2
       },
       "savedEventsScreen": {
         "spot2": 5,
         "badgeSentence": 14
-      },
-      "settingsScreen": {
-        "nestBox": 5
       }
     }
   },
   "host": {
     "all": {
-      "size": 5,
+      "size": 2,
       "bar20": 0,
       "weight": 0,
-      "textPair": 66,
+      "textPair": 0,
       "corner": 0,
       "btnH": 0,
       "chipH": 0,
@@ -150,11 +125,11 @@
       "outline": 0,
       "shadow": 0,
       "primary2": 2,
-      "primaryScreen": 4,
+      "primaryScreen": 3,
       "spot2": 0,
       "nest3": 0,
       "nestSame": 0,
-      "nestBox": 12,
+      "nestBox": 0,
       "header": 16,
       "brandFont": 11,
       "edge": 13,
@@ -164,7 +139,7 @@
       "repeat": 0,
       "rowLook": 4,
       "switchers": 0,
-      "styles": 45,
+      "styles": 0,
       "boxEdge": 1,
       "controlSize": 0,
       "cut": 12,
@@ -184,28 +159,16 @@
       "eventChatScreen": {
         "cut": 5
       },
-      "eventParticipantProfileScreen": {
-        "size": 1
-      },
       "hostAppEventManageScreen": {
-        "size": 1,
-        "nestBox": 1,
         "header": 2,
         "badgeSentence": 36,
-        "rowLook": 1,
-        "styles": 21
-      },
-      "hostApplicationDetailScreen": {
-        "styles": 1
+        "rowLook": 1
       },
       "hostAudienceScreen": {
-        "textPair": 3,
-        "edge": 1,
-        "styles": 1
+        "edge": 1
       },
       "hostCreateEventScreen": {
         "size": 2,
-        "nestBox": 1,
         "header": 2,
         "brandFont": 7,
         "edge": 1,
@@ -214,60 +177,23 @@
       "hostEventPlanScreen": {
         "cut": 4
       },
-      "hostEventRehearsalPracticeScreen": {
-        "styles": 1
-      },
       "hostEventRehearsalPracticeToolsScreen": {
         "header": 1
       },
       "hostEventRosterScreen": {
-        "primaryScreen": 1,
-        "styles": 6
-      },
-      "hostEventShareScreen": {
-        "nestBox": 1
+        "primaryScreen": 1
       },
       "hostEventsScreen": {
-        "textPair": 18,
         "edge": 3
       },
       "hostFormBuilderScreen": {
-        "textPair": 3,
-        "nestBox": 1,
-        "styles": 1,
         "cut": 2
       },
       "hostFormPreviewScreen": {
         "brandFont": 3
       },
-      "hostFormResponseDetailScreen": {
-        "styles": 3
-      },
       "hostHomeScreen": {
-        "textPair": 3,
-        "badgeSentence": 1,
-        "styles": 1
-      },
-      "hostInboxScreen": {
-        "textPair": 3,
-        "styles": 1
-      },
-      "hostOrganizerHostAccessScreen": {
-        "nestBox": 2
-      },
-      "hostOrganizerMembershipsScreen": {
-        "nestBox": 1
-      },
-      "hostOrganizerPaymentsScreen": {
-        "nestBox": 3
-      },
-      "hostOrganizerScreen": {
-        "size": 1,
-        "textPair": 18,
-        "styles": 2
-      },
-      "hostOrganizersScreen": {
-        "textPair": 3
+        "badgeSentence": 1
       },
       "hostProgramGuestsScreen": {
         "edge": 1
@@ -281,34 +207,21 @@
         "header": 5,
         "brandFont": 1,
         "edge": 3,
-        "badgeSentence": 2,
-        "styles": 2
+        "badgeSentence": 2
       },
       "hostProgramsScreen": {
         "edge": 1
       },
       "hostResponseOfferScreen": {
-        "primaryScreen": 2,
-        "nestBox": 1
+        "primaryScreen": 2
       },
       "hostResponseQueryOfferScreen": {
         "cut": 1
       },
       "hostTodayScreen": {
-        "textPair": 15,
         "primary2": 2,
         "edge": 2,
-        "badgeSentence": 4,
-        "styles": 3
-      },
-      "hostWorkDoorScreen": {
-        "styles": 1
-      },
-      "hostWorkEventScreen": {
-        "styles": 1
-      },
-      "hostWorkImportScreen": {
-        "nestBox": 1
+        "badgeSentence": 4
       }
     }
   }
