@@ -38,7 +38,7 @@ enum CatchTextInputVariant { plain, obscured }
 
 /// Canonical low-level text-entry primitive.
 ///
-/// Feature-facing fields should use `CatchField`. Specialized composites such
+/// Feature-facing fields should use `CatchTextField`. Specialized composites such
 /// as search and OTP use this primitive so raw platform text controls remain
 /// centralized in this shared primitive.
 class CatchTextInput extends StatelessWidget {

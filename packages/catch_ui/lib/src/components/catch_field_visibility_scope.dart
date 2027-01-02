@@ -1,16 +1,9 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/widgets.dart';
 
-/// Ambient visibility contract for disclosure fields inside obstructed scroll
-/// surfaces.
+/// How much of a page's scroll its bars cover, top and bottom.
 ///
-/// A shell that overlays navigation on top of its body publishes the covered
-/// bottom extent here. When a `CatchField` opens, it asks the nearest viewport
-/// to reveal its commit controls plus this clearance, keeping the entire
-/// interaction one gesture even when the field starts near the screen edge.
-///
-/// A page that scrolls under its bar publishes the covered top extent, which its
-/// scroll keeps clear, so a field revealed upward stops below the bar.
+/// A shell that draws navigation over its body says so here, and the field
+/// being typed in scrolls clear of it.
 class CatchFieldVisibilityScope extends InheritedWidget {
   const CatchFieldVisibilityScope({
     super.key,
@@ -36,13 +29,6 @@ class CatchFieldVisibilityScope extends InheritedWidget {
           .dependOnInheritedWidgetOfExactType<CatchFieldVisibilityScope>()
           ?.topObstruction ??
       0;
-
-  /// Clearance a disclosure needs beyond its commit controls.
-  static double bottomClearanceOf(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<CatchFieldVisibilityScope>();
-    return (scope?.bottomObstruction ?? 0) + CatchSpacing.s2;
-  }
 
   @override
   bool updateShouldNotify(CatchFieldVisibilityScope oldWidget) =>

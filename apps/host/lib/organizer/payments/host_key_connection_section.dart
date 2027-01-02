@@ -81,30 +81,14 @@ class HostKeyConnectionSection extends StatefulWidget {
 }
 
 class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
-  final _key = TextEditingController();
+  String _key = '';
 
-  @override
-  void initState() {
-    super.initState();
-    _key.addListener(_onKeyChanged);
-  }
-
-  @override
-  void dispose() {
-    _key
-      ..removeListener(_onKeyChanged)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onKeyChanged() => setState(() {});
-
-  bool get _canConnect => !widget.state.pending && _key.text.trim().isNotEmpty;
+  bool get _canConnect => !widget.state.pending && _key.trim().isNotEmpty;
 
   void _connect() {
     if (!_canConnect) return;
-    final key = _key.text;
-    _key.clear();
+    final key = _key;
+    setState(() => _key = '');
     widget.onConnect(key);
   }
 
@@ -160,21 +144,19 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
             title: l10n.hostKeyConnectionNoAccountTitle(provider: provider),
             body: l10n.hostKeyConnectionNoAccountBody(provider: provider),
           ),
-        CatchField.input(
+        CatchTextField(
           key: const ValueKey<String>('host-key-connection-secret'),
-          title: l10n.hostKeyConnectionKeyLabel,
-          contractExemption:
-              'The provider connection callable validates the secret key.',
-          controller: _key,
-          inputVariant: CatchTextInputVariant.obscured,
-          inputHint: l10n.hostKeyConnectionKeyHint,
-          helperText: [
+          // No contract: the provider says whether the key is right.
+          label: l10n.hostKeyConnectionKeyLabel,
+          mode: CatchTextFieldMode.secret,
+          example: l10n.hostKeyConnectionKeyHint,
+          help: [
             l10n.hostKeyConnectionKeyHelp(provider: provider),
             if (live.isNotEmpty) l10n.hostKeyConnectionReplaceBody,
           ].join(' '),
-          keyboardType: TextInputType.visiblePassword,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _connect(),
+          value: _key,
+          onChanged: (key) => setState(() => _key = key),
+          onDone: (_) => _connect(),
         ),
         CatchButton(
           key: const ValueKey<String>('host-key-connection-connect'),

@@ -1,10 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
@@ -143,8 +142,7 @@ class CatchIndexRow extends StatelessWidget {
   /// The same for a selected row: in a box it stands in from its sides.
   static CatchRowBand _selectedBandFor(BuildContext context, double width) {
     final band = bandFor(context, width);
-    return CatchFieldGeometryScope.maybeInteractionShapeOf(context) ==
-            CatchFieldGeometryScopeVariant.sectionClipped
+    return CatchRowClipScope.of(context)
         ? (
             outsets: band.outsets - const EdgeInsets.all(CatchSpacing.s1),
             radius: BorderRadius.circular(CatchRadius.md),

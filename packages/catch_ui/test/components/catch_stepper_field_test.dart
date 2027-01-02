@@ -26,12 +26,12 @@ Widget _row({
             key: _rowKey,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: CatchField.input(
+              Expanded(
+                child: CatchTextField(
                   key: _priceKey,
-                  title: 'Price',
-                  contractExemption: 'A test field.',
-                  initialValue: '499',
+                  label: 'Price',
+                  value: '499',
+                  onChanged: (_) {},
                 ),
               ),
               const SizedBox(width: CatchSpacing.s4),

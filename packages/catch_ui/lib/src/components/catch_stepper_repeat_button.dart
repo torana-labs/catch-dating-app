@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
-import 'package:catch_ui/src/components/catch_field_surface.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -143,6 +142,7 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
           ? CatchInteractiveBorderState.pressed
           : CatchInteractiveBorderState.resting,
     );
+    final focus = CatchBorder.resolve(t, CatchBorderRole.focus);
     final visual = AnimatedScale(
       duration: catchFieldMotionDuration(
         context,
@@ -212,14 +212,28 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
                 onPointerMove: widget.enabled ? _handlePointerMove : null,
                 onPointerUp: widget.enabled ? _handlePointerEnd : null,
                 onPointerCancel: widget.enabled ? _handlePointerEnd : null,
-                child: CatchFieldSurface.focusTarget(
-                  outlineKey: ValueKey(
+                child: DecoratedBox(
+                  key: ValueKey(
                     'catch-field-stepper-${widget.semanticLabel}-focus-outline',
                   ),
-                  states: _showFocusHighlight
-                      ? const {WidgetState.focused}
-                      : const {},
-                  borderRadius: BorderRadius.circular(CatchRadius.button),
+                  position: DecorationPosition.foreground,
+                  decoration: ShapeDecoration(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(CatchRadius.button),
+                      side: _showFocusHighlight
+                          ? BorderSide(
+                              color: focus.color,
+                              width: focus.width,
+                              // A gap away from the button.
+                              strokeAlign:
+                                  1 +
+                                  2 *
+                                      CatchFieldTokens.focusRingOffset /
+                                      focus.width,
+                            )
+                          : BorderSide.none,
+                    ),
+                  ),
                   child: SizedBox.fromSize(
                     size: _hitSize,
                     child: Align(

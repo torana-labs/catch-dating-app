@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
-import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
+import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
@@ -99,14 +100,34 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
         error: error.isEmpty ? null : error,
       ),
       trailing: onClear != null
-          ? CatchFieldTrailingRow.clear(
+          ? IconButton(
               tooltip: copy.clearTooltip(widget.label),
+              visualDensity: VisualDensity.standard,
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints.tight(
+                const Size.square(CatchSpacing.s6),
+              ),
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(CatchSpacing.s6),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: Icon(
+                CatchIcons.clear,
+                size: CatchFieldTokens.largeGlyphExtent,
+                color: t.ink3,
+              ),
               onPressed: onClear,
             )
           : icon == null
-          ? CatchFieldTrailingRow.rotatingChevron(
-              open: widget.open,
-              color: t.ink3,
+          ? AnimatedRotation(
+              turns: widget.open ? 0.5 : 0,
+              duration: catchFieldMotionDuration(context, CatchMotion.base),
+              curve: CatchMotion.standardCurve,
+              child: Icon(
+                CatchIcons.expand,
+                size: CatchFieldTokens.disclosureGlyphExtent,
+                color: t.ink3,
+              ),
             )
           : Icon(icon, size: CatchIconSize.control, color: t.ink3),
       supportText: error.isEmpty ? widget.help : error,

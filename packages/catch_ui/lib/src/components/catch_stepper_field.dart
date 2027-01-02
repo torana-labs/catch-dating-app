@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:catch_ui/src/components/catch_field.dart';
+import 'package:catch_ui/src/components/catch_field_input.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -83,7 +83,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
   late final TextEditingController _controller = TextEditingController(
     text: '${widget.value}',
   );
-  final FocusNode _focusNode = FocusNode(debugLabel: 'CatchStepperField');
   late int _min;
   late int _max;
 
@@ -114,7 +113,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
   @override
   void dispose() {
     _controller.dispose();
-    _focusNode.dispose();
     super.dispose();
   }
 
@@ -183,25 +181,19 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
     digits.dispose();
     return SizedBox(
       width: width,
-      child: CatchField.input(
+      child: CatchFieldInput(
         key: widget.inputKey,
-        title: widget.title,
-        helperText: widget.help,
-        contractExemption: widget.contractExemption,
+        label: widget.title,
+        help: widget.help,
         controller: _controller,
-        focusNode: _focusNode,
         keyboardType: TextInputType.number,
-        textInputAction: TextInputAction.done,
         textAlign: TextAlign.center,
-        inputFormatters: [
+        formatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter('$_max'.length),
         ],
-        states: {if (!enabled) WidgetState.disabled},
-        onChanged: _typed,
-        onFocusChanged: (focused) {
-          if (!focused) _settle();
-        },
+        onChanged: enabled ? _typed : null,
+        onLeave: _settle,
         leading: Transform.translate(
           offset: Offset(
             Directionality.of(context) == TextDirection.rtl ? pull : -pull,

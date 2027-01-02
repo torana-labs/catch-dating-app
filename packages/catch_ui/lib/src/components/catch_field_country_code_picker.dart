@@ -1,9 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_search_sheet.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +77,7 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: CatchField.mdControlHeight,
+            minHeight: CatchControlMetrics.mdMinHeight,
           ),
           child: Padding(
             padding: CatchInsets.authCountryCodeChipMargin,

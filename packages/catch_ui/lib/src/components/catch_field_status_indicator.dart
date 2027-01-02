@@ -5,25 +5,18 @@ import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Animated saving/saved feedback for the `CatchField` trailing lane.
-///
-/// Product surfaces normally receive this through `CatchFieldTrailingRow.status`
-/// or `CatchFieldTrailingRow.toggle`. It is public so the field family keeps a
-/// cataloged, directly testable status contract instead of a private widget
-/// destination.
+/// How a field's save goes, at the end of its box: a spinner, then a tick.
 class CatchFieldStatusIndicator extends StatefulWidget {
   const CatchFieldStatusIndicator({
     super.key,
     required this.status,
     required this.savingSemanticLabel,
     required this.savedSemanticLabel,
-    this.includeTrailingGap = false,
   });
 
   final CatchFieldStatus status;
   final String savingSemanticLabel;
   final String savedSemanticLabel;
-  final bool includeTrailingGap;
 
   @override
   State<CatchFieldStatusIndicator> createState() =>
@@ -112,17 +105,6 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
         ),
       ),
     };
-    final gappedChild =
-        widget.includeTrailingGap && _displayedStatus != CatchFieldStatus.idle
-        ? Padding(
-            key: child.key,
-            padding: const EdgeInsetsDirectional.only(
-              end: CatchFieldTokens.trailingGap,
-            ),
-            child: KeyedSubtree(child: child),
-          )
-        : child;
-
     return AnimatedSwitcher(
       key: const ValueKey('catch-field-status-switcher'),
       duration: duration,
@@ -145,7 +127,7 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
         );
         return ScaleTransition(scale: scale, child: faded);
       },
-      child: gappedChild,
+      child: child,
     );
   }
 }

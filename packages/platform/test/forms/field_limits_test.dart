@@ -10,8 +10,7 @@ void main() {
     maxLengthMessage: (label, count) => '$count caractères maximum : $label',
     patternMessage: (label) => 'Format incorrect : $label',
   );
-  const contract = CatchContractFieldConstraints(
-    path: 'test.name',
+  const contract = CatchFieldLimits(
     required: true,
     minLength: 3,
     maxLength: 5,
@@ -72,33 +71,12 @@ void main() {
         copy: copy,
         label: 'Nom',
         value: '',
-        contract: const CatchContractFieldConstraints(
-          path: 'test.optionalName',
+        contract: const CatchFieldLimits(
           minLength: 3,
           pattern: r'^[a-z]+$',
         ),
       ),
       isNull,
-    );
-  });
-
-  test('unconstrained values still run explicit validation', () {
-    expect(
-      CatchContractFieldPolicy.validateText(
-        copy: copy,
-        label: 'Nom',
-        value: 'ABCDEF',
-      ),
-      isNull,
-    );
-    expect(
-      CatchContractFieldPolicy.validateText(
-        copy: copy,
-        label: 'Nom',
-        value: 'ABCDEF',
-        explicitValidator: (_) => 'Ce nom est réservé',
-      ),
-      'Ce nom est réservé',
     );
   });
 

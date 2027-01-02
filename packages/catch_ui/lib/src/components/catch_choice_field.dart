@@ -35,7 +35,10 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
     this.pinned = const [],
     this.ordered = false,
     this.opensOn,
-  }) : assert(opensOn == null || ordered, 'Only an ordered list opens somewhere.');
+  }) : assert(
+         opensOn == null || ordered,
+         'Only an ordered list opens somewhere.',
+       );
 
   /// The longest list that is read rather than searched.
   static const searchFrom = 15;

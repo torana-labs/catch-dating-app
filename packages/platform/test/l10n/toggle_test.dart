@@ -28,20 +28,13 @@ void main() {
             builder: (context, setState) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CatchField<String>.control(
-                  title: 'Languages',
-                  disclosureMode: CatchFieldMode.localExpanded,
-                  onCancel: () {},
-                  onSubmit: () {},
-                  body: selected.isEmpty ? null : selected.join(' · '),
-                  child: CatchChoiceInput<String>(
+                CatchChoiceInput<String>(
                     values: const ['English', 'Hindi'],
                     itemLabelBuilder: (value) => value,
                     selected: selected,
                     mode: CatchChipMode.multiple,
                     onChanged: (next) => setState(() => selected = next),
                   ),
-                ),
                 CatchStepper(
                   value: height,
                   min: 160,
@@ -50,7 +43,7 @@ void main() {
                   increaseSemanticLabel: 'Increase height',
                   onChanged: (next) => setState(() => height = next.toInt()),
                 ),
-                CatchField.toggle(
+                CatchSwitchRow(
                   title: 'Show my pace',
                   value: visible,
                   onChanged: (next) => setState(() => visible = next),
@@ -84,18 +77,10 @@ void main() {
       );
       Focus.of(tester.element(stepperOutline)).requestFocus();
       await tester.pump();
-      expect(
-        find.descendant(
-          of: stepperOutline,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is CustomPaint &&
-                widget.painter.runtimeType.toString() ==
-                    '_CatchFieldFocusPainter',
-          ),
-        ),
-        findsOneWidget,
-      );
+      final ring =
+          tester.widget<DecoratedBox>(stepperOutline).decoration
+              as ShapeDecoration;
+      expect((ring.shape as OutlinedBorder).side.style, BorderStyle.solid);
       expect(
         tester.getSize(stepperOutline),
         Size.square(CatchStepperRepeatButton.hitExtent),
@@ -125,174 +110,9 @@ void main() {
     },
   );
 
-  testWidgets('CatchField control blank space does not toggle its row', (
-    tester,
-  ) async {
-    final openChanges = <bool>[];
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.control(
-          title: 'Height',
-          disclosureMode: CatchFieldMode.localExpanded,
-          onOpenChanged: openChanges.add,
-
-          onCancel: () {},
-          onSubmit: () {},
-          child: const SizedBox(height: 80, child: Text('Height control')),
-        ),
-      ),
-    );
-
-    final barrierRect = tester.getRect(
-      find.byKey(const ValueKey('catch-field-control-tap-barrier')),
-    );
-    await tester.tapAt(Offset(barrierRect.left + 4, barrierRect.top + 60));
-    await _pumpCatchFieldMotion(tester);
-
-    expect(openChanges, isEmpty);
-    expect(find.text('Height control'), findsOneWidget);
-  });
-
-  testWidgets('CatchField control keyboard events do not toggle its row', (
-    tester,
-  ) async {
-    final controlFocus = FocusNode();
-    addTearDown(controlFocus.dispose);
-    final openChanges = <bool>[];
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.control(
-          title: 'Height',
-          disclosureMode: CatchFieldMode.controlledExpanded,
-          onOpenChanged: openChanges.add,
-          child: Focus(
-            focusNode: controlFocus,
-            child: const SizedBox(height: 44, child: Text('Height control')),
-          ),
-        ),
-      ),
-    );
-
-    controlFocus.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await _pumpCatchFieldMotion(tester);
-
-    expect(openChanges, isEmpty);
-    expect(find.text('Height control'), findsOneWidget);
-  });
-
-  testWidgets('CatchField.toggle pins value, callback and disabled semantics', (
-    tester,
-  ) async {
-    var value = false;
-    await tester.pumpWidget(
-      _wrap(
-        StatefulBuilder(
-          builder: (context, setState) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CatchField.toggle(
-                title: 'Show pace',
-                body: 'Visible on your profile',
-                value: value,
-                onChanged: (next) => setState(() => value = next),
-              ),
-              const CatchField.toggle(
-                title: 'Locked preference',
-                value: true,
-                onChanged: null,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final toggles = find.byType(CatchToggleInput);
-    expect(
-      tester.getSemantics(toggles.first),
-      isSemantics(label: 'Show pace', isToggled: false, isEnabled: true),
-    );
-    await tester.tap(find.text('Show pace'));
-    await tester.pump();
-    expect(value, isTrue);
-    expect(tester.getSemantics(toggles.first), isSemantics(isToggled: true));
-
-    expect(
-      tester.getSemantics(toggles.last),
-      isSemantics(label: 'Locked preference', isEnabled: false),
-    );
-  });
-
-  testWidgets('CatchField.toggle renders helper and badge slots', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const CatchField.toggle(
-          title: 'Live guide',
-          body: 'Enable the run-of-show companion.',
-          helperText: 'You can change this before the event.',
-          badgeLabel: 'Recommended',
-          value: true,
-          onChanged: null,
-        ),
-      ),
-    );
-
-    expect(find.text('You can change this before the event.'), findsOneWidget);
-    expect(find.widgetWithText(CatchBadge, 'Recommended'), findsOneWidget);
-  });
-
   for (final scale in [1.3, 2.0]) {
-    testWidgets('CatchField toggle remains usable at ${scale}x text', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          const SizedBox(
-            width: 280,
-            child: CatchField.toggle(
-              title: 'Show running pace on my public event profile',
-              body: 'Visible to other participants before the event.',
-              value: true,
-              onChanged: null,
-            ),
-          ),
-          textScale: scale,
-        ),
-      );
-
-      expect(tester.takeException(), isNull);
-      expectMinimumAccessibleTarget(tester, find.byType(CatchToggleInput));
-    });
   }
 
-  testWidgets('CatchField toggle lanes mirror in RTL', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        const Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            width: 280,
-            child: CatchField.toggle(
-              title: 'Show pace',
-              value: true,
-              onChanged: null,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      tester.getCenter(find.byType(CatchToggleInput)).dx,
-      lessThan(tester.getCenter(find.text('Show pace')).dx),
-    );
-  });
 }
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {

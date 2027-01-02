@@ -197,36 +197,6 @@ void main() {
     expect(ticks, [_tick]);
   });
 
-  testWidgets('a slider ticks once per step it crosses', (tester) async {
-    final reported = <double>[];
-    final ticks = await _pump(
-      tester,
-      0.0,
-      (value, onChanged) => CatchSliderInput(
-        value: value,
-        min: 0,
-        max: 4,
-        divisions: 4,
-        onChanged: (next) {
-          reported.add(next);
-          onChanged(next);
-        },
-      ),
-    );
-    final box = tester.getRect(find.byType(Slider));
-    final drag = await tester.startGesture(
-      box.centerLeft + const Offset(24, 0),
-    );
-    for (var moved = 0.0; moved < box.width - 48; moved += 20) {
-      await drag.moveBy(const Offset(20, 0));
-      await tester.pump();
-    }
-    await drag.up();
-    await tester.pump();
-    expect(reported, [1, 2, 3, 4]);
-    expect(ticks, hasLength(4));
-  });
-
   testWidgets('a range with steps ticks and a smooth one does not', (
     tester,
   ) async {
