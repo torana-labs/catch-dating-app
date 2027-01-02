@@ -64,7 +64,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   /// These measure how long ago an instant was.
   static const _instants = <String>{
-    'chatTimestamp', 'compactRelativeTime', //
+    'chatTimestamp', //
   };
 
   static const _clockParts = <String>{

@@ -156,7 +156,7 @@ void main() {
       expect(find.text('Steady, 6:00 to 7:00 a km'), findsOneWidget);
       expect(find.text('Left blank'), findsOneWidget);
       expect(find.text('₹499.00 · Captured'), findsOneWidget);
-      expect(find.text('Your note'), findsOneWidget);
+      expect(find.text('Note only your team sees'), findsOneWidget);
       expect(find.text('Knee injury, 5 km loop'), findsOneWidget);
     });
 
@@ -174,7 +174,7 @@ void main() {
       expect(find.text('Someone'), findsOneWidget);
       expect(find.text('Withdrawn'), findsOneWidget);
       expect(find.text('No answers to show.'), findsOneWidget);
-      expect(find.text('Your note'), findsNothing);
+      expect(find.text('Note only your team sees'), findsNothing);
     });
   });
 }
