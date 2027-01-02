@@ -17,14 +17,13 @@ import {
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
-import {currencyExponent, currencySymbol, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
+import {currencyExponent, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import type {CostCategory, FinanceMonth} from "../api/financeMonthRepository";
 import type {FinanceMonthController} from "../controllers/useFinanceMonthController";
 
 type CostLine = FinanceMonth["costs"]["lines"][number];
 
 const india = "Asia/Kolkata";
-const homeSymbol = currencySymbol(homeCurrency).trim();
 
 const costTitles: Record<CostLine["category"], string> = {
   whatsapp: "WhatsApp messages",
@@ -217,15 +216,15 @@ export function FinanceScreen({
     <CatchStack gap={28}>
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
-          label={`${brand.name} earned each month, ${homeSymbol} thousand`}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: point.earnedMinor, text: formatCompactHomeAmount(point.earnedMinor), partial: point.partial}))}
+          label={`${brand.name} earned each month`}
           recipe="chart"
         />
       </CatchSection>
       <CatchSection dividers="none" title="Ticket sales each month">
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
-          label={`Ticket sales through ${brand.name} each month, ${homeSymbol} lakh`}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: point.salesMinor, text: formatCompactHomeAmount(point.salesMinor), partial: point.partial}))}
+          label={`Ticket sales through ${brand.name} each month`}
           recipe="chart"
         />
       </CatchSection>

@@ -18,11 +18,17 @@ export interface CatchNumberFieldProps extends CatchTypedFieldProps {
   /** An example in the empty box. */
   hint?: string;
   onSubmitted?: () => void;
+  /** For CatchMoneyField, which draws this box with its sign and its digits in groups. Pages use that. */
+  currency?: CatchCurrency;
 }
 
-/** The box a CatchMoneyField draws too: its currency before the number, and the number's digits in groups. */
-export function CatchNumberBox({value, onChanged, unit, decimals = 0, signed = false, hint, onSubmitted, currency, ...field}:
-  CatchNumberFieldProps & {currency?: CatchCurrency}) {
+/**
+ * Flutter's CatchNumberField on the web: a number a person types, with its unit in the box. It reports the number, or
+ * null while the box is empty, never text. Only digits go in, a point where decimals allows one, and a minus where
+ * signed does. The page says what is wrong with a number outside its limits. Money is a CatchMoneyField, and a small
+ * count people step through is a CatchStepper.
+ */
+export function CatchNumberField({value, onChanged, unit, decimals = 0, signed = false, hint, onSubmitted, currency, ...field}: CatchNumberFieldProps) {
   const ownId = useId();
   const id = field.id ?? ownId;
   const shape = {decimals, signed, currency};
@@ -63,14 +69,4 @@ export function CatchNumberBox({value, onChanged, unit, decimals = 0, signed = f
       value={shown}
     />
   );
-}
-
-/**
- * Flutter's CatchNumberField on the web: a number a person types, with its unit in the box. It reports the number, or
- * null while the box is empty, never text. Only digits go in, a point where decimals allows one, and a minus where
- * signed does. The page says what is wrong with a number outside its limits. Money is a CatchMoneyField, and a small
- * count people step through is a CatchStepper.
- */
-export function CatchNumberField(props: CatchNumberFieldProps) {
-  return <CatchNumberBox {...props} />;
 }

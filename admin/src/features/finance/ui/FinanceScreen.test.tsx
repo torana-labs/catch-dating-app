@@ -32,7 +32,9 @@ describe("Finance", () => {
 
   it("reads the books in the home currency, short for large sums, and names no provider", () => {
     render(<FinanceScreen controller={controller()} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
-    expect(screen.getByText("₹18L")).toBeTruthy();
+    // The month's tile and its bar in the chart say the same.
+    expect(screen.getAllByText("₹18L")).toHaveLength(2);
+    expect(screen.getByRole("img", {name: /earned each month: .*₹/u})).toBeTruthy();
     expect(screen.getByText("−₹38,500")).toBeTruthy();
     expect(screen.getByText("What organizers kept before payment fees")).toBeTruthy();
     expect(screen.queryByText(/Razorpay/u)).toBeNull();

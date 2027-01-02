@@ -122,12 +122,10 @@ export function ClaimUrlStateSection({
   state,
   listing,
   lookup,
-  requestId,
 }: {
   state: ClaimUrlState;
   listing: DirectoryOrganizer | null;
   lookup: string | null;
-  requestId: string | null;
 }) {
   if (state === "alreadyClaimed" && listing) {
     return (
@@ -177,9 +175,7 @@ export function ClaimUrlStateSection({
           ...(listing ? [{href: listing.path, label: websiteCopy["claimpagesections_0099"]}] : []),
           {href: "/claim/", label: websiteCopy["claimpagesections_0082"]},
         ]}
-        body={requestId ?
-          `Request ${requestId} is pending. ${brand.name} will verify ownership before attaching host tools.` :
-          `${brand.name} will verify ownership before attaching host tools, review responses, event publishing, or analytics.`}
+        body={`${brand.name} will verify ownership before attaching host tools, review responses, event publishing, or analytics.`}
         items={claimWhileYouWaitItems(listing)}
         kicker={websiteCopy["claimpagesections_0045"]}
         title={listing ? `${listing.name} is already in owner review.` : "This claim is in owner review."}

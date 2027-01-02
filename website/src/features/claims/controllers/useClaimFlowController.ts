@@ -65,7 +65,6 @@ export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimR
   }
 
   return {
-    activeRequestId: routeState.requestId,
     claimLookup: routeState.lookup,
     claimUrlState: routeState.urlState,
     clearListing,

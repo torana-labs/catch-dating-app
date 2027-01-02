@@ -1,6 +1,6 @@
 "use client";
 
-import {CatchNumberBox} from "./CatchNumberField";
+import {CatchNumberField} from "./CatchNumberField";
 import type {CatchCurrency} from "./catchNumberText";
 import type {CatchTypedFieldProps} from "./catchTypedField";
 
@@ -19,7 +19,7 @@ export interface CatchMoneyFieldProps extends CatchTypedFieldProps {
  */
 export function CatchMoneyField({currency, amount, onChanged, ...field}: CatchMoneyFieldProps) {
   const coins = 10 ** currency.decimals;
-  return <CatchNumberBox {...field} currency={currency} decimals={currency.decimals}
+  return <CatchNumberField {...field} currency={currency} decimals={currency.decimals}
     onChanged={onChanged && ((typed) => onChanged(typed === null ? null : Math.round(typed * coins)))}
     value={amount === null ? null : amount / coins} />;
 }

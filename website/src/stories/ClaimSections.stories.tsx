@@ -88,7 +88,6 @@ export const ClaimUrlState: Story = {
       state="alreadyClaimed"
       listing={claimedListing}
       lookup={claimedListing.slug}
-      requestId={null}
     />
   ),
 };
@@ -107,7 +106,6 @@ export const ClaimUrlStatePending: Story = {
       state="pendingClaim"
       listing={claimableListing}
       lookup={claimableListing.slug}
-      requestId="claim_req_123"
     />
   ),
 };
@@ -126,7 +124,6 @@ export const ClaimUrlStateNotFound: Story = {
       state="notFound"
       listing={null}
       lookup="missing-organizer"
-      requestId={null}
     />
   ),
 };
@@ -388,7 +385,6 @@ function mockInstantController(overrides: Partial<InstantClaimController>): Inst
 function mockClaimController(overrides: Partial<ClaimFlowController> = {}): ClaimFlowController {
   const listing = claimableListing;
   return {
-    activeRequestId: null,
     claimLookup: null,
     claimUrlState: null,
     clearListing: () => undefined,

@@ -141,12 +141,12 @@ function ContinuationClaim({view, email, phone}: {
   const [proof, setProof] = useState("");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [requestId, setRequestId] = useState<string | null>(null);
+  const [requested, setRequested] = useState(false);
   const locked = useRef(false);
   const claim = useClaimRequestMutation(view.organizer.organizerId);
   return <Step title={continuationCopy.requestControl}>
     <Line>{continuationCopy.ownershipGuidance}</Line>
-    {requestId ? <Line status>{continuationCopy.awaitingReview(requestId)}</Line> :
+    {requested ? <Line status>{continuationCopy.awaitingReview}</Line> :
       <CatchForm onSubmit={async (event) => {
         event.preventDefault(); if (locked.current) return;
         const proofUrls = parseProofUrls(proof);
@@ -155,10 +155,10 @@ function ContinuationClaim({view, email, phone}: {
         if (validation) {setNotice(validation); return;}
         locked.current = true; setNotice("");
         try {
-          const result = await claim.mutateAsync({organizerId: view.organizer.organizerId,
+          await claim.mutateAsync({organizerId: view.organizer.organizerId,
             requesterName: name.trim(), requesterRole: role, businessEmail: businessEmail.trim() || null,
             businessPhone: businessPhone.trim() || null, proofUrls, message: message.trim() || null});
-          setRequestId(result.requestId);
+          setRequested(true);
         } catch (error) {setNotice(errorText(error, continuationCopy.retryRequest));}
         finally {locked.current = false;}
       }}>
