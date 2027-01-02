@@ -1,12 +1,11 @@
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A guest review as a system list row: the reviewer (or "A guest" when
-/// anonymous), the stars, what they wrote and, for a review from a Catch
-/// booking, "Booked on Catch". The organizer's [reply] stands under it with
-/// its own label. The stars are words, as on the guest's event page: no Catch
-/// font has a star.
+/// A guest review for the host: the reviewer (or "A guest" when anonymous), the
+/// stars, what they wrote, whether they booked on Catch, and the organizer's
+/// own [reply].
 class HostEventReviewRow extends StatelessWidget {
   const HostEventReviewRow({
     super.key,
@@ -37,35 +36,25 @@ class HostEventReviewRow extends StatelessWidget {
     final stars = rating.clamp(0, 5);
     final text = comment.trim();
     final title = anonymous ? l10n.hostEventReportReviewAnonymous : name;
-    return CatchIndexRow(
+    return CatchReviewRow(
       title: title,
-      onTap: onTap,
-      end: CatchRowEnd.value(l10n.eventPageReviewStars(rating: stars)),
+      stars: l10n.eventPageReviewStars(rating: stars),
+      badge: bookedOnCatch
+          ? CatchIndexRowBadge(
+              label: l10n.eventPageReviewVerified(brand: Brand.name),
+              tone: CatchBadgeTone.success,
+            )
+          : null,
+      body: text.isEmpty ? null : text,
+      reply: switch (reply?.trim()) {
+        null || '' => null,
+        final reply => l10n.hostEventReviewsYourReply(reply: reply),
+      },
       semanticLabel: l10n.hostEventReportReviewSemantics(
         name: title,
         rating: stars,
       ),
-      body: text.isEmpty ? null : text,
-      meta: bookedOnCatch ? l10n.hostEventReportReviewBookedOnCatch : null,
-      footer: switch (reply?.trim()) {
-        null || '' => null,
-        final reply => CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              l10n.hostEventReviewsYourReply,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(
-              reply,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
-      },
-      density: CatchIndexRowSize.roomy,
+      onTap: onTap,
     );
   }
 }

@@ -75,8 +75,7 @@ class EventMessagePreferenceSection extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     return CatchSection(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        CatchStack(
           children: [
             if (senderName != null)
               CatchText(senderName!, variant: CatchTextVariant.titleRow),
@@ -86,15 +85,12 @@ class EventMessagePreferenceSection extends StatelessWidget {
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-            if (earlierSender) ...[
-              gapH8,
+            if (earlierSender)
               CatchText(
                 l.eventMessagesEarlierSender,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-            ],
-            gapH8,
             CatchText(
               switch (permission) {
                 EventMessagePermission.notSet => l.eventMessagesNotSet,
@@ -122,8 +118,7 @@ class EventMessagePreferenceSection extends StatelessWidget {
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-            if (availability != EventMessageAvailability.ready) ...[
-              gapH8,
+            if (availability != EventMessageAvailability.ready)
               CatchText(
                 switch (availability) {
                   EventMessageAvailability.ready => '',
@@ -141,8 +136,6 @@ class EventMessagePreferenceSection extends StatelessWidget {
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-            ],
-            gapH12,
             // Server-authored consent is deliberately complete, never a preview
             // or locally reconstructed promise about delivery or privacy.
             CatchText(
@@ -150,8 +143,7 @@ class EventMessagePreferenceSection extends StatelessWidget {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            if (phase != EventMessageSavePhase.ready) ...[
-              gapH12,
+            if (phase != EventMessageSavePhase.ready)
               Semantics(
                 liveRegion: true,
                 child: CatchText(
@@ -166,9 +158,7 @@ class EventMessagePreferenceSection extends StatelessWidget {
                   tone: CatchTextTone.secondary,
                 ),
               ),
-            ],
-            if (notice != EventMessageSaveNotice.none) ...[
-              gapH8,
+            if (notice != EventMessageSaveNotice.none)
               Semantics(
                 liveRegion: true,
                 child: CatchText(
@@ -181,19 +171,15 @@ class EventMessagePreferenceSection extends StatelessWidget {
                   tone: CatchTextTone.secondary,
                 ),
               ),
-            ],
-            if (error != null) ...[gapH8, CatchLocalizedErrorBanner(error!)],
-            if (onEnable != null) ...[
-              gapH12,
+            if (error != null) CatchLocalizedErrorBanner(error!),
+            if (onEnable != null)
               CatchButton(
                 key: ValueKey('messages.${channel.name}.enable'),
                 label: l.eventMessagesAllow(channel: channelName),
                 onPressed: onEnable,
                 fullWidth: true,
               ),
-            ],
-            if (onDisable != null) ...[
-              gapH12,
+            if (onDisable != null)
               CatchButton(
                 key: ValueKey('messages.${channel.name}.disable'),
                 label: l.eventMessagesTurnOff(channel: channelName),
@@ -201,25 +187,20 @@ class EventMessagePreferenceSection extends StatelessWidget {
                 onPressed: onDisable,
                 fullWidth: true,
               ),
-            ],
-            if (onRetry != null) ...[
-              gapH12,
+            if (onRetry != null)
               CatchButton(
                 key: ValueKey('messages.${channel.name}.retry'),
                 label: l.eventMessagesRetry,
                 onPressed: onRetry,
                 fullWidth: true,
               ),
-            ],
-            if (onRefresh != null) ...[
-              gapH8,
+            if (onRefresh != null)
               CatchButton(
                 label: l.eventMessagesRefresh,
                 variant: CatchButtonVariant.quiet,
                 onPressed: onRefresh,
               ),
-            ],
-            if (navigation != null) ...[gapH12, navigation!],
+            ?navigation,
           ],
         ),
       ],

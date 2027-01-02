@@ -4,11 +4,11 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button_content_row.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
-import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,11 +16,11 @@ part 'catch_button_kinds.dart';
 part 'catch_button_measures.dart';
 part 'catch_button_specs.dart';
 
-/// Canonical labelled action with command, row, text and floating recipes.
+/// Canonical labelled action with row, text and floating recipes.
 ///
 /// The default recipe is the button of a page, a block and a dock: 48 tall,
-/// filled, outlined, or words alone. Named recipes keep toolbar and counted
-/// floating behavior explicit while preserving one labelled-action owner. A
+/// filled, outlined, or words alone. Named recipes keep the
+/// row's and the floating look explicit while preserving one labelled-action owner. A
 /// label is never drawn smaller than its text style: a long one takes a second
 /// line, and buttons side by side in a [CatchStack] row stack when one label
 /// would.
@@ -53,68 +53,12 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
        alignment = Alignment.center,
-       _command = false,
        _row = false,
        _chosen = null,
        _faceHeight = null,
        _floatingIcon = null,
        value = null,
        _floating = false;
-
-  /// Full-width sheet action whose hierarchy follows its declared purpose.
-  const CatchButton.sheet({
-    Key? key,
-    required String label,
-    required VoidCallback? onPressed,
-    required CatchButtonEmphasis role,
-    Widget? leading,
-    CatchButtonStatus status = CatchButtonStatus.idle,
-  }) : this(
-         key: key,
-         label: label,
-         onPressed: onPressed,
-         variant: role == CatchButtonEmphasis.commit
-             ? CatchButtonVariant.primary
-             : CatchButtonVariant.secondary,
-         fullWidth: true,
-         leading: leading,
-         status: status,
-       );
-
-  /// Unboxed toolbar command with natural-height text.
-  const CatchButton.command({
-    super.key,
-    required this.label,
-    required this.onPressed,
-  }) : _text = false,
-       tone = CatchButtonTone.primary,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
-       textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
-       padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
-       _command = true,
-       leading = null,
-       trailing = null,
-       semanticsLabel = null,
-       _row = false,
-       _chosen = null,
-       _faceHeight = null,
-       _floatingIcon = null,
-       value = null,
-       _floating = false,
-       variant = CatchButtonVariant.quiet,
-       size = CatchButtonSize.lg,
-       status = CatchButtonStatus.idle,
-       fullWidth = false,
-       backgroundColor = null,
-       foregroundColor = null;
 
   /// The button a list row ends in, and the one under an in-page notice: a
   /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
@@ -182,7 +126,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     this._faceHeight,
     this.fullWidth = false,
   }) : _text = false,
-       _command = false,
        _row = true,
        _floatingIcon = null,
        tone = CatchButtonTone.neutral,
@@ -234,7 +177,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
        alignment = Alignment.center,
-       _command = false,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -270,7 +212,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     this.status = CatchButtonStatus.idle,
     this.semanticsLabel,
   }) : _text = true,
-       _command = false,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -282,7 +223,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        fullWidth = false;
 
   final bool _text;
-  final bool _command;
   final bool _row;
 
   /// Whether this is the given answer; null on every button but
@@ -357,7 +297,10 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   State<CatchButton> createState() => _CatchButtonState();
 }
 
-class _CatchButtonState extends State<CatchButton> {
+class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
+  @override
+  bool? chosenIn(CatchButton widget) => widget._chosen;
+
   bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
@@ -502,48 +445,6 @@ class _CatchButtonState extends State<CatchButton> {
         excludeSemantics: true,
         onTap: widget.onPressed,
         child: pill,
-      );
-    }
-    if (widget._command) {
-      return Semantics(
-        button: true,
-        enabled: _enabled,
-        child: CatchRowPressSurface(
-          onTap: _enabled ? widget.onPressed : null,
-          expandToMaxWidth: false,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-              minWidth: CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s2),
-              child: IconTheme(
-                data: IconThemeData(
-                  size: CatchIconSize.sm,
-                  color: _enabled ? t.ink : t.ink3,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        widget.label,
-                        // Commands own a complete function style. Inheriting
-                        // a packaged header style would namespace its system
-                        // font as a nonexistent catch_ui font asset.
-                        style: CatchTextStyles.control(
-                          context,
-                          color: _enabled ? t.ink : t.ink3,
-                        ).copyWith(inherit: false),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       );
     }
     final spec = widget._spec;
@@ -708,7 +609,11 @@ class _CatchButtonState extends State<CatchButton> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: _enabled ? widget.onPressed : null,
+          onTap: !_enabled
+              ? null
+              : widget._chosen == null
+              ? widget.onPressed
+              : ticking(widget.onPressed),
           onHover: (hovered) => setState(() => _hovered = hovered),
           onFocusChange: (focused) => setState(() => _focused = focused),
           onHighlightChanged: (pressed) => setState(() => _pressed = pressed),

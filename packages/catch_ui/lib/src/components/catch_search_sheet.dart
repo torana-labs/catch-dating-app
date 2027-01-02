@@ -9,7 +9,6 @@ import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
-import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,7 +82,6 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
         ),
         besideDots: widget.items.any((item) => item.format != null),
         onSelected: (picked, _) {
-          if (picked != widget.value) catchSelectionHaptic();
           Navigator.of(context).pop(picked);
         },
       ),

@@ -40,13 +40,15 @@ class CatchDock extends StatefulWidget {
     this.placement = CatchDockPlacement.auto,
     this.header,
     this.footer,
+    this.pageWaits = true,
   }) : child = null;
 
   /// The dock's surface around controls the caller lays out: a demo console,
   /// a member count beside two actions. Use the default constructor whenever
   /// the dock is one primary action.
   const CatchDock.custom({super.key, required Widget this.child, this.header})
-    : placement = CatchDockPlacement.auto,
+    : pageWaits = true,
+      placement = CatchDockPlacement.auto,
       footer = null,
       primary = null,
       secondary = null,
@@ -70,6 +72,14 @@ class CatchDock extends StatefulWidget {
 
   /// [CatchDock.custom]: the controls in place of the actions.
   final Widget? child;
+
+  /// Whether the page over it takes no taps while an action is being done.
+  /// False only where the work goes on beside what the person does: a save in
+  /// the background, an upload.
+  final bool pageWaits;
+
+  /// Whether the page over it waits now.
+  bool get holdsPage => pageWaits && CatchActionRow.isBusy(primary, secondary);
 
   /// [placement] resolved against the CatchRoot size class.
   CatchDockPlacement placementOf(BuildContext context) =>

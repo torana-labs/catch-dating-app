@@ -32,8 +32,8 @@ const tsUnion = (name: string) =>
 const webOnlyVariants = ["ghost", "accent"];
 
 describe("CatchButton parity", () => {
-  it("keeps Flutter's variant, size, status, tone and emphasis values", () => {
-    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonStatus", "CatchButtonTone", "CatchButtonEmphasis"]) {
+  it("keeps Flutter's variant, size, status and tone values", () => {
+    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonStatus", "CatchButtonTone"]) {
       // The web leads with the system's ghost and accent until the Dart port adds them.
       const webOnly = name === "CatchButtonVariant" ? webOnlyVariants : [];
       expect(tsUnion(name)?.filter((value) => !webOnly.includes(value)), name).toEqual(enumValues(name));
