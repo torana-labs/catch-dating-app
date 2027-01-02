@@ -364,9 +364,9 @@ void _registerEventSuccessCompanionFlowTests() {
     }
 
     await show(step: 3);
-    final note = find.descendant(
-      of: find.byType(EventSuccessFeedbackForm),
-      matching: find.byType(EditableText),
+    // The form's other box, People I met, is one line.
+    final note = find.byWidgetPredicate(
+      (widget) => widget is EditableText && widget.maxLines != 1,
     );
     await tester.enterText(note, 'The coffee stop was lovely');
     for (final (step, late) in [(4, false), (4, true), (4, false)]) {
