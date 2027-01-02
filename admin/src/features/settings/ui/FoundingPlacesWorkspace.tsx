@@ -62,7 +62,7 @@ function FoundingPlacesSheet({controller, editor}: {controller: FoundingPlacesCo
         onPressed={isSaving ? null : () => void controller.save()} />}>
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">
-          {`This is public and automatic: any eligible new host who signs up in this city takes a place and gets ${offer?.trialDays ?? trialDays} free days. ` +
+          {`This is public and automatic: a new host who signs up in this city, or whose claim we approve, takes a place and gets ${offer?.trialDays ?? trialDays} free days. ` +
             "Lowering the number never removes a place already taken."}
         </CatchText>
         {offer ? null : <CatchField recipe="select" title="City" hintText="Choose a city" value={draft.marketId} values={unopenedCities}

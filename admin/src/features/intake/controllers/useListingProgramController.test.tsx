@@ -33,7 +33,7 @@ describe("useListingProgramController", () => {
     });
     expect(repository.setListingProgramPause.mock.calls[0]?.[0]).toEqual({paused: true, reason: "Legal notice received.", expectedRevision: 2});
     await waitFor(() => expect(result.current.program?.paused).toBe(true));
-    expect(onNotice).toHaveBeenCalledWith(expect.stringContaining("paused"));
+    expect(onNotice).toHaveBeenCalledWith(expect.stringContaining("Paused"));
   });
 
   it("reports a refused flip and counts organizers without a format", async () => {

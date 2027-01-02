@@ -10,7 +10,7 @@ export interface PartnerOfferInput {
   reason: string; originatorUid: null;
 }
 export async function offerSalesPartner(input: PartnerOfferInput): Promise<void> {
-  if (dataMode() === "sample") throw new Error("Partner offers require a live administrator session.");
+  if (dataMode() === "sample") throw new Error("This works only with real records, signed in as an admin.");
   const {validateAdminCallableRequest} =
     await loadAdminCallableValidators("adminAssignSalesPartner");
   validateAdminCallableRequest("adminAssignSalesPartner", input);
@@ -19,6 +19,6 @@ export async function offerSalesPartner(input: PartnerOfferInput): Promise<void>
       data.organizerId !== input.organizerId || !("partnerUid" in data) ||
       data.partnerUid !== input.partnerUid || !("revision" in data) || data.revision !== input.expectedRevision + 1 ||
       !("status" in data) || data.status !== "offered") {
-    throw new Error("The offer was not confirmed. Retry the unchanged request to reconcile it.");
+    throw new Error("We couldn't confirm the offer. Send it again: it can't happen twice.");
   }
 }

@@ -134,7 +134,7 @@ describe("useMarketingOpsController", () => {
     await waitFor(() => expect(result.current.hasUnsavedChanges).toBe(false));
     expect(result.current.savedBridge?.contentDrafts[0]?.caption).toBe("Kept caption");
     expect(result.current.selectedDraft?.caption).toBe("Kept caption");
-    expect(onNotice).toHaveBeenLastCalledWith("Review recorded, with your edits.");
+    expect(onNotice).toHaveBeenLastCalledWith("Saved, with your edits.");
   });
 
   it("does not substitute another draft for an unavailable deep link", async () => {
@@ -175,7 +175,7 @@ describe("useMarketingOpsController", () => {
       });
     });
     expect(mocks.recordMarketingReviewDecision).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenLastCalledWith(expect.stringContaining("Confirm image and media rights"));
+    expect(onError).toHaveBeenLastCalledWith(expect.stringContaining("we may use every picture"));
 
     act(() => result.current.setRightsConfirmed(true));
     await act(async () => {

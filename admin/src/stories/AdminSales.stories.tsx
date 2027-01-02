@@ -136,7 +136,7 @@ export const SalesFitAndOutreachStory: Story = {
   play: async ({canvas, userEvent}) => {
     const [, sent] = await canvas.findAllByRole("button", {name: "Open draft"});
     await userEvent.click(sent!);
-    await canvas.findByRole("button", {name: "Copy approved text"});
+    await canvas.findByRole("button", {name: "Copy the message"});
   },
 };
 

@@ -61,14 +61,14 @@ export function App() {
     {
       path: "/operator-session",
       errorElement: <AdminRouteError />,
-      element: <Suspense fallback={<AdminPageLoadingState label="Loading session handoff" />}>
+      element: <Suspense fallback={<AdminPageLoadingState label="Loading" />}>
         <OperatorSessionRoute />
       </Suspense>,
     },
     {
       path: "/partners/*",
       errorElement: <AdminRouteError />,
-      element: <Suspense fallback={<AdminPageLoadingState label="Loading partner workspace" />}>
+      element: <Suspense fallback={<AdminPageLoadingState label="Loading your page" />}>
         <PartnerRouteApp />
       </Suspense>,
     },
@@ -130,7 +130,7 @@ function AdminRouteApp() {
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (window.confirm("Discard unsaved Marketing edits and leave Marketing?")) {
+    if (window.confirm("Leave Marketing? Your unsaved edits will be lost.")) {
       blocker.proceed();
     } else {
       blocker.reset();
@@ -300,7 +300,7 @@ function SignInScreen({error, isSigningIn, onGoogleSignIn}: {
   return (
     <CatchAdminEntryLayout>
       <CatchText as="h1" variant="title-top-bar">{brand.adminName}</CatchText>
-      <CatchText tone="secondary" as="p" variant="body-small">Internal admin access requires Firebase Auth and an admin claim.</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">For the team only. Sign in with the account the owner gave a job.</CatchText>
       {error ? <CatchNotice body={error} recipe="inline" tone="danger" /> : null}
       <CatchButton
         fill
@@ -328,13 +328,12 @@ function UnauthorizedAdminScreen({
 }) {
   return (
     <CatchAdminEntryLayout>
-      <CatchText as="h1" variant="title-top-bar">Admin claim required</CatchText>
+      <CatchText as="h1" variant="title-top-bar">You can't open Admin yet</CatchText>
       <CatchText tone="secondary" as="p" variant="body-small">
-        {email} is signed in, but this Firebase session does not include
-        the {brand.name} admin claim.
+        {email} is signed in, but has no job in {brand.name} Admin.
       </CatchText>
       <CatchNotice
-        body="Ask an admin owner to assign a role, then refresh claims."
+        body="Ask the owner to give you a job, then check again."
         icon={<CatchIcon name="locked" size={20} />}
         recipe="inline"
         tone="neutral"
@@ -343,7 +342,7 @@ function UnauthorizedAdminScreen({
       <CatchStack gap={12}>
         <CatchButton
           fill
-          label={isPending ? "Refreshing" : "Refresh claims"}
+          label={isPending ? "Checking" : "Check again"}
           onPressed={isPending ? null : onRefreshClaims}
         />
         <CatchButton fill label="Sign out" onPressed={isPending ? null : onSignOut} variant="secondary" />

@@ -16,32 +16,36 @@ import type {AdminExternalEventListRow} from "../../../shared/types/adminTypes";
 import {type ExternalEventTakedownRequest} from "../controllers/useEventPublishingController";
 import {externalEventNeedsReview, formatEventLabel} from "../model/eventPublishingHelpers";
 
+const publicationLabels: Record<AdminExternalEventListRow["publicationStatus"], string> = {
+  draft: "Only we see it", public: "Public", archived: "Put away", removed: "Taken down",
+};
+
 function ExternalEventSupplyDetail({event}: {event: AdminExternalEventListRow}) {
   const needsReview = externalEventNeedsReview(event);
   const links = [
-    {href: event.eventUrl, label: "Event page", name: `Open external event page for ${event.title}`},
-    {href: event.sourceUrl, label: "Source page", name: `Open source page for ${event.title}`},
-    {href: event.primaryExternalUrl, label: "Primary outbound", name: `Open primary outbound link for ${event.title}`},
+    {href: event.eventUrl, label: "Event page", name: `Open the event page for ${event.title}`},
+    {href: event.sourceUrl, label: "Where we found it", name: `Open where we found ${event.title}`},
+    {href: event.primaryExternalUrl, label: "Where guests book", name: `Open where guests book ${event.title}`},
   ].filter((link, index, all) => link.href && all.findIndex((other) => other.href === link.href) === index);
   return (
     <>
-      <CatchSection dividers="none" note={event.publicationStatus} title="Event record">
+      <CatchSection dividers="none" note={publicationLabels[event.publicationStatus]} title="The event">
         <CatchStack gap={16}>
           <CatchStack direction="row" gap={8} wrap>
             <CatchBadge
-              label={needsReview ? "review open" : "reviewed"}
+              label={needsReview ? "To check" : "Checked"}
               tone={needsReview ? "neutral" : "success"}
             />
-            <CatchBadge label={`import policy ${event.importPolicyAcknowledged ? "ok" : "open"}`} />
-            <CatchBadge label={`owner-safe copy ${event.ownerSafeCopyReviewed ? "ok" : "open"}`} />
-            <CatchBadge label={`${event.duplicateCandidateCount} duplicate candidates`} />
-            <CatchBadge label={event.availability} />
+            <CatchBadge label={event.importPolicyAcknowledged ? "Import rules agreed" : "Import rules not agreed yet"} />
+            <CatchBadge label={event.ownerSafeCopyReviewed ? "Words checked" : "Words not checked yet"} />
+            {event.duplicateCandidateCount > 0 ? <CatchBadge label={`${event.duplicateCandidateCount} may be the same event`} /> : null}
+            <CatchBadge label="Booked on the organizer's site" />
           </CatchStack>
           <CatchMetaRow
             entries={facts([
               ["Event", event.title],
-              ["Record", event.targetPath],
-              ["Canonical organizer", event.canonicalHostId],
+              
+              ["Organizer ID", event.canonicalHostId],
               ["City", event.citySlug],
               ["Starts", formatDateTime(event.startTime)],
               ["Ends", formatDateTime(event.endTime)],
@@ -67,17 +71,17 @@ function ExternalEventSupplyDetail({event}: {event: AdminExternalEventListRow}) 
           </CatchStack>
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" title="Source record">
+      <CatchSection dividers="none" title="For engineers">
         <CatchMetaRow
           entries={facts([
             ["Platform", event.platform],
-            ["Source key", event.sourceEventKey],
+            ["Key at the source", event.sourceEventKey],
             ["Candidate", event.candidateId],
-            ["Normalized key", event.normalizedEventKey],
-            ["Primary candidate", event.primaryCandidateId],
-            ["Review batch", event.reviewBatchId],
-            ["Reviewer", event.reviewer],
-            ["Decided", event.decidedAt],
+            ["Our key", event.normalizedEventKey],
+            ["Main candidate", event.primaryCandidateId],
+            ["Batch", event.reviewBatchId],
+            ["Checked by", event.reviewer],
+            ["Checked", formatDateTime(event.decidedAt)],
           ])}
         />
       </CatchSection>
@@ -108,41 +112,41 @@ function ExternalEventTakedownPanel({
     setChecklist((current) => ({...current, [key]: checked}));
 
   return (
-    <CatchSection dividers="none" title="Takedown">
+    <CatchSection dividers="none" title="Take it down">
       <CatchStack gap={16}>
         <CatchNotice
-          body="This keeps the event and immutable receipts for audit, but marks the public projection removed and canceled."
+          body="The event comes off our website and app and shows as canceled there. We keep the record. You can't put it back, and nobody who saved it is told."
           recipe="inline"
-          title="Remove from external discovery"
+          title="Guests won't find it with us any more"
           tone="warning"
         />
         <CatchField
-          inputHint="State what changed at the official source and why removal is authorized."
+          inputHint="What changed on the organizer's own page, and who asked for this."
           inputMode={locked ? "inactive" : "editable"}
           maxLines={4}
           onChanged={setReviewNote}
           recipe="input"
-          title="Takedown review note"
+          title="Why"
           value={reviewNote}
         />
         <CatchCheckboxInput
-          label="Official source status reviewed"
+          label="I looked at the organizer's own page today"
           onChanged={check("sourceStatusReviewed")}
           value={checklist.sourceStatusReviewed}
         />
         <CatchCheckboxInput
-          label="Takedown authority reviewed"
+          label="The person who asked may ask for this, or the page shows it is off"
           onChanged={check("takedownAuthorityReviewed")}
           value={checklist.takedownAuthorityReviewed}
         />
         <CatchCheckboxInput
-          label="Downstream app and web visibility reviewed"
+          label="I know where it shows now: website, app or both"
           onChanged={check("downstreamVisibilityReviewed")}
           value={checklist.downstreamVisibilityReviewed}
         />
         <CatchStack direction="row">
           <CatchButton
-            label="Remove external event"
+            label="Take the event down"
             onPressed={locked || !ready ? null : () => void onTakedown({eventId: event.eventId, reviewNote, checklist})}
             status={isSubmitting ? "loading" : "idle"}
             variant="danger"

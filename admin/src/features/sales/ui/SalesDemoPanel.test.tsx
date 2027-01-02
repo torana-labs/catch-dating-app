@@ -57,7 +57,7 @@ function fixture() {
 it("explains the owner boundary without reads or controls for staff", () => {
   const {api, view} = fixture();
   view(false);
-  expect(screen.getByText("An Admin owner can prepare and issue private demos."))
+  expect(screen.getByText("Only the owner can make and share private demos."))
     .toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
   expect(api.capability).not.toHaveBeenCalled();
@@ -73,27 +73,27 @@ it("offers reviewed mapping and copies a grant only on deliberate click",
     fireEvent.click(await screen.findByRole("button", {name: "Open"}));
     expect(await screen.findByDisplayValue("A private example")).toBeTruthy();
     expect(screen.getByLabelText("Branching")).toBeTruthy();
-    fireEvent.change(await screen.findByLabelText("Who may try it?"),
+    fireEvent.change(await screen.findByLabelText("What may they do?"),
       {target: {value: "email"}});
-    fireEvent.change(screen.getByLabelText("Intended email"),
+    fireEvent.change(screen.getByLabelText("Their email"),
       {target: {value: "host@example.invalid"}});
-    fireEvent.change(screen.getByLabelText("Expires (within seven days)"),
+    fireEvent.change(screen.getByLabelText("Ends (at most seven days from now)"),
       {target: {value: new Date(Date.now() + 8 * 86_400_000)
         .toISOString().slice(0, 16)}});
-    expect(screen.getByText(/Choose a future expiry/u)).toBeTruthy();
-    expect(screen.getByRole("button", {name: "Issue invitation"})
+    expect(screen.getByText(/Choose a time in the next seven days/u)).toBeTruthy();
+    expect(screen.getByRole("button", {name: "Make the link"})
       .hasAttribute("disabled")).toBe(true);
-    fireEvent.change(screen.getByLabelText("Expires (within seven days)"),
+    fireEvent.change(screen.getByLabelText("Ends (at most seven days from now)"),
       {target: {value: new Date(Date.now() + 86_400_000)
         .toISOString().slice(0, 16)}});
-    fireEvent.click(screen.getByRole("button", {name: "Issue invitation"}));
+    fireEvent.click(screen.getByRole("button", {name: "Make the link"}));
     await waitFor(() => expect(issueInvitation).toHaveBeenCalledOnce());
     expect(issueInvitation.mock.calls.at(0)?.[0].contactBinding).toEqual({
       kind: "email", value: "host@example.invalid"});
     expect(document.body.textContent).not.toContain("x".repeat(43));
     expect(copy).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.click(await screen.findByRole("button", {name: "Copy private link"}));
+      fireEvent.click(await screen.findByRole("button", {name: "Copy the link"}));
     });
     expect(copy).toHaveBeenCalledOnce();
     expect(copy.mock.calls.at(0)?.[0]).toContain(
@@ -122,10 +122,10 @@ it("uncertain save retry unlocks review only at the confirmed revision",
     fireEvent.change(headline, {target: {value: "Updated example"}});
     fireEvent.click(screen.getByRole("button", {name: "Save draft"}));
     fireEvent.click(await screen.findByRole("button", {
-      name: "Retry unchanged request"}));
+      name: "Send it again"}));
     await waitFor(() => expect(screen.getByRole("button", {
-      name: "Mark reviewed"}).hasAttribute("disabled")).toBe(false));
-    fireEvent.click(screen.getByRole("button", {name: "Mark reviewed"}));
+      name: "Approve it"}).hasAttribute("disabled")).toBe(false));
+    fireEvent.click(screen.getByRole("button", {name: "Approve it"}));
     await waitFor(() => expect(api.reviewBlueprint).toHaveBeenCalledOnce());
     expect(vi.mocked(api.reviewBlueprint).mock.calls.at(0)?.[0].expectedRevision)
       .toBe(2);
@@ -140,9 +140,9 @@ it("preserves multiline typing and normalizes lists only on save", async () => {
   view(true);
   await user.click(await screen.findByRole("button", {name: "Open"}));
   const tools = screen.getByLabelText(
-    "Tools that stay in place (one per line)") as HTMLTextAreaElement;
+    "Tools they keep, one per line") as HTMLTextAreaElement;
   const limits = screen.getByLabelText(
-    "Limits to disclose (one per line)") as HTMLTextAreaElement;
+    "What the demo can't do, one per line") as HTMLTextAreaElement;
   await user.type(tools, "Google Forms{Enter}Sheets");
   await user.clear(limits);
   await user.type(limits, "No real messages  {Enter}{Enter}No charges  ");
@@ -155,7 +155,7 @@ it("preserves multiline typing and normalizes lists only on save", async () => {
   expect(sent?.preview.limitations).toEqual(
     ["No real messages", "No charges"]);
   expect(sent?.setupPlan).toEqual({mode: "manual", requirements: [
-    `Review requirements with the ${brand.name} team before creating a form.`]});
+    `Go through what they need with the ${brand.name} team before making a form.`]});
 });
 
 it("saves a reviewed catalog template without stored revision metadata", async () => {
@@ -170,7 +170,7 @@ it("saves a reviewed catalog template without stored revision metadata", async (
     revision: 3, state: "draft"});
   view(true);
   fireEvent.click(await screen.findByRole("button", {name: "Open"}));
-  fireEvent.change(await screen.findByLabelText("Draft form title"),
+  fireEvent.change(await screen.findByLabelText("Name of the form"),
     {target: {value: "Reviewed handoff form"}});
   fireEvent.click(screen.getByRole("button", {name: "Save draft"}));
   await waitFor(() => expect(api.saveBlueprint).toHaveBeenCalledOnce());
@@ -199,7 +199,7 @@ it("shows the host's own form and saves it back unchanged", async () => {
   expect(await screen.findByText("Example sign-up")).toBeTruthy();
   expect(screen.getByText(/2 questions in 1 section/u)).toBeTruthy();
   expect(screen.getByText(/Your level · singleChoice · New, Regular/u)).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Setup steps (one per line)"),
+  fireEvent.change(screen.getByLabelText("Steps, one per line"),
     {target: {value: "Check each question\nPublish when ready"}});
   fireEvent.click(screen.getByRole("button", {name: "Save draft"}));
   await waitFor(() => expect(api.saveBlueprint).toHaveBeenCalledOnce());
@@ -210,9 +210,9 @@ it("shows the host's own form and saves it back unchanged", async () => {
 it("says why there are no invitations instead of loading forever", async () => {
   const {api, view} = fixture();
   view(true);
-  await userEvent.click(await screen.findByRole("button", {name: "New example"}));
-  expect(await screen.findByText("Save this example to invite someone to try it.")).toBeTruthy();
-  expect(screen.queryByText("Loading invitations…")).toBeNull();
+  await userEvent.click(await screen.findByRole("button", {name: "New demo"}));
+  expect(await screen.findByText("Save and approve this demo, then invite someone.")).toBeTruthy();
+  expect(screen.queryByText("Loading the links…")).toBeNull();
   expect(api.listInvitations).not.toHaveBeenCalled();
 });
 
@@ -220,10 +220,10 @@ it("tells a demo check that failed from demos being off", async () => {
   const {api, view} = fixture();
   vi.mocked(api.capability).mockRejectedValueOnce(new Error("Offline"));
   view(true);
-  expect(await screen.findByText(/^Whether demos are available could not be checked/u)).toBeTruthy();
-  expect(screen.queryByText(/has not been enabled/u)).toBeNull();
+  expect(await screen.findByText(/^We couldn't check whether demos work here/u)).toBeTruthy();
+  expect(screen.queryByText(/Demos are switched off here/u)).toBeNull();
   vi.mocked(api.capability).mockResolvedValue({capability: "synthetic_forms_v1", revision: "revision-001",
     evidenceRevision: "evidence-001", enabled: false, templateOptions: []});
   fireEvent.click(screen.getByRole("button", {name: "Try again"}));
-  expect(await screen.findByText(/has not been enabled/u)).toBeTruthy();
+  expect(await screen.findByText(/Demos are switched off here/u)).toBeTruthy();
 });

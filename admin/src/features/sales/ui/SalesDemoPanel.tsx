@@ -37,6 +37,9 @@ const dispositions: Array<{value: DemoDisposition; label: string}> = [
   {value: "retained", label: "Keep the existing tool"},
   {value: "unsupported", label: "Not supported"},
 ];
+const demoStates: Record<DemoBlueprint["state"], string> = {
+  draft: "Not approved yet", reviewed: "Approved", withdrawn: "Withdrawn",
+};
 type FormState = {preview: DemoPreviewCopy;
   review: DemoCapabilityReview; mappings: DemoFieldMapping[];
   setupPlan: DemoSetupPlanInput};
@@ -47,12 +50,12 @@ function editablePlan(plan: DemoBlueprint["setupPlan"]): DemoSetupPlanInput {
   if (plan?.mode === "imported") return {mode: "imported",
     requirements: [...plan.requirements], form: plan.form};
   return {mode: "manual", requirements: plan?.requirements ??
-    [`Review requirements with the ${brand.name} team before creating a form.`]};
+    [`Go through what they need with the ${brand.name} team before making a form.`]};
 }
 function emptyForm(organizerName: string): FormState {
   return {preview: {brandName: organizerName.slice(0, 160), headline: "",
     scenario: "", steps: ["", "", ""], retainedTools: [],
-    limitations: ["Synthetic example only; no real messages or admissions."],
+    limitations: ["Only an example. No real messages are sent and nobody is let in."],
     cta: "Try the example"},
   review: {questionTypes: "manual", branching: "manual",
     requiredFields: "manual", scoringApproval: "manual", uploads: "retained"},
@@ -81,8 +84,8 @@ function validOrigin(): string | null {
 export function SalesDemoWorkspace({organizerId, organizerName, isAdminOwner,
   currentUserUid, api}: {organizerId: string; organizerName: string;
   isAdminOwner: boolean; currentUserUid: string; api?: DemoManagementApi}) {
-  if (!isAdminOwner) return <CatchEmptyState icon="locked" title="Private workflow example" message="An Admin owner can prepare and issue private demos." />;
-  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Private workflow example" message="Private demos require live Admin records. Sample hosts can't issue them." />;
+  if (!isAdminOwner) return <CatchEmptyState icon="locked" title="Private demo" message="Only the owner can make and share private demos." />;
+  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Private demo" message="This works only with real records. Sample hosts can't have a demo." />;
   return <OwnerDemoPanel key={`${currentUserUid}:${organizerId}`}
     organizerId={organizerId} organizerName={organizerName}
     currentUserUid={currentUserUid} api={api} />;
@@ -203,44 +206,41 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
       `#grant=${issued.grantToken}`;
     try {
       await navigator.clipboard.writeText(link);
-      setCopyNotice("Private link copied. Share it only with the intended contact.");
+      setCopyNotice("Link copied. Send it only to the person it is for.");
     } catch {setCopyNotice("The link could not be copied. Try again.");}
   };
 
   const small = {variant: "secondary", size: "sm"} as const;
-  return <CatchSection title="Private workflow example" dividers="none">
+  return <CatchSection title="Private demo" dividers="none">
     <CatchStack gap={28}>
       <CatchStack gap={12}>
-        <CatchText tone="secondary" as="p" variant="body-small">Build a private, synthetic example for {organizerName || "this host"}. No real guests,
-          messages, charges, membership, or publication are changed.</CatchText>
-        {controller.capability.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Checking supported example…</CatchText> : null}
+        <CatchText tone="secondary" as="p" variant="body-small">Make an example that shows {organizerName || "this host"} how it would work for them. Nothing in it is real: no guests, no messages, no payments, and nothing goes public.</CatchText>
+        {controller.capability.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Checking whether demos work here…</CatchText> : null}
         {controller.capability.isError ? <>
-          <CatchText tone="secondary" as="p" variant="body-small" role="alert">Whether demos are available could not be checked, so
-            examples can't be saved yet and their form templates may be missing.</CatchText>
+          <CatchText tone="secondary" as="p" variant="body-small" role="alert">We couldn't check whether demos work here, so you can't save one yet, and form templates may be missing.</CatchText>
           <CatchButton variant="secondary" label="Try again" onPressed={() => void controller.capability.refetch()} />
-        </> : controller.capability.data?.enabled === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">The
-          supported demo capability is unavailable. The demo has not been enabled for this environment.</CatchText> : null}
+        </> : controller.capability.data?.enabled === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Demos are switched off here.</CatchText> : null}
         {controller.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{controller.error}</CatchText> : null}
         {controller.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{controller.notice}</CatchText> : null}
-        {controller.pending ? <CatchButton variant="secondary" label="Retry unchanged request" onPressed={controller.busy ? null : () => void controller.retry()} /> : null}
-        {controller.blueprintExists ? <CatchButton variant="secondary" label="Refresh example and access" onPressed={controller.busy || controller.blueprint.isFetching ? null :
+        {controller.pending ? <CatchButton variant="secondary" label="Send it again" onPressed={controller.busy ? null : () => void controller.retry()} /> : null}
+        {controller.blueprintExists ? <CatchButton variant="secondary" label="Load the latest" onPressed={controller.busy || controller.blueprint.isFetching ? null :
           () => {void controller.blueprint.refetch(); void controller.capability.refetch();}} /> : null}
-        {!sourceCurrent ? <CatchText tone="secondary" as="p" variant="body-small">Current example access is being checked or was denied. Refresh to review it.</CatchText> : null}
+        {!sourceCurrent ? <CatchText tone="secondary" as="p" variant="body-small">We are checking that you may open this demo. If it doesn't open, load the latest.</CatchText> : null}
       </CatchStack>
       {sourceCurrent ? <CatchStack gap={12}>
-        <CatchSection title="Saved examples" dividers="none"
-          {...(controller.blueprintList.isError ? {empty: <CatchErrorState mode="inline" title="Saved examples could not be loaded"
+        <CatchSection title="Saved demos" dividers="none"
+          {...(controller.blueprintList.isError ? {empty: <CatchErrorState mode="inline" title="Saved demos could not be loaded"
             onRetry={() => void controller.blueprintList.refetch()} />} : {})}>
           {controller.blueprintList.data?.rows.map((item) => <CatchIndexRow key={item.blueprintId} title={item.preview.headline} titleVariant="body-small"
-            subtitle={`${item.state} · revision ${item.revision}`}
+            subtitle={demoStates[item.state]}
             trailing={<CatchButton {...small} label="Open" onPressed={locked ? null : () => selectBlueprint(item)} />} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
-          {controller.blueprintList.data?.nextCursor ? <CatchButton {...small} label="More examples" onPressed={locked ? null :
+          {controller.blueprintList.data?.nextCursor ? <CatchButton {...small} label="More demos" onPressed={locked ? null :
             () => controller.nextBlueprintPage(controller.blueprintList.data!.nextCursor!)} /> : null}
-          {controller.blueprintHistory.length ? <CatchButton {...small} label="Previous examples" onPressed={locked ? null : controller.previousBlueprintPage} /> : null}
-          {controller.blueprintHistory.length > 1 ? <CatchButton {...small} label="First examples" onPressed={locked ? null : controller.firstBlueprintPage} /> : null}
-          <CatchButton {...small} label="New example" onPressed={locked || !capabilityReady ? null : beginNew} />
+          {controller.blueprintHistory.length ? <CatchButton {...small} label="Earlier demos" onPressed={locked ? null : controller.previousBlueprintPage} /> : null}
+          {controller.blueprintHistory.length > 1 ? <CatchButton {...small} label="First demos" onPressed={locked ? null : controller.firstBlueprintPage} /> : null}
+          <CatchButton {...small} label="New demo" onPressed={locked || !capabilityReady ? null : beginNew} />
         </CatchStack>
       </CatchStack> : null}
       {selected ? <SalesDemoPartnerSharePanel key={`${currentUserUid}:${organizerId}:${selected.blueprintId}`}
@@ -249,12 +249,10 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
           !controller.blueprint.isError && !dirty && !stale && !controller.busy && !controller.pending}
         onPendingChange={reportSharingPending} onLoadWording={(wording) => edit({...form, preview: {...form.preview, ...wording}})} /> : null}
       {active && sourceCurrent ? <>
-        <CatchSection title={selected ? "Edit example" : "New example"} dividers="none">
+        <CatchSection title={selected ? "Edit the demo" : "New demo"} dividers="none">
           <CatchStack gap={12}>
-            {controller.blueprint.isError ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This blueprint could not
-              be loaded. Choose it again from the list.</CatchText> : null}
-            {stale ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This blueprint changed while you were editing.
-              Review the current version before saving.</CatchText> : null}
+            {controller.blueprint.isError ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This demo could not be loaded. Choose it again from the list.</CatchText> : null}
+            {stale ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Someone changed this demo while you were editing. Look at the latest before you save.</CatchText> : null}
             <BlueprintEditor form={form} edit={edit} templateOptions={controller.capability.data?.templateOptions ?? []}
               readForm={form.setupPlan.mode === "imported" ? form.setupPlan.form :
                 selected?.setupPlan?.mode === "imported" ? selected.setupPlan.form : null}
@@ -262,53 +260,51 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             <CatchStack gap={8} direction="row" wrap>
               <CatchButton label="Save draft" onPressed={locked || !capabilityReady || !previewValid || !setupValid || stale ||
                 selected?.state === "withdrawn" || (controller.blueprintExists && !dirty) ? null : () => void save()} />
-              {selected?.state === "draft" ? <CatchButton variant="secondary" label="Mark reviewed" onPressed={locked || dirty || stale ? null :
+              {selected?.state === "draft" ? <CatchButton variant="secondary" label="Approve it" onPressed={locked || dirty || stale ? null :
                 () => void controller.change("review", selected.blueprintId, formRevision)} /> : null}
-              {selected && selected.state !== "withdrawn" ? <CatchButton variant="secondary" label="Withdraw example" onPressed={locked || dirty || stale ? null :
+              {selected && selected.state !== "withdrawn" ? <CatchButton variant="secondary" label="Withdraw the demo" onPressed={locked || dirty || stale ? null :
                 () => void controller.change("withdraw", selected.blueprintId, formRevision)} /> : null}
             </CatchStack>
           </CatchStack>
         </CatchSection>
-        {selected?.state === "reviewed" && !dirty ? <CatchSection title="Issue private invitation" dividers="none">
+        {selected?.state === "reviewed" && !dirty ? <CatchSection title="Invite someone" dividers="none">
           <CatchStack gap={12}>
-            <CatchText tone="secondary" as="p" variant="body-small">An unbound link shows the preview only. Interactive access requires
-              an intended email or verified phone.</CatchText>
-            <CatchField recipe="select" title="Who may try it?" value={contactKind} inputMode={locked ? "inactive" : "editable"}
+            <CatchText tone="secondary" as="p" variant="body-small">Anyone with a preview link can look. To try it, they sign in with the email or phone you enter here.</CatchText>
+            <CatchField recipe="select" title="What may they do?" value={contactKind} inputMode={locked ? "inactive" : "editable"}
               onChanged={(value) => setContactKind((value ?? "") as typeof contactKind)}
-              {...selectChoices([{value: "preview", label: "Preview only"}, {value: "email", label: "Verified email"}, {value: "phone", label: "Verified phone"}])} />
-            {contactKind !== "preview" ? <CatchField recipe="input" title={contactKind === "email" ? "Intended email" : "Intended phone (+country code)"}
+              {...selectChoices([{value: "preview", label: "Only look"}, {value: "email", label: "Try it, with their email"}, {value: "phone", label: "Try it, with their phone"}])} />
+            {contactKind !== "preview" ? <CatchField recipe="input" title={contactKind === "email" ? "Their email" : "Their phone, with the country code"}
               keyboardType={contactKind === "email" ? "emailAddress" : "phone"} value={contactValue} onChanged={setContactValue}
               inputMode={locked ? "inactive" : "editable"} /> : null}
-            <CatchMomentField label="Expires (within seven days)" value={expiresAt} onChanged={locked ? null : setExpiresAt} />
-            {expiresAt && !expiryValid ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Choose a future expiry within seven days.</CatchText> : null}
-            <CatchField recipe="select" title="Maximum trial sessions" value={sessionCap} onChanged={(value) => setSessionCap(value ?? "")}
+            <CatchMomentField label="Ends (at most seven days from now)" value={expiresAt} onChanged={locked ? null : setExpiresAt} />
+            {expiresAt && !expiryValid ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Choose a time in the next seven days.</CatchText> : null}
+            <CatchField recipe="select" title="How many times they can try it" value={sessionCap} onChanged={(value) => setSessionCap(value ?? "")}
               inputMode={locked ? "inactive" : "editable"}
               {...selectChoices([{value: "1", label: "One"}, {value: "2", label: "Two"}, {value: "3", label: "Three"}])} />
-            <CatchButton label="Issue invitation" onPressed={locked || !expiryValid || (contactKind !== "preview" && !contactValue.trim()) ? null : () => void issue()} />
+            <CatchButton label="Make the link" onPressed={locked || !expiryValid || (contactKind !== "preview" && !contactValue.trim()) ? null : () => void issue()} />
           </CatchStack>
         </CatchSection> : null}
-        <CatchSection title="Invitations" dividers="none"
-          {...(controller.invitationList.isError ? {empty: <CatchErrorState mode="inline" title="Invitations could not be loaded"
+        <CatchSection title="Links you made" dividers="none"
+          {...(controller.invitationList.isError ? {empty: <CatchErrorState mode="inline" title="The links could not be loaded"
             onRetry={() => void controller.invitationList.refetch()} />} : {})}
-          {...(controller.invitationList.isLoading ? {note: "Loading invitations…"} :
+          {...(controller.invitationList.isLoading ? {note: "Loading the links…"} :
             controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
-              {note: selected ? "Nobody has been invited to try this example." : "Save this example to invite someone to try it."})}>
+              {note: selected ? "No one has a link to this demo yet." : "Save and approve this demo, then invite someone."})}>
           {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="body-small"
-            title={item.revoked ? "Revoked invitation" : "Active invitation"}
-            subtitle={`Expires ${monthDayTime(item.expiresAt, readerTimeZone)} · ${item.sessionCount}/${item.sessionCap} sessions`}
-            {...(!item.revoked ? {trailing: <CatchButton {...small} label="Revoke" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
+            title={item.revoked ? "Link taken back" : "Link that works"}
+            subtitle={`Ends ${monthDayTime(item.expiresAt, readerTimeZone)} · tried ${item.sessionCount} of ${item.sessionCap} times`}
+            {...(!item.revoked ? {trailing: <CatchButton {...small} label="Take it back" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
-          {controller.invitationList.data?.nextCursor ? <CatchButton {...small} label="More invitations" onPressed={locked ? null :
+          {controller.invitationList.data?.nextCursor ? <CatchButton {...small} label="More links" onPressed={locked ? null :
             () => controller.nextInvitationPage(controller.invitationList.data!.nextCursor!)} /> : null}
-          {controller.invitationHistory.length ? <CatchButton {...small} label="Previous invitations" onPressed={locked ? null : controller.previousInvitationPage} /> : null}
-          {controller.invitationHistory.length > 1 ? <CatchButton {...small} label="First invitations" onPressed={locked ? null : controller.firstInvitationPage} /> : null}
+          {controller.invitationHistory.length ? <CatchButton {...small} label="Earlier links" onPressed={locked ? null : controller.previousInvitationPage} /> : null}
+          {controller.invitationHistory.length > 1 ? <CatchButton {...small} label="First links" onPressed={locked ? null : controller.firstInvitationPage} /> : null}
         </CatchStack>
-        {controller.issuedGrant ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Invitation issued.
-          The private link is available here until you leave this view.</CatchText> : null}
-        {controller.issuedGrant && validOrigin() ? <CatchButton variant="secondary" label="Copy private link" onPressed={locked ? null : () => void copyLink()} /> : null}
+        {controller.issuedGrant ? <CatchText tone="secondary" as="p" variant="body-small" role="status">The link is ready. Copy it now: you can't see it again after you leave this page.</CatchText> : null}
+        {controller.issuedGrant && validOrigin() ? <CatchButton variant="secondary" label="Copy the link" onPressed={locked ? null : () => void copyLink()} /> : null}
         {controller.issuedGrant && !validOrigin() ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">
-          Public site origin is unavailable; link copying is disabled.</CatchText> : null}
+          The link can't be made here, because this page doesn't know the website's address.</CatchText> : null}
         {copyNotice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{copyNotice}</CatchText> : null}
       </> : null}
     </CatchStack>
@@ -319,7 +315,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
 function ReadFormOutline({form}: {form: DemoReadForm}) {
   const questions = form.sections.flatMap((section) => section.questions);
   return <CatchStack gap={4}>
-    <CatchText as="p" variant="body">{form.title || "Untitled form"}</CatchText>
+    <CatchText as="p" variant="body">{form.title || "Form without a name"}</CatchText>
     <CatchText as="p" variant="body-small" tone="secondary">
       {questions.length} {questions.length === 1 ? "question" : "questions"} in {form.sections.length}{" "}
       {form.sections.length === 1 ? "section" : "sections"}. It becomes a private draft when the host claims;
@@ -343,16 +339,15 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     preview: {...form.preview, ...patch}});
   return <CatchStack gap={12}>
     <CatchText as="h4" variant="label-action">After the sample</CatchText>
-    <CatchText tone="secondary" as="p" variant="body-small">This plan is reviewed separately. It never publishes a form or copies
-      sample answers into a real form.</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">What happens once they say yes. It never makes a form public, and no example answers end up in a real form.</CatchText>
     <CatchField
       recipe="select"
-      title="Setup approach"
+      title="How their form is made"
       value={form.setupPlan.mode}
       inputMode={disabled ? "inactive" : "editable"}
-      {...selectChoices([{value: "manual", label: "Manual handoff"},
-        {value: "template", label: "Prepare a reviewed form template"},
-        ...(readForm ? [{value: "imported", label: "Rebuild the host's own form"}] : [])])}
+      {...selectChoices([{value: "manual", label: "By hand, with our team"},
+        {value: "template", label: "From one of our templates"},
+        ...(readForm ? [{value: "imported", label: "A copy of their own form"}] : [])])}
       onChanged={(value) => edit({...form, setupPlan: (value ?? "") === "template" ?
         {mode: "template", requirements: form.setupPlan.requirements,
           templateId: "", title: ""} :
@@ -364,7 +359,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     {form.setupPlan.mode === "template" ? <>
       <CatchField
         recipe="select"
-        title="Reviewed form template"
+        title="Template"
         inputMode={disabled ? "inactive" : "editable"}
         value={form.setupPlan.templateId}
         {...selectChoices([{value: "", label: "Choose a template"},
@@ -377,7 +372,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
       />
       <CatchField
         recipe="input"
-        title="Draft form title"
+        title="Name of the form"
         inputMode={disabled ? "inactive" : "editable"}
         value={form.setupPlan.title}
         onChanged={(title) => {
@@ -388,17 +383,17 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     </> : null}
     <CatchField
       recipe="input"
-      title="Setup steps (one per line)"
+      title="Steps, one per line"
       maxLines={3}
       inputMode={disabled ? "inactive" : "editable"}
       value={lines(form.setupPlan.requirements)}
       onChanged={(value) => edit({...form, setupPlan: {...form.setupPlan,
         requirements: splitLines(value)}})}
     />
-    <CatchText tone="secondary" as="p" variant="body-small">Up to twelve steps, 160 characters each. Manual handoff needs at least one.</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">At most twelve steps, 160 characters each. By hand needs at least one.</CatchText>
     <CatchField
       recipe="input"
-      title="Host name in preview"
+      title="Their name in the demo"
       value={form.preview.brandName}
       onChanged={(brandName) => setPreview({brandName})}
       inputMode={disabled ? "inactive" : "editable"}
@@ -412,7 +407,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     />
     <CatchField
       recipe="input"
-      title="Scenario"
+      title="The story"
       maxLines={2}
       value={form.preview.scenario}
       onChanged={(scenario) => setPreview({scenario})}
@@ -421,7 +416,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     {form.preview.steps.map((step, index) => <CatchField
       recipe="input"
       key={index}
-      title={`Synthetic step ${index + 1}`}
+      title={`Step ${index + 1}`}
       value={step}
       onChanged={(value) => setPreview({steps: form.preview.steps.map(
         (part, at) => at === index ? value : part)})}
@@ -429,7 +424,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     />)}
     <CatchField
       recipe="input"
-      title="Tools that stay in place (one per line)"
+      title="Tools they keep, one per line"
       maxLines={3}
       value={lines(form.preview.retainedTools)}
       inputMode={disabled ? "inactive" : "editable"}
@@ -437,7 +432,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     />
     <CatchField
       recipe="input"
-      title="Limits to disclose (one per line)"
+      title="What the demo can't do, one per line"
       maxLines={3}
       value={lines(form.preview.limitations)}
       inputMode={disabled ? "inactive" : "editable"}
@@ -445,12 +440,12 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
     />
     <CatchField
       recipe="input"
-      title="Try button text"
+      title="Words on the button"
       value={form.preview.cta}
       onChanged={(cta) => setPreview({cta})}
       inputMode={disabled ? "inactive" : "editable"}
     />
-    <CatchText as="h4" variant="label-action">Form capability review</CatchText>
+    <CatchText as="h4" variant="label-action">What works in our forms</CatchText>
     {reviewAreas.map(([area, label]) => <CatchField
       recipe="select"
       key={area}
@@ -461,18 +456,18 @@ function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {for
       onChanged={(value) => edit({...form,
         review: {...form.review, [area]: (value ?? "") as DemoDisposition}})}
     />)}
-    <CatchText as="h4" variant="label-action">Field mapping</CatchText>
+    <CatchText as="h4" variant="label-action">Their fields and ours</CatchText>
     {form.mappings.map((mapping, index) => <CatchStack key={index} gap={12}>
-      <CatchField recipe="input" title={`Source field ${index + 1}`} value={mapping.sourceField} inputMode={disabled ? "inactive" : "editable"}
+      <CatchField recipe="input" title={`Their field ${index + 1}`} value={mapping.sourceField} inputMode={disabled ? "inactive" : "editable"}
         onChanged={(sourceField) => edit({...form, mappings: form.mappings.map((part, at) => at === index ? {...part, sourceField} : part)})} />
-      <CatchField recipe="input" title={`${brand.name} field ${index + 1} (if supported)`} value={mapping.catchField ?? ""} inputMode={disabled ? "inactive" : "editable"}
+      <CatchField recipe="input" title={`Our field ${index + 1} (if there is one)`} value={mapping.catchField ?? ""} inputMode={disabled ? "inactive" : "editable"}
         onChanged={(catchField) => edit({...form, mappings: form.mappings.map((part, at) => at === index ? {...part, catchField: catchField || null} : part)})} />
-      <CatchField recipe="select" title={`Mapping outcome ${index + 1}`} value={mapping.disposition} inputMode={disabled ? "inactive" : "editable"}
+      <CatchField recipe="select" title={`How field ${index + 1} carries over`} value={mapping.disposition} inputMode={disabled ? "inactive" : "editable"}
         {...selectChoices(dispositions)}
         onChanged={(value) => edit({...form, mappings: form.mappings.map((part, at) => at === index ? {...part, disposition: (value ?? "") as DemoDisposition} : part)})} />
-      <CatchButton variant="secondary" label="Remove mapping" onPressed={disabled ? null : () => edit({...form, mappings: form.mappings.filter((_, at) => at !== index)})} />
+      <CatchButton variant="secondary" label="Remove this field" onPressed={disabled ? null : () => edit({...form, mappings: form.mappings.filter((_, at) => at !== index)})} />
     </CatchStack>)}
-    <CatchButton variant="secondary" label="Add field mapping" onPressed={disabled || form.mappings.length >= 30 ? null : () => edit({...form,
+    <CatchButton variant="secondary" label="Add a field" onPressed={disabled || form.mappings.length >= 30 ? null : () => edit({...form,
       mappings: [...form.mappings, {sourceField: "", catchField: null, disposition: "manual"}]})} />
   </CatchStack>;
 }
@@ -494,22 +489,21 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
   const blocked = operationPending || c.busy || !!c.ticket;
   if (!props.parentAccessCurrent) return null;
   const small = {variant: "secondary", size: "sm"} as const;
-  return <CatchSection title="Share a preview with the assigned partner" dividers="none">
+  return <CatchSection title="Show it to their referral partner" dividers="none">
     <CatchStack gap={12}>
-      <CatchText tone="secondary" as="p" variant="body-small">Blueprint approval and partner assignment do not share this preview. Review this exact recipient and composition before sharing.</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">The partner can't see this demo until you share it here. Check who it goes to and every word first.</CatchText>
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
-      <CatchButton variant="secondary" label="Refresh sharing scope" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />
-      {c.ticket ? <CatchButton variant="secondary" label="Retry unchanged sharing action" onPressed={operationPending || c.busy || !value ? null : () => void c.retry()} /> : null}
-      {!value ? refused ? <CatchEmptyState icon="locked" title="A current accepted partner and reviewed canonical preview are required." /> :
-        c.query.isError ? <CatchErrorState mode="inline" title="Partner sharing could not be loaded"
+      <CatchButton variant="secondary" label="Check the partner again" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />
+      {c.ticket ? <CatchButton variant="secondary" label="Send it again" onPressed={operationPending || c.busy || !value ? null : () => void c.retry()} /> : null}
+      {!value ? refused ? <CatchEmptyState icon="locked" title="You can share it once a partner has accepted this host and the demo is approved." /> :
+        c.query.isError ? <CatchErrorState mode="inline" title="This could not be loaded"
           onRetry={operationPending || c.busy ? null : () => void c.refresh()} /> :
-          <CatchText as="p" variant="body-small" role="status">Checking the assigned partner and preview…</CatchText> : <>
+          <CatchText as="p" variant="body-small" role="status">Checking who the partner is…</CatchText> : <>
         <CatchMetaRow columns={2} entries={[
-          {label: "Recipient account", value: value.partnerUid},
-          {label: "Assignment revision", value: String(value.assignmentRevision)},
-          {label: "Preview fingerprint", value: value.previewHash, wide: true},
-          {label: "Current sharing", value: value.sharingCurrent ? `Active until ${value.expiresAt}` : value.sharingState, wide: true},
+          {label: "Partner's account", value: value.partnerUid},
+          
+          {label: "Can they see it?", value: value.sharingCurrent && value.expiresAt ? `Yes, until ${monthDayTime(value.expiresAt, readerTimeZone)}` : "No"},
         ]} />
         <CatchText as="h3" variant="title-row">{value.preview.headline}</CatchText>
         <CatchText tone="secondary" as="p" variant="body-small">{value.preview.scenario}</CatchText>
@@ -519,22 +513,22 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
         <CatchText tone="secondary" as="p" variant="body-small">{value.preview.cta}</CatchText>
         <CatchMomentField label="Share until" value={expires}
           onChanged={blocked ? null : (v) => {setExpires(v); setReviewKey(null);}} />
-        <CatchText tone="secondary" as="p" variant="body-small">Latest allowed expiry: {value.maximumExpiresAt}. No invitation, send authority or organizer control is granted.</CatchText>
-        <CatchCheckboxInput label="I approve this exact synthetic preview for this assigned partner" value={!!key && reviewKey === key}
+        <CatchText tone="secondary" as="p" variant="body-small">At the latest {monthDayTime(value.maximumExpiresAt, readerTimeZone)}. They can only look and suggest words; they can't invite the host or change anything.</CatchText>
+        <CatchCheckboxInput label="I checked every word and that this is the right partner" value={!!key && reviewKey === key}
           onChanged={blocked ? null : (checked) => setReviewKey(checked ? key : null)} />
         <CatchStack gap={8} direction="row" wrap>
-          <CatchButton label="Share this preview" onPressed={blocked || !key || reviewKey !== key || !expires || !expiryValid ? null : () => {
+          <CatchButton label="Share it" onPressed={blocked || !key || reviewKey !== key || !expires || !expiryValid ? null : () => {
             setReviewKey(null); void c.share("share", expires);}} />
-          <CatchButton variant="secondary" label="Withdraw partner sharing" onPressed={blocked || value.sharingState === "none" || !key || reviewKey !== key ? null : () => {
+          <CatchButton variant="secondary" label="Stop sharing" onPressed={blocked || value.sharingState === "none" || !key || reviewKey !== key ? null : () => {
             setReviewKey(null); void c.share("withdraw", null);}} />
         </CatchStack>
         {value.proposedWording ? <>
-          <CatchText as="h3" variant="title-row">Pending partner wording</CatchText>
+          <CatchText as="h3" variant="title-row">Words the partner suggests</CatchText>
           <CatchText tone="secondary" as="p" variant="body-small">{value.proposedWording.headline}</CatchText>
           <CatchText tone="secondary" as="p" variant="body-small">{value.proposedWording.scenario}</CatchText>
           <CatchText tone="secondary" as="p" variant="body-small">{value.proposedWording.cta}</CatchText>
-          <CatchButton variant="secondary" label="Load proposal into draft editor" onPressed={blocked ? null : () => props.onLoadWording(value.proposedWording!)} />
-          <CatchText tone="secondary" as="p" variant="body-small">Loading edits does not approve them. Save and review the new blueprint, then explicitly share it again.</CatchText>
+          <CatchButton variant="secondary" label="Use these words in the demo" onPressed={blocked ? null : () => props.onLoadWording(value.proposedWording!)} />
+          <CatchText tone="secondary" as="p" variant="body-small">This only fills them in above. Save and approve the demo, then share it again.</CatchText>
         </> : null}
       </>}
     </CatchStack>

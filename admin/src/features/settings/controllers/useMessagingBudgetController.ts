@@ -123,7 +123,7 @@ export function useMessagingBudgetController({
   const review = useCallback(async () => {
     if (!scope.organizerId.trim() || !scope.eventId.trim() ||
         !scope.senderId.trim()) {
-      onError("Enter the organizer, event, and sender identifiers.");
+      onError("Enter the organizer, the event and the sender.");
       return false;
     }
     const payload = normalizedScope(scope);
@@ -135,13 +135,12 @@ export function useMessagingBudgetController({
       decisionRetry.current = null;
       stagingRetry.current = null;
       onError(null);
-      onNotice("Current messaging setup loaded. No authority was granted.");
       return true;
     } catch (error) {
-      onError(errorText(error, "The messaging setup could not be loaded. Try again."));
+      onError(errorText(error, "This event couldn't be checked. Try again."));
       return false;
     }
-  }, [onError, onNotice, reviewMutation, scope]);
+  }, [onError, reviewMutation, scope]);
 
   const decisionDisabledReason = decisionBlocker({
     reviewResult,
@@ -154,7 +153,7 @@ export function useMessagingBudgetController({
 
   const decide = useCallback(async () => {
     if (!reviewResult || decisionDisabledReason) {
-      onError(decisionDisabledReason ?? "Review the current setup first.");
+      onError(decisionDisabledReason ?? "Check the event first.");
       return false;
     }
     const review = reviewResult.review;
@@ -192,10 +191,10 @@ export function useMessagingBudgetController({
       decisionRetry.current = null;
       stagingRetry.current = null;
       onError(null);
-      onNotice("Finance decision recorded. It grants no spending authority.");
+      onNotice("Decision saved. It changes nothing until you put the limits in place.");
       return true;
     } catch (error) {
-      onError(errorText(error, "The decision was not confirmed. Try again; the same decision is recorded once."));
+      onError(errorText(error, "We couldn't confirm the decision. Try again: it can't be saved twice."));
       return false;
     } finally {
       endOperation(operation);
@@ -221,7 +220,7 @@ export function useMessagingBudgetController({
   const stage = useCallback(async () => {
     const currentDecision = reviewResult?.decision;
     if (!currentDecision || stageDisabledReason) {
-      onError(stageDisabledReason ?? "Record an approval first.");
+      onError(stageDisabledReason ?? "Approve the limits first.");
       return false;
     }
     const withoutRequestId = {
@@ -243,10 +242,10 @@ export function useMessagingBudgetController({
       setStagedResult(response);
       stagingRetry.current = null;
       onError(null);
-      onNotice("Approved ceilings staged in paused status. No worker was activated.");
+      onNotice("The limits are in place, switched off. This sender sends nothing until an engineer switches them on.");
       return true;
     } catch (error) {
-      onError(errorText(error, "Staging the ceilings was not confirmed. Try again; it is applied once."));
+      onError(errorText(error, "We couldn't confirm the limits. Try again: they can't be added twice."));
       return false;
     } finally {
       endOperation(operation);
@@ -310,28 +309,28 @@ function decisionBlocker({
   senderDayLimit: number | null;
   validUntil: string | null;
 }): string | null {
-  if (!reviewResult) return "Review the current setup first.";
+  if (!reviewResult) return "Check the event first.";
   const review = reviewResult.review;
   if (!review.sender || review.budgets.kind !== "reviewed") {
-    return "The selected sender has no reviewable budget source.";
+    return "This sender can't be given limits. Check who sends it.";
   }
-  if (!decisionNote.trim()) return "Add a finance review note.";
+  if (!decisionNote.trim()) return "Add a note: why you decided this.";
   if (decisionKind !== "approve") return null;
   if (review.sender.availability !== "eligible") {
-    return "Approval requires an eligible sender.";
+    return "This sender can't send now, so the limits can't be approved.";
   }
   if (review.runtime.appliesToPurpose &&
       (review.runtime.status !== "configured" || !review.runtime.selected)) {
-    return "Approval requires this route to be selected in the current runtime.";
+    return "Messages for this event don't go out this way, so the limits can't be approved.";
   }
   if (!eventLimit || !senderDayLimit) {
-    return "Enter event and sender-day ceilings above zero.";
+    return "Enter both limits, each above zero.";
   }
   const validUntilMs = Date.parse(validUntil ?? "");
   if (!Number.isSafeInteger(validUntilMs) ||
       validUntilMs <= review.completedAt ||
       validUntilMs > review.runtime.eventEnd + 24 * 60 * 60 * 1000) {
-    return "Expiry must be after review and no later than 24 hours after the event.";
+    return "The approval must end in the future, at most 24 hours after the event.";
   }
   return null;
 }
@@ -341,9 +340,9 @@ function stagingBlocker(
   stagingNote: string
 ): string | null {
   if (reviewResult?.decision?.decisionStatus !== "approved") {
-    return "A current approved decision is required.";
+    return "Approve the limits first.";
   }
-  if (!stagingNote.trim()) return "Add a staging note.";
+  if (!stagingNote.trim()) return "Add a note.";
   return null;
 }
 

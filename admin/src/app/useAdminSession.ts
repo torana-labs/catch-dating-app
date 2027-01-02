@@ -42,7 +42,7 @@ export function useAdminSession(mode: DataMode) {
       if (epoch.current !== currentEpoch) return;
       setSession({
         user, roles: [], epoch: currentEpoch, resolved: true,
-        error: "Unable to read admin claims for this Firebase session.",
+        error: "We couldn't check what you may open. Try again.",
       });
     }
   }, []);

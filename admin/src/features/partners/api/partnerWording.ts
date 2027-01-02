@@ -17,7 +17,7 @@ export async function readPartnerWording(grant: PartnerWordingGrant): Promise<Pa
     {grantId: grant.grantId, expectedGrantRevision: grant.revision})).data;
   if (!validate(value) || value.grantId !== grant.grantId || value.revision !== grant.revision ||
       value.organizerId !== grant.organizerId) {
-    throw new Error("This wording could not be checked. Refresh partner access, then open it again.");
+    throw new Error("This wording could not be checked. Load the latest, then open it again.");
   }
   return value;
 }

@@ -42,15 +42,15 @@ export function useSalesDemoPartnerReviewController({actorUid, organizerId, blue
     try {
       await mutation.mutateAsync(work);
       if (start !== epoch.current || !reads.current.session()) return false;
-      pending.current = null; setTicket(null); setNotice("Confirmed. Refreshing current review."); void refresh(); return true;
+      pending.current = null; setTicket(null); setNotice("Done."); void refresh(); return true;
     } catch (failure) {
       if (start !== epoch.current) return false;
       const code = failure && typeof failure === "object" && "code" in failure ? String(failure.code).replace(/^functions\//u, "") : "";
       const definitive = ["aborted", "invalid-argument", "permission-denied", "unauthenticated", "failed-precondition",
         "already-exists", "not-found", "resource-exhausted"].includes(code);
       if (definitive) {pending.current = null; setTicket(null); void refresh();}
-      setError(definitive ? "The action was rejected. Refresh and review current access." :
-        "The action was not confirmed. Retry the unchanged request to recover it."); return false;
+      setError(definitive ? "That was refused and nothing changed. Load the latest, then try again." :
+        "We couldn't confirm that it worked. Send it again: it can't happen twice."); return false;
     } finally {if (start === epoch.current) {setBusy(false); mutation.reset();} endOperation(lease);}
   };
   const submit = (work: Work) => pending.current ? Promise.resolve(false) : run(work);

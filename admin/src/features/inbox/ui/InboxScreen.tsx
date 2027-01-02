@@ -22,7 +22,8 @@ import {
   type CatchTableColumn,
 } from "@catch/web-ui";
 import {Fragment, useMemo, useState, type ReactNode} from "react";
-import {launchMarkets} from "../../../shared/config/launchMarkets";
+import {displayAdminCode} from "../../../shared/ui/adminPresentation";
+import {launchMarkets, marketLabel} from "../../../shared/config/launchMarkets";
 import {
   defaultListingCohortId,
   listingFormatLabel,
@@ -47,6 +48,7 @@ import {
   emptyListingEventForm,
   eventCheckReasons,
   eventPlatformLabel,
+  listingGapLabel,
   listingEventChecklistItems,
   listingEventPublishRequest,
   needsMapLocation,
@@ -416,12 +418,12 @@ const checklistItems: Array<[keyof Checklist, string]> = [
   ["identityReviewed", `This is one real organizer, not one ${brand.name} already lists`],
   ["surfaceInventoryReviewed", "Every link belongs to this organizer"],
   ["ownerSafeCopyReviewed", "The description is fit to show the organizer"],
-  ["marketScopeReviewed", "They run events in the chosen market"],
+  ["marketScopeReviewed", "They run events in the chosen city"],
   ["mediaRightsReviewed", "No image or copy is used without the right to"],
-  ["crawlDisabledReviewed", "Crawling stays off for this page"],
-  ["claimTargetReviewed", "Claim target is present and owner-safe"],
-  ["takedownPathReviewed", "Takedown path is available"],
-  ["impersonationReviewed", "Identity does not impersonate another organizer"],
+  ["crawlDisabledReviewed", "We don't read their pages on our own for this one"],
+  ["claimTargetReviewed", "The organizer can claim the page, and it is fit for them to see"],
+  ["takedownPathReviewed", "The page says how to ask us to take it down"],
+  ["impersonationReviewed", "It doesn't pretend to be someone else"],
 ];
 // What a reviewer also confirms for a listing Catch sourced itself (a nomination or discovery).
 const programmaticChecklistItems: Array<[keyof Checklist, string]> = [
@@ -448,7 +450,7 @@ function formatChoices(label: string, formats: ReadonlySet<ListingFormat>, onCha
 const cohortPattern = /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/u;
 const possibleDuplicateGap = "possible_duplicate_organizer";
 const bandLabels: Record<string, string> = {
-  match: "Likely the same", probable: "Probably the same", review: "Possibly the same", low: "Weak overlap",
+  match: "Likely the same", probable: "Probably the same", review: "Possibly the same", low: "Probably not the same",
 };
 
 /** The duplicate check's "likely" and "probably the same" organizers, which block approval until each is confirmed different. */
@@ -467,7 +469,7 @@ function DuplicateCheck({review}: {review: ListingReview}) {
     return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="body-small" />;
   }
   const scope = `${check.organizersCompared} published organizer${check.organizersCompared === 1 ? "" : "s"}` +
-    (check.citySlug ? ` in ${check.citySlug}` : " across every city");
+    (check.citySlug ? ` in ${marketLabel(check.citySlug)}` : " across every city");
   const truncated = check.truncated ? " Only the first ones were compared, so search Organizers too." : "";
   if (!review.listing.gaps.includes(possibleDuplicateGap) || check.candidates.length === 0) {
     return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="body-small" />;
@@ -520,7 +522,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
     note.trim().length >= 10 && items.every(([key]) => checklist[key]) && formatsReady && (!cohort || cohortPattern.test(cohort)) &&
     duplicatesResolved);
   const chosenFormats = listingFormats.filter((format) => formats.has(format));
-  const markets = [{value: "", label: "Choose a launch market"},
+  const markets = [{value: "", label: "Choose a city"},
     ...launchMarkets.map((market) => ({value: market.id as string, label: market.label as string}))];
   return (
     <CatchSheet open onClose={onClose} title={`Review ${review.listing.name ?? "listing"}`} subtitle="Inbox"
@@ -538,20 +540,20 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             ...(review.listing.description ? [{label: "About", value: review.listing.description, wide: true}] : []),
             {label: "Upcoming events", value: String(review.listing.eventCount)},
             {label: "Pages read", value: `${review.listing.fetchedPageCount} of ${review.listing.pageCount}`},
-            ...(review.listing.gaps.length ? [{label: "To check", value: `${review.listing.gaps.join(", ")}.${review.listing.researchNeeded ? " Research is still needed." : ""}`,
+            ...(review.listing.gaps.length ? [{label: "To check", value: `${review.listing.gaps.map(listingGapLabel).join(", ")}.${review.listing.researchNeeded ? " Research is still needed." : ""}`,
               tone: "warning" as const, wide: true}] : []),
-            ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open market or wait.`,
+            ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open city or wait.`,
               tone: "warning" as const, wide: true}] : []),
           ]} />
-          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="body-small" subtitle={link.url} href={link.url} />)}
+          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={displayAdminCode(link.platform)} titleVariant="body-small" subtitle={link.url} href={link.url} />)}
         </CatchSection>
         <DuplicateCheck review={review} />
         {canApprove ? (
           <CatchStack gap={12}>
             <CatchField recipe="input" title="Organizer name" maxLength={120} value={name} onChanged={setName} />
-            <CatchField recipe="input" title="Public page slug" maxLength={64} value={publicSlug}
+            <CatchField recipe="input" title="Page address" maxLength={64} value={publicSlug}
               onChanged={(value) => setPublicSlug(value.trim().toLowerCase())} />
-            <CatchField recipe="select" title="Launch market" value={marketId} values={markets.map((entry) => entry.value)}
+            <CatchField recipe="select" title="City" value={marketId} values={markets.map((entry) => entry.value)}
               itemLabelBuilder={(value) => markets.find((entry) => entry.value === value)?.label ?? value}
               onChanged={(value) => setMarketId(value ?? "")} />
             <CatchField recipe="select" title="Organizer type" value={organizerType} values={organizerTypes.map((entry) => entry.value)}
@@ -560,10 +562,10 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             {formatChoices(programmatic ? `Formats (at least one, at most ${maxListingFormats})` : `Formats (at most ${maxListingFormats})`,
               formats, setFormats)}
             {programmatic ? <>
-              <CatchField recipe="input" title="Listing cohort" maxLength={64} value={cohortId}
+              <CatchField recipe="input" title="Group for reports" maxLength={64} value={cohortId}
                 onChanged={(value) => setCohortId(value.trim().toLowerCase())}
                 helperText={cohort && !cohortPattern.test(cohort) ? "Lowercase letters, numbers and hyphens, like pilot-indore-1." :
-                  "Tags the organizer for cohort reports and withdrawal. Leave empty for none."} />
+                  "Lets us count this group, and take it down together. Leave it empty for none."} />
               {cohort ? <CatchCheckboxInput label="Open Sales work for it now" value={openSales} onChanged={setOpenSales} /> : null}
             </> : null}
             {duplicates.map((candidate) => <CatchCheckboxInput key={candidate.organizerId}
@@ -580,7 +582,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             <CatchField recipe="input" title="Review note" maxLines={3} maxLength={500} value={note} onChanged={setNote}
               helperText="What you checked, in at least ten characters." />
           </CatchStack>
-        ) : <CatchEmptyState icon="locked" title="Approving needs an ops or owner role" />}
+        ) : <CatchEmptyState icon="locked" title="Only Ops or the owner can approve" />}
       </CatchStack>
     </CatchSheet>
   );

@@ -176,7 +176,7 @@ export function followsLegacyConnections(policy: RoutingPolicy,
     (policy.countryIsoCode ?? null) === null;
 }
 export const legacyFormFeeLabel =
-  "Each organizer's own payment connection, in its mode (no app policy yet)";
+  "Each organizer's own payment account, as they connected it";
 
 /**
  * A market without a saved policy follows the default for every market.
@@ -235,8 +235,8 @@ export function requiredConfirmations(policy: RoutingPolicy,
       confirmations.push({id: `${purpose}.off`, purpose,
         phrase: `${label} off`,
         reason: `${routingPurposeLabels[purpose]} will stop taking ` +
-          "automatic payments for every organizer " +
-          `${market ? `in ${market} ` : ""}without their own override.`});
+          "payments for every organizer " +
+          `${market ? `in ${market} ` : ""}without a setting of their own. Countries with their own setting don't change.`});
     }
     if (enabled && after.mode === "live" && !wasLive) {
       confirmations.push({id: `${purpose}.live`, purpose,
@@ -250,8 +250,7 @@ export function requiredConfirmations(policy: RoutingPolicy,
         reason: `${routingPurposeLabels[purpose]} will be collected on ` +
           `${brand.name}'s platform account and split through ` +
           `${providersText(option)}. Split payments stay unavailable until ` +
-          "platform commercial terms are saved and the platform account is " +
-          "set up."});
+          "the platform terms are saved and that account is set up."});
     }
   }
   return confirmations;

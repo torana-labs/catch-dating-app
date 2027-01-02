@@ -68,7 +68,7 @@ export function useSalesPartnerWordingController(actorUid: string, organizerId: 
         setError(refusal(codeOf(failure), failure));
       } else {
         setUnconfirmed(true);
-        setError("We couldn't confirm the change. Retry the same request: it can't happen twice.");
+        setError("We couldn't confirm the change. Send it again: it can't happen twice.");
       }
       return false;
     } finally {

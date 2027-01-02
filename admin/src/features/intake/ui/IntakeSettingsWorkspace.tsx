@@ -13,7 +13,7 @@ import {
   type CatchBadgeTone,
 } from "@catch/web-ui";
 import {useState} from "react";
-import {launchMarkets} from "../../../shared/config/launchMarkets";
+import {launchMarkets, marketLabel} from "../../../shared/config/launchMarkets";
 import type {SupplyIntakePolicy} from "../api/supplyIntakePolicyRepository";
 import type {ListingProgramController} from "../controllers/useListingProgramController";
 import type {SupplyIntakePolicyController} from "../controllers/useSupplyIntakePolicyController";
@@ -134,7 +134,7 @@ function PauseDialog({model, onClose}: {model: IntakeListingProgramModel; onClos
     <CatchDialog
       open
       onClose={onClose}
-      title={pausing ? "Pause programmatic listings" : "Resume programmatic listings"}
+      title={pausing ? "Pause the listings we make" : "Start the listings we make again"}
       message={pausing ?
         `Nominations are refused, and so is approving any listing ${brand.name} sourced (a nomination or discovery). Pages already live stay up. Organizers' own submissions are unaffected.` :
         "Nominations and their approvals work again. Only the owner can resume."}
@@ -151,11 +151,11 @@ function ListingProgramSection({model, onFlip}: {model: IntakeListingProgramMode
   const program = model.program;
   const report = model.report;
   return (
-    <CatchSection title="Programmatic listings" container="tile" note={model.isLoading ? "Loading…" : undefined}>
+    <CatchSection title="Listings we make ourselves" container="tile" note={model.isLoading ? "Loading…" : undefined}>
       {model.loadFailed ? failedRow("The switch could not be loaded", model.retry) : null}
       {program ? <CatchIndexRow title={program.paused ? "Paused" : "Running"} titleVariant="body-small"
         subtitle={program.paused ? `Nominations and approvals of listings ${brand.name} sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
-          `Nominations and approvals of listings ${brand.name} sourced go through. Approvals suggest the ${program.defaultCohortId} cohort.`}
+          `Nominations and approvals of listings ${brand.name} sourced go through. New ones go in the group ${program.defaultCohortId}.`}
         footer={<CatchBadge tone={program.paused ? "danger" : "success"} label={program.paused ? "Paused" : "Running"} />}
         trailing={<CatchButton label={program.paused ? "Resume" : "Pause"} variant="secondary" size="sm" onPressed={onFlip} />} /> : null}
       <CatchIndexRow title="Live organizers without a format" titleVariant="body-small"
@@ -164,7 +164,7 @@ function ListingProgramSection({model, onFlip}: {model: IntakeListingProgramMode
           "They count toward no city-by-format page. Counts only; no names."}
         trailing={<CatchButton label={model.isCounting ? "Counting" : report ? "Count again" : "Count"} variant="secondary" size="sm"
           onPressed={model.isCounting ? null : () => void model.countWithoutFormat()} />} />
-      {report?.cities.map((city) => <CatchIndexRow key={city.citySlug} title={city.citySlug} titleVariant="body-small"
+      {report?.cities.map((city) => <CatchIndexRow key={city.citySlug} title={marketLabel(city.citySlug)} titleVariant="body-small"
         subtitle={`${city.live} live · ${city.withFormat} with a format`}
         trailing={`${city.withoutFormat} without`} />)}
     </CatchSection>
@@ -259,7 +259,7 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
           <CatchSection title="AI reading for try-it imports" container="tile"
             note="Reads a link a visitor pastes when the usual reader cannot. A test sends one fixed, fictional request and counts against the monthly cap.">
             <CatchIndexRow title="Check sign-in" titleVariant="body-small"
-              subtitle={aiTest.lastResult?.from === "signIn" ? aiTest.lastResult.text : "Checks the federation settings and exchanges a token. Spends nothing."}
+              subtitle={aiTest.lastResult?.from === "signIn" ? aiTest.lastResult.text : "Checks that we can sign in to the AI service. Spends nothing."}
               trailing={<CatchButton label="Check sign-in" variant="secondary" size="sm" status={aiTest.running === "signIn" ? "loading" : undefined}
                 onPressed={aiTest.running === "liveCall" ? null : () => void aiTest.run(true)} />} />
             <CatchIndexRow title="Make one live call" titleVariant="body-small"
@@ -282,7 +282,7 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
           {nominators.loadFailed ? failedRow("Who can nominate could not be loaded", nominators.retry) : null}
           {nominators.nominators.map((nominator) => <CatchIndexRow key={nominator.nominatorId}
             title={nominator.displayName} titleVariant="body-small"
-            subtitle={[nominator.role === "associate" ? "Sales associate" : "Partner", nominator.defaultMarket,
+            subtitle={[nominator.role === "associate" ? "Sales associate" : "Partner", nominator.defaultMarket ? marketLabel(nominator.defaultMarket) : null,
               nominatorSender(nominator).replace(/^the /u, "")].filter(Boolean).join(" · ")}
             trailing={<CatchBadge tone={nominator.active ? "success" : "neutral"}
               label={nominator.active ? "Can nominate" : "Switched off"} />} />)}

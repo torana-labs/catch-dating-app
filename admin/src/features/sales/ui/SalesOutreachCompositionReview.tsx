@@ -160,14 +160,14 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
       const result = await onGenerate(frozen);
       if (!mounted.current || currentEpoch !== epoch.current) return;
       if (result === null) {
-        setError("This composition plan was not confirmed. Retry the unchanged request above.");
+        setError("We couldn't confirm that the draft was started. Try again above.");
         return;
       }
       setSubmittedKey(frozenKey);
-      setNotice("Composition plan submitted. This is not the final draft; review the exact server draft below.");
+      setNotice("The draft is being written. Read it below before you use it.");
     } catch {
       if (!mounted.current || currentEpoch !== epoch.current) return;
-      setError("This composition plan was not confirmed. Retry the unchanged request above.");
+      setError("We couldn't confirm that the draft was started. Try again above.");
     } finally {
       submission.current = false;
       if (mounted.current && currentEpoch === epoch.current) setSubmitting(false);
@@ -175,55 +175,49 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
   };
 
   const options = (kind: ApprovedClause["kind"], optional = false) => [
-    {value: "", label: optional ? "No reference" : "Choose approved wording"},
+    {value: "", label: optional ? "No one" : "Choose a sentence"},
     ...ofKind(kind).map((row) => ({value: row.clauseId, label: row.text})),
   ];
 
   const mode = interactionBlocked ? "inactive" : "editable";
   return <>
-    <CatchText tone="secondary" as="p" variant="body-small">This editable composition plan chooses current approved wording. It is
-      not the final draft, cannot send a message, and does not grant contact
-      authority. The deterministic server draft still needs separate exact-content review.</CatchText>
-    {eligible === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This host needs a qualified
-      Sales record and clear contact restrictions before drafting. A saved fit policy must also be active.</CatchText> : null}
+    <CatchText tone="secondary" as="p" variant="body-small">Choose a person and the approved sentences. We put them together as a draft. Nothing is sent, and someone approves the draft first.</CatchText>
+    {eligible === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">You can't write to this host yet. It must be marked as a good fit and not on hold, and scoring must not be paused.</CatchText> : null}
     <CatchStack gap={12}>
-      <CatchText as="h3" variant="title-row">Review a first-message composition plan</CatchText>
-      <CatchField recipe="select" title="Reviewed contact" value={contactId} onChanged={(value) => setContactId(value ?? "")} inputMode={mode}
-        {...selectChoices([{value: "", label: "Choose contact"},
+      <CatchText as="h3" variant="title-row">Write the first message</CatchText>
+      <CatchField recipe="select" title="Who it is for" value={contactId} onChanged={(value) => setContactId(value ?? "")} inputMode={mode}
+        {...selectChoices([{value: "", label: "Choose someone"},
           ...contacts.map((row) => ({value: row.contactId, label: `${row.displayName} · ${row.relationship.role}`}))])} />
       <CatchStack gap={8} direction="row" wrap>
-        {nextContactCursor ? <CatchButton variant="secondary" size="sm" label="More contacts" onPressed={interactionBlocked ? null : () => onNextContacts(nextContactCursor)} /> : null}
-        {hasPreviousContacts ? <CatchButton variant="secondary" size="sm" label="Previous contacts" onPressed={interactionBlocked ? null : onPreviousContacts} /> : null}
+        {nextContactCursor ? <CatchButton variant="secondary" size="sm" label="More people" onPressed={interactionBlocked ? null : () => onNextContacts(nextContactCursor)} /> : null}
+        {hasPreviousContacts ? <CatchButton variant="secondary" size="sm" label="Earlier people" onPressed={interactionBlocked ? null : onPreviousContacts} /> : null}
       </CatchStack>
-      <CatchField recipe="select" title="Opportunity ready for contact" value={opportunityId} onChanged={(value) => setOpportunityId(value ?? "")} inputMode={mode}
-        {...selectChoices([{value: "", label: "Choose opportunity"},
+      <CatchField recipe="select" title="Deal" value={opportunityId} onChanged={(value) => setOpportunityId(value ?? "")} inputMode={mode}
+        {...selectChoices([{value: "", label: "Choose a deal"},
           ...opportunities.map((row) => ({value: row.opportunityId, label: `${label(row.motion)} · ${label(row.stage)}`}))])} />
-      <CatchField recipe="select" title="Host observation" value={observationId} onChanged={(value) => setObservationId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" title="Something we noticed about them" value={observationId} onChanged={(value) => setObservationId(value ?? "")} inputMode={mode}
         {...selectChoices(options("observation"))} />
-      <CatchField recipe="select" title={`${brand.name} capability`} value={capabilityId} onChanged={(value) => setCapabilityId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" title={`Something ${brand.name} does`} value={capabilityId} onChanged={(value) => setCapabilityId(value ?? "")} inputMode={mode}
         {...selectChoices(options("capability"))} />
-      <CatchField recipe="select" title="Private reference (optional)" value={referenceId} onChanged={(value) => setReferenceId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" title="Another host we may name (optional)" value={referenceId} onChanged={(value) => setReferenceId(value ?? "")} inputMode={mode}
         {...selectChoices(options("reference", true))} />
-      <CatchField recipe="select" title="Question or next step" value={ctaId} onChanged={(value) => setCtaId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" title="A question or next step" value={ctaId} onChanged={(value) => setCtaId(value ?? "")} inputMode={mode}
         {...selectChoices(options("cta"))} />
-      <CatchField recipe="select" title="Draft channel" value={channel} onChanged={(value) => setChannel((value ?? "") as typeof channel)} inputMode={mode}
-        {...selectChoices([{value: "email", label: "Email draft"}, {value: "message", label: "Message draft"}])} />
-      <CatchText as="h3" variant="title-row">Composition review</CatchText>
+      <CatchField recipe="select" title="Sent as" value={channel} onChanged={(value) => setChannel((value ?? "") as typeof channel)} inputMode={mode}
+        {...selectChoices([{value: "email", label: "An email"}, {value: "message", label: "A message"}])} />
+      <CatchText as="h3" variant="title-row">What goes in</CatchText>
       <CatchMetaRow columns={2} entries={[
-        {label: "Contact", value: selectedContact?.displayName ?? "Not selected"},
-        {label: "Opportunity", value: selectedOpportunity ? `${label(selectedOpportunity.motion)} · ${label(selectedOpportunity.stage)}` : "Not selected"},
-        {label: "Approved wording", value: request ?
-          `${request.observationIds.length} observation · ${request.capabilityIds.length} capability · ${request.referenceIds.length} reference · ${request.ctaIds.length} next step` :
-          "Complete every required selection", wide: true},
-        {label: "Output", value: "Deterministic private draft · separate exact review · manual copy only", wide: true},
+        {label: "For", value: selectedContact?.displayName ?? "Not chosen yet"}, {label: "Deal", value: selectedOpportunity ? `${label(selectedOpportunity.motion)} · ${label(selectedOpportunity.stage)}` : "Not chosen yet"},
+        {label: "Sentences", value: request ? `${request.observationIds.length + request.capabilityIds.length + request.referenceIds.length + request.ctaIds.length} approved` : "Choose the ones above first", wide: true},
+        
       ]} />
       {facts ? <CatchStack gap={8}>
         <CatchText as="h3" variant="title-row">What the draft will be written from</CatchText>
         <CatchMetaRow columns={2} entries={[
           {label: "Host", value: facts.organizer.name},
-          {label: "Contact's role", value: facts.contact.role},
-          ...([["Host observation", facts.observations], [`${brand.name} capability`, facts.capabilities],
-            ["Private reference", facts.references], ["Question or next step", facts.ctas]] as const)
+          {label: "Their role", value: facts.contact.role},
+          ...([["About them", facts.observations], [`What ${brand.name} does`, facts.capabilities],
+            ["Another host", facts.references], ["Question or next step", facts.ctas]] as const)
             .flatMap(([title, rows]) => rows.map((row) => ({label: "validUntil" in row ?
               `${title} · good until ${shortDateLabel(row.validUntil)}` : title, value: row.text, wide: true}))),
         ]} />
@@ -231,7 +225,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
       {refusal ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{`This can't be drafted yet: ${refusal}`}</CatchText> : null}
       <CatchButton variant="secondary" label="Check the facts first" status={checking ? "loading" : "idle"}
         onPressed={request && !interactionBlocked ? () => void checkFacts(request) : null} />
-      <CatchButton label={submitting ? "Submitting composition plan" : "Review plan and prepare private draft"} onPressed={canSubmit ? () => void submit() : null} />
+      <CatchButton label={submitting ? "Writing the draft" : "Write the draft"} onPressed={canSubmit ? () => void submit() : null} />
     </CatchStack>
     {notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{notice}</CatchText> : null}
     {error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{error}</CatchText> : null}

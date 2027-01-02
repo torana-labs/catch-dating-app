@@ -117,7 +117,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
             value={form.description}
           />
           <CatchField
-            helperText="Leave this empty to use the lettermark."
+            helperText="Leave this empty to show the first letter of the name."
             onChanged={(value) => update("photoUrl", value)}
             recipe="input"
             title="Cover photo"
@@ -222,8 +222,8 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
           {label: "Places left", value: String(placesLeft)},
           {label: "Who can join", value: whoCanJoin(event)},
           event.searchIndexStatus === "indexed" ?
-            {label: "Search", value: "Listed", tone: "success"} :
-            {label: "Search", value: "Not listed yet", tone: "warning"},
+            {label: "Search in Admin", value: "Ready", tone: "success"} :
+            {label: "Search in Admin", value: "Not ready yet", tone: "warning"},
         ]} />
       </CatchSection>
     </CatchStack>
@@ -253,7 +253,7 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
   const {event} = editor;
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
-  if (editor.loadFailed) return <CatchSection dividers="none" title="Pilots">{loadFailure("The pilot review could not be loaded", editor)}</CatchSection>;
+  if (editor.loadFailed) return <CatchSection dividers="none" title="Pilots">{loadFailure("Whether this is a real pilot could not be loaded", editor)}</CatchSection>;
   if (!event) return null;
   const reviewed = event.hostPilotReview?.realEvent === true;
   const close = () => {
@@ -266,7 +266,7 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
         subtitle={event.hostActivation ?
           `First activation counted ${stepTimeLabel(new Date(event.hostActivation.activatedAt).toISOString())}` :
           "Save before the first check-in. The first check-in at a published event then counts as this organizer's activation, once. It doesn't start advertising or send guest data."}
-        title={reviewed ? "Reviewed as a real pilot event" : "Not reviewed as a real pilot event"}
+        title={reviewed ? "A real pilot event" : "Not marked as a real pilot event"}
         titleMaxLines={2}
         titleVariant="body-small"
         trailing={(

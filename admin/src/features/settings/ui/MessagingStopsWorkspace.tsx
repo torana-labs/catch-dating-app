@@ -65,8 +65,7 @@ export function MessagingStopsWorkspace({settings}: {
             Switch a channel off to stop every message on it, for every
             organizer and every wedding. Campaigns, approvals, bills and
             event-day messages wait and go out when you switch it back on, if
-            they are not out of date by then. App notifications are not sent
-            later.
+            they are not out of date by then. App notifications are not sent later, and replies people type are refused until then.
           </CatchText>
           {CHANNELS.map(({id, title, body}) => (
             <CatchField

@@ -46,7 +46,7 @@ export type TermsDraft = Partial<Record<TermsFieldId, TermsValue>>;
 
 const baseOptions = [
   {value: "netOfRefunds", label: "Net of refunds"},
-  {value: "gross", label: "Gross sales"},
+  {value: "gross", label: "All sales, refunds included"},
 ] as const;
 const taxOptions = [
   {value: "exclusive", label: "Before GST"},
@@ -68,8 +68,8 @@ export const termsFields: readonly TermsField[] = [
     kind: "moneyOrNoCap",
     helperText: `In ${homeCurrency} per host per cycle. Leave empty for no cap.`},
   {id: "cycleDays", label: "Cycle length", group: "Commission", kind: "days",
-    helperText: "Rolling days, starting when the trial ends."},
-  {id: "base", label: "Commission base", group: "Commission", kind: "choice",
+    helperText: "Days, counted from when the trial ends."},
+  {id: "base", label: "Commission counts", group: "Commission", kind: "choice",
     options: baseOptions},
   {id: "taxTreatment", label: "GST", group: "Commission", kind: "choice",
     options: taxOptions,
@@ -78,13 +78,13 @@ export const termsFields: readonly TermsField[] = [
     kind: "days", helperText: "Days from the host's first event."},
   {id: "toolsOnlyFee", label: "Tools-only fee", group:
     "Trial and tools-only fee", kind: "money",
-  helperText: `In ${homeCurrency} per cycle, on the same GST basis.`},
+  helperText: `In ${homeCurrency} per cycle, with GST treated the same way.`},
   {id: "gatewayFeeBearer", label: "Gateway fees paid by", group:
     "Gateway fees", kind: "choice", options: bearerOptions},
   ...termsPurposes.flatMap((purpose): TermsField[] => [
     {id: `${purpose}.counts`, label: "Commission", group:
       termsPurposeLabels[purpose], kind: "choice", options: countsOptions},
-    {id: `${purpose}.atSource`, label: "Fee deducted at source", group:
+    {id: `${purpose}.atSource`, label: "Fee we take from each payment", group:
       termsPurposeLabels[purpose], kind: "percent",
     helperText: `Only when ${brand.name} splits the payment. Use 0 for none.`},
   ]),

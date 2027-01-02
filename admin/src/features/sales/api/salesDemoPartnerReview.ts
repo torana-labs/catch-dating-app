@@ -29,13 +29,13 @@ async function call<T>(name: string, input: unknown): Promise<T> {
 }
 export const salesDemoPartnerReviewApi: SalesDemoPartnerReviewApi = {
   get: (blueprintId) => call<OwnerDemoReview>("adminGetSalesDemoPartnerReview", {blueprintId}).then((value) => {
-    if (value.blueprintId !== blueprintId) throw new Error("Preview sharing scope changed."); return value;
+    if (value.blueprintId !== blueprintId) throw new Error("Something changed. Load the latest first."); return value;
   }),
   share: (input) => call<OwnerDemoShareResult>("adminShareSalesDemoPartnerReview", input).then((value) => {
     if (value.blueprintId !== input.blueprintId || value.blueprintRevision !== input.expectedBlueprintRevision ||
         value.previewHash !== input.expectedPreviewHash || value.sharingRevision !== input.expectedSharingRevision + 1 ||
         value.sharingState !== (input.decision === "share" ? "active" : "withdrawn")) {
-      throw new Error("Preview sharing response changed. Recover the unchanged request.");
+      throw new Error("We couldn't confirm that it worked. Send it again.");
     }
     return value;
   }),

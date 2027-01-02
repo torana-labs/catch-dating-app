@@ -32,10 +32,10 @@ function QueryProblem({message, retry}: {message: string; retry: () => void}) {
 
 const claimOptions: Array<{value: EvidenceClaim; label: string}> = [
   {value: "identity", label: "Identity"},
-  {value: "recurrence", label: "Repeat activity"},
-  {value: "operation", label: "Current operations"},
-  {value: "stack", label: "Current tools"},
-  {value: "other", label: "Other reviewed evidence"},
+  {value: "recurrence", label: "How often they run events"},
+  {value: "operation", label: "How they run events"},
+  {value: "stack", label: "Tools they use"},
+  {value: "other", label: "Something else"},
 ];
 type PolicyForm = {status: IntelligencePolicy["status"];
   high: number | null; medium: number | null; factors: Array<{
@@ -87,7 +87,7 @@ export function SalesIntelligenceWorkspace({organizerId, organizerName,
   currentUserUid, isAdminOwner, api}: {organizerId: string;
     organizerName: string; currentUserUid: string; isAdminOwner: boolean;
     api?: IntelligenceApi}) {
-  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Fit and private outreach" message="Fit and drafts require live Admin records. Sample hosts can't be scored." />;
+  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Fit and first message" message="This works only with real records. Sample hosts can't be scored or written to." />;
   return <IntelligenceBody key={`${currentUserUid}:${organizerId}`}
     organizerId={organizerId} organizerName={organizerName}
     currentUserUid={currentUserUid} isAdminOwner={isAdminOwner} api={api} />;
@@ -99,14 +99,13 @@ function IntelligenceBody({organizerId, organizerName, currentUserUid,
   const c = useSalesIntelligenceController({actorUid: currentUserUid,
     organizerId, api});
   return <CatchStack gap={28}>
-    <CatchSection title="Fit and private outreach" dividers="none">
+    <CatchSection title="Fit and first message" dividers="none">
       <CatchStack gap={12}>
-        <CatchText tone="secondary" as="p" variant="body-small">Evidence, reviewed wording and current contact restrictions decide what
-          can be drafted for {organizerName}. Nothing here sends a message.</CatchText>
+        <CatchText tone="secondary" as="p" variant="body-small">Score how well {organizerName} fits, and prepare the first message. Nothing here sends one.</CatchText>
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
-        {c.pending ? <CatchButton variant="secondary" label="Retry unchanged request" onPressed={c.busy ? null : () => void c.retry()} /> : null}
-        <CatchButton variant="secondary" label="Refresh current source" onPressed={c.busy || c.pending ? null : () => void c.refresh()} />
+        {c.pending ? <CatchButton variant="secondary" label="Try again" onPressed={c.busy ? null : () => void c.retry()} /> : null}
+        <CatchButton variant="secondary" label="Load the latest" onPressed={c.busy || c.pending ? null : () => void c.refresh()} />
       </CatchStack>
     </CatchSection>
     {isAdminOwner ? <PolicyPanel c={c} /> : null}
@@ -151,47 +150,43 @@ function PolicyPanel({c}: {c: Controller}) {
   };
   const locked = c.busy || Boolean(c.pending);
   const mode = locked ? "inactive" : "editable";
-  return <CatchSection title="Private fit policy" dividers="none">
+  return <CatchSection title="How we score hosts" dividers="none">
     <CatchStack gap={12}>
-      <CatchText tone="secondary" as="p" variant="body-small">An Admin owner sets the seven reviewed factors, evidence kinds and
-        thresholds. No weights or host strategy are supplied by this page.</CatchText>
-      {existing ? <CatchMetaRow entries={[{label: "Current policy", value: `${label(existing.status)} · revision ${existing.revision}`}]} /> :
-        <CatchText tone="secondary" as="p" variant="body-small">{c.catalog.isSuccess ? "No private fit policy has been saved yet." :
-          c.catalog.isError ? "The private fit policy could not be loaded." : "Loading the private fit policy…"}</CatchText>}
-      {stale ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This policy changed since it was opened.
-        Refresh and compare before saving.</CatchText> : null}
-      {!editing && c.catalog.data ? <CatchButton variant="secondary" label={existing ? "Review policy settings" : "Set up private fit policy"} onPressed={locked ? null : () => setEditing(true)} /> : null}
+      <CatchText tone="secondary" as="p" variant="body-small">The owner chooses seven things to score, how much each counts, and what proof each needs.</CatchText>
+      {existing ? <CatchMetaRow entries={[{label: "Scoring", value: existing.status === "active" ? "On" : "Paused"}]} /> :
+        <CatchText tone="secondary" as="p" variant="body-small">{c.catalog.isSuccess ? "Nothing is set yet, so no host is scored." :
+          c.catalog.isError ? "How we score hosts could not be loaded." : "Loading how we score hosts…"}</CatchText>}
+      {stale ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Someone changed this while you were editing. Load the latest before you save.</CatchText> : null}
+      {!editing && c.catalog.data ? <CatchButton variant="secondary" label={existing ? "Change how we score" : "Set up scoring"} onPressed={locked ? null : () => setEditing(true)} /> : null}
       {editing ? <>
-        <CatchText as="h3" variant="title-row">Seven factors</CatchText>
-        {form.factors.map((row, index) => <CatchSection key={index} title={`Factor ${index + 1}`} dividers="none">
+        <CatchText as="h3" variant="title-row">The seven things we score</CatchText>
+        {form.factors.map((row, index) => <CatchSection key={index} title={row.name || `Number ${index + 1}`} dividers="none">
           <CatchStack gap={12}>
-            <CatchField recipe="input" title={`Factor ${index + 1} name`} value={row.name} onChanged={(name) => changeFactor(index, {name})} inputMode={mode} />
-            <CatchNumberField label={`Factor ${index + 1} weight out of 100`} value={row.weight}
+            <CatchField recipe="input" title={`Name of number ${index + 1}`} value={row.name} onChanged={(name) => changeFactor(index, {name})} inputMode={mode} />
+            <CatchNumberField label={`How much number ${index + 1} counts, out of 100`} value={row.weight}
               onChanged={locked ? null : (weight) => changeFactor(index, {weight})} />
-            <CatchNumberField label={`Factor ${index + 1} evidence age limit in days`} value={row.maxAgeDays}
+            <CatchNumberField label={`Oldest proof for number ${index + 1}, in days`} value={row.maxAgeDays}
               onChanged={locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})} />
-            <CatchText tone="secondary" as="p" variant="body-small">Evidence kinds for factor {index + 1}</CatchText>
+            <CatchText tone="secondary" as="p" variant="body-small">What counts as proof for number {index + 1}</CatchText>
             {claimOptions.map((option) => <CatchCheckboxInput key={`${index}-${option.value}`} value={row.claimKeys.includes(option.value)}
-              label={`${option.label} · factor ${index + 1}`}
+              label={option.label}
               onChanged={locked ? null : (checked) => changeFactor(index, {claimKeys: checked ?
                 [...row.claimKeys, option.value] : row.claimKeys.filter((key) => key !== option.value)})} />)}
           </CatchStack>
         </CatchSection>)}
-        <CatchText tone="secondary" as="p" variant="body-small">Weights must total 100. Current total: {form.factors.reduce((sum,
+        <CatchText tone="secondary" as="p" variant="body-small">Together they must count to 100. Now: {form.factors.reduce((sum,
           row) => sum + (row.weight ?? 0), 0)}.</CatchText>
-        <CatchNumberField label="High priority begins at" value={form.high} onChanged={locked ? null : (high) => update({high})} />
-        <CatchNumberField label="Medium priority begins at" value={form.medium} onChanged={locked ? null : (medium) => update({medium})} />
-        <CatchField recipe="select" title="Policy availability" value={form.status} inputMode={mode}
+        <CatchNumberField label="High priority from" value={form.high} onChanged={locked ? null : (high) => update({high})} />
+        <CatchNumberField label="Medium priority from" value={form.medium} onChanged={locked ? null : (medium) => update({medium})} />
+        <CatchField recipe="select" title="Scoring" value={form.status} inputMode={mode}
           onChanged={(status) => update({status: (status ?? "") as PolicyForm["status"]})}
-          {...selectChoices([{value: "paused", label: "Paused · no scoring or drafting"}, {value: "active", label: "Active after owner review"}])} />
+          {...selectChoices([{value: "paused", label: "Paused. No scores and no drafts"}, {value: "active", label: "On"}])} />
         {existing && form.factors.some((row, index) => resolvedFactorId(row.name, existing.factors[index]?.id) !== existing.factors[index]?.id) ?
-          <CatchText tone="secondary" as="p" variant="body-small" role="alert">Changing a factor name creates a new factor. Its previous ratings will not carry over.</CatchText> : null}
-        {!candidate ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Enter seven distinct factor names,
-          evidence kinds, freshness limits and weights totaling 100. High
-          priority must be above medium priority.</CatchText> : null}
+          <CatchText tone="secondary" as="p" variant="body-small" role="alert">A new name makes it a new thing to score. The old scores for it are not carried over.</CatchText> : null}
+        {!candidate ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Give all seven a different name, a kind of proof, an oldest age and a share, with the shares adding up to 100. High priority must start above medium.</CatchText> : null}
         <CatchStack gap={8} direction="row" wrap>
-          <CatchButton label="Save reviewed policy" onPressed={!candidate || stale || locked || (Boolean(existing) && !dirty) ? null : () => void save()} />
-          <CatchButton variant="secondary" label="Cancel changes" onPressed={locked ? null : () => {
+          <CatchButton label="Save" onPressed={!candidate || stale || locked || (Boolean(existing) && !dirty) ? null : () => void save()} />
+          <CatchButton variant="secondary" label="Cancel" onPressed={locked ? null : () => {
             setEditing(false); setDirty(false);
             if (existing) {setForm(formFromPolicy(existing)); setFormRevision(existing.revision);} else setForm(blankPolicyForm());
           }} />
@@ -239,51 +234,49 @@ function FitPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       evidenceIds: state === "known" ? [evidenceId] : [],
       reason: state === "known" ? null : reason.trim()});
   };
-  return <CatchSection title="Evidence-backed fit" dividers="none">
+  return <CatchSection title="How well they fit" dividers="none">
     <CatchStack gap={12}>
-      {c.catalog.isPending || c.score.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Checking current fit…</CatchText> : null}
-      {c.catalog.isError ? <QueryProblem message="Current fit policy could not load." retry={() => void c.catalog.refetch()} /> : null}
-      {c.score.isError ? <QueryProblem message="Current fit could not be evaluated." retry={() => void c.score.refetch()} /> : null}
+      {c.catalog.isPending || c.score.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Working out the score…</CatchText> : null}
+      {c.catalog.isError ? <QueryProblem message="There is no score, because how we score hosts could not be loaded." retry={() => void c.catalog.refetch()} /> : null}
+      {c.score.isError ? <QueryProblem message="The score could not be worked out." retry={() => void c.score.refetch()} /> : null}
       {!policy && !c.catalog.isPending && !c.catalog.isError ?
-        <CatchEmptyState icon="locked" title="An Admin owner must add a reviewed private fit policy before this host can be scored." /> : null}
+        <CatchEmptyState icon="locked" title="The owner must set up scoring before a host can be scored." /> : null}
       {policy ? <>
         <CatchMetaRow columns={2} entries={[
-          {label: "Policy", value: `${policy.version} · ${label(policy.status)}`},
-          {label: "Current fit", value: !score ? c.score.isError ? "Could not be checked" : "Checking…" : score.score === null || score.score === undefined ? "Unknown · more reviewed evidence needed" :
-            `${score.score.toFixed(1)} / 100 · ${label(score.priority)} priority`},
+          {label: "Scoring", value: policy.status === "active" ? "On" : "Paused"},
+          {label: "Score", value: !score ? c.score.isError ? "Could not be checked" : "Checking…" : score.score === null || score.score === undefined ? "No score yet, more proof needed" :
+            `${score.score.toFixed(1)} of 100 · ${label(score.priority)} priority`},
           ...policy.factors.map((item: IntelligenceFactor) => {
             const current = c.catalog.data?.assessments.find((row) => row.factorId === item.id);
-            return {label: label(item.id), value: current?.state === "known" ? `${current.value} of 5 · reviewed` :
-              current?.state === "disputed" ? "Disputed · review needed" : "Unknown · evidence needed"};
+            return {label: label(item.id), value: current?.state === "known" ? `${current.value} of 5` :
+              current?.state === "disputed" ? "The proof disagrees" : "Not known yet"};
           }),
         ]} />
-        {score?.status === "review_required" ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">A factor needs
-          review before a priority can be assigned.</CatchText> : null}
-        <CatchText as="h3" variant="title-row">Review one fit factor</CatchText>
+        {score?.status === "review_required" ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Something below needs a decision before this host gets a priority.</CatchText> : null}
+        <CatchText as="h3" variant="title-row">Score one thing</CatchText>
         {stale ? <CatchStack gap={8}>
-          <CatchText as="p" variant="body-small" role="alert">This factor or policy changed during your review.
-            Your edits are retained. Compare the current review before saving.</CatchText>
-          <CatchButton variant="secondary" label="Use current factor review" onPressed={() => selectFactor(factorId)} />
+          <CatchText as="p" variant="body-small" role="alert">Someone changed this while you were deciding. Your answers are still here. Look at the latest before you save.</CatchText>
+          <CatchButton variant="secondary" label="Use the latest" onPressed={() => selectFactor(factorId)} />
         </CatchStack> : null}
-        <CatchField recipe="select" title="Factor" value={factorId} onChanged={(value) => selectFactor(value ?? "")}
-          {...selectChoices([{value: "", label: "Choose factor"}, ...policy.factors.map((item) => ({value: item.id, label: label(item.id)}))])} />
+        <CatchField recipe="select" title="What you are scoring" value={factorId} onChanged={(value) => selectFactor(value ?? "")}
+          {...selectChoices([{value: "", label: "Choose one"}, ...policy.factors.map((item) => ({value: item.id, label: label(item.id)}))])} />
         {factor ? <>
           <CatchField recipe="select" title="What is known?" value={state} onChanged={(value) => setState((value ?? "") as typeof state)}
-            {...selectChoices([{value: "unknown", label: "Not known yet"}, {value: "known", label: "Supported by evidence"}, {value: "disputed", label: "Conflicting evidence"}])} />
+            {...selectChoices([{value: "unknown", label: "Not known yet"}, {value: "known", label: "We have proof"}, {value: "disputed", label: "The proof disagrees"}])} />
           {state === "known" ? <>
-            <CatchField recipe="select" title="Rating" value={rating} onChanged={(value) => setRating(value ?? "")}
+            <CatchField recipe="select" title="Score" value={rating} onChanged={(value) => setRating(value ?? "")}
               {...selectChoices([0, 1, 2, 3, 4, 5].map((value) => ({value: String(value), label: `${value} of 5`})))} />
-            <CatchField recipe="select" title="Reviewed host evidence on this page" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}
-              {...selectChoices([{value: "", label: "Choose evidence"}, ...relevant.map((row) => ({value: row.evidenceId, label: `${label(row.claimKey)} · ${row.sourceRef}`}))])} />
-          </> : <CatchField recipe="input" title="Why is this unknown or disputed?" maxLines={2} value={reason} onChanged={setReason} />}
-          <CatchButton label="Record review" onPressed={c.busy || c.pending || stale || (state === "known" ? !evidenceId : !reason.trim()) ? null : () => void save()} />
+            <CatchField recipe="select" title="Proof" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}
+              {...selectChoices([{value: "", label: "Choose proof"}, ...relevant.map((row) => ({value: row.evidenceId, label: `${label(row.claimKey)} · ${row.sourceRef}`}))])} />
+          </> : <CatchField recipe="input" title="Why don't we know?" maxLines={2} value={reason} onChanged={setReason} />}
+          <CatchButton label="Save the score" onPressed={c.busy || c.pending || stale || (state === "known" ? !evidenceId : !reason.trim()) ? null : () => void save()} />
         </> : null}
       </> : null}
       <CatchStack gap={8} direction="row" wrap>
-        {c.evidence.data?.nextCursor ? <CatchButton {...small} label="More evidence" onPressed={() => c.nextEvidencePage(c.evidence.data!.nextCursor!)} /> : null}
-        {c.evidenceHistory.length ? <CatchButton {...small} label="Previous evidence" onPressed={c.previousEvidencePage} /> : null}
+        {c.evidence.data?.nextCursor ? <CatchButton {...small} label="More proof" onPressed={() => c.nextEvidencePage(c.evidence.data!.nextCursor!)} /> : null}
+        {c.evidenceHistory.length ? <CatchButton {...small} label="Earlier proof" onPressed={c.previousEvidencePage} /> : null}
       </CatchStack>
-      {c.evidence.isError ? <QueryProblem message="Evidence could not load." retry={() => void c.evidence.refetch()} /> : null}
+      {c.evidence.isError ? <QueryProblem message="The proof could not be loaded." retry={() => void c.evidence.refetch()} /> : null}
     </CatchStack>
   </CatchSection>;
 }
@@ -304,46 +297,45 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
     if (result) {setWording(""); setEvidenceId(""); setExpires(null);}
   };
   const locked = c.busy || Boolean(c.pending);
-  return <CatchSection title="Reviewed wording" dividers="none">
+  return <CatchSection title="Approved sentences" dividers="none">
     <CatchStack gap={12}>
-      <CatchText tone="secondary" as="p" variant="body-small">Only approved, current sentences can appear in a draft. A reference
-        needs explicit private-mention permission.</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">A draft uses only sentences approved here. Name another host only if they said we may.</CatchText>
       {catalog?.clauses.length ? catalog.clauses.map((row) => {
         const selectionKey = `${row.clauseId}:${row.revision}`;
         const selected = citationSelections[selectionKey] ?? [];
         return <CatchStack key={row.clauseId} gap={8}>
-          <CatchIndexRow title={`${label(row.kind)} · ${row.text}`} titleVariant="body-small" subtitle={`${label(row.state)} · valid until ${date(row.validUntil)}`}
-            {...(isAdminOwner && row.state === "draft" ? {trailing: <CatchButton {...small} label="Approve wording" onPressed={locked ? null : () => void
+          <CatchIndexRow title={`${label(row.kind)} · ${row.text}`} titleVariant="body-small" subtitle={`${label(row.state)} · until ${date(row.validUntil)}`}
+            {...(isAdminOwner && row.state === "draft" ? {trailing: <CatchButton {...small} label="Approve" onPressed={locked ? null : () => void
               c.reviewClause(row.clauseId, row.revision, "approve",
                 (row.partnerCitationOptions ?? []).filter((citation) => selected.includes(citation.sourceHash))
                   .map((citation) => ({evidenceId: citation.evidenceId, sourceHash: citation.sourceHash})))} />} : {})}
-            {...(isAdminOwner && row.state === "approved" ? {trailing: <CatchButton {...small} label="Withdraw wording" onPressed={locked ? null : () => void
+            {...(isAdminOwner && row.state === "approved" ? {trailing: <CatchButton {...small} label="Withdraw" onPressed={locked ? null : () => void
               c.reviewClause(row.clauseId, row.revision, "withdraw")} />} : {})} />
           {isAdminOwner && row.state === "draft" ? (row.partnerCitationOptions ?? []).map((citation) =>
             <CatchCheckboxInput key={`${citation.evidenceId}:${citation.sourceHash}`}
-              label={`Share this exact public citation with assigned partners: ${citation.sourceRef}. Excerpt: ${citation.excerpt ?? "No excerpt"}`}
+              label={`Show this source to their referral partner: ${citation.sourceRef}${citation.excerpt ? `. It says: ${citation.excerpt}` : ""}`}
               value={selected.includes(citation.sourceHash)}
               onChanged={locked ? null : (checked) => setCitationSelections((current) => ({...current,
                 [selectionKey]: checked ? [...(current[selectionKey] ?? []), citation.sourceHash] :
                   (current[selectionKey] ?? []).filter((value) => value !== citation.sourceHash)}))} />) : null}
         </CatchStack>;
-      }) : c.catalog.isSuccess ? <CatchEmptyState icon="document" title="No reviewed wording for this host" /> :
-        c.catalog.isError ? <CatchErrorState mode="inline" title="Reviewed wording could not be loaded" onRetry={() => void c.catalog.refetch()} /> :
-          <CatchSkeleton label="Loading reviewed wording" shape="rows" />}
+      }) : c.catalog.isSuccess ? <CatchEmptyState icon="document" title="No sentences for this host yet" /> :
+        c.catalog.isError ? <CatchErrorState mode="inline" title="The sentences could not be loaded" onRetry={() => void c.catalog.refetch()} /> :
+          <CatchSkeleton label="Loading the sentences" shape="rows" />}
       {isAdminOwner ? <>
-        <CatchText as="h3" variant="title-row">Prepare an exact sentence for review</CatchText>
-        <CatchField recipe="select" title="Sentence purpose" value={kind} onChanged={(value) => setKind((value ?? "") as typeof kind)}
-          {...selectChoices([{value: "observation", label: "Host observation"}, {value: "capability", label: `${brand.name} capability`},
-            {value: "reference", label: "Private reference"}, {value: "cta", label: "Question or next step"}])} />
-        <CatchField recipe="input" title="Exact wording" maxLines={3} value={wording} onChanged={setWording} />
-        <CatchField recipe="select" title="Reviewed evidence on this page" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}
-          {...selectChoices([{value: "", label: kind === "cta" ? "No evidence needed" : "Choose evidence"},
+        <CatchText as="h3" variant="title-row">Write a sentence</CatchText>
+        <CatchField recipe="select" title="What it is for" value={kind} onChanged={(value) => setKind((value ?? "") as typeof kind)}
+          {...selectChoices([{value: "observation", label: "Something we noticed about them"}, {value: "capability", label: `Something ${brand.name} does`},
+            {value: "reference", label: "Another host we may name"}, {value: "cta", label: "A question or next step"}])} />
+        <CatchField recipe="input" title="The sentence" maxLines={3} value={wording} onChanged={setWording} />
+        <CatchField recipe="select" title="Proof" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}
+          {...selectChoices([{value: "", label: kind === "cta" ? "No proof needed" : "Choose proof"},
             ...(c.evidence.data?.rows ?? []).map((row) => ({value: row.evidenceId, label: `${label(row.claimKey)} · ${row.sourceRef}`}))])} />
         {c.evidence.data ? null : <CatchText tone="secondary" as="p" variant="body-small" role={c.evidence.isError ? "alert" : "status"}>
-          {c.evidence.isError ? "Reviewed evidence could not be loaded." : "Loading reviewed evidence…"}</CatchText>}
+          {c.evidence.isError ? "The proof to choose from could not be loaded." : "Loading the proof…"}</CatchText>}
         {c.evidence.isError && !c.evidence.data ? <CatchButton variant="secondary" label="Try again" onPressed={() => void c.evidence.refetch()} /> : null}
-        <CatchMomentField label="Valid until" value={expires} onChanged={setExpires} />
-        <CatchButton variant="secondary" label="Save sentence for approval" onPressed={locked || !wording.trim() || !expires || (kind !== "cta" && !evidenceId) ? null : () => void save()} />
+        <CatchMomentField label="Use it until" value={expires} onChanged={setExpires} />
+        <CatchButton variant="secondary" label="Save, to approve later" onPressed={locked || !wording.trim() || !expires || (kind !== "cta" && !evidenceId) ? null : () => void save()} />
       </> : null}
     </CatchStack>
   </CatchSection>;
@@ -378,17 +370,17 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
     try {
       await navigator.clipboard.writeText(
         [receipt.subject, receipt.text].filter(Boolean).join("\n\n"));
-      setCopyStatus("Reviewed text copied. Sending, if appropriate, is a separate manual action.");
+      setCopyStatus("Copied. Nothing is sent until you send it yourself.");
     } catch {
-      setCopyStatus("Copy was reviewed, but the browser clipboard failed. Select the text below manually.");
+      setCopyStatus("Copying didn't work. Select the words below and copy them.");
     }
   };
   const locked = c.busy || Boolean(c.pending);
-  return <CatchSection title="Draft for manual review" dividers="none">
+  return <CatchSection title="First message" dividers="none">
     <CatchStack gap={12}>
-      {c.account.isError ? <QueryProblem message="Host details could not load." retry={() => void c.account.refetch()} /> : null}
-      {c.contacts.isError ? <QueryProblem message="Contacts could not load." retry={() => void c.contacts.refetch()} /> : null}
-      {c.catalog.isError && !c.catalog.data ? <QueryProblem message="Approved wording could not be loaded." retry={() => void c.catalog.refetch()} /> : null}
+      {c.account.isError ? <QueryProblem message="The host could not be loaded." retry={() => void c.account.refetch()} /> : null}
+      {c.contacts.isError ? <QueryProblem message="Their people could not be loaded." retry={() => void c.contacts.refetch()} /> : null}
+      {c.catalog.isError && !c.catalog.data ? <QueryProblem message="The approved sentences could not be loaded." retry={() => void c.catalog.refetch()} /> : null}
       {salesOutreachCompositionReview({organizerId, evaluatedAt: now,
         eligible, blocked: locked,
         contacts: c.contacts.data?.rows ?? [],
@@ -400,14 +392,14 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         onPreviousContacts: c.previousContactPage,
         onCheckFacts: c.draftFacts, onGenerate: c.generate})}
       {c.jobRequestId ? <CatchStack gap={8}>
-        <CatchText as="p" variant="body-small" role="status">Preparation status: {
-          c.job.data?.status === "completed" ? "Ready for review" :
-            c.job.data?.status === "running" ? "Still preparing" :
-              c.job.isError ? "Could not confirm status" : "Checking"}</CatchText>
+        <CatchText as="p" variant="body-small" role="status">Your draft: {
+          c.job.data?.status === "completed" ? "ready to read" :
+            c.job.data?.status === "running" ? "still being written" :
+              c.job.isError ? "we couldn't check" : "checking"}</CatchText>
         <CatchButton variant="secondary" label="Check again" onPressed={() => void c.job.refetch()} />
       </CatchStack> : null}
       <CatchText as="h3" variant="title-row">Saved drafts</CatchText>
-      {c.drafts.isError ? <QueryProblem message="Saved drafts could not load." retry={() => void c.drafts.refetch()} /> : null}
+      {c.drafts.isError ? <QueryProblem message="The saved drafts could not be loaded." retry={() => void c.drafts.refetch()} /> : null}
       {c.drafts.data?.rows.length ? c.drafts.data.rows.map((row) => <CatchIndexRow key={row.draftId} title={row.subject ?? "Message draft"} titleVariant="body-small"
         subtitle={`${label(row.status)} · ${date(row.createdAt)}`}
         meta={row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined}
@@ -415,14 +407,14 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
         }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchSkeleton count={2} label="Loading saved drafts" shape="rows" /> :
         <CatchEmptyState icon="document" title="No drafts have been prepared for this host." />}
-      {c.draft.isError ? <QueryProblem message="This draft could not be loaded. It may no longer be current." retry={() => void c.draft.refetch()} /> : null}
+      {c.draft.isError ? <QueryProblem message="This draft could not be loaded. Someone may have replaced it." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>
-        <CatchText as="h3" variant="title-row">Review exact draft</CatchText>
+        <CatchText as="h3" variant="title-row">The draft</CatchText>
         {selected.draft.subject ? <CatchMetaRow entries={[{label: "Subject", value: selected.draft.subject}]} /> : null}
         <CatchField recipe="input" title="Message as it goes out" maxLines={8} value={selected.sendText} onChanged={() => undefined} inputMode="readOnly" />
         <CatchMetaRow columns={2} entries={[
-          {label: "Source", value: "Reviewed evidence and approved wording"},
-          {label: "Model use", value: "None · deterministic wording"},
+          {label: "Source", value: "Approved sentences only"},
+          {label: "Written by", value: "Put together from those sentences, not by AI"},
           {label: "Status", value: label(selected.status)},
           ...(link ? [{label: "Tracked link", value: link, wide: true}] : []),
         ]} />
@@ -431,7 +423,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
           <CatchButton variant="secondary" label="Open it in Messages" href={`/sales/messages/${encodeURIComponent(selected.draftId)}`} />
         </> : selected.status === "rejected" ? <CatchText tone="secondary" as="p" variant="body-small">
           Sent back: {selected.reviewReason ?? "no reason recorded"}</CatchText> :
-          <CatchButton variant="secondary" label="Copy approved text" onPressed={locked ? null : () => void copy()} />}
+          <CatchButton variant="secondary" label="Copy the message" onPressed={locked ? null : () => void copy()} />}
         {copyStatus ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{copyStatus}</CatchText> : null}
       </> : null}
     </CatchStack>

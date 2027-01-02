@@ -69,7 +69,7 @@ function MergeSheet({host, model, onClose}: {
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">
           {name} is archived and the other host is kept. Messages sent to either count for both, so nobody is written to twice.
-          Nothing is deleted, and you can undo it.
+          Nothing is deleted. You can undo it, but a hold copied to the other host stays.
         </CatchText>
         {kept ? <CatchIndexRow title={kept.name} titleVariant="body-small" subtitle="The host to keep"
           trailing={<CatchButton label="Change" semanticsLabel="Choose another host" variant="secondary" size="sm" onPressed={() => setKept(null)} />} /> : <>

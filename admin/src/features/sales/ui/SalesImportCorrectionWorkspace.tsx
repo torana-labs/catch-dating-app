@@ -51,7 +51,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
         {plan?.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           This host is already corrected. Refresh their Sales record to see where it stands.</CatchText> : null}
         {plan?.mode === "archive_companion" && !plan.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small">
-          This archives the host's untouched private Sales record and holds outreach. The {brand.name} organizer and the import's
+          This archives the host's private Sales record, clears its owner and next step, and stops outreach. You can't undo it here. The {brand.name} organizer and the import's
           evidence remain.</CatchText> : null}
         {plan?.mode === "remove_cohorts" && !plan.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small">
           Only the cohorts this import added will be removed: {plan.cohortIdsRemoved.join(", ")}. Later work on the host

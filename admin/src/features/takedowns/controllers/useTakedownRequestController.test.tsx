@@ -48,7 +48,7 @@ describe("useTakedownRequestController", () => {
     await waitFor(() => expect(steps).toEqual([{requestId: sampleTakedownDetail.request.requestId, action: "action",
       outcome: "removedAndSuppressed", caseId: "TD-0042", note: "Suspended same day"}]));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(notices[0]).toMatch(/Actioned/u);
+    expect(notices[0]).toMatch(/make the change/u);
   });
 
   it("asks for more and declines only with their fixed choices", async () => {

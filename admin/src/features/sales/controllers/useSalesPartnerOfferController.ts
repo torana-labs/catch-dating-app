@@ -49,9 +49,9 @@ export function useSalesPartnerOfferController(actorUid: string, organizerId: st
         pending.current = null; setTicket(null);
         void client.invalidateQueries({queryKey: adminQueryKeys.sales.partnerAccess(organizerId)});
       }
-      setError(code === "aborted" ? "Someone changed this host's partner reservation while you were offering. Close this, check who has it now, and offer again." :
-        rejected ? errorText(failure, "The offer was rejected. Review current access.") :
-        "The offer was not confirmed. Retry the unchanged request before making another offer.");
+      setError(code === "aborted" ? "Someone changed who has this host while you were offering. Close this, check who has it now, and offer again." :
+        rejected ? errorText(failure, "The offer was refused and nothing changed. Load the latest, then try again.") :
+        "We couldn't confirm the offer. Send it again before you make another one.");
       return false;
     } finally {
       if (generation === epoch.current) {busy.current = false; mutation.reset();}
@@ -66,7 +66,7 @@ export function useSalesPartnerOfferController(actorUid: string, organizerId: st
         !value.reason.trim() || value.reason.trim().length > 1000 ||
         !Number.isFinite(review) || !Number.isFinite(expiry) || review <= now || expiry < review ||
         review > now + 30 * 86400000 || expiry > now + 90 * 86400000) {
-      setError("Choose a partner (up to 128 characters), next action (500), reason (1000) and future review before expiry (review within 30 days; expiry within 90 days).");
+      setError("Fill in everything. Look at it again within 30 days, and end the offer after that, within 90 days.");
       return Promise.resolve(false);
     }
     return run({...value, partnerUid: value.partnerUid.trim(), nextAction: value.nextAction.trim(),

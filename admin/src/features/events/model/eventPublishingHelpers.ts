@@ -164,12 +164,12 @@ export function validateEventPublishingForm(
     return [{
       id: "no-form",
       label: "No event loaded",
-      detail: "Load a canonical events/{id} document before saving.",
+      detail: "Open an event before you save.",
       severity: "blocker",
     }];
   }
   const issues: EventValidationIssue[] = [];
-  requireText(issues, "event-id", "Event id", form.eventId);
+  requireText(issues, "event-id", "Event ID", form.eventId);
   requireText(issues, "description", "Description", form.description);
   const distance = normalizeDistance(form.distanceKm);
   if (!Number.isFinite(distance) || distance <= 0 || distance > 100) {
@@ -232,7 +232,7 @@ function requireText(
   issues.push({
     id,
     label,
-    detail: `${label} is required for a canonical event listing.`,
+    detail: `${label} can't be empty.`,
     severity: "blocker",
   });
 }

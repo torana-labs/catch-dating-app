@@ -16,15 +16,15 @@ it("re-offers over a closed reservation at its current revision", async () => {
   mocks.call.mockResolvedValue({data: {organizerId: "host", partnerUid: "partner", revision: 4, status: "offered"}});
   await expect(offerSalesPartner({...input, expectedRevision: 3})).resolves.toBeUndefined();
   mocks.call.mockResolvedValue({data: {organizerId: "host", partnerUid: "partner", revision: 1, status: "offered"}});
-  await expect(offerSalesPartner({...input, expectedRevision: 3})).rejects.toThrow("not confirmed");
+  await expect(offerSalesPartner({...input, expectedRevision: 3})).rejects.toThrow("couldn't confirm");
 });
 it("rejects a mismatched receipt instead of claiming success", async () => {
   mocks.call.mockResolvedValue({data: {organizerId: "host", partnerUid: "someone-else", revision: 1, status: "offered"}});
-  await expect(offerSalesPartner(input)).rejects.toThrow("not confirmed");
+  await expect(offerSalesPartner(input)).rejects.toThrow("couldn't confirm");
 });
 it("does not grant real access from sample mode or malformed input", async () => {
   mocks.mode.mockReturnValue("sample");
-  await expect(offerSalesPartner(input)).rejects.toThrow("live administrator");
+  await expect(offerSalesPartner(input)).rejects.toThrow("signed in as an admin");
   mocks.mode.mockReturnValue("live");
   await expect(offerSalesPartner({...input, reviewAt: "invalid"})).rejects.toThrow();
   expect(mocks.call).not.toHaveBeenCalled();

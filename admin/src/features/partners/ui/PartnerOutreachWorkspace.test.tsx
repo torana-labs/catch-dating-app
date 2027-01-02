@@ -22,11 +22,11 @@ beforeEach(() => {
 afterEach(() => {cleanup(); vi.clearAllMocks();});
 it("requires explicit current source selections before drafting and never sends automatically", () => {
   render(<PartnerOutreachWorkspace {...props} />);
-  const generate = screen.getByRole("button", {name: "Prepare draft from selected wording"});
+  const generate = screen.getByRole("button", {name: "Make the draft"});
   expect(generate).toHaveProperty("disabled", true);
-  fireEvent.change(screen.getByLabelText("Current contact"), {target: {value: "contact"}});
-  fireEvent.change(screen.getByLabelText("Opportunity"), {target: {value: "opportunity"}});
-  for (const kind of ["observation", "capability", "cta"]) fireEvent.click(screen.getByLabelText(`${kind}: ${kind} wording.`));
+  fireEvent.change(screen.getByLabelText("Who it is for"), {target: {value: "contact"}});
+  fireEvent.change(screen.getByLabelText("About"), {target: {value: "opportunity"}});
+  for (const label of ["About them: observation wording.", "What we do: capability wording.", "Question or next step: cta wording."]) fireEvent.click(screen.getByLabelText(label));
   fireEvent.click(generate);
   expect(state.controller.generate).toHaveBeenCalledWith({organizerId: "synthetic", contactId: "contact",
     opportunityId: "opportunity", observationIds: ["observation"], capabilityIds: ["capability"],
@@ -36,40 +36,40 @@ it("requires explicit current source selections before drafting and never sends 
 it("requires a new composition confirmation when a new draft has the same wording hash", () => {
   state.controller.currentDraft = draft();
   const view = render(<PartnerOutreachWorkspace {...props} />);
-  const review = screen.getByRole("button", {name: "Confirm exact composition review"});
+  const review = screen.getByRole("button", {name: "It's right"});
   expect(review).toHaveProperty("disabled", true);
-  fireEvent.click(screen.getByLabelText("I verified these facts, the tone and my established contact channel."));
+  fireEvent.click(screen.getByLabelText("I checked that this is true, sounds right and goes to them the way we normally talk."));
   expect(review).toHaveProperty("disabled", false);
   state.controller.currentDraft = draft("pending_review", "draft-two");
   view.rerender(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByRole("button", {name: "Confirm exact composition review"})).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", {name: "It's right"})).toHaveProperty("disabled", true);
   expect(state.controller.review).not.toHaveBeenCalled();
 });
 it("requires a separate sending attestation and records the user's UTC time", () => {
   state.controller.currentDraft = draft("approved");
   render(<PartnerOutreachWorkspace {...props} />);
   expect(state.controller.record).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText("When you manually sent it"), {target: {value: "2026-10-04T12:30"}});
-  fireEvent.click(screen.getByLabelText("I manually sent this exact reviewed draft."));
-  fireEvent.click(screen.getByRole("button", {name: "Record my manual-send attestation"}));
+  fireEvent.change(screen.getByLabelText("When you sent it"), {target: {value: "2026-10-04T12:30"}});
+  fireEvent.click(screen.getByLabelText("I sent this message word for word."));
+  fireEvent.click(screen.getByRole("button", {name: "Save that I sent it"}));
   expect(state.controller.record).toHaveBeenCalledWith("whatsapp", "2026-10-04T12:30:00.000Z");
   expect(state.controller.copy).not.toHaveBeenCalled();
 });
 it("withdraws private wording and all outreach controls when the current preparation is withheld", () => {
   state.controller.currentDraft = draft("approved");
   const view = render(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByLabelText("Exact draft wording")).toHaveProperty("value", "Synthetic reviewed wording.");
+  expect(screen.getByLabelText("Your message")).toHaveProperty("value", "Synthetic reviewed wording.");
   state.controller.prepared = null; state.controller.currentDraft = null;
   view.rerender(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.queryByLabelText("Exact draft wording")).toBeNull();
-  expect(screen.queryByRole("button", {name: "Record my manual-send attestation"})).toBeNull();
+  expect(screen.queryByLabelText("Your message")).toBeNull();
+  expect(screen.queryByRole("button", {name: "Save that I sent it"})).toBeNull();
 });
 
 it("says preparation is being checked before it says it is unavailable", () => {
   state.controller.prepared = null; state.controller.preparation = {isFetching: true, isError: false};
   const view = render(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByLabelText("Loading your preparation")).toBeTruthy();
+  expect(screen.getByLabelText("Loading what you can use")).toBeTruthy();
   state.controller.preparation = {isFetching: false, isError: true};
   view.rerender(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByText("Your preparation could not be loaded")).toBeTruthy();
+  expect(screen.getByText("What you can use could not be loaded")).toBeTruthy();
 });

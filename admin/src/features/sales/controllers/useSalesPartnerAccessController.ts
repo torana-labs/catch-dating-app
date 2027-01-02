@@ -58,7 +58,7 @@ export function useSalesPartnerAccessController(actorUid: string, organizerId: s
         String(failure.code).replace(/^functions\//u, "") : "";
       if (definitive.includes(code)) {pending.current = null; setTicket(null); void refresh();}
       setError(definitive.includes(code) ? rejection(code, failure) :
-        "We couldn't confirm the revoke. Retry the same request: it can't revoke twice.");
+        "We couldn't confirm the revoke. Send it again: it can't happen twice.");
       return false;
     } finally {
       if (generation === epoch.current) {busy.current = false; mutation.reset();}
@@ -75,7 +75,7 @@ export function useSalesPartnerAccessController(actorUid: string, organizerId: s
     }
     const target = scope === "host" ? access.assignment : access.membership;
     if (!target) {
-      setError(scope === "host" ? "This host has no partner reservation to revoke." : "This partner has no membership to revoke.");
+      setError(scope === "host" ? "No partner has this host." : "This partner has no account to close.");
       return Promise.resolve(false);
     }
     return run({requestId: crypto.randomUUID(), organizerId: scope === "host" ? organizerId : null,

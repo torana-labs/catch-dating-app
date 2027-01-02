@@ -60,27 +60,27 @@ describe("OrganizerBillsWorkspace", () => {
 
   it("says how the organizer's bills go out while staff review its first cycles", () => {
     renderMonth("sent", null, {billReview: {reviewedCycles: 1, reviewRequiredCycles: 2, hold: null, canHold: true}});
-    expect(screen.getByText("Staff review: 1 of the first 2 cycles sent")).toBeTruthy();
+    expect(screen.getByText("The team checks the first 2 bills. 1 sent so far")).toBeTruthy();
   });
 
   it("holds and releases the organizer's automatic sending", () => {
     const setHold = vi.fn(async () => true);
     renderMonth("sent", null, {setHold,
       billReview: {reviewedCycles: 2, reviewRequiredCycles: 2, hold: null, canHold: true}});
-    expect(screen.getByText("Sent automatically a day after each cycle is billed")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: "Hold bills from sending automatically"}));
+    expect(screen.getByText("Bills go out by themselves, a day after they are made")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Don't send their bills by themselves"}));
     expect(setHold).toHaveBeenCalledWith("holdOrganizer", null);
     cleanup();
     renderMonth("sent", null, {setHold, billReview: {reviewedCycles: 2, reviewRequiredCycles: 2,
       hold: {atMillis: 1, byUid: "operator", note: "Chargeback"}, canHold: true}});
-    expect(screen.getByText("On hold: Chargeback · staff send every bill")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: "Release the hold on sending"}));
+    expect(screen.getByText("On hold: Chargeback · nothing goes out by itself")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Let bills send by themselves again"}));
     expect(setHold).toHaveBeenCalledWith("releaseOrganizerHold", null);
   });
 
   it("offers no hold before the organizer's first cycle is billed", () => {
     renderMonth("sent", null, {billReview: {reviewedCycles: 0, reviewRequiredCycles: 2, hold: null, canHold: false}});
-    expect(screen.queryByRole("button", {name: "Hold bills from sending automatically"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Don't send their bills by themselves"})).toBeNull();
   });
 
   it("shows a written-off month as nothing billed, and says why", () => {

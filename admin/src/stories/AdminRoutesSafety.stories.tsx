@@ -32,7 +32,7 @@ const safetyRows: SafetyTriageController["rows"] = [
   ...overview.queues.moderationFlags.map((row) => ({
     ...row,
     queueKind: "moderation" as const,
-    queueLabel: "Moderation flags",
+    queueLabel: "Automatic flags",
   })),
   ...overview.queues.eventSafetyReports.map((row) => ({
     ...row,

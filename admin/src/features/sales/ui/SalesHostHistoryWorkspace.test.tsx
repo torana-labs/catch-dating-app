@@ -55,12 +55,10 @@ it("labels unknown historical dates and page-only dispositions", async () => {
   nextCursor: null});
   mount();
   await screen.findByText(/Historical org-1/u);
-  expect(screen.getByText(/Source date unknown/u)).toBeTruthy();
-  expect(screen.getByText(/This page: 1 promoted, 0 skipped, 1 need review/u))
+  expect(screen.getByText(/Date not known/u)).toBeTruthy();
+  expect(screen.getByText(/On this page: 1 kept, 0 left out, 1 to check/u))
     .toBeTruthy();
-  expect(screen.getByText(/These count this page, not the whole source/u))
-    .toBeTruthy();
-  expect(screen.getByText(/provider delivery unconfirmed/u)).toBeTruthy();
+  expect(screen.getByText(/it doesn't mean we may contact them or that a message arrived/u)).toBeTruthy();
 });
 
 it("host change discards a late old-host page", async () => {
@@ -95,7 +93,7 @@ it("paginates only the selected host and sample mode makes no read", async () =>
   api.listRecords.mockClear(); api.listRows.mockClear();
   mode.value = "sample";
   mount();
-  expect(screen.getByText(/Sample hosts have no imported history/u))
+  expect(screen.getByText(/Sample hosts have no old spreadsheets/u))
     .toBeTruthy();
   expect(api.listRecords).not.toHaveBeenCalled();
   expect(api.listRows).not.toHaveBeenCalled();
@@ -107,6 +105,6 @@ it("shows finished next steps, and no imported history to someone who can't see 
       finished={[{taskId: "t1", title: "Call Kavya", subtitle: "Follow up · completed · 2 Nov"}]} />
   </QueryClientProvider>);
   expect(screen.getByText("Call Kavya")).toBeTruthy();
-  expect(screen.queryByText("Imported source history")).toBeNull();
+  expect(screen.queryByText("From old spreadsheets")).toBeNull();
   expect(api.listRecords).not.toHaveBeenCalled();
 });

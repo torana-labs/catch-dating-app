@@ -52,7 +52,7 @@ describe("useSafetyTriageController", () => {
     act(() => result.current.select(result.current.filteredRows[0]!));
     expect(result.current.selected?.queueKind).toBe("event");
     expect(result.current.decisionValidationIssue).toBe(
-      "Add a review note before deciding this item."
+      "Write what you decided and why first."
     );
   });
 

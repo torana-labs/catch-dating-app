@@ -5,7 +5,7 @@ import {salesDemoManagementApi, type DemoBlueprint, type DemoIssueResult,
   type DemoManagementApi, type DemoSaveInput} from
   "../api/salesDemoManagement";
 
-type Pending = {label: string; run: () => Promise<unknown>;
+type Pending = {label: string; done: string; run: () => Promise<unknown>;
   accept: (result: never) => void};
 
 export function useSalesDemoManagementController({isAdminOwner, actorUid, organizerId,
@@ -108,9 +108,9 @@ export function useSalesDemoManagementController({isAdminOwner, actorUid, organi
       const result = await operation.run();
       operation.accept(result as never);
       pendingRef.current = null; setRetryTicket(null);
-      setNotice(`${operation.label} confirmed.`);
+      setNotice(operation.done);
       void queryClient.invalidateQueries({queryKey: scope}).catch(() => {
-        setError("Saved, but the latest view could not refresh. Refresh to review it.");
+        setError("Saved, but this page couldn't load the latest. Load it again.");
       });
       return true;
     } catch (failure) {
@@ -125,8 +125,8 @@ export function useSalesDemoManagementController({isAdminOwner, actorUid, organi
       }
       // Keep the original request ID and frozen material for an exact retry.
       setError(definitive ?
-        `${operation.label} was rejected. Review the latest state before trying again.` :
-        `${operation.label} was not confirmed. Retry the same request.`);
+        `${operation.label} was refused. Load the latest, then try again.` :
+        `We couldn't confirm: ${operation.label.toLowerCase()}. Send it again: it can't happen twice.`);
       return false;
     } finally {
       setBusy(false); endOperation(lease);
@@ -145,7 +145,7 @@ export function useSalesDemoManagementController({isAdminOwner, actorUid, organi
   const save = useCallback((input: Omit<DemoSaveInput, "requestId">) => {
     const frozen: DemoSaveInput = structuredClone({...input,
       requestId: crypto.randomUUID()});
-    return submit({label: "Blueprint save",
+    return submit({label: "Saving the demo", done: "Demo saved.",
       run: () => api.saveBlueprint(frozen),
       accept: (result) => {
         const saved = result as Pick<DemoBlueprint,
@@ -159,15 +159,14 @@ export function useSalesDemoManagementController({isAdminOwner, actorUid, organi
     id: string, expectedRevision: number) => {
     const input = {blueprintId: id, expectedRevision,
       requestId: crypto.randomUUID()};
-    return submit({label: kind === "review" ? "Blueprint review" :
-      "Blueprint withdrawal",
+    return submit({label: kind === "review" ? "Approving the demo" : "Withdrawing the demo", done: kind === "review" ? "Demo approved." : "Demo withdrawn.",
     run: () => kind === "review" ? api.reviewBlueprint(input) :
       api.withdrawBlueprint(input), accept: () => {}});
   }, [api, submit]);
   const issue = useCallback((input: Omit<Parameters<DemoManagementApi[
     "issueInvitation"]>[0], "requestId">) => {
     const frozen = structuredClone({...input, requestId: crypto.randomUUID()});
-    return submit({label: "Invitation issue",
+    return submit({label: "Making the link", done: "The link is ready.",
       run: () => api.issueInvitation(frozen),
       accept: (result) => {
         const issued = result as DemoIssueResult;
@@ -177,7 +176,7 @@ export function useSalesDemoManagementController({isAdminOwner, actorUid, organi
   const revoke = useCallback((id: string, expectedRevision: number) => {
     const input = {invitationId: id, expectedRevision,
       requestId: crypto.randomUUID()};
-    return submit({label: "Invitation revoke",
+    return submit({label: "Taking the link back", done: "Link taken back.",
       run: () => api.revokeInvitation(input),
       accept: () => setIssuedGrant(null)});
   }, [api, submit]);

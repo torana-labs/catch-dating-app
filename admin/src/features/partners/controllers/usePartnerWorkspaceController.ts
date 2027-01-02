@@ -40,11 +40,11 @@ export function usePartnerWorkspaceController({actorUid, isCurrentSession}: {act
     if (!session.current()) return false;
     const start = epoch.current;
     if (action !== "register" && !data) {
-      setError("Refresh current partner access before saving."); return false;
+      setError("Load the latest before you save."); return false;
     }
     const key = JSON.stringify({action, material});
     if (unresolved.current && unresolved.current.key !== key) {
-      setError("Resolve the interrupted save with an exact retry before submitting different work."); return false;
+      setError("Your last change isn't confirmed yet. Send it again before you save anything else."); return false;
     }
     const token = beginOperation();
     if (!token) return false;
@@ -57,7 +57,7 @@ export function usePartnerWorkspaceController({actorUid, isCurrentSession}: {act
       unresolved.current = null; setNeedsRetry(false);
       await queryClient.invalidateQueries({queryKey: ["partner-workspace", actorUid]});
       if (start !== epoch.current || !session.current()) return false;
-      setNotice(action === "nominate" ? "Nomination saved for identity review." : "Your review was saved.");
+      setNotice(action === "nominate" ? "Sent. We check who they are first." : "Saved.");
       return true;
     } catch (e) {
       if (start !== epoch.current || !session.current()) return false;

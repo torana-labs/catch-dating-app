@@ -72,20 +72,20 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     if (pendingRef.current?.kind === "generate" &&
         pendingRef.current.requestId === jobRequestId) {
       pendingRef.current = null; setRetryTicket(null);
-      setNotice("Draft prepared for factual review."); setError("");
+      setNotice("The draft is ready. Check its facts."); setError("");
       void client.invalidateQueries({queryKey: [...scope, "drafts"]});
     }
   }, [client, job.data, jobRequestId, scope]);
   useEffect(() => {
     if (codeOf(job.error) === "not-found") {
-      setError("No confirmed draft job yet. Retry the unchanged request.");
+      setError("We couldn't confirm that the draft was started. Try again.");
       return;
     }
     if (!job.isError || !definitiveCodes.has(codeOf(job.error))) return;
     if (pendingRef.current?.kind === "generate" &&
         pendingRef.current.requestId === jobRequestId) {
       pendingRef.current = null; setRetryTicket(null);
-      setError("Draft preparation was rejected. Refresh the current source before retrying.");
+      setError("The draft was refused. Load the latest, then try again.");
     }
   }, [job.error, job.isError, jobRequestId]);
 
@@ -104,7 +104,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
       if (scopeEpoch.current !== epoch) return null;
       if (operation.kind === "generate" &&
           (result as {status?: string}).status === "failed") {
-        throw Object.assign(new Error("Draft preparation failed."),
+        throw Object.assign(new Error("The draft could not be written."),
           {code: "functions/failed-precondition"});
       }
       operation.accept(result as never);
@@ -114,11 +114,11 @@ export function useSalesIntelligenceController({actorUid, organizerId,
       }
       setNotice(operation.kind === "generate" ?
         (result as {status?: string}).status === "running" ?
-          "Draft is being prepared. Check its status or retry this request." :
-          "Draft prepared for factual review." : `${operation.label} confirmed.`);
+          "The draft is being written. Check again in a moment." :
+          "The draft is ready. Check its facts." : `${operation.label} confirmed.`);
       void refresh().catch(() => {
         if (scopeEpoch.current === epoch) {
-          setError("The change was confirmed, but the latest view could not refresh.");
+          setError("Saved, but this page couldn't load the latest. Load it again.");
         }
       });
       return result;
@@ -127,9 +127,9 @@ export function useSalesIntelligenceController({actorUid, organizerId,
       if (definitiveCodes.has(codeOf(failure))) {
         pendingRef.current = null; setRetryTicket(null);
         void refresh();
-        setError(`${operation.label} was rejected. Review current source before trying again.`);
+        setError(`${operation.label} was refused. Load the latest, then try again.`);
       } else {
-        setError(`${operation.label} was not confirmed. Check status or retry the unchanged request.`);
+        setError(`We couldn't confirm: ${operation.label.toLowerCase()}. Try again.`);
         if (operation.kind === "generate") setJobRequestId(operation.requestId);
       }
       return null;
@@ -150,7 +150,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     value: number | null; evidenceIds: string[]; reason: string | null}) => {
     const frozen = structuredClone({...input, organizerId,
       requestId: crypto.randomUUID()});
-    return submit({label: "Factor review", kind: "mutation",
+    return submit({label: "The score", kind: "mutation",
       requestId: frozen.requestId,
       run: () => api.assess(frozen), accept: () => {}});
   }, [api, organizerId, submit]);
@@ -158,7 +158,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     expectedRevision: number) => {
     const frozen = structuredClone({requestId: crypto.randomUUID(),
       expectedRevision, policy});
-    return submit({label: "Fit policy", kind: "mutation",
+    return submit({label: "How we score", kind: "mutation",
       requestId: frozen.requestId,
       run: () => api.savePolicy(frozen), accept: (result) => {
         const saved = result as {policy: IntelligencePolicy};
@@ -173,7 +173,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
       expectedRevision: 0, requestId: crypto.randomUUID(),
       permission: input.kind === "reference" ?
         "private_mention" as const : "not_required" as const});
-    return submit({label: "Reviewed wording", kind: "mutation",
+    return submit({label: "The sentence", kind: "mutation",
       requestId: frozen.requestId, run: () => api.saveClause(frozen),
       accept: () => {}});
   }, [api, organizerId, submit]);
@@ -183,13 +183,13 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     const frozen = structuredClone({requestId: crypto.randomUUID(), clauseId,
       expectedRevision, decision, ...(partnerCitations?.length ? {partnerCitations} : {})});
     return submit({label: decision === "approve" ?
-      "Wording approval" : "Wording withdrawal", kind: "mutation",
+      "The approval" : "The withdrawal", kind: "mutation",
     requestId: frozen.requestId, run: () => api.reviewClause(frozen),
     accept: () => {}});
   }, [api, submit]);
   const generate = useCallback((sourceRequest: DraftSourceRequest) => {
     const frozen = structuredClone({requestId: crypto.randomUUID(), sourceRequest});
-    return submit({label: "Draft preparation", kind: "generate",
+    return submit({label: "The draft", kind: "generate",
       requestId: frozen.requestId, run: () => api.generate(frozen),
       accept: (result) => {
         const response = result as Awaited<ReturnType<IntelligenceApi["generate"]>>;
@@ -203,7 +203,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     const frozen = {requestId: crypto.randomUUID(), draftId,
       expectedContentHash};
     return submit<Awaited<ReturnType<IntelligenceApi["copy"]>>>(
-      {label: "Manual copy", kind: "mutation", requestId: frozen.requestId,
+      {label: "The copy", kind: "mutation", requestId: frozen.requestId,
         run: () => api.copy(frozen), accept: () => {}});
   }, [api, submit]);
   const nextContactPage = useCallback((cursor: string) => {

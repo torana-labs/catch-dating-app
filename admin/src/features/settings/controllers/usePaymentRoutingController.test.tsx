@@ -53,7 +53,7 @@ describe("usePaymentRoutingController", () => {
       action: "replace", organizerId: null, expectedRevision: 2,
       formFee: oauth("live"), eventAdmission: oauth("live"),
       hostMembership: oauth("test")});
-    expect(onNotice.mock.calls[0][0]).toContain("revision 3");
+    expect(onNotice.mock.calls[0][0]).toContain("Saved");
     expect(result.current.policy?.hostMembership).toEqual(oauth("test"));
   });
 

@@ -7,7 +7,7 @@ import {readPartnerWording} from "../api/partnerWording";
 function refusal(failure: unknown): string {
   const code = failure && typeof failure === "object" && "code" in failure ? String(failure.code) : "";
   return ["functions/permission-denied", "functions/failed-precondition", "functions/aborted"].includes(code) ?
-    "You can't use this wording any more. Refresh partner access to see what you have." :
+    "You can't use this wording any more. Load the latest to see what you have." :
     errorText(failure, "This wording could not load. Try again.");
 }
 

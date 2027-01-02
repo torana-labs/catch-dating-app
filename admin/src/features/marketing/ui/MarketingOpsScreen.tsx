@@ -39,8 +39,8 @@ const studioTabs: Array<{value: StudioTab; label: string}> = [
 
 const typeFilters: Array<{value: MarketingTypeFilter; label: string}> = [
   {value: "all", label: "All"},
-  {value: "event_highlights", label: "Event highlights"},
-  {value: "feature_explainer", label: "Feature explainers"},
+  {value: "event_highlights", label: "Events this week"},
+  {value: "feature_explainer", label: "What the app does"},
 ];
 
 export function MarketingOpsScreen({
@@ -91,12 +91,12 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
         main={(
           <>
             <CatchWorkspaceHeader title="Marketing" />
-            {isLoading ? <CatchSkeleton label="Loading marketing dashboard" shape="rows" /> : (
+            {isLoading ? <CatchSkeleton label="Loading Marketing" shape="rows" /> : (
               <CatchNotice
                 actions={[{label: "Retry dashboard read", onPressed: () => void loadBridge()}]}
                 body="Try reading it again."
                 recipe="inline"
-                title={controller.bridgeError ?? "The marketing dashboard couldn't be loaded"}
+                title={controller.bridgeError ?? "Marketing couldn't be loaded"}
                 tone="danger"
               />
             )}
@@ -251,15 +251,15 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
     <>
       {controller.selectedDraftId && !controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="Change the words or slides, then record a review to save them."
+          body="Change the words or slides. They are saved when you approve, hold or reject the post."
           recipe="inline"
-          title="No unsaved edits"
+          title="Everything is saved"
           tone="neutral"
         />
       ) : null}
       {controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="Record a review to save them. If you leave first, you will be asked before they are lost."
+          body="They are saved when you approve, hold or reject the post. If you leave first, we ask you before they are lost."
           recipe="inline"
           title="Your edits are not saved"
           tone="warning"
@@ -267,17 +267,17 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
       ) : null}
       {controller.reviewReceiptRecorded ? (
         <CatchNotice
-          body="Your decision is kept, with any edits you made before it."
+          body="With the edits you made before it."
           recipe="inline"
-          title="Review recorded"
+          title="Your decision is saved"
           tone="neutral"
         />
       ) : null}
       {controller.selectedEditTooLarge ? (
         <CatchNotice
-          body={`${controller.selectedEditSize.toLocaleString()} / ${marketingEditSizeLimit.toLocaleString()} characters. Shorten the caption or slides, then record the review.`}
+          body={`It has ${controller.selectedEditSize.toLocaleString("en-IN")} characters, and at most ${marketingEditSizeLimit.toLocaleString("en-IN")} can be saved. Shorten the caption or slides.`}
           recipe="inline"
-          title="The edits are too long to record"
+          title="This post is too long to save"
           tone="danger"
         />
       ) : null}
@@ -292,13 +292,13 @@ function MarketingDiagnostics({bridge, controller}: {
   return (
     <>
       <marketingComposerPanels.MarketingActionBoundaryPanel bridge={bridge} />
-      <CatchSection dividers="none" title="Dashboard source">
+      <CatchSection dividers="none" title="Where this page comes from">
         <CatchMetaRow
           entries={[
             {label: "Last prepared", value: formatDateTime(controller.bridgeGeneratedAt)},
             {label: "Unsaved edits", value: controller.hasUnsavedChanges ? "Yes" : "None"},
-            {label: "Longest edit a review can hold", value: `${marketingEditSizeLimit.toLocaleString()} characters`},
-            {label: "Automatic posting", value: "None: export the slides, then upload them by hand"},
+            {label: "Longest post we can save", value: `${marketingEditSizeLimit.toLocaleString("en-IN")} characters`},
+            {label: "Automatic posting", value: "None. Download the slides and post them yourself"},
           ]}
         />
       </CatchSection>
@@ -307,8 +307,8 @@ function MarketingDiagnostics({bridge, controller}: {
 }
 
 function formatDateTime(value: string | null): string {
-  if (!value) return "Unavailable";
+  if (!value) return "Not known";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Malformed timestamp";
+  if (Number.isNaN(date.getTime())) return "Not known";
   return dateTime(date, readerTimeZone);
 }

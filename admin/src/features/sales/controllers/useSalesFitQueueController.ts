@@ -45,7 +45,7 @@ export function useSalesFitQueueController({actorUid,
   useEffect(() => {
     if (!cursor || codeOf(page.error) !== "aborted") return;
     resetPage();
-    setNotice("The ranking changed. The view restarted at the first page.");
+    setNotice("The list changed, so it starts from the first page again.");
   }, [cursor, page.error, resetPage]);
   useEffect(() => () => {
     pendingRef.current = null;
@@ -81,16 +81,16 @@ export function useSalesFitQueueController({actorUid,
       if (ticket.kind === "host") {
         const result = await api.refresh(ticket);
         setNotice(result.entry.score === null ?
-          "Fit refreshed. Reviewed evidence is still incomplete or disputed." :
-          "Current reviewed fit refreshed for this host.");
+          "Scored again. Proof is still missing or disagrees." :
+          "Scored again.");
       } else {
         const result = await api.refreshBatch(ticket);
         setBatchRequestId(ticket.requestId);
         setNextBatchCursor(result.nextCursor);
         setLastBatch(result);
         setNotice(result.nextCursor ?
-          "This batch finished. Continue to review the next hosts." :
-          "The bounded fit refresh reached the end of the host list.");
+          "Those are done. Go on with the next hosts." :
+          "Every host on the list is done.");
       }
       pendingRef.current = null;
       setRetryTicket(null);
@@ -103,14 +103,14 @@ export function useSalesFitQueueController({actorUid,
         setRetryTicket(null);
         if (code === "aborted") {
           resetPage();
-          setError("The reviewed source changed. The ranking restarted; review it before refreshing again.");
+          setError("A source changed, so the list starts again. Look at it before you score again.");
         } else {
-          setError(errorText(failure, "Fit refresh was rejected. Review current sources before retrying."));
+          setError(errorText(failure, "That was refused. Check the sources, then try again."));
         }
       } else {
         pendingRef.current = ticket;
         setRetryTicket(ticket);
-        setError("Refresh was not confirmed. Retry this same request before starting another.");
+        setError("We couldn't confirm that it worked. Try again before you start another.");
       }
       return false;
     } finally {

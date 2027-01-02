@@ -37,8 +37,8 @@ describe("People activity", () => {
       userId: "user_412"}));
     expect(screen.getByRole("img", {name: /^Profile views, by day/u}))
       .toBeTruthy();
-    expect(screen.getByText("Coaching references")).toBeTruthy();
-    expect(screen.getByText("Data quality")).toBeTruthy();
+    expect(screen.getByText("Tips they would see")).toBeTruthy();
+    expect(screen.getByText("Can we trust the numbers?")).toBeTruthy();
   });
 
   it("shows support and safety reviewers no activity and never loads it", async () => {

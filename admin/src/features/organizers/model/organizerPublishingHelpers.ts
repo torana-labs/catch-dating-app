@@ -145,30 +145,30 @@ export const organizerTypeOptions = [
 ] as const;
 
 export const organizerAppVisibilityOptions = [
-  {value: "hidden", label: "Hidden — not discoverable in the app"},
-  {value: "discoverable", label: "Discoverable — visible to members"},
+  {value: "hidden", label: "Hidden: guests can't find them in the app"},
+  {value: "discoverable", label: "Shown: guests can find them in the app"},
 ] as const;
 
 export const organizerPublishStatusOptions = [
-  {value: "draft", label: "Draft — private"},
-  {value: "qa", label: "QA — internal review"},
-  {value: "published", label: "Published — public web"},
-  {value: "suppressed", label: "Suppressed — temporarily hidden"},
-  {value: "removed", label: "Removed — retired"},
+  {value: "draft", label: "Draft: only we see it"},
+  {value: "qa", label: "Being checked: only we see it"},
+  {value: "published", label: "Public: anyone can open it"},
+  {value: "suppressed", label: "Hidden for now"},
+  {value: "removed", label: "Taken down for good"},
 ] as const;
 
 export const organizerSourceConfidenceOptions = [
-  {value: "seedOnly", label: "Seed only — evidence not reviewed"},
-  {value: "low", label: "Low — weak source match"},
-  {value: "medium", label: "Medium — evidence needs review"},
-  {value: "high", label: "High — strong current public evidence"},
-  {value: "ownerVerified", label: "Owner verified — confirmed by organizer"},
+  {value: "seedOnly", label: "Not checked yet"},
+  {value: "low", label: "Not sure it is them"},
+  {value: "medium", label: "Probably right, needs a check"},
+  {value: "high", label: "Sure: their own pages say so"},
+  {value: "ownerVerified", label: "Certain: the organizer told us"},
 ] as const;
 
 export const organizerVerificationStatusOptions = [
-  {value: "unverified", label: "Unverified"},
-  {value: "sourceBacked", label: "Source backed"},
-  {value: "ownerVerified", label: "Owner verified"},
+  {value: "unverified", label: "Nobody has checked"},
+  {value: "sourceBacked", label: "We checked their own pages"},
+  {value: "ownerVerified", label: "The organizer confirmed it"},
 ] as const;
 
 export const organizerLaunchMarketOptions = launchMarkets.map((market) => ({
@@ -179,23 +179,23 @@ export const organizerLaunchMarketOptions = launchMarkets.map((market) => ({
 export const publishChecklistItems = [
   {
     key: "sourceEvidenceVerified",
-    label: "Source evidence verified",
-    detail: "The official source matches this organizer identity and current details.",
+    label: "It is really them",
+    detail: "Their own page or profile matches the name and details here.",
   },
   {
     key: "mediaRightsVerified",
-    label: "Media rights verified",
-    detail: "Every image or logo is approved for public use.",
+    label: "We may use the pictures",
+    detail: "Every picture and logo here is one we may show.",
   },
   {
     key: "cadenceVerified",
-    label: "Cadence and crawl fit verified",
-    detail: "A current public session or repeatable event cadence is confirmed.",
+    label: "They still run events",
+    detail: "There is a public event coming up, or they run them regularly.",
   },
   {
     key: "ownerContactVerified",
-    label: "Owner contact or claim path verified",
-    detail: "There is a reviewed owner contact or a safe public claim path.",
+    label: "They can reach their page",
+    detail: "We have checked how to contact them, or they can claim the page themselves.",
   },
 ] as const satisfies ReadonlyArray<{
   key: keyof PublishChecklistState;
@@ -477,7 +477,7 @@ export function validateOrganizerPublishingForm(
     return [{
       id: "no-form",
       label: "No organizer loaded",
-      detail: "Load a canonical organizers/{id} document before publishing.",
+      detail: "Open an organizer first.",
       severity: "blocker",
     }];
   }
@@ -508,7 +508,7 @@ export function validateOrganizerPublishingForm(
     requireText(
       issues,
       "area",
-      "Area / locality",
+      "Area",
       form.area,
       organizerPublishingFieldIds.area
     );
@@ -516,14 +516,14 @@ export function validateOrganizerPublishingForm(
   requireText(
     issues,
     "slug",
-    "Public page slug",
+    "Page address",
     form.publicPageSlug,
     organizerPublishingFieldIds.publicPageSlug
   );
   requireText(
     issues,
     "canonical-path",
-    "Canonical path",
+    "Full page address",
     form.canonicalPath,
     organizerPublishingFieldIds.canonicalPath
   );
@@ -532,14 +532,14 @@ export function validateOrganizerPublishingForm(
   validateOptionalUrl(
     issues,
     "image-url",
-    "Image URL",
+    "Link to the cover photo",
     form.imageUrl,
     organizerPublishingFieldIds.imageUrl
   );
   validateOptionalUrl(
     issues,
     "logo-url",
-    "Logo URL",
+    "Link to the logo",
     form.profileImageUrl,
     organizerPublishingFieldIds.logoUrl
   );
@@ -563,7 +563,7 @@ export function validateOrganizerPublishingForm(
       "Headline",
       form.headline,
       organizerPublishingFieldIds.headline,
-      "Add the short member-facing promise shown at the top of the listing."
+      "Add one short line for the top of the page: what guests get."
     );
     requireText(
       issues,
@@ -571,14 +571,14 @@ export function validateOrganizerPublishingForm(
       "Summary",
       form.summary,
       organizerPublishingFieldIds.summary,
-      "Add a concise member-facing summary of the organizer and its formats."
+      "Say in a sentence or two who they are and what they run."
     );
     if (form.sourceConfidence !== "high" &&
         form.sourceConfidence !== "ownerVerified") {
       issues.push({
         id: "source-confidence",
-        label: "Source confidence",
-        detail: "Select High for strong current official evidence, or Owner verified after direct confirmation.",
+        label: "How sure are we",
+        detail: "To publish, their own pages must say so, or they told us.",
         severity: "blocker",
         targetId: organizerPublishingFieldIds.sourceConfidence,
       });
@@ -586,8 +586,8 @@ export function validateOrganizerPublishingForm(
     if (form.verificationStatus === "unverified") {
       issues.push({
         id: "verification",
-        label: "Verification",
-        detail: "Select Source backed after checking an official source, or Owner verified after direct confirmation.",
+        label: "Where this came from",
+        detail: "To publish, check their own pages first, or ask the organizer.",
         severity: "blocker",
         targetId: organizerPublishingFieldIds.verificationStatus,
       });
@@ -607,8 +607,8 @@ function validateCanonicalPath(
   if (!match) {
     return {
       id: "route-shape",
-      label: "Canonical path",
-      detail: "Use /organizers/{slug}/ or /organizers/{citySlug}/{slug}/.",
+      label: "Full page address",
+      detail: "Use /organizers/name/ or /organizers/city/name/.",
       severity: "blocker",
       targetId: organizerPublishingFieldIds.canonicalPath,
     };
@@ -620,8 +620,8 @@ function validateCanonicalPath(
   if (routeSlug !== form.publicPageSlug.trim()) {
     return {
       id: "route-slug",
-      label: "Canonical path",
-      detail: "The final route segment must match the public page slug.",
+      label: "Full page address",
+      detail: "The last part must be the same as the page address.",
       severity: "blocker",
       targetId: organizerPublishingFieldIds.canonicalPath,
     };
@@ -631,8 +631,8 @@ function validateCanonicalPath(
       routeCity !== form.publicPageCitySlug.trim()) {
     return {
       id: "route-city",
-      label: "Canonical path",
-      detail: "The route city segment must match the page city slug.",
+      label: "Full page address",
+      detail: "The city in the address must be the city of the page.",
       severity: "blocker",
       targetId: organizerPublishingFieldIds.canonicalPath,
     };
@@ -646,7 +646,7 @@ function requireText(
   label: string,
   value: string,
   targetId: string,
-  detail = `${label} is required for a canonical organizer listing.`
+  detail = `${label} can't be empty.`
 ) {
   if (value.trim()) return;
   issues.push({
@@ -667,8 +667,8 @@ function validateLaunchMarket(
   if (!market) {
     issues.push({
       id: "launch-market",
-      label: "Launch market",
-      detail: "Choose a live city so city, region, country, and route metadata stay consistent.",
+      label: "City",
+      detail: "Choose a city we are open in.",
       severity: publishing ? "blocker" : "warning",
       targetId: organizerPublishingFieldIds.launchMarket,
     });
@@ -683,8 +683,8 @@ function validateLaunchMarket(
   if (!mismatchedProjection) return;
   issues.push({
     id: "launch-market-projection",
-    label: "Launch market",
-    detail: "Re-select the launch market to repair its city, region, country, and page-city projection.",
+    label: "City",
+    detail: "The city doesn't match the rest of the page. Choose it again to put that right.",
     severity: "blocker",
     targetId: organizerPublishingFieldIds.launchMarket,
   });
@@ -697,7 +697,7 @@ function validateSlug(
   if (!value.trim() || organizerSlugPattern.test(value.trim())) return;
   issues.push({
     id: "slug-shape",
-    label: "Public page slug",
+    label: "Page address",
     detail: "Use lowercase letters, numbers, and hyphens only.",
     severity: "blocker",
     targetId: organizerPublishingFieldIds.publicPageSlug,

@@ -26,6 +26,7 @@ import type {
   PersonActivityGrouping,
   PersonActivityRange,
 } from "../controllers/usePersonActivityController";
+import {displayAdminCode} from "../../../shared/ui/adminPresentation";
 import type {PersonActivityReport, PersonRow} from "../api/peopleRepository";
 
 interface PersonTableRow {
@@ -164,7 +165,7 @@ const groupings: Array<{value: PersonActivityGrouping; label: string}> = [
 /** The headline numbers and the four trend series, in this order. */
 const activitySeries = [
   {id: "profileViews", label: "Profile views"},
-  {id: "mutualCatches", label: "Mutual catches"},
+  {id: "mutualCatches", label: "Catches"},
   {id: "chatsStarted", label: "Chats started"},
   {id: "eventsAttended", label: "Events attended"},
 ] as const;
@@ -277,37 +278,35 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
       <CatchSection title="Totals">
         <Fact label="Outgoing likes" value={whole(connection.outgoingLikes)} />
         <Fact label="Incoming likes" value={whole(connection.incomingLikes)} />
-        <Fact label="Private interest received"
+        <Fact label="People who like them in private"
           value={whole(connection.privateInterestReceived)} />
-        <Fact label="Mutual catches" value={whole(connection.mutualCatches)} />
+        <Fact label="Catches" value={whole(connection.mutualCatches)} />
         <Fact label="Chats started" value={whole(connection.chatsStarted)} />
         <Fact label="Messages sent" value={whole(connection.chatMessagesSent)} />
-        <Fact label="Profile dwell" value={`${whole(profile.profileDwellSeconds)}s`} />
-        <Fact label="Top photo" value={profile.topPhotoId ?? "None"} />
+        <Fact label="Time others spent on their profile" value={spentLabel(profile.profileDwellSeconds)} />
+        
         <Fact label="Active minutes" value={whole(profile.activeMinutes)} />
       </CatchSection>
-      <CatchSection title="Report scope">
-        <Fact label="Generated" value={dateTime(report.generatedAt)} />
+      <CatchSection title="What this covers">
+        <Fact label="Counted" value={dateTime(report.generatedAt)} />
         <Fact label="From" value={dateTime(report.range.startDate)} />
         <Fact label="To" value={dateTime(report.range.endDate)} />
-        <Fact label="Grouped by" value={report.range.granularity} />
-        <Fact label="Timezone" value={report.timezone} />
+        <Fact label="Grouped by" value={displayAdminCode(report.range.granularity)} />
+        <Fact label="Time zone" value={report.timezone} />
       </CatchSection>
       <CatchSection count={report.coachingTipRefs.length}
         empty={<CatchText as="p" tone="secondary" variant="body-meta">None
-        </CatchText>} title="Coaching references">
+        </CatchText>} title="Tips they would see">
         {report.coachingTipRefs.map((tip) => (
           <CatchIndexRow key={tip.id}
-            subtitle={`priority ${tip.priority} · ${tip.metricIds.join(", ")}`}
-            title={tip.copyKey} titleVariant="body-small" />
+            title={displayAdminCode(tip.copyKey)} titleVariant="body-small" />
         ))}
       </CatchSection>
       <CatchSection note={`${report.dataQuality.filter((row) =>
-        row.state !== "ok").length} warnings`} title="Data quality">
-        {report.dataQuality.map((row) => (
-          <CatchIndexRow key={row.id} status={row.state}
+        row.state !== "ok").length} warnings`} title="Can we trust the numbers?">
+        {report.dataQuality.map((row) => ( <CatchIndexRow key={row.id} status={row.state === "ok" ? "Good" : "Check it"}
             statusTone={row.state === "ok" ? "success" : "warning"}
-            subtitle={row.detail} title={row.id} titleVariant="body-small" />
+            subtitle={row.detail} title={displayAdminCode(row.id)} titleVariant="body-small" />
         ))}
       </CatchSection>
     </CatchStack>
@@ -316,8 +315,16 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
 
 function metricValue(card: PersonActivityReport["summaryCards"][number]): string {
   if (card.unit === "percent") return `${card.value}%`;
-  if (card.unit === "duration_seconds") return `${whole(card.value)}s`;
+  if (card.unit === "duration_seconds") return spentLabel(card.value);
   return whole(card.value);
+}
+
+/** Time spent, in minutes or hours: "4 min", "2 h 10 min". */
+function spentLabel(seconds: number | undefined): string {
+  const minutes = Math.round((seconds ?? 0) / 60);
+  if (minutes < 1) return seconds ? "under a minute" : "none";
+  const hours = Math.floor(minutes / 60);
+  return [hours ? `${hours} h` : null, minutes % 60 ? `${minutes % 60} min` : null].filter(Boolean).join(" ");
 }
 
 function count(value: number | undefined): number {

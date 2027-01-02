@@ -136,7 +136,7 @@ export function useAccessReviewController({
     onError(null);
     const applicationUid = applicationUidFromTargetPath(row.targetPath);
     if (!applicationUid) {
-      onError("Cannot load access application detail without a valid target.");
+      onError("This application can't be opened. Pick another one.");
       return;
     }
     setSelectedApplicationUid(applicationUid);
@@ -144,12 +144,12 @@ export function useAccessReviewController({
 
   const decide = useCallback(async (decision: AccessApplicationDecision) => {
     if (!selected) {
-      onError("Select an access application before deciding.");
+      onError("Open an application first.");
       return false;
     }
     const applicationUid = applicationUidFromTargetPath(selected.targetPath);
     if (!applicationUid) {
-      onError("Cannot decide an access application without a valid target.");
+      onError("This application can't be decided. Load it again.");
       return false;
     }
     const issue = validateAccessReview(selected, form);
@@ -186,7 +186,7 @@ export function useAccessReviewController({
       onError(null);
       onNotice(
         decision === "approve" ?
-          `Approved ${selected.title} for profile creation.` :
+          `Approved ${selected.title} . They can make their profile now.` :
           `Marked ${selected.title} as not selected yet.`
       );
       return true;
@@ -297,15 +297,15 @@ function validateAccessReview(
   selected: AdminQueueItem | null,
   form: AccessReviewFormState
 ): string | null {
-  if (!selected) return "Select an access application before deciding.";
+  if (!selected) return "Open an application first.";
   if (!form.note.trim()) {
-    return "Add a review note before approving or denying access.";
+    return "Write a note first: what you checked.";
   }
   if (form.note.trim().length > 1000) {
-    return "Review note must be 1000 characters or fewer.";
+    return "Keep the note under 1,000 characters.";
   }
   if (form.cohortId.trim().length > 120) {
-    return "Cohort id must be 120 characters or fewer.";
+    return "Keep the group under 120 characters.";
   }
   return null;
 }

@@ -50,18 +50,18 @@ export function useSalesPrivacyController({actorUid, organizerId,
     try {
       if (ticket.kind === "policy") {
         await api.reviewPolicy(ticket.input);
-        setNotice("Reviewed retention decision saved. Finance and audit records remain held for separate review.");
+        setNotice("Saved. Payment records and the log of who did what are kept.");
       } else if (ticket.kind === "restrict") {
         await api.restrict(ticket.input);
-        setNotice("Private Sales processing is restricted for this organizer. The restriction is permanent in this workflow.");
+        setNotice("This host is closed in Sales. It can't be undone.");
       } else if (ticket.kind === "review") {
         await api.reviewPlan(ticket.input);
-        setNotice("Exact inventory plan reviewed. Apply one bounded batch at a time.");
+        setNotice("The list is ready. Delete it 20 records at a time.");
       } else {
         const result = await api.applyBatch(ticket.input);
         setNotice(result.batch.status === "processing" ?
-          `Processed ${result.batch.nextCursor} of ${result.batch.itemCount} private records. Continue with the next batch.` :
-          "Internal cleanup processed. Retained records and unverified copies remain; this is not complete erasure.");
+          `${result.batch.nextCursor} of ${result.batch.itemCount} private records done. Carry on with the next ones.` :
+          "The private records on this list are deleted. Some records are kept, and copies may exist elsewhere.");
       }
       pendingRef.current = null; setRetryTicket(null); setPreview(null);
       await client.invalidateQueries({queryKey: [...scope, "case"]});
@@ -75,10 +75,10 @@ export function useSalesPrivacyController({actorUid, organizerId,
         pendingRef.current = null; setRetryTicket(null); setPreview(null);
         void client.invalidateQueries({queryKey: [...scope, "case"]});
         setPolicyConflict(ticket.kind === "policy" && code === "aborted");
-        setError(errorText(failure, "The privacy action was rejected. Read the current case and review again."));
+        setError(errorText(failure, "That was refused and nothing changed. Load this host again, then decide."));
       } else {
         pendingRef.current = ticket; setRetryTicket(ticket);
-        setError("The outcome is unconfirmed. Retry the same request before starting another action.");
+        setError("We couldn't confirm that it worked. Try again before you do anything else.");
       }
       return false;
     } finally {
@@ -105,7 +105,7 @@ export function useSalesPrivacyController({actorUid, organizerId,
       setPreview(result);
     } catch (failure) {
       setPreview(null);
-      setError(errorText(failure, "Inventory could not be reviewed. Try again."));
+      setError(errorText(failure, "We couldn't look up their records. Try again."));
     } finally {setPreviewBusy(false);}
   }, [api, busy, organizerId]);
   const reviewPlan = useCallback(() => {

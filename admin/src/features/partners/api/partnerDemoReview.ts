@@ -29,7 +29,7 @@ export function parsePartnerDemoReviews(value: unknown, scope: {organizerId: str
       new Set(value.rows.map((row) => row.blueprintId)).size !== value.rows.length ||
       value.rows.some((row) => row.organizerId !== value.organizerId || row.assignmentRevision !== value.assignmentRevision ||
         row.evaluatedAt !== value.evaluatedAt || Date.parse(row.validUntil) <= Date.parse(row.evaluatedAt))) {
-    throw new Error("Private preview response is invalid. Refresh current access.");
+    throw new Error("The demo didn't load properly. Load it again.");
   }
   return value;
 }
@@ -37,11 +37,11 @@ export const partnerDemoReviewApi: PartnerDemoReviewApi = {
   list: async (input) => parsePartnerDemoReviews((await httpsCallable<unknown, unknown>(functions,
     "getSalesPartnerDemoReviews")(input)).data, input),
   propose: async (input) => {
-    if (!inputValidator(input)) throw new Error("Preview wording request is invalid.");
+    if (!inputValidator(input)) throw new Error("Fill in all three, without < or >.");
     const value = (await httpsCallable<unknown, unknown>(functions, "proposeSalesPartnerDemoWording")(input)).data;
     if (!proposalValidator(value) || value.organizerId !== input.organizerId || value.blueprintId !== input.blueprintId ||
         value.sourcePreviewHash !== input.expectedPreviewHash || value.proposalRevision !== input.expectedProposalRevision + 1) {
-      throw new Error("Preview proposal response is invalid. Recover the unchanged request.");
+      throw new Error("We couldn't confirm that it worked. Send it again.");
     }
     return value;
   },

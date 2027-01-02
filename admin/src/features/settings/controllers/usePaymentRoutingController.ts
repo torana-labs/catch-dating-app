@@ -102,7 +102,7 @@ export function usePaymentRoutingController({
     const rows = routingDiff(editor.base, editor.draft);
     if (!rows.some((row) => row.changed)) {
       setEditor({...editor, preview: null,
-        error: "Nothing has changed from the saved routing."});
+        error: "Nothing has changed yet."});
       return false;
     }
     setEditor({...editor, preview: rows, error: null, typed: {},
@@ -126,8 +126,8 @@ export function usePaymentRoutingController({
         result.countryIsoCode ?? null), result);
       setEditor(null);
       onError(null);
-      onNotice(`Payment routing saved as revision ${result.revision}. ` +
-        "New checkouts use it; payments already started keep their route.");
+      onNotice("Saved. " +
+        "New checkouts use it. Payments already started finish the way they began.");
       return true;
     } catch (error) {
       const code = errorCode(error);
@@ -135,16 +135,16 @@ export function usePaymentRoutingController({
         const latest = await policyQuery.refetch();
         setEditor(latest.data ? {base: latest.data, draft: editor.draft,
           preview: null, confirmations: [], typed: {}, unconfirmed: null,
-          error: "Someone changed payment routing while you were editing. " +
+          error: "Someone changed who collects while you were editing.  " +
             "Review your change against the latest settings."} : null);
       } else if (isDefinitive(code) || (error instanceof Error &&
           error.name === "AdminCallableValidationError")) {
         setEditor({...editor, unconfirmed: null,
-          error: errorText(error, "Payment routing was not saved. Try again.")});
+          error: errorText(error, "Who collects was not saved. Try again.")});
       } else {
         setEditor({...editor, unconfirmed: payload,
-          error: `The save may not have reached ${brand.name}. Retry the same save; ` +
-            "it is applied once even if the first one arrived."});
+          error: `The save may not have reached ${brand.name}. Save again:  ` +
+            "it can't be saved twice."});
       }
       return false;
     } finally {
@@ -161,9 +161,9 @@ export function usePaymentRoutingController({
     loadState: !canManage ? "error" : policy ? "ready" :
       policyQuery.isError ? "error" : "loading",
     loadError: !canManage ?
-      "Payment routing is open to Finance and Admin Owner only." :
+      "Only Finance and the owner can open this." :
       policyQuery.error ? errorText(policyQuery.error,
-        "Payment routing could not be loaded. Try again.") : null,
+        "Who collects could not be loaded. Try again.") : null,
     editor,
     isSaving: saveMutation.isPending,
     confirmed: editor ? confirmationsSatisfied(editor.confirmations,

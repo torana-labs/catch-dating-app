@@ -51,7 +51,7 @@ export function useTeamController({
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
   const list = useQuery({
     queryKey: adminQueryKeys.adminRoles.assignments("active"),
-    queryFn: () => loadAdminRoleAssignments({status: "active", limit: 200}),
+    queryFn: () => loadAdminRoleAssignments({status: "active", limit: 100}),
   });
   const person = useQuery({
     queryKey: adminQueryKeys.adminRoles.user(selectedUid ?? ""),
@@ -72,9 +72,9 @@ export function useTeamController({
       return "You can't remove your own owner role.";
     }
     if (job === jobOf(selected.roles)) return "Choose a different job.";
-    if (!note.trim()) return "Add a review note.";
+    if (!note.trim()) return "Say why first.";
     if (note.trim().length > 1000) {
-      return "Keep the review note under 1,000 characters.";
+      return "Keep the note under 1,000 characters.";
     }
     return null;
   }, [currentUserUid, job, note, selected]);
@@ -100,7 +100,7 @@ export function useTeamController({
       setDraft(null);
       setNote("");
       onError(null);
-      onNotice("Role change saved.");
+      onNotice("Saved. It can take up to an hour to reach every page they have open. Tell them yourself.");
       return true;
     } catch (error) {
       onError(errorText(error, "The role change was not saved. Try again."));

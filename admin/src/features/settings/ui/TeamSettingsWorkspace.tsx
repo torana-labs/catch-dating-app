@@ -64,7 +64,7 @@ export function TeamSettingsWorkspace({
             helperText={`Their ${brand.name} user id. They sign in with their own phone.`}
             onChanged={setInviteUid}
             recipe="input"
-            title="User id"
+            title="User ID"
             value={inviteUid}
           />
           <CatchButton
@@ -119,7 +119,7 @@ export function TeamSettingsWorkspace({
             maxLines={3}
             onChanged={team.setNote}
             recipe="input"
-            title="Review note"
+            title="Why"
             value={team.note}
           />
           {team.validationIssue && team.note ? (

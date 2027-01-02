@@ -42,7 +42,7 @@ describe("useSupplyIntakePolicyController", () => {
     expect(done).toBe(true);
     expect(repository.decideSupplyIntakePolicy.mock.calls[0][0]).toEqual(decision);
     expect(onNotice).toHaveBeenCalledWith(
-      "Decision recorded. It turns on once the policy file cites it in a reviewed change.");
+      "Saved. It turns on once an engineer ships it.");
     await waitFor(() => expect(repository.listSupplyIntakePolicies.mock.calls.length).toBeGreaterThan(1));
   });
 

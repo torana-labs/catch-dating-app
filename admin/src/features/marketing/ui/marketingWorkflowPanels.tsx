@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchAppCaptureImage,
@@ -19,6 +20,7 @@ import {useCallback, useEffect, useState} from "react";
 import {errorText} from "../../../shared/errors/errorText";
 import {selectOptions} from "../../../shared/ui/selectOptions";
 import {appScreenshotPreviewUrl, appScreenshotRawPreviewUrl} from "../model/marketingAppScreenshotAssets";
+import {decisionLabel, decisionTarget} from "../model/marketingDraftHelpers";
 import {readImageFileAsDataUrl} from "../model/marketingDraftRenderer";
 import {
   exportFeatureDropPngSlides,
@@ -94,7 +96,7 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
     setExportResult(null);
     try {
       const count = await exportFeatureDropPngSlides(config, resolveFeatureImage);
-      setExportResult({message: `Downloaded ${count} feature-drop PNG slides.`, failed: false});
+      setExportResult({message: `Downloaded ${count} slides.`, failed: false});
     } catch (error) {
       setExportResult({message: errorText(error, "The slides were not downloaded. Try again."), failed: true});
     } finally {
@@ -105,47 +107,39 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
   const captureSlots = new Set(config.features.map((feature) => feature.captureId)).size;
   return (
     <>
-      <CatchSection dividers="none" note="1080x1350 / 6 frames" title="Feature drop renderer">
+      <CatchSection dividers="none" title="Post about new features">
         <CatchStack gap={16}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            This renderer follows the design-system feature-drop template: 4:5
-            Instagram frames, {brand.name} wordmark, Archivo headline system, IBM Plex
-            Mono labels, activity pigment as the only chroma, and approved app
-            screenshots inside the template phone shell.
+            Six slides for Instagram in {brand.name}'s look: a cover, one slide for each feature with an app screenshot, and a last slide.
           </CatchText>
-          <CatchNotice
-            body="Phone imagery resolves from the app media bridge and prefers raw 402x874 screenshots before falling back to synced website assets."
-            recipe="inline"
-            title="Uses existing capture automation"
-            tone="neutral"
-          />
+          
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" note={`${config.audience} / ${config.register} / ${config.accent}`} title="Template controls">
+      <CatchSection dividers="none" title="Look and words">
         <CatchStack gap={16}>
-          <CatchRail itemWidth={220} label="Template controls" wrap="always">
+          <CatchRail itemWidth={220} label="Look and words" wrap="always">
             <CatchField
               onChanged={(value) => updateAudience((value ?? "") as MarketingFeatureDropAudience)}
               recipe="select"
-              title="Audience"
+              title="Who it is for"
               value={config.audience}
-              {...selectOptions([{label: "Members", value: "members"}, {label: "Hosts", value: "hosts"}])}
+              {...selectOptions([{label: "Guests", value: "members"}, {label: "Hosts", value: "hosts"}])}
             />
             <CatchField
               onChanged={(value) => updateConfig({register: (value ?? "") as MarketingFeatureDropRegister})}
               recipe="select"
-              title="Register"
+              title="Background"
               value={config.register}
               {...selectOptions([
                 {label: "Dark", value: "dark"},
                 {label: "Light", value: "light"},
-                {label: "System", value: "system"},
+                {label: "Follows the phone", value: "system"},
               ])}
             />
             <CatchField
               onChanged={(value) => updateConfig({accent: (value ?? "") as MarketingFeatureDropAccent})}
               recipe="select"
-              title="Accent"
+              title="Color"
               value={config.accent}
               {...selectOptions([
                 {label: "Run", value: "run"},
@@ -158,30 +152,30 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
             <CatchField
               onChanged={(value) => updateConfig({showWordmark: value === "shown"})}
               recipe="select"
-              title="Wordmark"
+              title="Logo"
               value={config.showWordmark ? "shown" : "hidden"}
               {...selectOptions([{label: "Shown", value: "shown"}, {label: "Hidden", value: "hidden"}])}
             />
-            <CatchField onChanged={(value) => updateConfig({coverMeta: value})} recipe="input" title="Cover meta" value={config.coverMeta} />
-            <CatchField onChanged={(value) => updateConfig({monthLabel: value})} recipe="input" title="Month label" value={config.monthLabel} />
-            <CatchField onChanged={(value) => updateConfig({coverHeadline: value})} recipe="input" title="Cover headline" value={config.coverHeadline} />
-            <CatchField onChanged={(value) => updateConfig({outroLine: value})} recipe="input" title="Outro line" value={config.outroLine} />
+            <CatchField onChanged={(value) => updateConfig({coverMeta: value})} recipe="input" title="Small line on the cover" value={config.coverMeta} />
+            <CatchField onChanged={(value) => updateConfig({monthLabel: value})} recipe="input" title="Month" value={config.monthLabel} />
+            <CatchField onChanged={(value) => updateConfig({coverHeadline: value})} recipe="input" title="Title on the cover" value={config.coverHeadline} />
+            <CatchField onChanged={(value) => updateConfig({outroLine: value})} recipe="input" title="Line on the last slide" value={config.outroLine} />
           </CatchRail>
           <CatchField
             maxLines={2}
             onChanged={(value) => updateConfig({coverBody: value})}
             recipe="input"
-            title="Cover body"
+            title="Text on the cover"
             value={config.coverBody}
           />
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" note={`${captureSlots} capture slots`} title="Feature slides">
+      <CatchSection dividers="none" title="Slides about features">
         <CatchStack gap={16}>
           {appCaptures.length === 0 ? (
-            <CatchEmptyState title="No app capture slots are available in the marketing bridge." variant="inline" />
+            <CatchEmptyState title="There are no app screenshots to choose from yet." variant="inline" />
           ) : null}
-          <CatchRail itemWidth={280} label="Feature slides" wrap="always">
+          <CatchRail itemWidth={280} label="Slides about features" wrap="always">
             {config.features.map((feature, index) => (
               <CatchSurface as="article" key={feature.id}>
                 <CatchText as="h3" variant="label-action">Slide {index + 2} · {feature.id.replaceAll("-", " ")}</CatchText>
@@ -190,16 +184,16 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
                   maxLines={4}
                   onChanged={(value) => updateFeature(feature.id, {body: value})}
                   recipe="input"
-                  title="Body"
+                  title="Text"
                   value={feature.body}
                 />
                 <CatchField
                   onChanged={(value) => updateFeature(feature.id, {captureId: value ?? ""})}
                   recipe="select"
-                  title="App capture"
+                  title="App screenshot"
                   value={feature.captureId}
                   {...selectOptions(appCaptures.map((capture) => ({
-                    label: `${capture.audience} / ${capture.surface}`,
+                    label: `${capture.audience} · ${capture.surface}`,
                     value: capture.id,
                   })))}
                 />
@@ -208,14 +202,14 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
           </CatchRail>
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" note={isRendering ? "Rendering" : "Ready"} title="Template preview">
+      <CatchSection dividers="none" note={isRendering ? "Drawing" : undefined} title="How it looks">
         <CatchStack gap={16}>
           <CatchStack direction="row" gap={12} justify="between" wrap>
             <CatchText as="p" tone="secondary" variant="body-small">
-              Six export frames generated from the current editable copy.
+              The six slides, with your words.
             </CatchText>
             <CatchButton
-              label={isExporting ? "Exporting" : "Download PNG slides"}
+              label={isExporting ? "Downloading" : "Download the slides"}
               leadingIcon="download"
               onPressed={isExporting || previewUrls.length !== featureDropFrames ? null : () => void exportSlides()}
               variant="secondary"
@@ -225,11 +219,11 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
           {exportResult ? (
             <CatchNotice body={exportResult.message} recipe="inline" tone={exportResult.failed ? "danger" : "success"} />
           ) : null}
-          <CatchRail itemWidth={220} label="Template preview" wrap="always">
+          <CatchRail itemWidth={220} label="How it looks" wrap="always">
             {previewUrls.map((url, index) => (
               <CatchAppCaptureImage
-                alt={`Feature drop slide ${index + 1}`}
-                caption={`${String(index + 1).padStart(2, "0")} / ${index === 0 ? "Cover" : index === featureDropFrames - 1 ? "Outro" : "Feature"}`}
+                alt={`Slide ${index + 1}`}
+                caption={`${index + 1}. ${index === 0 ? "Cover" : index === featureDropFrames - 1 ? "Last slide" : "Feature"}`}
                 height={1350}
                 key={url}
                 src={url}
@@ -315,11 +309,10 @@ function MarketingSlideImageEditor({
     <CatchStack gap={16}>
       <CatchStack direction="row" gap={12} justify="between">
         <CatchText as="p" tone="secondary" variant="body-small">
-          Use approved app screenshot slots when the post references product UI. Uploads and URLs are for sourced
-          non-app imagery.
+          To show the app, choose an app screenshot. Upload a picture or paste a link for anything else.
         </CatchText>
         {image?.url ? (
-          <CatchIconAction icon="delete" label="Remove slide image" onPressed={() => onChange(null)} />
+          <CatchIconAction icon="delete" label="Remove the picture" onPressed={() => onChange(null)} />
         ) : null}
       </CatchStack>
       <CatchField
@@ -330,7 +323,7 @@ function MarketingSlideImageEditor({
         {...selectOptions([
           {label: "No app screenshot", value: ""},
           ...appCaptures.map((capture) => ({
-            label: `${capture.walkthroughStep} / ${capture.surface}`,
+            label: `${capture.walkthroughStep} · ${capture.surface}`,
             value: capture.id,
           })),
         ])}
@@ -338,11 +331,11 @@ function MarketingSlideImageEditor({
       <CatchStack direction="row">
         <CatchFilePickerButton
           accept="image/*"
-          label="Choose image"
+          label="Choose a picture"
           size="sm"
           leading={<CatchIcon name="addPhoto" size={16} />}
           onChanged={(file) => void handleUpload(file)}
-          semanticsLabel={`Choose image for ${slideId}`}
+          semanticsLabel={"Choose a picture for this slide"}
         />
       </CatchStack>
       {uploadError ? <CatchNotice body={uploadError} recipe="inline" tone="danger" /> : null}
@@ -360,40 +353,40 @@ function MarketingSlideImageEditor({
             }) :
             onChange(null)}
         recipe="input"
-        title="Image URL"
+        title="Link to a picture"
         value={image?.sourceType === "url" ? image.url : ""}
       />
       <CatchField
         onChanged={(value) => updateImage({fit: (value ?? "") as "cover" | "contain"})}
         recipe="select"
-        title="Fit"
+        title="How it fits"
         value={image?.fit ?? "cover"}
-        {...selectOptions([{label: "Cover crop", value: "cover"}, {label: "Contain", value: "contain"}])}
+        {...selectOptions([{label: "Fill the slide, cut the edges", value: "cover"}, {label: "Show all of it", value: "contain"}])}
       />
       {previewUrl ? (
         <>
           <CatchAppCaptureImage
-            alt={image?.altText || "Selected slide image"}
+            alt={image?.altText || "The picture on this slide"}
             height={1350}
             size="sm"
             src={previewUrl}
             width={1080}
           />
-          <CatchField onChanged={(value) => updateImage({altText: value})} recipe="input" title="Alt text" value={image?.altText ?? ""} />
+          <CatchField onChanged={(value) => updateImage({altText: value})} recipe="input" title="What the picture shows, for people who can't see it" value={image?.altText ?? ""} />
           <CatchField
             onChanged={(value) => updateImage({credit: value})}
             recipe="input"
-            title="Credit / rights note"
+            title="Who made it, and why we may use it"
             value={image?.credit ?? ""}
           />
           <CatchText as="p" tone="secondary" variant="body-meta">
-            {image?.sourceType === "app_capture" ? `App screenshot slot: ${image.captureId ?? "unknown"}` :
-              image?.sourceType === "upload" ? `Uploaded file: ${image.fileName ?? "local image"}` :
-                "External image URL"}
+            {image?.sourceType === "app_capture" ? "App screenshot" :
+              image?.sourceType === "upload" ? `From your computer: ${image.fileName ?? "a picture"}` :
+                "From a link"}
           </CatchText>
         </>
       ) : (
-        <CatchText as="p" tone="secondary" variant="body-meta">No image attached to this slide.</CatchText>
+        <CatchText as="p" tone="secondary" variant="body-meta">No picture on this slide.</CatchText>
       )}
     </CatchStack>
   );
@@ -410,16 +403,16 @@ function MarketingAudit({
   return (
     <CatchSection
       count={bridge.auditTrail.length + local.length}
-      empty="No review has been recorded yet."
-      title="Review receipts"
+      empty="Nothing has been decided yet."
+      title="Decisions"
     >
       {bridge.auditTrail.map((item) => (
         <CatchIndexRow
           body={item.note || undefined}
           density="regular"
           key={`${item.targetType}-${item.targetId}`}
-          subtitle={`${String(item.decision)} by ${item.reviewer ?? "unknown"}`}
-          title={`${item.targetType}: ${item.targetId}`}
+          subtitle={[decisionLabel(item.decision),  item.reviewedAt ? monthDayYear(item.reviewedAt, readerTimeZone) : null].filter(Boolean).join(" · ")}
+          title={decisionTarget(bridge, item.targetType, item.targetId)}
           wrap
         />
       ))}
@@ -427,8 +420,8 @@ function MarketingAudit({
         <CatchIndexRow
           density="regular"
           key={item.decisionPath}
-          subtitle={`${item.decisionStatus} receipt recorded at ${item.decisionPath}`}
-          title={`${item.targetType}: ${item.targetId}`}
+          subtitle={`${decisionLabel(item.decision)} · just now`}
+          title={decisionTarget(bridge, item.targetType, item.targetId)}
           wrap
         />
       ))}

@@ -76,7 +76,7 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
     outcome, setOutcome,
     caseId, setCaseId,
     caseNeeded,
-    caseIdError: caseNeeded && caseId.trim() && !caseIdValid ? "Use the takedown case id, such as TD-0001." : null,
+    caseIdError: caseNeeded && caseId.trim() && !caseIdValid ? "Use the case number, such as TD-0001." : null,
     declineReason, setDeclineReason,
     note, setNote,
     acknowledge: () => run({action: "acknowledge"}),

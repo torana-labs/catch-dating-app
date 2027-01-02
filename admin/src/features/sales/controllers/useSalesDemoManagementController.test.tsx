@@ -67,7 +67,7 @@ it("frees a definitively rejected revision for reviewed resubmission",
     }), {wrapper});
     await act(async () => {expect(await result.current.save(draft)).toBe(false);});
     expect(result.current.pending).toBeNull();
-    expect(result.current.error).toContain("rejected");
+    expect(result.current.error).toContain("refused");
     expect(saveBlueprint).toHaveBeenCalledOnce();
   });
 
@@ -82,7 +82,7 @@ it("treats an aborted transaction as a definitive no-effect rejection",
     }), {wrapper});
     await act(async () => {expect(await result.current.save(draft)).toBe(false);});
     expect(result.current.pending).toBeNull();
-    expect(result.current.error).toContain("rejected");
+    expect(result.current.error).toContain("refused");
   });
 
 it("does not read or mutate demos for a non-owner", async () => {

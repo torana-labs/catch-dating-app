@@ -23,6 +23,8 @@ import type {Bill, BillAction, BillsMonth, MoneyIssue} from "../api/moneyReposit
 import type {BillFilter, BillsController} from "../controllers/useBillsController";
 import type {MoneyIssuesController} from "../controllers/useMoneyIssuesController";
 import {
+  errorLabel,
+  paidLabel,
   billDue,
   billJourney,
   billPeriod,
@@ -256,8 +258,8 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
   const empty = bills.data?.counts.all === 0 ? (
       <CatchEmptyState
-        actions={<CatchButton label={bills.isActing ? "Making bills" : "Bill closed cycles now"} onPressed={bills.isActing ? null : () => void bills.generate()} />}
-        message="Each organizer is billed per cycle (commission.cycleDays, 30 by default) after its free trial, the day after each cycle closes, for bookings paid into its own payment account. Cycle bills appear under the month their cycle ends."
+        actions={<CatchButton label={bills.isActing ? "Making bills" : "Make the bills due now"} onPressed={bills.isActing ? null : () => void bills.generate()} />}
+        message="After its free trial, each organizer gets a bill the day after every 30 days, or the number of days in its terms. Bills are made every morning. A bill shows under the month its 30 days end."
         title="No bills for this month yet"
       />
     ) : bills.rows.length === 0 ? <CatchEmptyState message="No bill matches." title="Nothing here" /> : null;
@@ -310,16 +312,16 @@ function nextOf<T extends Bill | MoneyIssue>(rows: T[], selected: T): T | null {
 
 /** What to do about each kind, said in the decision bar's note. */
 const guidance: Record<MoneyIssue["kind"], string> = {
-  payment: "Confirming checks the payment provider again: it books the guest if there is room, or starts their refund.",
-  refund: "Send the refund through the payment provider. If the organizer already paid the guest back another way, record that and say how.",
-  review: "Check the payment with the organizer's provider, then close this with what you found, or record a refund the organizer made another way.",
-  bill: "Remind the organizer or mark the bill paid from Bills.",
+  payment: "We ask the payment provider again. If the payment went through and there is room, the guest is booked. If not, their refund starts.",
+  refund: "Send the refund through the payment provider. If the organizer already paid the guest back, record that and say how. Closing this stops no refund and sends none.",
+  review: "Look at the payment with the payment provider and put it right there. Then close this and say what you did. Closing moves no money.",
+  bill: "Open the bill to remind the organizer or mark it paid.",
 };
 
 /** What to do about an issue; a membership payment has no booking to confirm. */
 function issueGuidance(issue: MoneyIssue): string {
   return issue.source === "membership" && issue.kind === "payment" ?
-    "Checking asks the payment provider again: it adds the period the member paid for, or starts their refund." :
+    "We ask the payment provider again. If the payment went through, the member gets the time they paid for. If not, their refund starts." :
     guidance[issue.kind];
 }
 
@@ -372,8 +374,8 @@ function MoneyIssueInspector({
     {label: "From", value: issueSourceLabels[issue.source]},
     {label: "Status", value: statusLabel(issue.status), tone: issue.kind === "payment" ? "warning" : undefined},
   ];
-  if (issue.providerPaymentId) facts.push({label: "Provider payment", value: issue.providerPaymentId, wide: true});
-  if (issue.lastErrorCode) facts.push({label: "Last error", value: issue.lastErrorCode, tone: "danger", wide: true});
+  if (issue.providerPaymentId) facts.push({label: "Payment ID at the provider", value: issue.providerPaymentId, wide: true});
+  if (issue.lastErrorCode) facts.push({label: "What went wrong", value: errorLabel(issue.lastErrorCode), tone: "danger", wide: true});
   const run = async (action: (note: string | null) => Promise<boolean>) => {
     if (await action(note)) setNote("");
   };
@@ -474,14 +476,15 @@ function MoneyBillInspector({
   const sending = billSending(bill, organizerHeld);
   const credit = refundCreditNote(bill);
   const {sales, commission, gst} = bill;
+  const payPage = bill.razorpayInvoice?.url ?? bill.paymentLink?.url;
   const netSales = sales.grossMinor - sales.refundedMinor;
   const facts: CatchMetaEntry[] = [
     {label: "Period", value: billPeriod(bill)},
     {label: "Due", value: due.text, tone: due.tone},
     {label: "Terms", value: `${percent(commission.rateBasisPoints)} · ${bill.terms.ownTerms ? "their own terms" : "platform terms"}`},
-    bill.paymentLink ?
-      {label: "Payment link", value: bill.paymentLink.url, href: bill.paymentLink.url} :
-      {label: "Payment link", value: bill.status === "toSend" ? "Made when sent" : "None", tone: "secondary"},
+    payPage ?
+      {label: "Where they pay", value: payPage, href: payPage} :
+      {label: "Where they pay", value: bill.status === "toSend" ? "Made when it is sent" : "No page yet", tone: "secondary"},
     ...(bill.status === "toSend" ? [{label: "Sending", value: sending.label.text, tone: sending.label.tone}] : []),
   ];
   const run = async (action: BillAction) => {
@@ -500,13 +503,13 @@ function MoneyBillInspector({
       next={next ? `Then: ${next.organizerName}` : undefined}
       note={{label: "Note", placeholder: "Why, if you change anything", value: note, onChanged: setNote}}
       primary={bill.status === "toSend" ?
-        {label: "Issue the bill", isLoading: isActing, onPressed: isActing ? null : () => void run("send")} :
-        {label: "Record a reminder", isLoading: isActing, onPressed: isActing ? null : () => void run("remind")}}
+        {label: "Send the bill", isLoading: isActing, onPressed: isActing ? null : () => void run("send")} :
+        {label: "Send a reminder", isLoading: isActing, onPressed: isActing ? null : () => void run("remind")}}
       recipe="pane"
       secondary={bill.status === "sent" ? {label: "Mark as paid", onPressed: isActing ? null : () => void run("markPaid")} :
         sending.automatic ? bill.sendHold ?
           {label: "Release the hold", onPressed: isActing ? null : () => void run("releaseHold")} :
-          {label: "Hold from sending automatically", onPressed: isActing ? null : () => void run("hold")} : undefined}
+          {label: "Don't send it by itself", onPressed: isActing ? null : () => void run("hold")} : undefined}
     />
   ) : null;
   return (
@@ -562,11 +565,11 @@ function MoneyBillInspector({
           />
           <CatchIndexRow
             titleVariant="label-action"
-            subtitle={bill.status === "paid" ? `Paid ${bill.paidVia === "paymentLink" ? "by payment link" : "and marked by hand"}` :
+            subtitle={bill.status === "paid" ? paidLabel(bill) :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
-                "Every sale fell in the free month" :
-                bill.status === "sent" ? `Share the payment link with them: ${brand.name} doesn't message organizers about bills yet` :
-                  "Paid by UPI or card from the link"}
+                "Nothing to pay for this time" :
+                bill.status === "sent" ? "We emailed it to the owner, if their email is confirmed, and told the Host app" :
+                  "They pay by UPI or card"}
             title={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
             trailing={<Amount empty={bill.status === "free"} minor={bill.totalMinor} />}
           />
@@ -599,7 +602,7 @@ function MoneyBillInspector({
             void run("writeOff");
           },
         }}
-        message={`${bill.organizerName} won't be asked for ${billAmount(bill.totalMinor)}. The bill keeps its invoice number.`}
+        message={`${bill.organizerName} no longer owes ${billAmount(bill.totalMinor)}. This can't be undone.${bill.status === "sent" ? " We don't tell them, and the payment page they already have still works, so ask them not to pay." : ""}`}
         onClose={() => setConfirmingWriteOff(false)}
         open={confirmingWriteOff}
         title={`Write off the ${billPeriod(bill)} bill?`}

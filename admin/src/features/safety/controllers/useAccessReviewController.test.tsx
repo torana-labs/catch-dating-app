@@ -49,7 +49,7 @@ describe("useAccessReviewController", () => {
     expect(result.current.filteredRows.map((row) => row.title)).toEqual(["Rohan Mehta"]);
     act(() => result.current.select(result.current.filteredRows[0]!));
     expect(result.current.validationIssue).toBe(
-      "Add a review note before approving or denying access."
+      "Write a note first: what you checked."
     );
   });
 
@@ -83,7 +83,7 @@ describe("useAccessReviewController", () => {
     });
     expect(result.current.selectedApplicationUid).toBeNull();
     expect(onNotice).toHaveBeenLastCalledWith(
-      `Approved ${selected.title} for profile creation.`
+      `Approved ${selected.title} . They can make their profile now.`
     );
   });
 

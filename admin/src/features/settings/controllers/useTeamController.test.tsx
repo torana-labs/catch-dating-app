@@ -41,13 +41,13 @@ describe("useTeamController", () => {
       await waitFor(() => expect(result.current.selected).not.toBeNull());
       expect(result.current.validationIssue).toBe("Choose a different job.");
       act(() => result.current.setJob("sales"));
-      expect(result.current.validationIssue).toBe("Add a review note.");
+      expect(result.current.validationIssue).toBe("Say why first.");
       act(() => result.current.setNote("Moving to sales."));
       expect(result.current.validationIssue).toBeNull();
       await act(async () => {
         expect(await result.current.save()).toBe(true);
       });
-      expect(onNotice).toHaveBeenCalledWith("Role change saved.");
+      expect(onNotice).toHaveBeenCalledWith("Saved. It can take up to an hour to reach every page they have open. Tell them yourself.");
     });
 
   it("refuses to take the owner's own owner role away", async () => {

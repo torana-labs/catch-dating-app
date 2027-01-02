@@ -117,7 +117,7 @@ export function SafetyActionSheetWorkspace({
         />
         {target?.caseTargetPath ? (
           <CatchCheckboxInput
-            description="They are not told what we did."
+            description="We never tell them what we did."
             label="Tell the reporter it was handled"
             onChanged={sheet.setNotifyReporter}
             value={draft.notifyReporter}

@@ -157,7 +157,7 @@ export function useCommercialTermsController({
   const review = useCallback((): boolean => {
     if (!editor || !listing) return false;
     const reasonError = editor.reason.trim().length < 3 ?
-      ["Give a reason of at least three characters for the audit trail."] : [];
+      ["Say why, in at least three letters."] : [];
     const preview = scope === "platform" ? (() => {
       const result = termsFromDraft(editor.draft);
       return result.terms ? {rows: platformTermsDiff(
@@ -178,7 +178,7 @@ export function useCommercialTermsController({
     const rows = preview.rows;
     if (!rows.some((row) => row.changed)) {
       updateEditor((current) => ({...current, preview: null,
-        errors: ["Nothing has changed from the current revision."]}));
+        errors: ["Nothing has changed yet."]}));
       return false;
     }
     updateEditor((current) => ({...current, errors: [], preview: rows}));
@@ -206,8 +206,8 @@ export function useCommercialTermsController({
       setEditorState(null);
       onError(null);
       onNotice(`${scope === "platform" ? "Platform terms" :
-        "This organizer's terms"} saved as revision ${result.revision}. ` +
-        "New payments use them; recorded payments keep their own terms.");
+        "This organizer's terms"} saved. ` +
+        "New payments use them. Payments already taken keep their rate.");
       await queryClient.invalidateQueries({queryKey:
         adminQueryKeys.finance.commercialTerms(scopeKey)});
       if (scope === "organizer") {
@@ -226,14 +226,14 @@ export function useCommercialTermsController({
         updateEditor((current) => ({...current, unconfirmed: null,
           preview: null, baseRevision: record?.revision ?? 0, errors: []}));
         onError("Someone saved these terms while you were editing. " +
-          "Your draft is kept; review it against the latest revision.");
+          "Your changes are kept. Compare them with the latest terms before you save.");
       } else if (isDefinitive(code) || isRequestValidationError(error)) {
         updateEditor((current) => ({...current, unconfirmed: null}));
         onError(errorText(error, "These terms were not saved. Try again."));
       } else {
         updateEditor((current) => ({...current, unconfirmed: payload}));
-        onError(`The save may not have reached ${brand.name}. Retry the same save; ` +
-          "it is applied once even if the first one arrived.");
+        onError(`The save may not have reached ${brand.name}. Save again:  ` +
+          "it can't be saved twice.");
       }
       return false;
     } finally {
@@ -260,9 +260,9 @@ export function useCommercialTermsController({
     loadState: !canManage ? "error" : listing ? "ready" :
       listingQuery.isError ? "error" : "loading",
     loadError: !canManage ?
-      "Commercial terms are open to Finance and Admin Owner only." :
+      "Only Finance and the owner can open the terms." :
       listingQuery.isError ? errorText(listingQuery.error,
-        "Commercial terms could not be loaded. Try again.") : null,
+        "The terms could not be loaded. Try again.") : null,
     editor,
     isSaving: saveMutation.isPending,
     searchText,

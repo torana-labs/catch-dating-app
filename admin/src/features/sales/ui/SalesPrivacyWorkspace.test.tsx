@@ -56,27 +56,27 @@ function deferred<T>() {
   return {promise, resolve};
 }
 function fillPolicy() {
-  fireEvent.change(screen.getByLabelText("Why finance records remain held for review"),
+  fireEvent.change(screen.getByLabelText("Why we keep the payment records"),
     {target: {value: "Finance review remains open"}});
-  fireEvent.change(screen.getByLabelText("Why audit records remain held for review"),
+  fireEvent.change(screen.getByLabelText("Why we keep the log of who did what"),
     {target: {value: "Audit review remains open"}});
 }
 
 it("keeps sample privacy mutations unavailable", () => {
   mocks.mode = "sample";
   const api = fixture("org-a");
-  expect(screen.getByText(/Sample hosts cannot be restricted/u)).toBeTruthy();
+  expect(screen.getByText(/Sample hosts can't be closed/u)).toBeTruthy();
   expect(api.getCase).not.toHaveBeenCalled();
 });
 
 it("requires exact host-name confirmation before restriction", async () => {
   const api = fixture("org-a");
-  await waitFor(() => expect(screen.getByLabelText("Reason for restriction"))
+  await waitFor(() => expect(screen.getByLabelText("Why"))
     .toBeTruthy());
-  fireEvent.change(screen.getByLabelText("Reason for restriction"),
+  fireEvent.change(screen.getByLabelText("Why"),
     {target: {value: "Approved internal hold"}});
   const submit = screen.getByRole("button",
-    {name: "Restrict private Sales processing"});
+    {name: "Close this host in Sales"});
   expect((submit as HTMLButtonElement).disabled).toBe(true);
   fireEvent.change(screen.getByLabelText(/Type “Sample Harbor”/u),
     {target: {value: "Sample Harbor"}});
@@ -91,28 +91,28 @@ it("uses the latest selected policy file when reads finish out of order", async 
   fakeCrypto();
   const api = fixture("org-a", restrictedCase());
   await waitFor(() => expect(screen.getByLabelText(
-    "Choose reviewed policy file")).toBeTruthy());
+    "Choose the document")).toBeTruthy());
   const first = new File(["first"], "first.txt");
   const second = new File(["second"], "second.txt");
   const firstRead = deferred<ArrayBuffer>();
   const secondRead = deferred<ArrayBuffer>();
   Object.defineProperty(first, "arrayBuffer", {value: () => firstRead.promise});
   Object.defineProperty(second, "arrayBuffer", {value: () => secondRead.promise});
-  const picker = screen.getByLabelText("Choose reviewed policy file");
+  const picker = screen.getByLabelText("Choose the document");
   fireEvent.change(picker, {target: {files: [first]}});
   fireEvent.change(picker, {target: {files: [second]}});
   await act(async () => {secondRead.resolve(Uint8Array.of(2).buffer);
     await secondRead.promise;});
-  await waitFor(() => expect(screen.getByText(/second.txt · SHA-256/u))
+  await waitFor(() => expect(screen.getByText(/second.txt. It stays on your computer/u))
     .toBeTruthy());
   await act(async () => {firstRead.resolve(Uint8Array.of(1).buffer);
     await firstRead.promise;});
   expect(screen.queryByText(/first.txt · SHA-256/u)).toBeNull();
-  expect((screen.getByLabelText("Reviewed policy reference") as
+  expect((screen.getByLabelText("Name of the document with the rules") as
     HTMLInputElement).value).toBe("second.txt");
   fillPolicy();
   fireEvent.click(screen.getByRole("button",
-    {name: "Save reviewed retention decision"}));
+    {name: "Save what we keep"}));
   await waitFor(() => expect(api.reviewPolicy).toHaveBeenCalledWith(
     expect.objectContaining({sourceReference: "second.txt",
       sourceHash: "02".repeat(32)})));
@@ -123,23 +123,23 @@ it("clears a confirmed policy save after an uncertain retry", async () => {
   const api = fixture("org-a", restrictedCase());
   vi.mocked(api.reviewPolicy).mockRejectedValueOnce(new Error("network lost"));
   await waitFor(() => expect(screen.getByLabelText(
-    "Choose reviewed policy file")).toBeTruthy());
+    "Choose the document")).toBeTruthy());
   const file = new File(["new"], "reviewed.txt");
   Object.defineProperty(file, "arrayBuffer", {value: async () =>
     Uint8Array.of(4).buffer});
-  fireEvent.change(screen.getByLabelText("Choose reviewed policy file"),
+  fireEvent.change(screen.getByLabelText("Choose the document"),
     {target: {files: [file]}});
-  await waitFor(() => expect(screen.getByText(/reviewed.txt · SHA-256/u))
+  await waitFor(() => expect(screen.getByText(/reviewed.txt. It stays on your computer/u))
     .toBeTruthy());
   fillPolicy();
   fireEvent.click(screen.getByRole("button",
-    {name: "Save reviewed retention decision"}));
+    {name: "Save what we keep"}));
   await waitFor(() => expect(screen.getByRole("button",
-    {name: "Retry the same request"})).toBeTruthy());
-  fireEvent.click(screen.getByRole("button", {name: "Retry the same request"}));
+    {name: "Try again"})).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
   await waitFor(() => expect((screen.getByLabelText(
-    "Reviewed policy reference") as HTMLInputElement).value).toBe(""));
-  expect(screen.queryByText(/reviewed.txt · SHA-256/u)).toBeNull();
+    "Name of the document with the rules") as HTMLInputElement).value).toBe(""));
+  expect(screen.queryByText(/reviewed.txt. It stays on your computer/u)).toBeNull();
   const calls = vi.mocked(api.reviewPolicy).mock.calls;
   expect(calls).toHaveLength(2);
   expect(calls[1][0]).toEqual(calls[0][0]);
@@ -151,41 +151,41 @@ it("keeps a conflicted draft until the owner explicitly reviews the new revision
   vi.mocked(api.reviewPolicy).mockRejectedValueOnce(Object.assign(
     new Error("Policy changed"), {code: "functions/aborted"}));
   await waitFor(() => expect(screen.getByLabelText(
-    "Choose reviewed policy file")).toBeTruthy());
+    "Choose the document")).toBeTruthy());
   const file = new File(["new"], "reviewed.txt");
   Object.defineProperty(file, "arrayBuffer", {value: async () =>
     Uint8Array.of(5).buffer});
-  fireEvent.change(screen.getByLabelText("Choose reviewed policy file"),
+  fireEvent.change(screen.getByLabelText("Choose the document"),
     {target: {files: [file]}});
-  await waitFor(() => expect(screen.getByText(/reviewed.txt · SHA-256/u))
+  await waitFor(() => expect(screen.getByText(/reviewed.txt. It stays on your computer/u))
     .toBeTruthy());
   fillPolicy();
   vi.mocked(api.getCase).mockResolvedValue(restrictedCase(2));
   fireEvent.click(screen.getByRole("button",
-    {name: "Save reviewed retention decision"}));
-  await waitFor(() => expect(screen.getByText(/Your draft is still here/u))
+    {name: "Save what we keep"}));
+  await waitFor(() => expect(screen.getByText(/Your words are still here/u))
     .toBeTruthy());
-  expect((screen.getByLabelText("Reviewed policy reference") as
+  expect((screen.getByLabelText("Name of the document with the rules") as
     HTMLInputElement).value).toBe("reviewed.txt");
   const saveButton = screen.getByRole("button",
-    {name: "Save reviewed retention decision"}) as HTMLButtonElement;
+    {name: "Save what we keep"}) as HTMLButtonElement;
   expect(saveButton.disabled).toBe(true);
   await waitFor(() => expect((screen.getByRole("button",
-    {name: "Discard draft and review current policy"}) as HTMLButtonElement)
+    {name: "Start again from the latest"}) as HTMLButtonElement)
     .disabled).toBe(false));
   fireEvent.click(screen.getByRole("button",
-    {name: "Discard draft and review current policy"}));
+    {name: "Start again from the latest"}));
   await waitFor(() => expect((screen.getByLabelText(
-    "Reviewed policy reference") as HTMLInputElement).value).toBe(""));
-  fireEvent.change(screen.getByLabelText("Reviewed policy reference"),
+    "Name of the document with the rules") as HTMLInputElement).value).toBe(""));
+  fireEvent.change(screen.getByLabelText("Name of the document with the rules"),
     {target: {value: "New reviewed policy"}});
-  fireEvent.change(screen.getByLabelText("Choose reviewed policy file"),
+  fireEvent.change(screen.getByLabelText("Choose the document"),
     {target: {files: [file]}});
-  await waitFor(() => expect(screen.getByText(/reviewed.txt · SHA-256/u))
+  await waitFor(() => expect(screen.getByText(/reviewed.txt. It stays on your computer/u))
     .toBeTruthy());
   fillPolicy();
   fireEvent.click(screen.getByRole("button",
-    {name: "Save reviewed retention decision"}));
+    {name: "Save what we keep"}));
   await waitFor(() => expect(api.reviewPolicy).toHaveBeenLastCalledWith(
     expect.objectContaining({expectedRevision: 2,
       sourceReference: "New reviewed policy"})));

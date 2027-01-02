@@ -5,7 +5,7 @@ import type {
   MarketingOpsDecision,
   MarketingOpsTargetType,
 } from "../../../shared/types/adminTypes";
-import {plainWords} from "../model/marketingDraftHelpers";
+import {decisionLabel} from "../model/marketingDraftHelpers";
 
 /** The note and decisions that end a review; after one is recorded, its receipt. */
 function DecisionFooter({
@@ -38,9 +38,9 @@ function DecisionFooter({
   if (localDecision) {
     return (
       <CatchNotice
-        body={localDecision.decisionPath}
+        body="Your decision is saved."
         recipe="inline"
-        title={plainWords(localDecision.decisionStatus)}
+        title={decisionLabel(localDecision.decision)}
         tone="success"
       />
     );
@@ -50,7 +50,7 @@ function DecisionFooter({
   const approvalBlocked = Boolean(inFlight || approvalDisabledReason);
   return (
     <CatchStack gap={12}>
-      <CatchField maxLines={noteLines} onChanged={onNoteChange} recipe="input" title="Review note" value={note} />
+      <CatchField maxLines={noteLines} onChanged={onNoteChange} recipe="input" title="Note for the team" value={note} />
       <CatchStack direction="row" gap={8} wrap>
         <CatchButton
           label={inFlight ? "Saving" : "Approve"}
@@ -61,14 +61,14 @@ function DecisionFooter({
         <CatchButton label="Reject" onPressed={inFlight ? null : decide("reject")} variant="secondary" />
         {showExportReady ? (
           <CatchButton
-            label="Export ready"
+            label="Mark ready to post"
             onPressed={approvalBlocked ? null : decide("export_ready")}
             variant="secondary"
           />
         ) : null}
       </CatchStack>
       {approvalDisabledReason ? (
-        <CatchNotice body={approvalDisabledReason} recipe="inline" title="Approval blocked" tone="warning" />
+        <CatchNotice body={approvalDisabledReason} recipe="inline" title="You can't approve it yet" tone="warning" />
       ) : null}
     </CatchStack>
   );

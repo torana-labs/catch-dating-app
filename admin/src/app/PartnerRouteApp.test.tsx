@@ -25,7 +25,7 @@ describe("Partner phone sign-in", () => {
   it("shows loading, not sign-in, until the session is known", () => {
     mocks.session.resolved = false;
     const view = render(<PartnerRouteApp />);
-    expect(screen.getByRole("progressbar", {name: "Loading partner workspace"})).toBeTruthy();
+    expect(screen.getByRole("progressbar", {name: "Loading your page"})).toBeTruthy();
     expect(screen.queryByRole("button", {name: "Sign in with Google"})).toBeNull();
     mocks.session.resolved = true; view.rerender(<PartnerRouteApp />);
     expect(screen.getByRole("button", {name: "Sign in with Google"})).toBeTruthy();

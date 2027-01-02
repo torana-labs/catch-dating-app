@@ -98,6 +98,6 @@ describe("commercial terms form", () => {
       .toEqual(["Gateway fees paid by"]);
     expect(revisionChanges("organizer", {trial: {days: 60}}, {trial: {days: 60},
       purposes: {hostMembership: {atSourceFeeBasisPoints: 100}}}))
-      .toEqual(["Host memberships: Fee deducted at source"]);
+      .toEqual(["Host memberships: Fee we take from each payment"]);
   });
 });

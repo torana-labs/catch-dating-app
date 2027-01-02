@@ -195,9 +195,9 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect,
       input.decision === "approve" ? "Recommended for approval. The owner decides." :
         "Recommended for rejection. The owner decides.", true),
     decideClaim: (input: Parameters<typeof decideClaim>[0]) => run(() => claimDecision.mutateAsync(input),
-      input.decision === "approve" ? "Claim approved. They run the page now." : "Claim rejected.", true),
+      input.decision === "approve" ? "Claim approved. They run the page now." : "Claim turned down. They hear in the app that we couldn't verify it; your note isn't in that message.", true),
     decideAccess: (input: Parameters<typeof decideAccess>[0]) => run(() => accessDecision.mutateAsync(input),
-      input.decision === "approve" ? "Launch access approved." : "Marked not selected yet.", true),
+      input.decision === "approve" ? "They can join now. We don't tell them." : "Marked as not yet. We don't tell them.", true),
     /** Opens the approval sheet for a listing's request; null closes it. */
     openListingReview: setReviewRequestId,
     listingReview: reviewRequestId !== null ? listingReview.data ?? null : null,
@@ -208,7 +208,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect,
       const approvalRequestId = approvalRequestIds.current.get(key) ?? crypto.randomUUID();
       approvalRequestIds.current.set(key, approvalRequestId);
       const done = await run(() => approval.mutateAsync({input: {...input, requestId: approvalRequestId}, requestId}),
-        `${input.name} is published as an unclaimed page, not yet indexed. Its Sales work is open.`, true);
+        `${input.name} has a public page that anyone can claim. Search engines don't show it yet.${input.salesRecords === false ? "" : " Its Sales work is open."}`, true);
       if (done) {
         approvalRequestIds.current.delete(key);
         setReviewRequestId(null);

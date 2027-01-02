@@ -90,7 +90,7 @@ export function billState(bill: Bill, nowMillis: number, organizerHeld = false):
       {text: `Sends ${shortDate(bill.autoSendAtMillis as number)}`, tone: "secondary"} :
       {text: sending.held ? "To send · held" : "To send", tone: "warning"};
   }
-  case "sent": return {text: bill.sentAtMillis ? `Issued ${shortDate(bill.sentAtMillis)}` : "Issued"};
+  case "sent": return {text: bill.sentAtMillis ? `Sent ${shortDate(bill.sentAtMillis)}` : "Sent"};
   case "paid": return {text: bill.paidAtMillis ? `Paid ${shortDate(bill.paidAtMillis)}` : "Paid", tone: "success"};
   case "writtenOff": return {text: "Written off", tone: "secondary"};
   case "free": return {
@@ -119,25 +119,25 @@ export function billSending(bill: Bill, organizerHeld: boolean): BillSending {
   if (bill.status !== "toSend") return {automatic: false, held: false, label: {text: "Sent or closed", tone: "secondary"}};
   if (!automatic) {
     return {automatic, held, label: {text: isCycleBill(bill) ?
-      "Waits for staff: one of the host's first two billing cycles" : "Waits for staff", tone: "warning"}};
+      "Waits for the team: the first two bills are always checked" : "Waits for the team", tone: "warning"}};
   }
   if (bill.sendHold) {
     return {automatic, held, label: {text: `On hold${bill.sendHold.note ? `: ${bill.sendHold.note}` : ""}`, tone: "warning"}};
   }
   if (organizerHeld) return {automatic, held, label: {text: "On hold: the organizer's bills are held", tone: "warning"}};
-  return {automatic, held, label: {text: `Sends automatically ${shortDate(bill.autoSendAtMillis as number)}`}};
+  return {automatic, held, label: {text: `Sends by itself ${shortDate(bill.autoSendAtMillis as number)}`}};
 }
 
 /** An organizer's bill review in one line: how its cycle bills go out. */
 export function billReviewLabel(review: BillsMonth["billReview"]): MoneyLabel | null {
   if (!review) return null;
   if (review.hold) {
-    return {text: `On hold${review.hold.note ? `: ${review.hold.note}` : ""} · staff send every bill`, tone: "warning"};
+    return {text: `On hold${review.hold.note ? `: ${review.hold.note}` : ""} · nothing goes out by itself`, tone: "warning"};
   }
   if (review.reviewedCycles < review.reviewRequiredCycles) {
-    return {text: `Staff review: ${review.reviewedCycles} of the first ${review.reviewRequiredCycles} cycles sent`};
+    return {text: `The team checks the first ${review.reviewRequiredCycles} bills. ${review.reviewedCycles} sent so far`};
   }
-  return {text: "Sent automatically a day after each cycle is billed"};
+  return {text: "Bills go out by themselves, a day after they are made"};
 }
 
 /** Whether a bill covers one rolling cycle (#1126) rather than a calendar month. */
@@ -202,12 +202,12 @@ export function billDue(bill: Bill, nowMillis: number): MoneyLabel {
 const historyTitles: Record<Bill["history"][number]["action"], string> = {
   generated: "Bill made from the period's bookings",
   regenerated: "Bill made again",
-  sent: "Issued with a payment link",
-  reminded: "Reminder recorded",
-  paid: "Marked paid",
+  sent: "Sent",
+  reminded: "Reminder sent",
+  paid: "Marked paid by the team",
   writtenOff: "Written off",
-  held: "Held from sending automatically",
-  holdReleased: "Hold released",
+  held: "Kept from sending by itself",
+  holdReleased: "Sends by itself again",
 };
 
 export interface MoneyStep {
@@ -223,7 +223,7 @@ export function billJourney(bill: Bill, nowMillis: number): MoneyStep[] {
   const steps: MoneyStep[] = bill.history.map((entry) => ({
     title: entry.action === "generated" ? `Bill made from ${isCycleBill(bill) ?
       `${billPeriod(bill)} bookings` : `${monthLabel(bill.month)}'s bookings`}` :
-      entry.action === "paid" && bill.paidVia === "paymentLink" && !entry.byUid ? "Paid by payment link" :
+      entry.action === "paid" && !entry.byUid ? paidLabel(bill) :
         historyTitles[entry.action],
     subtitle: entry.note ?? (entry.byUid ? undefined : "Automatic"),
     meta: dayDate(entry.atMillis),
@@ -232,8 +232,8 @@ export function billJourney(bill: Bill, nowMillis: number): MoneyStep[] {
   const state = billState(bill, nowMillis);
   if (bill.status === "toSend") {
     const sending = billSending(bill, false);
-    steps.push({title: sending.automatic && !sending.held ? sending.label.text : "Waiting to be issued",
-      subtitle: "Issuing takes the next invoice number", meta: "Now", state: "current", tone: "warning"});
+    steps.push({title: sending.automatic && !sending.held ? sending.label.text : "Waiting to be sent",
+      subtitle: "It gets its invoice number when it is sent", meta: "Now", state: "current", tone: "warning"});
   } else if (bill.status === "sent") {
     steps.push({
       title: state.tone === "danger" ? state.text : "Waiting for payment",
@@ -275,4 +275,29 @@ export function billingPlanLabel(plan: BillsMonth["billingPlan"], nowMillis: num
   const until = plan.endsAtMillis === null ? "" : `, until ${shortDate(plan.endsAtMillis)}`;
   const prepaid = plan.prepaidBillId === null ? " · first cycle prepaid" : "";
   return `Tools-only ${from}${until}${prepaid}`;
+}
+
+/** How a bill was paid, for the line under its total. */
+export function paidLabel(bill: Bill): string {
+  switch (bill.paidVia) {
+  case "invoice": return "Paid on the invoice page";
+  case "paymentLink": return "Paid by payment link";
+  case "planPurchase": return "Paid with the plan they bought";
+  default: return "Marked paid by the team";
+  }
+}
+
+const errorLabels: Record<string, string> = {
+  refundFailed: "The refund didn't go through",
+  refundOutcomeUnknown: "We don't know whether the refund went through",
+  paymentNeedsReview: "The payment needs a look",
+  orderRejected: "The payment provider refused the order",
+  orderOutcomeUnknown: "We don't know whether the payment was started",
+  cancellationNeedsReview: "The booking could not be canceled by itself",
+  reservationReleased: "The place was given up before the payment arrived",
+};
+
+/** What went wrong with a payment, in words; a code we don't know yet is split into words. */
+export function errorLabel(code: string): string {
+  return errorLabels[code] ?? statusLabel(code);
 }

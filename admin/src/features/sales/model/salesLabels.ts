@@ -170,7 +170,7 @@ export const evidenceSourceLabels: Record<SalesEvidence["sourceType"], string> =
   first_party: "The host told us", public_web: "Public web", human_note: "Staff note", import_artifact: "An import",
 };
 export const evidenceConfidenceLabels: Record<SalesEvidence["confidence"], string> = {high: "High", medium: "Medium", low: "Low"};
-export const holdLabels: Record<SalesHoldStatus, string> = {clear: "None", held: "On hold", suppressed: "Suppressed"};
+export const holdLabels: Record<SalesHoldStatus, string> = {clear: "None", held: "On hold", suppressed: "Don't contact"};
 
 /** A deal's pilot, quote and collection, in the words on the host page. */
 export const pilotStatusLabels: Record<CommercialStatus, string> = {

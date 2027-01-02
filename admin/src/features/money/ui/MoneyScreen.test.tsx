@@ -66,7 +66,7 @@ describe("Money", () => {
     expect(screen.getByText(`None: ${brand.name} is not GST-registered yet`)).toBeTruthy();
     expect(screen.getAllByText("Overdue 2 days").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByRole("textbox", {name: /Note/u}), {target: {value: "Called Meher"}});
-    fireEvent.click(screen.getByRole("button", {name: "Record a reminder"}));
+    fireEvent.click(screen.getByRole("button", {name: "Send a reminder"}));
     expect(bills.act).toHaveBeenCalledWith("remind", "Called Meher");
   });
 
@@ -86,8 +86,8 @@ describe("Money", () => {
       autoSendAtMillis: Date.parse("2026-11-19T06:15:00+05:30")};
     const bills = billsController("sample-padel", {selected: automatic, rows: [automatic]});
     renderMoney("bills", bills, issuesController(0));
-    expect(screen.getAllByText("Sends automatically 19 Nov").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", {name: "Hold from sending automatically"}));
+    expect(screen.getAllByText("Sends by itself 19 Nov").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", {name: "Don't send it by itself"}));
     expect(bills.act).toHaveBeenCalledWith("hold", "");
     cleanup();
     const held = {...automatic, sendHold: {atMillis: now, byUid: "operator", note: "Disputed refund"}};
@@ -102,9 +102,9 @@ describe("Money", () => {
     const padel = month.bills.find((bill) => bill.organizerId === "sample-padel")!;
     const first = {...padel, periodKind: "cycle" as const, cycleNumber: 1, autoSendAtMillis: null};
     renderMoney("bills", billsController("sample-padel", {selected: first, rows: [first]}), issuesController(0));
-    expect(screen.getByText("Waits for staff: one of the host's first two billing cycles")).toBeTruthy();
-    expect(screen.getByRole("button", {name: "Issue the bill"})).toBeTruthy();
-    expect(screen.queryByRole("button", {name: "Hold from sending automatically"})).toBeNull();
+    expect(screen.getByText("Waits for the team: the first two bills are always checked")).toBeTruthy();
+    expect(screen.getByRole("button", {name: "Send the bill"})).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Don't send it by itself"})).toBeNull();
   });
 
   it("takes a refund credit off the bill, line by line", () => {
@@ -131,7 +131,7 @@ describe("Money", () => {
 
   it("offers no decision on a paid bill", () => {
     renderMoney("bills", billsController("sample-moonmoth"), issuesController(0));
-    expect(screen.queryByRole("button", {name: "Record a reminder"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Send a reminder"})).toBeNull();
     expect(screen.queryByRole("button", {name: "Write off"})).toBeNull();
   });
 
@@ -149,7 +149,7 @@ describe("Money", () => {
       title: "₹900 paid, membership not updated", subtitle: "A member · Lantern Regulars", eventId: null};
     renderMoney("issues", billsController("sample-lantern"), {...issues, selected: membership});
     expect(screen.getByText("Membership payment", {selector: "dd, dd *"})).toBeTruthy();
-    expect(screen.getByText(/adds the period the member paid for/u)).toBeTruthy();
+    expect(screen.getByText(/gets the time they paid for/u)).toBeTruthy();
     expect(screen.queryByRole("button", {name: "Confirm the booking"})).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Check the payment"}));
     expect(issues.confirmBooking).toHaveBeenCalledWith("");

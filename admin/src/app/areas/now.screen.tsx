@@ -14,7 +14,7 @@ function openQueueItem(
   const {navigate, setError, setNotice} = context;
   if (!context.canOpen(destination)) {
     setNotice(null);
-    setError(`Your admin role cannot open ${context.areaLabel(destination)}.`);
+    setError(`Your job doesn't include ${context.areaLabel(destination)}.`);
     return;
   }
   setError(null);

@@ -125,7 +125,7 @@ export function useOrganizerPageEditorController(
       return false;
     }
     if (!completePublishChecklist(checklist)) {
-      onError("Confirm all four checks before publishing.");
+      onError("Tick all four checks first.");
       return false;
     }
     const operation = beginOperation();
@@ -139,7 +139,7 @@ export function useOrganizerPageEditorController(
       setChecklist(emptyPublishChecklist);
       await refresh();
       onError(null);
-      onNotice(`${organizer.name} is ${result.publishStatus} with ${result.robots}.`);
+      onNotice(`${organizer.name} has a public page. Search engines ${result.robots.startsWith("noindex") ? "don't show it" : "may show it"}.`);
       return true;
     } catch (error) {
       onError(errorText(error, "The page was not published. Try again."));

@@ -93,8 +93,7 @@ export function SafetySettingsWorkspace({
         <Section title="Rules">
           <CatchField
             body={"Assault, stalking, threats, intimate images, " +
-              "anything involving a minor, fraud. The account is restricted " +
-              "while someone reviews it."}
+              "anything involving a minor, fraud. The account is restricted " + "until someone lifts it under Account actions."}
             onChanged={edit && ((value) =>
               edit({restrictOnSevereReport: value}))}
             recipe="toggle"
@@ -103,7 +102,7 @@ export function SafetySettingsWorkspace({
           />
           <CatchField
             body={"They can stop someone booking their events " +
-              "without a reason or a review. It affects no one else."}
+              "without a reason or a review. It affects no one else. Switched off, people they already blocked stay blocked."}
             onChanged={edit && ((value) =>
               edit({organizerBlockLists: value}))}
             recipe="toggle"
@@ -124,14 +123,14 @@ export function SafetySettingsWorkspace({
           <Row title="First look"
             value={`Within ${deadlines.firstLookHours} hours`} />
           <Row title="Resolve" value={`Within ${deadlines.resolveDays} days`} />
-          <Row subtitle="Taken down" title="Intimate images"
+          <Row subtitle="Someone on the team takes them down" title="Intimate images"
             value={`Within ${deadlines.takedownHours} hours`} />
         </Section>
         <Section title="Report reasons">
           {current.reasons.map((reason, index) => (
             <CatchField
               body={[reason.severe ? "Severe" : "Standard",
-                reason.takedown ? "taken down within 24 hours" : null]
+                reason.takedown ? "to take down within 24 hours" : null]
                 .filter(Boolean).join(" · ")}
               key={reason.code}
               onChanged={edit && ((value) => edit({reasons:

@@ -20,12 +20,12 @@ it("withdraws previously loaded private lead content after access denial", async
   await act(async () => {await client.invalidateQueries({queryKey: ["partner-workspace"]});});
   await waitFor(() => expect(screen.queryByText("Private synthetic lead")).toBeNull());
   expect(screen.queryByText("Private next step")).toBeNull();
-  expect(screen.queryByText("Submit for review")).toBeNull();
+  expect(screen.queryByText("Send")).toBeNull();
 });
 
 it("says the workspace could not be loaded in words, not as a bare code", async () => {
   api.readPartnerWorkspace.mockRejectedValue(Object.assign(new Error("internal"), {code: "functions/internal"}));
   render(<PartnerWorkspaceScreen actorUid="partner" isCurrentSession={() => true} onSignOut={() => {}} />, createQueryHarness());
-  expect(await screen.findByText("Your workspace could not be loaded. Refresh partner access to try again.")).toBeTruthy();
+  expect(await screen.findByText("Your page could not be loaded. Load it again.")).toBeTruthy();
   expect(screen.queryByText("internal")).toBeNull();
 });

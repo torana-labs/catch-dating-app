@@ -34,7 +34,7 @@ it("uses server cursors and restarts when ranking generation changes", async () 
   await waitFor(() => expect(api.list).toHaveBeenCalledWith(
     "ranked", "next-rank-page"));
   await waitFor(() => expect(result.current.cursor).toBeUndefined());
-  await waitFor(() => expect(result.current.notice).toContain("restarted"));
+  await waitFor(() => expect(result.current.notice).toContain("first page again"));
   expect(api.list).toHaveBeenCalledWith("ranked", undefined);
 });
 

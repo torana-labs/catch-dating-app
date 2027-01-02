@@ -30,7 +30,7 @@ describe("systemSignals", () => {
     const signals = systemSignals({marketingBridge: sampleMarketingOpsBridge, eventIntake: sampleEventIntakeBridge, nowMs});
     const plans = signals.filter((signal) => signal.id.endsWith("-run-plan"));
     expect(plans).toHaveLength(2);
-    for (const plan of plans) expect(plan.meaning).toContain("not whether its last run worked");
+    for (const plan of plans) expect(plan.meaning).toContain("not whether it worked last time");
   });
 
   it("flags a bridge written more than 7 days ago, and an empty or undated one harder", () => {

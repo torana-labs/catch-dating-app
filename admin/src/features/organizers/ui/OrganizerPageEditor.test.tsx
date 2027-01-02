@@ -48,9 +48,9 @@ describe("OrganizerPageEditor", () => {
       <organizerPageEditorPanels.OrganizerPageEditorSide editor={state} /></>);
     expect(screen.getByText("Ready to save")).toBeTruthy();
     expect(screen.queryByText("Ready to publish")).toBeNull();
-    expect(screen.getByText(/Before publishing: Description is required/)).toBeTruthy();
-    expect(screen.getByText(/Before publishing: Select Source backed/)).toBeTruthy();
-    expect(screen.queryByText("Description is required for a canonical organizer listing.")).toBeNull();
+    expect(screen.getByText(/Before publishing: Description can't be empty/)).toBeTruthy();
+    expect(screen.getByText(/Before publishing: To publish, check their own pages/)).toBeTruthy();
+    expect(screen.queryByText("Description can't be empty for a canonical organizer listing.")).toBeNull();
   });
 
   it("does not claim publication readiness while a shared save blocker remains", () => {
@@ -88,8 +88,8 @@ describe("OrganizerPageEditor", () => {
 
   it("offers all five public page states", () => {
     render(<organizerPageEditorPanels.OrganizerPageEditorForm editor={editor()} />);
-    for (const state of ["Draft — private", "QA — internal review", "Published — public web",
-      "Suppressed — temporarily hidden", "Removed — retired"]) {
+    for (const state of ["Draft: only we see it", "Being checked: only we see it", "Public: anyone can open it",
+      "Hidden for now", "Taken down for good"]) {
       expect(screen.getAllByRole("option", {name: state}).length, state).toBeGreaterThan(0);
     }
   });
@@ -139,7 +139,7 @@ describe("OrganizerPageEditor", () => {
     const {rerender} = render(<organizerPageEditorPanels.OrganizerPageEditorMenu editor={unchecked} />);
     fireEvent.click(screen.getByRole("button", {name: "More"}));
     fireEvent.click(screen.getByRole("menuitem", {name: "Publish"}));
-    expect(screen.getByText("Media rights verified")).toBeTruthy();
+    expect(screen.getByText("We may use the pictures")).toBeTruthy();
     const confirm = screen.getByRole("button", {name: "Save and publish"}) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
 

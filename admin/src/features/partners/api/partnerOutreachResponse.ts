@@ -29,14 +29,14 @@ const validators = {
 /** Strict private responses are checked before any query or mutation can retain them. */
 export function parsePartnerOutreachResponse(kind: keyof typeof validators,
   value: unknown): unknown {
-  if (!validators[kind](value)) throw new Error("Partner outreach response is invalid. Refresh current access.");
+  if (!validators[kind](value)) throw new Error("This didn't load properly. Load it again.");
   if (kind === "preparation") {
     const preparation = value as PartnerPreparation;
     for (const source of preparation.clauses.flatMap((clause) => clause.evidence)) {
       const url = new URL(source.sourceRef);
       if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
           !url.hostname.includes(".") || /\.(?:local|localhost)$/u.test(url.hostname)) {
-        throw new Error("Partner source response is invalid. Refresh current access.");
+        throw new Error("This didn't load properly. Load it again.");
       }
     }
   }

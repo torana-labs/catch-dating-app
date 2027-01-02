@@ -175,7 +175,7 @@ export function useEventPublishingController({
     takedownRequest: ExternalEventTakedownRequest
   ) => {
     if (!takedownRequest.reviewNote.trim()) {
-      onError("Add a review note before removing external supply.");
+      onError("Say why first.");
       return false;
     }
     const operation = beginOperation();
@@ -205,7 +205,7 @@ export function useEventPublishingController({
         queryKey: [...adminQueryKeys.all, "events"],
       });
       onError(null);
-      onNotice(`Removed ${result.targetPath} from external discovery.`);
+      onNotice("The event is taken down.");
       return true;
     } catch (error) {
       onError(errorText(error, "The event was not taken down. Try again."));

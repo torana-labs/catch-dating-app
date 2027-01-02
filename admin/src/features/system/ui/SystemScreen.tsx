@@ -64,7 +64,7 @@ function ActivityReceipt({onClose, row}: {onClose: () => void; row: SystemActivi
       ) : null}
       <CatchMetaRow entries={receiptFacts(row.record)} />
       <CatchText as="p" tone="secondary" variant="body-meta">
-        Requests and responses are never stored here, only their hashes.
+        We keep only a fingerprint of what was asked and answered, never the words.
       </CatchText>
     </>
   );
@@ -97,7 +97,7 @@ function SignalDetail({canOpenPath, onClose, onOpenPath, signal}: {
       ]} />
       {path ? <CatchButton label="Open where it's handled" onPressed={() => onOpenPath(path)} variant="secondary" /> : null}
       <CatchText as="p" tone="secondary" variant="body-meta">
-        This only reads. Nothing here acknowledges a signal or changes a record.
+        This page only shows things. It changes nothing.
       </CatchText>
     </>
   );

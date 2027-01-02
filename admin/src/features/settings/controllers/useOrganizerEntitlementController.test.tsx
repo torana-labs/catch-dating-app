@@ -130,7 +130,7 @@ describe("useOrganizerEntitlementController", () => {
       result.current.setGrantField("sku", "planner_annual");
       result.current.setGrantField("quantity", 2);
       result.current.setGrantField("receiptRef", "INV-2026-0042");
-      result.current.setGrantField("note", "Manual invoice reconciled.");
+      result.current.setGrantField("note", "An invoice we sent reconciled.");
     });
     expect(result.current.grantForm.unit).toBe("organizerYear");
 
@@ -147,7 +147,7 @@ describe("useOrganizerEntitlementController", () => {
       quantityTotal: 2,
       source: "manualInvoice",
       receiptRef: "INV-2026-0042",
-      note: "Manual invoice reconciled.",
+      note: "An invoice we sent reconciled.",
     });
     expect(firstPayload.operationId).toMatch(/^[A-Za-z0-9_-]{16,120}$/u);
     await waitFor(() => expect(result.current.entitlement?.revision).toBe(3));
@@ -168,13 +168,13 @@ describe("useOrganizerEntitlementController", () => {
     }), {wrapper: createWrapper()});
 
     expect(result.current.revokeDisabledReason).toBe(
-      "Load the current entitlement ledger first."
+      "Load their plans first."
     );
     act(() => result.current.setOrganizerId("organizer-1"));
     await act(async () => void await result.current.load());
 
     act(() => result.current.setRevokeTargetGrantId("grant_existing-1"));
-    expect(result.current.revokeDisabledReason).toBe("Add a revoke reason.");
+    expect(result.current.revokeDisabledReason).toBe("Say why.");
     act(() => result.current.setRevokeReason("Invoice reversed."));
     await act(async () => expect(await result.current.revoke()).toBe(true));
 
@@ -333,7 +333,7 @@ describe("useOrganizerEntitlementController", () => {
       h.result.current.setGrantField("validUntil", "2020-01-01T00:00");
     });
     expect(h.result.current.grantDisabledReason).toBe(
-      "Valid-until must be in the future when valid-from is blank.");
+      "The end must be in the future.");
     h.unmount();
   });
 
@@ -345,7 +345,7 @@ describe("useOrganizerEntitlementController", () => {
     for (const quantity of [null, 0, 1_000_001]) {
       act(() => h.result.current.setGrantField("quantity", quantity));
       expect(h.result.current.grantDisabledReason)
-        .toBe("Enter a grant quantity from 1 to 1,000,000.");
+        .toBe("Enter how many, from 1 to 1,000,000.");
     }
     h.unmount();
   });

@@ -94,7 +94,7 @@ export function useSafetyTriageController({
     queryKey: adminQueryKeys.safety.detail(selectedTargetPath ?? "__none__"),
     queryFn: () => {
       if (!selectedTargetPath) {
-        throw new Error("Cannot load safety detail without a target path.");
+        throw new Error("Pick a case first.");
       }
       return loadSafetyTriageItem(selectedTargetPath);
     },
@@ -170,30 +170,30 @@ export function useSafetyTriageController({
   }, [onError, onNotice, setSelectedTargetPath]);
 
   const decisionValidationIssue = useMemo(() => {
-    if (!selected) return "Select a safety queue item before deciding.";
+    if (!selected) return "Open a case first.";
     const note = decisionForm.note.trim();
-    if (!note) return "Add a review note before deciding this item.";
-    if (note.length > 1000) return "Review note must be 1000 characters or fewer.";
+    if (!note) return "Write what you decided and why first.";
+    if (note.length > 1000) return "Keep the note under 1,000 characters.";
     return null;
   }, [decisionForm.note, selected]);
 
   const assignmentValidationIssue = useMemo(() => {
-    if (!selected) return "Select a safety queue item before assigning.";
+    if (!selected) return "Open a case first.";
     const assigneeUid = assignmentForm.assigneeUid.trim();
     if (assigneeUid && !/^[A-Za-z0-9_-]{3,128}$/u.test(assigneeUid)) {
-      return "Assignee uid must be 3-128 letters, numbers, underscores, or hyphens.";
+      return "That isn't an account ID. Check it and try again.";
     }
     const note = assignmentForm.note.trim();
-    if (!note) return "Add an assignment note before saving.";
+    if (!note) return "Say why first.";
     if (note.length > 1000) {
-      return "Assignment note must be 1000 characters or fewer.";
+      return "Keep the note under 1,000 characters.";
     }
     return null;
   }, [assignmentForm.assigneeUid, assignmentForm.note, selected]);
 
   const assign = useCallback(async () => {
     if (!selected) {
-      onError("Select a safety queue item before assigning.");
+      onError("Open a case first.");
       return false;
     }
     const issue = assignmentValidationIssue;
@@ -230,7 +230,7 @@ export function useSafetyTriageController({
       onNotice(
         response.assignment.assigneeUid ?
           `Assigned ${selected.title} to ${response.assignment.assigneeUid}.` :
-          `Cleared assignment for ${selected.title}.`
+          `Nobody has ${selected.title} now.`
       );
       return true;
     } catch (error) {
@@ -254,16 +254,16 @@ export function useSafetyTriageController({
 
   const decide = useCallback(async (decision: AdminSafetyTriageDecision) => {
     if (!selected) {
-      onError("Select a safety queue item before deciding.");
+      onError("Open a case first.");
       return false;
     }
     const note = decisionForm.note.trim();
     if (!note) {
-      onError("Add a review note before deciding this item.");
+      onError("Write what you decided and why first.");
       return false;
     }
     if (note.length > 1000) {
-      onError("Review note must be 1000 characters or fewer.");
+      onError("Keep the note under 1,000 characters.");
       return false;
     }
     onError(null);
@@ -391,7 +391,7 @@ function buildSafetyRows(snapshot: Awaited<
     safetyRow(row, "reports", "User reports")
   );
   const moderationRows = snapshot.queues.moderationFlags.map((row) =>
-    safetyRow(row, "moderation", "Moderation flags")
+    safetyRow(row, "moderation", "Automatic flags")
   );
   const eventRows = snapshot.queues.eventSafetyReports.map((row) =>
     safetyRow(row, "event", "Event safety")
@@ -419,7 +419,7 @@ function safetyRowFromDetail(
       detail.kind === "moderationFlag" ? "moderation" :
         "event";
   const queueLabel = queueKind === "reports" ? "User reports" :
-    queueKind === "moderation" ? "Moderation flags" :
+    queueKind === "moderation" ? "Automatic flags" :
       "Event safety";
   return {
     id: detail.targetPath,

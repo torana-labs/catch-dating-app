@@ -52,7 +52,7 @@ it("freezes an unconfirmed revoke and retries the exact request", async () => {
   await act(async () => {await result.current.revoke("host", "The host asked");});
   const original = api.revoke.mock.calls[0][0];
   expect(result.current.ticket).toBe(original);
-  expect(result.current.error).toMatch(/Retry the same request/u);
+  expect(result.current.error).toMatch(/Send it again/u);
   await act(async () => {await result.current.revoke("partner", "Something else");});
   expect(api.revoke).toHaveBeenCalledTimes(1);
   await act(async () => {await result.current.retry();});

@@ -138,7 +138,7 @@ describe("generated admin callable validators", () => {
       quantityTotal: 1,
       source: "manualInvoice",
       receiptRef: "invoice-2026-0042",
-      note: "Manual invoice INV-2026-0042 reconciled.",
+      note: "An invoice we sent INV-2026-0042 reconciled.",
     }],
     ["entitlement revoke", "adminRevokeOrganizerEntitlementGrant", {
       organizerId: "example-organizer",

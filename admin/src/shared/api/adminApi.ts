@@ -528,7 +528,7 @@ export async function setAdminUserRoles(
     await new Promise((resolve) => window.setTimeout(resolve, 220));
     const before = sampleAdminUser(payload.targetUid);
     if (!payload.note.trim()) {
-      throw new Error("A review note is required for admin role changes.");
+      throw new Error("Write a note first: why their job changes.");
     }
     const after = {
       ...before,
@@ -603,7 +603,7 @@ export async function assignSafetyTriageItem(
   if (dataMode() === "sample") {
     await new Promise((resolve) => window.setTimeout(resolve, 180));
     if (!payload.note.trim()) {
-      throw new Error("Add an assignment note before saving.");
+      throw new Error("Say why first.");
     }
     const details = sampleSafetyTriageDetails(payload.targetPath).item;
     return {
@@ -1663,7 +1663,7 @@ export async function takedownExternalEvent(
   if (dataMode() === "sample") {
     await new Promise((resolve) => window.setTimeout(resolve, 220));
     if (!payload.reviewNote.trim()) {
-      throw new Error("A review note is required to remove external supply.");
+      throw new Error("Say why first.");
     }
     return {
       eventId: payload.eventId,

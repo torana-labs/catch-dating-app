@@ -72,17 +72,17 @@ it("selects current approved sources and prepares a real private draft request",
   const {api, view} = fixture();
   view();
   await screen.findByText("Host uses applications.");
-  fireEvent.change(screen.getByLabelText("Reviewed contact"),
+  fireEvent.change(screen.getByLabelText("Who it is for"),
     {target: {value: "contact-one"}});
-  fireEvent.change(screen.getByLabelText("Opportunity ready for contact"),
+  fireEvent.change(screen.getByLabelText("Deal"),
     {target: {value: "opportunity-one"}});
-  fireEvent.change(screen.getByLabelText("Host observation"),
+  fireEvent.change(screen.getByLabelText("Something we noticed about them"),
     {target: {value: "observation-one"}});
-  fireEvent.change(screen.getByLabelText(`${brand.name} capability`),
+  fireEvent.change(screen.getByLabelText(`Something ${brand.name} does`),
     {target: {value: "capability-one"}});
-  fireEvent.change(screen.getByLabelText("Question or next step"),
+  fireEvent.change(screen.getByLabelText("A question or next step"),
     {target: {value: "cta-one"}});
-  fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
+  fireEvent.click(screen.getByRole("button", {name: "Write the draft"}));
   await waitFor(() => expect(api.generate).toHaveBeenCalledOnce());
   expect(vi.mocked(api.generate).mock.calls[0][0].sourceRequest).toEqual({
     organizerId: "org-one", contactId: "contact-one",
@@ -98,12 +98,12 @@ it("offers copy only after server-reviewed draft and never claims delivery", asy
   vi.stubGlobal("navigator", {...navigator, clipboard: {writeText}});
   view();
   fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
-  fireEvent.click(await screen.findByRole("button", {name: "Copy approved text"}));
+  fireEvent.click(await screen.findByRole("button", {name: "Copy the message"}));
   await waitFor(() => expect(api.copy).toHaveBeenCalledOnce());
   expect(vi.mocked(api.copy).mock.calls[0][0].expectedContentHash).toBe(hash);
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(
     "Private note\n\nApproved text"));
-  expect(screen.getByText(/Sending, if appropriate, is a separate manual action/u))
+  expect(screen.getByText(/Nothing is sent until you send it yourself/u))
     .toBeTruthy();
 });
 
@@ -111,11 +111,11 @@ it("keeps wording approval unavailable to non-owner staff", async () => {
   const {api, view} = fixture();
   view(false);
   await screen.findByText("Host uses applications.");
-  expect(screen.queryByRole("button", {name: "Approve wording"})).toBeNull();
-  expect(screen.queryByRole("button", {name: "Save sentence for approval"}))
+  expect(screen.queryByRole("button", {name: "Approve"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Save, to approve later"}))
     .toBeNull();
   expect(api.reviewClause).not.toHaveBeenCalled();
-  expect(screen.queryByRole("button", {name: "Review policy settings"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Change how we score"})).toBeNull();
   expect(api.savePolicy).not.toHaveBeenCalled();
 });
 
@@ -127,14 +127,14 @@ it("lets an owner configure seven factors without seeded strategy", async () => 
     policy: {...policy, revision: 1}}));
   view(true);
   fireEvent.click(await screen.findByRole("button",
-    {name: "Set up private fit policy"}));
-  expect(screen.getByLabelText("Factor 1 name")).toHaveProperty("value", "");
+    {name: "Set up scoring"}));
+  expect(screen.getByLabelText("Name of number 1")).toHaveProperty("value", "");
   // Query this large form once and keep the elements: repeating label and role queries for all
   // seven factors took most of the test's time, which made it time out on a busy machine.
-  const names = screen.getAllByLabelText(/^Factor \d name$/u);
-  const weights = screen.getAllByLabelText(/^Factor \d weight out of 100$/u);
-  const ages = screen.getAllByLabelText(/^Factor \d evidence age limit in days$/u);
-  const evidenceKinds = screen.getAllByLabelText(/^Current operations · factor \d$/u);
+  const names = screen.getAllByLabelText(/^Name of number \d$/u);
+  const weights = screen.getAllByLabelText(/^How much number \d counts, out of 100$/u);
+  const ages = screen.getAllByLabelText(/^Oldest proof for number \d, in days$/u);
+  const evidenceKinds = screen.getAllByLabelText("How they run events");
   expect(names).toHaveLength(7);
   names.forEach((name, index) => {
     fireEvent.change(name, {target: {value: `Factor ${index + 1}`}});
@@ -142,11 +142,11 @@ it("lets an owner configure seven factors without seeded strategy", async () => 
     fireEvent.change(ages[index]!, {target: {value: "30"}});
     fireEvent.click(evidenceKinds[index]!);
   });
-  fireEvent.change(screen.getByLabelText("High priority begins at"),
+  fireEvent.change(screen.getByLabelText("High priority from"),
     {target: {value: "80"}});
-  fireEvent.change(screen.getByLabelText("Medium priority begins at"),
+  fireEvent.change(screen.getByLabelText("Medium priority from"),
     {target: {value: "50"}});
-  fireEvent.click(screen.getByRole("button", {name: "Save reviewed policy"}));
+  fireEvent.click(screen.getByRole("button", {name: "Save"}));
   await waitFor(() => expect(api.savePolicy).toHaveBeenCalledOnce());
   const request = vi.mocked(api.savePolicy).mock.calls[0][0];
   expect(request.expectedRevision).toBe(0);
@@ -172,12 +172,12 @@ it("preserves unchanged existing factor IDs when editing an owner policy", async
     policy: {...policy, revision: 2}}));
   view(true);
   fireEvent.click(await screen.findByRole("button",
-    {name: "Review policy settings"}));
-  await waitFor(() => expect(screen.getByLabelText("Factor 1 name"))
+    {name: "Change how we score"}));
+  await waitFor(() => expect(screen.getByLabelText("Name of number 1"))
     .toHaveProperty("value", "A.One"));
-  fireEvent.change(screen.getByLabelText("Factor 1 evidence age limit in days"),
+  fireEvent.change(screen.getByLabelText("Oldest proof for number 1, in days"),
     {target: {value: "31"}});
-  fireEvent.click(screen.getByRole("button", {name: "Save reviewed policy"}));
+  fireEvent.click(screen.getByRole("button", {name: "Save"}));
   await waitFor(() => expect(api.savePolicy).toHaveBeenCalledOnce());
   const request = vi.mocked(api.savePolicy).mock.calls[0][0];
   expect(request.expectedRevision).toBe(1);
@@ -190,18 +190,18 @@ it("freezes factor review revision until the changed source is compared", async 
   const {api, view, client} = fixture();
   view();
   await screen.findByText("Host uses applications.");
-  fireEvent.change(screen.getByLabelText("Factor"), {target: {value: "a"}});
-  fireEvent.change(screen.getByLabelText("Why is this unknown or disputed?"),
+  fireEvent.change(screen.getByLabelText("What you are scoring"), {target: {value: "a"}});
+  fireEvent.change(screen.getByLabelText("Why don't we know?"),
     {target: {value: "Original review"}});
   const current = await api.catalog("org-one");
   act(() => client.setQueryData(["sales-intelligence", "employee-one", "org-one", "catalog"],
     {...current, assessments: [{factorId: "a", revision: 2, state: "unknown",
       value: null, evidenceIds: [], reason: "Another reviewer"}]}));
-  await waitFor(() => expect(screen.getByRole("button", {name: "Record review"})).toHaveProperty("disabled", true));
-  expect(screen.getByLabelText("Why is this unknown or disputed?"))
+  await waitFor(() => expect(screen.getByRole("button", {name: "Save the score"})).toHaveProperty("disabled", true));
+  expect(screen.getByLabelText("Why don't we know?"))
     .toHaveProperty("value", "Original review");
-  fireEvent.click(screen.getByRole("button", {name: "Use current factor review"}));
-  fireEvent.click(screen.getByRole("button", {name: "Record review"}));
+  fireEvent.click(screen.getByRole("button", {name: "Use the latest"}));
+  fireEvent.click(screen.getByRole("button", {name: "Save the score"}));
   await waitFor(() => expect(api.assess).toHaveBeenCalledOnce());
   expect(vi.mocked(api.assess).mock.calls[0][0]).toMatchObject({
     expectedRevision: 2, reason: "Another reviewer"});
@@ -217,7 +217,7 @@ for (const changedScope of ["actor", "host"] as const) {
     vi.stubGlobal("navigator", {...navigator, clipboard: {writeText}});
     const shown = view();
     fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
-    fireEvent.click(await screen.findByRole("button", {name: "Copy approved text"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Copy the message"}));
     shown.rerender(tree(false, changedScope === "actor" ? "employee-two" : "employee-one",
       changedScope === "host" ? "org-two" : "org-one"));
     await act(async () => {resolveCopy(originalCopy);});
@@ -236,7 +236,7 @@ it("sends a waiting draft to Messages to be approved, and says why one was sent 
   act(() => client.setQueryData(["sales-intelligence", "employee-one", "org-one", "draft", "draft-one"],
     {...original, status: "rejected", reviewReason: "Name their next event"}));
   expect(await screen.findByText("Sent back: Name their next event")).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Copy approved text"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Copy the message"})).toBeNull();
 });
 
 it("shows a sent message whole, with its link's opens and automatic checks apart", async () => {
@@ -263,10 +263,10 @@ it("shares public citations only after an owner's explicit selection", async () 
   vi.mocked(api.catalog).mockResolvedValue({...catalog, clauses: [{...catalog.clauses[0], state: "draft",
     partnerCitationOptions: [option]}]});
   view(true);
-  const choice = await screen.findByLabelText(/Share this exact public citation/u);
+  const choice = await screen.findByLabelText(/Show this source to their referral partner/u);
   expect(choice).toHaveProperty("checked", false);
   fireEvent.click(choice);
-  fireEvent.click(screen.getByRole("button", {name: "Approve wording"}));
+  fireEvent.click(screen.getByRole("button", {name: "Approve"}));
   await waitFor(() => expect(api.reviewClause).toHaveBeenCalledOnce());
   expect(vi.mocked(api.reviewClause).mock.calls[0][0]).toMatchObject({
     clauseId: catalog.clauses[0].clauseId, expectedRevision: 1, decision: "approve",
@@ -282,12 +282,12 @@ it("does not carry citation sharing selection onto changed source content", asyn
   const original = {...catalog, clauses: [{...catalog.clauses[0], state: "draft" as const, partnerCitationOptions: [option]}]};
   vi.mocked(api.catalog).mockResolvedValue(original);
   view(true);
-  fireEvent.click(await screen.findByLabelText(/Share this exact public citation/u));
+  fireEvent.click(await screen.findByLabelText(/Show this source to their referral partner/u));
   const changed = {...original, clauses: [{...original.clauses[0],
     partnerCitationOptions: [{...option, excerpt: "Changed public excerpt", sourceHash: "b".repeat(64)}]}]};
   act(() => client.setQueryData(["sales-intelligence", "employee-one", "org-one", "catalog"], changed));
-  await waitFor(() => expect(screen.getByLabelText(/Share this exact public citation/u)).toHaveProperty("checked", false));
-  fireEvent.click(screen.getByRole("button", {name: "Approve wording"}));
+  await waitFor(() => expect(screen.getByLabelText(/Show this source to their referral partner/u)).toHaveProperty("checked", false));
+  fireEvent.click(screen.getByRole("button", {name: "Approve"}));
   await waitFor(() => expect(api.reviewClause).toHaveBeenCalledOnce());
   expect(vi.mocked(api.reviewClause).mock.calls[0][0]).not.toHaveProperty("partnerCitations");
 });
@@ -296,8 +296,8 @@ it("says nothing is missing before the policy and wording have been read", async
   const {api, view} = fixture();
   vi.mocked(api.catalog).mockReturnValue(new Promise(() => {}));
   view(true);
-  expect(await screen.findByText("Loading the private fit policy…")).toBeTruthy();
-  expect(screen.getByLabelText("Loading reviewed wording")).toBeTruthy();
+  expect(await screen.findByText("Loading how we score hosts…")).toBeTruthy();
+  expect(screen.getByLabelText("Loading the sentences")).toBeTruthy();
   expect(screen.queryByText(/No private fit policy|No reviewed wording|needs a qualified/u)).toBeNull();
 });
 
@@ -306,10 +306,10 @@ it("doesn't offer to set up a policy, or call wording and evidence missing, when
   vi.mocked(api.catalog).mockRejectedValue(new Error("Offline"));
   vi.mocked(api.evidence).mockRejectedValue(new Error("Offline"));
   view(true);
-  expect(await screen.findByText("The private fit policy could not be loaded.")).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Set up private fit policy"})).toBeNull();
-  expect(screen.getByText("Approved wording could not be loaded.")).toBeTruthy();
-  expect(await screen.findByText("Reviewed evidence could not be loaded.")).toBeTruthy();
+  expect(await screen.findByText("How we score hosts could not be loaded.")).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "Set up scoring"})).toBeNull();
+  expect(screen.getByText("The approved sentences could not be loaded.")).toBeTruthy();
+  expect(await screen.findByText("The proof to choose from could not be loaded.")).toBeTruthy();
 });
 
 it("says the fit could not be checked, not that evidence is missing", async () => {
@@ -317,5 +317,5 @@ it("says the fit could not be checked, not that evidence is missing", async () =
   vi.mocked(api.score).mockRejectedValue(new Error("Offline"));
   view();
   expect(await screen.findByText("Could not be checked")).toBeTruthy();
-  expect(screen.queryByText("Unknown · more reviewed evidence needed")).toBeNull();
+  expect(screen.queryByText("No score yet, more proof needed")).toBeNull();
 });

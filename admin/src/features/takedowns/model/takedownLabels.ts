@@ -92,10 +92,33 @@ export function activeDeadline(request: TakedownRequest): {label: string; due: s
   }
 }
 
+/** The choices on the public request form, as staff read them. */
+const verificationWords: Record<string, string> = {
+  instagramCode: "A code from their Instagram", domainEmail: "An email from their website's address", letterhead: "A signed letter",
+  registered: "Registered", unregistered: "Not registered, but in use", removeMark: "Remove the name or logo",
+  relabel: "Say they aren't connected", unpublish: "Take the page down", photo: "Photo", text: "Text", artwork: "Artwork",
+  creator: "They made it", employer: "Their company made it", exclusiveLicensee: "They hold the only license",
+  agent: "They act for the owner", self: "Their own", nominee: "Someone they speak for", name: "Name", handle: "Username",
+  phone: "Phone number", email: "Email", other: "Something else", emailOnListing: "Same email as on the page",
+  handleOnListing: "Same username as on the page", oneTimeCode: "A code we sent them", remove: "Remove it", redact: "Hide part of it",
+  correct: "Put it right", court: "A court", government: "The government", lawEnforcement: "The police", city: "City",
+  activity: "What they run", schedule: "When they run", venue: "Place", links: "Links",
+};
+const declarationWords: Record<string, string> = {
+  accurate: "what they say is true", authorised: "they may ask for this", contactConsent: "we may contact them",
+  goodFaith: "they ask in good faith", notLicensed: "nobody was allowed to use it",
+};
+
+/** What they ticked on the form. */
+export function declarationFacts(request: TakedownRequest): string {
+  const words = Object.keys(request.declarations).map((key) => declarationWords[key] ?? key).join(", ");
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
+
 /** The type-specific verification fields, as label and value pairs. */
 export function verificationFacts(request: TakedownRequest): Array<{label: string; value: string}> {
   const labels: Record<string, string> = {
-    proofMethod: "Proof", officialHandle: "Official Instagram", officialDomain: "Official domain", field: "Fact",
+    proofMethod: "Proof", officialHandle: "Their Instagram", officialDomain: "Their website", field: "Fact",
     correction: "Should say", evidenceUrl: "Evidence", basis: "Mark", registrationNumber: "Registration", registrationClass: "Class",
     jurisdiction: "Register", firstUseYear: "First used", preferredRemedy: "Asked for", workKind: "Work", originalWorkUrl: "Original",
     ownershipBasis: "Ownership", relationship: "Whose details", dataKinds: "Details", identityMatch: "Identity check",
@@ -103,7 +126,7 @@ export function verificationFacts(request: TakedownRequest): Array<{label: strin
   };
   return Object.entries(request.verification as Record<string, unknown>).map(([key, value]) => ({
     label: labels[key] ?? key,
-    value: Array.isArray(value) ? value.join(", ") : String(value),
+    value: (Array.isArray(value) ? value : [value]).map((item) => verificationWords[String(item)] ?? String(item)).join(", "),
   }));
 }
 
@@ -111,14 +134,14 @@ export function verificationFacts(request: TakedownRequest): Array<{label: strin
 export const takedownStepNotices = {
   acknowledge: "Acknowledged. Reply to them by email if you have not.",
   requestInfo: "Recorded. Send them the message by email.",
-  action: "Actioned. Send them the written confirmation.",
-  decline: "Declined. Tell them why by email, and that they may appeal once.",
+  action: "Saved. This doesn't change the page for you: make the change if you haven't, then write to them.",
+  decline: "Declined. Tell them why by email, and that they may appeal once. If you suspended the page, it stays suspended.",
   recordAppeal: "Appeal recorded. Someone else decides it.",
   decideAppeal: "Appeal decided.",
   close: "Closed.",
-  suspendOrganizer: "Page suspended, and its Sales outreach, demos and pitch links stopped. Run the takedown tool, then action the request with its case id.",
+  suspendOrganizer: "Page suspended, and its Sales outreach, demos and pitch links stopped. An engineer runs the takedown next and gives you a case number.",
 } as const;
 
 /** What suspending the page switches off, said before the button. */
 export const takedownSuspendScope =
-  "Takes the page off the site and out of search. The same step stops Sales outreach to this organizer, withdraws its demos and revokes every pitch link.";
+  "Takes the page off the site and out of search. The same step stops Sales outreach to this organizer, withdraws its demos and switches off every pitch link. Those don't come back by themselves.";

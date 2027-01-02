@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {
   CatchAppCaptureImage,
   CatchButton,
@@ -26,7 +27,7 @@ import type {
 } from "../../../shared/types/adminTypes";
 import {displayAdminCode} from "../../../shared/ui/adminPresentation";
 import {appScreenshotPreviewUrl} from "../model/marketingAppScreenshotAssets";
-import {guideNextAction, isLeftOut, plainWords, verifiedEventCandidates} from "../model/marketingDraftHelpers";
+import {guideNextAction, isLeftOut, reviewStateLabel, verifiedEventCandidates} from "../model/marketingDraftHelpers";
 import {marketingPreviewPanels} from "./marketingPreviewPanels";
 import {marketingReviewPanels} from "./marketingReviewPanels";
 import {marketingWorkflowPanels} from "./marketingWorkflowPanels";
@@ -56,8 +57,8 @@ function MarketingEventLibrary({bridge, ...actions}: {bridge: MarketingOpsBridge
                 body={event.publicDescription}
                 density="regular"
                 key={event.id}
-                meta={[event.venue, event.neighborhood, event.startDate, event.price].filter(Boolean).join(" · ")}
-                subtitle={[displayAdminCode(event.category), plainWords(event.reviewState), ...event.warnings].join(" · ")}
+                meta={[event.venue, event.neighborhood, monthDay(event.startDate, "UTC"), event.price].filter(Boolean).join(" · ")}
+                subtitle={[displayAdminCode(event.category), reviewStateLabel(event.reviewState), ...event.warnings].join(" · ")}
                 title={event.title}
                 trailing={event.sourceUrl ? (
                   <CatchButton
@@ -154,14 +155,14 @@ function MarketingMediaLibrary({media}: {media: MarketingAppFeatureMedia | null}
   if (!media) {
     return (
       <CatchEmptyState
-        message="The marketing dashboard has no app screenshot metadata yet, so the existing screenshot capture manifest is not attached."
-        title="App media pipeline not generated"
+        message="They show here once someone has made them for the app."
+        title="No app screenshots yet"
       />
     );
   }
   return (
     <>
-      <CatchSection dividers="none" title="Media library">
+      <CatchSection dividers="none" title="App screenshots">
         <CatchStack gap={16}>
           <CatchText as="p" tone="secondary" variant="body-small">
             App screenshots you can put in a post.
@@ -180,17 +181,17 @@ function MarketingMediaLibrary({media}: {media: MarketingAppFeatureMedia | null}
           </CatchRail>
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" note={media.sourceDocs.pipelineDoc} title="Media automation">
+      <CatchSection dividers="none" note={media.sourceDocs.pipelineDoc} title="How the screenshots are made">
         <CatchMetaRow
           columns={1}
           entries={Object.entries(media.commands).map(([label, command]) => ({label, value: command}))}
         />
       </CatchSection>
-      <CatchSection dividers="none" note="Backend required" title="Direct Instagram publishing">
+      <CatchSection dividers="none" title="Posting to Instagram">
         <CatchNotice
-          body="The admin can approve drafts now. Token handling, hosted assets, retries, and publish audit logs still need a backend job."
+          body="Admin can't post to Instagram yet. Approve the post, download the slides and post them yourself."
           recipe="inline"
-          title="Not a browser-only action"
+          title="You post it yourself"
           tone="warning"
         />
       </CatchSection>
@@ -208,7 +209,7 @@ function CaptureCard({capture}: {capture: MarketingAppFeatureMedia["captures"][n
       ) : (
         <CatchEmptyState title="No preview" variant="inline" />
       )}
-      <CatchText tone="secondary" variant="body-meta">{capture.audience} / {capture.walkthroughStep}</CatchText>
+      <CatchText tone="secondary" variant="body-meta">{displayAdminCode(capture.audience)} · {capture.walkthroughStep}</CatchText>
       <CatchText as="h3" variant="label-action">{capture.surface}</CatchText>
       <CatchText as="p" tone="secondary" variant="body-small">{capture.caption}</CatchText>
     </CatchSurface>
@@ -299,7 +300,7 @@ function MarketingWeek({bridge}: {bridge: MarketingOpsBridge}) {
               {label: "To review", value: String(summary.reviewableCandidates ?? 0)},
               {label: "Approved", value: String(summary.approvedCandidates)},
               {label: "Posts", value: String(summary.contentDrafts)},
-              {label: "Ready to export", value: String(summary.exportReadyDrafts)},
+              {label: "Ready to post", value: String(summary.exportReadyDrafts)},
             ]}
           />
           <CatchNotice body={guideNextAction(bridge)} recipe="inline" title="Next action" tone="warning" />
@@ -311,14 +312,14 @@ function MarketingWeek({bridge}: {bridge: MarketingOpsBridge}) {
             <CatchIndexRow
               density="compact"
               key={item.id}
-              subtitle={[plainWords(item.reviewState), ...item.warnings].join(" · ")}
+              subtitle={[reviewStateLabel(item.reviewState), ...item.warnings].join(" · ")}
               title={item.title}
             />
           ))}
         </CatchSection>
       ))}
       {draft ? (
-        <CatchSection dividers="none" note="Export the slides, then upload them to Instagram by hand" title="Latest post">
+        <CatchSection dividers="none" note="Download the slides and post them on Instagram yourself" title="Latest post">
           <marketingPreviewPanels.MarketingDraftPreview draft={draft} />
         </CatchSection>
       ) : null}

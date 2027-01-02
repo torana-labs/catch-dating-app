@@ -30,7 +30,7 @@ describe("private partner response boundary", () => {
   it("rejects staff-only fields rather than retaining them in the cache", () => {
     const value = workspace();
     Object.assign(value.leads[0].assignment, {catchOwnerUid: "private-employee"});
-    expect(() => parsePartnerWorkspace(value)).toThrow("response is invalid");
+    expect(() => parsePartnerWorkspace(value)).toThrow("didn't load properly");
   });
   it("rejects mismatched and repeated canonical identities", () => {
     const value = workspace();

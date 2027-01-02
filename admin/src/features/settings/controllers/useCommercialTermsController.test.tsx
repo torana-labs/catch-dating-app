@@ -59,7 +59,7 @@ describe("useCommercialTermsController", () => {
     expect(repository.replaceCommercialTerms.mock.calls[0][0]).toEqual({
       action: "replace", organizerId: null, expectedRevision: 0,
       terms: owner, reason: ownerDecisionCommercialTermsReason});
-    expect(onNotice.mock.calls[0][0]).toContain("revision 1");
+    expect(onNotice.mock.calls[0][0]).toContain("saved");
     expect(result.current.editor).toBeNull();
     await waitFor(() => expect(repository.loadCommercialTerms).toHaveBeenCalledTimes(2));
   });
@@ -71,11 +71,11 @@ describe("useCommercialTermsController", () => {
     act(() => result.current.startEdit());
     act(() => { result.current.review(); });
     expect(result.current.editor?.errors).toEqual([
-      "Give a reason of at least three characters for the audit trail."]);
+      "Say why, in at least three letters."]);
     act(() => result.current.setReason("No-op"));
     act(() => { result.current.review(); });
     expect(result.current.editor?.errors).toEqual([
-      "Nothing has changed from the current revision."]);
+      "Nothing has changed yet."]);
     act(() => result.current.setField("rate", 400));
     act(() => { result.current.review(); });
     expect(result.current.editor?.preview?.filter((row) => row.changed))
@@ -140,10 +140,10 @@ describe("useCommercialTermsController", () => {
       terms: {commission: {rateBasisPoints: 300}}, reason: "Founding host"});
   });
 
-  it("does not load for roles outside Finance and Admin Owner", async () => {
+  it("does not load for roles outside Only Finance and the owner", async () => {
     const {result} = render(null, false);
     expect(result.current.loadState).toBe("error");
-    expect(result.current.loadError).toContain("Finance and Admin Owner");
+    expect(result.current.loadError).toContain("Only Finance and the owner");
     expect(repository.loadCommercialTerms).not.toHaveBeenCalled();
   });
 

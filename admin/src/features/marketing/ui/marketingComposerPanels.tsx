@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {monthDay, monthDayYear} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -27,6 +28,7 @@ import type {
   MarketingContentDraftType,
   MarketingOpsBridge,
 } from "../../../shared/types/adminTypes";
+import {displayAdminCode} from "../../../shared/ui/adminPresentation";
 import {
   boardColumns,
   draftLabel,
@@ -34,7 +36,7 @@ import {
   draftTypeForDraft,
   exportBlockerForDraft,
   nextActionForDraft,
-  plainWords,
+  reviewStateLabel,
   verifiedEventCandidates,
 } from "../model/marketingDraftHelpers";
 import type {MarketingTypeFilter} from "../controllers/useMarketingOpsController";
@@ -63,8 +65,8 @@ function MarketingPostsWorkspace({
         label="Posts this week"
         metrics={[
           {label: "Drafts", value: String(bridge.summary.contentDrafts)},
-          {label: "Export ready", value: String(bridge.summary.exportReadyDrafts)},
-          {label: "Verified pool", value: String(bridge.summary.approvedCandidates)},
+          {label: "Ready to post", value: String(bridge.summary.exportReadyDrafts)},
+          {label: "Events to use", value: String(bridge.summary.approvedCandidates)},
         ]}
         recipe="inline"
       />
@@ -86,14 +88,14 @@ function MarketingPostsWorkspace({
                   density="regular"
                   footer={(
                     <>
-                      <CatchBadge label={plainWords(draft.reviewState)} />
-                      <CatchBadge label={role === "event" ? `${count} events` : `${count} shots`} />
+                      <CatchBadge label={reviewStateLabel(draft.reviewState)} />
+                      <CatchBadge label={role === "event" ? `${count} ${count === 1 ? "event" : "events"}` : `${count} ${count === 1 ? "screenshot" : "screenshots"}`} />
                     </>
                   )}
                   key={draft.id}
                   meta={nextActionForDraft(draft)}
                   onTap={() => onDraftSelect(draft.id)}
-                  subtitle={`${draftLabel(draftType)} · ${draft.cityId} · ${draft.weekStart}`}
+                  subtitle={`${draftLabel(draftType)} · ${displayAdminCode(draft.cityId)} · week of ${monthDay(draft.weekStart, "UTC")}`}
                   title={draftTitle(draft)}
                   wrap
                 />
@@ -145,18 +147,18 @@ function MarketingDraftComposer({
   const draftType = draftTypeForDraft(draft);
   const key = `content_draft:${draft.id}`;
   const steps = draftType === "event_highlights" ?
-    ["Review included events", "Order & copy", "Brand & compliance", "Export"] :
-    ["Review source media", "Copy & layout", "Brand & compliance", "Export"];
+    ["Events", "Words", "Check", "Download"] :
+    ["Screenshots", "Words", "Check", "Download"];
   const step = Math.min(Math.max(stepIndex, 0), steps.length - 1);
   const approvalDisabledReason = exportBlockerForDraft(draft) ??
-    (!rightsConfirmed ? "Confirm image and media rights before approval or export-ready review." :
-      editTooLarge ? "Reduce the serialized edit payload before recording a decision." : undefined);
+    (!rightsConfirmed ? "Tick that we may use every picture first. It's under Check." :
+      editTooLarge ? "This post is too long to save. Shorten the caption or slides." : undefined);
 
   return (
     <CatchForm aria-label="Draft" onSubmit={(event) => event.preventDefault()} pending={operationPending}>
       <CatchStack gap={28}>
         <CatchPageTabBar
-          label="Draft steps"
+          label="Steps"
           onChanged={(value) => onStepChange(Number(value))}
           options={steps.map((label, index) => ({value: String(index), label: `${index + 1}. ${label}`}))}
           selected={String(step)}
@@ -178,23 +180,23 @@ function MarketingDraftComposer({
             rightsConfirmed={rightsConfirmed}
           />
         ) : (
-          <CatchSection dividers="none" note="Manual Instagram upload" title="Preview & export">
+          <CatchSection dividers="none" title="Look and download">
             <CatchStack gap={28}>
               <marketingPreviewPanels.MarketingDraftPreview additionalExportBlocker={approvalDisabledReason} draft={draft} />
               <CatchMetaRow
                 entries={[
-                  {label: "Draft state", value: "Unsaved session working copy until persisted by its owning workflow"},
+                  
                   {
-                    label: "Rights confirmation",
-                    value: rightsConfirmed ? "Confirmed for this review session" : "Not confirmed",
+                    label: "May we use the pictures?",
+                    value: rightsConfirmed ? "Yes, ticked" : "Not ticked yet",
                     tone: rightsConfirmed ? undefined : "warning",
                   },
-                  {label: "Serialized decision edits", value: `${editSize.toLocaleString()} / 50,000 characters`},
+                  {label: "Length", value: `${editSize.toLocaleString("en-IN")} of 50,000 characters`},
                 ]}
               />
               <marketingReviewPanels.DecisionFooter
                 approvalDisabledReason={approvalDisabledReason}
-                defaultNote={`Content draft ${draft.id} reviewed for export.`}
+                defaultNote={"Checked before posting."}
                 edits={draft as unknown as Record<string, unknown>}
                 inFlight={inFlight[key]}
                 localDecision={localDecisions[key]}
@@ -229,7 +231,7 @@ function EventPickStep({bridge, draft}: {bridge: MarketingOpsBridge; draft: Mark
   const included = draft.slides.filter((slide) => slide.role === "event");
   const includedIds = new Set(included.map((slide) => slide.eventCandidateId).filter(Boolean));
   return (
-    <CatchSection dividers="none" note={`${included.length} included`} title="Review included events">
+    <CatchSection dividers="none" note={`${included.length} included`} title="Events in this post">
       <CatchStack gap={16}>
         <CatchText as="p" tone="secondary" variant="body-small">
           The events this post names, and the others it could have named.
@@ -243,7 +245,7 @@ function EventPickStep({bridge, draft}: {bridge: MarketingOpsBridge; draft: Mark
                 key={event.id}
                 status={inDraft ? "In this post" : "Not used"}
                 statusTone={inDraft ? "success" : "secondary"}
-                subtitle={`${event.category} / ${event.neighborhood} / ${event.startDate}`}
+                subtitle={`${displayAdminCode(event.category)} · ${event.neighborhood} · ${monthDay(event.startDate, "UTC")}`}
                 title={event.title}
               />
             );
@@ -265,19 +267,18 @@ function FeaturePickStep({
 }) {
   const frames = draft.slides.filter((slide) => slide.role === "feature");
   return (
-    <CatchSection dividers="none" note={`${frames.length} frames`} title="Pick feature shots">
+    <CatchSection dividers="none" note={`${frames.length} ${frames.length === 1 ? "slide" : "slides"}`} title="Pick the screenshots">
       <CatchStack gap={16}>
         <CatchText as="p" tone="secondary" variant="body-small">
-          Pair each feature frame with one approved app screenshot from the media
-          library. Copy comes next.
+          Choose one app screenshot for each slide. The words come next.
         </CatchText>
         {frames.length === 0 ? (
-          <CatchEmptyState title="No feature frames are available in this draft." variant="inline" />
+          <CatchEmptyState title="This post has no slides for screenshots." variant="inline" />
         ) : (
-          <CatchRail itemWidth={320} label="Feature frames" wrap="always">
+          <CatchRail itemWidth={320} label="Slides with screenshots" wrap="always">
             {frames.map((slide, index) => (
               <CatchSurface as="article" key={slide.id}>
-                <CatchText tone="secondary" variant="body-meta">Frame {index + 1}</CatchText>
+                <CatchText tone="secondary" variant="body-meta">Slide {index + 1}</CatchText>
                 <CatchText as="h3" variant="label-action">{slide.headline}</CatchText>
                 <marketingWorkflowPanels.MarketingSlideImageEditor
                   appCaptures={appCaptures}
@@ -310,16 +311,16 @@ function CopyStep({
       <CatchSection
         dividers="none"
         note={`${draft.slides.length} slides`}
-        title={draftType === "event_highlights" ? "Order & copy" : "Copy & layout"}
+        title={"Words"}
       >
         <CatchRail itemWidth={320} label="Slides" wrap="always">
           {draft.slides.map((slide, index) => (
             <CatchSurface as="article" key={slide.id}>
               <CatchStack direction="row" justify="between">
                 <CatchText tone="secondary" variant="body-meta">
-                  {String(index + 1).padStart(2, "0")} / {slide.role}
+                  Slide {index + 1}
                 </CatchText>
-                {slide.eventCandidateId ? <CatchBadge label={slide.eventCandidateId} /> : null}
+                
               </CatchStack>
               <CatchField
                 onChanged={(value) => onSlideChange(draft.id, slide.id, {headline: value})}
@@ -331,14 +332,14 @@ function CopyStep({
                 maxLines={3}
                 onChanged={(value) => onSlideChange(draft.id, slide.id, {body: value})}
                 recipe="input"
-                title="Body"
+                title="Text"
                 value={slide.body}
               />
             </CatchSurface>
           ))}
         </CatchRail>
       </CatchSection>
-      <CatchSection dividers="none" note="Manual upload copy" title="Caption">
+      <CatchSection dividers="none" title="Caption">
         <CatchStack gap={12}>
           <CatchField
             maxLines={10}
@@ -348,7 +349,7 @@ function CopyStep({
             value={draft.caption}
           />
           <CatchStack direction="row" gap={8} wrap>
-            {draft.ctas.map((cta) => <CatchBadge key={cta.id} label={`CTA / ${cta.label}`} />)}
+            {draft.ctas.map((cta) => <CatchBadge key={cta.id} label={`Button: ${cta.label}`} />)}
           </CatchStack>
         </CatchStack>
       </CatchSection>
@@ -368,39 +369,39 @@ function ComplianceStep({
   rightsConfirmed: boolean;
 }) {
   const checks = draftType === "event_highlights" ? [
-    "Source verified",
-    "Dates, venue, and price confirmed",
-    `No ${brand.name}-host implication`,
-    "Says nothing the event's own page does not",
-    "Image rights cleared",
+    "The event is real and still on",
+    "Date, place and price are right",
+    `It doesn't say that ${brand.name} runs the event`,
+    "It says nothing the event's own page doesn't",
+    "We may use the pictures",
   ] : [
-    "Approved screenshots",
-    "Accurate feature behavior",
-    "Brand contract followed",
-    "No unsupported product claim",
-    "Image rights cleared",
+    "The screenshots are the approved ones",
+    "The app really does this",
+    "It follows the brand rules below",
+    "It promises nothing the app can't do",
+    "We may use the pictures",
   ];
   return (
     <>
-      <CatchSection note={draft.brandContract.rendererStatus} title="Brand & compliance check">
+      <CatchSection title="Check before you post">
         {checks.map((check) => (
           <CatchIndexRow
             density="compact"
             key={check}
-            subtitle="Required before marking the draft export ready."
+            
             title={check}
           />
         ))}
         <CatchCheckboxInput
-          label={`I verified that every image and media asset in this draft has appropriate usage rights or is an approved ${brand.name}-owned capture.`}
+          label={`I checked that we may use every picture in this post, or that it is ${brand.name}'s own.`}
           onChanged={onRightsConfirmedChange}
           value={rightsConfirmed}
         />
       </CatchSection>
-      <CatchSection dividers="none" note={draft.aspectRatio} title="Brand contract">
+      <CatchSection dividers="none" note={draft.aspectRatio} title="Brand rules">
         <CatchMetaRow
           entries={[
-            {label: "Wordmark", value: draft.brandContract.logo},
+            {label: "Logo", value: draft.brandContract.logo},
             {label: "Headlines", value: draft.brandContract.headlineFont},
             {label: "Labels", value: draft.brandContract.labelFont},
             {label: "Body", value: draft.brandContract.bodyFont},
@@ -416,31 +417,31 @@ function ComplianceStep({
 function MarketingActionBoundaryPanel({bridge}: {bridge: MarketingOpsBridge}) {
   const commands = Object.entries(bridge.commands);
   return (
-    <CatchSection dividers="none" note="manual export" title="Marketing action boundary">
+    <CatchSection dividers="none" title="What Marketing can change">
       <CatchStack gap={16}>
         <CatchNotice
-          body="Marketing reads public events and writes posts and reviews. Events and organizers are changed in their own areas."
+          body="Marketing reads public events and keeps posts and decisions about them. Change events and organizers in their own areas."
           recipe="inline"
-          title="Content packaging only"
+          title="Posts only"
           tone="neutral"
         />
         <CatchMetaRow
           entries={[
-            {label: "Dashboard read", value: "marketingOpsDashboards/current"},
-            {label: "Run snapshot", value: `${bridge.runPlan.id} / ${bridge.weekStart}`},
-            {label: "Allowed writes", value: "marketingReviewDecisions/{decisionId} and content drafts"},
-            {label: "Callables", value: "adminRecordMarketingReviewDecision + adminCreateMarketingContentDraft"},
-            {label: "Manual output", value: `PNG export and Instagram upload outside ${brand.name}`},
+            {label: "Reads", value: "marketingOpsDashboards/current"},
+            {label: "Made for", value: `the week of ${monthDayYear(bridge.weekStart, "UTC")}`},
+            {label: "Writes", value: "marketingReviewDecisions/{decisionId} and content drafts"},
+            {label: "Server functions", value: "adminRecordMarketingReviewDecision + adminCreateMarketingContentDraft"},
+            {label: "Posting", value: "Download the slides and post them yourself"},
             {
-              label: "Blocked here",
-              value: "events/{id}, externalEvents/{id}, organizer imports, booking, payments, direct posting",
+              label: "Can't change",
+              value: "Events, organizers, bookings or payments, and it can't post for you",
             },
           ]}
         />
         {commands.length > 0 ? (
           <CatchMetaRow columns={1} entries={commands.map(([label, command]) => ({label, value: command}))} />
         ) : (
-          <CatchEmptyState title="No generated marketing commands are attached to this dashboard." variant="inline" />
+          <CatchEmptyState title="No commands are kept with this page." variant="inline" />
         )}
       </CatchStack>
     </CatchSection>

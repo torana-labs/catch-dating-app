@@ -21,8 +21,8 @@ describe("the week's next action", () => {
     expect(next({eventCandidates: 0})).toContain("No public events in the next 7 days");
     expect(next({approvedCandidates: 0})).toContain("approve the ones that are fine to post");
     expect(next({contentDrafts: 0, exportReadyDrafts: 0})).toContain("Make a post from the approved events");
-    expect(next({exportReadyDrafts: 0})).toContain("mark a draft ready to export");
-    expect(next({})).toContain("Export the slides");
+    expect(next({exportReadyDrafts: 0})).toContain("mark a post ready");
+    expect(next({})).toContain("Download the slides");
   });
 });
 
@@ -36,9 +36,9 @@ describe("marketing draft stages", () => {
   });
 
   it("names the first thing that stops an export", () => {
-    expect(exportBlockerForDraft(draft({slides: []}))).toBe("This draft has no slides yet.");
-    expect(exportBlockerForDraft(draft({caption: "  "}))).toBe("Add a caption before export review.");
+    expect(exportBlockerForDraft(draft({slides: []}))).toBe("This post has no slides yet.");
+    expect(exportBlockerForDraft(draft({caption: "  "}))).toBe("Add a caption first.");
     expect(exportBlockerForDraft(draft({}))).toBeUndefined();
-    expect(nextActionForDraft(draft({reviewState: "needs_changes"}))).toBe("Resolve requested changes.");
+    expect(nextActionForDraft(draft({reviewState: "needs_changes"}))).toBe("Make the changes someone asked for.");
   });
 });

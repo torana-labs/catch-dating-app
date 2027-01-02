@@ -155,7 +155,7 @@ export async function updateInboxItem(input: InboxUpdate): Promise<AdminUpdateIn
 export async function getClaimEvidence(requestId: string): Promise<ClaimEvidence> {
   if (dataMode() !== "sample") return (await getOrganizerClaimRequestDetails({requestId})).request;
   const evidence = sampleClaimEvidence[requestId];
-  if (!evidence) throw new Error("Organizer claim request not found.");
+  if (!evidence) throw new Error("This claim is not here any more.");
   return evidence;
 }
 

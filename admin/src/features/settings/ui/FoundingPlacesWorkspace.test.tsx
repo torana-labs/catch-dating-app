@@ -61,7 +61,7 @@ describe("Settings → Payments, founding places", () => {
     draw();
     fireEvent.click(await screen.findByRole("button", {name: "Open a city"}));
     const sheet = within(screen.getByRole("dialog"));
-    expect(sheet.getByText(/any eligible new host who signs up in this city takes a place and gets 90 free days/u)).toBeTruthy();
+    expect(sheet.getByText(/a new host who signs up in this city, or whose claim we approve, takes a place and gets 90 free days/u)).toBeTruthy();
     expect(sheet.queryByRole("option", {name: "Mumbai"})).toBeNull();
     press("Open city");
     expect(sheet.getByText("Choose a city.")).toBeTruthy();

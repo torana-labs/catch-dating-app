@@ -64,7 +64,7 @@ describe("useSystemController", () => {
     const done = receiptFacts(record({finishedAt: "2026-11-01T08:00:01.500Z"}));
     expect(done.find((fact) => fact.label === "Took")?.value).toBe("1.5 s");
     expect(labels(done)).not.toContain("Error");
-    expect(labels(done)).not.toContain("Response hash");
+    expect(labels(done)).not.toContain("Fingerprint of the answer");
     const failed = receiptFacts(record({
       status: "failed", errorCode: "failed-precondition", errorMessage: "State changed", responseHash: "r",
       target: "sample-applicant", cliVersion: "1.0.0",
@@ -72,7 +72,7 @@ describe("useSystemController", () => {
     expect(failed.find((fact) => fact.label === "Error")?.value).toBe("State changed");
     expect(failed.find((fact) => fact.label === "Acted on")?.value).toBe("sample-applicant");
     expect(failed.find((fact) => fact.label === "Took")?.value).toBe("Still running");
-    expect(labels(failed)).toContain("Response hash");
+    expect(labels(failed)).toContain("Fingerprint of the answer");
   });
 
   it("joins loaded pages, keeping the latest copy of a receipt that appears twice", () => {

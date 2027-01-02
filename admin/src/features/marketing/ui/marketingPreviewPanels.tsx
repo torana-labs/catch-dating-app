@@ -31,7 +31,7 @@ function MarketingDraftPreview({
     setResult(null);
     try {
       const count = await exportDraftPngSlides(draft);
-      setResult({message: `Downloaded ${count} PNG slide${count === 1 ? "" : "s"}.`, failed: false});
+      setResult({message: `Downloaded ${count} slide${count === 1 ? "" : "s"}.`, failed: false});
     } catch (error) {
       setResult({message: errorText(error, "The slides were not downloaded. Try again."), failed: true});
     } finally {
@@ -55,9 +55,9 @@ function MarketingDraftPreview({
           </CatchText>
         </CatchStack>
         <CatchStack direction="row" gap={8} wrap>
-          <CatchButton label="Download JSON" leadingIcon="download" onPressed={downloadJson} variant="secondary" />
+          <CatchButton label="Download as data" leadingIcon="download" onPressed={downloadJson} variant="secondary" />
           <CatchButton
-            label={isExporting ? "Exporting" : "Download PNG slides"}
+            label={isExporting ? "Exporting" : "Download the slides"}
             leadingIcon="download"
             onPressed={blocked || isExporting ? null : () => void downloadImages()}
             variant="secondary"

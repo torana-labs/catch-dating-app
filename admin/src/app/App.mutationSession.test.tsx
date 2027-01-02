@@ -63,7 +63,7 @@ describe("App mutation session isolation", () => {
     await act(async () => { await vi.dynamicImportSettled(); });
     await screen.findByRole("button", {name: "Save role change"});
     await user.click(screen.getByRole("radio", {name: /^No access/iu}));
-    await user.type(screen.getByLabelText("Review note"), "Synthetic approved review.");
+    await user.type(screen.getByLabelText("Why"), "Synthetic approved review.");
     await user.click(screen.getByRole("button", {name: "Save role change"}));
     await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
     mocks.getIdTokenResult.mockResolvedValue({claims: {support: true}});

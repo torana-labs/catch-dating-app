@@ -26,8 +26,8 @@ export function useSupplyIntakePolicyController({onError, onNotice}: {
     try {
       await deciding.mutateAsync(input);
       onNotice(input.decision === "accept" ?
-        "Decision recorded. It turns on once the policy file cites it in a reviewed change." :
-        "Decision recorded. The capability stays off.");
+        "Saved. It turns on once an engineer ships it." :
+        "Saved. It stays off.");
       await queryClient.invalidateQueries({queryKey: policiesKey});
       return true;
     } catch (error) {

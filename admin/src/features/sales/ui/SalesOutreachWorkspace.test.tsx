@@ -68,7 +68,7 @@ it("leases the next messages, copies one and marks it sent", async () => {
   draw(false, onNotice);
   expect(await screen.findByText("1 of 5 new conversations today · 7 waiting · 1 out with senders")).toBeTruthy();
   expect(screen.queryByText("Daily outreach limits")).toBeNull();
-  fireEvent.click(screen.getByRole("button", {name: "Send the next messages"}));
+  fireEvent.click(screen.getByRole("button", {name: "Take the next messages"}));
   expect(await screen.findByText("Hello, club.")).toBeTruthy();
   expect(screen.getByText("@example.club on Instagram · new conversation")).toBeTruthy();
   expect(screen.getByText("1 held: today's limit is reached (1)")).toBeTruthy();
@@ -114,7 +114,7 @@ it("says why nothing can go out", async () => {
 
 it("a message not sent needs a reason", async () => {
   draw(false);
-  fireEvent.click(await screen.findByRole("button", {name: "Send the next messages"}));
+  fireEvent.click(await screen.findByRole("button", {name: "Take the next messages"}));
   await screen.findByText("Hello, club.");
   expect(screen.queryByRole("button", {name: "Mark not sent"})).toBeNull();
   fireEvent.change(screen.getByLabelText("Didn't send it?"), {target: {value: "already_in_conversation"}});

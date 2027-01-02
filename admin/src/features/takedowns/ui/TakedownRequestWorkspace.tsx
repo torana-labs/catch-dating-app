@@ -19,6 +19,7 @@ import {
   takedownOutcomeLabels,
   takedownStatusLabels,
   takedownSuspendScope,
+  declarationFacts,
   takedownTypeLabels,
   verificationFacts,
 } from "../model/takedownLabels";
@@ -42,9 +43,9 @@ function requestFacts(request: TakedownRequest, now: number): CatchMetaEntry[] {
     {label: "Reply to", value: request.requester.email, href: `mailto:${request.requester.email}`},
     ...(request.requester.phone ? [{label: "Phone", value: request.requester.phone}] : []),
     ...verificationFacts(request),
-    {label: "Declared", value: Object.keys(request.declarations).join(", ")},
+    {label: "They confirmed", value: declarationFacts(request), wide: true},
     ...(request.context ? [{label: "Their note", value: request.context, wide: true}] : []),
-    ...(request.caseId ? [{label: "Takedown case", value: request.caseId}] : []),
+    ...(request.caseId ? [{label: "Case number", value: request.caseId}] : []),
     ...(request.outcome ? [{label: "Outcome", value: takedownOutcomeLabels[request.outcome]}] : []),
     ...(request.declineReason ? [{label: "Declined because", value: takedownDeclineLabels[request.declineReason]}] : []),
   ];
@@ -53,7 +54,7 @@ function requestFacts(request: TakedownRequest, now: number): CatchMetaEntry[] {
 function Deadlines({request, now}: {request: TakedownRequest; now: number}) {
   const rows = [
     {title: "Acknowledge", due: request.ackDueAt, done: request.acknowledgedAt},
-    ...(request.actionDueAt ? [{title: "Interim step", due: request.actionDueAt, done: request.decidedAt}] : []),
+    ...(request.actionDueAt ? [{title: "First step", due: request.actionDueAt, done: request.decidedAt}] : []),
     {title: "Resolve", due: request.resolveDueAt, done: request.decidedAt},
   ];
   return (
@@ -95,12 +96,12 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
       {isOpen && detail.canDecide ? (
         <>
           <CatchField<TakedownOutcome> hintText="Choose the outcome" itemLabelBuilder={(outcome) => takedownOutcomeLabels[outcome]}
-            onChanged={controller.setOutcome} recipe="select" title="Action it" value={controller.outcome} values={detail.allowedOutcomes} />
+            onChanged={controller.setOutcome} recipe="select" title="Do what they ask" value={controller.outcome} values={detail.allowedOutcomes} />
           {controller.caseNeeded ? (
-            <CatchField errorText={controller.caseIdError} helperText="The case id the organizer takedown tool ran under."
-              inputHint="TD-0001" onChanged={controller.setCaseId} recipe="input" title="Takedown case id" value={controller.caseId} />
+            <CatchField errorText={controller.caseIdError} helperText="You get it from the engineer who took the page down."
+              inputHint="TD-0001" onChanged={controller.setCaseId} recipe="input" title="Case number" value={controller.caseId} />
           ) : null}
-          <CatchButton status={controller.busy ? "loading" : "idle"} label="Action it" onPressed={controller.action} />
+          <CatchButton status={controller.busy ? "loading" : "idle"} label="Save the outcome" onPressed={controller.action} />
           <CatchField<TakedownDeclineReason> hintText="Choose the reason" itemLabelBuilder={(reason) => takedownDeclineLabels[reason]}
             onChanged={controller.setDeclineReason} recipe="select" title="Decline it" value={controller.declineReason}
             values={Object.keys(takedownDeclineLabels) as TakedownDeclineReason[]} />

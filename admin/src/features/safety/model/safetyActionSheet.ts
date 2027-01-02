@@ -28,18 +28,16 @@ export interface ActionStep {
 
 export const ACTION_STEPS: ActionStep[] = [
   {kind: "warn", title: "Warn",
-    subtitle: "They see the rule they broke. Nothing else changes.",
+    subtitle: "They see your message. Nothing else changes for them.",
     ownerOnly: false, durations: [null]},
   {kind: "restrict", title: "Restrict",
     subtitle: "No messages or group chats for a while. They can still book.",
     ownerOnly: false, durations: [7, 30, null]},
   {kind: "suspend", title: "Suspend",
-    subtitle: `Signed out of ${brand.name} for a while. Future bookings canceled; ` +
-      "organizers asked to refund.",
+    subtitle: `Signed out of ${brand.name} for a while. We cancel the future bookings we can, and each event's own rules decide the refund. ` + "Ask the organizer about the others yourself.",
     ownerOnly: true, durations: [7, 30, null]},
   {kind: "ban", title: "Ban",
-    subtitle: `Account closed across ${brand.name}. This phone and device cannot ` +
-      "make another.",
+    subtitle: `Account closed across ${brand.name}, and future bookings canceled. New accounts from the same phone number ` + "or device are switched off when we recognize them.",
     ownerOnly: true, durations: [null]},
 ];
 

@@ -22,6 +22,7 @@ import {
   accountActionFacts,
   accountActionRows,
   actionName,
+  caseFacts,
   filterSafetyCases,
   safetyCaseCounts,
   safetyCaseRows,
@@ -275,6 +276,7 @@ function CaseDetail({
     );
   }
   const busy = triage.decisionInFlight !== null;
+  const {facts, ids} = caseFacts(item.fields);
   const reasonCode = item.kind === "report" ?
     item.title.trim().toLowerCase().replace(/\s+/gu, "_") : null;
   return (
@@ -289,37 +291,25 @@ function CaseDetail({
           <Fact label="Due" tone={item.sla.state === "overdue" ||
             item.sla.state === "due_soon" ? "danger" : undefined}
           value={item.sla.dueAt ? dateTime(item.sla.dueAt, "Asia/Kolkata") : "Not set"} />
-          <Fact label="Deadline" value={item.sla.policy} />
-          {item.fields.map((field) => (
+          {facts.map((field) => (
             <Fact key={field.label} label={field.label} value={field.value} />
           ))}
           <Fact label="Assigned to"
-            value={item.assignment.assigneeUid ?? "No one yet"} />
+            value={item.assignment.assigneeUid ? "Someone on the team" : "No one yet"} />
           {item.priorHistory.length > 0 ? (
             <Fact label="Before this" tone="warning" value={
               item.priorHistory.map((signal) =>
                 `${signal.count} ${signal.label.toLowerCase()}`).join(", ")} />
           ) : null}
         </Block>
-        {item.evidence.length > 0 ? (
-          <Block title="What was reported">
-            {item.evidence.map((entry) => (
-              <CatchIndexRow
-                key={`${entry.label}:${entry.value}`}
-                subtitle={entry.sourcePath ?? undefined}
-                title={entry.sensitive ? `${entry.label} (sensitive)` :
-                  entry.label}
-                titleVariant="body-small"
-                trailing={<CatchText tone="secondary" as="span" variant="body-small">
-                  {entry.value}</CatchText>}
-              />
-            ))}
+        {ids.length > 0 ? (
+          <Block title="To look it up">
+            {ids.map((entry) => <Fact key={entry.label} label={entry.label} value={entry.value} />)}
           </Block>
         ) : null}
         <Block title="Decide">
           <CatchField
-            helperText={"Only your team sees this. The reporter hears it " +
-              "was handled, never what was done."}
+            helperText={"Only your team sees this. For a report, the person who sent it hears " + "that it was handled, never what was done."}
             maxLength={1000}
             maxLines={3}
             onChanged={(note) => triage.setDecisionForm({note})}
@@ -339,7 +329,8 @@ function CaseDetail({
               onPressed={busy ? null : () => void triage.decide("dismiss")}
               variant="secondary"
             />
-            {item.primaryUserId ? (
+            {/* An event report names only the person who reported it, so there is no account to act on. */}
+            {item.primaryUserId && item.kind !== "eventSafetyReport" ? (
               <CatchButton
                 label="Act on the account"
                 onPressed={() => onAct({uid: item.primaryUserId!,
@@ -531,7 +522,7 @@ function ActionDetail({
           <Block title="Lift early">
             <CatchField maxLength={1000} maxLines={2}
               onChanged={setNote} recipe="input"
-              title="Why it's lifted" value={note} />
+              title="Message to them, sent word for word" value={note} />
             <CatchButton label="Lift"
               onPressed={note.trim() && !busy ?
                 () => void actions.lift(action.actionId, note.trim()) : null} variant="secondary" />

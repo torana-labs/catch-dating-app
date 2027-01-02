@@ -172,7 +172,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
     <CatchStack gap={28}>
       <CatchSection
         container="tile"
-        note={platform ? `Revision ${platform.revision}, saved ${monthDay(platform.updatedAtMillis, "Asia/Kolkata")} · every change is kept` :
+        note={platform ? `Saved ${monthDay(platform.updatedAtMillis, "Asia/Kolkata")} · every change is kept` :
           termsMissing ? undefined : "Not saved yet"}
         title="Platform terms"
       >
@@ -187,7 +187,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
       {foundingPlaces}
       <CatchSection container="tile" title="Who collects what">
         <CatchField
-          helperText="A market's own policy replaces the default for organizers in that country."
+          helperText="A market's own setting replaces the default for all three kinds of payment there, so a kind left off takes no payments."
           itemLabelBuilder={scopeLabel}
           onChanged={(value) => routing.setScope(scopeOf(value))}
           recipe="select"
@@ -230,7 +230,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
             action={change(() => onEdit("credit"))}
             subtitle={`Only on bills the organizer has paid; under ${homeAmount(credit.minimumPayoutMinor)} rolls over`}
             title="Paid"
-            value={<Value>{`Monthly, on day ${credit.payoutDayOfMonth}`}</Value>}
+            value={<Value>{`By hand, around day ${credit.payoutDayOfMonth} of the month`}</Value>}
           />
           <Row
             subtitle="Sales associates do not; their pay covers it. PAN collected when a partner joins."
@@ -248,7 +248,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
             title="GST registered"
           />
           <Row subtitle="One unbroken sequence per financial year" title="Invoice numbers" value={<Value>{`Next: ${money.state?.nextInvoiceNumber ?? "—"}`}</Value>} />
-          <Row action={change(() => onEdit("credit"))} subtitle="Bills are due this day of the month after they are made" title="Bills due" value={<Value>{`Day ${settings.billDueDayOfMonth}`}</Value>} />
+          <Row action={change(() => onEdit("credit"))} subtitle="Only for old bills by calendar month. Other bills are due 15 days after their 30 days end, and never less than a week after we send them" title="Bills due" value={<Value>{`Day ${settings.billDueDayOfMonth}`}</Value>} />
           <Row
             action={change(isExporting ? null : onExport, isExporting ? "Exporting" : "Download")}
             subtitle="Bills, payments, credit and costs, for the accountant to import into Zoho Books"
@@ -265,7 +265,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
               <Row
                 action={change(terms.canManage ? () => onEdit("organizer-terms", entry.organizerId) : null)}
                 key={entry.organizerId}
-                subtitle={[set.length === 0 ? "Inherits everything" : set.map((row) => `${row.field} ${row.value}`).join(" · "), entry.reason].filter(Boolean).join(" · ")}
+                subtitle={[set.length === 0 ? "Follows the platform terms" : set.map((row) => `${row.field} ${row.value}`).join(" · "), entry.reason].filter(Boolean).join(" · ")}
                 title={entry.organizerName ?? entry.organizerId}
               />
             );
@@ -285,7 +285,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         />
         <Row
           action={change(terms.canManage ? () => onEdit("messaging") : null)}
-          subtitle="Ceilings for one event's messages, reviewed and staged paused"
+          subtitle="How much one event may spend on messages"
           title="Messaging budgets"
         />
       </CatchSection>
@@ -302,8 +302,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           },
         }}
         message={confirmingGst ?
-          `Bills made from now on add GST. Bills already made keep what they say. Turn this on only when the accountant confirms ${brand.name} is registered.` :
-          "Bills made from now on carry no GST. Bills already made keep what they say."}
+          `New bills, and bills not sent yet, add GST. Bills already sent stay as they are. Turn this on only when the accountant confirms ${brand.name} is registered.` :
+          "New bills, and bills not sent yet, carry no GST. Bills already sent stay as they are."}
         onClose={() => setConfirmingGst(null)}
         open={confirmingGst !== null}
         title={confirmingGst ? `${brand.name} is GST registered?` : `${brand.name} is no longer GST registered?`}
@@ -401,10 +401,10 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
           controller.loadState === "ready" && !listing?.platform ? (
             <CatchStack align="start" gap={12}>
               <CatchText as="p" tone="warning" variant="body-small">
-                Platform terms are not saved yet. Until they are, payments {brand.name} splits and host memberships stay unavailable, and host-collected payments record no terms for the bills.
+                Platform terms are not saved yet. Until they are, hosts can't sell memberships, {brand.name} can't split a payment, and payments hosts collect themselves are missing from our bills.
               </CatchText>
               <CatchStack direction="row" gap={12} wrap>
-                <CatchButton label="Start from the owner's 30 Oct decision" onPressed={controller.startFromOwnerDecision} />
+                <CatchButton label="Start from the terms agreed on 30 Oct" onPressed={controller.startFromOwnerDecision} />
                 <CatchButton label="Enter terms by hand" onPressed={controller.startEdit} variant="secondary" />
               </CatchStack>
             </CatchStack>
@@ -419,17 +419,17 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
         {header}
         <CatchStack gap={28}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            {`${changed.length} ${changed.length === 1 ? "term changes" : "terms change"} against ${editor.baseRevision === 0 ? "the unsaved state" : `revision ${editor.baseRevision}`}. ` +
-              "New payments use the saved terms; payments already recorded keep the terms they were taken under."}
+            {`${changed.length} ${changed.length === 1 ? "term changes" : "terms change"} .  ` +
+              "New payments use them. Payments already taken keep their rate, but a new cap or message price also counts for bills not sent yet."}
           </CatchText>
           <CatchSection title="What changes">
             {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
           </CatchSection>
           <Row subtitle={editor.reason.trim()} title="Reason" />
-          {editor.unconfirmed ? <CatchText as="p" tone="warning" variant="body-meta">{brand.name} did not confirm the last save. Retrying sends exactly the same change, and it is applied only once.</CatchText> : null}
+          {editor.unconfirmed ? <CatchText as="p" tone="warning" variant="body-meta">{brand.name} did not confirm the last save. Save again: it can't be saved twice.</CatchText> : null}
           <CatchStack direction="row" gap={12} wrap>
             <CatchButton
-              label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : `Save as revision ${editor.baseRevision + 1}`}
+              label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Save again" : "Save the terms"}
               onPressed={controller.isSaving ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
             />
             <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} variant="secondary" />
@@ -469,7 +469,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
           </CatchSection>
         ))}
         <CatchField
-          helperText="Recorded with the revision and in the admin audit log."
+          helperText="Kept with the change, for whoever looks at it later."
           maxLength={500}
           maxLines={3}
           onChanged={controller.setReason}
@@ -507,7 +507,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
       <>
         {header}
         <CatchStack gap={28}>
-          <CatchSection note={editor.base.revision === 0 ? "creates revision 1" : `replaces revision ${editor.base.revision}`} title="What changes">
+          <CatchSection title="What changes">
             {changed.map((row) => <Row key={row.purpose} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
           </CatchSection>
           {editor.confirmations.map((confirmation) => (
@@ -523,7 +523,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
           {editor.error ? <CatchText as="p" tone="danger" variant="body-meta">{editor.error}</CatchText> : null}
           <CatchStack direction="row" gap={12} wrap>
             <CatchButton
-              label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : "Save who collects"}
+              label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Save again" : "Save who collects"}
               onPressed={controller.isSaving || !controller.confirmed ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
             />
             <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} variant="secondary" />
@@ -538,7 +538,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
       {header}
       <CatchStack gap={28}>
         <CatchText as="p" tone="secondary" variant="body-small">
-          {`Who collects each kind of payment in ${market}, and whether it is real money. Only routes built for this market are offered. An organizer override still takes precedence, and a route here does not prove the account behind it is ready.`}
+          {`Who collects each kind of payment in ${market}, and whether it is real money. You can choose only what works in this market. An organizer with their own setting keeps it. Check that the account behind your choice is ready; this page can't.`}
         </CatchText>
         {routingPurposes.map((purpose) => {
           const draft = editor.draft[purpose];
@@ -634,7 +634,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
           <CatchNumberField label="For, from their first paid bill" onChanged={setMonths} unit="months" value={months} />
           <CatchNumberField label="A nomination lapses after" onChanged={setLapse} unit="days" value={lapse} />
           <CatchMoneyField amount={minimum} currency={home} label="Smallest payout; less rolls over" onChanged={setMinimum} />
-          <CatchNumberField label="Paid on this day of the month" onChanged={setPayoutDay} value={payoutDay} />
+          <CatchNumberField label="We pay it by hand around this day of the month" onChanged={setPayoutDay} value={payoutDay} />
           {roleOptions.map((role) => (
             <CatchCheckboxInput
               key={role}
@@ -645,7 +645,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
           ))}
         </CatchSection>
         <CatchSection title="Bills">
-          <CatchNumberField label="Bills are due on this day of the next month" onChanged={setDueDay} value={dueDay} />
+          <CatchNumberField label="Old bills by calendar month are due on this day of the next month" onChanged={setDueDay} value={dueDay} />
         </CatchSection>
         {errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{errors.join(" ")}</CatchText> : null}
         {controller.saveError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.saveError}</CatchText> : null}

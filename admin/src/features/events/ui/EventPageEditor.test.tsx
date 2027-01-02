@@ -90,7 +90,7 @@ describe("EventPageEditor", () => {
       <eventPageEditorPanels.EventPilotReviewSection editor={failed} />
     </>);
     expect(screen.getByText("This event could not be loaded")).toBeTruthy();
-    expect(screen.getByText("The pilot review could not be loaded")).toBeTruthy();
+    expect(screen.getByText("Whether this is a real pilot could not be loaded")).toBeTruthy();
     expect(screen.queryByText("Loading the event")).toBeNull();
     screen.getAllByRole("button", {name: "Try again"}).forEach((button) => fireEvent.click(button));
     expect(failed.retry).toHaveBeenCalledTimes(2);

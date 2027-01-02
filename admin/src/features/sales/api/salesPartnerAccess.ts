@@ -62,7 +62,7 @@ export const salesPartnerAccessApi: SalesPartnerAccessApi = {
     const value = await call<PartnerRevokeResult>("adminRevokeSalesPartnerAccess", input);
     if (value.organizerId !== input.organizerId || value.partnerUid !== input.partnerUid ||
         value.revision !== input.expectedRevision + 1 || value.status !== "revoked") {
-      throw new Error("The revoke was not confirmed. Retry the same request to check whether it went through.");
+      throw new Error("We couldn't confirm that it worked. Send it again: it can't happen twice.");
     }
     return value;
   },

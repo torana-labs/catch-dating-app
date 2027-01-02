@@ -3,6 +3,9 @@ import type {
   MarketingContentDraftType,
   MarketingEventCandidate,
   MarketingOpsBridge,
+  MarketingOpsDecision,
+  MarketingOpsReviewState,
+  MarketingOpsTargetType,
 } from "../../../shared/types/adminTypes";
 
 /** What the week needs next, before any one draft. */
@@ -15,9 +18,9 @@ export function guideNextAction({summary}: Pick<MarketingOpsBridge, "summary">):
   }
   if (summary.contentDrafts === 0) return "Make a post from the approved events.";
   if (summary.exportReadyDrafts === 0) {
-    return "Check the preview, edit the caption and slides, then mark a draft ready to export.";
+    return "Check the preview, edit the caption and slides, then mark a post ready.";
   }
-  return "Export the slides and upload them to Instagram.";
+  return "Download the slides and post them on Instagram.";
 }
 
 export function draftTypeForDraft(
@@ -31,8 +34,8 @@ export function draftTypeForDraft(
 
 export function draftLabel(draftType: MarketingContentDraftType): string {
   return draftType === "feature_explainer" ?
-    "Feature explainer" :
-    "Event highlights";
+    "What the app does" :
+    "Events this week";
 }
 
 export function draftTitle(draft: MarketingContentDraft): string {
@@ -46,26 +49,26 @@ export function nextActionForDraft(draft: MarketingContentDraft): string {
     draft.latestDecision?.decision === "export_ready" ||
     draft.status === "export_ready"
   ) {
-    return "Export PNG slides for manual upload.";
+    return "Download the slides and post them yourself.";
   }
-  if (draft.reviewState === "new") return "Edit copy and run compliance checks.";
-  if (draft.reviewState === "needs_changes") return "Resolve requested changes.";
-  return "Review and mark export ready.";
+  if (draft.reviewState === "new") return "Edit the words, then check it.";
+  if (draft.reviewState === "needs_changes") return "Make the changes someone asked for.";
+  return "Read it, then mark it ready to post.";
 }
 
 export function exportBlockerForDraft(draft: MarketingContentDraft): string | undefined {
   if (draft.slides.length === 0) {
-    return "This draft has no slides yet.";
+    return "This post has no slides yet.";
   }
   if (draftTypeForDraft(draft) === "event_highlights" &&
     !draft.slides.some((slide) => slide.role === "event")) {
-    return "This draft has no sourced event slides yet.";
+    return "This post has no events yet.";
   }
   if (draftTypeForDraft(draft) === "feature_explainer" &&
     !draft.slides.some((slide) => slide.role === "feature")) {
-    return "This draft has no feature screenshot slides yet.";
+    return "This post has no app screenshots yet.";
   }
-  if (!draft.caption.trim()) return "Add a caption before export review.";
+  if (!draft.caption.trim()) return "Add a caption first.";
   return undefined;
 }
 
@@ -80,26 +83,26 @@ export function boardColumns(drafts: MarketingContentDraft[]): MarketingBoardCol
   const columns: MarketingBoardColumn[] = [
     {
       id: "sourcing",
-      title: "Sourcing",
-      emptyText: "No drafts waiting on a source pool.",
+      title: "Needs events",
+      emptyText: "No post is waiting for events.",
       drafts: [],
     },
     {
       id: "composing",
-      title: "Composing",
-      emptyText: "No active copy work.",
+      title: "Being written",
+      emptyText: "No post is being written.",
       drafts: [],
     },
     {
       id: "compliance",
-      title: "Brand & compliance",
-      emptyText: "No drafts waiting on final checks.",
+      title: "To check",
+      emptyText: "No post is waiting for a check.",
       drafts: [],
     },
     {
       id: "ready",
       title: "Ready to post",
-      emptyText: "No export-ready posts yet.",
+      emptyText: "No post is ready yet.",
       drafts: [],
     },
   ];
@@ -146,7 +149,36 @@ export function isLeftOut({reviewState}: Pick<MarketingEventCandidate, "reviewSt
   return reviewState === "rejected" || reviewState === "held";
 }
 
-/** A stored state such as `needs_changes`, in words. */
-export function plainWords(value: string): string {
-  return value.replaceAll("_", " ");
+const reviewStateLabels: Record<MarketingOpsReviewState, string> = {
+  new: "New", needs_review: "To check", needs_changes: "Needs changes", approved: "Approved", held: "On hold",
+  rejected: "Rejected",
+};
+
+const decisionLabels: Record<MarketingOpsDecision, string> = {
+  approve: "Approved", needs_changes: "Needs changes", hold: "On hold", reject: "Rejected", export_ready: "Ready to post",
+};
+
+/** What someone decided, in words; an older record keeps a state instead. */
+export function decisionLabel(decision: MarketingOpsDecision | MarketingOpsReviewState): string {
+  return {...reviewStateLabels, ...decisionLabels}[decision];
+}
+
+const targetLabels: Record<MarketingOpsTargetType, string> = {
+  source_profile: "A source", query_template: "A search", run_plan: "The weekly plan", source_result: "A page we read",
+  event_candidate: "An event", recommendation_item: "An event to post", recommendation_set: "A set of events",
+  content_draft: "A post",
+};
+
+/** What a decision was about, by name when the page still has it. */
+export function decisionTarget(bridge: MarketingOpsBridge, type: MarketingOpsTargetType, id: string): string {
+  const draft = type === "content_draft" ? bridge.contentDrafts.find((item) => item.id === id) : undefined;
+  const event = bridge.eventCandidates.find((item) => item.id === id) ??
+    bridge.recommendationSets.flatMap((set) => set.items).find((item) => item.id === id);
+  const name = draft ? draftTitle(draft) : event?.title;
+  return name ? `${targetLabels[type]}: ${name}` : targetLabels[type];
+}
+
+/** Where a post or an event stands, in words. */
+export function reviewStateLabel(state: MarketingOpsReviewState): string {
+  return reviewStateLabels[state];
 }

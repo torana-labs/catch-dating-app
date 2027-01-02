@@ -170,14 +170,14 @@ export function useMarketingOpsController({
     if (!savedBridge) return;
     const editSize = serializedEditLength(edits);
     if (editSize > marketingEditSizeLimit) {
-      onError(`Edited payload is ${editSize.toLocaleString()} characters; the maximum is ${marketingEditSizeLimit.toLocaleString()}.`);
+      onError(`The post is ${editSize.toLocaleString("en-IN")} characters long. At most ${marketingEditSizeLimit.toLocaleString("en-IN")} can be saved.`);
       return;
     }
     const requiresRights = targetType === "content_draft" &&
       (decision === "approve" || decision === "export_ready");
     const rightsReviewed = rightsConfirmations[targetId] === true;
     if (requiresRights && !rightsReviewed) {
-      onError("Confirm image and media rights before approving or marking this draft export ready.");
+      onError("Tick that we may use every picture first.");
       return;
     }
     const key = `${targetType}:${targetId}`;
@@ -205,7 +205,7 @@ export function useMarketingOpsController({
         setDraftWorkingCopies((current) => without(current, (id) => id === targetId));
         setRecommendationItemEdits((current) => without(current, (id) => id.endsWith(`:${targetId}`)));
       }
-      onNotice(edits ? "Review recorded, with your edits." : "Review recorded.");
+      onNotice(edits ? "Saved, with your edits." : "Saved.");
     } catch (error) {
       onError(errorText(error, "The decision was not saved. Try again."));
     } finally {
@@ -294,7 +294,7 @@ export function useMarketingOpsController({
         return next;
       });
       onDraftOpen?.(response.draft.id, "source");
-      onNotice(`${draftTypeLabel(draftType)} post created. Check the words, then record a review to keep them.`);
+      onNotice(`${draftTypeLabel(draftType)} post created. Check the words, then approve it to keep them.`);
     } catch (error) {
       onError(errorText(error, "The draft was not created. Try again."));
     } finally {
@@ -386,7 +386,7 @@ function without<Value>(
 }
 
 function draftTypeLabel(draftType: MarketingContentDraftType): string {
-  return draftType === "feature_explainer" ? "Feature explainer" : "Event highlights";
+  return draftType === "feature_explainer" ? "What the app does" : "Events this week";
 }
 
 export type MarketingOpsController = ReturnType<typeof useMarketingOpsController>;

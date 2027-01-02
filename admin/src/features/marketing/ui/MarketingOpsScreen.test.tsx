@@ -44,7 +44,7 @@ describe("MarketingOpsScreen", () => {
   it("shows the week, the counts and each stage, and opens a draft", async () => {
     open();
     expect(await screen.findByText("14 Jul to 21 Jul")).toBeTruthy();
-    for (const stage of ["Sourcing", "Composing", "Brand & compliance", "Ready to post"]) {
+    for (const stage of ["Needs events", "Being written", "To check", "Ready to post"]) {
       expect(screen.getByRole("heading", {name: new RegExp(stage)})).toBeTruthy();
     }
     fireEvent.click(screen.getByText(draft.slides[0].headline));

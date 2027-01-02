@@ -30,7 +30,7 @@ interface CanvasPalette {
 
 export async function exportDraftPngSlides(draft: MarketingContentDraft): Promise<number> {
   if (draft.slides.length === 0) {
-    throw new Error("This draft does not have any slides to export.");
+    throw new Error("This post has no slides to download.");
   }
   const blocker = exportBlockerForDraft(draft);
   if (blocker) throw new Error(blocker);
@@ -97,7 +97,7 @@ function renderMarketingSlideCanvas({
   canvas.width = instagramExportSize.width;
   canvas.height = instagramExportSize.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas export is not available in this browser.");
+  if (!ctx) throw new Error("This browser can't make the slides. Try another one.");
 
   const {width, height} = instagramExportSize;
   const margin = 72;
@@ -605,7 +605,7 @@ function sanitizeDownloadName(value: string): string {
 
 export function readImageFileAsDataUrl(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) {
-    return Promise.reject(new Error("Choose an image file."));
+    return Promise.reject(new Error("Choose a picture."));
   }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -614,10 +614,10 @@ export function readImageFileAsDataUrl(file: File): Promise<string> {
         resolve(reader.result);
         return;
       }
-      reject(new Error("Unable to read the image file."));
+      reject(new Error("The picture could not be read."));
     };
     reader.onerror = () => {
-      reject(new Error(reader.error?.message ?? "Unable to read the image file."));
+      reject(new Error(reader.error?.message ?? "The picture could not be read."));
     };
     reader.readAsDataURL(file);
   });
@@ -633,7 +633,7 @@ function loadCanvasImage(src: string, slideId: string): Promise<HTMLImageElement
     image.onerror = () => {
       reject(
         new Error(
-          `Unable to load image for ${slideId}. If this is an external URL, upload the image file instead so the PNG export can use it.`
+          `A picture could not be loaded. If it comes from a link, upload the file instead.`
         )
       );
     };
@@ -651,7 +651,7 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
         }
         reject(
           new Error(
-            "Unable to create PNG from canvas. If the slide uses an external image URL, upload the image file instead."
+            "A slide could not be made. If its picture comes from a link, upload the file instead."
           )
         );
       }, "image/png");
@@ -659,7 +659,7 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
       reject(
         error instanceof Error ?
           error :
-          new Error("Unable to create PNG from canvas.")
+          new Error("A slide could not be made.")
       );
     }
   });

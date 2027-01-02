@@ -72,7 +72,7 @@ function AllowSheet({wording: c, partnerName, organizerName, onClose}: {
     if (ends && await c.approve(ends, reason)) onClose();
   };
   const footer = c.unconfirmed ?
-    <CatchButton label="Retry the same request" variant="secondary" onPressed={operationPending ? null : () => void c.retry().then((done) => {if (done) onClose();})} /> :
+    <CatchButton label="Send it again" variant="secondary" onPressed={operationPending ? null : () => void c.retry().then((done) => {if (done) onClose();})} /> :
     c.preview ? <CatchButton label={c.busy ? "Allowing" : `Allow ${partnerName}`} onPressed={ready ? () => void allow() : null} /> :
       <CatchButton label={c.busy ? "Checking" : "Check the wording"}
         onPressed={locked || !chosen.length || !campaign.trim() ? null : () => void c.check(campaign, channel, chosen)} />;
@@ -122,7 +122,7 @@ function EndSheet({wording: c, permission, partnerName, onClose}: {
   const end = async () => {if (await (c.unconfirmed ? c.retry() : c.end(permission, reason))) onClose();};
   return (
     <CatchSheet open onClose={onClose} title={`End ${campaignName(permission.campaignId)}`} subtitle={partnerName}
-      footer={c.unconfirmed ? <CatchButton label="Retry the same request" variant="secondary" onPressed={operationPending ? null : () => void end()} /> :
+      footer={c.unconfirmed ? <CatchButton label="Send it again" variant="secondary" onPressed={operationPending ? null : () => void end()} /> :
         <CatchButton label={c.busy ? "Ending" : "End permission"} variant="danger" onPressed={locked || !reason.trim() ? null : () => void end()} />}>
       <CatchStack gap={12}>
         <CatchText tone="secondary" as="p" variant="body-small">

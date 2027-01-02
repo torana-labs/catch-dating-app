@@ -39,17 +39,17 @@ function fixture() {
 }
 async function openSharing() {
   fireEvent.click(await screen.findByRole("button", {name: "Open"}));
-  return screen.findByRole("button", {name: "Share this preview"});
+  return screen.findByRole("button", {name: "Share it"});
 }
 function expiryAndReview() {
   fireEvent.change(screen.getByLabelText("Share until"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
-  fireEvent.click(screen.getByLabelText("I approve this exact synthetic preview for this assigned partner"));
+  fireEvent.click(screen.getByLabelText("I checked every word and that this is the right partner"));
 }
 afterEach(cleanup);
 it("requires exact recipient confirmation, resets confirmation after expiry edits, and only shares on deliberate action", async () => {
   fixture(); const share = await openSharing(); expect(share).toHaveProperty("disabled", true);
   expect(reviewApi.share).not.toHaveBeenCalled(); expect(screen.getByText("partner-one")).toBeTruthy();
-  const checkbox = screen.getByLabelText("I approve this exact synthetic preview for this assigned partner");
+  const checkbox = screen.getByLabelText("I checked every word and that this is the right partner");
   fireEvent.click(checkbox);
   fireEvent.change(screen.getByLabelText("Share until"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
   expect(share).toHaveProperty("disabled", true); fireEvent.click(checkbox); fireEvent.click(share);
@@ -62,41 +62,41 @@ it("hides sharing while parent access refreshes and restores the same review onl
   const {api} = fixture(); await openSharing(); expiryAndReview();
   let resolve!: (value: DemoBlueprint) => void;
   api.getBlueprint.mockImplementationOnce(() => new Promise((done) => {resolve = done;}));
-  fireEvent.click(screen.getByRole("button", {name: "Refresh example and access"}));
-  await waitFor(() => expect(screen.queryByRole("button", {name: "Share this preview"})).toBeNull());
+  fireEvent.click(screen.getByRole("button", {name: "Load the latest"}));
+  await waitFor(() => expect(screen.queryByRole("button", {name: "Share it"})).toBeNull());
   expect(reviewApi.share).not.toHaveBeenCalled();
   await act(async () => {resolve(blueprint);});
-  const share = await screen.findByRole("button", {name: "Share this preview"});
-  expect(screen.getByLabelText("I approve this exact synthetic preview for this assigned partner")).toHaveProperty("checked", true);
+  const share = await screen.findByRole("button", {name: "Share it"});
+  expect(screen.getByLabelText("I checked every word and that this is the right partner")).toHaveProperty("checked", true);
   expect(share).toHaveProperty("disabled", false); expect(reviewApi.share).not.toHaveBeenCalled();
 });
 it("requires a fresh confirmation when sharing refresh changes the exact recipient fingerprint", async () => {
   fixture(); await openSharing(); expiryAndReview();
   reviewApi.get.mockResolvedValueOnce({...currentOwner(), previewHash: "b".repeat(64), partnerUid: "partner-two", assignmentRevision: 4});
-  fireEvent.click(screen.getByRole("button", {name: "Refresh sharing scope"}));
+  fireEvent.click(screen.getByRole("button", {name: "Check the partner again"}));
   await screen.findByText("partner-two");
-  expect(screen.getByLabelText("I approve this exact synthetic preview for this assigned partner")).toHaveProperty("checked", false);
-  expect(screen.getByRole("button", {name: "Share this preview"})).toHaveProperty("disabled", true);
+  expect(screen.getByLabelText("I checked every word and that this is the right partner")).toHaveProperty("checked", false);
+  expect(screen.getByRole("button", {name: "Share it"})).toHaveProperty("disabled", true);
   expect(reviewApi.share).not.toHaveBeenCalled();
 });
 it("keeps uncertain sharing and parent actions locked, then discards the old retry on owner scope change", async () => {
   const {rendered, view} = fixture(); await openSharing(); expiryAndReview();
-  reviewApi.share.mockRejectedValueOnce(new Error("network lost")); fireEvent.click(screen.getByRole("button", {name: "Share this preview"}));
-  await screen.findByRole("button", {name: "Retry unchanged sharing action"});
-  await waitFor(() => expect(screen.getByRole("button", {name: "New example"})).toHaveProperty("disabled", true));
+  reviewApi.share.mockRejectedValueOnce(new Error("network lost")); fireEvent.click(screen.getByRole("button", {name: "Share it"}));
+  await screen.findByRole("button", {name: "Send it again"});
+  await waitFor(() => expect(screen.getByRole("button", {name: "New demo"})).toHaveProperty("disabled", true));
   expect(screen.getByRole("button", {name: "Save draft"})).toHaveProperty("disabled", true);
-  expect(screen.getByRole("button", {name: "Share this preview"})).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", {name: "Share it"})).toHaveProperty("disabled", true);
   rendered.rerender(view("owner-two"));
-  await waitFor(() => expect(screen.getByRole("button", {name: "New example"})).toHaveProperty("disabled", false));
-  expect(screen.queryByRole("button", {name: "Retry unchanged sharing action"})).toBeNull();
-  expect(screen.queryByRole("button", {name: "Share this preview"})).toBeNull(); expect(reviewApi.share).toHaveBeenCalledOnce();
+  await waitFor(() => expect(screen.getByRole("button", {name: "New demo"})).toHaveProperty("disabled", false));
+  expect(screen.queryByRole("button", {name: "Send it again"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Share it"})).toBeNull(); expect(reviewApi.share).toHaveBeenCalledOnce();
 });
 it("loads pending partner wording as dirty edits and hides sharing without approving or sending", async () => {
   const {api} = fixture(); reviewApi.get.mockResolvedValue({...currentOwner(), proposedWording: {
     headline: "Partner proposal", scenario: "An approachable synthetic scenario", cta: "Review together"}, proposalRevision: 1});
-  await openSharing(); fireEvent.click(screen.getByRole("button", {name: "Load proposal into draft editor"}));
+  await openSharing(); fireEvent.click(screen.getByRole("button", {name: "Use these words in the demo"}));
   expect(await screen.findByDisplayValue("Partner proposal")).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Share this preview"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Share it"})).toBeNull();
   expect(reviewApi.share).not.toHaveBeenCalled(); expect(api.saveBlueprint).not.toHaveBeenCalled(); expect(api.reviewBlueprint).not.toHaveBeenCalled();
 });
 
@@ -104,9 +104,9 @@ it("says a partner is required only when the server says so, not when the read f
   fixture();
   reviewApi.get.mockRejectedValue(Object.assign(new Error("internal"), {code: "functions/internal"}));
   fireEvent.click(await screen.findByRole("button", {name: "Open"}));
-  expect(await screen.findByText("Partner sharing could not be loaded")).toBeTruthy();
-  expect(screen.queryByText(/current accepted partner/u)).toBeNull();
+  expect(await screen.findByText("This could not be loaded")).toBeTruthy();
+  expect(screen.queryByText(/once a partner has accepted/u)).toBeNull();
   reviewApi.get.mockRejectedValue(Object.assign(new Error("Current assignment required."), {code: "functions/failed-precondition"}));
   fireEvent.click(screen.getByRole("button", {name: "Try again"}));
-  expect(await screen.findByText(/current accepted partner/u)).toBeTruthy();
+  expect(await screen.findByText(/once a partner has accepted/u)).toBeTruthy();
 });

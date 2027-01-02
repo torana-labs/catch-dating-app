@@ -1,11 +1,21 @@
-import {brand} from "@catch/brand";
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
-import type {SalesImportedHistoryRecord} from "../model/salesHistoryTypes";
+import type {SalesImportedHistoryRecord, SalesImportedHistoryRow} from "../model/salesHistoryTypes";
 import {useSalesHistoryController} from "../controllers/useSalesHistoryController";
 
+const dispositionLabels: Record<SalesImportedHistoryRow["disposition"], string> = {
+  promoted: "Kept", skipped: "Left out", review_needed: "To check",
+};
+const kindLabels: Record<SalesImportedHistoryRecord["kind"], string> = {
+  activity: "Something that happened", observation: "Something noticed", benchmark: "A comparison",
+};
+const chronologyLabels: Record<SalesImportedHistoryRecord["relativeChronology"], string | null> = {
+  first_touch: "first contact", last_touch: "last contact", unspecified: null,
+};
+
 function sourceDate(record: SalesImportedHistoryRecord): string {
-  return record.dateCertainty === "source_exact" && record.occurredAt ? `Source date: ${record.occurredAt}` : "Source date unknown";
+  return record.dateCertainty === "source_exact" && record.occurredAt ? monthDayYear(record.occurredAt, readerTimeZone) : "Date not known";
 }
 
 function Paging({back, next, onBack, onNext, what}: {back: boolean; next: boolean; onBack: () => void; onNext: () => void; what: string}) {
@@ -24,8 +34,8 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
   const rows = c.rows.data?.rows ?? [];
   const count = (disposition: string) => rows.filter((row) => row.disposition === disposition).length;
   if (c.rows.isError || c.records.isError) {
-    return <CatchSection title="Imported source history" dividers="none">
-      <CatchErrorState mode="inline" title="Imported history is unavailable for this host or your current access"
+    return <CatchSection title="From old spreadsheets" dividers="none">
+      <CatchErrorState mode="inline" title="The old spreadsheets could not be loaded"
         onRetry={() => {
                  void c.rows.refetch(); void c.records.refetch();
                }} />
@@ -34,25 +44,22 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
   return (
     <CatchStack gap={28}>
       <CatchText tone="secondary" as="p" variant="body-small">
-        Historical spreadsheet material only. It doesn't establish a current fit score, contact permission, message delivery
-        or a current next step. Unknown source dates stay unknown.
+        What earlier spreadsheets said. It may be out of date, and it doesn't mean we may contact them or that a message arrived.
       </CatchText>
-      <CatchSection title="Imported source history" dividers="none"
-        empty={c.records.isPending ? <CatchSkeleton label="Loading imported history" shape="rows" /> : <CatchEmptyState icon="history" title="No promoted records on this page" />}>
+      <CatchSection title="From old spreadsheets" dividers="none"
+        empty={c.records.isPending ? <CatchSkeleton label="Loading the old spreadsheets" shape="rows" /> : <CatchEmptyState icon="history" title="Nothing on this page" />}>
         {records.map((record) => <CatchIndexRow key={record.recordId} title={record.sourceValue} titleVariant="body-small"
-          subtitle={[`${record.kind} · ${record.sourceColumn}`, sourceDate(record), record.relativeChronology.replaceAll("_", " "),
-            `source ${record.sourceId}/${record.sourceRowId}`, `import ${record.importId}`, `review ${record.promotionVersion}`,
-            "provider delivery unconfirmed"].join(" · ")} />)}
+          subtitle={[kindLabels[record.kind], `column ${record.sourceColumn}`, sourceDate(record),
+            chronologyLabels[record.relativeChronology], `row ${record.sourceRowId}`].filter(Boolean).join(" · ")} />)}
       </CatchSection>
       <Paging back={c.recordBack.length > 0} next={Boolean(c.records.data?.nextCursor)} onBack={c.previousRecords} onNext={c.nextRecords} what="records" />
-      <CatchSection title="Reviewed source rows" dividers="none"
-        empty={c.rows.isPending ? <CatchSkeleton label="Loading source rows" shape="rows" /> : <CatchEmptyState title="No reviewed source rows on this page" />}>
-        {rows.map((row) => <CatchIndexRow key={row.rowId} title={row.disposition.replaceAll("_", " ")} titleVariant="body-small"
-          subtitle={[row.reason, `source row ${row.sourceRowId}`, `import ${row.importId}`, `review ${row.promotionVersion}`].join(" · ")} />)}
+      <CatchSection title="Rows we looked at" dividers="none"
+        empty={c.rows.isPending ? <CatchSkeleton label="Loading the rows" shape="rows" /> : <CatchEmptyState title="No rows on this page" />}>
+        {rows.map((row) => <CatchIndexRow key={row.rowId} title={dispositionLabels[row.disposition]} titleVariant="body-small"
+          subtitle={[row.reason, `row ${row.sourceRowId}`].join(" · ")} />)}
       </CatchSection>
       {c.rows.isSuccess ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
-        This page: {count("promoted")} promoted, {count("skipped")} skipped, {count("review_needed")} need review. These count this
-        page, not the whole source. Rows without a reviewed {brand.name} host stay in the private migration plan.
+        On this page: {count("promoted")} kept, {count("skipped")} left out, {count("review_needed")} to check.
       </CatchText> : null}
       <Paging back={c.rowBack.length > 0} next={Boolean(c.rows.data?.nextCursor)} onBack={c.previousRows} onNext={c.nextRows} what="rows" />
     </CatchStack>
@@ -75,8 +82,8 @@ export function SalesHostHistoryWorkspace({actorUid, canSeeImported, finished, o
         {finished.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="body-small" subtitle={task.subtitle} />)}
       </CatchSection>
       {!canSeeImported ? null : dataMode() === "sample" ?
-        <CatchSection title="Imported source history" dividers="none">
-          <CatchEmptyState icon="history" title="Sample hosts have no imported history" />
+        <CatchSection title="From old spreadsheets" dividers="none">
+          <CatchEmptyState icon="history" title="Sample hosts have no old spreadsheets" />
         </CatchSection> :
         <ImportedHistory key={`${actorUid}:${organizerId}`} actorUid={actorUid} organizerId={organizerId} />}
     </CatchStack>

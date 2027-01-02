@@ -7,26 +7,26 @@ import {useSalesPrivacyController} from
 
 function blockerLabel(code: string): string {
   const known: Record<string, string> = {
-    external_exports_unverified: "External exports need separate review",
-    upstream_intake_unverified: "Original intake records need separate review",
-    product_forms_untouched: "Product organizer and Forms records stay untouched",
-    assistant_shared_client_scope_unverified: "Shared assistant client scope needs separate review",
-    assistant_budget_metadata_unverified: "Assistant usage metadata needs separate review",
-    assistant_scope_retirement_required: "Assistant delegation needs separate retirement",
-    mixed_assistant_scope: "Assistant delegation also covers another host",
-    assistant_receipt_unattributed: "Assistant receipt cannot be safely assigned",
-    mixed_organizers: "A record includes more than one host",
-    unattributed_record: "A record has no reliable host identity",
-    scan_overflow: "The bounded scan could not finish",
-    inventory_overflow: "More records than one plan can safely review",
-    link_opens_remaining: "Some link opens need another plan after this one",
+    external_exports_unverified: "Files already exported. Check them by hand",
+    upstream_intake_unverified: "The first records they came in with. Check them by hand",
+    product_forms_untouched: "Their organizer page and forms stay as they are",
+    assistant_shared_client_scope_unverified: "An assistant that can see several hosts. Check it by hand",
+    assistant_budget_metadata_unverified: "The list of what assistants did. Check it by hand",
+    assistant_scope_retirement_required: "An assistant that still has access to this host",
+    mixed_assistant_scope: "An assistant with access to this host and others",
+    assistant_receipt_unattributed: "Something an assistant did that we can't tie to one host",
+    mixed_organizers: "A record about more than one host",
+    unattributed_record: "A record that doesn't say which host it is about",
+    scan_overflow: "We couldn't look through everything",
+    inventory_overflow: "There are more records than one list can hold",
+    link_opens_remaining: "Some link opens are left for another round after this one",
   };
-  return known[code] ?? "A source needs separate identity or retention review";
+  return known[code] ?? "Something else to check by hand";
 }
 function Blockers({rows}: {rows: PrivacyBlocker[]}) {
   const grouped = [...new Set(rows.map((row) => blockerLabel(row.code)))];
   return grouped.length ? <CatchStack gap={8} role="list">{grouped.map((label) =>
-    <CatchText as="p" key={label} role="listitem" variant="body-small">{label}</CatchText>)}</CatchStack> : <CatchText tone="secondary" as="p" variant="body-small">No unresolved sources in this inventory.</CatchText>;
+    <CatchText as="p" key={label} role="listitem" variant="body-small">{label}</CatchText>)}</CatchStack> : <CatchText tone="secondary" as="p" variant="body-small">Nothing is left to check by hand.</CatchText>;
 }
 
 /** An owner may mount this for a selected host or as a Settings lookup. */
@@ -35,8 +35,8 @@ export function renderSalesPrivacyWorkspace({actorUid, isAdminOwner,
   isAdminOwner: boolean; organizerId: string; organizerName?: string;
   api?: PrivacyApi}) {
   if (!isAdminOwner) return null;
-  if (dataMode() === "sample") return <CatchEmptyState icon="locked" title="Private Sales privacy"
-    message="This owner-only workflow requires live Admin records. Sample hosts cannot be restricted or processed." />;
+  if (dataMode() === "sample") return <CatchEmptyState icon="locked" title="Delete what Sales holds"
+    message="This works only with real records, and only for the owner. Sample hosts can't be closed or deleted." />;
   return <OwnerPrivacyCase key={`${actorUid}:${organizerId}`} actorUid={actorUid}
     organizerId={organizerId} organizerName={organizerName ?? "this organizer"} api={api} />;
 }
@@ -117,110 +117,96 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
       sourceReference: policyReference.trim(), sourceHash: policyHash,
       financeReason: financeReason.trim(), auditReason: auditReason.trim()});
   }
-  return <CatchSection title={`Private Sales privacy · ${organizerName}`} dividers="none">
+  return <CatchSection title={`Delete what Sales holds on ${organizerName}`} dividers="none">
     <CatchStack gap={28}>
-      <CatchText tone="secondary" as="p" variant="body-small">This workflow restricts private Sales processing and reviews an internal
-        cleanup. It does not delete product organizers, Forms, finance evidence,
-        audit records, external exports, or copies held by other systems.</CatchText>
-      {c.caseQuery.isPending ? <CatchSkeleton label="Loading the current privacy case" shape="rows" /> : null}
-      {c.caseQuery.isError ? <CatchErrorState mode="inline" title="The current case could not be loaded"
+      <CatchText tone="secondary" as="p" variant="body-small">First close this host in Sales, then delete the private records in small steps. Their organizer page, forms, payment records, the log of who did what, exported files and copies elsewhere are not deleted here.</CatchText>
+      {c.caseQuery.isPending ? <CatchSkeleton label="Loading where this stands" shape="rows" /> : null}
+      {c.caseQuery.isError ? <CatchErrorState mode="inline" title="Where this stands could not be loaded"
         onRetry={() => void c.caseQuery.refetch()} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.pending ? <CatchStack gap={8}>
-        <CatchText as="p" variant="body-small" role="alert">Outcome unconfirmed.</CatchText>
-        <CatchButton label="Retry the same request" variant="secondary" onPressed={c.busy ? null : () => void c.retryPending()} />
+        <CatchText as="p" variant="body-small" role="alert">We couldn't confirm that it worked.</CatchText>
+        <CatchButton label="Try again" variant="secondary" onPressed={c.busy ? null : () => void c.retryPending()} />
       </CatchStack> : null}
-      {ownerCase && !ownerCase.restricted ? <CatchSection title="1. Restrict private Sales processing" dividers="none">
+      {ownerCase && !ownerCase.restricted ? <CatchSection title="1. Close this host in Sales" dividers="none">
         <CatchStack gap={12}>
-          <CatchText tone="secondary" as="p" variant="body-small">This permanent Sales restriction blocks private Sales reads and writes,
-            including retries of older requests. It does not alter the public
-            organizer or ownership claim.</CatchText>
-          <CatchField recipe="input" title="Reason for restriction" maxLines={3} value={reason} onChanged={setReason} required maxLength={500}
+          <CatchText tone="secondary" as="p" variant="body-small">Nobody can read or change their private Sales records after this, and it can't be undone. Their public page and who owns it stay as they are.</CatchText>
+          <CatchField recipe="input" title="Why" maxLines={3} value={reason} onChanged={setReason} required maxLength={500}
             inputMode={!canEdit ? "inactive" : "editable"} />
           <CatchField recipe="input" title={`Type “${organizerName}” to confirm`} value={confirm} onChanged={setConfirm} required
             inputMode={!canEdit ? "inactive" : "editable"} />
-          <CatchButton label="Restrict private Sales processing"
+          <CatchButton label="Close this host in Sales"
             onPressed={!canEdit || confirm !== organizerName || !reason.trim() ? null : () => void c.restrict(reason.trim())} />
         </CatchStack>
       </CatchSection> : null}
-      {ownerCase?.restricted ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Private Sales processing is
-        restricted. Current state: {ownerCase.restriction?.status ===
+      {ownerCase?.restricted ? <CatchText tone="secondary" as="p" variant="body-small" role="status">This host is closed in Sales. {ownerCase.restriction?.status ===
           "internal_processed_with_unresolved" ?
-          "Internal cleanup processed; unresolved sources remain" :
+          "The records are deleted; some things are left to check by hand" :
           ownerCase.restriction?.status === "processing" ?
-            "Cleanup in progress" : "Restricted"}.</CatchText> : null}
+            "We are still deleting their records" : "Nothing is deleted yet"}.</CatchText> : null}
       {ownerCase?.restricted ? <>
-        <CatchSection title="2. Review retention decision" dividers="none">
+        <CatchSection title="2. Say what we must keep" dividers="none">
           <CatchStack gap={12}>
-            {ownerCase.policy ? <CatchText tone="secondary" as="p" variant="body-small">Current reviewed policy: {ownerCase.policy.sourceReference}
-              {" · "}revision {ownerCase.policy.revision}. Finance and audit records
-              remain held for separate review.</CatchText> : <CatchText tone="secondary" as="p" variant="body-small">No reviewed retention policy is
-              recorded. Inventory planning is blocked until an Admin owner reviews one.</CatchText>}
-            {c.policyConflict ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Another owner changed the retention
-              decision. Your draft is still here but cannot be submitted against the
-              new version. Discard it and review the current policy before editing.</CatchText> : null}
-            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Discard draft and review current policy" variant="secondary"
+            {ownerCase.policy ? <CatchText tone="secondary" as="p" variant="body-small">The rules we follow: {ownerCase.policy.sourceReference}
+              . Payment records and the log of who did what are kept.</CatchText> : <CatchText tone="secondary" as="p" variant="body-small">The owner hasn't said yet what we must keep. Nothing can be deleted until then.</CatchText>}
+            {c.policyConflict ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Someone changed this while you were writing. Your words are still here, but they can't be saved. Start again from the latest.</CatchText> : null}
+            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Start again from the latest" variant="secondary"
               onPressed={!canEdit || c.caseQuery.isFetching ? null : () => void discardAndReviewCurrentPolicy()} /> : null}
-            <CatchField recipe="input" title="Reviewed policy reference" value={policyReference}
+            <CatchField recipe="input" title="Name of the document with the rules" value={policyReference}
               onChanged={(value) => {
                 touchPolicy(); referenceAutoFilled.current = !value.trim();
                 setPolicyReference(value);
               }}
               required maxLength={240} inputMode={!canEdit ? "inactive" : "editable"} />
-            <CatchFilePickerButton label="Choose reviewed policy file" size="sm"
+            <CatchFilePickerButton label="Choose the document" size="sm"
               onChanged={canEdit ? (file) => void readPolicyFile(file ?? undefined) : null} />
-            <CatchText tone="secondary" as="p" variant="body-small">{hashingBusy ? "Reading the selected policy file locally…" :
-              policyFile ? `${policyFile} · SHA-256 checked locally; file not uploaded.` :
-              "Choose the exact reviewed policy file. Only its fingerprint is saved."}</CatchText>
-            <CatchField recipe="input" title="Why finance records remain held for review" maxLines={2} value={financeReason}
+            <CatchText tone="secondary" as="p" variant="body-small">{hashingBusy ? "Reading the document…" :
+              policyFile ? `${policyFile}. It stays on your computer; we keep only a fingerprint of it.` :
+              "It stays on your computer. We keep only a fingerprint, to know which version you used."}</CatchText>
+            <CatchField recipe="input" title="Why we keep the payment records" maxLines={2} value={financeReason}
               onChanged={(value) => {touchPolicy(); setFinanceReason(value);}}
               required maxLength={500} inputMode={!canEdit ? "inactive" : "editable"} />
-            <CatchField recipe="input" title="Why audit records remain held for review" maxLines={2} value={auditReason}
+            <CatchField recipe="input" title="Why we keep the log of who did what" maxLines={2} value={auditReason}
               onChanged={(value) => {touchPolicy(); setAuditReason(value);}}
               required maxLength={500} inputMode={!canEdit ? "inactive" : "editable"} />
-            <CatchButton label="Save reviewed retention decision" variant="secondary"
+            <CatchButton label="Save what we keep" variant="secondary"
               onPressed={!canEdit || hashingBusy || c.policyConflict || !policyHash || !policyReference.trim() || !financeReason.trim() ||
                 !auditReason.trim() ? null : submitPolicy} />
           </CatchStack>
         </CatchSection>
-        <CatchSection title="3. Review exact private inventory" dividers="none">
+        <CatchSection title="3. Look at what would be deleted" dividers="none">
           <CatchStack gap={12}>
-            <CatchButton label={c.previewBusy ? "Reviewing inventory…" : "Preview internal cleanup"} variant="secondary"
+            <CatchButton label={c.previewBusy ? "Looking…" : "Show what would be deleted"} variant="secondary"
               onPressed={!canEdit || !ownerCase.policy || c.previewBusy ? null : () => void c.loadPreview()} />
             {c.preview ? <>
-              <CatchText tone="secondary" as="p" variant="body-small" role="status">This preview found {c.preview.counts.deletable}
-                {" "}private records eligible for internal cleanup,
-                {" "}{c.preview.counts.retained} records held for separate review,
-                and {c.preview.counts.unresolved} unresolved sources.</CatchText>
+              <CatchText tone="secondary" as="p" variant="body-small" role="status">We found {c.preview.counts.deletable}
+                {" "}private records to delete,
+                {" "}{c.preview.counts.retained} to keep and {c.preview.counts.unresolved} things to check by hand.</CatchText>
               <Blockers rows={c.preview.blockers} />
-              {c.preview.overflow ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">The inventory exceeded its safe
-                bound. No plan can be approved from this preview.</CatchText> :
+              {c.preview.overflow ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">There are more records than one list can hold, so nothing can be deleted from here. Ask an engineer.</CatchText> :
                 plan?.inventoryHash === c.preview.inventoryHash &&
                 plan.policyHash === c.preview.policyHash ?
-                  <CatchText tone="secondary" as="p" variant="body-small" role="status">The current reviewed plan matches this inventory.
-                    Continue from its saved batch position.</CatchText> :
-                <CatchButton label={plan ? "Replace stale plan with this reviewed inventory" : "Review this exact plan"} variant="secondary"
+                  <CatchText tone="secondary" as="p" variant="body-small" role="status">You already approved this list. Carry on below, where it stopped.</CatchText> :
+                <CatchButton label={plan ? "Use this list instead of the old one" : "Use this list"} variant="secondary"
                   onPressed={!canEdit || c.preview.counts.deletable + c.preview.counts.retained === 0 ? null : () => {
                     setReviewedPlanKey(null); void c.reviewPlan();
                   }} />}
             </> : null}
           </CatchStack>
         </CatchSection>
-        {plan ? <CatchSection title="4. Apply reviewed plan in small batches" dividers="none">
+        {plan ? <CatchSection title="4. Delete them, 20 at a time" dividers="none">
           <CatchStack gap={12}>
-            <CatchText tone="secondary" as="p" variant="body-small">{plan.cursor} of {plan.itemCount} internal records processed.
-              {" "}{plan.retainedCount} are held, and {plan.unresolvedCount} sources
-              need separate review. No complete-erasure claim is made.</CatchText>
+            <CatchText tone="secondary" as="p" variant="body-small">{plan.cursor} of {plan.itemCount} private records done.
+              {" "}{plan.retainedCount} are kept, and {plan.unresolvedCount} things are left to check by hand.</CatchText>
             <Blockers rows={plan.blockers} />
             {plan.cursor < plan.itemCount ? <>
               <CatchCheckboxInput value={reviewedPlanKey === planKey}
                 onChanged={canEdit ? (checked) => setReviewedPlanKey(checked ? planKey : null) : null}
-                label="I reviewed this plan and understand retained and unverified copies remain." />
-              <CatchButton label="Apply next batch of up to 20 records"
+                label="I checked this list. I know that some records are kept, and that copies may exist elsewhere." />
+              <CatchButton label="Delete the next 20 records"
                 onPressed={!canEdit || reviewedPlanKey !== planKey ? null : () => {setReviewedPlanKey(null); void c.applyBatch();}} />
-            </> : <CatchText tone="secondary" as="p" variant="body-small" role="status">Internal cleanup batches finished. Finance,
-              audit, assistant scope, and external copies still need separate review.</CatchText>}
+            </> : <CatchText tone="secondary" as="p" variant="body-small" role="status">The private records on this list are deleted. Payment records, the log, assistants and copies elsewhere still need checking by hand.</CatchText>}
           </CatchStack>
         </CatchSection> : null}
       </> : null}

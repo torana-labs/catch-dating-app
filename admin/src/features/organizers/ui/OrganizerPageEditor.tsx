@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -128,7 +129,7 @@ function LinksSection({form, setForm}: {
         <CatchIndexRow
           key={link.id}
           subtitle={[link.url, link.pinned ? "pinned to the top" : null,
-            link.showUntil ? `shows until ${link.showUntil}` : null].filter(Boolean).join(" · ")}
+            link.showUntil ? `shows until ${monthDayTime(link.showUntil, readerTimeZone)}` : null].filter(Boolean).join(" · ")}
           title={link.label.trim() || "New link"}
           titleVariant="body-small"
           trailing={<RowAction label="Edit" onPressed={() => setEditing(index)} />}
@@ -191,7 +192,7 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
   return (
     <>
       <CatchIndexRow
-        subtitle={value || "None we have the right to use. The page uses a lettermark."}
+        subtitle={value || "None we have the right to use. The page shows the first letter of the name."}
         title={title}
         titleMaxLines={2}
         titleVariant="body-small"
@@ -388,7 +389,7 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
           {label: "In the app", value: form.appVisibility === "discoverable" ? "Discoverable" : "Hidden"},
           {label: "Public page", value: organizerPublishStatusOptions.find((option) => option.value === form.publishStatus)?.label ?? form.publishStatus},
           {label: "In search", value: inSearchLabels[organizer.publicPage.indexStatus ?? ""] ?? "Unknown"},
-          {label: "Search engines", value: organizer.publicPage.robots ?? "Unknown"},
+          {label: "Search engines", value: organizer.publicPage.robots ? organizer.publicPage.robots.startsWith("noindex") ? "Don't show it" : "May show it" : "Not known"},
           {label: "Claim", value: organizerClaimLabel({claimState: organizer.claimState, claimedByName: null}).text},
           {label: "Address", value: form.canonicalPath || "—"},
         ]} />

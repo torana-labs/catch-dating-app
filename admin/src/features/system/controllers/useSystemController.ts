@@ -112,9 +112,9 @@ export function receiptFacts(record: AdminActionExecutionRecord): SystemReceiptF
     {label: "Command line", value: record.cliVersion ?? "Not used"},
     {label: "Action", value: record.actionId, wide: true},
     {label: "Function", value: record.callable, wide: true},
-    {label: "Execution id", value: record.executionId, wide: true},
-    {label: "Request hash", value: record.requestHash, wide: true},
-    record.responseHash ? {label: "Response hash", value: record.responseHash, wide: true} : null,
+    {label: "Run ID", value: record.executionId, wide: true},
+    {label: "Fingerprint of the question", value: record.requestHash, wide: true},
+    record.responseHash ? {label: "Fingerprint of the answer", value: record.responseHash, wide: true} : null,
   ];
   return facts.filter((fact) => fact !== null);
 }
@@ -237,8 +237,8 @@ export function useSystemController({
       setSelectedSignalId(null);
     },
     // A failed Load more keeps the rows already on screen.
-    activityError: activityQuery.isFetchNextPageError ? "Unable to load more activity." :
-      activityQuery.error ? "Unable to load activity." : null,
+    activityError: activityQuery.isFetchNextPageError ? "More activity could not be loaded." :
+      activityQuery.error ? "Activity could not be loaded." : null,
     isActivityLoading: activityQuery.isPending && isSessionReady,
     hasMore: activityQuery.hasNextPage,
     isLoadingMore: activityQuery.isFetchingNextPage,

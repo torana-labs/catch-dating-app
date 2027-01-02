@@ -12,7 +12,7 @@ export function parsePartnerWorkspace(value: unknown): PartnerWorkspace {
   if (!validate(value) || value.leads.some((lead) =>
     lead.assignment.organizerId !== lead.organizer.organizerId) ||
     new Set(value.leads.map((lead) => lead.organizer.organizerId)).size !== value.leads.length) {
-    throw new Error("Partner workspace response is invalid. Refresh before continuing.");
+    throw new Error("Your page didn't load properly. Load it again.");
   }
   return value;
 }

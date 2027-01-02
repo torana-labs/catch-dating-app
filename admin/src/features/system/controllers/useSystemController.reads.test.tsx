@@ -106,7 +106,7 @@ describe("useSystemController reads", () => {
     const screenOf = () => draw(<Wrapper><SystemRouteScreen canOpenPath={() => true} canReadHostAnalytics isSessionReady mode="live" onOpenPath={vi.fn()} /></Wrapper>);
     loaders.loadSystemActivity.mockRejectedValueOnce(new Error("activity failed"));
     screenOf();
-    await screen.findByText("Unable to load activity.");
+    await screen.findByText("Activity could not be loaded.");
     expect(screen.queryByRole("button", {name: /Problems.*0/u})).toBeNull();
     expect(screen.queryByText("No activity matches.")).toBeNull();
     act(() => screen.getByRole("button", {name: "Refresh"}).click());

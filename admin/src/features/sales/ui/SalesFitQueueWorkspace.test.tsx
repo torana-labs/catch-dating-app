@@ -20,7 +20,7 @@ function view() {
 
 it("does not present sample hosts as reviewed fit", () => {
   view();
-  expect(screen.getByText(/Sample hosts do not carry reviewed scores/u)).toBeTruthy();
+  expect(screen.getByText(/Sample hosts have no scores/u)).toBeTruthy();
   expect(mocks.list).not.toHaveBeenCalled();
 });
 
@@ -39,7 +39,7 @@ it("shows unknown scores and page-scoped expiry without outreach authority", asy
   qualificationPolicyHash: null, omittedExpiredInPage: 2});
   view();
   await waitFor(() => expect(screen.getByText("Sample Harbor")).toBeTruthy());
-  expect(screen.getByText(/Unknown · more reviewed evidence needed/u)).toBeTruthy();
-  expect(screen.getByText(/2 expired ranking\(s\) were omitted/u)).toBeTruthy();
-  expect(screen.getByText(/does not authorize contacting anyone/u)).toBeTruthy();
+  expect(screen.getByText(/No score yet, more proof needed/u)).toBeTruthy();
+  expect(screen.getByText(/2 scores are too old/u)).toBeTruthy();
+  expect(screen.getByText(/doesn't mean we may contact them/u)).toBeTruthy();
 });

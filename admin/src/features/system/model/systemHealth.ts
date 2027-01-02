@@ -43,7 +43,7 @@ const staleAfterMs = 7 * 86400000;
 const sourceTitles: Record<SystemHealthSourceId, string> = {
   overview: "Queues and metrics",
   "host-analytics": "Host analytics",
-  "marketing-bridge": "Marketing bridge",
+  "marketing-bridge": "Marketing numbers",
   "event-intake": "Event intake",
 };
 
@@ -94,8 +94,8 @@ function freshnessSignal(input: {
     source: sourceTitles[input.sourceId],
     tone: toneFor(state),
     evidence: readAt ? `${evidence}. Written ${formatWhen(readAt)}.` : "It has no written time.",
-    meaning: "Counted as stale when it is more than 7 days old.",
-    nextAction: state === "ok" ? "Nothing to do." : "Regenerate and review it where it is handled.",
+    meaning: "We call it old after 7 days.",
+    nextAction: state === "ok" ? "Nothing to do." : "Make it again, and check it where it is used.",
     readAt,
   };
 }
@@ -120,9 +120,9 @@ function runPlanSignal(input: {
     evidence: `Plan ${runPlan.status}, ${runPlan.schedule.cadence}. Search provider: ` +
       `${runPlan.automationPolicy.searchProvider}. Network fetches ` +
       `${runPlan.automationPolicy.networkFetchesEnabled ? "on" : "off"}.`,
-    meaning: "This is how the crawl is set up, not whether its last run worked. Runs aren't recorded here.",
+    meaning: "This is how it is set up, not whether it worked last time.",
     nextAction: notConfigured ?
-      "Set the search provider and network policy for this crawl. This isn't a failed job." :
+      "An engineer must set how it searches and whether it may read the web. Nothing has failed." :
       "Nothing to do.",
     readAt: runPlan.generatedAt,
   };
@@ -151,7 +151,7 @@ export function systemSignals({
       label: row.label,
       tone: toneFor(row.state),
       evidence: row.detail,
-      meaning: "Reported by the overview snapshot.",
+      meaning: "From the Admin overview.",
       owner: row.owner,
       runbook: row.runbook,
       nextAction: row.nextAction,
@@ -167,7 +167,7 @@ export function systemSignals({
       label: readableId(row.id),
       tone: toneFor(row.state),
       evidence: row.detail,
-      meaning: "Reported by the last 30 days of host analytics.",
+      meaning: "From the last 30 days of what hosts did.",
       owner: row.owner,
       runbook: row.runbook,
       nextAction: row.nextAction,
@@ -180,7 +180,7 @@ export function systemSignals({
       freshnessSignal({
         id: "marketing-bridge-freshness",
         sourceId: "marketing-bridge",
-        label: "Marketing bridge",
+        label: "Marketing numbers",
         readAt: marketingBridge.generatedAt,
         isEmpty: false,
         evidence: `${marketingBridge.city.label}, week of ${marketingBridge.weekStart}`,
@@ -192,7 +192,7 @@ export function systemSignals({
       runPlanSignal({
         id: "marketing-run-plan",
         sourceId: "marketing-bridge",
-        label: "Marketing crawl plan",
+        label: "Reading event pages for Marketing",
         runPlan: marketingBridge.runPlan,
         owner: "Marketing ops",
         runbook: "Admin, Marketing, Diagnostics",
@@ -218,7 +218,7 @@ export function systemSignals({
       runPlanSignal({
         id: "event-intake-run-plan",
         sourceId: "event-intake",
-        label: "Event intake crawl plan",
+        label: "Reading event pages for the Inbox",
         runPlan: eventIntake.runPlan,
         owner: "Events intake",
         runbook: "functions/src/surfaces/admin/eventIntakeDashboard.ts",

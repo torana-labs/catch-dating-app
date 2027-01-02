@@ -8,7 +8,7 @@ async function call<T>(kind: Parameters<typeof parsePartnerOutreachResponse>[0],
   matches: (value: T) => boolean = () => true): Promise<T> {
   const response = await httpsCallable<unknown, unknown>(functions, name)(payload);
   const value = parsePartnerOutreachResponse(kind, response.data) as T;
-  if (!matches(value)) throw new Error("Partner outreach scope changed. Refresh before continuing.");
+  if (!matches(value)) throw new Error("Something changed. Load the latest first.");
   return value;
 }
 export const partnerOutreachApi: PartnerOutreachApi = {

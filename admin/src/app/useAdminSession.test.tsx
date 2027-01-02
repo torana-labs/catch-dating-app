@@ -49,7 +49,7 @@ describe("Admin session authorization epochs", () => {
     expect(result.current.epoch).toBeGreaterThan(previousEpoch);
     await act(async () => claims.reject(new Error("claim read failed")));
     expect(result.current).toMatchObject({resolved: true, roles: []});
-    expect(result.current.error).toMatch(/Unable to read admin claims/u);
+    expect(result.current.error).toMatch(/couldn't check what you may open/u);
   });
 
   it.each(["success", "failure"])("ignores a stale claim %s after another identity resolves", async (outcome) => {

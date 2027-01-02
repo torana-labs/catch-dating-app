@@ -17,11 +17,11 @@ type QueueKey = keyof AdminOverviewResponse["queues"];
 
 const queueKinds: Record<QueueKey, {kind: string; many: string; destination: NowDestination}> = {
   safetyReports: {kind: "Safety report", many: "safety reports", destination: "safety"},
-  moderationFlags: {kind: "Moderation flag", many: "moderation flags", destination: "safety"},
+  moderationFlags: {kind: "Automatic flag", many: "moderation flags", destination: "safety"},
   eventSafetyReports: {kind: "Event safety report", many: "event safety reports", destination: "safety"},
   accessApplications: {kind: "Launch access", many: "launch access requests", destination: "safety"},
   organizerClaimRequests: {kind: "Claim", many: "claims", destination: "organizers"},
-  organizerIndexReviews: {kind: "Index review", many: "index reviews", destination: "organizers"},
+  organizerIndexReviews: {kind: "Show in search", many: "index reviews", destination: "organizers"},
   paymentIssues: {kind: "Payment issue", many: "payment issues", destination: "money"},
 };
 

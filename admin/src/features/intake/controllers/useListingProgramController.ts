@@ -30,8 +30,8 @@ export function useListingProgramController({onError, onNotice}: {
     try {
       const next = await flipping.mutateAsync({paused, reason, expectedRevision: page.data.revision});
       queryClient.setQueryData(programKey, next);
-      onNotice(paused ? "Programmatic listings are paused. Nominations and their approvals are refused until you resume." :
-        "Programmatic listings are running again.");
+      onNotice(paused ? "Paused. Nominations and their approvals are refused until you start them again." :
+        "Running again.");
       return true;
     } catch (error) {
       onError(errorText(error, "The switch was not changed. Try again."));

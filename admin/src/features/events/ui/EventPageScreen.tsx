@@ -92,13 +92,13 @@ function importedOverview(record: Extract<EventPageRecord, {source: "imported"}>
   const checks = (
     <CatchSection title="Checks">
       <CatchIndexRow
-        subtitle={event.importPolicyAcknowledged ? "The import policy was acknowledged" : "Not acknowledged yet"}
-        title="Import policy"
+        subtitle={event.importPolicyAcknowledged ? "The import rules were agreed to" : "Not agreed yet"}
+        title="Import rules"
         titleVariant="body-small"
       />
       <CatchIndexRow
         subtitle={event.ownerSafeCopyReviewed ? "Reviewed" : "Not reviewed yet"}
-        title="Copy the organizer would sign off"
+        title="Words the organizer would be happy with"
         titleVariant="body-small"
       />
       <CatchIndexRow

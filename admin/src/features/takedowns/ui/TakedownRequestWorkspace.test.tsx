@@ -59,12 +59,12 @@ describe("takedown request workspace", () => {
 
   it("needs the takedown case id to action a removal, and records it", async () => {
     draw(sampleTakedownDetail);
-    const action = await screen.findByRole("button", {name: "Action it"});
-    fireEvent.change(screen.getByLabelText("Action it"), {target: {value: "removedAndSuppressed"}});
+    const action = await screen.findByRole("button", {name: "Save the outcome"});
+    fireEvent.change(screen.getByLabelText("Do what they ask"), {target: {value: "removedAndSuppressed"}});
     fireEvent.click(action);
     expect(repository.steps).toEqual([]);
-    fireEvent.change(screen.getByLabelText("Takedown case id"), {target: {value: "TD-0042"}});
-    fireEvent.click(screen.getByRole("button", {name: "Action it"}));
+    fireEvent.change(screen.getByLabelText("Case number"), {target: {value: "TD-0042"}});
+    fireEvent.click(screen.getByRole("button", {name: "Save the outcome"}));
     await waitFor(() => expect(repository.steps[0]).toMatchObject({action: "action", outcome: "removedAndSuppressed", caseId: "TD-0042"}));
   });
 
@@ -97,7 +97,7 @@ describe("takedown request workspace", () => {
   it("hides decisions from support and leaves the appeal to a second reviewer", async () => {
     draw(withRequest({}, {canDecide: false}));
     await screen.findByText("Ask for more");
-    expect(screen.queryByRole("button", {name: "Action it"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Save the outcome"})).toBeNull();
     cleanup();
     draw(withRequest({status: "appealed", deciderUid: "staff-1", appeal: {recordedAt: "2026-11-18T07:00:00.000Z", recordedByUid: "staff-2",
       dueAt: "2026-11-25T07:00:00.000Z", decision: null, decidedAt: null, decidedByUid: null}}, {canDecideAppeal: false}));

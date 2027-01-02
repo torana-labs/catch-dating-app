@@ -39,7 +39,7 @@ it("confirms a revoke only when the receipt names the same record and the next r
   expect(mocks.names).toEqual(["adminRevokeSalesPartnerAccess"]);
   expect(mocks.call).toHaveBeenCalledWith(revoke);
   mocks.call.mockResolvedValue({data: {organizerId: null, partnerUid: "partner", revision: 3, status: "revoked"}});
-  await expect(salesPartnerAccessApi.revoke(revoke)).rejects.toThrow("not confirmed");
+  await expect(salesPartnerAccessApi.revoke(revoke)).rejects.toThrow("couldn't confirm");
 });
 
 it("never revokes from sample data and refuses a malformed request before calling", async () => {

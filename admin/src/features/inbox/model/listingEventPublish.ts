@@ -16,18 +16,18 @@ const blockerLabels: Record<string, string> = {
   missing_location_detail: "no venue or address",
   missing_exact_coordinates: "no map location",
   duplicate_normalized_event_key: "may duplicate another event",
-  requires_owner_safe_copy_review: "copy not reviewed",
-  requires_event_defaults_policy: "booking defaults undecided",
+  requires_owner_safe_copy_review: "its words aren't checked",
+  requires_event_defaults_policy: "how guests book isn't decided",
   event_already_ended: "already ended",
   event_cancelled: "cancelled",
-  platform_not_publishable: "platform not supported yet",
+  platform_not_publishable: "we can't link to that site yet",
   start_time_missing: "no start time",
   organizer_page_unpublished: "the organizer's page is not published",
-  organizer_market_unknown: "the organizer has no launch market",
+  organizer_market_unknown: "the organizer has no city",
   organizer_listing_pending: "the listing is not approved",
-  external_event_contract_invalid: "the event data is out of contract",
+  external_event_contract_invalid: "something in the event is missing or wrong",
   organizer_authority_mismatch: "the organizer's settings changed",
-  import_policy_not_acknowledged: "the import checklist is not confirmed",
+  import_policy_not_acknowledged: "the checks below aren't ticked",
 };
 
 const platformLabels: Record<string, string> = {
@@ -108,3 +108,17 @@ export function listingEventPublishRequest(event: ImportedEvent, intakeRequestId
     eventLocations: point ? [{eventWorkItemId, name: venue || null, address: null, placeId: null, ...point}] : [],
   };
 }
+
+const gapLabels: Record<string, string> = {
+  image_missing: "there is no picture we may use",
+  no_upcoming_events: "we found no upcoming events",
+  organizer_market_unknown: "we don't know their city",
+  possible_duplicate_organizer: "we may list them already",
+  missing_location_detail: "an event doesn't say where it is",
+  missing_exact_coordinates: "an event has no exact place on the map",
+  missing_end_time: "an event doesn't say when it ends",
+  price_missing: "an event doesn't say what it costs",
+};
+
+/** Something the listing still lacks, in words; one we don't know yet is split into words. */
+export const listingGapLabel = (gap: string): string => gapLabels[gap] ?? gap.replaceAll("_", " ").toLowerCase();

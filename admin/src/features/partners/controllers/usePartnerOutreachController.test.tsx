@@ -12,7 +12,7 @@ function fixture() {
     evaluatedAt: new Date(at).toISOString(), sendAuthority: false, capabilityApprovalAuthority: false};
   const draft: PartnerDraft = {draftId: "draft-own", status: "pending_review", reviewedAt: null,
     sendAuthority: false, draft: {draftId: "draft-own", organizerId: "synthetic", contactId: "contact",
-      opportunityId: "opportunity", channel: "message", subject: null, text: "Reviewed wording.",
+      opportunityId: "opportunity", channel: "message", subject: null, text: "Approved sentences.",
       contentHash: hash, sendAuthority: false, model: {modelId: "deterministic",
         usage: {inputTokens: 0, outputTokens: 0, costMicros: 0}}, sentences: []}};
   const completed = {status: "completed" as const, result: {draftId: "draft-own", contentHash: hash}, idempotentReplay: false};
@@ -130,6 +130,6 @@ describe("partner outreach current authority and exact recovery", () => {
     expect(api.record.mock.calls[1][0]).toEqual(api.record.mock.calls[0][0]);
     expect(api.record.mock.calls[0][0]).toEqual(expect.objectContaining({occurredAt,
       channel: "whatsapp", attestation: "i_manually_sent_this_reviewed_draft"}));
-    expect(result.current.notice).toContain("No delivery confirmation");
+    expect(result.current.notice).toContain("can't see whether it arrived");
   });
 });

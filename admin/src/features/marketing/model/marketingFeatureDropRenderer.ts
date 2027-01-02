@@ -222,7 +222,7 @@ function renderFeatureDropCanvas(
   canvas.width = exportSize.width;
   canvas.height = exportSize.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas export is not available in this browser.");
+  if (!ctx) throw new Error("This browser can't make the slides. Try another one.");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
@@ -803,7 +803,7 @@ function loadCanvasImage(url: string, label: string): Promise<HTMLImageElement> 
     const image = new Image();
     image.crossOrigin = "anonymous";
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`Unable to load image for ${label}.`));
+    image.onerror = () => reject(new Error(`The picture for ${label} could not be loaded.`));
     image.src = url;
   });
 }
@@ -814,7 +814,7 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
       if (blob) {
         resolve(blob);
       } else {
-        reject(new Error("Unable to create PNG image."));
+        reject(new Error("A slide could not be made."));
       }
     }, "image/png");
   });

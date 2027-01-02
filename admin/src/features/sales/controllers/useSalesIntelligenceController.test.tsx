@@ -70,7 +70,7 @@ it("definitive source rejection releases the pending request", async () => {
     organizerId, api}), {wrapper});
   await act(async () => {await result.current.generate(source);});
   expect(result.current.pending).toBeNull();
-  expect(result.current.error).toContain("rejected");
+  expect(result.current.error).toContain("refused");
   expect(api.job).not.toHaveBeenCalled();
 });
 

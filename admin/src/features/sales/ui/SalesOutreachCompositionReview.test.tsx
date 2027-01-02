@@ -49,17 +49,17 @@ function baseProps() {
 }
 
 function chooseRequired({reference = false}: {reference?: boolean} = {}) {
-  fireEvent.change(screen.getByLabelText("Reviewed contact"),
+  fireEvent.change(screen.getByLabelText("Who it is for"),
     {target: {value: "contact-one"}});
-  fireEvent.change(screen.getByLabelText("Opportunity ready for contact"),
+  fireEvent.change(screen.getByLabelText("Deal"),
     {target: {value: "opportunity-one"}});
-  fireEvent.change(screen.getByLabelText("Host observation"),
+  fireEvent.change(screen.getByLabelText("Something we noticed about them"),
     {target: {value: "observation-one"}});
-  fireEvent.change(screen.getByLabelText(`${brand.name} capability`),
+  fireEvent.change(screen.getByLabelText(`Something ${brand.name} does`),
     {target: {value: "capability-one"}});
-  if (reference) fireEvent.change(screen.getByLabelText("Private reference (optional)"),
+  if (reference) fireEvent.change(screen.getByLabelText("Another host we may name (optional)"),
     {target: {value: "reference-one"}});
-  fireEvent.change(screen.getByLabelText("Question or next step"),
+  fireEvent.change(screen.getByLabelText("A question or next step"),
     {target: {value: "cta-one"}});
 }
 
@@ -68,17 +68,17 @@ afterEach(() => {cleanup(); vi.clearAllMocks();});
 it("edits every composition selection and submits the exact existing request", async () => {
   const props = baseProps();
   render(salesOutreachCompositionReview(props));
-  expect(screen.getByText(/not the final draft, cannot send a message/iu)).toBeTruthy();
+  expect(screen.getByText(/Nothing is sent, and someone approves the draft first/u)).toBeTruthy();
   expect(screen.queryByRole("button", {name: /send/iu})).toBeNull();
   chooseRequired({reference: true});
-  fireEvent.change(screen.getByLabelText("Reviewed contact"),
+  fireEvent.change(screen.getByLabelText("Who it is for"),
     {target: {value: "contact-two"}});
-  fireEvent.change(screen.getByLabelText("Opportunity ready for contact"),
+  fireEvent.change(screen.getByLabelText("Deal"),
     {target: {value: "opportunity-two"}});
-  fireEvent.change(screen.getByLabelText("Draft channel"),
+  fireEvent.change(screen.getByLabelText("Sent as"),
     {target: {value: "message"}});
   expect(screen.getByText("Second Contact")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
+  fireEvent.click(screen.getByRole("button", {name: "Write the draft"}));
   await waitFor(() => expect(props.onGenerate).toHaveBeenCalledOnce());
   expect(vi.mocked(props.onGenerate).mock.calls[0][0]).toEqual({
     organizerId: "org-one", contactId: "contact-two",
@@ -86,27 +86,27 @@ it("edits every composition selection and submits the exact existing request", a
     capabilityIds: ["capability-one"], referenceIds: ["reference-one"],
     ctaIds: ["cta-one"], channel: "message", purpose: "first_message",
   });
-  expect(await screen.findByText(/review the exact server draft below/iu)).toBeTruthy();
+  expect(await screen.findByText(/Read it below before you use it/iu)).toBeTruthy();
 });
 
 it("keeps an incomplete composition plan disabled", () => {
   const props = baseProps();
   render(salesOutreachCompositionReview(props));
-  fireEvent.change(screen.getByLabelText("Reviewed contact"),
+  fireEvent.change(screen.getByLabelText("Who it is for"),
     {target: {value: "contact-one"}});
-  expect(screen.getByRole("button", {name: "Review plan and prepare private draft"}))
+  expect(screen.getByRole("button", {name: "Write the draft"}))
     .toHaveProperty("disabled", true);
-  fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
+  fireEvent.click(screen.getByRole("button", {name: "Write the draft"}));
   expect(props.onGenerate).not.toHaveBeenCalled();
-  expect(screen.getByText("Complete every required selection")).toBeTruthy();
+  expect(screen.getByText("Choose the ones above first")).toBeTruthy();
 });
 
 it("blocks suppressed or otherwise ineligible Sales records", () => {
   const props = {...baseProps(), eligible: false};
   render(salesOutreachCompositionReview(props));
   chooseRequired();
-  expect(screen.getByRole("alert").textContent).toContain("clear contact restrictions");
-  expect(screen.getByRole("button", {name: "Review plan and prepare private draft"}))
+  expect(screen.getByRole("alert").textContent).toContain("not on hold");
+  expect(screen.getByRole("button", {name: "Write the draft"}))
     .toHaveProperty("disabled", true);
   expect(props.onGenerate).not.toHaveBeenCalled();
 });
@@ -130,14 +130,14 @@ it("submits one frozen plan while a repeated action is pending", async () => {
     new Promise<{status: string}>((done) => {resolve = done;}))};
   render(salesOutreachCompositionReview(props));
   chooseRequired();
-  const button = screen.getByRole("button", {name: "Review plan and prepare private draft"});
+  const button = screen.getByRole("button", {name: "Write the draft"});
   fireEvent.click(button);
   fireEvent.click(button);
   expect(props.onGenerate).toHaveBeenCalledOnce();
-  expect(screen.getByRole("button", {name: "Submitting composition plan"}))
+  expect(screen.getByRole("button", {name: "Writing the draft"}))
     .toHaveProperty("disabled", true);
   await act(async () => {resolve({status: "completed"});});
-  expect(screen.getByRole("button", {name: "Review plan and prepare private draft"}))
+  expect(screen.getByRole("button", {name: "Write the draft"}))
     .toHaveProperty("disabled", true);
 });
 
@@ -147,7 +147,7 @@ it("does not surface a prior account completion after the composition unmounts",
     new Promise<{status: string}>((done) => {resolve = done;}))};
   const view = render(salesOutreachCompositionReview(first));
   chooseRequired();
-  fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
+  fireEvent.click(screen.getByRole("button", {name: "Write the draft"}));
   const second = {...baseProps(), organizerId: "org-two",
     contacts: [contact("contact-one", "New Account Contact")],
     opportunities: [{...opportunity("opportunity-one", "new_account"),
@@ -155,7 +155,7 @@ it("does not surface a prior account completion after the composition unmounts",
   view.rerender(salesOutreachCompositionReview(second));
   await act(async () => {resolve({status: "completed"});});
   expect(screen.queryByText(/Composition plan submitted/iu)).toBeNull();
-  expect(screen.getByLabelText("Reviewed contact")).toHaveProperty("value", "");
+  expect(screen.getByLabelText("Who it is for")).toHaveProperty("value", "");
   expect(second.onGenerate).not.toHaveBeenCalled();
 });
 
@@ -163,9 +163,9 @@ it("reports an unconfirmed result through the existing unchanged-request recover
   const props = {...baseProps(), onGenerate: vi.fn(async () => null)};
   render(salesOutreachCompositionReview(props));
   chooseRequired();
-  fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
+  fireEvent.click(screen.getByRole("button", {name: "Write the draft"}));
   expect((await screen.findByRole("alert")).textContent).toContain(
-    "Retry the unchanged request above");
+    "Try again above");
 });
 
 function factsFor(role: string): DraftFacts {
@@ -190,7 +190,7 @@ it("shows the facts the server would write from, and prepares nothing", async ()
   fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
   expect(await screen.findByText("Founder and host")).toBeTruthy();
   expect(screen.getByText("Runs two suppers a month")).toBeTruthy();
-  expect(screen.getByText(/Host observation · good until 1 Dec/u)).toBeTruthy();
+  expect(screen.getByText(/About them · good until 1 Dec/u)).toBeTruthy();
   expect(screen.getByText("Would a call help?")).toBeTruthy();
   expect(props.onCheckFacts.mock.calls[0]![0]).toMatchObject({contactId: "contact-one", observationIds: ["observation-one"], channel: "email"});
   expect(props.onGenerate).not.toHaveBeenCalled();
@@ -204,7 +204,7 @@ it("says why the server refuses, and clears it when a choice changes", async () 
   chooseRequired();
   fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
   expect(await screen.findByText(/This can't be drafted yet: Current Sales identity/u)).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Reviewed contact"), {target: {value: "contact-two"}});
+  fireEvent.change(screen.getByLabelText("Who it is for"), {target: {value: "contact-two"}});
   expect(screen.queryByText(/This can't be drafted yet/u)).toBeNull();
 });
 
@@ -215,7 +215,7 @@ it("drops an answer that arrives after the choices changed", async () => {
   render(salesOutreachCompositionReview(props));
   chooseRequired();
   fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
-  fireEvent.change(screen.getByLabelText("Reviewed contact"), {target: {value: "contact-two"}});
+  fireEvent.change(screen.getByLabelText("Who it is for"), {target: {value: "contact-two"}});
   await act(async () => answer(factsFor("Founder and host")));
   expect(screen.queryByText("Founder and host")).toBeNull();
 });

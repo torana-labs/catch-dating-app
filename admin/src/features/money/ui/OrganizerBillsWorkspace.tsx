@@ -66,7 +66,7 @@ export function OrganizerBillsWorkspace({
   const holdControl = controller.billReview?.canHold ? (
     <CatchStack gap={12}>
       <CatchButton
-        label={held ? "Release the hold on sending" : "Hold bills from sending automatically"}
+        label={held ? "Let bills send by themselves again" : "Don't send their bills by themselves"}
         onPressed={controller.isActing ? null : () => void controller.setHold(held ? "releaseOrganizerHold" : "holdOrganizer", null)}
         variant="secondary"
       />

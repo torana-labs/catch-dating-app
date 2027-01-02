@@ -11,19 +11,19 @@ function ExternalEventDetailView({controller}: {controller: EventPublishingContr
       main={(
         <CatchStack gap={28}>
           {controller.isExternalListLoading ? (
-            <CatchSkeleton label="Loading external event" shape="rows" />
+            <CatchSkeleton label="Loading the event" shape="rows" />
           ) : controller.isExternalDetailError ? (
             <CatchNotice
               actions={[{label: "Retry", onPressed: () => void controller.refreshExternalList()}]}
-              body="We could not check this event. Retry to load its current details."
+              body="Check your connection, then try again."
               recipe="inline"
-              title="Unable to load external event"
+              title="This event could not be loaded"
               tone="danger"
             />
           ) : event ? null : (
             <CatchEmptyState icon="event"
-              message="This record was not found in the current external-event inventory. Refresh the inventory or return to the list and select another event."
-              title="External event unavailable"
+              message="It may have been taken down or replaced. Go back to Events and pick another one."
+              title="This event isn't here any more"
             />
           )}
           {event ? <eventPublishingSupplyPanels.ExternalEventSupplyDetail event={event} /> : null}

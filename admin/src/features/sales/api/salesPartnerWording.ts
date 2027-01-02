@@ -46,7 +46,7 @@ function confirmed(value: WordingResult, input: {partnerUid: string; expectedGra
   status: WordingResult["status"]): WordingResult {
   if (value.partnerUid !== input.partnerUid || value.status !== status ||
       value.revision !== input.expectedGrantRevision + 1) {
-    throw new Error("The change was not confirmed. Retry the same request to check whether it went through.");
+    throw new Error("We couldn't confirm that it worked. Send it again: it can't happen twice.");
   }
   return value;
 }

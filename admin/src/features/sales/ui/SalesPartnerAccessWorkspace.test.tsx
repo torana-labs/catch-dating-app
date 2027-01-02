@@ -69,7 +69,7 @@ it("locks the offer fields when the outcome is unknown, and offers the same requ
   show();
   fireEvent.click(screen.getByRole("button", {name: "Offer"}));
   expect(sheet().getByLabelText(/^Partner's account id/u)).toHaveProperty("disabled", true);
-  fireEvent.click(sheet().getByRole("button", {name: "Retry the same offer"}));
+  fireEvent.click(sheet().getByRole("button", {name: "Send it again"}));
   expect(offerState.retry).toHaveBeenCalled();
 });
 
@@ -114,12 +114,12 @@ it("revokes the whole partner account only when chosen, and clears the check whe
 it("keeps a closed partner account out of reach and retries an unconfirmed revoke unchanged", () => {
   accessState.access = {...accepted, membership: {...accepted.membership!, state: "revoked", revision: 2}};
   accessState.ticket = {};
-  accessState.error = "We couldn't confirm the revoke. Retry the same request: it can't revoke twice.";
+  accessState.error = "We couldn't confirm the revoke. Try again: it can't revoke twice.";
   show();
   fireEvent.click(screen.getByRole("button", {name: "Revoke"}));
   expect(sheet().getByRole("radio", {name: "Their whole partner account"})).toHaveProperty("disabled", true);
-  expect(sheet().getByRole("alert").textContent).toMatch(/Retry the same request/u);
-  fireEvent.click(sheet().getByRole("button", {name: "Retry the same revoke"}));
+  expect(sheet().getByRole("alert").textContent).toMatch(/Try again/u);
+  fireEvent.click(sheet().getByRole("button", {name: "Send it again"}));
   expect(accessState.retry).toHaveBeenCalled();
 });
 

@@ -85,12 +85,11 @@ function OfferSheet({offer: c, organizerName, onClose}: {
   };
   return (
     <CatchSheet open onClose={onClose} title="Offer to a referral partner" subtitle={organizerName}
-      footer={c.ticket ? <CatchButton label="Retry the same offer" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
+      footer={c.ticket ? <CatchButton label="Send it again" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Offering" : "Offer"} onPressed={ready ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchText tone="secondary" as="p" variant="body-small">
-          Nobody has {organizerName} now. The offer needs an active partner and a reviewed, unrestricted Sales account, and it
-          never replaces a partner who has the host. The partner sees this organizer and the next action, then accepts or declines.
+          Nobody has {organizerName} now. You can offer a host that is a good fit and not on hold, to an active partner. A partner who has the host keeps it. They see the organizer and the next step, then say yes or no.
         </CatchText>
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         <CatchField recipe="input" title="Partner's account id" value={partnerUid} onChanged={change(setPartnerUid)} inputMode={mode} />
@@ -128,7 +127,7 @@ function RevokeSheet({controller: c, access, organizerName, onClose}: {
   };
   return (
     <CatchSheet open onClose={onClose} title={`Revoke ${name}`} subtitle={organizerName}
-      footer={c.ticket ? <CatchButton label="Retry the same revoke" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
+      footer={c.ticket ? <CatchButton label="Send it again" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Revoking" : scope === "host" ? "Revoke this host" : "Revoke their partner account"}
           variant="danger" onPressed={ready ? () => void submit() : null} />}>
       <CatchStack gap={28}>

@@ -44,15 +44,15 @@ describe("reply rates in the company pipeline", () => {
     expect(within(channels).getByText("Instagram DM")).toBeTruthy();
     expect(within(channels).getByText("40%")).toBeTruthy();
     expect(within(channels).getByText("Too few")).toBeTruthy();
-    const copy = screen.getByRole("table", {name: "Replies by copy feature"});
+    const copy = screen.getByRole("table", {name: "Replies by line in the message"});
     expect(within(copy).getByText(/Forms that sort applicants for you\./u)).toBeTruthy();
     expect(within(copy).getByText("Reference: written for each host")).toBeTruthy();
-    expect(screen.getByText(/1 send had no readable draft/u)).toBeTruthy();
+    expect(screen.getByText(/1 message has no readable draft/u)).toBeTruthy();
   });
 
   it("says plainly when nothing was sent, and older reports show no reply section", async () => {
     show({...base, outreach: {...outreach, sends: 0, replied: 0, byChannel: [], byRecipientType: [], byCopyFeature: []}});
-    expect(await screen.findByText(/No confirmed sends since/u)).toBeTruthy();
+    expect(await screen.findByText(/No messages marked as sent since/u)).toBeTruthy();
     cleanup();
     const {outreach: _omitted, ...older} = base;
     void _omitted;

@@ -77,17 +77,17 @@ export function usePartnerOutreachController({actorUid, organizerId, assignmentR
       setSelection({scope: scopeToken, ...job.data.result});
       if (pending.current?.kind === "generate" && pending.current.requestId === request.requestId) {
         pending.current = null; setTicket(null); setError(null);
-        setNotice("Draft recovered. Review its exact wording before copying.");
+        setNotice("Your draft is ready. Read it before you copy it.");
       }
     } else if (job.data.status === "failed") {
       pending.current = null; setTicket(null); setSelection(null);
-      setError("Draft preparation stopped. Refresh the sources before preparing a new draft.");
+      setError("The draft could not be made. Load the latest, then try again.");
     }
   }, [job.data, job.isSuccess, job.isFetching, request, scopeToken, prepared]);
   useEffect(() => {
     if (!job.isError || !definitive.has(codeOf(job.error)) || codeOf(job.error) === "not-found") return;
     pending.current = null; setTicket(null); setSelection(null);
-    setError("Current draft access was rejected. Refresh the lead before continuing.");
+    setError("You can't open this draft any more. Load the latest.");
   }, [job.isError, job.error]);
   const refresh = () => parentAccessCurrent && isCurrentSession() ?
     client.invalidateQueries({queryKey: scope}) : Promise.resolve();
@@ -104,21 +104,21 @@ export function usePartnerOutreachController({actorUid, organizerId, assignmentR
         setJobRequest({scope: scopeToken, requestId: work.requestId});
         if (value.status === "failed") throw Object.assign(new Error("Preparation stopped"), {code: "failed-precondition"});
         if (value.status === "completed") setSelection({scope: scopeToken, ...value.result});
-        if (value.status === "running") {setNotice("Preparation is running. Check status or retry this exact request."); return result;}
+        if (value.status === "running") {setNotice("Your draft is being made. It opens here when it's ready."); return result;}
       }
       pending.current = null; setTicket(null);
-      setNotice(work.kind === "record" ? "Your manual-send attestation was recorded. No delivery confirmation is available." :
-        work.kind === "copy" ? "Exact reviewed wording is ready for manual copying." :
-          work.kind === "review" ? "Your composition review was recorded." : "Draft prepared for your review.");
+      setNotice(work.kind === "record" ? "Saved. We can't see whether it arrived." :
+        work.kind === "copy" ? "Ready to copy." :
+          work.kind === "review" ? "Saved." : "Your draft is ready. Read it first.");
       if (work.kind !== "copy") void refresh();
       return readable() ? result : null;
     } catch (failure) {
       if (start !== epoch.current || !reads.current.current()) return null;
       if (definitive.has(codeOf(failure))) {
         pending.current = null; setTicket(null); setSelection(null); void refresh();
-        setError("The action was rejected. Refresh current access and sources before trying again.");
+        setError("That was refused and nothing changed. Load the latest, then try again.");
       } else {
-        setError("The action was not confirmed. Retry the unchanged request to recover it.");
+        setError("We couldn't confirm that it worked. Send it again: it can't happen twice.");
         if (work.kind === "generate") setJobRequest({scope: scopeToken, requestId: work.requestId});
       }
       return null;

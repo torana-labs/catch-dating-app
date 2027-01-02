@@ -24,17 +24,17 @@ export async function runAiFallbackTestCall(input: {dryRun: boolean}): Promise<A
 }
 
 const stepLabels: Record<NonNullable<AiFallbackTestResult["failedStep"]>, string> = {
-  config: "The federation settings are not set on this project",
-  token_mint: "Google would not issue the identity token",
-  token_exchange: "Anthropic refused the token exchange",
-  messages_call: "The model call failed",
-  schema: "The model answered in the wrong shape",
+  config: "Signing in to the AI service isn't set up here",
+  token_mint: "Google refused to say who we are",
+  token_exchange: "Anthropic refused our sign-in",
+  messages_call: "The AI didn't answer",
+  schema: "The AI's answer couldn't be read",
   budget: "The monthly cap or today's test limit refused it",
 };
 
 /** One plain line for the result. */
 export function describeAiFallbackTest(result: AiFallbackTestResult): string {
-  if (result.ok && result.dryRun) return "Sign-in works: the token exchange succeeded. No model call was made.";
+  if (result.ok && result.dryRun) return "Sign-in works. Nothing was spent.";
   if (result.ok) {
     return `It works: ${result.modelId} answered in ${(result.durationMs / 1000).toFixed(1)} s, ` +
       `${result.inputTokens} tokens in, ${result.outputTokens} out, US$${(result.costMicros / 1_000_000).toFixed(4)}.`;

@@ -167,7 +167,7 @@ export function useOrganizerEntitlementController({
   const load = useCallback(async () => {
     const trimmedOrganizerId = organizerId.trim();
     if (!trimmedOrganizerId) {
-      onError("Enter the organizer identifier.");
+      onError("Enter the organizer's ID.");
       return false;
     }
     const generation = ++ledgerRequestGeneration.current;
@@ -190,8 +190,6 @@ export function useOrganizerEntitlementController({
         clearRevoke(frozenRevoke.operationId);
       }
       onError(null);
-      onNotice("Current organizer entitlement ledger loaded. " +
-        "Unconfirmed mutations remain available for exact retry.");
       return true;
     } catch (error) {
       if (generation !== ledgerRequestGeneration.current) return false;
@@ -202,7 +200,7 @@ export function useOrganizerEntitlementController({
       ));
       return false;
     }
-  }, [clearGrant, clearRevoke, loadMutation, onError, onNotice,
+  }, [clearGrant, clearRevoke, loadMutation, onError,
     organizerId, frozenGrant, frozenRevoke]);
 
   const grantDisabledReason = frozenGrant ? null :
@@ -235,7 +233,7 @@ export function useOrganizerEntitlementController({
     if (!operation) return false;
     if (!frozenGrant && !writePending(grantKey, actorUid, payload)) {
       endOperation(operation);
-      onError("This browser could not retain the grant for a safe retry.");
+      onError("This browser can't keep a copy of the request, so the plan was not granted. Allow site data, then try again.");
       return false;
     }
     if (!frozenGrant) {
@@ -250,8 +248,8 @@ export function useOrganizerEntitlementController({
       setRevokeReason("");
       onError(null);
       onNotice(result.replayed ?
-        "That grant operation was already recorded; the ledger was refreshed." :
-        `Entitlement grant recorded at revision ${result.revision}. It grants no dispatch authority.`);
+        "They already had this plan. Nothing was added twice." :
+        "Plan granted.");
       const generation = ++ledgerRequestGeneration.current;
       try {
         const response = await loadMutation.mutateAsync({
@@ -272,7 +270,7 @@ export function useOrganizerEntitlementController({
       if (isPrewriteGrantRejection(error)) clearGrant(payload.operationId);
       onError(errorText(
         error,
-        "The grant was not confirmed. Try again; it is recorded once."
+        "We couldn't confirm the plan. Try again: it can't be granted twice."
       ));
       return false;
     } finally {
@@ -302,7 +300,7 @@ export function useOrganizerEntitlementController({
   const revoke = useCallback(async () => {
     const trimmedOrganizerId = organizerId.trim();
     if (revokeDisabledReason) {
-      onError(revokeDisabledReason ?? "Choose a grant to revoke.");
+      onError(revokeDisabledReason ?? "Choose a plan to take back.");
       return false;
     }
     const withoutOperationId = {
@@ -318,7 +316,7 @@ export function useOrganizerEntitlementController({
     if (!operation) return false;
     if (!frozenRevoke && !writePending(revokeKey, actorUid, payload)) {
       endOperation(operation);
-      onError("This browser could not retain the revocation for a safe retry.");
+      onError("This browser can't keep a copy of the request, so the plan was not taken back. Allow site data, then try again.");
       return false;
     }
     if (!frozenRevoke) {
@@ -333,8 +331,8 @@ export function useOrganizerEntitlementController({
       setRevokeReason("");
       onError(null);
       onNotice(result.replayed ?
-        "That revoke operation was already recorded; the ledger was refreshed." :
-        `Entitlement grant revoked at revision ${result.revision}.`);
+        "It was already taken back." :
+        "Plan taken back.");
       const generation = ++ledgerRequestGeneration.current;
       try {
         const response = await loadMutation.mutateAsync({
@@ -356,7 +354,7 @@ export function useOrganizerEntitlementController({
       }
       onError(errorText(
         error,
-        "Taking the grant back was not confirmed. Try again; it is applied once."
+        "We couldn't confirm that the plan was taken back. Try again: it can't happen twice."
       ));
       return false;
     } finally {
@@ -409,23 +407,23 @@ function grantBlocker({
   grantForm: OrganizerEntitlementGrantForm;
   organizerId: string;
 }): string | null {
-  if (!organizerId.trim()) return "Enter the organizer identifier.";
+  if (!organizerId.trim()) return "Enter the organizer's ID.";
   const {quantity} = grantForm;
   if (!quantity || quantity > 1_000_000) {
-    return "Enter a grant quantity from 1 to 1,000,000.";
+    return "Enter how many, from 1 to 1,000,000.";
   }
   const validFrom = grantForm.validFrom ? Date.parse(grantForm.validFrom) : null;
   const validUntil = grantForm.validUntil ?
     Date.parse(grantForm.validUntil) : null;
   if (validFrom !== null && validUntil !== null && validUntil <= validFrom) {
-    return "Valid-until must be after valid-from.";
+    return "The end must be after the start.";
   }
   if (validFrom === null && validUntil !== null &&
       validUntil <= Date.now()) {
-    return "Valid-until must be in the future when valid-from is blank.";
+    return "The end must be in the future.";
   }
   if (grantForm.source === "manualInvoice" && !grantForm.receiptRef.trim()) {
-    return "Manual invoice grants need the invoice receipt reference.";
+    return "Enter the invoice number.";
   }
   return null;
 }
@@ -439,13 +437,13 @@ function revokeBlocker({
   revokeReason: string;
   revokeTargetGrantId: string | null;
 }): string | null {
-  if (!entitlement) return "Load the current entitlement ledger first.";
-  if (!revokeTargetGrantId) return "Choose a grant to revoke.";
+  if (!entitlement) return "Load their plans first.";
+  if (!revokeTargetGrantId) return "Choose a plan to take back.";
   const grant = entitlement.grants.find((entry) =>
     entry.grantId === revokeTargetGrantId);
-  if (!grant) return "The chosen grant is no longer in this ledger.";
-  if (grant.revoked) return "This entitlement grant is already revoked.";
-  if (!revokeReason.trim()) return "Add a revoke reason.";
+  if (!grant) return "This plan is no longer on their list.";
+  if (grant.revoked) return "This plan was already taken back.";
+  if (!revokeReason.trim()) return "Say why.";
   return null;
 }
 

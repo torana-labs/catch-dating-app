@@ -236,7 +236,7 @@ describe("a listing Catch sourced, in review", () => {
     // The nomination's format comes pre-picked; nightlife is never offered.
     expect(screen.getByRole<HTMLInputElement>("checkbox", {name: "Run clubs"}).checked).toBe(true);
     expect(screen.queryByRole("checkbox", {name: /Nights out|Nightlife/u})).toBeNull();
-    expect((screen.getByRole("textbox", {name: /Listing cohort/u}) as HTMLInputElement).value).toBe("pilot-indore-1");
+    expect((screen.getByRole("textbox", {name: /Group for reports/u}) as HTMLInputElement).value).toBe("pilot-indore-1");
     for (const label of ["The city comes from their events or their own pages, not from the nomination",
       "The formats match what they run", "Nothing frames them as dating or singles",
       "No personal data: no founder names or personal phone numbers"]) {
@@ -282,7 +282,7 @@ describe("a listing Catch sourced, in review", () => {
 
   it("asks nothing extra of an organizer's own submission", async () => {
     const approveListing = open("self_submission");
-    expect(screen.queryByRole("textbox", {name: /Listing cohort/u})).toBeNull();
+    expect(screen.queryByRole("textbox", {name: /Group for reports/u})).toBeNull();
     expect(screen.queryByRole("checkbox", {name: "Nothing frames them as dating or singles"})).toBeNull();
     fireEvent.change(screen.getByRole("textbox", {name: /Review note/u}), {target: {value: "Checked the Luma calendar."}});
     checkAll();

@@ -5,7 +5,7 @@ export interface PartnerLead {
   assignment: {organizerId: string; revision: number; status: "offered" | "accepted";
     nextAction: string; reviewAt: string; expiresAt: string;
     relationshipContext: string | null; channel: string | null};
-  organizer: {organizerId: string; name: string; city: string | null; claimState: string};
+  organizer: {organizerId: string; name: string; city: string | null; claimState: "unclaimed" | "claimPending" | "claimed" | "verified" | "suppressed"};
 }
 export interface PartnerWordingGrant {
   grantId: string; revision: number; organizerId: string; campaignId: string;
@@ -14,7 +14,7 @@ export interface PartnerWordingGrant {
 export interface PartnerWorkspace {
   membership: {uid: string; displayName: string; termsVersion: "referral-preview-v1"; expiresAt: string};
   leads: PartnerLead[];
-  submissions: Array<{intentId: string; status: string; name: string; organizerId: string | null}>;
+  submissions: Array<{intentId: string; status: "needs_identity_review" | "linked" | "dismissed"; name: string; organizerId: string | null}>;
   /** Missing until the server that lists them is out. */
   permissions?: PartnerWordingGrant[];
   nextCursor: string | null; sendAuthority: false;
@@ -23,7 +23,7 @@ export async function readPartnerWorkspace(cursor: string | null, actorUid: stri
   const response = await httpsCallable<{cursor: string | null}, unknown>(functions,
     "getSalesPartnerWorkspace")({cursor});
   const workspace = parsePartnerWorkspace(response.data);
-  if (workspace.membership.uid !== actorUid) throw new Error("Partner identity changed. Sign in again.");
+  if (workspace.membership.uid !== actorUid) throw new Error("You are signed in as someone else now. Sign in again.");
   return workspace;
 }
 export async function writePartner(action: "register" | "nominate" | "decide" | "update",

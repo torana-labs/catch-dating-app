@@ -210,7 +210,7 @@ function ConversationDetail({
             conversation.waitingSinceMillis, nowMs) ? "warning" :
             undefined} value={waiting ?? "Not waiting"} />
           <Fact label="Owner" value={conversation.ownerUid === userUid &&
-            userUid ? "You" : conversation.ownerUid ?? "No one yet"} />
+            userUid ? "You" : conversation.ownerUid ? "Someone on the team" : "No one yet"} />
           {conversation.links.map((link) => (
             <Fact key={link.path} label={linkKinds[link.kind]}
               value={link.label} />

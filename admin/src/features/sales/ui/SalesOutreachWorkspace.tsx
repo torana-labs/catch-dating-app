@@ -218,7 +218,7 @@ export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachC
   return (
     <>
       <CatchSection title="In hand" {...(status.data ? {count: items.length} : {})} dividers="none"
-        action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
+        action={{label: "Take the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchErrorState mode="inline" title="Outreach status could not be loaded"
           onRetry={() => void status.refetch()} /> : null}
         {status.isPending ? <CatchSkeleton label="Loading outreach" shape="rows" /> : null}

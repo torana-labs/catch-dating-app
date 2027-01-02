@@ -196,7 +196,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
           {overview.organizer.hasImage ? null : (
             <CatchSection dividers="none" title="No image we have the right to use">
               <CatchText as="p" tone="warning" variant="body-small">
-                The page uses a lettermark until the organizer claims it and adds photos.
+                The page shows the first letter of the name until the organizer claims it and adds photos.
               </CatchText>
             </CatchSection>
           )}

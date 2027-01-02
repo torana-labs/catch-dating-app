@@ -25,10 +25,10 @@ export default defineArea({
     route("/events/:eventId", "events", {title: "Event detail"}),
     route("/events/:eventId/page", "events", {title: "Event page", eventTab: "page"}),
     route("/events/external/:externalEventId/takedown", "events", {
-      eventWorkspace: "external", eventTab: "takedown", title: "External event takedown",
+      eventWorkspace: "external", eventTab: "takedown", title: "Take an event down",
     }),
-    route("/events/external/*", "events", {eventWorkspace: "external", title: "External inventory"}),
-    route("/events/external/:externalEventId", "events", {eventWorkspace: "external", title: "External event"}),
+    route("/events/external/*", "events", {eventWorkspace: "external", title: "Outside events"}),
+    route("/events/external/:externalEventId", "events", {eventWorkspace: "external", title: "Outside event"}),
     // The retired readiness workspace: old links open the directory, not an event named "readiness".
     route("/events/readiness/*", "events"),
   ],

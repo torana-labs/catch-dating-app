@@ -179,7 +179,7 @@ describe("App live deep-link ownership", () => {
     await act(async () => {
       resolveClaims?.({claims: {}});
     });
-    expect(await screen.findByRole("heading", {name: "Admin claim required"}))
+    expect(await screen.findByRole("heading", {name: "You can't open Admin yet"}))
       .not.toBeNull();
     expect(window.location.pathname).toBe("/organizers/moonmoth");
   });

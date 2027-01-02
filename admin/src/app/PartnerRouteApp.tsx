@@ -15,10 +15,10 @@ const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/Partne
 export function PartnerRouteApp() {
   const session = useAdminSession("live");
   // No user yet is not the same as signed out: sign-in waits for Firebase's answer.
-  if (!session.resolved) return <AdminPageLoadingState label="Loading partner workspace" />;
+  if (!session.resolved) return <AdminPageLoadingState label="Loading your page" />;
   if (!session.user) return <PartnerSignIn error={session.error} />;
   return <AdminQueryProvider sessionKey={`partner:${session.user.uid}:${session.epoch}`} isCurrentSession={session.isCurrent}>
-    <AdminPendingOperationProvider><Suspense fallback={<AdminPageLoadingState label="Loading partner workspace" />}>
+    <AdminPendingOperationProvider><Suspense fallback={<AdminPageLoadingState label="Loading your page" />}>
       <PartnerWorkspaceScreen actorUid={session.user.uid} isCurrentSession={session.isCurrent} onSignOut={() => {void signOutAdmin();}} />
     </Suspense></AdminPendingOperationProvider>
   </AdminQueryProvider>;
@@ -48,7 +48,7 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
   const busyNow = pending || phoneCode.field.pending;
   return <CatchAdminEntryLayout>
     <CatchText as="h1" variant="title-top-bar">{brand.name} referral partners</CatchText>
-    <CatchText tone="secondary" as="p" variant="body-small">Sign in to nominate organizers and review assigned leads.</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">Sign in to suggest organizers and see the ones we gave you.</CatchText>
     {error ?? sessionError ? <CatchNotice body={error ?? sessionError ?? ""} recipe="inline" tone="danger" /> : null}
     <CatchPhoneCodeStep {...phoneCode.field} fieldCopy={phoneFieldCopy} pending={busyNow} />
     <CatchButton fill label="Sign in with Google" onPressed={busyNow ? null : () => {

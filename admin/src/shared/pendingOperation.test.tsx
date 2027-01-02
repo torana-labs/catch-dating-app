@@ -57,7 +57,7 @@ function PendingOperationHarness({
         }}
       />
       <CatchForm pending={operationPending}>
-        <CatchField recipe="input" title="Review note" onChanged={setNote} value={note} />
+        <CatchField recipe="input" title="Why" onChanged={setNote} value={note} />
         <CatchButton label="Submit snapshot" onPressed={() => void submit()} />
       </CatchForm>
     </>
@@ -83,7 +83,7 @@ describe("AdminPendingOperationProvider", () => {
 
     await user.click(screen.getByRole("button", {name: "Submit snapshot"}));
 
-    const note = screen.getByRole("textbox", {name: "Review note"});
+    const note = screen.getByRole("textbox", {name: "Why"});
     await waitFor(() => expect(note.matches(":disabled")).toBe(true));
     expect(screen.getByRole("button", {name: "Submit snapshot"}).matches(":disabled")).toBe(true);
 

@@ -35,6 +35,6 @@ describe("Event routes", () => {
   });
 
   it("retains the external inventory title", () => {
-    expect(resolveAdminRoute("/events/external").title).toBe("External inventory");
+    expect(resolveAdminRoute("/events/external").title).toBe("Outside events");
   });
 });
