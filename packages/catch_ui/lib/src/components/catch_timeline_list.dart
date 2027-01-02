@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:flutter/widgets.dart';

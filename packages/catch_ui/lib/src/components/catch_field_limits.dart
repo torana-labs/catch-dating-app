@@ -41,6 +41,18 @@ class CatchFieldLimits {
     step: step,
   );
 
+  /// The same limits for a field the page can't go on without, though a saved
+  /// draft may hold it empty.
+  CatchFieldLimits get needed => CatchFieldLimits(
+    required: true,
+    minLength: minLength,
+    maxLength: maxLength,
+    pattern: pattern,
+    min: min,
+    max: max,
+    step: step,
+  );
+
   /// The same limits as the field underneath reads them.
   CatchContractFieldConstraints get constraints =>
       CatchContractFieldConstraints(

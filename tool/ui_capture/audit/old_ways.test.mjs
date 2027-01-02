@@ -3,10 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {catchCalls, countWays, defaultWaysPath, expandFolders, readFolders, table} from "./lib/old_ways.mjs";
+import {catchCalls, checkLimits, countWays, defaultWaysPath, expandFolders, readFolders, table} from "./lib/old_ways.mjs";
 
 const config = JSON.parse(fs.readFileSync(defaultWaysPath, "utf8"));
-const count = (source, id) => countWays(catchCalls(source), config.ways)[id].old;
+const count = (source, id) => countWays(source, config.ways)[id].old;
 
 test("a call is read with its own options, not those of what it holds", () => {
   const calls = catchCalls(`
@@ -41,6 +41,36 @@ test("a way with an option counts only the calls that pass it", () => {
   assert.equal(count("final a = CatchButtonRow(size: s);", "buttonSize"), 0, "a longer name is another piece");
 });
 
+test("a failure said in a message that leaves counts, a success does not", () => {
+  assert.equal(count("showCatchNoticeError(context, error);", "leavingErrors"), 1);
+  assert.equal(count("listenToCatchMutationErrors(context, ref, mutations: [save]);", "leavingErrors"), 1);
+  assert.equal(count("showCatchNotice(context, failed, tone: CatchNoticeTone.danger);", "leavingErrors"), 1);
+  assert.equal(count("showCatchNotice(context, copied, tone: CatchNoticeTone.success); f(CatchNoticeTone.danger);", "leavingErrors"), 0);
+});
+
+test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
+  assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
+  assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
+  assert.equal(count("CatchField.input(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
+  assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
+});
+
+test("a date in an order of its own counts, one the shared helper writes does not", () => {
+  assert.equal(count("final day = DateFormat.yMMMd(locale).format(at);", "handDate"), 1);
+  assert.equal(count("final day = DateFormat(pattern, locale).format(at);", "handDate"), 1);
+  assert.equal(count("static final DateFormat _day = DateFormat('d MMM');", "handDate"), 0);
+  assert.equal(count("final month = DateFormat.yMMMM(locale).format(at); AppTimeFormatters.monthDay(at);", "handDate"), 0);
+});
+
+test("a way with a limit fails above it and asks to lower it below", () => {
+  const way = {id: "x", what: "Old", instead: "Use new", most: 2};
+  const at = old => checkLimits([{counts: {x: {old, new: 0}}}], [way, {id: "free", what: "No limit"}]);
+  assert.deepEqual([at(1).ok, at(2).ok, at(3).ok], [true, true, false]);
+  assert.match(at(3).lines[0], /3, and the limit is 2.*Use new/u);
+  assert.match(at(1).lines[0], /Lower `most`.*to 1/u);
+});
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "old-ways-"));
 test.after(() => fs.rmSync(root, {recursive: true, force: true}));
 const write = (file, text) => {
@@ -68,9 +98,35 @@ test("folders are counted apart, and a new piece shows beside the old", () => {
   assert.deepEqual(one[0].perFile.map(f => f.file), ["app/lib/people/deep/more.dart", "app/lib/people/list.dart"]);
 });
 
+test("a way with folders of its own counts there and nowhere else", () => {
+  write("app/test/shots/page.dart", "final a = CatchTopBar(back: CatchTopBarBack());");
+  write("app/test/clean/page.dart", "final a = CatchIndexRow(title: 'a');");
+  write("app/lib/bar/bar.dart", "final a = CatchTopBar(title: 'a');");
+  const ways = [
+    {id: "rows", what: "Rows", old: ["CatchIndexRow"], new: []},
+    {id: "drawn", what: "Drawn", old: ["CatchTopBar*"], new: [], folders: ["app/test/*"], most: 0, instead: "Open the page"},
+  ];
+  const rows = readFolders({folders: ["app/lib/bar"], ways}, {root});
+  assert.deepEqual(rows.map(r => [r.folder, r.counts]), [
+    ["app/lib/bar", {rows: {old: 0, new: 0}, drawn: {old: 0, new: 0}}],
+    ["app/test/shots", {rows: {old: 0, new: 0}, drawn: {old: 1, new: 0}}],
+  ]);
+  assert.match(checkLimits(rows, ways).lines[0], /1, and the limit is 0.*Open the page/u);
+});
+
 test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
-  for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
+  for (const folder of [...config.folders, ...config.ways.flatMap(w => w.folders ?? [])]) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && way.old.length && Array.isArray(way.new), way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new), way.id);
+});
+
+test("a way can ask what a call passes: a label's look, or one answer instead of several", () => {
+  assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.labelAction);", "handLabel"), 1);
+  assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.bodySmall);", "handLabel"), 0);
+  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.single);", "pickOneChip"), 1);
+  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.multiple);", "pickOneChip"), 0);
+  assert.equal(count("final a = CatchChoiceInput<int>.form(mode: CatchChipMode.single);", "pickOneChip"), 1);
+  assert.equal(count("final a = CatchField<int>.choices(values: v);", "pickOneChip"), 1, "one is what it picks unless told");
+  assert.equal(count("final a = CatchField<int>.choices(values: v, mode: CatchChipMode.multiple);", "pickOneChip"), 0);
 });

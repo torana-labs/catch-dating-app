@@ -24,6 +24,7 @@ import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
+import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
@@ -108,6 +109,7 @@ GoRouter consumerGoRouter(Ref ref) {
           profileCompletionOnly:
               state.uri.queryParameters[onboardingIntentQueryParam] ==
               completeProfileIntent,
+          completionReason: profileCompletionReasonFromUri(state.uri),
         ),
       ),
       GoRoute(
@@ -211,6 +213,11 @@ GoRouter consumerGoRouter(Ref ref) {
         builder: (context, state) => const MessagingPermissionsScreen(),
       ),
       GoRoute(
+        path: Routes.blockedPeopleScreen.path,
+        name: Routes.blockedPeopleScreen.name,
+        builder: (context, state) => const BlockedPeopleScreen(),
+      ),
+      GoRoute(
         path: Routes.launchAccessScreen.path,
         name: Routes.launchAccessScreen.name,
         builder: (context, state) => const LaunchAccessApplicationScreen(),
@@ -230,6 +237,7 @@ GoRouter consumerGoRouter(Ref ref) {
             final PublicProfile p => p,
             _ => null,
           },
+          onEditOwn: () => context.pushNamed(Routes.profileEditScreen.name),
         ),
       ),
       StatefulShellRoute.indexedStack(

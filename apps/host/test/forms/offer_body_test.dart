@@ -83,6 +83,59 @@ void main() {
     expect(calls.chosen.single.id, 'n22');
   });
 
+  test('an offer time is on the event’s own clock', () {
+    final at = DateTime.utc(2026, 11, 15, 1);
+    expect(hostOfferTime(at, timezone: 'Asia/Kolkata'), contains('6:30'));
+    expect(hostOfferTime(at, timezone: 'America/New_York'), contains('8:00'));
+    // A record with no zone, or a bad one, reads on this phone's clock.
+    expect(
+      hostOfferTime(at, timezone: 'Nowhere'),
+      hostOfferTime(at, timezone: null),
+    );
+  });
+
+  final create = find.byKey(const ValueKey('host-offer-create-event'));
+
+  testWidgets('with no event to offer, making one is the one thing to do', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      const HostOfferState(stage: HostOfferStage.events),
+    );
+    expect(find.text('No upcoming events can take offers.'), findsOneWidget);
+    await tester.tap(create);
+    expect(calls.create, 1);
+
+    await _pump(
+      tester,
+      const HostOfferState(stage: HostOfferStage.events, canCreateEvent: false),
+    );
+    expect(find.text('No upcoming events can take offers.'), findsOneWidget);
+    expect(create, findsNothing);
+  });
+
+  testWidgets('events that load or fail offer nothing else to do', (
+    tester,
+  ) async {
+    await _pump(tester, const HostOfferState(stage: HostOfferStage.loading));
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(create, findsNothing);
+
+    final calls = await _pump(
+      tester,
+      const HostOfferState(
+        stage: HostOfferStage.events,
+        failed: true,
+        canRetry: true,
+      ),
+    );
+    expect(find.text('Your events didn’t load'), findsOneWidget);
+    expect(create, findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retry, 1);
+  });
+
   testWidgets('the ready offer names who gets it, the hold and the cost', (
     tester,
   ) async {
@@ -281,7 +334,7 @@ void main() {
 
     expect(
       find.text(
-        'Tara Menon signed in to this offer ${hostOfferTime(formsNow)}.',
+        'Tara Menon signed in to this offer ${hostOfferTime(formsNow, timezone: null)}.',
       ),
       findsOneWidget,
     );
@@ -332,7 +385,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('host-offer-create-event')));
     expect(calls.create, 1);
-    expect(find.byKey(const ValueKey('host-offer-change-event')), findsNothing);
+    expect(find.text('Change event'), findsNothing);
 
     final chosen = await _pump(
       tester,
@@ -358,7 +411,7 @@ void main() {
       find.text('Offers recorded. Sending and admission are separate steps.'),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('host-offer-change-event')));
+    await tester.tap(find.text('Change event'));
     await tester.tap(find.text('Refresh offers'));
     expect([chosen.change, chosen.refresh], [1, 1]);
   });

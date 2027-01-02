@@ -17,6 +17,7 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
@@ -25,6 +26,7 @@ import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,9 +39,8 @@ part 'onboarding_profile_prompts_tests.dart';
 final _l10n = AppLocalizationsEn();
 
 /// A step's frame outside the onboarding screen.
-SetupStepFrame _frame(OnboardingStep step) => SetupStepFrame(
+SetupStepFrame _frame(OnboardingStep step) => const SetupStepFrame(
   topBar: OnboardingTopBarState(
-    step: step,
     title: 'Step',
     subtitle: null,
     stepNumber: 1,
@@ -117,6 +118,56 @@ void main() {
       expect(drafts.draft!.step, OnboardingStep.likes.index);
       expect(drafts.draft!.formats, ['suppers']);
     });
+
+    testWidgets('only the last name is optional, and Next says what is '
+        'missing', (tester) async {
+      final container = createOnboardingTestContainer(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('guest-1')),
+          onboardingDraftRepositoryProvider.overrideWithValue(
+            FakeOnboardingDraftRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(uidProvider, (_, _) {});
+      await pumpOnboardingScreen(
+        tester,
+        container: container,
+        child: const OnboardingScreen(),
+      );
+      container
+          .read(onboardingControllerProvider.notifier)
+          .goToStep(OnboardingStep.you);
+      await pumpOnboardingUi(tester);
+
+      final optional = find.text(catchCopy(_l10n).field.label.optionalSuffix);
+      expect(optional, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(OnboardingFormKeys.lastName),
+          matching: optional,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(OnboardingFormKeys.next));
+      await pumpOnboardingUi(tester);
+      expect(find.text('First name is required'), findsOneWidget);
+      expect(
+        container.read(onboardingControllerProvider).step,
+        OnboardingStep.you,
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(OnboardingFormKeys.firstName),
+          matching: find.byType(EditableText),
+        ),
+        'Asha',
+      );
+      await pumpOnboardingUi(tester);
+      expect(find.text('First name is required'), findsNothing);
+    });
   });
 
   group('OnboardingPhotosBody', () {
@@ -141,34 +192,23 @@ void main() {
       final empty = OnboardingPhotosState.from(
         profilePhotos: const [],
         loadingIndices: const {},
-        profileCompletionOnly: false,
       );
       expect(empty.canContinue, isFalse);
-      expect(empty.continueHint(_l10n), 'Add 2 more photos to continue.');
-      expect(
-        empty.supportingCopy(_l10n),
-        'A photo from an event helps people recognize you.',
-      );
+      expect(empty.continueHint(_l10n), 'Add 2 photos to continue.');
 
       final pending = OnboardingPhotosState.from(
         profilePhotos: onePhoto,
         loadingIndices: const {1},
-        profileCompletionOnly: true,
       );
       expect(pending.canContinue, isFalse);
       expect(
         pending.continueHint(_l10n),
         'Wait for your photos to upload, then go on.',
       );
-      expect(
-        pending.supportingCopy(_l10n),
-        'You only need photos to stay in touch after events.',
-      );
 
       final ready = OnboardingPhotosState.from(
         profilePhotos: readyPhotos,
         loadingIndices: const {},
-        profileCompletionOnly: false,
       );
       expect(ready.canContinue, isTrue);
       expect(ready.continueHint(_l10n), isNull);
@@ -178,7 +218,6 @@ void main() {
       final editable = OnboardingPhotosState.from(
         profilePhotos: editablePhotos,
         loadingIndices: const {},
-        profileCompletionOnly: false,
       );
       expect(editable.slotIntent(0).canDelete, isTrue);
       expect(editable.slotIntent(3).photo, isNull);
@@ -190,11 +229,10 @@ void main() {
       final state = OnboardingPhotosState.from(
         profilePhotos: const [],
         loadingIndices: const {},
-        profileCompletionOnly: false,
       );
       var continueCount = 0;
+      var laterCount = 0;
       OnboardingPhotoSlotIntent? slotIntent;
-      int? deletedIndex;
       (int, int)? reorderIntent;
 
       await tester.pumpWidget(
@@ -206,8 +244,8 @@ void main() {
               state: state,
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: () => continueCount += 1,
+                onLater: () => laterCount += 1,
                 onSlotTapped: (intent) => slotIntent = intent,
-                onDeletePhoto: (index) => deletedIndex = index,
                 onReorderPhoto: (fromIndex, toIndex) {
                   reorderIntent = (fromIndex, toIndex);
                 },
@@ -222,11 +260,14 @@ void main() {
       await tester.tap(find.byKey(PhotoGridKeys.slot(0)));
       await pumpOnboardingUi(tester);
 
+      await tester.tap(find.text('Later'));
+      await pumpOnboardingUi(tester);
+
       expect(continueCount, 1);
+      expect(laterCount, 1);
       expect(slotIntent?.index, 0);
       expect(slotIntent?.photo, isNull);
       expect(slotIntent?.canDelete, isFalse);
-      expect(deletedIndex, isNull);
       expect(reorderIntent, isNull);
     });
 
@@ -253,7 +294,7 @@ void main() {
           child: OnboardingPhotosBody(frame: _frame(OnboardingStep.photos)),
         );
 
-        expect(find.text('Add 2 more photos to continue.'), findsOneWidget);
+        expect(find.text('Add 2 photos to continue.'), findsOneWidget);
         expect(
           tester
               .widget<CatchButton>(find.widgetWithText(CatchButton, 'Continue'))
@@ -262,38 +303,6 @@ void main() {
         );
       },
     );
-
-    testWidgets('explains the catches gate in profile-completion mode', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(1080, 2200);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final container = createOnboardingTestContainer(
-        overrides: [
-          watchUserProfileProvider.overrideWith(
-            (ref) =>
-                Stream.value(buildUser().copyWith(profilePhotos: const [])),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      await pumpOnboardingPage(
-        tester,
-        container: container,
-        child: OnboardingPhotosBody(
-          frame: _frame(OnboardingStep.photos),
-          profileCompletionOnly: true,
-        ),
-      );
-
-      expect(
-        find.text('You only need photos to stay in touch after events.'),
-        findsOneWidget,
-      );
-    });
 
     testWidgets('surfaces upload failures from the photo upload controller', (
       tester,
@@ -322,7 +331,7 @@ void main() {
       await pumpOnboardingUi(tester);
       await pumpOnboardingUi(tester);
 
-      expect(find.text('Your photo didn’t upload. Try again.'), findsOneWidget);
+      expect(find.text('Your photo wasn’t saved'), findsOneWidget);
       expect(
         container
             .read(photoUploadControllerProvider)
@@ -336,15 +345,10 @@ void main() {
   _registerProfilePromptsPageTests();
 }
 
-Finder _catchFieldChoiceIn(Key fieldKey, String label) {
-  return find.descendant(
-    of: find.byKey(fieldKey),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is CatchChip && widget.mode != null && widget.label == label,
-    ),
-  );
-}
+Finder _changeLinkOf(int index) => find.descendant(
+  of: find.byKey(ValueKey('onboarding-prompt-question-$index')),
+  matching: find.text('Change'),
+);
 
 class _OnboardingUploadFailureSeeder extends ConsumerStatefulWidget {
   const _OnboardingUploadFailureSeeder();

@@ -136,296 +136,293 @@ class HostFormQuestionSheet extends StatelessWidget {
           field,
     ];
     final label = question.label.trim();
-    return CatchSheet.standard(
-      title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
-      subtitle: hostFormQuestionKindText(l10n, question.kind),
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField<HostFormQuestionKind>.select(
+              key: ValueKey<String>('host-form-question-kind-$id'),
+              copy: copy,
+              title: l10n.hostFormQuestionType,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsKind,
+              contractValueBuilder: (value) => value.name,
+              values: HostFormQuestionKind.values,
+              value: question.kind,
+              itemLabelBuilder: (value) =>
+                  hostFormQuestionKindText(l10n, value),
+              onChanged: (value) => update(kind: value),
+            ),
+            CatchField.input(
+              key: ValueKey<String>(
+                'host-form-question-help-$id-${question.helpText}',
+              ),
+              copy: copy,
+              title: l10n.hostFormQuestionHelpLabel,
+              initialValue: question.helpText,
+              labelMode: CatchFieldLabelTextMode.optional,
+              maxLines: 3,
+              contractExemption: 'The form contract validates question help.',
+              onBlur: (value) => update(
+                helpText: value.trim(),
+                clearHelpText: value.trim().isEmpty,
+              ),
+            ),
+            if (question.availablePersonFieldIds.isNotEmpty)
+              CatchField<String>.select(
+                key: ValueKey<String>('host-form-question-person-$id'),
+                copy: copy,
+                title: l10n.hostFormPersonField,
+                helperText: l10n.hostFormPersonFieldHelp,
+                contractExemption:
+                    'The empty choice serializes to null; other IDs come '
+                    'from the generated person-field catalog and are '
+                    'server validated.',
+                values: personFields,
+                value: question.canonicalFieldId ?? '',
+                itemLabelBuilder: (field) =>
+                    l10n.hostFormPersonFieldName(field: field),
+                onChanged: (field) {
+                  if (field == null) return;
+                  update(
+                    canonicalFieldId: field.isEmpty ? null : field,
+                    clearCanonicalField: field.isEmpty,
+                  );
+                },
+              ),
+            CatchField<HostFormAnswerDestination>.select(
+              key: ValueKey<String>('host-form-question-destination-$id'),
+              copy: copy,
+              title: l10n.hostFormAnswerDestinationLabel,
+              helperText: switch (question.answerDestination) {
+                HostFormAnswerDestination.organizerOnly =>
+                  l10n.hostFormAnswerOrganizerOnlyHelp,
+                HostFormAnswerDestination.catchProfile =>
+                  l10n.hostFormAnswerCatchProfileHelp,
+                HostFormAnswerDestination.organizerCard =>
+                  l10n.hostFormAnswerOrganizerCardHelp,
+              },
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsAnswerDestination,
+              contractValueBuilder: (value) => value.name,
+              values: {
+                ...question.availableAnswerDestinations,
+                question.answerDestination,
+              }.toList(growable: false),
+              value: question.answerDestination,
+              itemLabelBuilder: (value) => switch (value) {
+                HostFormAnswerDestination.organizerOnly =>
+                  l10n.hostFormAnswerOrganizerOnly,
+                HostFormAnswerDestination.catchProfile =>
+                  l10n.hostFormAnswerCatchProfile,
+                HostFormAnswerDestination.organizerCard =>
+                  l10n.hostFormAnswerOrganizerCard,
+              },
+              onChanged: (value) => update(answerDestination: value),
+            ),
+            if (question.answerDestination ==
+                    HostFormAnswerDestination.organizerCard &&
+                question.kind != HostFormQuestionKind.file)
+              CatchField.toggle(
+                key: ValueKey<String>('host-form-question-members-$id'),
+                copy: copy,
+                title: l10n.eventProfileQuestionAudience,
+                value: question.proposesEventProfile,
+                contractExemption:
+                    'Optional event audience requires a verified profile '
+                    'policy and a later attendee sharing receipt.',
+                onChanged: (value) => update(eventProfileAudience: value),
+              ),
+            if (question.canOfferOther)
+              CatchField.toggle(
+                key: ValueKey<String>('host-form-question-other-$id'),
+                copy: copy,
+                title: l10n.hostFormAllowOther,
+                helperText: l10n.hostFormAllowOtherHelp,
+                value: question.allowsOther,
+                contractExemption:
+                    'A plain yes or no the server checks against the '
+                    'question type before publishing.',
+                onChanged: (value) => update(allowsOther: value),
+              ),
+            if (question.canUseForGrouping)
+              CatchField.toggle(
+                key: ValueKey<String>('host-form-question-groups-$id'),
+                copy: copy,
+                title: l10n.hostFormUseForGroups,
+                helperText: question.groupingNeedsOwnYes
+                    ? l10n.hostFormUseForGroupsOwnYesHelp
+                    : l10n.hostFormUseForGroupsHelp,
+                value: question.usedForGrouping,
+                contractExemption:
+                    'A plain yes or no the server checks against the '
+                    'question type before publishing.',
+                onChanged: (value) => update(usedForGrouping: value),
+              ),
+          ],
+        ),
+        if (question.canRemoveOption)
           CatchSection(
-            dividers: CatchSectionPlacement.none,
+            title: l10n.hostFormsQuestionsAddChoices,
             children: [
-              CatchField<HostFormQuestionKind>.select(
-                key: ValueKey<String>('host-form-question-kind-$id'),
-                copy: copy,
-                title: l10n.hostFormQuestionType,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsKind,
-                contractValueBuilder: (value) => value.name,
-                values: HostFormQuestionKind.values,
-                value: question.kind,
-                itemLabelBuilder: (value) =>
-                    hostFormQuestionKindText(l10n, value),
-                onChanged: (value) => update(kind: value),
-              ),
-              CatchField.input(
-                key: ValueKey<String>(
-                  'host-form-question-help-$id-${question.helpText}',
-                ),
-                copy: copy,
-                title: l10n.hostFormQuestionHelpLabel,
-                initialValue: question.helpText,
-                labelMode: CatchFieldLabelTextMode.optional,
-                maxLines: 3,
-                contractExemption: 'The form contract validates question help.',
-                onBlur: (value) => update(
-                  helpText: value.trim(),
-                  clearHelpText: value.trim().isEmpty,
-                ),
-              ),
-              if (question.availablePersonFieldIds.isNotEmpty)
-                CatchField<String>.select(
-                  key: ValueKey<String>('host-form-question-person-$id'),
-                  copy: copy,
-                  title: l10n.hostFormPersonField,
-                  helperText: l10n.hostFormPersonFieldHelp,
-                  contractExemption:
-                      'The empty choice serializes to null; other IDs come '
-                      'from the generated person-field catalog and are '
-                      'server validated.',
-                  values: personFields,
-                  value: question.canonicalFieldId ?? '',
-                  itemLabelBuilder: (field) =>
-                      l10n.hostFormPersonFieldName(field: field),
-                  onChanged: (field) {
-                    if (field == null) return;
-                    update(
-                      canonicalFieldId: field.isEmpty ? null : field,
-                      clearCanonicalField: field.isEmpty,
-                    );
-                  },
-                ),
-              CatchField<HostFormAnswerDestination>.select(
-                key: ValueKey<String>('host-form-question-destination-$id'),
-                copy: copy,
-                title: l10n.hostFormAnswerDestinationLabel,
-                helperText: switch (question.answerDestination) {
-                  HostFormAnswerDestination.organizerOnly =>
-                    l10n.hostFormAnswerOrganizerOnlyHelp,
-                  HostFormAnswerDestination.catchProfile =>
-                    l10n.hostFormAnswerCatchProfileHelp,
-                  HostFormAnswerDestination.organizerCard =>
-                    l10n.hostFormAnswerOrganizerCardHelp,
-                },
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsAnswerDestination,
-                contractValueBuilder: (value) => value.name,
-                values: {
-                  ...question.availableAnswerDestinations,
-                  question.answerDestination,
-                }.toList(growable: false),
-                value: question.answerDestination,
-                itemLabelBuilder: (value) => switch (value) {
-                  HostFormAnswerDestination.organizerOnly =>
-                    l10n.hostFormAnswerOrganizerOnly,
-                  HostFormAnswerDestination.catchProfile =>
-                    l10n.hostFormAnswerCatchProfile,
-                  HostFormAnswerDestination.organizerCard =>
-                    l10n.hostFormAnswerOrganizerCard,
-                },
-                onChanged: (value) => update(answerDestination: value),
-              ),
-              if (question.answerDestination ==
-                      HostFormAnswerDestination.organizerCard &&
-                  question.kind != HostFormQuestionKind.file)
-                CatchField.toggle(
-                  key: ValueKey<String>('host-form-question-members-$id'),
-                  copy: copy,
-                  title: l10n.eventProfileQuestionAudience,
-                  value: question.proposesEventProfile,
-                  contractExemption:
-                      'Optional event audience requires a verified profile '
-                      'policy and a later attendee sharing receipt.',
-                  onChanged: (value) => update(eventProfileAudience: value),
-                ),
-              if (question.canOfferOther)
-                CatchField.toggle(
-                  key: ValueKey<String>('host-form-question-other-$id'),
-                  copy: copy,
-                  title: l10n.hostFormAllowOther,
-                  helperText: l10n.hostFormAllowOtherHelp,
-                  value: question.allowsOther,
-                  contractExemption:
-                      'A plain yes or no the server checks against the '
-                      'question type before publishing.',
-                  onChanged: (value) => update(allowsOther: value),
-                ),
-              if (question.canUseForGrouping)
-                CatchField.toggle(
-                  key: ValueKey<String>('host-form-question-groups-$id'),
-                  copy: copy,
-                  title: l10n.hostFormUseForGroups,
-                  helperText: question.groupingNeedsOwnYes
-                      ? l10n.hostFormUseForGroupsOwnYesHelp
-                      : l10n.hostFormUseForGroupsHelp,
-                  value: question.usedForGrouping,
-                  contractExemption:
-                      'A plain yes or no the server checks against the '
-                      'question type before publishing.',
-                  onChanged: (value) => update(usedForGrouping: value),
+              for (final (index, option) in question.options.indexed)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-form-question-choice-${option.optionId}',
+                  ),
+                  title: hostFormChoiceLabel(l10n, option.label, index),
+                  titleMaxLines: 3,
+                  density: CatchIndexRowSize.compact,
+                  end: CatchRowEnd.action(
+                    key: ValueKey<String>(
+                      'host-form-question-choice-remove-${option.optionId}',
+                    ),
+                    label: l10n.hostResponseQueryRemove,
+                    semanticLabel: context.l10n.hostFormsQuestionRemoveChoice(
+                      choice: hostFormChoiceLabel(l10n, option.label, index),
+                    ),
+                    onPressed: () =>
+                        editor.removeOption(sectionIndex, questionIndex, index),
+                  ),
+                  onTap: null,
                 ),
             ],
           ),
-          if (question.canRemoveOption)
-            CatchSection(
-              title: l10n.hostFormsQuestionsAddChoices,
+        CatchSection(
+          // Two buttons that move it need no heading.
+          title: sections.length > 1 ? l10n.hostFormsQuestionPlace : null,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            if (sections.length > 1)
+              CatchField<int>.select(
+                key: ValueKey<String>(
+                  'host-form-question-section-$id-$sectionIndex',
+                ),
+                copy: copy,
+                title: l10n.hostFormMoveToSection,
+                contractExemption:
+                    'Moves an existing question between sections without '
+                    'changing a schema-backed field value.',
+                values: List<int>.generate(sections.length, (index) => index),
+                value: sectionIndex,
+                itemLabelBuilder: (index) =>
+                    hostFormSectionTitle(l10n, sections[index].title, index),
+                onChanged: (target) {
+                  if (target == null || target == sectionIndex) return;
+                  editor.moveQuestionToSection(
+                    questionId: id,
+                    targetSectionIndex: target,
+                  );
+                },
+              ),
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              equal: true,
               children: [
-                for (final (index, option) in question.options.indexed)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-form-question-choice-${option.optionId}',
-                    ),
-                    title: hostFormChoiceLabel(l10n, option.label, index),
-                    titleMaxLines: 3,
-                    density: CatchIndexRowSize.compact,
-                    end: CatchRowEnd.action(
-                      key: ValueKey<String>(
-                        'host-form-question-choice-remove-${option.optionId}',
-                      ),
-                      label: l10n.hostResponseQueryRemove,
-                      semanticLabel: context.l10n.hostFormsQuestionRemoveChoice(
-                        choice: hostFormChoiceLabel(l10n, option.label, index),
-                      ),
-                      onPressed: () => editor.removeOption(
-                        sectionIndex,
-                        questionIndex,
-                        index,
-                      ),
-                    ),
-                    onTap: null,
-                  ),
+                CatchButton(
+                  key: ValueKey<String>('host-form-question-up-$id'),
+                  label: l10n.hostFormMoveUp,
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: questionIndex == 0
+                      ? null
+                      : () => editor.moveQuestion(
+                          sectionIndex,
+                          questionIndex,
+                          -1,
+                        ),
+                ),
+                CatchButton(
+                  key: ValueKey<String>('host-form-question-down-$id'),
+                  label: l10n.hostFormMoveDown,
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: questionIndex == section.questions.length - 1
+                      ? null
+                      : () =>
+                            editor.moveQuestion(sectionIndex, questionIndex, 1),
+                ),
               ],
             ),
-          CatchSection(
-            title: l10n.hostFormsQuestionPlace,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              if (sections.length > 1)
-                CatchField<int>.select(
-                  key: ValueKey<String>(
-                    'host-form-question-section-$id-$sectionIndex',
-                  ),
-                  copy: copy,
-                  title: l10n.hostFormMoveToSection,
-                  contractExemption:
-                      'Moves an existing question between sections without '
-                      'changing a schema-backed field value.',
-                  values: List<int>.generate(sections.length, (index) => index),
-                  value: sectionIndex,
-                  itemLabelBuilder: (index) =>
-                      hostFormSectionTitle(l10n, sections[index].title, index),
-                  onChanged: (target) {
-                    if (target == null || target == sectionIndex) return;
-                    editor.moveQuestionToSection(
-                      questionId: id,
-                      targetSectionIndex: target,
-                    );
-                  },
-                ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: true,
-                children: [
-                  CatchButton(
-                    key: ValueKey<String>('host-form-question-up-$id'),
-                    label: l10n.hostFormMoveUp,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: questionIndex == 0
-                        ? null
-                        : () => editor.moveQuestion(
-                            sectionIndex,
-                            questionIndex,
-                            -1,
-                          ),
-                  ),
-                  CatchButton(
-                    key: ValueKey<String>('host-form-question-down-$id'),
-                    label: l10n.hostFormMoveDown,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: questionIndex == section.questions.length - 1
-                        ? null
-                        : () => editor.moveQuestion(
-                            sectionIndex,
-                            questionIndex,
-                            1,
-                          ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostFormsQuestionRules,
-            dividers: CatchSectionPlacement.none,
-            children: hostFormQuestionRuleFields(
-              context,
-              question: question,
-              onChanged: (validation) => editor.updateQuestion(
-                sectionIndex,
-                questionIndex,
-                validation: validation,
-              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostFormsQuestionRules,
+          dividers: CatchSectionPlacement.none,
+          children: hostFormQuestionRuleFields(
+            context,
+            question: question,
+            onChanged: (validation) => editor.updateQuestion(
+              sectionIndex,
+              questionIndex,
+              validation: validation,
             ),
           ),
-          CatchSection(
-            title: l10n.hostFormAdvancedQuestionSettings,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchField<HostFormPrivacyClass>.select(
-                key: ValueKey<String>('host-form-question-privacy-$id'),
-                copy: copy,
-                title: l10n.hostFormPrivacyLabel,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsPrivacyClass,
-                contractValueBuilder: (value) => value.name,
-                values: HostFormPrivacyClass.values,
-                value: question.privacyClass,
-                itemLabelBuilder: (value) =>
-                    hostFormPrivacyLabel(context, value),
-                onChanged: (value) => update(privacyClass: value),
-              ),
-              CatchField<HostFormPrefillPolicy>.select(
-                key: ValueKey<String>('host-form-question-prefill-$id'),
-                copy: copy,
-                title: l10n.hostFormPrefillLabel,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsPrefillPolicy,
-                contractValueBuilder: (value) => value.name,
-                values: HostFormPrefillPolicy.values,
-                value: question.prefillPolicy,
-                itemLabelBuilder: (value) =>
-                    hostFormPrefillLabel(context, value),
-                onChanged: (value) => update(prefillPolicy: value),
-              ),
-              CatchField<HostFormPresentation>.select(
-                key: ValueKey<String>('host-form-question-presentation-$id'),
-                copy: copy,
-                title: l10n.hostFormPresentationLabel,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsHostPresentation,
-                contractValueBuilder: (value) => value.name,
-                values: HostFormPresentation.values,
-                value: question.hostPresentation,
-                itemLabelBuilder: (value) =>
-                    hostFormPresentationLabel(context, value),
-                onChanged: (value) => update(hostPresentation: value),
-              ),
-            ],
-          ),
-          CatchButton(
-            key: ValueKey<String>('host-form-question-remove-$id'),
-            label: l10n.hostFormRemoveQuestion,
-            variant: CatchButtonVariant.danger,
-            fullWidth: true,
-            onPressed: () {
-              editor.removeQuestion(sectionIndex, questionIndex);
-              onRemoved();
-            },
-          ),
-        ],
+        ),
+        CatchSection(
+          title: l10n.hostFormAdvancedQuestionSettings,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField<HostFormPrivacyClass>.select(
+              key: ValueKey<String>('host-form-question-privacy-$id'),
+              copy: copy,
+              title: l10n.hostFormPrivacyLabel,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsPrivacyClass,
+              contractValueBuilder: (value) => value.name,
+              values: HostFormPrivacyClass.values,
+              value: question.privacyClass,
+              itemLabelBuilder: (value) => hostFormPrivacyLabel(context, value),
+              onChanged: (value) => update(privacyClass: value),
+            ),
+            CatchField<HostFormPrefillPolicy>.select(
+              key: ValueKey<String>('host-form-question-prefill-$id'),
+              copy: copy,
+              title: l10n.hostFormPrefillLabel,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsPrefillPolicy,
+              contractValueBuilder: (value) => value.name,
+              values: HostFormPrefillPolicy.values,
+              value: question.prefillPolicy,
+              itemLabelBuilder: (value) => hostFormPrefillLabel(context, value),
+              onChanged: (value) => update(prefillPolicy: value),
+            ),
+            CatchField<HostFormPresentation>.select(
+              key: ValueKey<String>('host-form-question-presentation-$id'),
+              copy: copy,
+              title: l10n.hostFormPresentationLabel,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsHostPresentation,
+              contractValueBuilder: (value) => value.name,
+              values: HostFormPresentation.values,
+              value: question.hostPresentation,
+              itemLabelBuilder: (value) =>
+                  hostFormPresentationLabel(context, value),
+              onChanged: (value) => update(hostPresentation: value),
+            ),
+          ],
+        ),
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: ValueKey<String>('host-form-question-remove-$id'),
+              title: l10n.hostFormRemoveQuestion,
+              destructive: true,
+              onTap: () {
+                editor.removeQuestion(sectionIndex, questionIndex);
+                onRemoved();
+              },
+            ),
+          ],
+        ),
+      ],
+      title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
+      subtitle: hostFormQuestionKindText(l10n, question.kind),
+      secondary: CatchDockAction(
+        label: l10n.coreCatchFieldLabelDone,
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

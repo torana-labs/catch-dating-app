@@ -2,7 +2,7 @@
   "id": "catch.banner.status_scope",
   "symbol": "CatchBannerStatusScope",
   "file": "packages/catch_ui/lib/src/components/catch_banner_status_scope.dart",
-  "summary": "Inherited publication scope, consumed once by canonical screen owners and cleared for nested body content.",
+  "summary": "Inherited publication scope, read by the top bar, or by a screen that has none, and cleared for nested body content.",
   "states": [
     "empty",
     "published"
@@ -21,6 +21,6 @@
     "comparedWith": [
       "catch.banner"
     ],
-    "reason": "Publishes durable header-status data for canonical screen layouts to render once through CatchBanner.statuses. Nested content clears publication."
+    "reason": "Publishes what holds for the whole app, for the top bar to draw once through CatchBanner.statuses. Nested content clears publication."
   }
 }

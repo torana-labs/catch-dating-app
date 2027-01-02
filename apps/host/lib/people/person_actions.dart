@@ -286,12 +286,12 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
               ),
             );
             if (!restored || !context.mounted) return;
+            final name = person.displayName?.trim() ?? '';
             showCatchNotice(
               context,
-              context.l10n.hostPeopleRestored(
-                name:
-                    person.displayName ?? context.l10n.hostPeopleRemovedNoName,
-              ),
+              name.isEmpty
+                  ? context.l10n.hostPeopleRestoredNoName
+                  : context.l10n.hostPeopleRestored(name: name),
               tone: CatchNoticeTone.success,
             );
           },

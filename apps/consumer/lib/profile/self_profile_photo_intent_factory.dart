@@ -17,10 +17,6 @@ class SelfProfilePhotoIntentFactory {
     );
   }
 
-  SelfProfilePhotoDeleteIntent deleteIntent(int index) {
-    return SelfProfilePhotoDeleteIntent(index: index);
-  }
-
   SelfProfilePhotoReorderIntent reorderIntent({
     required int fromIndex,
     required int toIndex,
@@ -42,12 +38,6 @@ class SelfProfilePhotoEditorRequest {
   final int index;
   final ProfilePhoto? photo;
   final bool canDelete;
-}
-
-class SelfProfilePhotoDeleteIntent {
-  const SelfProfilePhotoDeleteIntent({required this.index});
-
-  final int index;
 }
 
 class SelfProfilePhotoReorderIntent {

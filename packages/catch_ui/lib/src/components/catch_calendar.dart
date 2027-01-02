@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -155,7 +156,12 @@ class _CatchCalendarState extends State<CatchCalendar> {
       final picked = date == value;
       final repeat = repeats.contains(date) && !picked;
       final onChanged = widget.onChanged;
-      final tap = off || onChanged == null ? null : () => onChanged(date);
+      final tap = off || onChanged == null
+          ? null
+          : () {
+              if (!picked) catchSelectionHaptic();
+              onChanged(date);
+            };
       return Semantics(
         button: true,
         selected: picked,

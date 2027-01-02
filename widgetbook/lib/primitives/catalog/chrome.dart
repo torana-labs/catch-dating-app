@@ -66,6 +66,42 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
           ),
         ),
       ),
+      WidgetbookCatalogStateCard(
+        label: 'nothing chosen yet',
+        child: CatchPageTabBar<String>.segmented(
+          selected: null,
+          onChanged: (_) {},
+          options: const [
+            CatchOption(value: 'never', label: 'Never'),
+            CatchOption(value: 'once', label: 'Once'),
+            CatchOption(value: 'often', label: 'Often'),
+            CatchOption(value: 'always', label: 'Always'),
+          ],
+        ),
+      ),
+      for (final (state, labels) in const [
+        ('a long label takes a second line', ['Not checked in', 'Came']),
+        (
+          'words that would be cut stand one under another',
+          ['Everyone', 'Not checked in', 'Came'],
+        ),
+        ('four stand two by two', ['Arriving', 'In', 'Waitlist', 'Asked']),
+      ])
+        WidgetbookCatalogStateCard(
+          label: 'large text: $state',
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            maxScaleFactor: 2,
+            child: CatchPageTabBar<int>.segmented(
+              selected: 0,
+              onChanged: (_) {},
+              options: [
+                for (final (i, label) in labels.indexed)
+                  CatchOption(value: i, label: label),
+              ],
+            ),
+          ),
+        ),
     ],
   );
 }
@@ -117,7 +153,7 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
   path: '[Core catalog]/Navigation',
 )
 Widget catchTopBarButtonCatalogStates(BuildContext context) {
-  Widget bar(CatchTopBarButton button) => CatchTopBar(
+  Widget bar(CatchTopBarAction button) => CatchTopBar(
     variant: CatchTopBarVariant.tool,
     title: 'Lakeview Haveli',
     back: const CatchTopBarBack(close: true, onPressed: widgetbookNoop),
@@ -130,11 +166,11 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
       ),
     ],
   );
-  final next = CatchTopBarButton(label: 'Next', onPressed: widgetbookNoop);
-  final departures = CatchTopBarButton(
+  final next = CatchTopBarAction(label: 'Next', onPressed: widgetbookNoop);
+  final departures = CatchTopBarAction(
     label: 'Departures',
     icon: CatchIcons.directions,
-    compact: CatchTopBarButtonMode.icon,
+    compact: CatchTopBarActionMode.icon,
     onPressed: widgetbookNoop,
   );
   return WidgetbookCatalogFrame(
@@ -142,7 +178,7 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'compact phone / text action',
+        label: 'compact phone / label',
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
       ),
       WidgetbookCatalogStateCard(
@@ -150,8 +186,48 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
       ),
       WidgetbookCatalogStateCard(
-        label: 'medium window / text action',
+        label: 'medium window / label',
         child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'the current choice, with others behind it',
+        child: CatchRoot(
+          size: CatchWindowSize.compact,
+          child: bar(
+            const CatchTopBarAction(
+              label: 'Indore',
+              semanticsLabel: 'City, Indore',
+              picks: true,
+              onPressed: widgetbookNoop,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Catalog states',
+  type: CatchTopBarBackAction,
+  path: '[Core catalog]/Navigation',
+)
+Widget catchTopBarBackActionCatalogStates(BuildContext context) {
+  return const WidgetbookCatalogFrame(
+    title: 'CatchTopBarBackAction',
+    catalogId: 'core.widgets.catch_top_bar_back_action',
+    children: [
+      WidgetbookCatalogStateCard(
+        label: 'back',
+        child: CatchTopBarBackAction(
+          CatchTopBarBack(onPressed: widgetbookNoop),
+        ),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'close',
+        child: CatchTopBarBackAction(
+          CatchTopBarBack(close: true, onPressed: widgetbookNoop),
+        ),
       ),
     ],
   );
@@ -186,18 +262,8 @@ Widget catchTopBarScopeCatalogStates(BuildContext context) {
         child: actions(),
       ),
       WidgetbookCatalogStateCard(
-        label: 'solid / bare glyphs',
-        child: CatchTopBarScope(tone: CatchTopBarTone.solid, child: actions()),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'media / translucent circles',
-        child: ColoredBox(
-          color: CatchTokens.of(context).tile,
-          child: CatchTopBarScope(
-            tone: CatchTopBarTone.media,
-            child: actions(),
-          ),
-        ),
+        label: "inside a bar / bare glyphs for the bar's capsule",
+        child: CatchTopBarScope(child: actions()),
       ),
     ],
   );
@@ -229,7 +295,7 @@ Widget catchIconActionCatalogStates(BuildContext context) {
               child: Icon(CatchIcons.share, size: CatchIconSize.md),
             ),
             CatchIconAction.toolbar(
-              icon: CatchIcons.more,
+              icon: CatchIcons.edit,
               tooltip: 'Disabled',
               onPressed: null,
             ),

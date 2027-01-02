@@ -264,12 +264,10 @@ Widget catchHeroImageContractStates(BuildContext context) {
   path: '[Core primitives]/Media',
 )
 Widget catchScrimContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchMediaOverlay',
     contractId: 'catch.detail_media.scrim',
-    states: const ['detail-hero', 'map-chrome'],
+    states: const ['detail-hero'],
     children: [
       WidgetbookContractStateCard(
         label: 'detail hero',
@@ -279,17 +277,6 @@ Widget catchScrimContractStates(BuildContext context) {
           child: DecoratedBox(
             decoration: BoxDecoration(color: CatchTokens.editorialBlack),
             child: CatchMediaOverlay.detailHero(),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'map chrome',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.narrowComponentWidth,
-          height: WidgetbookPreviewLayout.thumbnailHeight,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: t.map),
-            child: CatchMediaOverlay.mapChrome(base: t.ground),
           ),
         ),
       ),

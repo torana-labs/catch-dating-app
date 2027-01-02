@@ -89,7 +89,7 @@ describe("admin Firebase authentication", () => {
     let resolve!: (value: typeof mocks.confirmation) => void;
     mocks.signInWithPhoneNumber.mockReturnValueOnce(new Promise((done) => {resolve = done;}));
     const request = requestPhoneSignInCode("+919000000000");
-    const rejected = expect(request).rejects.toThrow("Phone verification was cancelled");
+    const rejected = expect(request).rejects.toThrow("Phone verification was canceled");
     resetPhoneSignIn();
     resolve(mocks.confirmation);
     await rejected;

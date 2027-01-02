@@ -10,6 +10,7 @@ import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/settings_usage_sharing_dialog.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
@@ -126,20 +127,12 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostOrganizerSettingsTitle,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: _close,
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
       ),
     );
   }
-
-  void _close() => context.goNamed(
-    Routes.hostOrganizerScreen.name,
-    queryParameters: {'organizerId': ?widget.initialOrganizerId},
-  );
 
   Future<void> _saveMessages(bool value) async {
     try {
@@ -207,12 +200,13 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         ref
             .read(hostOrganizerSelectionProvider(scope.uid).notifier)
             .select(organizerId);
-        context.goNamed(
-          Routes.hostOrganizerScreen.name,
-          queryParameters: {'organizerId': organizerId},
+        hostSwitchTo(
+          context,
+          Routes.hostOrganizerScreen,
+          query: {'organizerId': organizerId},
         );
       case OrganizerSettingsAction.help:
-        context.goNamed(
+        await context.pushNamed(
           Routes.hostOrganizerScreen.name,
           queryParameters: const {'tab': 'help'},
         );
@@ -243,7 +237,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       // The mutation listener shows the error.
       return;
     }
-    if (mounted) context.go(Routes.startScreen.path);
+    if (mounted) hostSwitchTo(context, Routes.startScreen);
   }
 
   Future<void> _signOut() async {
@@ -256,6 +250,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       // The mutation listener shows the error.
       return;
     }
-    if (mounted) context.go(Routes.startScreen.path);
+    if (mounted) hostSwitchTo(context, Routes.startScreen);
   }
 }

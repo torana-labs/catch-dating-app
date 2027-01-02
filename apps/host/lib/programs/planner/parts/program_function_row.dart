@@ -41,17 +41,6 @@ class ProgramFunctionRow extends StatelessWidget {
               invited: replies.invited,
               waiting: replies.noReply,
             ),
-      progress: replies == null || cancelled || replies.invited == 0
-          ? null
-          : CatchIndexRowProgress(
-              value: replies.coming,
-              max: replies.invited,
-              label: l10n.hostProgramFunctionRepliesLabel(
-                name: function.name,
-                coming: replies.coming,
-                invited: replies.invited,
-              ),
-            ),
       emphasis: cancelled
           ? CatchIndexRowEmphasis.done
           : CatchIndexRowEmphasis.regular,

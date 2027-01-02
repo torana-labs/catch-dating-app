@@ -1,5 +1,6 @@
 import {CatchBadge} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
+import {CatchGroundScope} from "./CatchGroundScope";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNoteCard.module.css";
 
@@ -36,17 +37,19 @@ export interface CatchNoteCardProps {
 export function CatchNoteCard({when, body, pinned = false, pinnedLabel = "Pinned", photo, action, as: Element = "article"}: CatchNoteCardProps) {
   return (
     <Element className={styles.note} data-pinned={pinned ? "" : undefined}>
-      <div className={styles.head}>
-        <CatchText as="span" tone="secondary" variant="body-meta">{when}</CatchText>
-        {pinned ? <CatchBadge label={pinnedLabel} /> : null}
-      </div>
-      <CatchText as="p" variant="body-small">{body}</CatchText>
-      {photo ? <img alt={photo.alt} className={styles.photo} decoding="async" loading="lazy" src={photo.src} /> : null}
-      {action ? (
-        <div className={styles.action}>
-          <CatchButton href={action.href} label={action.label} size="sm" trailingIcon="forward" variant="secondary" />
+      <CatchGroundScope ground="tile">
+        <div className={styles.head}>
+          <CatchText as="span" tone="secondary" variant="body-meta">{when}</CatchText>
+          {pinned ? <CatchBadge label={pinnedLabel} /> : null}
         </div>
-      ) : null}
+        <CatchText as="p" variant="body-small">{body}</CatchText>
+        {photo ? <img alt={photo.alt} className={styles.photo} decoding="async" loading="lazy" src={photo.src} /> : null}
+        {action ? (
+          <div className={styles.action}>
+            <CatchButton href={action.href} label={action.label} size="sm" trailingIcon="forward" variant="secondary" />
+          </div>
+        ) : null}
+      </CatchGroundScope>
     </Element>
   );
 }

@@ -1,9 +1,13 @@
 import 'dart:async';
 
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/people/conversation/conversation_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
+import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_platform/app_config.dart';
@@ -23,10 +27,12 @@ import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/people/people_captures.dart';
+import '../support/people/people_fixtures.dart' show groupThreads;
 import '../ui_captures/shared/host_routed_shell_capture.dart';
 
-/// The Host app's own router and shell: a page with a dock takes the place of
-/// the tab bar on a phone, and leaving it brings the tabs back.
+/// The Host app's own router and shell: a page with a dock, and a conversation
+/// with its composer, take the place of the tab bar on a phone, and leaving
+/// them brings the tabs back.
 
 const _phone = Size(390, 844);
 const _homeIndicator = 34.0;
@@ -47,6 +53,7 @@ Future<GoRouter> _pumpHost(
   WidgetTester tester, {
   required String location,
   Size size = _phone,
+  List<Object> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   AppConfig.configureEntrypointRole(AppRole.host);
@@ -61,6 +68,7 @@ Future<GoRouter> _pumpHost(
         ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
         ...hostOperationsProviderOverrides(),
         ...hostPeopleCaptureOverrides(),
+        ...overrides,
         initialAppLocationProvider.overrideWith((ref) => location),
       ].cast<Override>(),
       child: Consumer(
@@ -107,7 +115,110 @@ void _expectDockInPlaceOfTabs(WidgetTester tester) {
   expect(tester.getRect(find.byType(CatchDock)).bottom, _phone.height);
 }
 
+/// The event chat's room, open to a host who has joined it.
+class _Room extends EventChatController {
+  @override
+  Future<EventChatState> build(String eventId) async => EventChatState(
+    uid: HostOperationsFixtures.hostUid,
+    access: EventChatAccess(
+      eventId: eventId,
+      title: 'Harbor quiz and late supper',
+      organizerId: _organizer.id,
+      roomStatus: 'open',
+      roomRevision: 1,
+      membershipStatus: 'joined',
+      membershipRevision: 1,
+      canManage: true,
+      canJoin: true,
+      canReadMessages: true,
+      canPostMessages: true,
+      profileClaimRequired: false,
+      termsVersion: 'event-chat-v1',
+    ),
+    messages: const [],
+    typing: const [],
+    nextBeforeSequence: null,
+    receivedAt: DateTime(2026, 10, 27, 16),
+    serverTimeMillis: DateTime(2026, 10, 27, 16).millisecondsSinceEpoch,
+  );
+
+  @override
+  void setForeground(bool value) {}
+
+  @override
+  void draftChanged(bool hasText) {}
+}
+
+const _conversation = HostConversationState(
+  status: HostConversationStatus.ready,
+  routes: [
+    HostConversationRoute(
+      key: 'whatsapp:quiz-guest',
+      channel: HostConversationChannel.whatsapp,
+      sourceId: 'quiz-guest',
+      available: true,
+    ),
+  ],
+);
+
+String _thread(String id) =>
+    '${Routes.hostInboxScreen.path}?organizerId=${_organizer.id}&threadId=$id';
+
+/// Every way the Host app opens a conversation on a phone, and what the host
+/// writes with there.
+final _threads =
+    <String, ({String location, List<Object> overrides, Finder writes})>{
+      'an event chat': (
+        location: Routes.eventChatScreen.path.replaceFirst(':eventId', 'quiz'),
+        overrides: [
+          eventChatControllerProvider('quiz').overrideWith(_Room.new),
+        ],
+        writes: find.byType(CatchComposerInput),
+      ),
+      "a person's conversation": (
+        location: _thread('quiz-guest'),
+        overrides: [
+          hostConversationControllerProvider(
+            HostConversationRequest(
+              organizerId: _organizer.id,
+              selection: 'quiz-guest',
+            ),
+          ).overrideWithValue(_conversation),
+        ],
+        writes: find.byType(CatchComposerInput),
+      ),
+      'a group thread': (
+        location: _thread(groupThreads.first.id),
+        overrides: const [],
+        writes: find.text('Write a message'),
+      ),
+    };
+
 void main() {
+  for (final MapEntry(key: name, value: thread) in _threads.entries) {
+    testWidgets('$name keeps its composer in reach, with no tab bar', (
+      tester,
+    ) async {
+      await _pumpHost(
+        tester,
+        location: thread.location,
+        overrides: thread.overrides,
+      );
+      expect(_tabBar, findsNothing);
+      expect(find.byType(CatchTopBar), findsOneWidget);
+      expect(thread.writes.hitTestable(), findsOneWidget);
+      expect(
+        tester.getRect(thread.writes).bottom,
+        lessThanOrEqualTo(_phone.height),
+      );
+
+      await tester.tap(findByTooltip('Back'));
+      await _settleFrameByFrame(tester);
+      expect(thread.writes, findsNothing);
+      expect(_tabBar, findsOneWidget);
+    }, variant: _platforms);
+  }
+
   testWidgets('the create flow has its dock and no tab bar', (tester) async {
     final router = await _pumpHost(
       tester,

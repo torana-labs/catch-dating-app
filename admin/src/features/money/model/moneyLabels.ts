@@ -1,3 +1,4 @@
+import {dayOfMonth, longMonth, monthDay, weekdayDayMonth} from "@catch/web-data/dates";
 import {formatHomeAmount} from "../../../shared/config/money";
 import {brand} from "@catch/brand";
 import type {Bill, BillsMonth, MoneyIssue} from "../api/moneyRepository";
@@ -16,9 +17,6 @@ export interface MoneyLabel {
 const dayMs = 24 * 60 * 60 * 1000;
 const hourMs = 60 * 60 * 1000;
 const india = "Asia/Kolkata";
-const dayMonth = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: india});
-const weekdayDayMonth = new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", timeZone: india});
-const monthName = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
 
 /** A bill amount in the home currency, from the market catalog: ₹1,60,000, or ₹1,500.50 with paise. */
 export function billAmount(minor: number): string {
@@ -28,17 +26,17 @@ export function billAmount(minor: number): string {
 /** A bill month ("2026-10") as its name: October. */
 export function monthLabel(month: string): string {
   const [year, number] = month.split("-").map(Number);
-  return monthName.format(Date.UTC(year, number - 1, 15));
+  return longMonth(Date.UTC(year, number - 1, 15), india);
 }
 
 /** A date in India time: 15 Nov. */
 export function shortDate(millis: number): string {
-  return dayMonth.format(millis);
+  return monthDay(millis, india);
 }
 
-/** A date with its weekday in India time: Fri, 1 Nov. */
+/** A date with its weekday in India time: Fri 1 Nov. */
 export function dayDate(millis: number): string {
-  return weekdayDayMonth.format(millis);
+  return weekdayDayMonth(millis, india);
 }
 
 /** How long something has waited, in words: 5 hours, 1 day, 2 days. */
@@ -186,7 +184,7 @@ export function billPeriod(bill: Bill): string {
   if (isCycleBill(bill)) {
     return `${shortDate(bill.periodStartMillis)}–${shortDate(lastDay.getTime())}`;
   }
-  const day = new Intl.DateTimeFormat("en-IN", {day: "numeric", timeZone: india}).format(lastDay);
+  const day = dayOfMonth(lastDay, india);
   return `1–${day} ${monthLabel(bill.month)}`;
 }
 

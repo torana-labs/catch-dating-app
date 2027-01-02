@@ -35,42 +35,36 @@ class StaffAssignmentsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (status) {
-      case StaffAssignmentsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffAssignmentsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<List<HostWorkAssignment>>(
+      data: switch (status) {
+        StaffAssignmentsStatus.loading => const CatchData.loading(),
+        StaffAssignmentsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostStaffJobsErrorTitle,
             message: l10n.hostStaffJobsErrorBody,
             retryLabel: l10n.hostStaffTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case StaffAssignmentsStatus.content:
-        break;
-    }
-    if (assignments.isEmpty && invites.isEmpty) {
-      return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.locked,
-          title: l10n.hostStaffWorkEmptyTitle,
-          message: l10n.hostStaffWorkEmptyBody,
         ),
-      );
-    }
-    final groups = <String, List<HostWorkAssignment>>{};
-    for (final assignment in assignments) {
-      groups.putIfAbsent(assignment.organizerName, () => []).add(assignment);
-    }
-    return CatchPageBody.screen(
-      children: [
+        StaffAssignmentsStatus.content
+            when assignments.isEmpty && invites.isEmpty =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.event,
+              title: l10n.hostStaffWorkEmptyTitle,
+              message: l10n.hostStaffWorkEmptyBody,
+            ),
+          ),
+        StaffAssignmentsStatus.content => CatchData.ready(assignments),
+      },
+      sample: _sample,
+      sectionsBuilder: (assignments) => [
         if (invites.isNotEmpty)
           StaffInvitesSection(
             invites: invites,
             onJoin: (invite) => onJoinInvite?.call(invite),
           ),
-        for (final group in groups.entries)
+        for (final group in _byOrganizer(assignments).entries)
           CatchSection(
             title: group.key,
             children: [
@@ -104,6 +98,31 @@ class StaffAssignmentsBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A list of the usual shape, drawn grey while the real one loads.
+final _sample = [_sampleAssignment(1), _sampleAssignment(2)];
+
+// Each row needs its own id: the page builds its keys from them.
+HostWorkAssignment _sampleAssignment(int index) => HostWorkAssignment(
+  kind: HostWorkScopeKind.event,
+  scopeId: 'loading-$index',
+  organizerId: 'loading',
+  title: CatchSkeleton.sampleRecordTitle,
+  subtitle: CatchSkeleton.sampleMetadataText,
+  organizerName: CatchSkeleton.sampleContextText,
+  duties: const [],
+  grantExpiresAt: null,
+);
+
+Map<String, List<HostWorkAssignment>> _byOrganizer(
+  List<HostWorkAssignment> assignments,
+) {
+  final groups = <String, List<HostWorkAssignment>>{};
+  for (final assignment in assignments) {
+    groups.putIfAbsent(assignment.organizerName, () => []).add(assignment);
+  }
+  return groups;
 }
 
 /// A program admin who also holds other jobs opens the team from the row.

@@ -30,7 +30,7 @@ void main() {
     await tester.ensureVisible(find.byKey(_row));
     await tester.tap(find.byKey(_row));
     expect(opened, 1);
-    expect(find.text('Stay planner'), findsOneWidget);
+    expect(find.text('Plan the rooms'), findsOneWidget);
   });
 
   testWidgets('Rooms hides the stay planner from everyone else', (

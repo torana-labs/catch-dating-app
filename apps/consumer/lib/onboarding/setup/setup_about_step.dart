@@ -8,7 +8,6 @@ import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -170,46 +169,27 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
       ),
       children: [
-        SetupStepSection(
+        CatchChoiceField<Gender>(
+          key: OnboardingFormKeys.gender,
           label: l10n.onboardingSetupAboutLabelGender,
-          note: CatchText(
-            l10n.onboardingSetupAboutHelpGender,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          child: CatchStack(
-            key: OnboardingFormKeys.gender,
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final gender in SetupAboutState.genderOrder)
-                CatchChip.choice(
-                  label: _genderLabel(l10n, gender),
-                  selected: state.gender == gender,
-                  mode: CatchChipMode.single,
-                  onPressed: enabled ? () => _pickGender(gender) : null,
-                ),
-            ],
-          ),
-        ),
-        SetupStepSection(
-          label: l10n.onboardingSetupAboutLabelInterest,
-          note: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            align: CatchStackAlign.center,
-            children: [
-              CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
-              Flexible(
-                child: CatchText(
-                  l10n.onboardingSetupAboutHelpInterest,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.success,
-                ),
+          help: l10n.onboardingSetupAboutHelpGender,
+          value: state.gender,
+          options: [
+            for (final gender in SetupAboutState.genderOrder)
+              CatchSelectionMenuItem(
+                value: gender,
+                label: _genderLabel(l10n, gender),
               ),
-            ],
-          ),
+          ],
+          onChanged: enabled
+              ? (gender) {
+                  if (gender != null) _pickGender(gender);
+                }
+              : null,
+        ),
+        CatchControlField(
+          label: l10n.onboardingSetupAboutLabelInterest,
+          help: l10n.onboardingSetupAboutHelpInterest,
           child: CatchStack(
             key: OnboardingFormKeys.interestedIn,
             direction: CatchStackDirection.row,
