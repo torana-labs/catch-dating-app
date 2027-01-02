@@ -202,7 +202,9 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                   value: saved.value,
                   options: [
                     for (final city in defaultCityOptions)
-                      if (city.profileSelectable)
+                      // Setup also takes a city that is still to open.
+                      if (city.profileSelectable ||
+                          city.effectiveMarketId == saved.value)
                         CatchSelectionMenuItem(
                           value: city.effectiveMarketId,
                           label: city.label,

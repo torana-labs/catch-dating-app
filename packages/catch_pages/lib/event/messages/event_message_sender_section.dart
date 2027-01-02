@@ -33,7 +33,6 @@ class EventMessageSenderSection extends ConsumerWidget {
     void run(Future<Object?> Function() action) => action().ignore();
     final Widget child;
     final String summary;
-    var pending = false;
     switch (state) {
       case EventSenderPreferenceLoading():
         summary = l.eventMessagesLoading;
@@ -124,7 +123,7 @@ class EventMessageSenderSection extends ConsumerWidget {
           EventSenderPreference.disabled => EventMessagePermission.disabled,
           EventSenderPreference.expired => EventMessagePermission.expired,
         };
-        pending =
+        final pending =
             state.phase == EventSenderPreferencePhase.saving ||
             state.phase == EventSenderPreferencePhase.uncertain;
         summary = pending
@@ -189,7 +188,6 @@ class EventMessageSenderSection extends ConsumerWidget {
             key: ValueKey('messages.${channel.name}.open'),
             title: title,
             support: summary,
-            busy: pending,
             onTap: () => showCatchBottomSheet<void>(
               context: context,
               builder: (_) => EventMessageSenderSection.sheet(scope: scope),

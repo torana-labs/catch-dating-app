@@ -484,7 +484,7 @@
           "preview",
           "upload_error"
         ],
-        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state, prompt slots, and basics/about/running/lifestyle row descriptors. SelfProfileInlineEditPatchFactory owns inline edit patch creation.",
+        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state and prompt slots. ProfileTabBody builds each field's patch.",
         "previewIds": [
           "ProfileScreen/Self route states"
         ]
@@ -722,7 +722,7 @@
     {
       "id": "DS-PROFILE-SELF-003",
       "status": "closed",
-      "nextAction": "Closed by SelfProfileScreenState owning provider waves, preview projection, upload/save mutation modes, and retry intent; SelfProfileEditTabState owning photo-grid, prompt-slot, basics/about/running/lifestyle row descriptors; SelfProfilePhotoActionController owning photo editor/delete/reorder intents; and SelfProfileInlineEditPatchFactory owning inline edit patch creation."
+      "nextAction": "Closed by SelfProfileScreenState owning provider waves, preview projection, upload/save mutation modes, and retry intent; SelfProfileEditTabState owning the photo grid and the prompt slots; SelfProfilePhotoActionController owning photo editor/delete/reorder intents; and ProfileTabBody building each field's patch."
     },
     {
       "id": "DS-PROFILE-SELF-004",

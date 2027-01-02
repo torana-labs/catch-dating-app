@@ -94,6 +94,9 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
   /// Typed since the field was last left.
   bool _typing = false;
   int _saving = 0;
+
+  /// What the profile had when the saves under way began, and what they sent.
+  final _ours = <T>[];
   ({Object error, T value, bool picked})? _failed;
   String? _problem;
   CatchFieldStatus _status = CatchFieldStatus.idle;
@@ -143,6 +146,12 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
 
   Future<void> _save(T value, {bool picked = false}) async {
     _savedTimer?.cancel();
+    if (_saving == 0) {
+      _ours
+        ..clear()
+        ..add(widget.value);
+    }
+    _ours.add(value);
     setState(() {
       _shown = _sent = value;
       _failed = null;
@@ -163,9 +172,18 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
       _status = error != null || _typing
           ? CatchFieldStatus.idle
           : CatchFieldStatus.saved;
-      if (error == null) return;
-      _failed = (error: error, value: value, picked: picked);
+      if (error == null) {
+        // The profile changed some other way meanwhile, as when a prompt over
+        // this one went.
+        if (!_typing && !_ours.any((ours) => _same(ours, widget.value))) {
+          _shown = _sent = widget.value;
+        }
+        return;
+      }
       _sent = widget.value;
+      // What is typed since then is saved next, and says how that went.
+      if (_typing) return;
+      _failed = (error: error, value: value, picked: picked);
       if (picked) _shown = widget.value;
     });
     if (_status != CatchFieldStatus.saved) return;

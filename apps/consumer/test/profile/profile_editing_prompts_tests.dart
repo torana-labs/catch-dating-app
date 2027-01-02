@@ -216,6 +216,64 @@ void _registerProfileEditingPromptsTests() {
     expect(repository.updatedFields, repository.updateHistory.last);
   });
 
+  testWidgets('a prompt cleared and answered again is saved under the question '
+      'it shows', (tester) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final picked = profilePromptDefinition('favoriteRoute');
+    final answered = buildUser(name: 'Asha');
+    await _pumpEditableProfileTab(tester, answered, repository);
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(picked.title));
+    await _pumpProfileSheet(tester);
+
+    Future<void> arrives(List<ProfilePromptAnswer> prompts) async {
+      final user = answered.copyWith(profilePrompts: prompts);
+      repository.latestProfile = user;
+      await tester.pumpWidget(_editableProfileTab(user, repository));
+      await _pumpProfileSheet(tester);
+    }
+
+    await arrives([
+      profilePromptAnswerFor(definition: picked, answer: 'The sea wall.'),
+    ]);
+    await tester.enterText(_promptAnswerEditableText(0), '');
+    await _blurPromptAnswer(tester);
+    await arrives([]);
+    final shown = _promptQuestion(tester, 0);
+    await tester.enterText(_promptAnswerEditableText(0), 'A long lunch.');
+    await _blurPromptAnswer(tester);
+    await _pumpProfileSheet(tester);
+
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], shown);
+    expect((saved.single as Map)['answer'], 'A long lunch.');
+  });
+
+  testWidgets('a question picked before its answer sends nothing yet', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final picked = profilePromptDefinition('favoriteRoute');
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha', profilePrompts: const []),
+      repository,
+    );
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(picked.title));
+    await _pumpProfileSheet(tester);
+    expect(_promptQuestion(tester, 0), picked.id);
+    expect(repository.updateHistory, isEmpty);
+
+    await tester.enterText(_promptAnswerEditableText(0), 'The sea wall.');
+    await _blurPromptAnswer(tester);
+    await _pumpProfileSheet(tester);
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], picked.id);
+  });
+
   testWidgets(
     'profile prompt cards remain capped at the three-prompt contract',
     (tester) async {
