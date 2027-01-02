@@ -4,6 +4,7 @@ import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -592,6 +593,7 @@ class HostMatchesFinishSection extends StatelessWidget {
     final board = view.state.board!;
     // Both ends show to the minute, so the difference does too.
     final over = _minute(board.endsAt).difference(_minute(view.endsAt));
+    final length = durationText(l10n, over.inMinutes.abs());
     return CatchSection(
       title: l10n.hostMatchesFinishTime,
       action: view.state.canBringForward(view.now, eventStart: view.startsAt)
@@ -611,10 +613,12 @@ class HostMatchesFinishSection extends StatelessWidget {
               : l10n.hostMatchesLastMatch,
           value: [
             AppTimeFormatters.time(board.endsAt),
-            if (over > Duration.zero)
-              l10n.hostMatchesAfterEnd(minutes: over.inMinutes)
+            if (over == Duration.zero)
+              l10n.hostMatchesAtEnd
+            else if (over.isNegative)
+              l10n.hostMatchesBeforeEnd(length: length)
             else
-              l10n.hostMatchesBeforeEnd(minutes: -over.inMinutes),
+              l10n.hostMatchesAfterEnd(length: length),
           ].join(' · '),
         ),
       ],

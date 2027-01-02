@@ -52,7 +52,7 @@ class HostFormatsCrawlBody extends StatelessWidget {
         HostFormatsCrawlStatus.loading => const CatchData.loading(),
         HostFormatsCrawlStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsCrawlFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
@@ -205,7 +205,7 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 CatchLinkRow(
                   key: const ValueKey<String>('formats-crawl-sweep'),
                   title: l10n.hostFormatsCrawlSweep,
-                  icon: CatchIcons.flag,
+                  icon: CatchIcons.checklist,
                   onTap: onSweep,
                 ),
             ],

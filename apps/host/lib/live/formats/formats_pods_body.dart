@@ -45,7 +45,7 @@ class HostFormatsPodsBody extends StatelessWidget {
         HostFormatsPodsStatus.loading => const CatchData.loading(),
         HostFormatsPodsStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsPodsFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,

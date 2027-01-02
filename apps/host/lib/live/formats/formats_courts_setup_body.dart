@@ -42,7 +42,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         HostFormatsCourtsSetupStatus.loading => const CatchData.loading(),
         HostFormatsCourtsSetupStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsCourtsSetupFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
@@ -83,18 +83,18 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                     ? (value) => onDraft(draft.copyWith(courts: value))
                     : null,
               ),
-              CatchStepperField(
+              CatchDurationField(
                 key: const ValueKey<String>('formats-setup-minutes'),
-                title: l10n.hostFormatsCourtsMinutes,
+                label: l10n.hostFormatsCourtsMinutes,
                 help: l10n.hostFormatsCourtsMinutesNote,
-                value: draft.minutes,
-                // No contract: a round this short or long is no game.
-                min: 5,
-                max: 30,
-                decreaseSemanticLabel: l10n.hostFormatsShorterGames,
-                increaseSemanticLabel: l10n.hostFormatsLongerGames,
+                minutes: draft.minutes,
+                // No contract: a round shorter or longer than these is no
+                // game.
+                steps: [
+                  for (var minutes = 5; minutes <= 30; minutes++) minutes,
+                ],
                 onChanged: editable
-                    ? (value) => onDraft(draft.copyWith(minutes: value))
+                    ? (minutes) => onDraft(draft.copyWith(minutes: minutes))
                     : null,
               ),
             ],

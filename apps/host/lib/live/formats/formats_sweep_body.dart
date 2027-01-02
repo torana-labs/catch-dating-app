@@ -56,7 +56,7 @@ class HostFormatsSweepBody extends StatelessWidget {
         HostFormatsSweepStatus.loading => const CatchData.loading(),
         HostFormatsSweepStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsSweepFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
@@ -77,10 +77,7 @@ class HostFormatsSweepBody extends StatelessWidget {
                 variant: CatchTextVariant.displayTitle,
               ),
               CatchText(
-                l10n.hostFormatsSweepOfTotal(
-                  total: state.checkedIn,
-                  out: state.out.length,
-                ),
+                l10n.hostFormatsSweepOfTotal(total: state.checkedIn),
                 tone: CatchTextTone.secondary,
               ),
               CatchText(
@@ -95,6 +92,9 @@ class HostFormatsSweepBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsSweepStillOut,
+            action: state.out.isEmpty
+                ? null
+                : CatchSectionAction.fact('${state.out.length}'),
             empty: l10n.hostFormatsSweepAllAccounted,
             children: [
               for (final person in state.out) ...[

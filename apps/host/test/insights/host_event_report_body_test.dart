@@ -72,6 +72,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostEventReportState state, {
   List<HostEventReportDownload> downloads = HostEventReportDownload.values,
+  bool showsSales = true,
   Object? downloadError,
 }) async {
   tester.view.physicalSize = const Size(390, 2400);
@@ -90,6 +91,7 @@ Future<_Calls> _pump(
             onAllReviews: () => calls.allReviews++,
             onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
+            showsSales: showsSales,
             downloads: downloads,
             onDownload: calls.downloads.add,
             downloadError: downloadError,
@@ -167,6 +169,15 @@ void main() {
 
     expect(find.text('CSV with check-ins'), findsOneWidget);
     expect(find.text('CSV with payments'), findsNothing);
+  });
+
+  testWidgets('a viewer who may not see sales reads no amount, not a 0', (
+    tester,
+  ) async {
+    await _pump(tester, _content(), showsSales: false);
+    expect(find.text('Ticket sales'), findsNothing);
+    expect(find.text('from 24 payments'), findsNothing);
+    expect(find.text('9'), findsOneWidget);
   });
 
   testWidgets('without matches, a next event or more reviews those parts '

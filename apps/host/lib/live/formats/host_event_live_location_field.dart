@@ -90,10 +90,9 @@ class _HostEventLiveLocationFieldState
           title: l10n.hostEventLiveLocationTitle,
           support: l10n.hostEventLiveLocationBody,
           value: _sharing,
-          onChanged: _pending
-              ? null
-              : (sharing) =>
-                    unawaited(sharing ? _startSharing() : _stopSharing()),
+          busy: _pending,
+          onChanged: (sharing) =>
+              unawaited(sharing ? _startSharing() : _stopSharing()),
         ),
       ],
     );

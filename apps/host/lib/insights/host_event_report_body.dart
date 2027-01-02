@@ -26,6 +26,7 @@ class HostEventReportBody extends StatelessWidget {
     this.onReview,
     required this.onInviteAll,
     required this.onChoose,
+    this.showsSales = true,
     this.downloads = HostEventReportDownload.values,
     required this.onDownload,
     this.downloadError,
@@ -43,6 +44,10 @@ class HostEventReportBody extends StatelessWidget {
   final ValueChanged<Review>? onReview;
   final VoidCallback onInviteAll;
   final VoidCallback onChoose;
+
+  /// This viewer may see what tickets sold for. The server leaves the amount
+  /// out for anyone else, and a 0 would say nothing was sold.
+  final bool showsSales;
 
   /// The exports this viewer may have, in the order shown.
   final List<HostEventReportDownload> downloads;
@@ -97,7 +102,7 @@ class HostEventReportBody extends StatelessWidget {
         final next = state.nextEvent;
         final coach = state.coach;
         return [
-          _HostEventReportStats(state: state),
+          _HostEventReportStats(state: state, showsSales: showsSales),
           if (next != null && came != null && came > 0)
             CatchSurface(
               key: const ValueKey<String>('host-event-report-bring-back'),
@@ -263,9 +268,10 @@ class HostEventReportBody extends StatelessWidget {
 
 /// The four stats: Came, Ticket sales, New faces and Rating.
 class _HostEventReportStats extends StatelessWidget {
-  const _HostEventReportStats({required this.state});
+  const _HostEventReportStats({required this.state, required this.showsSales});
 
   final HostEventReportState state;
+  final bool showsSales;
 
   @override
   Widget build(BuildContext context) {
@@ -287,19 +293,20 @@ class _HostEventReportStats extends StatelessWidget {
               ? CatchMetricTileTone.success
               : CatchMetricTileTone.secondary,
         ),
-        HostAnalyticsMetricTile(
-          label: l10n.hostTodayStatTicketSales,
-          value: state.ticketSalesMinor,
-          currencyCode: state.currencyCode,
-          figure: HostAnalyticsFigure.money,
-          note: payments != null && payments > 0
-              ? l10n.hostEventReportPayments(count: payments)
-              : state.event.isFree
-              ? l10n.hostEventReportFree
-              : state.ticketSalesMinor == null
-              ? l10n.hostEventReportNoFigure
-              : null,
-        ),
+        if (showsSales)
+          HostAnalyticsMetricTile(
+            label: l10n.hostTodayStatTicketSales,
+            value: state.ticketSalesMinor,
+            currencyCode: state.currencyCode,
+            figure: HostAnalyticsFigure.money,
+            note: payments != null && payments > 0
+                ? l10n.hostEventReportPayments(count: payments)
+                : state.event.isFree
+                ? l10n.hostEventReportFree
+                : state.ticketSalesMinor == null
+                ? l10n.hostEventReportNoFigure
+                : null,
+          ),
         HostAnalyticsMetricTile(
           label: l10n.hostTodayCountNewFaces,
           value: state.newFaces,

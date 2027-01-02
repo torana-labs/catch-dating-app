@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:catch_host_app/live/matches/matches_decision.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,14 +47,13 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
                 ],
                 onChanged: (court) => setState(() => _court = court),
               ),
-            CatchPickerField(
+            CatchTimeField(
               key: const ValueKey<String>('host-matches-not-before'),
               label: l10n.hostMatchesNotBefore,
-              text: AppTimeFormatters.time(
-                _startsAt ?? contest.startsAt ?? board.startsAt,
-              ),
-              icon: CatchIcons.time,
-              onOpen: () => unawaited(_pickTime()),
+              value: TimeOfDay.fromDateTime(_from),
+              onChanged: (time) {
+                if (time != null) setState(() => _startsAt = _nearest(time));
+              },
             ),
           ],
         ),
@@ -101,28 +97,25 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
     );
   }
 
-  Future<void> _pickTime() async {
-    final from = _startsAt ?? widget.contest.startsAt ?? widget.board.startsAt;
-    final picked = await showCatchTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(from),
-      title: context.l10n.hostMatchesNotBefore,
-    );
-    if (picked == null || !mounted) return;
-    // The nearest such time: an event can run past midnight.
-    var at = DateTime(
+  DateTime get _from =>
+      _startsAt ?? widget.contest.startsAt ?? widget.board.startsAt;
+
+  /// The nearest such [time]: an event can run past midnight.
+  DateTime _nearest(TimeOfDay time) {
+    final from = _from;
+    final at = DateTime(
       from.year,
       from.month,
       from.day,
-      picked.hour,
-      picked.minute,
+      time.hour,
+      time.minute,
     );
-    if (at.difference(from).inHours > 12) {
-      at = DateTime(at.year, at.month, at.day - 1, at.hour, at.minute);
-    } else if (from.difference(at).inHours > 12) {
-      at = DateTime(at.year, at.month, at.day + 1, at.hour, at.minute);
-    }
-    setState(() => _startsAt = at);
+    final days = at.difference(from).inHours > 12
+        ? -1
+        : from.difference(at).inHours > 12
+        ? 1
+        : 0;
+    return DateTime(at.year, at.month, at.day + days, at.hour, at.minute);
   }
 
   void _pop(HostMatchesDecision decision) =>
