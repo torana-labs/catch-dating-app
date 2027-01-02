@@ -286,6 +286,7 @@ void main() {
     await tester.tapAt(tester.getCenter(choice));
     await tester.pump();
     expect(probe.writes.invitations, isEmpty);
+    expect(tester.widget<CatchChoiceRow>(choice).onTap, isNull);
 
     probe.writes.cancel.completeError(StateError('offline'));
     await pumpFeatureUi(tester);

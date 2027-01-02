@@ -299,6 +299,7 @@ class EventChatController extends _$EventChatController {
         return;
       }
       _rememberTypingRevision(result.ownTypingRevision);
+      _earlierAsked = false;
       state = AsyncData(_marked(result));
       unawaited(_syncTyping());
     } on Object catch (error, stack) {
@@ -448,18 +449,19 @@ class EventChatController extends _$EventChatController {
       if (!_current(uid, generation)) return false;
       _writing = null;
       _failure = error;
-      if (_earlierAsked) {
-        // Nothing reads the chat again now, so the next tap asks for them.
-        _earlierAsked = false;
-        _pageCount--;
-      }
       // Leaving the page took the messages away; coming back reads them.
       if (!_foreground) return false;
       final shown = state.asData?.value;
       if (shown != null) state = AsyncData(_marked(shown));
       // A refusal can mean the chat changed meanwhile. Without a connection
       // there is nothing to read, and the chat stays as it is.
-      if (shown == null || error is! NetworkException) unawaited(refresh());
+      if (shown == null || error is! NetworkException) {
+        unawaited(refresh());
+      } else if (_earlierAsked) {
+        // Nothing reads the chat again now, so the next tap asks for them.
+        _earlierAsked = false;
+        _pageCount--;
+      }
       return false;
     }
   }

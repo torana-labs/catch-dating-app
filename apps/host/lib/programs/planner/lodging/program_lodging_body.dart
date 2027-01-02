@@ -114,7 +114,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
   }
 
   Future<void> _select(ProgramLodgingBoardParty party) async {
-    if (_pending || !party.canMove || widget.state.locked) return;
+    if (_moving || !party.canMove || widget.state.locked) return;
     final epoch = ++_epoch;
     final proposalId = _proposal.id;
     setState(() {

@@ -18,7 +18,11 @@ import '../planner_test_pump.dart';
 
 /// Two hotels: `unit` (party) and an empty `unit3` on the first hotel's
 /// floor, `unit2` (party2, checked in) at the second hotel.
-ProgramLodgingReview _review({String? proposalId, bool unplaced = false}) {
+ProgramLodgingReview _review({
+  String? proposalId,
+  bool unplaced = false,
+  bool movableSecond = false,
+}) {
   final json =
       jsonDecode(jsonEncode(lodgingTwoHotelReviewJson()))
           as Map<String, Object?>;
@@ -45,7 +49,7 @@ ProgramLodgingReview _review({String? proposalId, bool unplaced = false}) {
     'partyId': 'party2',
     'inventoryId': 'unit2',
     'locked': false,
-    'checkedIn': true,
+    'checkedIn': !movableSecond,
   });
   final configuration = context['configuration']! as Map<String, Object?>;
   (configuration['labels']! as List<Object?>).add({
@@ -247,6 +251,31 @@ void main() {
     await pumpFeatureUi(tester);
     expect(_key('host-programme-lodging-move'), findsNothing);
     expect(_room(tester, 'unit3').onTap, isNull);
+  });
+
+  testWidgets('another group can be picked while the first one is looked up', (
+    tester,
+  ) async {
+    final answers = <String, Completer<List<ProgramLodgingDestination>>>{};
+    final review = _review(movableSecond: true);
+    await pumpPlannerBody(
+      tester,
+      _body(
+        review,
+        onPreview: (_, party) => (answers[party] = Completer()).future,
+      ),
+      size: plannerDesktop,
+    );
+    await _tap(tester, _key('host-programme-lodging-party-party'));
+    await _tap(tester, _key('host-programme-lodging-party-party2'));
+    expect(answers.keys, ['party', 'party2']);
+    answers['party']!.complete(_options);
+    await pumpFeatureUi(tester);
+    expect(_party(tester, 'party2').selected, isTrue);
+    expect(_room(tester, 'unit3').onTap, isNull, reason: 'not its rooms');
+    answers['party2']!.complete(_options);
+    await pumpFeatureUi(tester);
+    expect(_room(tester, 'unit3').onTap, isNotNull);
   });
 
   testWidgets('a rebuild cannot overlap an unfinished move', (tester) async {

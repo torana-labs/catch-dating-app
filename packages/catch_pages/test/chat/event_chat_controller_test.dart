@@ -437,6 +437,46 @@ void main() {
   );
 
   test(
+    'earlier messages asked for while a message is refused still come',
+    () async {
+      repository.currentPage = page('Newest', cursor: 3, sequence: 3);
+      repository.history[3] = page('Older', cursor: 2, sequence: 2);
+      repository.history[2] = page('Oldest');
+      List<String?> shown() => [
+        for (final message in container.read(provider).requireValue.messages)
+          message.text,
+      ];
+      Future<bool> send(String text) =>
+          container.read(provider.notifier).send(text, reviewedUid: 'person');
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+
+      // A refusal reads the chat again, with the page asked for.
+      var sent = send('Hello');
+      await controller.loadEarlier();
+      repository.sends.last.$4.completeError(StateError('refused'));
+      expect(await sent, isFalse);
+      await flushTestEventQueue();
+      expect(shown(), ['Newest', 'Older']);
+
+      // A signal meanwhile brings the page; being offline does not take it.
+      sent = send('Hello again');
+      await controller.loadEarlier();
+      signals
+        ..emit(message: 4)
+        ..emit(message: 5);
+      await flushTestEventQueue();
+      expect(shown(), ['Newest', 'Older', 'Oldest']);
+      repository.sends.last.$4.completeError(
+        const NetworkException('offline', 'No connection'),
+      );
+      expect(await sent, isFalse);
+      await controller.refresh();
+      expect(shown(), ['Newest', 'Older', 'Oldest']);
+    },
+  );
+
+  test(
     'in-flight typing start is followed by stop with acknowledged revision',
     () async {
       await container.read(provider.future);

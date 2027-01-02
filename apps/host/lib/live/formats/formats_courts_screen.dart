@@ -92,6 +92,7 @@ class _HostFormatsCourtsScreenState
             rotating: rotate.isPending,
             rotateError: failedMutationError(rotate),
             editError: _editError,
+            editorWaits: _editorWaits,
             onRotate: () => unawaited(_rotate(state)),
             onEditRotations: () => unawaited(_editRotations()),
             onSetUp: _openSetup,
@@ -126,12 +127,13 @@ class _HostFormatsCourtsScreenState
     // that round is on the board, and only once however often it was asked.
     if (_rotation case final rotation?) {
       if (_editorWaits) return;
-      _editorWaits = true;
+      setState(() => _editorWaits = true);
       final sent = await rotation;
-      _editorWaits = false;
-      if (!sent) return;
+      if (!mounted) return;
+      setState(() => _editorWaits = false);
+      // Who went on to another page meanwhile is not called back.
+      if (!sent || ModalRoute.of(context)?.isCurrent == false) return;
     }
-    if (!mounted) return;
     final state = ref.read(hostFormatsCourtsControllerProvider(event));
     final List<EventSuccessAssignment> assignments;
     final List<PublicProfile> profiles;
@@ -215,7 +217,7 @@ class _HostFormatsCourtsScreenState
     setState(() => _editError = null);
     final rotation = _rotation = _sendRound(state);
     await rotation;
-    _rotation = null;
+    if (identical(_rotation, rotation)) _rotation = null;
   }
 
   Future<bool> _sendRound(HostFormatsCourtsState state) async {

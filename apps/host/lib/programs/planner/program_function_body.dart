@@ -114,6 +114,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                   // guests.
                   onTap:
                       cancelled ||
+                          canceling ||
                           option == HostProgramInvitation.handPicked &&
                               state.guests == null
                       ? null

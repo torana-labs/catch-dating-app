@@ -54,6 +54,9 @@ class _HostProgramFunctionScreenState
   HostProgramInvitation? _saved;
   bool _canceling = false;
 
+  /// The revision the function was canceled in; 0 if it was not.
+  int _canceled = 0;
+
   /// Why the last change did not go through, and which one it was: the
   /// invitation picked, or null for canceling.
   ({HostProgramInvitation? picked, String why})? _failed;
@@ -101,12 +104,10 @@ class _HostProgramFunctionScreenState
               : (function?.revision ?? 0) < _revision
               ? _saved
               : null,
-          canceling: _canceling,
+          // Until the page has it too, a canceled function is still going.
+          canceling: _canceling || (function?.revision ?? 0) < _canceled,
           failed: _failed,
-          // Once it is canceled nobody is invited, so there is nothing to change.
-          onInvitation: (invitation) {
-            if (!_canceling) unawaited(_invite(state, invitation));
-          },
+          onInvitation: (invitation) => unawaited(_invite(state, invitation)),
           onOpenDoor: () => context.pushNamed(
             Routes.hostWorkDoorScreen.name,
             pathParameters: {
@@ -208,7 +209,7 @@ class _HostProgramFunctionScreenState
     );
     if (confirmed != true || !mounted) return;
     setState(() => _canceling = true);
-    await _change(
+    final canceled = await _change(
       'cancel a programme function',
       action: 'cancel',
       (controller) => controller.upsertFunction(
@@ -222,6 +223,10 @@ class _HostProgramFunctionScreenState
         status: 'cancelled',
       ),
     );
-    if (mounted) setState(() => _canceling = false);
+    if (!mounted) return;
+    setState(() {
+      _canceling = false;
+      if (canceled) _canceled = _revision;
+    });
   }
 }

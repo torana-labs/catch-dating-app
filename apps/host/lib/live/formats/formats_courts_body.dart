@@ -24,6 +24,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
     this.onEditRotations,
     this.rotateError,
     this.editError,
+    this.editorWaits = false,
   });
 
   final HostFormatsCourtsState state;
@@ -39,6 +40,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
 
   /// Moves players between rounds by hand; null hides Edit rotations.
   final VoidCallback? onEditRotations;
+
+  /// Edit rotations was asked for while a round is being sent.
+  final bool editorWaits;
 
   /// Why the last round was not sent, and why the rotations did not open.
   final Object? rotateError;
@@ -93,6 +97,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
             final edit? => CatchSectionAction(
               label:
                   l10n.eventSuccessEventSuccessHostOverridesLabelEditRotations,
+              busy: editorWaits,
               onPressed: edit,
             ),
             null => null,
