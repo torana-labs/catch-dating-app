@@ -30,6 +30,15 @@ type QueueErasure = (
  * not import. wiring/accountDeletion.ts passes the deployed ones.
  */
 export interface AccountDeletionContextSteps {
+  /**
+   * Bookings: cancels and refunds the account's upcoming bookings by each
+   * event's rules. Throws, for the person to read, when one cannot be.
+   */
+  cancelUpcomingBookings: (params: {
+    db: FirebaseFirestore.Firestore;
+    uid: string;
+    nowMillis: number;
+  }) => Promise<void>;
   /** Bookings: releases the account's seats, event by event. */
   deleteEventParticipations: (params: {
     db: FirebaseFirestore.Firestore;
@@ -127,7 +136,8 @@ export async function requestAccountDeletionHandler(
   const uid = requireAuth(request);
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, uid, "requestAccountDeletion", {
-    maxRequests: 3, windowMs: 60 * 60 * 1000,
+    // A refused deletion may be tried again once its cause is settled.
+    maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
 
   await deps.assertMayAsk?.({db, uid, nowMillis: Date.now()});
@@ -144,6 +154,10 @@ export async function requestAccountDeletionHandler(
     await deleteAuthUserIfPresent(deps.auth(), uid);
     return {deleted: true};
   }
+  // First of all, while a refusal still leaves the account as it was.
+  const cancelBookings = () => deps.contextSteps.cancelUpcomingBookings({db,
+    uid, nowMillis: Date.now()});
+  await cancelBookings();
   await deletedUserRef.set({
     uid,
     deletedAt: existingTombstone.data()?.deletedAt ?? now,
@@ -151,6 +165,9 @@ export async function requestAccountDeletionHandler(
     updatedAt: now,
     retainedFor: ["safety", "payments", "fraud"],
   }, {merge: true});
+  // From here the account can book nothing new; this takes what it booked
+  // while the first pass ran.
+  await cancelBookings();
 
   const userSnap = await db.collection("users").doc(uid).get();
   const userData = userSnap.data() ?? {};
