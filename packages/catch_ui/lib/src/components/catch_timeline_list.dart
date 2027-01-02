@@ -2,7 +2,6 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
-import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
@@ -68,51 +67,49 @@ class CatchTimelineList extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (index, step) in steps.indexed)
-          CatchTimelineStepScope(
+          CatchIndexRow(
             joinsNext: index < steps.length - 1,
-            child: CatchIndexRow(
-              title: step.title,
-              titleMaxLines: 12,
-              time: step.time,
-              // Unlike a subtitle, this line wraps and is never cut.
-              meta: step.subtitle,
-              leading: switch (step.status) {
-                CatchSectionStepStatus.done => const CatchMarker(
-                  tone: CatchMarkerTone.muted,
-                ),
-                CatchSectionStepStatus.current => CatchMarker(
-                  tone: switch (step.tone) {
-                    CatchSectionStepTone.neutral => CatchMarkerTone.ink,
-                    CatchSectionStepTone.warning => CatchMarkerTone.warning,
-                  },
-                ),
-                CatchSectionStepStatus.next => const CatchMarker(
-                  variant: CatchMarkerVariant.ring,
-                ),
-              },
-              emphasis: step.status == CatchSectionStepStatus.done
-                  ? CatchIndexRowEmphasis.done
-                  : CatchIndexRowEmphasis.regular,
-              semanticLabel: [
-                if (started)
-                  '${switch (step.status) {
-                    CatchSectionStepStatus.done => words.stepDone,
-                    CatchSectionStepStatus.current => words.stepNow,
-                    CatchSectionStepStatus.next => words.stepNext,
-                  }}: ${step.title}'
-                else
-                  step.title,
-                ?step.time,
-                ?step.subtitle,
-                ?step.meta,
-              ].join(', '),
-              onTap: step.onTap,
-              end: step.meta != null
-                  ? CatchRowEnd.value(step.meta)
-                  : step.onTap == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
-            ),
+            title: step.title,
+            titleMaxLines: 12,
+            time: step.time,
+            // Unlike a subtitle, this line wraps and is never cut.
+            meta: step.subtitle,
+            leading: switch (step.status) {
+              CatchSectionStepStatus.done => const CatchMarker(
+                tone: CatchMarkerTone.muted,
+              ),
+              CatchSectionStepStatus.current => CatchMarker(
+                tone: switch (step.tone) {
+                  CatchSectionStepTone.neutral => CatchMarkerTone.ink,
+                  CatchSectionStepTone.warning => CatchMarkerTone.warning,
+                },
+              ),
+              CatchSectionStepStatus.next => const CatchMarker(
+                variant: CatchMarkerVariant.ring,
+              ),
+            },
+            emphasis: step.status == CatchSectionStepStatus.done
+                ? CatchIndexRowEmphasis.done
+                : CatchIndexRowEmphasis.regular,
+            semanticLabel: [
+              if (started)
+                '${switch (step.status) {
+                  CatchSectionStepStatus.done => words.stepDone,
+                  CatchSectionStepStatus.current => words.stepNow,
+                  CatchSectionStepStatus.next => words.stepNext,
+                }}: ${step.title}'
+              else
+                step.title,
+              ?step.time,
+              ?step.subtitle,
+              ?step.meta,
+            ].join(', '),
+            onTap: step.onTap,
+            end: step.meta != null
+                ? CatchRowEnd.value(step.meta)
+                : step.onTap == null
+                ? const CatchRowEnd.none()
+                : const CatchRowEnd.opens(),
           ),
       ],
     );

@@ -859,7 +859,7 @@
     {
       "id": "DS-EVENT-DETAIL-003",
       "status": "closed",
-      "nextAction": "Host lookup, companion plan lookup, Cross Paths consent, booking dock mode, body section visibility, invite-loop visibility, host-app bottom-nav visibility, and social/review access now map through provider-free EventDetailHostState, EventDetailCompanionState, CrossPathsEventConsentSectionState, EventDetailBookingDockState, EventDetailSectionVisibilityState, and EventDetailSocialState."
+      "nextAction": "Host lookup, companion plan lookup, Cross Paths consent, booking dock mode, body section visibility, invite-loop visibility, host-app bottom-nav visibility, and social/review access now map through provider-free EventDetailHostState, CrossPathsEventConsentSectionState, EventDetailBookingDockState, EventDetailSectionVisibilityState, and EventDetailSocialState."
     },
     {
       "id": "DS-EVENT-DETAIL-004",

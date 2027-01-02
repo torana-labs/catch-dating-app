@@ -27,8 +27,7 @@ const productionDartRoots = ["lib", ...pagesPackageRoots(fromRepo()), "packages/
   "apps/consumer/lib", "apps/host/lib"];
 /** Shared code that only ever runs for a guest: messaging a host, paying, a match. */
 const guestOnlyLinks = {
-  "packages/catch_pages/lib/event/event_detail_dock.dart": ["paymentConfirmationScreen", "dashboardScreen"],
-  "packages/catch_pages/lib/event/event_detail_screen.dart": ["eventSuccessCompanionScreen"],
+  "packages/catch_pages/lib/event/event_detail_dock.dart": ["paymentConfirmationScreen", "dashboardScreen", "eventRecapScreen", "eventSuccessCompanionScreen"],
   "packages/catch_pages/lib/event/event_detail_screen_actions.dart": ["chatScreen"],
   "packages/catch_pages/lib/inbox/match_celebration_controller.dart": ["chatScreen"],
   "packages/catch_pages/lib/organizer/organizer_detail_screen.dart": ["chatScreen"],

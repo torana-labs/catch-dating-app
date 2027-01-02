@@ -29,19 +29,12 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  static const dateTile = LintCode(
-    'catch_index_row_keeps_its_date_tile',
-    'Without a date this row loses its tile, and its title no longer lines up with the others. Pass CatchIndexRowDate.none with an icon instead of null.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
   @override
   bool get canUseParsedResult => false;
   @override
   List<DiagnosticCode> get diagnosticCodes => const [
     internalGeometry,
     sectionMargin,
-    dateTile,
   ];
   @override
   void registerNodeProcessors(
@@ -114,33 +107,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
     final element = node.constructorName.element;
     checkInternal(node, element);
     if (isUi(element, 'CatchSection')) _checkSectionMargin(node);
-    if (isUi(element, 'CatchIndexRow')) _checkDateTile(node);
-  }
-
-  /// A row whose tile comes and goes with its date moves its title.
-  void _checkDateTile(InstanceCreationExpression node) {
-    for (final argument in node.argumentList.arguments) {
-      if (argument is! NamedArgument || argument.name.lexeme != 'date') {
-        continue;
-      }
-      final date = argument.argumentExpression;
-      final branches = switch (date) {
-        ConditionalExpression(:final thenExpression, :final elseExpression) => [
-          thenExpression,
-          elseExpression,
-        ],
-        SwitchExpression(:final cases) => [
-          for (final branch in cases) branch.expression,
-        ],
-        _ => const <Expression>[],
-      };
-      if (branches.any((branch) => branch is NullLiteral)) {
-        rule.reportAtNode(
-          date,
-          diagnosticCode: CatchRowOwnershipRules.dateTile,
-        );
-      }
-    }
   }
 
   /// A section starts on the edge its page body, sheet or tile set. Side

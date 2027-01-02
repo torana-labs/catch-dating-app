@@ -584,11 +584,10 @@ Widget catchAnswerInputContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'row-end',
-        child: CatchIndexRow(
-          title: 'Meera Joshi',
-          subtitle: 'Booked on Tuesday',
-          onTap: null,
-          end: CatchRowEndAnswer(
+        child: CatchPersonRow(
+          name: 'Meera Joshi',
+          support: 'Booked on Tuesday',
+          action: CatchRowEndAnswer(
             options: replies,
             value: 'yes',
             onChanged: answer,

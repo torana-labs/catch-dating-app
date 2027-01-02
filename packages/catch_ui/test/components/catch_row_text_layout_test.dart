@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
@@ -28,16 +30,13 @@ CatchIndexRow _row(
   String title, {
   String? subtitle,
   String? value,
-  String? detail,
   IconData? icon,
 }) => CatchIndexRow(
   title: title,
   subtitle: subtitle,
   icon: icon,
   onTap: () {},
-  end: value == null
-      ? const CatchRowEnd.opens()
-      : CatchRowEnd.value(value, detail: detail),
+  end: value == null ? const CatchRowEnd.opens() : CatchRowEnd.value(value),
 );
 
 double _size(WidgetTester tester, String text) =>
@@ -68,20 +67,6 @@ void main() {
       moreOrLessEquals(title.center.dy, epsilon: 0.5),
     );
     expect(tester.getRect(find.byType(CatchDisclosureIcon)).right, _end);
-  }, variant: _iPhone);
-
-  testWidgets('a detail ends the second line, not a third', (tester) async {
-    await _pump(
-      tester,
-      _row('Dinner', subtitle: '14 booked', value: 'Full', detail: '4 wait'),
-    );
-    expect(
-      tester.getRect(find.text('4 wait')).top,
-      moreOrLessEquals(
-        tester.getRect(find.text('14 booked')).top,
-        epsilon: 0.5,
-      ),
-    );
   }, variant: _iPhone);
 
   testWidgets('a value drops before it wraps its title', (tester) async {

@@ -89,6 +89,7 @@ class CatchMessageList<T> extends StatelessWidget {
     final header = this.header;
     final gutter = CatchRootScope.gutterOf(context);
     final count = messages.length;
+    final gutter = CatchRootScope.gutterOf(context);
     return ListView.builder(
       key: storageKey,
       controller: controller,
