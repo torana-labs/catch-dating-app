@@ -23,7 +23,7 @@ enum CatchPaneLayoutMode { listDetail, feed, editor, operations }
 /// 360, live cap 1040.
 ///
 /// - editor: the form in the 600 px lane with the 320 px preview on its right
-///   and the step list on its left from 960 px; below that the form alone,
+///   and the step list on its left from 920 px; below that the form alone,
 ///   since the top bar's step carries the position.
 /// - operations: the live console capped at 1040 px, with the 360 px live
 ///   pane beside it from 960 px.
@@ -55,7 +55,9 @@ class CatchPaneLayout extends StatelessWidget {
   static double splitWidthOf(CatchPaneLayoutMode pattern) => switch (pattern) {
     CatchPaneLayoutMode.listDetail => 600,
     CatchPaneLayoutMode.feed => 960,
-    CatchPaneLayoutMode.editor => 960,
+    // A form of 320 between the steps and the preview. It stands inside the
+    // page's own sides, so a window of 1,024 shows all three.
+    CatchPaneLayoutMode.editor => 920,
     CatchPaneLayoutMode.operations => 960,
   };
 

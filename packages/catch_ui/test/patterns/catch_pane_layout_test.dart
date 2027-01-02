@@ -124,6 +124,15 @@ void main() {
     expect(preview.width, 320);
     expect(steps.right, lessThan(form.left));
     expect(form.right, lessThan(preview.left));
+    // What a window leaves between the page's sides.
+    for (final window in [1023.0, 1024.0, 1100.0]) {
+      await tester.pumpWidget(editor(window - 2 * 48));
+      expect(find.byKey(const ValueKey('preview')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('form'))).width,
+        window - 2 * 48 - 600,
+      );
+    }
     await tester.pumpWidget(editor(900));
     expect(find.byKey(const ValueKey('preview')), findsNothing);
     expect(find.byKey(const ValueKey('steps')), findsNothing);

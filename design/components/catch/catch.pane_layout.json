@@ -14,7 +14,7 @@
     "ListDetailLayout",
     "WorkspaceLayout"
   ],
-  "summary": "One layout for workspace screens: list-detail (a 360px list and the detail), feed (with a 360px side pane, 40px apart; its panes take their content's height, and the side column stacks under the main one 24px apart when narrow), editor (the 600px form lane with a 320px preview and the step list from 960px) and operations (capped at 1040px with a 360px live pane from 960px), measured on the layout's own width. The web adds queue (a table and a 440/480px inspector that replaces it when narrow), reading and wide-table.",
+  "summary": "One layout for workspace screens: list-detail (a 360px list and the detail), feed (with a 360px side pane, 40px apart; its panes take their content's height, and the side column stacks under the main one 24px apart when narrow), editor (the 600px form lane with a 320px preview and the step list from 920px) and operations (capped at 1040px with a 360px live pane from 960px), measured on the layout's own width. The web adds queue (a table and a 440/480px inspector that replaces it when narrow), reading and wide-table.",
   "dart": {
     "symbol": "CatchPaneLayout",
     "file": "packages/catch_ui/lib/src/patterns/catch_pane_layout.dart",
