@@ -50,13 +50,9 @@ class PaymentConfirmationScreen extends ConsumerWidget {
       builder: (context, event) {
         if (event == null) {
           // Nothing failed: the event is not there any more.
-          return CatchRoot(
-            child: CatchScreen(
-              topBar: const CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                back: CatchTopBarBack(),
-              ),
-              body: CatchEmptyState(
+          return PaymentConfirmationLoadingScreen(
+            data: CatchData.empty(
+              CatchEmptyState(
                 icon: CatchIcons.eventUnavailable,
                 title: context
                     .l10n
