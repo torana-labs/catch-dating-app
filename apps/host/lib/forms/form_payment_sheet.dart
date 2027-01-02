@@ -2,9 +2,33 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_labels.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+
+/// Opens [payment] in [HostFormPaymentSheet]. Answers with the response to
+/// open, when [opensResponse] and the host asks for it.
+Future<String?> showHostFormPayment(
+  BuildContext context,
+  HostFormPaymentRecord payment, {
+  required Future<void> Function(String text) copyText,
+  bool opensResponse = false,
+}) => showCatchBottomSheet<String>(
+  context: context,
+  builder: (context) => HostFormPaymentSheet(
+    payment: payment,
+    onOpenResponse: opensResponse && payment.responseId != null
+        ? () => Navigator.of(context).pop(payment.responseId)
+        : null,
+    onCopy: (text) async {
+      await copyText(text);
+      if (context.mounted) {
+        showCatchNotice(context, context.l10n.hostOnboardingDoneCopied);
+      }
+    },
+  ),
+);
 
 /// One fee payment: what its status means, test-mode help, the amount and
 /// any refund, when it started, changed, was captured and was submitted,

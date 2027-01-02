@@ -8,7 +8,6 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -93,23 +92,11 @@ class _HostFormPaymentsScreenState
   }
 
   Future<void> _open(HostFormPaymentRecord payment) async {
-    final responseId = await showCatchBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => HostFormPaymentSheet(
-        payment: payment,
-        onOpenResponse: payment.responseId == null
-            ? null
-            : () => Navigator.of(sheetContext).pop(payment.responseId),
-        onCopy: (text) async {
-          await ref.read(clipboardControllerProvider).copyText(text);
-          if (sheetContext.mounted) {
-            showCatchNotice(
-              sheetContext,
-              sheetContext.l10n.hostOnboardingDoneCopied,
-            );
-          }
-        },
-      ),
+    final responseId = await showHostFormPayment(
+      context,
+      payment,
+      copyText: ref.read(clipboardControllerProvider).copyText,
+      opensResponse: true,
     );
     if (responseId == null || !mounted) return;
     await context.pushNamed(

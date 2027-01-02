@@ -172,22 +172,10 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           ? null
           : (action) => _decideMembership(detail, action),
       onOpenPayment: switch (detail?.response?.payment) {
-        final payment? => () => showCatchBottomSheet<void>(
-          context: context,
-          builder: (sheetContext) => HostFormPaymentSheet(
-            payment: payment,
-            onOpenResponse: null,
-            onCopy: (text) async {
-              // provider-graph: ownership-widget-async:_HostResponseScreenState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copies a payment's number through the platform's clipboard controller and says so. Nothing is kept.
-              await ref.read(clipboardControllerProvider).copyText(text);
-              if (sheetContext.mounted) {
-                showCatchNotice(
-                  sheetContext,
-                  sheetContext.l10n.hostOnboardingDoneCopied,
-                );
-              }
-            },
-          ),
+        final payment? => () => showHostFormPayment(
+          context,
+          payment,
+          copyText: ref.read(clipboardControllerProvider).copyText,
         ),
         null => null,
       },
