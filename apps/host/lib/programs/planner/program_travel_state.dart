@@ -222,7 +222,8 @@ class HostProgramTravelState {
 
   /// People landing on [day] in six two-hour windows from 8 AM (earlier
   /// landings count in the first, later ones in the last), as (window
-  /// start hour, people).
+  /// start hour, people). Those before the first landing and after the last
+  /// are left out.
   List<(int, int)> windows(DateTime day) {
     final counts = <int, int>{
       for (var hour = 8; hour <= 18; hour += 2) hour: 0,
@@ -238,7 +239,15 @@ class HostProgramTravelState {
       final hour = (at.hour.clamp(8, 19) ~/ 2) * 2;
       counts[hour] = (counts[hour] ?? 0) + row.passengers;
     }
-    return [for (final entry in counts.entries) (entry.key, entry.value)];
+    final busy = [
+      for (final MapEntry(:key, :value) in counts.entries)
+        if (value > 0) key,
+    ];
+    return [
+      for (final MapEntry(:key, :value) in counts.entries)
+        if (busy.isNotEmpty && key >= busy.first && key <= busy.last)
+          (key, value),
+    ];
   }
 }
 
@@ -252,10 +261,17 @@ final hostProgramTravelSample = HostProgramTravelState(
     generatedAt: DateTime(2026),
     vehicleClasses: const [],
     rows: [
-      for (var day = 1; day <= 3; day++)
+      // Three times on the first day, which the chart sets side by side.
+      for (final (row, (day, hour)) in const [
+        (1, 10),
+        (1, 12),
+        (1, 14),
+        (2, 12),
+        (3, 12),
+      ].indexed)
         ArrivalsRosterRow(
-          legId: '$day',
-          guestId: '$day',
+          legId: '$row',
+          guestId: '$row',
           partyId: null,
           guestDisplayName: CatchSkeleton.samplePersonName,
           partyLabel: null,
@@ -266,7 +282,7 @@ final hostProgramTravelSample = HostProgramTravelState(
           originIata: null,
           arrivalTerminal: null,
           flightStatus: TravelLegFlightStatus.scheduled,
-          curbAt: DateTime(2026, 1, day, 12),
+          curbAt: DateTime(2026, 1, day, hour),
           curbSource: null,
           unavailableReason: null,
           readiness: TravelLegReadiness.expected,

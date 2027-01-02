@@ -211,6 +211,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => null,
         };
     if (page != null && page.organizer.organizerId != widget.organizerId) {
+      // Not this organizer's event.
     } else if (page != null && event == null) {
       // A draft: the page as publishing would show it, with nothing to book,
       // share or map yet.

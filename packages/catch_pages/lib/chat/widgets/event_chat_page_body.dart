@@ -226,7 +226,9 @@ class EventChatPageBody extends StatelessWidget {
         ),
         if (typing.isNotEmpty)
           CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
+            padding: EdgeInsets.symmetric(
+              horizontal: CatchRootScope.gutterOf(context),
+            ),
             child: CatchText(
               l.eventChatTyping(names: typing),
               variant: CatchTextVariant.bodyMeta,
@@ -242,6 +244,8 @@ class EventChatPageBody extends StatelessWidget {
         if (refused != null)
           CatchPageBody(
             padding: CatchInsets.pageHorizontal.copyWith(
+              left: CatchRootScope.gutterOf(context),
+              right: CatchRootScope.gutterOf(context),
               bottom: CatchSpacing.s2,
             ),
             child: refused,

@@ -175,7 +175,7 @@ void main() {
       await pumpRoom(tester, fixture(roomStatus: room), draft, scroll);
       expect(find.text('This chat has closed'), findsOneWidget);
       expect(find.text('The chat is not open yet'), findsNothing);
-      expect(find.textContaining('can open a group chat'), findsNothing);
+      expect(find.textContaining('can open an event chat'), findsNothing);
     });
   }
   for (final room in [
@@ -208,7 +208,7 @@ void main() {
             : findsNothing,
       );
       if (room == 'paused') {
-        expect(find.textContaining('Posting is paused'), findsOneWidget);
+        expect(find.textContaining('Messages are paused'), findsOneWidget);
       }
       if (room == 'announcementsOnly') {
         expect(find.textContaining('Only hosts can post'), findsOneWidget);

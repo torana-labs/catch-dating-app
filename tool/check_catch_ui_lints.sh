@@ -1481,10 +1481,7 @@ Widget sliver() => SliverPadding(padding: const EdgeInsets.all(16),
   sliver: SliverToBoxAdapter(child: ui.CatchSection(children: const [])));
 Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
-expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
 
@@ -1497,14 +1494,11 @@ Widget rows() => ui.CatchSection(children: const [ui.CatchFactRow(label: 'Someon
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
-expect_probe exact catch_index_row_keeps_its_date_tile 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only
 # fixture path these rules place, so the UI fixtures above stay out of them.

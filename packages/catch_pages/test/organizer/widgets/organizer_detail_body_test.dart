@@ -329,10 +329,10 @@ void main() {
     );
 
     final rows = tester
-        .widgetList<CatchIndexRow>(
+        .widgetList<CatchLinkRow>(
           find.descendant(
             of: find.byType(OrganizerLinksSection),
-            matching: find.byType(CatchIndexRow),
+            matching: find.byType(CatchLinkRow),
           ),
         )
         .map((row) => row.title)
@@ -344,8 +344,8 @@ void main() {
 
     expect(
       tester
-          .widget<CatchIndexRow>(
-            find.widgetWithText(CatchIndexRow, 'Follow our Instagram'),
+          .widget<CatchLinkRow>(
+            find.widgetWithText(CatchLinkRow, 'Follow our Instagram'),
           )
           .icon,
       CatchIcons.link,

@@ -81,8 +81,6 @@ class OrganizerMessagingState {
   /// The organizer's own, which a typed number starts from.
   final String dialCode;
 
-  bool get busy => running != null || sendingTest;
-
   HostWhatsappConnection? get connection =>
       setup?.connection?.status == 'disconnected' ? null : setup?.connection;
 

@@ -73,8 +73,9 @@ class OnboardingPhotosBody extends ConsumerWidget {
   }
 }
 
-/// Where a visit that is left unfinished goes: back to what the person was doing, or Home when that
-/// page needs the photos and would only send them here again.
+/// Where a visit that is left unfinished goes: back to what the person was
+/// doing, or Home when that page needs the photos and would only send them
+/// here again.
 String leaveSetupLocation(Uri uri) {
   final from = sanitizeRouteFrom(uri.queryParameters[routeFromQueryParam]);
   return from == null || Uri.parse(from).path == Routes.filtersScreen.path
