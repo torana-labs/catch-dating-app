@@ -404,8 +404,10 @@ void main() {
     expect(toggle.top, greaterThanOrEqualTo(words.bottom));
     expect(toggle.left, words.left);
 
-    // Shorter words, or ordinary text, leave it beside them.
+    // Shorter words, ordinary text, or a word that breaks in the whole row too
+    // leave it beside them.
     for (final (title, scale) in [
+      ('newsletter.editors@example.com', 2.0),
       ('Show it all', 2.0),
       ('Show newsletter', 1.0),
     ]) {
