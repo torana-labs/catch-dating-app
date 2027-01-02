@@ -366,7 +366,10 @@ Widget hostProgramLodgingMembershipBodyUseCase(BuildContext context) => _frame(
 Widget hostProgramLodgingSetupPageUseCase(BuildContext context) => CatchRoot(
   format: CatchFormat.nightsOut,
   child: HostProgramLodgingSetupPage(
-    topBar: const CatchTopBar(title: 'Set up rooms'),
+    topBar: const CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Set up rooms',
+    ),
     initial: ProgramLodgingDraft(catalog: _catalog),
     resolveDates: (_, _) async =>
         (startsAtMillis: 1796083200000, endsAtMillis: 1796342400000),
