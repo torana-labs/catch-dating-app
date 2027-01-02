@@ -36,6 +36,9 @@ Future<void> showHostBlockedGuestsSheet(
             .where((lettingBack) => lettingBack.hasError)
             .firstOrNull;
 
+        void retryList() =>
+            ref.invalidate(organizerGuestBlocksProvider(organizerId));
+
         void letBack(String uid) {
           final mutation = HostGuestSafetyCommands.letBackMutation(uid);
           if (ref.read(mutation).isPending) return;
@@ -71,7 +74,7 @@ Future<void> showHostBlockedGuestsSheet(
                   ? CatchSectionMore(
                       label: l10n.hostEventsRetry,
                       error: l10n.hostEventsGuestsBlockedErrorTitle,
-                      onPressed: () => _retryList(ref, organizerId),
+                      onPressed: retryList,
                     )
                   : listed == null
                   ? CatchSectionMore(
@@ -117,6 +120,3 @@ Future<void> showHostBlockedGuestsSheet(
     ),
   );
 }
-
-void _retryList(WidgetRef ref, String organizerId) =>
-    ref.invalidate(organizerGuestBlocksProvider(organizerId));
