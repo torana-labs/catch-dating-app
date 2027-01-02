@@ -8,6 +8,7 @@ import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -164,6 +165,43 @@ void main() {
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);
       expect(reset, 1);
+    });
+
+    testWidgets('takes only as many answers as the server does, and says so', (
+      tester,
+    ) async {
+      final max = CatchContractConstraints
+          .listOrganizerFormResponsesCallablePayloadAnswerFiltersItemsValues
+          .maxItems!;
+      final values = [for (var i = 0; i <= max; i++) 'choice $i'];
+      var chosen = 0;
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 3, selected: 3),
+            options: [
+              HostFormResponseFilterOption(
+                questionId: 'many',
+                label: 'Many',
+                options: {for (final value in values) value: value},
+              ),
+            ],
+            answers: {'many': values.take(max).toSet()},
+            onVersion: (_) {},
+            onAnswers: (_, _) => chosen++,
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.textContaining('choice 0'));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), 'choice $max');
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('choice $max').last);
+      await pumpFeatureUi(tester);
+      expect(find.text('Pick up to $max.'), findsWidgets);
+      expect(chosen, 0);
     });
 
     testWidgets('the oldest of many versions can be found', (tester) async {

@@ -76,6 +76,18 @@ void main() {
       );
       await tester.ensureVisible(_namedInput('Signing secret'));
       await tester.enterText(_namedInput('Signing secret'), 's' * 32);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: _namedInput('Signing secret'),
+                matching: find.byType(EditableText),
+                matchRoot: true,
+              ),
+            )
+            .obscureText,
+        isTrue,
+      );
       await tester.ensureVisible(find.byType(CatchToggleInput));
       await tester.tap(find.byType(CatchToggleInput));
       await tester.tap(find.text('Save automation'));
