@@ -27,7 +27,7 @@ const named = (list, names) => list.some(p => names.includes(p.n));
 
 /** A text someone can see, outside avatars. */
 function visibleTexts(d, rules, {chain}) {
-  return d.texts.filter(t => !t.hid && t.s !== null && t.s !== undefined && t.r[2] > 0 && t.r[3] > 0 &&
+  return d.texts.filter(t => t.s !== null && t.s !== undefined && t.r[2] > 0 && t.r[3] > 0 &&
     !chain(d, t.o).some(p => rules.text.skipOwnersContaining.some(s => p.n.includes(s))));
 }
 
@@ -178,7 +178,7 @@ function boxEdges(d, rules, {chain, layerOf, painted}) {
     b.r[0] === page && b.r[2] === d.w - 2 * page && b.r[3] >= R.minHeight && b.rad >= R.minRadius &&
     !named(chain(d, b.o), skip));
   const parts = [
-    ...d.texts.filter(t => !t.hid).map(t => ({r: t.r, o: t.o, label: t.t})),
+    ...d.texts.map(t => ({r: t.r, o: t.o, label: t.t})),
     ...d.boxes.filter(painted).map(b => ({r: b.r, o: b.o, label: d.byId.get(b.o)?.n ?? "a box"})),
     ...d.pieces.filter(p => R.leads.includes(p.n)).map(p => ({r: p.r, o: p.i, label: p.n})),
   ].filter(x => x.r && x.r[2] > 0 && x.r[3] > 0 && !named(chain(d, x.o), over) && !tag(x.o));

@@ -150,6 +150,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   `moment` (welcome, done, published).
 - A tab root has nothing at its start. A pushed screen starts with back; a
   covering one with close.
+- Only a message that stands where no page is has no bar: the app still
+  starting, or a link that leads nowhere. It says itself where to go on.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
