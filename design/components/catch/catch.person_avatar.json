@@ -14,13 +14,12 @@
     "ProfilePicture",
     "AvatarImage"
   ],
-  "summary": "Canonical avatar for photos, initials, monograms and localized overflow counts, with one clipping/ring owner and bounded labels.",
+  "summary": "Canonical avatar for photos, initials and monograms, with one clipping/ring owner and bounded labels.",
   "dart": {
     "symbol": "CatchAvatar",
     "file": "packages/catch_ui/lib/src/components/catch_avatar.dart",
     "constructors": [
       "CatchAvatar",
-      "CatchAvatar.count",
       "CatchAvatar.monogram",
       "CatchAvatar.system"
     ]
@@ -41,7 +40,6 @@
         "ring",
         "status-dot",
         "square",
-        "count",
         "veiled-run",
         "veiled-dinner",
         "monogram",
@@ -60,7 +58,7 @@
         }
       ]
     },
-    "notes": "CatchAvatar.count and .monogram are recipe=\"count\" | \"monogram\" on the one component; the veiled recipe and the activity colors are the web's alone. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+    "notes": "CatchAvatar.monogram is recipe=\"monogram\" on the one component; the veiled recipe and the activity colors are the web's alone. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
   },
   "design": {
     "figma": {
@@ -167,22 +165,6 @@
         "notes": "Web only: a muted activity avatar."
       },
       {
-        "name": "countLabelBuilder",
-        "type": "callback",
-        "required": false,
-        "dartType": "String Function(int)?",
-        "tsType": "(index: number) => string",
-        "notes": "Required by CatchAvatar.count; formats the actual overflow count using caller-owned copy."
-      },
-      {
-        "name": "count",
-        "type": "number",
-        "required": false,
-        "dartType": "int",
-        "tsType": "number",
-        "notes": "Only available through CatchAvatar.count."
-      },
-      {
         "name": "ground",
         "type": "enum",
         "required": false,
@@ -249,7 +231,6 @@
       "ring",
       "status-dot",
       "square",
-      "count",
       "monogram",
       "monogram-display",
       "editable",
@@ -270,7 +251,6 @@
     ],
     "dartRoles": [
       "CatchNetworkImage",
-      "CatchTextStyles.avatarCount",
       "CatchLayout.avatarStatusDotExtent"
     ],
     "goldens": [
@@ -281,7 +261,7 @@
     "accessibility": {
       "largeText": {
         "minimumScale": 2,
-        "policy": "Keep full initials and count copy on one line within the fixed avatar frame. Inherited text scaling applies until the inscribed label viewport must scale down to preserve all glyphs; the full text remains available to semantics."
+        "policy": "Keep full initials on one line within the fixed avatar frame. Inherited text scaling applies until the inscribed label viewport must scale down to preserve all glyphs; the full text remains available to semantics."
       },
       "reducedMotion": {
         "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."

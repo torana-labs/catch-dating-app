@@ -204,18 +204,6 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       ).copyWith(fontWeight: FontWeight.w600);
 
-  /// Count badge on overlapping avatars (parametric size).
-  static TextStyle avatarCount(
-    BuildContext context, {
-    required double size,
-    Color? color,
-  }) => CatchFonts.sans(
-    fontSize: size,
-    fontWeight: FontWeight.w800,
-    height: 1,
-    color: color ?? CatchTokens.of(context).surface,
-  );
-
   /// Initials inside person and activity avatars. One parametric contract keeps
   /// both avatar families aligned without feature-owned tracking expressions.
   static TextStyle avatarInitials(

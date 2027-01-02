@@ -151,12 +151,7 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
         CatchEmptyState(
           icon: CatchIcons.noResults,
           title: context.l10n.swipesEventRecapScreenTitleEventNotFound,
-          actions: [
-            CatchButton(
-              label: context.l10n.sharedActionGoBack,
-              onPressed: _close,
-            ),
-          ],
+          actions: [CatchErrorBackButton(onPressed: _close)],
         ),
       ),
       EventRecapReady() => CatchData.ready(state),

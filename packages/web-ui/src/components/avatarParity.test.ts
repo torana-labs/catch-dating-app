@@ -18,10 +18,9 @@ const ts = read("./CatchAvatar.tsx");
 const number = (source: string, name: string) => String(Number(source.match(new RegExp(`${name} = ([\\d.]+);`))?.[1]));
 
 describe("CatchAvatar parity", () => {
-  it("sizes initials and counts by Flutter's scales", () => {
+  it("sizes initials by Flutter's scales", () => {
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "personAvatarInitialsScale")})`);
     expect(ts).toContain(`personInitialsScale = ${number(layout, "personAvatarInitialsScale")}`);
-    expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "avatarCountFontScale")})`);
   });
 
   it("draws the status dot at Flutter's size", () => {
@@ -31,10 +30,8 @@ describe("CatchAvatar parity", () => {
   it("offers the same grounds and recipes as Flutter", () => {
     const dartGrounds = [...ground.matchAll(/^ {2}(\w+)\(\n/gm)].map((match) => match[1]);
     expect(dartGrounds).toEqual([...grounds]);
-    for (const recipe of ["count", "monogram"]) {
-      expect(avatar).toContain(`const CatchAvatar.${recipe}(`);
-      expect(ts).toContain(`recipe: "${recipe}"`);
-    }
+    expect(avatar).toContain("const CatchAvatar.monogram(");
+    expect(ts).toContain('recipe: "monogram"');
   });
 });
 

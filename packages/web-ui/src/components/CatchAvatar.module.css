@@ -1,10 +1,10 @@
 /*
  * Flutter CatchAvatar, CatchAvatarViewport and CatchAvatarInitialsSurface:
- * initials at 0.34 of the size (activity 0.32, counts 0.30), the activity
+ * initials at 0.34 of the size (activity 0.32), the activity
  * pigment at 150 degrees with a 13px print and a 16% inner rule, a 20% dim,
  * a 9px status dot
  * (green online or checked in, yellow away), square corners at radius md, and
- * the ring as padding in its color. CatchAvatar.system: the six token sizes
+ * the ring as padding in its color. CatchAvatar.system: the five token sizes
  * with their initials sizes, and initials on ink, indigo or a format accent.
  */
 .avatar {
@@ -94,13 +94,6 @@
 .monogram::before,
 .system::before {
   content: attr(data-initials);
-}
-
-.count {
-  background: var(--catch-theme-raised);
-  color: var(--catch-theme-ink2);
-  font-size: calc(var(--catch-avatar-inner) * 0.3);
-  font-weight: 800;
 }
 
 .veiled {

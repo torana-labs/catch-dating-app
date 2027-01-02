@@ -38,7 +38,6 @@ abstract final class CatchLayout {
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double personAvatarInitialsScale = 0.34;
-  static const double avatarCountFontScale = 0.30;
   // A label rectangle stays inside the circular frame, including its corners.
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;

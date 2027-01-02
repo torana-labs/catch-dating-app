@@ -210,7 +210,7 @@ void main() {
       ),
       (
         HostEventPublishLock.details,
-        "Finish the event's details to publish it.",
+        "Finish the event’s details to publish it.",
       ),
     ]) {
       testWidgets('who can find it says why: ${lock.name}', (tester) async {

@@ -89,13 +89,6 @@ export interface CatchAvatarSystemProps {
   variant?: CatchAvatarVariant;
 }
 
-/** `CatchAvatar.count`: an overflow bubble with caller-formatted copy. */
-export interface CatchAvatarCountProps extends CatchAvatarFrame {
-  count: number;
-  countLabelBuilder: (count: number) => string;
-  recipe: "count";
-}
-
 /** Web only: a caller-colored anonymous slot. */
 export interface CatchAvatarVeiledProps extends CatchAvatarFrame {
   colors: CatchAvatarColors;
@@ -116,7 +109,6 @@ export interface CatchAvatarMonogramProps extends CatchAvatarFrame {
 
 export type CatchAvatarProps =
   | CatchAvatarDefaultProps
-  | CatchAvatarCountProps
   | CatchAvatarVeiledProps
   | CatchAvatarMonogramProps
   | CatchAvatarSystemProps;
@@ -138,7 +130,7 @@ const personTone = (name: string) => [...name].reduce((sum, character) => sum + 
 
 /**
  * Flutter's `CatchAvatar`: a photo or initials in a circle or square, with an
- * optional ring and status dot, plus the system, count, veiled and monogram
+ * optional ring and status dot, plus the system, veiled and monogram
  * recipes. Avatars are decorative, as in Flutter, whose dot has no semantics:
  * the name and copy beside them carry the identity and any status, such as
  * "Checked in". Initials
@@ -148,7 +140,7 @@ const personTone = (name: string) => [...name].reduce((sum, character) => sum + 
 export function CatchAvatar(props: CatchAvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   const borderWidth = props.borderWidth ?? 0;
-  const variant = props.recipe === "count" || props.recipe === "veiled" ? "circle" : props.variant ?? "circle";
+  const variant = props.recipe === "veiled" ? "circle" : props.variant ?? "circle";
   // A system avatar takes its extent and initials size from the tokens, in CSS.
   const frame = props.recipe === "system" ? undefined : {
     "--catch-avatar-size": `${props.size}px`,
@@ -160,9 +152,6 @@ export function CatchAvatar(props: CatchAvatarProps) {
   let surface: ReactNode;
   let status: CatchAvatarStatus = "none";
   switch (props.recipe) {
-    case "count":
-      surface = <span className={styles.count}>{props.countLabelBuilder(props.count)}</span>;
-      break;
     case "veiled":
       surface = (
         <span className={styles.veiled} style={{"--catch-avatar-deep": props.colors.deep, "--catch-avatar-soft": props.colors.soft} as CSSProperties}>

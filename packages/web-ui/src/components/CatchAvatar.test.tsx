@@ -79,10 +79,7 @@ describe("CatchAvatar", () => {
     expect(surface(container).dataset).toMatchObject({color: "ink", initials: "RK"});
   });
 
-  it("formats counts, veils slots and keeps the circle for them", () => {
-    const count = render(<CatchAvatar count={19} countLabelBuilder={(value) => `+${value}`} recipe="count" size={48} />);
-    expect(count.container.textContent).toBe("+19");
-    cleanup();
+  it("veils slots and keeps the circle for them", () => {
     const veiled = render(<CatchAvatar colors={colors} recipe="veiled" size={48} />);
     expect(veiled.container.querySelector("svg")).toBeTruthy();
     expect(veiled.container.querySelector("[data-variant]")!.getAttribute("data-variant")).toBe("circle");

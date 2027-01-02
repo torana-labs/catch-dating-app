@@ -169,7 +169,7 @@ void main() {
     expect(find.text('44'), findsOneWidget);
     expect(
       find.text(
-        "A 10-second countdown runs on every guest's phone, then the "
+        "A 10-second countdown runs on every guest’s phone, then the "
         'scores appear together.',
       ),
       findsOneWidget,

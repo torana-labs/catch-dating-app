@@ -62,7 +62,9 @@ void main() {
 
     expect(
       tester.getSize(find.byType(CatchIconAction)),
-      Size.square(CatchIconAction.targetExtentFor(CatchIconAction.navSize)),
+      Size.square(
+        CatchIconAction.targetExtentFor(CatchLayout.iconButtonNavSize),
+      ),
     );
     expect(
       tester.widget<Icon>(find.byIcon(CatchIcons.settings)).size,

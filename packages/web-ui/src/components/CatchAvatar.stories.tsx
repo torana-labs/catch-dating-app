@@ -26,7 +26,6 @@ const dinner: CatchAvatarColors = {
   deep: "var(--catch-format-dinner-deep)",
   soft: "color-mix(in srgb, var(--catch-format-dinner-accent) 18%, var(--catch-palette-white))",
 };
-const countLabel = (count: number) => `+${count}`;
 const systemSizes = Object.keys(catchAvatarSizes) as CatchAvatarSize[];
 
 function State({children, label}: {children: ReactNode; label: string}) {
@@ -50,7 +49,6 @@ function States() {
         <State label="status-dot"><CatchAvatar name="Noor Khan" size={56} status="online" /></State>
         <State label="status-checked-in"><CatchAvatar name="Tara Iyer" size={48} status="checkedIn" /></State>
         <State label="square"><CatchAvatar name="Host team" size={56} variant="square" /></State>
-        <State label="count"><CatchAvatar count={19} countLabelBuilder={countLabel} recipe="count" size={48} /></State>
         <State label="veiled-run"><CatchAvatar borderColor="var(--catch-theme-surface)" borderWidth={2} colors={run} recipe="veiled" size={48} /></State>
         <State label="veiled-dinner"><CatchAvatar borderColor="var(--catch-theme-surface)" borderWidth={2} colors={dinner} recipe="veiled" size={48} /></State>
         <State label="monogram"><CatchAvatar ground="pink" name="Riya S." recipe="monogram" size={36} /></State>

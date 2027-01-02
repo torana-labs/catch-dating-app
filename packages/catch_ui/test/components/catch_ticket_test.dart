@@ -42,6 +42,20 @@ void main() {
     expect(find.byType(CatchTicketDivider), findsOneWidget);
   });
 
+  testWidgets('its name starts where its facts do, on a wide window too', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1200, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_host(_ticket()));
+    expect(
+      tester.getTopLeft(find.text('Tuesday Trivia Night')).dx,
+      tester.getTopLeft(find.text('When')).dx,
+    );
+  });
+
   test('a code without a name for screen readers fails', () {
     CatchTicket ticket({String? code}) => CatchTicket(
       title: 'Tuesday Trivia Night',
