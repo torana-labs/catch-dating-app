@@ -231,6 +231,29 @@ void main() {
     );
   });
 
+  test('a change that an interrupted send left behind and the server then '
+      'refuses does not take the next one with it', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> change(String action) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: action,
+    );
+    expect(await change('checkIn'), isTrue);
+    offline = false;
+    mutator
+      ..error = StateError('the answer was lost')
+      ..failOnce = true;
+    update();
+    await container.pump();
+    await waitUntil(() => container.read(provider).asData?.value.error != null);
+    expect(container.read(provider).requireValue.outbox.pendingCount, 1);
+    mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+    expect(await change('markNoShow'), isTrue);
+    expect(container.read(provider).requireValue.outbox.entries, isEmpty);
+  });
+
   test('a walk-in that was refused holds up no other', () async {
     offline = false;
     update();

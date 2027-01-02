@@ -360,6 +360,32 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('a refused check-in goes once its guest is in all the same', (
+    tester,
+  ) async {
+    final entry = ProgramOperationOutboxEntry.doorAction(
+      programId: staffProgramId,
+      functionId: staffSangeetId,
+      guestId: 'shah',
+      action: 'checkIn',
+      clientOperationId: 'door_1',
+      createdAt: staffNightNow,
+    ).toJson();
+    final payments = await _pump(
+      tester,
+      market: 'np-p3-kathmandu',
+      shah: ProgramFunctionAttendanceStatus.checkedIn,
+      refused: [
+        ProgramOperationOutboxEntry.fromJson({
+          ...entry,
+          'status': 'needsReview',
+          'lastErrorCode': 'door-check-in-closed',
+        }),
+      ],
+    );
+    expect(payments.door, [('door_1', 'dismissed', null)]);
+  });
 }
 
 class _Door extends ProgramOperationsController {

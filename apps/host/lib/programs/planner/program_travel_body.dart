@@ -83,6 +83,9 @@ class HostProgramTravelBody extends StatelessWidget {
       sample: hostProgramTravelSample,
       sectionsBuilder: (state) {
         final busiest = state.busiest;
+        final windows = busiest == null
+            ? const <(int, int)>[]
+            : state.windows(busiest.day);
         return [
           CatchMetricSection(
             children: [
@@ -126,7 +129,8 @@ class HostProgramTravelBody extends StatelessWidget {
                   ),
               ],
             ),
-          if (busiest != null)
+          // One time alone has nothing beside it to compare.
+          if (busiest != null && windows.length > 1)
             CatchSection(
               title: l10n.hostProgramTravelBusiest(
                 day: AppTimeFormatters.weekdayDayMonth(busiest.day),
@@ -138,7 +142,7 @@ class HostProgramTravelBody extends StatelessWidget {
                     day: AppTimeFormatters.weekdayDayMonth(busiest.day),
                   ),
                   bars: [
-                    for (final (hour, people) in state.windows(busiest.day))
+                    for (final (hour, people) in windows)
                       CatchBarIndicatorBar(
                         label: AppTimeFormatters.hour(
                           DateTime(

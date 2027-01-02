@@ -79,6 +79,9 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
 
   var _guestNames = const <String, String>{};
 
+  /// Refused check-ins of guests who are in, each taken away once.
+  final _settled = <String>{};
+
   @override
   String get operationsProgramId => widget.programId;
 
@@ -111,6 +114,15 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     _guestNames = {
       for (final guest in state.guests) guest.guestId: guest.displayName,
     };
+    final accountId = operations.accountId;
+    for (final id in state.settledCheckIns) {
+      if (accountId == null || !_settled.add(id)) continue;
+      scheduleMicrotask(() {
+        if (mounted) {
+          unawaited(operationsController(accountId)?.dismissReview(id));
+        }
+      });
+    }
     final view = state.view;
     final currency = _currency(view?.organizerId);
     final selected = state.doorOpen ? state.selected : null;

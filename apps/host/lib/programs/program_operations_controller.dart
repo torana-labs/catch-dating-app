@@ -300,9 +300,23 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     int? partySize,
     String? note,
   }) => _run((outbox) async {
+    // One that an interrupted send left waiting goes first: refused, it would
+    // take this one with it.
+    var held = outbox;
+    if (!ref.read(isObviouslyOfflineProvider) &&
+        outbox.forDoorGuest(functionId, guestId)?.status ==
+            ProgramOperationOutboxStatus.pending) {
+      try {
+        held = await ref
+            .read(programOperationsOutboxProvider)
+            .flushProgram(accountId: accountId, programId: programId);
+      } on Object {
+        // Not through yet. This one is kept behind it, and both go later.
+      }
+    }
     // Their sheet said why the last change was refused, so this one takes its
     // place instead of waiting behind it.
-    for (final refused in outbox.refusedForDoorGuest(functionId, guestId)) {
+    for (final refused in held.refusedForDoorGuest(functionId, guestId)) {
       await ref
           .read(programOperationsOutboxProvider)
           .clearNeedsReview(

@@ -192,6 +192,18 @@ class StaffDoorState {
       ? null
       : outbox.forDoorGuest(view!.functionId, guest.guestId)?.status;
 
+  /// Check-ins that were refused for guests who are in all the same, such as
+  /// by a colleague before the door closed. Nothing is left to do about them.
+  List<String> get settledCheckIns => [
+    for (final guest in view?.guests ?? const <ProgramDoorGuest>[])
+      if (guest.isCheckedIn)
+        for (final refused in outbox.refusedForDoorGuest(
+          view!.functionId,
+          guest.guestId,
+        ))
+          if (refused.payload['action'] == 'checkIn') refused.clientOperationId,
+  ];
+
   /// The function takes check-ins now.
   bool get doorOpen =>
       view != null &&
