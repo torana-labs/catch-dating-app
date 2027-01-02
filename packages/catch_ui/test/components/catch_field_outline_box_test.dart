@@ -10,9 +10,7 @@ const _boxKey = ValueKey<String>('catch-field-input-box');
 
 void main() {
   testWidgets('an example in the box is lighter than a value', (tester) async {
-    await tester.pumpWidget(
-      _wrap(_field('Flight number', example: '6E 2134')),
-    );
+    await tester.pumpWidget(_wrap(_field('Flight number', example: '6E 2134')));
     final hint = find.text('6E 2134');
     expect(
       tester.widget<Text>(hint).style?.color,
@@ -131,9 +129,7 @@ void main() {
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.ink);
 
-    await tester.pumpWidget(
-      _wrap(_field('Name', error: 'Name the event.')),
-    );
+    await tester.pumpWidget(_wrap(_field('Name', error: 'Name the event.')));
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.danger);
     expect(
@@ -147,7 +143,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchTextField.paragraph(label: 'What is it like?', value: '', onChanged: (_) {}),
+        CatchTextField.paragraph(
+          label: 'What is it like?',
+          value: '',
+          onChanged: (_) {},
+        ),
       ),
     );
 
@@ -202,7 +202,6 @@ void main() {
     await pumpUi(tester);
     expect(_decoration(tester).color, CatchTokens.dark.nested);
   });
-
 }
 
 CatchTextField _field(

@@ -29,12 +29,12 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 CatchChoiceInput<String>(
-                    values: const ['English', 'Hindi'],
-                    itemLabelBuilder: (value) => value,
-                    selected: selected,
-                    mode: CatchChipMode.multiple,
-                    onChanged: (next) => setState(() => selected = next),
-                  ),
+                  values: const ['English', 'Hindi'],
+                  itemLabelBuilder: (value) => value,
+                  selected: selected,
+                  mode: CatchChipMode.multiple,
+                  onChanged: (next) => setState(() => selected = next),
+                ),
                 CatchStepper(
                   value: height,
                   min: 160,
@@ -43,7 +43,7 @@ void main() {
                   increaseSemanticLabel: 'Increase height',
                   onChanged: (next) => setState(() => height = next.toInt()),
                 ),
-                CatchSwitchRow(
+                CatchSettingRow(
                   title: 'Show my pace',
                   value: visible,
                   onChanged: (next) => setState(() => visible = next),
@@ -110,9 +110,7 @@ void main() {
     },
   );
 
-  for (final scale in [1.3, 2.0]) {
-  }
-
+  for (final scale in [1.3, 2.0]) {}
 }
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {

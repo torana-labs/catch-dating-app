@@ -10,72 +10,36 @@ void main() {
     maxLengthMessage: (label, count) => '$count caractères maximum : $label',
     patternMessage: (label) => 'Format incorrect : $label',
   );
-  const contract = CatchFieldLimits(
+  const limits = CatchFieldLimits(
     required: true,
     minLength: 3,
     maxLength: 5,
     pattern: r'^[a-z]+$',
   );
 
-  test(
-    'validation uses caller messages with unchanged constraint precedence',
-    () {
-      for (final entry in <String, String?>{
-        '   ': 'Obligatoire : Nom',
-        'A': '3 caractères minimum : Nom',
-        'ABCDEF': '5 caractères maximum : Nom',
-        'ABC': 'Format incorrect : Nom',
-        'abc': null,
-        'abcde': null,
-      }.entries) {
-        expect(
-          CatchContractFieldPolicy.validateText(
-            copy: copy,
-            label: 'Nom',
-            value: entry.key,
-            contract: contract,
-          ),
-          entry.value,
-          reason: 'value ${entry.key}',
-        );
-      }
-    },
-  );
-
-  test('explicit product validation remains authoritative', () {
-    expect(
-      CatchContractFieldPolicy.validateText(
-        copy: copy,
-        label: 'Nom',
-        value: '',
-        contract: contract,
-        explicitValidator: (_) => 'Ce nom est réservé',
-      ),
-      'Ce nom est réservé',
-    );
-    expect(
-      CatchContractFieldPolicy.validateText(
-        copy: copy,
-        label: 'Nom',
-        value: '',
-        contract: contract,
-        explicitValidator: (_) => null,
-      ),
-      'Obligatoire : Nom',
-    );
+  test('a limit speaks in the words it is given, the first one broken', () {
+    for (final entry in <String, String?>{
+      '   ': 'Obligatoire : Nom',
+      'A': '3 caractères minimum : Nom',
+      'ABCDEF': '5 caractères maximum : Nom',
+      'ABC': 'Format incorrect : Nom',
+      'abc': null,
+      'abcde': null,
+    }.entries) {
+      expect(
+        limits.problemWith(entry.key, label: 'Nom', copy: copy),
+        entry.value,
+        reason: 'value ${entry.key}',
+      );
+    }
   });
 
   test('optional empty text skips length and pattern messages', () {
     expect(
-      CatchContractFieldPolicy.validateText(
-        copy: copy,
-        label: 'Nom',
-        value: '',
-        contract: const CatchFieldLimits(
-          minLength: 3,
-          pattern: r'^[a-z]+$',
-        ),
-      ),
+      const CatchFieldLimits(
+        minLength: 3,
+        pattern: r'^[a-z]+$',
+      ).problemWith('', label: 'Nom', copy: copy),
       isNull,
     );
   });
@@ -94,12 +58,7 @@ void main() {
       'abc': null,
     }.entries) {
       expect(
-        CatchContractFieldPolicy.validateText(
-          copy: appCopy,
-          label: 'Name',
-          value: entry.key,
-          contract: contract,
-        ),
+        limits.problemWith(entry.key, label: 'Name', copy: appCopy),
         entry.value,
       );
     }

@@ -249,5 +249,4 @@ void main() {
     );
     expect(find.byType(CatchDivider), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
 }

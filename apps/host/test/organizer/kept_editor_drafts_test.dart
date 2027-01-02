@@ -124,7 +124,7 @@ void main() {
 
 Finder _field(String title, Finder matching) => find.descendant(
   of: find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == title,
+    (widget) => widget is CatchFieldInput && widget.label == title,
   ),
   matching: matching,
 );

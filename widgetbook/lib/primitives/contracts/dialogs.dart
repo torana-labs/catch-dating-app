@@ -98,9 +98,10 @@ Widget catchDialogContractStates(BuildContext context) {
             ),
             CatchButton(label: 'Create', onPressed: widgetbookNoop),
           ],
-          child: CatchField.input(
-            title: 'Invite name',
-            initialValue: 'Early access friends',
+          child: CatchTextField(
+            label: 'Invite name',
+            value: 'Early access friends',
+            onChanged: (_) {},
           ),
         ),
       ),
@@ -109,11 +110,10 @@ Widget catchDialogContractStates(BuildContext context) {
         child: CatchDialog(
           title: 'Host note',
           actions: [CatchButton(label: 'Save note', onPressed: widgetbookNoop)],
-          child: CatchField.input(
-            title: 'Arrival note',
-            initialValue: 'Meet beside the cafe entrance at 7:20 PM.',
-            minLines: 3,
-            maxLines: 4,
+          child: CatchTextField.paragraph(
+            label: 'Arrival note',
+            value: 'Meet beside the cafe entrance at 7:20 PM.',
+            onChanged: (_) {},
           ),
         ),
       ),
@@ -122,10 +122,7 @@ Widget catchDialogContractStates(BuildContext context) {
         child: CatchDialog(
           title: 'Read-only form',
           actions: const [],
-          child: CatchField.read(
-            title: 'Club',
-            body: 'Harbour Line Social Run',
-          ),
+          child: CatchFactRow(label: 'Club', value: 'Harbour Line Social Run'),
         ),
       ),
     ],
@@ -187,17 +184,17 @@ class _CatchAdaptivePickerHarnessState
               const SizedBox(height: CatchSpacing.s4),
               CatchSection(
                 children: [
-                  CatchField.read(
-                    title: 'Date',
-                    body: date == null
+                  CatchFactRow(
+                    label: 'Date',
+                    value: date == null
                         ? 'No date selected'
                         : MaterialLocalizations.of(
                             context,
                           ).formatShortDate(date),
                   ),
-                  CatchField.read(
-                    title: 'Time',
-                    body: time == null
+                  CatchFactRow(
+                    label: 'Time',
+                    value: time == null
                         ? 'No time selected'
                         : time.format(context),
                   ),

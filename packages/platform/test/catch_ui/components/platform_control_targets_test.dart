@@ -186,7 +186,6 @@ void main() {
         expect(tester.takeException(), isNull);
         debugDefaultTargetPlatformOverride = null;
       });
-
     }
 
     testWidgets('small siblings have disjoint touch targets on $platform', (

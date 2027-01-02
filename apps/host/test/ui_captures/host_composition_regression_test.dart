@@ -47,9 +47,9 @@ void main() {
               final fields = id == 'host_organizer_page_phone'
                   ? find.byWidgetPredicate(
                       (widget) =>
-                          widget is CatchField && widget.title == 'Name',
+                          widget is CatchTextField && widget.label == 'Name',
                     )
-                  : find.byType(CatchField);
+                  : find.byType(CatchFieldInput);
               expect(fields, findsWidgets);
               final field = fields.first;
               if (id == 'host_organizer_page_phone') {

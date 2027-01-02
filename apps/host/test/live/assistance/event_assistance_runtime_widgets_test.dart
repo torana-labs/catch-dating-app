@@ -116,7 +116,6 @@ void main() {
             findsOneWidget,
           );
         }
-        expect(find.byType(CatchField<String>), findsNothing);
         await tap(find.text('Change'));
         expect(find.byKey(const ValueKey('runtime.attempts')), findsOneWidget);
         expect(repository.writes, isEmpty);

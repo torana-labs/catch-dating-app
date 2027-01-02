@@ -218,10 +218,10 @@ Widget catchStepperFieldContractStates(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: CatchField.input(
-                title: 'Price per place',
-                contractExemption: 'A Widgetbook preview, not saved text.',
-                initialValue: '499',
+              child: CatchTextField(
+                label: 'Price per place',
+                value: '499',
+                onChanged: (_) {},
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),

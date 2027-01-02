@@ -827,7 +827,6 @@ void main() {
       expect(row.iconTone, CatchIndexRowTone.neutral);
       expect(row.emphasis, CatchIndexRowEmphasis.unread);
       expect(row.onTap, isNotNull);
-      expect(find.byType(CatchField), findsNothing);
       expect(find.text('Event starts tomorrow'), findsOneWidget);
       expect(
         find.text('Sundowner 5K meets at the harbour steps.'),

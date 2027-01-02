@@ -172,9 +172,7 @@ void main() {
 
   _registerControlInteractionTests();
 
-  for (final scale in [1.3, 2.0]) {
-  }
-
+  for (final scale in [1.3, 2.0]) {}
 }
 
 bool _typing(WidgetTester tester, TextEditingController controller) => tester

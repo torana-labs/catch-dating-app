@@ -5,8 +5,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage. Public
-// Section and Field APIs construct every specimen below.
-import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
+// Section and row APIs construct every specimen below.
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_row_time_layout.dart';
@@ -48,27 +47,20 @@ Widget _choiceGroup(BuildContext context) => WidgetbookContractFrame(
 );
 
 Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
-  title: 'Section owns the perimeter; Field owns interaction',
+  title: 'Section owns the perimeter; the row owns interaction',
   contractId: 'catch.section',
   states: const ['resting'],
   children: [
     CatchSection(
       title: 'People',
       children: [
-        CatchField.nav(title: 'Riya', body: '2 events', onTap: () {}),
-        CatchField.nav(title: 'Manan', body: 'New', onTap: () {}),
-        CatchField.read(title: 'Asha'),
+        CatchLinkRow(title: 'Riya', value: '2 events', onTap: () {}),
+        CatchLinkRow(title: 'Manan', value: 'New', onTap: () {}),
+        CatchFactRow(label: 'Asha', value: ''),
       ],
     ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Field active handoff',
-  type: CatchFieldActivityNotification,
-  path: '[Core primitives]/Inputs',
-)
-Widget catchFieldActivityContract(BuildContext context) => _fieldGroup(context);
 
 @widgetbook.UseCase(
   name: 'Field-owned press states',

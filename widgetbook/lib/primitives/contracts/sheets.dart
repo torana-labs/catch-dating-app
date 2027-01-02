@@ -31,11 +31,10 @@ Widget catchSheetContractStates(BuildContext context) {
         ),
     ],
   );
-  final note = CatchFieldLanes.single(
-    child: CatchField.input(
-      title: 'Arrival note',
-      initialValue: 'Meet beside the cafe entrance.',
-    ),
+  final note = CatchTextField(
+    label: 'Arrival note',
+    value: 'Meet beside the cafe entrance.',
+    onChanged: (_) {},
   );
   return WidgetbookContractFrame(
     title: 'CatchSheet',
