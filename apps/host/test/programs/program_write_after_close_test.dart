@@ -444,6 +444,7 @@ class _CommandButtonState extends ConsumerState<_CommandButton> {
         context,
         programId: _id,
         reason: 'test command',
+        onFailed: (_) {},
         run: widget.run,
       ),
     ),

@@ -176,6 +176,24 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     subjectId: _programId,
     subject: context.l10n.hostProgramFamilyLinkSubject(program: title ?? ''),
     failed: context.l10n.hostProgramFamilySendFailed,
+    // It was pressed in the bar's menu, which no view stands under, so it
+    // stays over the page until it is read.
+    onFailed: (why) {
+      if (why == null || !mounted) return;
+      unawaited(
+        showCatchAdaptiveDialog<void>(
+          context: context,
+          title: context.l10n.hostProgramShareFamily,
+          message: why,
+          actions: [
+            CatchDialogAction(
+              label: context.l10n.sharedActionDone,
+              value: null,
+            ),
+          ],
+        ),
+      );
+    },
   );
 
   Future<void> _invite(OrganizerProgramSettings program) async {

@@ -21,26 +21,26 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Runs one planner command, refreshes the program on success and shows
-/// the error as a notice on failure. Returns whether it succeeded.
+/// Runs one planner command and refreshes the program on success. Returns
+/// whether it succeeded.
 ///
-/// A page that shows the failure where it was pressed passes [onFailed]: it
-/// hears null as the command starts, and what went wrong if it fails. A write
+/// The page shows a failure where it was pressed: [onFailed] hears null as the
+/// command starts, and what went wrong if it fails. A write
 /// that may start after [context] is gone brings its [container] and [words].
 Future<bool> runHostProgramCommand(
   BuildContext context, {
   required String programId,
   required String reason,
   required Future<Object?> Function(ProgramWorkspaceController controller) run,
+  required ValueChanged<String?> onFailed,
   String? done,
-  ValueChanged<String?>? onFailed,
   ProviderContainer? container,
   AppLocalizations? words,
 }) async {
   // Without words where the write starts after its page is gone: nobody is left
   // to tell.
   final l10n = words ?? (context.mounted ? context.l10n : null);
-  onFailed?.call(null);
+  onFailed(null);
   // Captured before the write: the screen may be gone when it finishes. The
   // write and the refresh run through the screen's container.
   final scope = container ?? ProviderScope.containerOf(context, listen: false);
@@ -60,32 +60,16 @@ Future<bool> runHostProgramCommand(
     } else {
       logger.logError(error, stackTrace, reason: reason);
     }
-    if (onFailed != null) {
-      if (l10n != null) {
-        onFailed(
-          changed
-              ? l10n.hostProgramChangedMeanwhile
-              : appErrorMessage(
-                  error,
-                  l10n: l10n,
-                  context: AppErrorContext.event,
-                ),
-        );
-      }
-    } else if (context.mounted) {
-      if (changed) {
-        showCatchNotice(
-          context,
-          context.l10n.hostProgramChangedMeanwhile,
-          tone: CatchNoticeTone.danger,
-        );
-      } else {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+    if (l10n != null) {
+      onFailed(
+        changed
+            ? l10n.hostProgramChangedMeanwhile
+            : appErrorMessage(
+                error,
+                l10n: l10n,
+                context: AppErrorContext.event,
+              ),
+      );
     }
     return false;
   } finally {

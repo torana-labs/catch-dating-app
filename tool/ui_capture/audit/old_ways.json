@@ -29,7 +29,12 @@
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "failing": "\\b\\w*(?:[fF]ailed|[fF]ailure|(?<!Number)[nN]ot(?:Added|Copied|Kept|Opened|Saved|Sent|Shared))(?:Message|Title|Body)?\\b", "new": [],
-      "most": 11, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+      "right": {
+        "apps/host/lib/people/people_sheet_saving.dart": "The sheet or page it was pressed on is gone, so nothing else is left to say it in.",
+        "apps/host/lib/programs/planner/inbox/program_inbox_screen.dart": "The planner opened another conversation meanwhile.",
+        "apps/host/lib/programs/planner/program_commands.dart": "The sheet it was pressed on is gone."
+      },
+      "most": 4, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",

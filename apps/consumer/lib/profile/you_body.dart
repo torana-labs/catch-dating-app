@@ -21,11 +21,15 @@ class YouBody extends StatelessWidget {
     required this.state,
     required this.onOpen,
     required this.onRetry,
+    this.hostAppFailed = false,
   });
 
   final YouState state;
   final ValueChanged<YouDestination> onOpen;
   final VoidCallback onRetry;
+
+  /// The Host app did not open: said over the row that opens it.
+  final bool hostAppFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -77,17 +81,28 @@ class YouBody extends StatelessWidget {
           ),
         YouPlaceList(state: state, onOpen: onOpen),
         if (state.user != null)
-          CatchSurface(
-            key: const ValueKey<String>('you-host-spotlight'),
-            block: CatchSurfaceBlock.spotlight,
-            color: CatchSurfaceColor.ink,
-            padding: CatchSurfacePadding.md,
-            child: CatchLinkRow(
-              icon: CatchIcons.host,
-              title: l10n.youHostTitle,
-              support: l10n.youHostSubtitle(hostApp: Brand.storesHostAppName),
-              onTap: () => onOpen(YouDestination.hostApp),
-            ),
+          CatchStack(
+            children: [
+              if (hostAppFailed)
+                CatchNotice.inline(
+                  body: l10n.youHostOpenFailed,
+                  tone: CatchNoticeTone.danger,
+                ),
+              CatchSurface(
+                key: const ValueKey<String>('you-host-spotlight'),
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.ink,
+                padding: CatchSurfacePadding.md,
+                child: CatchLinkRow(
+                  icon: CatchIcons.host,
+                  title: l10n.youHostTitle,
+                  support: l10n.youHostSubtitle(
+                    hostApp: Brand.storesHostAppName,
+                  ),
+                  onTap: () => onOpen(YouDestination.hostApp),
+                ),
+              ),
+            ],
           ),
       ],
     );

@@ -297,6 +297,35 @@ void main() {
     expect(find.byType(ProfileEditScreen), findsOneWidget);
   });
 
+  testWidgets('a Host app that did not open is said over its row', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1800);
+    addTearDown(tester.view.reset);
+    Future<void> show({required bool failed}) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: YouBody(
+            state: YouState(status: YouStatus.content, user: user),
+            onOpen: (_) {},
+            onRetry: () {},
+            hostAppFailed: failed,
+          ),
+        ),
+      ),
+    );
+    final said = find.text('Couldn’t open the host app. Try again.');
+    await show(failed: false);
+    await pumpFeatureUi(tester);
+    expect(said, findsNothing);
+    await show(failed: true);
+    await pumpFeatureUi(tester);
+    final row = find.byKey(const ValueKey<String>('you-host-spotlight'));
+    expect(tester.getBottomLeft(said).dy, lessThan(tester.getTopLeft(row).dy));
+  });
+
   testWidgets('hides the strength tile once everything is done', (
     tester,
   ) async {

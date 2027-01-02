@@ -14,7 +14,6 @@ import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -105,10 +104,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           state: state,
           onOpen: _open,
           onRetry: () => ref.invalidate(watchUserProfileProvider),
+          hostAppFailed: _hostAppFailed,
         ),
       ),
     );
   }
+
+  /// The Host app did not open at the last try.
+  bool _hostAppFailed = false;
 
   void _open(YouDestination destination) {
     if (destination == YouDestination.finish) {
@@ -138,7 +141,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _openHostApp() async {
-    final failed = context.l10n.youHostOpenFailed;
+    setState(() => _hostAppFailed = false);
     var opened = false;
     try {
       opened = await ref
@@ -147,6 +150,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (_) {
       opened = false;
     }
-    if (!opened && mounted) showCatchNotice(context, failed);
+    if (!opened && mounted) setState(() => _hostAppFailed = true);
   }
 }
