@@ -280,7 +280,7 @@ export async function replanMoment(
   const plan = replan(moment, facts, runs, now,
     {travel, travelLeadMinutes, travelPlanHash});
   for (const runId of plan.supersede) {
-    if (await supersedeRun(db, runId)) counts.superseded += 1;
+    if (await supersedeRun(db, runId, now)) counts.superseded += 1;
   }
   if (plan.create !== null && await planOccurrence(db, moment, plan.create)) {
     counts.created += 1;
@@ -295,13 +295,21 @@ export async function replanMoment(
   return counts;
 }
 
+/** Why a run withdrawn once its time had come stays closed. */
+const WITHDRAWN_WHILE_DUE = "withdrawnWhileDue";
+
 /** Withdraws a run that is still waiting. One that went out meanwhile keeps
  *  its own outcome. */
-function supersedeRun(db: Firestore, runId: string): Promise<boolean> {
+function supersedeRun(db: Firestore, runId: string,
+  now: number): Promise<boolean> {
   const ref = db.collection(MOMENT_RUNS_COLLECTION).doc(runId);
   return db.runTransaction(async (tx) => {
-    if ((await tx.get(ref)).data()?.status !== "planned") return false;
-    tx.update(ref, {status: "superseded"});
+    const run = (await tx.get(ref)).data();
+    if (run?.status !== "planned") return false;
+    // A sweep sends only runs whose time has come, so one that is due may be
+    // going out right now, before its first send is on record.
+    tx.update(ref, {status: "superseded",
+      ...(run.dueAtMillis <= now ? {reason: WITHDRAWN_WHILE_DUE} : {})});
     return true;
   });
 }
@@ -309,12 +317,12 @@ function supersedeRun(db: Firestore, runId: string): Promise<boolean> {
 /**
  * Writes an occurrence's run, once. The run id is the occurrence's name, so
  * a run that was dispatched, skipped or failed must never fire again. Only
- * one withdrawn before it was through (a pause, or an edit that was taken
- * back) is planned again. A WhatsApp message that reached some guests goes on
- * to the rest, because the delivery record of each guest stops a second copy.
- * A push has no such record before it is sent, so a run that pushed to
- * anybody stays closed. The moment is read again with it: a sweep holding an
- * older copy must not revive what the host has just paused.
+ * one withdrawn before its time came and before it reached anybody (a pause,
+ * or an edit that was taken back) is planned again. A run that reached some
+ * guests stays closed: a send is on record per recipient, and who counts as
+ * one recipient changes with the household setting. The moment is read again
+ * with it: a sweep holding an older copy must not revive what the host has
+ * just paused.
  */
 function planOccurrence(db: Firestore, moment: MomentDefinition,
   run: RunRecord): Promise<boolean> {
@@ -326,8 +334,8 @@ function planOccurrence(db: Firestore, moment: MomentDefinition,
     if (current.data()?.status !== "armed" ||
         current.data()?.revision !== moment.revision) return false;
     if (existing.exists && (existing.data()?.status !== "superseded" ||
-        (moment.action.kind !== "sendTemplate" &&
-          await reachedAnybody(tx, db, run.runId)))) return false;
+        existing.data()?.reason === WITHDRAWN_WHILE_DUE ||
+        await reachedAnybody(tx, db, run.runId))) return false;
     tx.set(ref, {...run});
     return true;
   });
