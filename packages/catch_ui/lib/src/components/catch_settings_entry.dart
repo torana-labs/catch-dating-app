@@ -6,4 +6,7 @@ import 'package:flutter/widgets.dart';
 /// [CatchLinkRow].
 ///
 /// [CatchLinkRow]: CatchLinkRow
-abstract interface class CatchSettingsEntry implements Widget {}
+mixin CatchSettingsEntry on Widget {
+  /// It deletes something, so it is the last of its group.
+  bool get deletes => false;
+}

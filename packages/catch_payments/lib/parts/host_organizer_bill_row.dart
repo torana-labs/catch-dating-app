@@ -72,18 +72,18 @@ class HostOrganizerBillRow extends StatelessWidget {
             ),
             events: bill.eventCount,
           );
-    return CatchIndexRow(
+    return CatchFactRow(
       key: ValueKey<String>('host-organizer-bill-${bill.billId}'),
-      title: hostOrganizerBillPeriodLabel(bill, locale),
+      label: hostOrganizerBillPeriodLabel(bill, locale),
+      badge: CatchIndexRowBadge(label: label, tone: tone),
+      value: null,
       // A refund credit is status only: no Catch amount in the app.
-      subtitle:
+      support:
           bill.hasRefundCredit &&
               !(bill.status == HostOrganizerBillStatus.free &&
                   bill.refundCreditAppliedMinor > 0)
           ? l10n.hostOrganizerBillWithRefundCredit(details: details)
           : details,
-      end: CatchRowEnd.valueBadge(CatchIndexRowBadge(label: label, tone: tone)),
-      onTap: null,
     );
   }
 }

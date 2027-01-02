@@ -1,4 +1,3 @@
-import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -72,12 +71,19 @@ class HostRehearsalBody extends StatelessWidget {
           CatchSection(
             empty: l10n.hostEventsRehearsalNoSteps,
             children: [
-              for (final (index, step) in state.steps.indexed)
-                HostEventStepRow.rehearsal(
-                  key: ValueKey<String>('host-rehearsal-step-$index'),
-                  step: step.step,
-                  number: index + 1,
-                  progress: step.progress,
+              if (state.steps.isNotEmpty)
+                CatchTimelineList(
+                  steps: [
+                    for (final step in state.steps)
+                      CatchSectionStep(
+                        title: step.step.title,
+                        subtitle: switch (step.step.hostInstruction.trim()) {
+                          '' => null,
+                          final what => what,
+                        },
+                        status: step.status,
+                      ),
+                  ],
                 ),
             ],
           ),

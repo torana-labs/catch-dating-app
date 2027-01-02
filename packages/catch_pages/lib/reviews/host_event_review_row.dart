@@ -37,35 +37,20 @@ class HostEventReviewRow extends StatelessWidget {
     final stars = rating.clamp(0, 5);
     final text = comment.trim();
     final title = anonymous ? l10n.hostEventReportReviewAnonymous : name;
-    return CatchIndexRow(
+    return CatchReviewRow(
       title: title,
-      onTap: onTap,
-      end: CatchRowEnd.value(l10n.eventPageReviewStars(rating: stars)),
+      rating: l10n.eventPageReviewStars(rating: stars),
+      comment: text.isEmpty ? null : text,
+      support: bookedOnCatch ? l10n.hostEventReportReviewBookedOnCatch : null,
+      reply: switch (reply?.trim()) {
+        null || '' => null,
+        final reply => l10n.hostEventReviewsYourReply(reply: reply),
+      },
       semanticLabel: l10n.hostEventReportReviewSemantics(
         name: title,
         rating: stars,
       ),
-      body: text.isEmpty ? null : text,
-      meta: bookedOnCatch ? l10n.hostEventReportReviewBookedOnCatch : null,
-      footer: switch (reply?.trim()) {
-        null || '' => null,
-        final reply => CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              l10n.hostEventReviewsYourReply,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(
-              reply,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
-      },
-      density: CatchIndexRowSize.roomy,
+      onTap: onTap,
     );
   }
 }

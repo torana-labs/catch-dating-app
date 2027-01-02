@@ -73,28 +73,20 @@ class HostLiveNeedsBody extends StatelessWidget {
           title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
           children: [
             for (final intro in alerts.intros)
-              // A person row cuts its support at two lines, and the note is
-              // what the guest wrote.
-              CatchIndexRow(
+              CatchPersonRow(
                 key: ValueKey<String>('host-live-intro-${intro.id}'),
-                title:
+                name:
                     intro.requesterName ??
                     l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
-                titleMaxLines: 3,
-                subtitle: l10n
-                    .eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
-                      targetName:
-                          intro.targetName ??
-                          l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
-                    ),
-                body: intro.note,
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.md,
-                  name: intro.requesterName ?? '',
-                  imageUrl: intro.requesterPhotoUrl,
-                ),
-                onTap: null,
-                end: const CatchRowEnd.none(),
+                imageUrl: intro.requesterPhotoUrl,
+                support: [
+                  l10n.eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
+                    targetName:
+                        intro.targetName ??
+                        l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
+                  ),
+                  ?intro.note,
+                ].join('\n'),
               ),
           ],
         ),

@@ -202,11 +202,10 @@ class HostLiveScoreEntrySection extends StatelessWidget {
               onChanged: (done) => onEnter(side.id, done ? 1 : 0),
             )
           else
-            CatchIndexRow(
+            CatchCountRow(
               key: ValueKey<String>('host-live-scores-${side.id}'),
               title: side.label,
-              titleMaxLines: 3,
-              subtitle:
+              support:
                   court(side) ??
                   switch (side.total) {
                     final total? when !places => l10n.hostLiveScoresSoFar(
@@ -214,22 +213,16 @@ class HostLiveScoreEntrySection extends StatelessWidget {
                     ),
                     _ => null,
                   },
-              onTap: null,
-              density: CatchIndexRowSize.compact,
-              end: CatchRowEnd.control(
-                CatchStepper(
-                  value: state.valueFor(entered, side.id),
-                  min: places ? 1 : 0,
-                  max: places ? sides.length : HostLiveScoresBody.maxPoints,
-                  decreaseSemanticLabel: places
-                      ? l10n.hostLivePlacesHigher(team: side.label)
-                      : l10n.hostLiveScoresFewer(team: side.label),
-                  increaseSemanticLabel: places
-                      ? l10n.hostLivePlacesLower(team: side.label)
-                      : l10n.hostLiveScoresMore(team: side.label),
-                  onChanged: (value) => onEnter(side.id, value.toInt()),
-                ),
-              ),
+              value: state.valueFor(entered, side.id),
+              min: places ? 1 : 0,
+              max: places ? sides.length : HostLiveScoresBody.maxPoints,
+              decreaseSemanticLabel: places
+                  ? l10n.hostLivePlacesHigher(team: side.label)
+                  : l10n.hostLiveScoresFewer(team: side.label),
+              increaseSemanticLabel: places
+                  ? l10n.hostLivePlacesLower(team: side.label)
+                  : l10n.hostLiveScoresMore(team: side.label),
+              onChanged: (value) => onEnter(side.id, value.toInt()),
             ),
       ],
     );

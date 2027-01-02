@@ -31,14 +31,14 @@ class HostApplicationSortRow extends StatelessWidget {
     final l10n = context.l10n;
     final name = hostFormEntryName(entry) ?? l10n.hostFormsAnonymous;
     final answers = hostFormEntryAnswers(entry);
-    return CatchIndexRow(
-      title: name,
-      subtitle: answers.isEmpty ? null : answers,
-      meta: hostFormAgo(l10n, entry.submittedAt, now),
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
-      density: CatchIndexRowSize.compact,
+    return CatchPersonRow(
+      name: name,
+      support: [
+        if (answers.isNotEmpty) answers,
+        hostFormAgo(l10n, entry.submittedAt, now),
+      ].join('\n'),
       onTap: onOpen,
-      end: hostPileRowEnd(
+      action: hostPileRowEnd(
         l10n,
         id: entry.application!.applicationId,
         name: name,
@@ -51,13 +51,13 @@ class HostApplicationSortRow extends StatelessWidget {
 
 /// The three piles under a person's row. The one they are in is chosen;
 /// choosing it again puts them back to sort.
-CatchRowEnd hostPileRowEnd(
+CatchRowEndButtons hostPileRowEnd(
   AppLocalizations l10n, {
   required String id,
   required String name,
   required HostApplicationPile? pile,
   required ValueChanged<HostApplicationPile?> onMove,
-}) => CatchRowEnd.answer(
+}) => CatchRowEndAnswer(
   options: [
     for (final choice in hostSortChoices)
       CatchOption(
