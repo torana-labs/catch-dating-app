@@ -69,6 +69,22 @@ test("upsert creates a draft stored under its scope", async () => {
   assert.equal((doc.data() as Record<string, unknown>).scopeId, "prog");
 });
 
+// An app makes the id for a new moment, so a save whose answer got lost can be
+// sent again without leaving a second draft.
+test("a new moment saved again under its id stays one", async () => {
+  const db = new FakeFirestore({});
+  const {deps} = makeDeps(db);
+  const save = () => upsertOrganizerMomentHandler(deps, {actorUid: "mgr",
+    payload: {...validPayload, momentId: "moment-made-by-the-app"}});
+  const first = await save();
+  const again = await save();
+  assert.equal(first.moment.momentId, "moment-made-by-the-app");
+  assert.equal(again.moment.momentId, first.moment.momentId);
+  assert.equal(again.moment.status, "draft");
+  assert.equal([...db.docs.keys()].filter((path) =>
+    path.startsWith(`${MOMENTS_COLLECTION}/`)).length, 1);
+});
+
 test("a planner anchor is stored, kept on revise and listed", async () => {
   const db = new FakeFirestore({
     "events/sangeet": functionEvent({functionId: "sangeet", programId: "prog"}),
