@@ -58,8 +58,8 @@ class _ProgramHotelRoomsScreenState
         key: const ValueKey<String>('program-hotel-rooms-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          kicker: l10n.programsRoomsSubtitle,
-          title: board?.hotelName ?? l10n.programsRoomsTitle,
+          kicker: board == null ? null : l10n.programsRoomsSubtitle,
+          title: board?.hotelName ?? l10n.programsRoomsSubtitle,
           back: const CatchTopBarBack(),
         ),
         body: CatchDataBody<ProgramHotelRooms>(

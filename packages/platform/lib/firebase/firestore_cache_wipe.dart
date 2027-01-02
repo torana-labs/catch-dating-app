@@ -42,9 +42,10 @@ final class FirestoreCacheWipe {
       _inFlight ??= _wipe().whenComplete(() => _inFlight = null);
 
   Future<void> _wipe() async {
-    final firestore = _firestore();
-    if (firestore == null) return;
     try {
+      // Firestore that could not start throws here.
+      final firestore = _firestore();
+      if (firestore == null) return;
       await _terminateAndClear(firestore);
     } catch (error, stackTrace) {
       _logger.logError(
