@@ -110,8 +110,9 @@ Map<String, List<String>> findKitRuleBreaks({
         if (named?.startsWith('_') ?? false) continue;
         final name = named == null ? owner : '$owner.$named';
         final options = member.parameters.parameters;
-        if (options.length > 20)
+        if (options.length > 20) {
           add('options', member, '$name has ${options.length}');
+        }
         for (final option in options) {
           // `this._child` is passed as `child:`.
           final label = option.name?.lexeme.replaceFirst(RegExp('^_'), '');

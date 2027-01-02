@@ -73,6 +73,10 @@ export async function stripeWebhookHandler(
 
   const event = parseStripeEvent(payload);
   const db = deps.firestore();
+  if (event.data === null) {
+    await handleThinEvent(db, event, deps);
+    return;
+  }
   // A session that names a guest payment ledger is reconciled by that
   // payment's own execution; only booking sessions take the legacy path.
   if (await deps.ledgerEvent({db,
@@ -102,8 +106,7 @@ export async function stripeWebhookHandler(
     return;
   }
 
-  if (event.type.startsWith("account.") ||
-      event.type.startsWith("v2.core.account")) {
+  if (event.type.startsWith("account.")) {
     const account = normalizeStripeAccount(event.data.object);
     await syncStripeConnectionByAccountId({
       db,
@@ -113,6 +116,21 @@ export async function stripeWebhookHandler(
       lastProviderEventId: event.id,
     });
   }
+}
+
+/** A v2 event names what changed without its contents, so they are read. */
+async function handleThinEvent(db: FirebaseFirestore.Firestore,
+  event: StripeWebhookEvent, deps: StripeWebhookDeps): Promise<void> {
+  if (event.related?.type !== "v2.core.account") return;
+  const account = await deps.stripe()
+    .retrieveConnectedAccount(event.related.id);
+  await syncStripeConnectionByAccountId({
+    db,
+    stripeAccountId: account.id,
+    account,
+    serverTimestamp: deps.serverTimestamp(),
+    lastProviderEventId: event.id,
+  });
 }
 
 async function fulfillStripeCheckoutSession({
@@ -237,7 +255,9 @@ async function markStripeCheckoutFailed({
 interface StripeWebhookEvent {
   id: string;
   type: string;
-  data: {object: unknown};
+  /** Null for a v2 event, which names its object in [related] instead. */
+  data: {object: unknown} | null;
+  related: {id: string; type: string} | null;
 }
 
 function parseStripeEvent(payload: Buffer): StripeWebhookEvent {
@@ -246,18 +266,23 @@ function parseStripeEvent(payload: Buffer): StripeWebhookEvent {
     throw new Error("Stripe webhook event was malformed.");
   }
   const event = parsed as Record<string, unknown>;
+  const related = event.related_object as
+    {id?: unknown; type?: unknown} | null | undefined;
+  const thin = event.object === "v2.core.event";
   if (
     typeof event.id !== "string" ||
     typeof event.type !== "string" ||
-    event.data === null ||
-    typeof event.data !== "object"
+    !thin && (event.data === null || typeof event.data !== "object")
   ) {
     throw new Error("Stripe webhook event was malformed.");
   }
   return {
     id: event.id,
     type: event.type,
-    data: event.data as {object: unknown},
+    data: thin ? null : event.data as {object: unknown},
+    related: typeof related?.id === "string" &&
+      typeof related.type === "string" ?
+      {id: related.id, type: related.type} : null,
   };
 }
 

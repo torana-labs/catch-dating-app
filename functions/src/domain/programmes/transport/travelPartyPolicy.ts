@@ -25,7 +25,7 @@ export function travelPartyRouteKey(leg: Pick<ProgramTravelLegDocument,
 export function requireMutableTravelLeg(leg: ProgramTravelLegDocument): void {
   if (leg.readiness === "dispatched" || leg.readiness === "arrived") {
     throw new HttpsError("failed-precondition",
-      "This journey already departed. Reconcile its trip before editing.");
+      "This guest has already left, so their trip can’t be changed.");
   }
 }
 
@@ -46,7 +46,7 @@ export function validateTravelPartyMembership(
       leg.doc.organizerId !== party.organizerId ||
       leg.doc.partyId !== partyId)) {
     throw new HttpsError("failed-precondition",
-      "Travel party and journey membership disagree. Reconcile the party.");
+      "This travel party’s guest list has a mistake. Contact support.");
   }
   const valid = members as TravelLeg[];
   if (new Set(valid.map((leg) => leg.doc.guestId)).size !== valid.length) {

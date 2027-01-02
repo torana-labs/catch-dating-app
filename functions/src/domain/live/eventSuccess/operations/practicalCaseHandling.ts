@@ -24,7 +24,8 @@ export function resolvePracticalCaseHandling(
   }
   if (!Number.isSafeInteger(now) || now < request.handling.updatedAt ||
       !Number.isSafeInteger(request.handling.revision + 1)) {
-    throw new HttpsError("failed-precondition", "Invalid help request state.");
+    throw new HttpsError("failed-precondition",
+      "This help request couldn’t be read. Contact support.");
   }
   if (!isCurrentManager(actorUid)) {
     throw new HttpsError("permission-denied", "Host authority changed.");

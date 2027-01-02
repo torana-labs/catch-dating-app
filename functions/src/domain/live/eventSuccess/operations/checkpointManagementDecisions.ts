@@ -92,7 +92,8 @@ export function prepareCheckpointReassignment(
   if (!review.request || review.availability.kind !== "ready" ||
       ["complete", "closedOut"].includes(review.request.state)) {
     throw new HttpsError("failed-precondition",
-      "Only an outstanding report with current sources can be reassigned.");
+      "This check was already done or has changed. Refresh to see the " +
+        "latest.");
   }
   if (review.request.responsibleOperatorId === payload.responsibleOperatorId) {
     throw new HttpsError("failed-precondition", "Choose a different reporter.");

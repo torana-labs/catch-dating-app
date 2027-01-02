@@ -75,6 +75,7 @@ import {momentToWire} from "./momentWire";
 import {momentTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf} from "../../../platform/records/programEvents";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
@@ -201,7 +202,8 @@ export async function upsertOrganizerMomentHandler(
       existing.data() as Record<string, unknown>);
     if (current === null) {
       throw new HttpsError(
-        "failed-precondition", "Stored moment is unreadable.");
+        "failed-precondition",
+        "This message couldn’t be read. Contact support.");
     }
     if (!sameScope(current.scope, scope)) {
       throw new HttpsError(
@@ -319,7 +321,8 @@ async function transition(
   const current = momentFromDocument(snap.data() as Record<string, unknown>);
   if (current === null) {
     throw new HttpsError(
-      "failed-precondition", "Stored moment is unreadable.");
+      "failed-precondition",
+      "This message couldn’t be read. Contact support.");
   }
   if (!sameScope(current.scope, params.scope)) {
     throw new HttpsError(
@@ -358,7 +361,7 @@ async function lifecycleWrite(
     await replanMoment(db, result.moment, deps.nowMillis());
   } catch (error) {
     logger.warn("Moment lifecycle replan deferred to sweep", {
-      momentId: result.moment.momentId, error,
+      momentId: result.moment.momentId, error: errorFacts(error),
     });
   }
   return {moment: result.moment};

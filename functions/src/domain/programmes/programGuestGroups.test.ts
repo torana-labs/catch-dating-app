@@ -116,7 +116,7 @@ test("guest upserts reject unknown or foreign groups", async () => {
   await assert.rejects(upsertProgramGuestHandler(request({
     programId: "program-1", guestId: "guest-1", displayName: "Rohan Sharma",
     expectedRevision: 1, groupIds: ["company-b"]}, "manager-1"), deps(db)),
-  /reconciliation/);
+  /doesn’t belong to this program/u);
 });
 
 test("deleting a group scrubs member groupIds in bounded pages", async () => {
@@ -339,7 +339,7 @@ for (const field of ["groupIds", "membershipSelections",
       "manager-1"), deps(db)), (error: unknown) => {
         assert.ok(error instanceof Error && "code" in error);
         assert.equal(error.code, "failed-precondition");
-        assert.match(error.message, /reconciliation/);
+        assert.match(error.message, /This guest’s details couldn’t be read/u);
         return true;
       });
       assert.deepEqual([...db.docs].filter(([path]) =>
