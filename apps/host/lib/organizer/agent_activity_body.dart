@@ -1,7 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_activity.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -12,28 +10,44 @@ import 'package:flutter/widgets.dart';
 class OrganizerAgentActivityBody extends StatelessWidget {
   const OrganizerAgentActivityBody({
     super.key,
-    required this.log,
-    required this.loadingMore,
-    this.moreError,
+    required this.data,
     required this.onMore,
+    this.loadingMore = false,
+    this.moreError,
   });
 
-  final AgentActivityLog log;
-
+  final CatchData<AgentActivityLog> data;
+  final VoidCallback onMore;
   final bool loadingMore;
 
-  /// Why the next page did not load.
-  final Object? moreError;
-  final VoidCallback onMore;
+  /// Why the last try to read more brought nothing.
+  final String? moreError;
+
+  static final _sample = AgentActivityLog(
+    peopleToday: 0,
+    filesToday: 0,
+    nextCursor: null,
+    entries: [
+      for (var entry = 0; entry < 6; entry += 1)
+        AgentActivityEntry(
+          id: 'sample-$entry',
+          action: 'events.list',
+          outcome: AgentActivityOutcome.done,
+          people: 0,
+          at: DateTime(2026),
+        ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     String people(int count) =>
         l10n.hostOrganizerAgentsActivityPeople(count: count);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+    return CatchDataBody<AgentActivityLog>(
+      data: data,
+      sample: _sample,
+      sectionsBuilder: (log) => [
         CatchSection(
           title: l10n.hostOrganizerAgentsActivityPeriod,
           note: l10n.hostOrganizerAgentsActivityToday(
@@ -44,6 +58,19 @@ class OrganizerAgentActivityBody extends StatelessWidget {
             ].join(' · '),
           ),
           empty: l10n.hostOrganizerAgentsActivityEmpty,
+          more: log.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  key: const ValueKey<String>('organizer-agent-activity-more'),
+                  label: moreError == null
+                      ? l10n.hostOrganizerAgentsActivityMore
+                      : l10n.sharedActionTryAgain,
+                  error: moreError,
+                  status: loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onMore,
+                ),
           children: [
             for (final entry in log.entries)
               CatchFactRow(
@@ -58,22 +85,6 @@ class OrganizerAgentActivityBody extends StatelessWidget {
               ),
           ],
         ),
-        if (log.nextCursor != null) ...[
-          if (moreError case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.organizer,
-            ),
-          CatchButton(
-            key: const ValueKey<String>('organizer-agent-activity-more'),
-            label: l10n.hostOrganizerAgentsActivityMore,
-            variant: CatchButtonVariant.secondary,
-            status: loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: onMore,
-          ),
-        ],
       ],
     );
   }

@@ -5,12 +5,12 @@
         "launchAccessScreen"
       ],
       "file": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
-      "symbol": "LaunchAccessApplicationScreen",
+      "symbol": "LaunchAccessStatusBody",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Launch Access is a pushed application route that draws its own tool top bar in CatchScreen."
+  "reason": "Launch Access is a pushed application route that draws its own tool top bar in CatchScreen; its two-step form is drawn by SetupStepScreen, which screen.onboarding.flow owns."
 }

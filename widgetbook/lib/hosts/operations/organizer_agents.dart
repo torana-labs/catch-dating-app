@@ -75,7 +75,7 @@ Widget _screen(Widget body) => SizedBox(
 
 Widget _body(OrganizerAgentsState state) => _screen(
   OrganizerAgentsBody(
-    state: state,
+    data: CatchData.ready(state),
     address: Brand.webUri('/mcp').toString(),
     onDecide: (_, _) {},
     onReviewPlan: (_) {},
@@ -92,16 +92,14 @@ Widget _card({
   String? eventId,
   AgentApprovalDecision? answering,
 }) => _screen(
-  CatchPageBody.screen(
-    children: [
-      OrganizerAgentApprovalCard(
-        approval: _approval(started: started, eventId: eventId),
-        answering: answering,
-        onDecide: answering == null ? (_) {} : null,
-        onReviewPlan: (_) {},
-      ),
-    ],
-  ),
+  CatchPageBody.sections([
+    OrganizerAgentApprovalCard(
+      approval: _approval(started: started, eventId: eventId),
+      answering: answering,
+      onDecide: answering == null ? (_) {} : null,
+      onReviewPlan: (_) {},
+    ),
+  ]),
 );
 
 @widgetbook.UseCase(name: 'Agents', type: OrganizerAgentsBody, path: _path)
@@ -188,28 +186,29 @@ Widget organizerAgentApprovalStarted(BuildContext context) =>
 )
 Widget organizerAgentActivity(BuildContext context) => _screen(
   OrganizerAgentActivityBody(
-    log: AgentActivityLog(
-      entries: [
-        AgentActivityEntry(
-          id: 'activity-asked',
-          action: 'message.event-update',
-          outcome: AgentActivityOutcome.asked,
-          people: 38,
-          at: DateTime(2026, 12, 22, 14, 30),
-        ),
-        AgentActivityEntry(
-          id: 'activity-read',
-          action: 'people.search',
-          outcome: AgentActivityOutcome.done,
-          people: 12,
-          at: DateTime(2026, 12, 22, 14, 20),
-        ),
-      ],
-      peopleToday: 50,
-      filesToday: 0,
-      nextCursor: 'older',
+    data: CatchData.ready(
+      AgentActivityLog(
+        entries: [
+          AgentActivityEntry(
+            id: 'activity-asked',
+            action: 'message.event-update',
+            outcome: AgentActivityOutcome.asked,
+            people: 38,
+            at: DateTime(2026, 12, 22, 14, 30),
+          ),
+          AgentActivityEntry(
+            id: 'activity-read',
+            action: 'people.search',
+            outcome: AgentActivityOutcome.done,
+            people: 12,
+            at: DateTime(2026, 12, 22, 14, 20),
+          ),
+        ],
+        peopleToday: 50,
+        filesToday: 0,
+        nextCursor: 'older',
+      ),
     ),
-    loadingMore: false,
     onMore: () {},
   ),
 );

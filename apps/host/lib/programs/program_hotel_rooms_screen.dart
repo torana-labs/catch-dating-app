@@ -165,12 +165,8 @@ class _ProgramHotelRoomsScreenState
                             total: block.totalRooms,
                           ),
                           l10n.programsRoomsBlockWindow(
-                            checkIn: AppTimeFormatters.monthDayTime(
-                              block.startsAt,
-                            ),
-                            checkOut: AppTimeFormatters.monthDayTime(
-                              block.endsAt,
-                            ),
+                            checkIn: AppTimeFormatters.monthDay(block.startsAt),
+                            checkOut: AppTimeFormatters.monthDay(block.endsAt),
                           ),
                           if (block.heldForGroupIds.isNotEmpty)
                             l10n.programsRoomsBlockHeld(

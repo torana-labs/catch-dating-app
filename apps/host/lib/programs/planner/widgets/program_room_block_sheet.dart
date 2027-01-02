@@ -56,7 +56,7 @@ class HostProgramRoomBlockSheet extends StatefulWidget {
       _HostProgramRoomBlockSheetState();
 }
 
-enum _RoomBlockField { name, roomType }
+enum _RoomBlockField { name, roomType, rooms, sleeps }
 
 final _roomBlockLimits = <Object, CatchFieldLimits>{
   _RoomBlockField.name: CatchContractConstraints
@@ -64,6 +64,12 @@ final _roomBlockLimits = <Object, CatchFieldLimits>{
       .limits,
   _RoomBlockField.roomType: CatchContractConstraints
       .upsertProgramRoomBlockCallablePayloadRoomType
+      .limits,
+  _RoomBlockField.rooms: CatchContractConstraints
+      .upsertProgramRoomBlockCallablePayloadTotalRooms
+      .limits,
+  _RoomBlockField.sleeps: CatchContractConstraints
+      .upsertProgramRoomBlockCallablePayloadMaxOccupantsPerRoom
       .limits,
 };
 
@@ -122,10 +128,8 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                       'host-program-room-block-rooms',
                     ),
                     title: l10n.hostProgramRoomBlockRooms,
-                    contractExemption: 'How many rooms the hotel holds.',
+                    field: _RoomBlockField.rooms,
                     value: _rooms,
-                    min: 1,
-                    max: 500,
                     decreaseSemanticLabel: l10n.hostProgramRoomBlockRoomsFewer,
                     increaseSemanticLabel: l10n.hostProgramRoomBlockRoomsMore,
                     onChanged: (value) => setState(() => _rooms = value),
@@ -135,10 +139,8 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                       'host-program-room-block-sleeps',
                     ),
                     title: l10n.hostProgramRoomBlockSleeps,
-                    contractExemption: 'The most people in each room.',
+                    field: _RoomBlockField.sleeps,
                     value: _sleeps,
-                    min: 1,
-                    max: 20,
                     decreaseSemanticLabel: l10n.hostProgramRoomBlockSleepsFewer,
                     increaseSemanticLabel: l10n.hostProgramRoomBlockSleepsMore,
                     onChanged: (value) => setState(() => _sleeps = value),

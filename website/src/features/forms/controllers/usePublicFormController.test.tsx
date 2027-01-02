@@ -293,7 +293,8 @@ describe("form consent and authenticated draft ownership", () => {
       const result = await filled();
       saveOrganizerFormResponseDraft.mockRejectedValueOnce(
         refusal("functions/aborted", "This response changed on another tab. Reload and try again."));
-      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named, revision: 2, answers: {name: "Tara"}});
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named, revision: 2, answers: {name: "Tara"},
+        consentAccepted: true});
       await act(async () => {await result.current.submit();});
       expect(saveOrganizerFormResponseDraft).toHaveBeenLastCalledWith(expect.objectContaining({expectedRevision: 2}));
       expect(result.current.stage).toBe("complete");

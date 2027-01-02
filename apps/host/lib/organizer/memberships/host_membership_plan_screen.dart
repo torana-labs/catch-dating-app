@@ -16,6 +16,71 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// What the host fills in, by the name its kept draft has.
+enum _PlanField {
+  name,
+  description,
+  monthly,
+  annual,
+  discount,
+  perks,
+  memberCap,
+  bookingCap,
+  trialDays,
+}
+
+/// What each may hold, from the call that saves the plan. A plan needs its
+/// name, and one price of the two.
+final _planLimits = <_PlanField, CatchFieldLimits>{
+  _PlanField.name: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanName
+      .limits,
+  _PlanField.description: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanDescription
+      .limits
+      .whenGiven,
+  _PlanField.monthly: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanPricesMonthlyAmountPaise
+      .limits
+      .whenGiven,
+  _PlanField.annual: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanPricesAnnualAmountPaise
+      .limits
+      .whenGiven,
+  // 0 means no discount, as an empty box does.
+  _PlanField.discount: CatchFieldLimits(
+    min: 0,
+    max: CatchContractConstraints
+        .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsPercentOff
+        .maximum,
+  ),
+  // The box holds every perk, one per line, so one perk's length says nothing
+  // about it.
+  _PlanField.perks: const CatchFieldLimits(),
+  _PlanField.memberCap: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanMemberCap
+      .limits,
+  _PlanField.bookingCap: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanLimitsMaxUpcomingMemberPricedBookings
+      .limits,
+  _PlanField.trialDays: CatchContractConstraints
+      .manageHostMembershipPlansCallablePayloadPlanTrialDays
+      .limits
+      .whenGiven,
+};
+
+/// What one perk, a line of the box, may hold.
+final _perkLimits = CatchContractConstraints
+    .manageHostMembershipPlansCallablePayloadPlanPerksItems
+    .limits;
+
+/// How many perks the call that saves the plan takes: `maxItems` of `perks` in
+/// its contract, which the generated limits leave out.
+const _mostPerks = 8;
+
+/// Which of the page's three commands was pressed last.
+enum _PlanCommand { save, publish, archive }
+
 /// Opens [plan] to edit, or a new plan without one.
 Future<void> openHostMembershipPlan(
   BuildContext context, {
@@ -32,46 +97,6 @@ Future<void> openHostMembershipPlan(
     ),
   ),
 );
-
-enum _PlanField {
-  name,
-  description,
-  monthly,
-  annual,
-  discount,
-  memberCap,
-  bookingCap,
-  trialDays,
-}
-
-final _planLimits = <Object, CatchFieldLimits>{
-  _PlanField.name: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanName
-      .limits,
-  _PlanField.description: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanDescription
-      .limits
-      .whenGiven,
-  _PlanField.monthly: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanPricesMonthlyAmountPaise
-      .limits,
-  _PlanField.annual: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanPricesAnnualAmountPaise
-      .limits,
-  _PlanField.discount: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsPercentOff
-      .limits
-      .whenGiven,
-  _PlanField.memberCap: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanMemberCap
-      .limits,
-  _PlanField.bookingCap: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanLimitsMaxUpcomingMemberPricedBookings
-      .limits,
-  _PlanField.trialDays: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanTrialDays
-      .limits,
-};
 
 /// Creates or edits one membership plan: prices, cap, trial, enforced
 /// benefits, free-text perks and the no-show booking cap.
@@ -98,11 +123,13 @@ class HostMembershipPlanScreen extends ConsumerStatefulWidget {
 class _HostMembershipPlanScreenState
     extends ConsumerState<HostMembershipPlanScreen>
     with FormDraftKeeping {
-  late String _name = widget.plan?.name ?? '';
-  late String _description = widget.plan?.description ?? '';
-  late String _perks = widget.plan?.perks.join('\n') ?? '';
+  late final Map<_PlanField, String> _texts = {
+    _PlanField.name: widget.plan?.name ?? '',
+    _PlanField.description: widget.plan?.description ?? '',
+    _PlanField.perks: widget.plan?.perks.join('\n') ?? '',
+  };
 
-  /// Every number of the plan, prices in minor units.
+  /// Prices count the currency's smallest coin.
   late final Map<_PlanField, int?> _numbers = {
     _PlanField.monthly: widget.plan?.monthlyPriceInPaise,
     _PlanField.annual: widget.plan?.annualPriceInPaise,
@@ -114,15 +141,18 @@ class _HostMembershipPlanScreenState
   late bool _earlyAccess = widget.plan?.hasEarlyAccess ?? false;
   late bool _membersOnly = widget.plan?.hasMembersOnlyAccess ?? false;
 
-  /// What a ticket usually costs, only to judge the price by; never saved.
+  /// Only for the hint under it; never saved.
   int? _typicalTicket;
   bool _didReset = false;
-  late final Map<String, Object?> _saved;
+  _PlanCommand _pressed = _PlanCommand.save;
+
+  /// The plan as the server last had it. "Put on sale" saves first, so it can
+  /// be newer than the one this page opened with.
+  late HostMembershipPlan? _plan = widget.plan;
+  late Map<String, Object?> _saved;
 
   Map<String, Object?> get _values => {
-    'name': _name,
-    'description': _description,
-    'perks': _perks,
+    for (final MapEntry(:key, :value) in _texts.entries) key.name: value,
     for (final MapEntry(:key, :value) in _numbers.entries) key.name: value,
     'earlyAccess': _earlyAccess,
     'membersOnly': _membersOnly,
@@ -140,16 +170,25 @@ class _HostMembershipPlanScreenState
   @override
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
-      if (values['name'] case final String text) _name = text;
-      if (values['description'] case final String text) _description = text;
-      if (values['perks'] case final String text) _perks = text;
-      for (final field in _numbers.keys) {
+      for (final field in _texts.keys.toList()) {
+        if (values[field.name] case final String text) _texts[field] = text;
+      }
+      for (final field in _numbers.keys.toList()) {
         if (!values.containsKey(field.name)) continue;
-        // A draft kept before prices were numbers holds their text; its
-        // numbers are left out.
-        if (values[field.name] case final int? number) {
-          _numbers[field] = number;
-        }
+        final price = field == _PlanField.monthly || field == _PlanField.annual;
+        final number = switch (values[field.name]) {
+          final int number => number,
+          // Drafts from before this version kept what was typed, prices in
+          // whole units.
+          final String typed => switch (int.tryParse(typed.trim())) {
+            final whole? when price => whole * 100,
+            final whole => whole,
+          },
+          _ => null,
+        };
+        // A box only says what is wrong once it was left, so a number the
+        // plan may not have would keep Save off without a reason.
+        if (_fits(field, number)) _numbers[field] = number;
       }
       if (values['earlyAccess'] case final bool on) _earlyAccess = on;
       if (values['membersOnly'] case final bool on) _membersOnly = on;
@@ -162,24 +201,6 @@ class _HostMembershipPlanScreenState
     keepDraft();
   }
 
-  void _number(_PlanField field, num? value) =>
-      _edit(() => _numbers[field] = value?.toInt());
-
-  /// Whether what is typed is outside what the server takes.
-  bool _outOfRange(_PlanField field) {
-    final value = _numbers[field];
-    final limits = _planLimits[field]!;
-    return value != null &&
-        (value < (limits.min ?? value) || value > (limits.max ?? value));
-  }
-
-  static final _perkLength = CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanPerksItems
-      .maxLength!;
-
-  bool get _perkTooLong =>
-      _perks.split('\n').any((perk) => perk.trim().length > _perkLength);
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -191,8 +212,8 @@ class _HostMembershipPlanScreenState
   HostMembershipPlanDraft get _draft {
     final discount = _numbers[_PlanField.discount];
     return HostMembershipPlanDraft(
-      name: _name,
-      description: _description,
+      name: _texts[_PlanField.name]!,
+      description: _texts[_PlanField.description]!,
       monthlyPriceInPaise: _numbers[_PlanField.monthly],
       annualPriceInPaise: _numbers[_PlanField.annual],
       memberCap: _numbers[_PlanField.memberCap],
@@ -203,19 +224,47 @@ class _HostMembershipPlanScreenState
         if (_earlyAccess) const HostMembershipEarlyAccess(),
         if (_membersOnly) const HostMembershipMembersOnlyAccess(),
       ],
-      perks: _perks.split('\n'),
+      perks: _texts[_PlanField.perks]!.split('\n'),
       maxUpcomingMemberPricedBookings: _numbers[_PlanField.bookingCap],
-      sortOrder: widget.plan?.sortOrder ?? 0,
+      sortOrder: _plan?.sortOrder ?? 0,
     );
   }
 
+  /// Whether [field] may hold [number].
+  bool _fits(_PlanField field, int? number) {
+    final CatchFieldLimits(:min, :max) = _planLimits[field]!;
+    return number == null ||
+        (min == null || number >= min) && (max == null || number <= max);
+  }
+
+  /// Says which perk is too long or that there are too many; null when all of
+  /// them can be saved.
+  String? _perksError(AppLocalizations l10n) {
+    final perks = [
+      for (final line in _texts[_PlanField.perks]!.split('\n'))
+        if (line.trim() case final perk when perk.isNotEmpty) perk,
+    ];
+    for (final perk in perks) {
+      if (perk.length <= _perkLimits.maxLength!) continue;
+      return l10n.hostMembershipsPerkTooLong(count: _perkLimits.maxLength!);
+    }
+    return perks.length > _mostPerks
+        ? l10n.coreCatchFieldAtMost(max: '$_mostPerks')
+        : null;
+  }
+
   /// Closes once the command is done; a refusal says why and keeps the form.
+  /// One at a time: a press during another does nothing, since the page closes
+  /// with the first.
   Future<void> _run(
+    _PlanCommand command,
     Future<void> Function(HostMembershipsController) action, {
     Future<void> Function()? then,
   }) async {
     if (ref.read(HostMembershipsController.planMutation).isPending) return;
+    setState(() => _pressed = command);
     try {
+      // provider-graph: ownership-widget-async-callback:_HostMembershipPlanScreenState._run:await:action watch CAT156 -- Each action is a HostMembershipsController command inside planMutation, which owns pending and failure. The page only keeps which button was pressed, so the right one shows it.
       await HostMembershipsController.planMutation.run(
         ref,
         (tx) => action(
@@ -224,6 +273,7 @@ class _HostMembershipPlanScreenState
           ),
         ),
       );
+      // provider-graph: ownership-widget-async-callback:_HostMembershipPlanScreenState._run:await:then watch CAT156 -- Drops what this phone kept of the form once the server has it. It stays outside the mutation, so a failing phone store never reads as a failed save.
       await then?.call();
     } on Object {
       // The banner says why.
@@ -232,6 +282,7 @@ class _HostMembershipPlanScreenState
 
   /// Asks first: nobody new can join from then on.
   Future<void> _archive(String planId) async {
+    if (ref.read(HostMembershipsController.planMutation).isPending) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
@@ -242,17 +293,51 @@ class _HostMembershipPlanScreenState
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    await _run((c) => c.archivePlan(planId));
+    await _run(_PlanCommand.archive, (c) => c.archivePlan(planId));
+  }
+
+  Future<void> _putOnSale(
+    HostMembershipsController controller,
+    HostMembershipPlan plan,
+    HostMembershipPlanDraft draft,
+  ) async {
+    final values = _values;
+    if (draftValues != null) {
+      final saved = await controller.savePlan(draft: draft, existing: plan);
+      // Should the sale fail, the next try starts from what was just saved.
+      if (mounted) {
+        setState(() {
+          _plan = saved ?? plan;
+          _saved = values;
+        });
+        keepDraft();
+      }
+    }
+    await controller.publishPlan(plan.id);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final plan = widget.plan;
+    final plan = _plan;
     watchDraft('membership-plan/${widget.organizerId}/${plan?.id ?? 'new'}');
     final currency = fieldCurrency(widget.currencyCode);
     final mutation = ref.watch(HostMembershipsController.planMutation);
+    bool busy(_PlanCommand command) =>
+        mutation.isPending && _pressed == command;
+    final saving = _pressed == _PlanCommand.save;
+    final failed = mutation.hasError
+        ? CatchLocalizedErrorBanner.mutation(
+            mutation: mutation,
+            context: AppErrorContext.payments,
+          )
+        : null;
     final draft = _draft;
+    final perksError = _perksError(l10n);
+    final fits =
+        draft.isValid &&
+        perksError == null &&
+        _numbers.entries.every((entry) => _fits(entry.key, entry.value));
     final hint = hostMembershipPricingHint(
       monthlyPriceInPaise: draft.monthlyPriceInPaise,
       annualPriceInPaise: draft.annualPriceInPaise,
@@ -262,8 +347,10 @@ class _HostMembershipPlanScreenState
           .firstOrNull
           ?.percentOff,
     );
-    final canSave =
-        draft.isValid && !_perkTooLong && !_numbers.keys.any(_outOfRange);
+    void number(_PlanField field, num? value) =>
+        _edit(() => _numbers[field] = value?.toInt());
+    void text(_PlanField field, String value) =>
+        _edit(() => _texts[field] = value);
     ref.listen(HostMembershipsController.planMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
         hostWorkspaceDone(context);
@@ -283,13 +370,15 @@ class _HostMembershipPlanScreenState
                 : l10n.hostMembershipsEditPlan,
           ),
           dock: CatchDock(
+            header: saving ? failed : null,
             primary: CatchDockAction(
               key: const ValueKey<String>('host-membership-plan-save'),
               label: l10n.hostMembershipsSavePlan,
-              loading: mutation.isPending,
-              onPressed: canSave
+              loading: busy(_PlanCommand.save),
+              onPressed: fits
                   ? () => unawaited(
                       _run(
+                        _PlanCommand.save,
                         (c) => c.savePlan(draft: draft, existing: plan),
                         then: dropDraft,
                       ),
@@ -299,172 +388,194 @@ class _HostMembershipPlanScreenState
           ),
           body: CatchFormScope(
             limits: _planLimits,
-            child: CatchPageBody.sections([
-              if (mutation.hasError)
-                CatchLocalizedErrorBanner.mutation(
-                  mutation: mutation,
-                  context: AppErrorContext.payments,
-                ),
-              CatchSection(
-                children: [
-                  CatchTextField(
-                    key: const ValueKey('host-membership-plan-name'),
-                    field: _PlanField.name,
-                    label: l10n.hostMembershipsPlanName,
-                    example: l10n.hostMembershipsPlanNameHint,
-                    mode: CatchTextFieldMode.name,
-                    value: _name,
-                    onChanged: (value) => _edit(() => _name = value),
-                  ),
-                  CatchTextField.paragraph(
-                    field: _PlanField.description,
-                    label: l10n.hostMembershipsPlanDescription,
-                    optional: true,
-                    value: _description,
-                    onChanged: (value) => _edit(() => _description = value),
-                  ),
-                  CatchMoneyField(
-                    key: const ValueKey('host-membership-plan-monthly'),
-                    field: _PlanField.monthly,
-                    label: l10n.hostMembershipsMonthlyPrice,
-                    currency: currency,
-                    // The limits it names are in rupees.
-                    help: widget.currencyCode == 'INR'
-                        ? l10n.hostMembershipsPriceHelper
-                        : null,
-                    amount: _numbers[_PlanField.monthly],
-                    onChanged: (value) => _number(_PlanField.monthly, value),
-                  ),
-                  CatchMoneyField(
-                    key: const ValueKey('host-membership-plan-annual'),
-                    field: _PlanField.annual,
-                    label: l10n.hostMembershipsAnnualPrice,
-                    currency: currency,
-                    amount: _numbers[_PlanField.annual],
-                    onChanged: (value) => _number(_PlanField.annual, value),
-                  ),
-                ],
-              ),
-              CatchSection(
-                title: l10n.hostMembershipsBenefitsTitle,
-                children: [
-                  CatchNumberField(
-                    key: const ValueKey('host-membership-plan-discount'),
-                    field: _PlanField.discount,
-                    label: l10n.hostMembershipsDiscount,
-                    optional: true,
-                    unit: '%',
-                    help: l10n.hostMembershipsDiscountHelper,
-                    value: _numbers[_PlanField.discount],
-                    onChanged: (value) => _number(_PlanField.discount, value),
-                  ),
-                  CatchTextField.paragraph(
-                    // No contract: it limits one perk, and the box holds one a line.
-                    label: l10n.hostMembershipsPerks,
-                    optional: true,
-                    help: l10n.hostMembershipsPerksHelper,
-                    error: _perkTooLong
-                        ? l10n.hostMembershipsPerkTooLong(count: _perkLength)
-                        : null,
-                    value: _perks,
-                    onChanged: (value) => _edit(() => _perks = value),
-                  ),
-                ],
-              ),
-              CatchSection(
-                children: [
-                  CatchSettingRow(
-                    title: l10n.membershipsBenefitEarlyAccess,
-                    support: l10n.hostMembershipsEarlyAccessBody,
-                    value: _earlyAccess,
-                    onChanged: (value) => _edit(() => _earlyAccess = value),
-                  ),
-                  CatchSettingRow(
-                    title: l10n.membershipsBenefitMembersOnly,
-                    support: l10n.hostMembershipsMembersOnlyBody,
-                    value: _membersOnly,
-                    onChanged: (value) => _edit(() => _membersOnly = value),
-                  ),
-                ],
-              ),
-              CatchSection(
-                title: l10n.hostMembershipsLimitsTitle,
-                children: [
-                  CatchNumberField(
-                    field: _PlanField.memberCap,
-                    label: l10n.hostMembershipsMemberCap,
-                    help: l10n.hostMembershipsMemberCapHelper,
-                    value: _numbers[_PlanField.memberCap],
-                    onChanged: (value) => _number(_PlanField.memberCap, value),
-                  ),
-                  CatchNumberField(
-                    field: _PlanField.bookingCap,
-                    label: l10n.hostMembershipsBookingCap,
-                    help: l10n.hostMembershipsBookingCapHelper,
-                    value: _numbers[_PlanField.bookingCap],
-                    onChanged: (value) => _number(_PlanField.bookingCap, value),
-                  ),
-                  CatchNumberField(
-                    field: _PlanField.trialDays,
-                    label: l10n.hostMembershipsTrialDays,
-                    value: _numbers[_PlanField.trialDays],
-                    onChanged: (value) => _number(_PlanField.trialDays, value),
-                  ),
-                ],
-              ),
-              CatchSection(
-                title: l10n.hostMembershipsPricingHintTitle,
-                children: [
-                  CatchMoneyField(
-                    key: const ValueKey('host-membership-plan-typical-ticket'),
-                    // No contract: only to judge the price by, never sent.
-                    label: l10n.hostMembershipsTypicalTicket,
-                    currency: currency,
-                    amount: _typicalTicket,
-                    onChanged: (value) =>
-                        setState(() => _typicalTicket = value),
-                  ),
-                  if (hint != HostMembershipPricingHint.none)
-                    CatchNotice.inline(
-                      key: const ValueKey('host-membership-pricing-hint'),
-                      title: hint == HostMembershipPricingHint.belowTypicalSpend
-                          ? l10n.hostMembershipsPricingHintLow
-                          : l10n.hostMembershipsPricingHintHealthy,
-                      body: l10n.hostMembershipsPricingHintBody(
-                        events: hostMembershipPricingHintEventsPerMonth,
-                      ),
-                      tone: hint == HostMembershipPricingHint.belowTypicalSpend
-                          ? CatchNoticeTone.warning
-                          : CatchNoticeTone.neutral,
-                      icon: CatchIcons.tip,
-                    ),
-                ],
-              ),
-              if (plan != null &&
-                  plan.status != HostMembershipPlanStatus.archived)
+            child: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              children: [
                 CatchSection(
                   children: [
-                    if (plan.status == HostMembershipPlanStatus.draft)
-                      CatchTaskRow.action(
-                        key: const ValueKey('host-membership-plan-publish'),
-                        title: l10n.hostMembershipsPlanIsDraft,
-                        support: l10n.hostMembershipsPublishPlanBody,
-                        action: CatchRowEndAction(
-                          label: l10n.hostMembershipsPublishPlan,
-                          onPressed: () =>
-                              unawaited(_run((c) => c.publishPlan(plan.id))),
-                        ),
-                      ),
-                    CatchLinkRow(
-                      key: const ValueKey('host-membership-plan-archive'),
-                      title: l10n.hostMembershipsArchivePlan,
-                      support: l10n.hostMembershipsArchivePlanBody,
-                      destructive: true,
-                      onTap: () => unawaited(_archive(plan.id)),
+                    CatchTextField(
+                      key: const ValueKey('host-membership-plan-name'),
+                      field: _PlanField.name,
+                      label: l10n.hostMembershipsPlanName,
+                      example: l10n.hostMembershipsPlanNameHint,
+                      mode: CatchTextFieldMode.name,
+                      value: _texts[_PlanField.name]!,
+                      onChanged: (value) => text(_PlanField.name, value),
+                    ),
+                    CatchTextField.paragraph(
+                      field: _PlanField.description,
+                      label: l10n.hostMembershipsPlanDescription,
+                      optional: true,
+                      value: _texts[_PlanField.description]!,
+                      onChanged: (value) => text(_PlanField.description, value),
+                    ),
+                    // One of the two is needed, so neither says "Optional".
+                    CatchMoneyField(
+                      key: const ValueKey('host-membership-plan-monthly'),
+                      field: _PlanField.monthly,
+                      label: l10n.hostMembershipsMonthlyPrice,
+                      currency: currency,
+                      amount: _numbers[_PlanField.monthly],
+                      onChanged: (value) => number(_PlanField.monthly, value),
+                      // The limits it names are in rupees.
+                      help: widget.currencyCode == 'INR'
+                          ? l10n.hostMembershipsPriceHelper
+                          : null,
+                    ),
+                    CatchMoneyField(
+                      key: const ValueKey('host-membership-plan-annual'),
+                      field: _PlanField.annual,
+                      label: l10n.hostMembershipsAnnualPrice,
+                      currency: currency,
+                      amount: _numbers[_PlanField.annual],
+                      onChanged: (value) => number(_PlanField.annual, value),
                     ),
                   ],
                 ),
-            ]),
+                CatchSection(
+                  title: l10n.hostMembershipsBenefitsTitle,
+                  children: [
+                    CatchNumberField(
+                      key: const ValueKey('host-membership-plan-discount'),
+                      // No contract: 0 is no discount here, which its limits leave out.
+                      field: _PlanField.discount,
+                      label: l10n.hostMembershipsDiscount,
+                      optional: true,
+                      unit: '%',
+                      value: _numbers[_PlanField.discount],
+                      onChanged: (value) => number(_PlanField.discount, value),
+                      help: l10n.hostMembershipsDiscountHelper,
+                    ),
+                    CatchTextField.paragraph(
+                      key: const ValueKey('host-membership-plan-perks'),
+                      // No contract: each line is a perk, and _perksError checks them.
+                      field: _PlanField.perks,
+                      label: l10n.hostMembershipsPerks,
+                      optional: true,
+                      value: _texts[_PlanField.perks]!,
+                      onChanged: (value) => text(_PlanField.perks, value),
+                      help: l10n.hostMembershipsPerksHelper,
+                      error: perksError,
+                    ),
+                  ],
+                ),
+                CatchSection(
+                  children: [
+                    CatchSettingRow(
+                      title: l10n.membershipsBenefitEarlyAccess,
+                      support: l10n.hostMembershipsEarlyAccessBody,
+                      value: _earlyAccess,
+                      onChanged: (value) => _edit(() => _earlyAccess = value),
+                    ),
+                    CatchSettingRow(
+                      title: l10n.membershipsBenefitMembersOnly,
+                      support: l10n.hostMembershipsMembersOnlyBody,
+                      value: _membersOnly,
+                      onChanged: (value) => _edit(() => _membersOnly = value),
+                    ),
+                  ],
+                ),
+                CatchSection(
+                  title: l10n.hostMembershipsLimitsTitle,
+                  children: [
+                    CatchNumberField(
+                      field: _PlanField.memberCap,
+                      label: l10n.hostMembershipsMemberCap,
+                      optional: true,
+                      value: _numbers[_PlanField.memberCap],
+                      onChanged: (value) => number(_PlanField.memberCap, value),
+                      help: l10n.hostMembershipsMemberCapHelper,
+                    ),
+                    CatchNumberField(
+                      field: _PlanField.bookingCap,
+                      label: l10n.hostMembershipsBookingCap,
+                      optional: true,
+                      value: _numbers[_PlanField.bookingCap],
+                      onChanged: (value) =>
+                          number(_PlanField.bookingCap, value),
+                      help: l10n.hostMembershipsBookingCapHelper,
+                    ),
+                    CatchNumberField(
+                      key: const ValueKey('host-membership-plan-trial'),
+                      field: _PlanField.trialDays,
+                      label: l10n.hostMembershipsTrialDays,
+                      optional: true,
+                      value: _numbers[_PlanField.trialDays],
+                      onChanged: (value) => number(_PlanField.trialDays, value),
+                    ),
+                  ],
+                ),
+                CatchSection(
+                  title: l10n.hostMembershipsPricingHintTitle,
+                  children: [
+                    CatchMoneyField(
+                      key: const ValueKey(
+                        'host-membership-plan-typical-ticket',
+                      ),
+                      // No contract: only for the hint below; never saved.
+                      label: l10n.hostMembershipsTypicalTicket,
+                      currency: currency,
+                      optional: true,
+                      amount: _typicalTicket,
+                      onChanged: (value) =>
+                          setState(() => _typicalTicket = value),
+                    ),
+                    if (hint != HostMembershipPricingHint.none)
+                      CatchNotice.inline(
+                        key: const ValueKey('host-membership-pricing-hint'),
+                        title:
+                            hint == HostMembershipPricingHint.belowTypicalSpend
+                            ? l10n.hostMembershipsPricingHintLow
+                            : l10n.hostMembershipsPricingHintHealthy,
+                        body: l10n.hostMembershipsPricingHintBody(
+                          events: hostMembershipPricingHintEventsPerMonth,
+                        ),
+                        tone:
+                            hint == HostMembershipPricingHint.belowTypicalSpend
+                            ? CatchNoticeTone.warning
+                            : CatchNoticeTone.neutral,
+                        icon: CatchIcons.tip,
+                      ),
+                  ],
+                ),
+                if (!saving) ?failed,
+                if (plan != null &&
+                    plan.status != HostMembershipPlanStatus.archived)
+                  CatchSection(
+                    children: [
+                      if (plan.status == HostMembershipPlanStatus.draft)
+                        CatchTaskRow.action(
+                          key: const ValueKey('host-membership-plan-publish'),
+                          title: l10n.hostMembershipsPlanIsDraft,
+                          support: l10n.hostMembershipsPublishPlanBody,
+                          action: CatchRowEndAction(
+                            label: l10n.hostMembershipsPublishPlan,
+                            busy: busy(_PlanCommand.publish),
+                            // What goes on sale is what the page shows, so
+                            // changes are saved first.
+                            onPressed: fits
+                                ? () => unawaited(
+                                    _run(
+                                      _PlanCommand.publish,
+                                      (c) => _putOnSale(c, plan, draft),
+                                      then: dropDraft,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                        ),
+                      CatchLinkRow(
+                        key: const ValueKey('host-membership-plan-archive'),
+                        title: l10n.hostMembershipsArchivePlan,
+                        support: l10n.hostMembershipsArchivePlanBody,
+                        destructive: true,
+                        busy: busy(_PlanCommand.archive),
+                        onTap: () => unawaited(_archive(plan.id)),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

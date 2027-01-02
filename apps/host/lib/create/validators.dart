@@ -12,17 +12,6 @@ String? positiveOptionalValidator(String? value, AppLocalizations l10n) {
   return null;
 }
 
-/// Returns 'Required' if [value] is empty or null; otherwise validates that
-/// the trimmed value is a positive integer >= 1.
-String? positiveRequiredValidator(String? value, AppLocalizations l10n) {
-  if (value == null || value.trim().isEmpty) {
-    return l10n.sharedValidationRequired;
-  }
-  final n = int.tryParse(value.trim());
-  if (n == null || n < 1) return l10n.sharedValidationMinimumOne;
-  return null;
-}
-
 /// Returns null if the major-unit amount in [value] is above zero, which may
 /// have cents; otherwise why not.
 String? positiveAmountValidator(String? value, AppLocalizations l10n) {

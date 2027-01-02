@@ -75,9 +75,7 @@ class HostLiveNeedsBody extends StatelessWidget {
             for (final intro in alerts.intros)
               CatchPersonRow(
                 key: ValueKey<String>('host-live-intro-${intro.id}'),
-                name:
-                    intro.requesterName ??
-                    l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
+                name: intro.requesterName,
                 imageUrl: intro.requesterPhotoUrl,
                 support: [
                   l10n.eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(

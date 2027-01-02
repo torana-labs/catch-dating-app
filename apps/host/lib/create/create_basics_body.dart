@@ -124,9 +124,6 @@ class CreateBasicsBody extends StatelessWidget {
                       ),
                   ],
                   onChanged: (option) => onFormat(option!),
-                  help: format == null
-                      ? null
-                      : context.l10n.hostCreateFormatNote(format: format.name),
                   error: state.problems.contains(CreateProblem.format)
                       ? context.l10n.hostCreateFormatNeeded
                       : null,

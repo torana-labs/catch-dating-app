@@ -34,8 +34,9 @@ Future<T?> showCatchBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
     useRootNavigator: useRootNavigator,
-    // The sheet draws its own ground.
+    // The sheet draws its own ground and shadow.
     backgroundColor: Colors.transparent,
+    elevation: 0,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,

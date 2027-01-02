@@ -201,6 +201,10 @@ class ProgramDoorView {
   final List<ProgramDoorJournalEntry> journal;
 }
 
+/// Why a door change was refused, as the error codes the app has words for.
+const programDoorClosedCode = 'door-check-in-closed';
+const programDoorNotSavedCode = 'door-not-saved';
+
 enum ProgramDoorOperationOutcome { appended, duplicate, rejected }
 
 enum ProgramDoorRejectionReason {
@@ -238,6 +242,21 @@ class ProgramDoorOperationResult {
   final ProgramDoorOperationOutcome outcome;
   final String? journalId;
   final ProgramDoorRejectionReason? reason;
+
+  /// Why the change does not stand, as an error code; null when it does. A
+  /// guest somebody else checked in, or whose check-in somebody else undid, is
+  /// where this change wanted them.
+  String? get refusalCode => outcome != ProgramDoorOperationOutcome.rejected
+      ? null
+      : switch (reason) {
+          ProgramDoorRejectionReason.alreadyCheckedIn ||
+          ProgramDoorRejectionReason.notCheckedIn ||
+          ProgramDoorRejectionReason.duplicateJournalId => null,
+          ProgramDoorRejectionReason.functionCheckInDisabled =>
+            programDoorClosedCode,
+          ProgramDoorRejectionReason.invalidTransition ||
+          null => programDoorNotSavedCode,
+        };
 }
 
 class ProgramDoorJournalBatch {

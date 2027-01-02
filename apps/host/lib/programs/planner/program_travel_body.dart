@@ -275,6 +275,13 @@ class HostProgramTravelBody extends StatelessWidget {
                 title: l10n.hostProgramTravelDesk,
                 onTap: open,
               ),
+            if (state.hotels.isNotEmpty)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-programme-rooms'),
+                title: l10n.hostProgramTravelRooms,
+                support: l10n.hostProgramTravelRoomsBody,
+                onTap: () => onLink(HostProgramTravelLink.rooms),
+              ),
           ],
         ),
         CatchSection(
@@ -310,13 +317,6 @@ class HostProgramTravelBody extends StatelessWidget {
                 title: hotel.name,
                 support: hotel.address,
                 onTap: () => onOpenHotel(hotel),
-              ),
-            if (state.hotels.isNotEmpty)
-              CatchLinkRow(
-                key: const ValueKey<String>('host-programme-rooms'),
-                title: l10n.hostProgramTravelRooms,
-                support: l10n.hostProgramTravelRoomsBody,
-                onTap: () => onLink(HostProgramTravelLink.rooms),
               ),
           ],
         ),

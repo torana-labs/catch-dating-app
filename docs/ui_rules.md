@@ -65,9 +65,9 @@ Check: audit `brandFont`.
 
 - White page. Content starts 20 from each side. A row that scrolls sideways
   starts there too and runs to the screen's edge (`CatchRail`).
-- 28 between sections. 12 between things inside a section. The page sets the
-  28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
-  no gap.
+- 28 between sections. 12 between things inside a section, and between boxes
+  that belong together (`CatchStack`). The page sets the 28 itself
+  (`CatchPageBody.sections`): a screen lists its sections and passes no gap.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
@@ -347,6 +347,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   of tools, always on the tile fill, with no outline and never primary. A top
   bar and a pane's header draw their own (R3). Corners 10. Kinds: primary
   (filled), secondary, quiet, danger, and light for use on color.
+- **Over a photo or a map** a control is a circle or a pill, 48 tall like a top
+  bar's: `CatchIconActionVariant.float`, `CatchButton.floating`.
 - **A quiet button is words without a box.** Alone on its line its words start
   where the content starts, and they stand 16 from a button beside them. Its
   press tint reaches 8 past the words.

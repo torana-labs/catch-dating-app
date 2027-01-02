@@ -48,18 +48,7 @@ class HostDuplicatePairSection extends StatelessWidget {
             for (final person in pair.contacts)
               CatchFactRow(
                 label: person.displayName,
-                value: [
-                  if (person.phoneE164 case final phone?)
-                    phoneForReading(phone),
-                  ?person.email,
-                  if (person.phoneE164 == null && person.email == null)
-                    l10n.hostPeopleDuplicatesNoContact,
-                  [
-                    hostDuplicateSourceLabel(l10n, person.primarySource),
-                    if (person.linkedAccount)
-                      l10n.hostPeopleDuplicatesCatchAccount,
-                  ].join(' · '),
-                ].join('\n'),
+                value: hostDuplicateFacts(l10n, person),
               ),
           ],
         ),
@@ -110,6 +99,22 @@ class HostDuplicatePairSection extends StatelessWidget {
     );
   }
 }
+
+/// What tells one of two people from the other: their phone and email, then
+/// where the record came from and whether they have an account.
+String hostDuplicateFacts(
+  AppLocalizations l10n,
+  HostContactMergeCandidateContact person,
+) => [
+  if (person.phoneE164 case final phone?) phoneForReading(phone),
+  ?person.email,
+  if (person.phoneE164 == null && person.email == null)
+    l10n.hostPeopleDuplicatesNoContact,
+  [
+    hostDuplicateSourceLabel(l10n, person.primarySource),
+    if (person.linkedAccount) l10n.hostPeopleDuplicatesCatchAccount,
+  ].join(' · '),
+].join('\n');
 
 /// The evidence a pair rests on, as the review names it.
 String hostDuplicateEvidenceLabel(

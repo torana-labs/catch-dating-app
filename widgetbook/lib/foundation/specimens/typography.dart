@@ -86,11 +86,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 CatchTextStyles.statusLabel(context),
               ),
               _TypeSpec(
-                'buttonSm',
-                'Cancel',
-                CatchTextStyles.buttonSm(context),
-              ),
-              _TypeSpec(
                 'buttonMd',
                 'Save profile',
                 CatchTextStyles.buttonMd(context),

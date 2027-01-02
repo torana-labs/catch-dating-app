@@ -7,8 +7,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// An event's photos for the people who came and for its host team: the
-/// photos in a strip (tap one to open it), one row per photo still uploading,
-/// and Add photos while this person can add one.
+/// photos in a strip (tap one to open it), a box with one row per photo still
+/// uploading, and Add photos while this person can add one.
 ///
 /// It binds [EventPhotosState] to library components and draws nothing
 /// itself; the owner picks, uploads and opens photos.
@@ -76,7 +76,7 @@ class EventPhotosSection extends StatelessWidget {
         : album.guestPhotos
         ? l10n.eventPhotosTitle
         : l10n.eventPhotosFromHostTitle;
-    return CatchSection(
+    final strip = CatchSection(
       key: const ValueKey<String>('event-photos'),
       title: title,
       // The rail runs past the page's side, so it takes no box.
@@ -90,7 +90,11 @@ class EventPhotosSection extends StatelessWidget {
       note: state.isFull
           ? l10n.eventPhotosCount(count: album.used, max: album.maxPhotos)
           : null,
-      empty: host ? l10n.eventPhotosHostEmpty : l10n.eventPhotosGuestEmpty,
+      empty: state.uploads.isNotEmpty
+          ? null
+          : host
+          ? l10n.eventPhotosHostEmpty
+          : l10n.eventPhotosGuestEmpty,
       footer: !online && state.canAdd
           ? CatchText(
               l10n.eventPhotosOffline,
@@ -148,14 +152,26 @@ class EventPhotosSection extends StatelessWidget {
               ],
             ),
           ),
-        for (final upload in state.uploads)
-          EventPhotoUploadRow(
-            key: ValueKey<String>('event-photo-upload-${upload.photoId}'),
-            upload: upload,
-            onRetry: online ? () => onRetry(upload.photoId) : null,
-            onDismiss: () => onDismiss(upload.photoId),
-          ),
-        ...extra,
+      ],
+    );
+    final rows = [
+      for (final upload in state.uploads)
+        EventPhotoUploadRow(
+          key: ValueKey<String>('event-photo-upload-${upload.photoId}'),
+          upload: upload,
+          onRetry: online ? () => onRetry(upload.photoId) : null,
+          onDismiss: () => onDismiss(upload.photoId),
+        ),
+      ...extra,
+    ];
+    if (rows.isEmpty) return strip;
+    return CatchStack(
+      children: [
+        strip,
+        CatchSection(
+          key: const ValueKey<String>('event-photos-rows'),
+          children: rows,
+        ),
       ],
     );
   }

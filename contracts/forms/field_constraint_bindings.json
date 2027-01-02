@@ -413,13 +413,17 @@
     ],
     "upsertProgramRoomBlockCallablePayload": [
       "label",
-      "roomType"
+      "maxOccupantsPerRoom",
+      "roomType",
+      "totalRooms"
     ],
     "upsertProgramStayCallablePayload": [
       "roomLabel"
     ],
     "upsertProgramTravelLegCallablePayload": [
-      "destinationLabel"
+      "destinationLabel",
+      "luggageUnits",
+      "passengers"
     ],
     "upsertProgramWhatsappCannedReplyCallablePayload": [
       "label",

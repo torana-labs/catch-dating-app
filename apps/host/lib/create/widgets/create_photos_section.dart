@@ -45,6 +45,7 @@ class CreatePhotosSection extends StatelessWidget {
     final onPhoto = open ? this.onPhoto : null;
     return CatchControlField(
       label: l10n.hostCreatePhotos,
+      optional: true,
       help: edit == null && state.photoUrls.isEmpty
           ? l10n.hostCreatePhotosHelp
           : null,

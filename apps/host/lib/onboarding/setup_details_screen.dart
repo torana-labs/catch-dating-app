@@ -57,19 +57,14 @@ class HostSetupDetailsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        // What is typed while the page is made would not be on it, so the
-        // form waits.
-        body: AbsorbPointer(
-          absorbing: submit.isPending,
-          child: HostSetupDetailsBody(
-            state: state,
-            onPickLogo: onPickLogo,
-            logoBytes: logoBytes,
-            logoError: logoError,
-            onDescriptionChanged: setup.setDescription,
-            onFormatsChanged: setup.setFormats,
-            onSignupSourceChanged: setup.setSignupSource,
-          ),
+        body: HostSetupDetailsBody(
+          state: state,
+          onPickLogo: onPickLogo,
+          logoBytes: logoBytes,
+          logoError: logoError,
+          onDescriptionChanged: setup.setDescription,
+          onFormatsChanged: setup.setFormats,
+          onSignupSourceChanged: setup.setSignupSource,
         ),
         dock: CatchDock(
           header: submit.hasError

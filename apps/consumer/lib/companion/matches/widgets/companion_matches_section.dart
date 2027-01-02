@@ -392,7 +392,11 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
           tone: CatchTextTone.secondary,
         ),
         if (widget.error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
         CatchButton(
           key: const ValueKey<String>('companion-score-send'),
           label: l10n.guestMatchesSend,
@@ -431,7 +435,11 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
           ],
         ),
         if (widget.error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
         CatchButton(
           key: const ValueKey<String>('companion-score-confirm'),
           label: l10n.guestMatchesConfirm,

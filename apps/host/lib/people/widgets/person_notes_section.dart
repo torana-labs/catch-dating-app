@@ -12,11 +12,15 @@ class HostPersonNotesSection extends StatefulWidget {
     super.key,
     required this.state,
     required this.onAddTag,
+    required this.onEditTags,
     required this.onEditNote,
   });
 
   final HostPersonState state;
   final VoidCallback onAddTag;
+
+  /// Takes tags away again.
+  final VoidCallback? onEditTags;
   final ValueChanged<HostCustomerNote>? onEditNote;
 
   @override
@@ -61,6 +65,14 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
             key: const ValueKey<String>('host-person-tags'),
             label: l10n.hostPeopleFilterTags,
             value: [for (final tag in tags) tag.label].join(' · '),
+            action: switch (widget.onEditTags) {
+              final edit? => CatchRowEndAction(
+                key: const ValueKey<String>('host-person-edit-tags'),
+                label: l10n.hostPeopleEditTags,
+                onPressed: edit,
+              ),
+              null => null,
+            },
           ),
         for (final (index, note) in shown.indexed)
           CatchFactRow(

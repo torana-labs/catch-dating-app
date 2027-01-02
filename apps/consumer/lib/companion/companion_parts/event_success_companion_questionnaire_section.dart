@@ -144,6 +144,7 @@ class _CompatibilityQuestionnaireSectionState
               if (error != null)
                 CatchLocalizedErrorBanner(
                   error,
+                  title: l10n.companionAnswersFailed,
                   context: AppErrorContext.event,
                 ),
               if (last)

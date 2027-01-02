@@ -12,8 +12,8 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -387,9 +387,9 @@ class _LaunchAccessApplicationFormState
                             ],
                           ),
                           if (mutation.hasError)
-                            CatchNotice.inline(
-                              tone: CatchNoticeTone.danger,
-                              body: mutationErrorMessage(mutation, l10n: l10n),
+                            CatchLocalizedErrorBanner.mutation(
+                              mutation: mutation,
+                              title: l10n.launchAccessSubmitFailed,
                             ),
                         ]
                       : [
