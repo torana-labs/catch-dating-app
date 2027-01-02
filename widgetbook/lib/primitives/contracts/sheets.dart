@@ -47,9 +47,6 @@ Widget catchSheetContractStates(BuildContext context) {
       'saving',
       'saves-as-you-go',
       'scrolls',
-      'child',
-      'branded',
-      'badge',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -137,30 +134,6 @@ Widget catchSheetContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'child',
-        child: CatchSheet.standard(
-          title: 'Invite guests',
-          child: WidgetbookFrame(child: Text('Invites close at 6 PM.')),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'branded',
-        child: CatchSheet.standard(
-          glyph: CatchIcons.spark,
-          title: 'Good fit',
-          subtitle: 'Guests will see this before joining.',
-          child: const Text('Keep it social, specific, and short.'),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'badge',
-        child: CatchSheet.standard(
-          title: 'Invite guests',
-          badge: 'Host',
-          child: Text('Host-only invite controls.'),
-        ),
-      ),
     ],
   );
 }
@@ -197,45 +170,6 @@ Widget catchPlainSheetHeaderContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'title-only',
         child: CatchSheetHeader(title: 'Embedded sheet'),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Branded header states',
-  type: CatchSheetHeader,
-  path: '[Core primitives]/Sheets and footers',
-)
-Widget catchBrandedSheetHeaderContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchSheetHeader.branded',
-    contractId: 'catch.sheet.header',
-    states: const ['title-subtitle', 'trailing', 'title-only'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'title-subtitle',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.spark,
-          title: 'Good fit',
-          subtitle: 'Guests will see this before joining.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'trailing',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.host,
-          title: 'Set up payouts',
-          subtitle: 'Powered by Stripe',
-          trailing: Text('Soon'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'title-only',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.settings,
-          title: 'Sheet settings',
-        ),
       ),
     ],
   );

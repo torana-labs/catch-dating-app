@@ -1,7 +1,7 @@
 {
   "id": "catch.field.commit_button",
   "symbol": "CatchFieldCommitButton",
-  "summary": "Field-owned Cancel or Done pill using CatchButton.text and the control text role, 18 by 10 padding, primaryInk Done content, animated saving opacity, a 13 px spinner with a 7 px label gap, sole explicit-commit progress ownership, and an immediate 2 px outer keyboard-focus ring at a 2 px offset.",
+  "summary": "Field-owned Cancel or Done pill in the control text role, 18 by 10 padding, primaryInk Done content, animated saving opacity, a 13 px spinner with a 7 px label gap, sole explicit-commit progress ownership, and an immediate 2 px outer keyboard-focus ring at a 2 px offset.",
   "states": [
     "cancel",
     "done",
@@ -25,6 +25,6 @@
       "catch.field",
       "catch.button"
     ],
-    "reason": "This field anatomy configures the canonical Button.text renderer for Cancel/Done: caller copy, loading semantics, saving opacity and layout-neutral keyboard focus. The field chooses the transaction callback and busy state; a generic Button does not own these paired commit roles."
+    "reason": "This field anatomy draws the field's Cancel/Done pill: caller copy, loading semantics, saving opacity and layout-neutral keyboard focus. The field chooses the transaction callback and busy state; a generic Button does not own these paired commit roles."
   }
 }

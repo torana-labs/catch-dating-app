@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_field_surface.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -63,27 +62,32 @@ class _CatchFieldCommitButtonState extends State<CatchFieldCommitButton> {
     final t = CatchTokens.of(context);
     final background = widget.primary ? t.ink : t.surface;
     final foreground = widget.primary ? t.primaryInk : t.ink;
-    final button = CatchButton.text(
-      label: widget.label,
+    final button = TextButton(
       onPressed: widget.onPressed,
-      foregroundColor: foreground,
-      backgroundColor: background,
-      disabledForegroundColor: foreground,
-      disabledBackgroundColor: background,
       focusNode: _focusNode,
-      minimumSize: Size.zero,
-      padding: const EdgeInsets.symmetric(
-        horizontal: CatchFieldTokens.actionButtonHorizontalPadding,
-        vertical: CatchFieldTokens.actionButtonVerticalPadding,
+      style: TextButton.styleFrom(
+        foregroundColor: foreground,
+        backgroundColor: background,
+        disabledForegroundColor: foreground,
+        disabledBackgroundColor: background,
+        minimumSize: Size.square(CatchPlatformTokens.minimumInteractiveExtent),
+        visualDensity: VisualDensity.standard,
+        padding: const EdgeInsets.symmetric(
+          horizontal: CatchFieldTokens.actionButtonHorizontalPadding,
+          vertical: CatchFieldTokens.actionButtonVerticalPadding,
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: BorderSide(color: widget.primary ? Colors.transparent : t.line2),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(CatchRadius.button)),
+        ),
       ),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      side: BorderSide(color: widget.primary ? Colors.transparent : t.line2),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(CatchRadius.button)),
-      ),
-      textStyle: CatchTextStyles.control(context),
-      leading: widget.loading
-          ? ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: CatchFieldTokens.actionButtonSpinnerGap,
+        children: [
+          if (widget.loading)
+            ExcludeSemantics(
               child: SizedBox.square(
                 dimension: CatchFieldTokens.actionSpinnerExtent,
                 child: CatchLoadingIndicator.inline(
@@ -91,9 +95,16 @@ class _CatchFieldCommitButtonState extends State<CatchFieldCommitButton> {
                   color: foreground,
                 ),
               ),
-            )
-          : null,
-      leadingGap: CatchFieldTokens.actionButtonSpinnerGap,
+            ),
+          Flexible(
+            child: Text(
+              widget.label,
+              textAlign: TextAlign.center,
+              style: CatchTextStyles.control(context, color: foreground),
+            ),
+          ),
+        ],
+      ),
     );
     return Semantics(
       liveRegion: widget.loading,

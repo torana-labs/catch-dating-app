@@ -25,14 +25,10 @@ void main() {
               CatchSheetHeader(
                 title: 'Choose a time',
                 subtitle: 'Guests see your local time',
-                trailing: Icon(CatchIcons.close),
-              ),
-              const SizedBox(height: 24),
-              CatchSheetHeader.branded(
-                glyph: CatchIcons.event,
-                title: 'Choose a time',
-                subtitle: 'Guests see your local time',
-                trailing: Icon(CatchIcons.close),
+                action: const CatchSectionAction(
+                  label: 'Reset all',
+                  onPressed: null,
+                ),
               ),
             ],
           ),

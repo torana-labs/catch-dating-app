@@ -19,7 +19,6 @@ Springs up over 360 ms; drag the grabber down to close; Escape and the scrim clo
 
 `catch.sheet`:
 - `CatchSheet.sections`
-- `CatchSheet.standard`
 - `CatchSheet.contained`
 - `CatchSheet.page`
 <!-- generated:flutter:end -->

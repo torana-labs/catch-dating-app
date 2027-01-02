@@ -71,12 +71,10 @@ void main() {
         onPressed: activate,
       ),
     ),
-    'text button with compact overrides': (activate) => CatchButton.text(
+    'text button without padding': (activate) => CatchButton.text(
       key: _controlKey,
       label: 'Go',
       onPressed: activate,
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: EdgeInsets.zero,
     ),
     'selectable chip': (activate) => CatchChip.selectable(

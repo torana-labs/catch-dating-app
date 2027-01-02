@@ -57,30 +57,15 @@ ButtonStyle _textActionStyle(
 }) =>
     TextButton.styleFrom(
       foregroundColor: color,
-      backgroundColor: button.backgroundColor,
       disabledForegroundColor: disabledColor,
-      disabledBackgroundColor: button.disabledBackgroundColor,
-      minimumSize: Size(
-        math.max(
-          button.minimumSize.width,
-          CatchPlatformTokens.minimumInteractiveExtent,
-        ),
-        math.max(
-          button.minimumSize.height,
-          CatchPlatformTokens.minimumInteractiveExtent,
-        ),
-      ),
+      minimumSize: Size.square(CatchPlatformTokens.minimumInteractiveExtent),
       // Compact density must not subtract pixels from the platform floor.
       visualDensity: VisualDensity.standard,
       padding: button.padding,
-      alignment: button.alignment,
-      tapTargetSize: button.tapTargetSize,
-      side: button.side,
-      shape:
-          button.shape ??
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
-          ),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
+      ),
       textStyle: textStyle,
     ).copyWith(
       overlayColor: WidgetStateProperty<Color?>.fromMap({

@@ -158,9 +158,6 @@ abstract final class CatchLayout {
   /// button in view while the rest scrolls. Under it, as on a phone held
   /// sideways with the keyboard open, the button scrolls with the rest.
   static const double sheetPinnedFooterMinHeight = 240.0;
-  static const double sheetHeaderGap = CatchSpacing.s3;
-  static const double sheetGlyphTileSize = CatchSpacing.s11;
-  static const double sheetGlyphIconSize = 22.0;
   static const double sheetViewportMaxHeightFraction = 0.9;
   static const double skeletonCardHeight = 120.0;
   static const double skeletonTextHeight = CatchIconSize.sm;
