@@ -1944,13 +1944,23 @@ class _DashboardCheckInMutationCaptureState
       await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
-      EventBookingController.selfCheckInMutation.reset(ref);
+      EventBookingController.selfCheckInMutation(
+        _dashboardCheckInEvent.id,
+      ).reset(ref);
       switch (widget.mode) {
         case _DashboardCheckInMutationMode.pending:
-          _runPending(EventBookingController.selfCheckInMutation);
+          _runPending(
+            EventBookingController.selfCheckInMutation(
+              _dashboardCheckInEvent.id,
+            ),
+          );
           break;
         case _DashboardCheckInMutationMode.error:
-          _runError(EventBookingController.selfCheckInMutation);
+          _runError(
+            EventBookingController.selfCheckInMutation(
+              _dashboardCheckInEvent.id,
+            ),
+          );
           break;
       }
     });

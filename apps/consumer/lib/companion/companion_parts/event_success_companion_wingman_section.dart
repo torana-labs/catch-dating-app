@@ -154,7 +154,6 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
     final save = widget.onSaveRequest;
     setState(() => _pressedUid = _savingTargetUid = candidate.uid);
     try {
-      // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._saveRequest:await:widget.onSaveRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._saveRequest (await:widget.onSaveRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await _writes.run(
         () => save(candidate, note),
         action: (candidate.uid, note),
@@ -177,7 +176,6 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
       _withdrawing = true;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._withdrawRequest:await:widget.onWithdrawRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._withdrawRequest (await:widget.onWithdrawRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await _writes.run(widget.onWithdrawRequest, action: 'withdraw');
       if (!mounted) return;
       setState(() => _optimisticTargetUid = null);

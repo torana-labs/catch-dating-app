@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_section.dart';
+import 'package:catch_ui/src/components/catch_metric_stat.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -65,59 +66,50 @@ class CatchMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     final inner = onPress == null && isInner(context);
-    final stat = Column(
-      // Beside a stat whose label takes two lines, the values still line up.
-      mainAxisAlignment: inner
-          ? MainAxisAlignment.spaceBetween
-          : MainAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: CatchSpacing.micro6,
-      children: [
-        if (onPress != null)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: CatchSpacing.s1,
-            children: [
-              Expanded(
-                child: CatchText(
-                  label,
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
+    final stat = CatchMetricStat(
+      label: onPress != null
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: CatchSpacing.s1,
+              children: [
+                Expanded(
+                  child: CatchText(
+                    label,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.secondary,
+                  ),
                 ),
-              ),
-              const CatchDisclosureIcon(),
-            ],
-          )
-        else
-          CatchText(
-            label,
-            variant: CatchTextVariant.labelKicker,
-            tone: inner ? CatchTextTone.inherit : CatchTextTone.secondary,
-          ),
-        // An inner box is often a third of a card: a long number shrinks
-        // to its box instead of losing digits.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: CatchText(
-            value,
-            variant: CatchTextVariant.displayTitle,
-            numeric: true,
-            maxLines: 1,
-          ),
+                const CatchDisclosureIcon(),
+              ],
+            )
+          : CatchText(
+              label,
+              variant: CatchTextVariant.labelKicker,
+              tone: inner ? CatchTextTone.inherit : CatchTextTone.secondary,
+            ),
+      // An inner box is often a third of a card: a long number shrinks
+      // to its box instead of losing digits.
+      value: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: CatchText(
+          value,
+          variant: CatchTextVariant.displayTitle,
+          numeric: true,
+          maxLines: 1,
         ),
-        if (note != null)
-          CatchText(
-            note,
-            variant: CatchTextVariant.labelKicker,
-            tone: switch (noteTone) {
-              CatchMetricTileTone.secondary => CatchTextTone.secondary,
-              CatchMetricTileTone.success => CatchTextTone.success,
-              CatchMetricTileTone.warning => CatchTextTone.warning,
-            },
-          ),
-      ],
+      ),
+      note: note == null
+          ? null
+          : CatchText(
+              note,
+              variant: CatchTextVariant.labelKicker,
+              tone: switch (noteTone) {
+                CatchMetricTileTone.secondary => CatchTextTone.secondary,
+                CatchMetricTileTone.success => CatchTextTone.success,
+                CatchMetricTileTone.warning => CatchTextTone.warning,
+              },
+            ),
     );
     if (inner) {
       return CatchPaintSurface(

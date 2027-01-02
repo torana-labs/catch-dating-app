@@ -183,7 +183,6 @@ final _companionActions = <Mutation<dynamic>>[
   EventSuccessController.wingmanRequestMutation,
   EventSuccessController.firstHelloStartMutation,
   EventSuccessController.firstHelloCompleteMutation,
-  EventBookingController.selfCheckInMutation,
   EventSuccessController.microPodsOptOutMutation,
   EventSuccessController.guidedRotationsOptOutMutation,
 ];

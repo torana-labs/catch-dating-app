@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/events/event_team_link_screen.dart';
 import 'package:catch_consumer_app/events/event_team_link_view_model.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -49,5 +53,25 @@ void main() {
     await tester.tap(find.text('Go home'));
     await pumpFeatureUi(tester);
     expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('a link opens in the shape of the event page', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWithValue(const AsyncData<String?>(null)),
+          eventTeamLinkProvider(
+            'event-1',
+          ).overrideWith((ref) => Completer<Event?>().future),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const EventTeamLinkScreen(eventId: 'event-1', entryId: 'e'),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(EventDetailLoadingBody), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }

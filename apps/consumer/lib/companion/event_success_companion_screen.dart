@@ -341,7 +341,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     }
 
     Future<void> checkIn(String venueSessionToken) =>
-        EventBookingController.selfCheckInMutation.run(
+        EventBookingController.selfCheckInMutation(eventId).run(
           ref,
           (tx) => tx
               .get(eventBookingControllerProvider.notifier)
@@ -351,7 +351,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
               ),
         );
     final checkInMutation = ref.watch(
-      EventBookingController.selfCheckInMutation,
+      EventBookingController.selfCheckInMutation(eventId),
     );
 
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
@@ -585,7 +585,10 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
 
     // Until the guest tries that or something else.
     void forgetFailure() {
-      for (final action in _companionActions) {
+      for (final action in [
+        ..._companionActions,
+        EventBookingController.selfCheckInMutation(event.id),
+      ]) {
         if (ref.read(action).hasError) action.reset(ref);
       }
     }
@@ -694,7 +697,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
         if (venueSessionToken == null || !context.mounted) return;
         forgetFailure();
-        EventBookingController.selfCheckInMutation
+        EventBookingController.selfCheckInMutation(event.id)
             .run(
               ref,
               (tx) => tx

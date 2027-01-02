@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_metric_stat.dart';
 import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +13,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// It sets how many stand on a line: up to three on a phone, more where they
 /// have room, and never one alone. Four make two lines of two, five make two
-/// and three. The tiles of a line are the same height.
+/// and three. The tiles of a line are the same height, and their numbers stand
+/// level, also where one label takes two lines or only one tile has a note.
 ///
 /// Where three would leave one alone, and on a phone at large text, each tile
 /// takes a line. In a wide window large text asks for wider tiles.
@@ -164,13 +167,54 @@ class _RenderMetricSection extends RenderBox
     for (final count in _lines(width)) {
       final share = (width - _gap * (count - 1)) / count;
       height +=
-          children
-              .sublist(start, start += count)
-              .map((tile) => measure(tile, share))
-              .reduce(math.max) +
+          _levelHeight(
+            children.sublist(start, start += count),
+            share,
+            (tile) => measure(tile, share),
+          ) +
           _gap;
     }
     return math.max(0, height - _gap);
+  }
+
+  /// What a tile pads at its two sides, and over and under.
+  double get _inset =>
+      (_inner ? CatchSpacing.micro10 : CatchSurfacePadding.md.extent) * 2;
+
+  /// The height of one [line] with its labels given the same room, without
+  /// laying it out: a tile is as tall as [measure] says or as its stat needs.
+  double _levelHeight(
+    List<RenderBox> line,
+    double share,
+    double Function(RenderBox tile) measure,
+  ) {
+    final width = math.max(0, share - _inset).toDouble();
+    final stats = [
+      for (final tile in line) ?RenderCatchMetricStat.within(tile),
+    ];
+    final room = stats
+        .map((stat) => stat.dryLabelHeight(width))
+        .fold<double>(0, math.max);
+    return stats
+        .map((stat) => stat.dryHeight(width, labelRoom: room) + _inset)
+        .followedBy(line.map(measure))
+        .reduce(math.max);
+  }
+
+  /// Gives the labels of a laid out [line] the room of the tallest.
+  void _level(List<RenderBox> line) {
+    final stats = [
+      for (final tile in line) ?RenderCatchMetricStat.within(tile),
+    ];
+    final room = stats.length < 2
+        ? 0.0
+        : stats.map((stat) => stat.labelHeight).reduce(math.max);
+    if (stats.every((stat) => stat.labelRoom == room)) return;
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final stat in stats) {
+        stat.labelRoom = room;
+      }
+    });
   }
 
   @override
@@ -207,13 +251,20 @@ class _RenderMetricSection extends RenderBox
       final line = children.sublist(start, start += count);
       final share = (width - _gap * (count - 1)) / count;
       final loose = BoxConstraints.tightFor(width: share);
-      final height = line
-          .map(
-            (tile) => dry
-                ? tile.getDryLayout(loose).height
-                : (tile..layout(loose, parentUsesSize: true)).size.height,
-          )
-          .reduce(math.max);
+      if (!dry) {
+        for (final tile in line) {
+          tile.layout(loose, parentUsesSize: true);
+        }
+        _level(line);
+      }
+      final height = dry
+          ? _levelHeight(line, share, (tile) => tile.getDryLayout(loose).height)
+          : line
+                .map(
+                  (tile) =>
+                      (tile..layout(loose, parentUsesSize: true)).size.height,
+                )
+                .reduce(math.max);
       if (!dry) {
         for (final (index, tile) in line.indexed) {
           // A hair short of tight: a tile given an exact size would keep a later
