@@ -41,6 +41,7 @@ class CompanionMomentLead {
     required List<PublicProfile> profiles,
     required bool loading,
     required bool optedOut,
+    required DateTime now,
   }) {
     if (optedOut) {
       return CompanionMomentLead(
@@ -70,14 +71,15 @@ class CompanionMomentLead {
           : assignment.displaySubtitle,
       child: slots.isEmpty || loading
           ? CompanionPeopleRow(loading: loading, profiles: profiles)
-          : CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
+          : CatchTimelineList(
+              steps: [
                 for (final slot in slots)
-                  CompanionScheduleRow.group(
+                  CompanionScheduleStep.group(
+                    l10n,
                     event: event,
                     slot: slot,
                     profilesByUid: profilesByUid,
+                    now: now,
                   ),
               ],
             ),
@@ -93,6 +95,7 @@ class CompanionMomentLead {
     required List<PublicProfile> profiles,
     required bool loading,
     required bool optedOut,
+    required DateTime now,
   }) {
     if (optedOut) {
       return CompanionMomentLead(
@@ -115,31 +118,30 @@ class CompanionMomentLead {
     return CompanionMomentLead(
       title: assignment.displayTitle,
       body: assignment.displaySubtitle,
-      child: loading
-          ? CatchText(
-              l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
-            )
-          : CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
-                for (final entry in rotationScheduleEntries(assignment))
-                  switch (entry) {
-                    RotationScheduleSlot(:final slot) =>
-                      CompanionScheduleRow.game(
-                        event: event,
-                        slot: slot,
-                        profilesByUid: profilesByUid,
-                        l10n: l10n,
-                      ),
-                    RotationScheduleBench(:final slot) =>
-                      CompanionScheduleRow.bench(
-                        event: event,
-                        slot: slot,
-                        l10n: l10n,
-                      ),
-                  },
-              ],
-            ),
+      child: CatchSkeleton.content(
+        enabled: loading,
+        child: CatchTimelineList(
+          steps: [
+            for (final entry in rotationScheduleEntries(assignment))
+              switch (entry) {
+                RotationScheduleSlot(:final slot) => CompanionScheduleStep.game(
+                  l10n,
+                  event: event,
+                  slot: slot,
+                  profilesByUid: profilesByUid,
+                  now: now,
+                ),
+                RotationScheduleBench(:final slot) =>
+                  CompanionScheduleStep.bench(
+                    l10n,
+                    event: event,
+                    slot: slot,
+                    now: now,
+                  ),
+              },
+          ],
+        ),
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {errorText} from "../../../shared/errors/errorText";
 import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchPhoneCodeStep, CatchSkeleton, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
@@ -102,7 +103,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
             {verification}
             <CatchStack align="start"><CatchButton href="/download/" label={continuationCopy.openCatch} variant="secondary" /></CatchStack>
           </Step>
-          <Line>{continuationCopy.availableUntil(new Date(c.current.expiresAt).toLocaleString())}</Line>
+          <Line>{continuationCopy.availableUntil(monthDayTime(c.current.expiresAt, readerTimeZone))}</Line>
           {c.current.setup.status === "claim_required" && c.current.organizer.claimState === "claimPending" ?
             <Line status>{continuationCopy.claimPending}</Line> : null}
           {c.current.setup.status === "claim_required" && ["claimed", "verified"].includes(c.current.organizer.claimState) ?
@@ -140,12 +141,12 @@ function ContinuationClaim({view, email, phone}: {
   const [proof, setProof] = useState("");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [requestId, setRequestId] = useState<string | null>(null);
+  const [requested, setRequested] = useState(false);
   const locked = useRef(false);
   const claim = useClaimRequestMutation(view.organizer.organizerId);
   return <Step title={continuationCopy.requestControl}>
     <Line>{continuationCopy.ownershipGuidance}</Line>
-    {requestId ? <Line status>{continuationCopy.awaitingReview(requestId)}</Line> :
+    {requested ? <Line status>{continuationCopy.awaitingReview}</Line> :
       <CatchForm onSubmit={async (event) => {
         event.preventDefault(); if (locked.current) return;
         const proofUrls = parseProofUrls(proof);
@@ -154,10 +155,10 @@ function ContinuationClaim({view, email, phone}: {
         if (validation) {setNotice(validation); return;}
         locked.current = true; setNotice("");
         try {
-          const result = await claim.mutateAsync({organizerId: view.organizer.organizerId,
+          await claim.mutateAsync({organizerId: view.organizer.organizerId,
             requesterName: name.trim(), requesterRole: role, businessEmail: businessEmail.trim() || null,
             businessPhone: businessPhone.trim() || null, proofUrls, message: message.trim() || null});
-          setRequestId(result.requestId);
+          setRequested(true);
         } catch (error) {setNotice(errorText(error, continuationCopy.retryRequest));}
         finally {locked.current = false;}
       }}>

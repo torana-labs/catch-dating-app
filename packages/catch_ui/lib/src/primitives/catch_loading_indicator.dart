@@ -8,30 +8,18 @@ enum CatchLoadingIndicatorVariant { circular, dots, inline }
 ///
 /// It turns in its own layer, so a page waiting on something stays still.
 class CatchLoadingIndicator extends StatefulWidget {
-  const CatchLoadingIndicator({
-    super.key,
-    this.strokeWidth = CatchStroke.progressIndicator,
-    this.color,
-  }) : size = CatchFieldTokens.spinnerExtent,
-       variant = CatchLoadingIndicatorVariant.circular;
+  const CatchLoadingIndicator({super.key, this.color})
+    : variant = CatchLoadingIndicatorVariant.circular;
 
   /// Compact motion-independent feedback for busy button content.
   const CatchLoadingIndicator.dots({super.key, required Color this.color})
-    : size = CatchFieldTokens.spinnerExtent,
-      strokeWidth = CatchStroke.progressIndicator,
-      variant = CatchLoadingIndicatorVariant.dots;
+    : variant = CatchLoadingIndicatorVariant.dots;
 
   /// Fixed-cadence glyph for status and commit feedback beside field content.
-  const CatchLoadingIndicator.inline({
-    super.key,
-    this.size = CatchFieldTokens.spinnerExtent,
-    required Color this.color,
-  }) : strokeWidth = CatchStroke.progressIndicator,
-       variant = CatchLoadingIndicatorVariant.inline;
+  const CatchLoadingIndicator.inline({super.key, required Color this.color})
+    : variant = CatchLoadingIndicatorVariant.inline;
 
-  final double size;
   final CatchLoadingIndicatorVariant variant;
-  final double strokeWidth;
   final Color? color;
 
   @override
@@ -81,7 +69,7 @@ class _CatchLoadingIndicatorState extends State<CatchLoadingIndicator>
           turns: _rotation!,
           child: Icon(
             CatchIcons.loading,
-            size: widget.size,
+            size: CatchFieldTokens.spinnerExtent,
             color: widget.color,
           ),
         ),
@@ -111,7 +99,7 @@ class _CatchLoadingIndicatorState extends State<CatchLoadingIndicator>
     return Center(
       child: RepaintBoundary(
         child: CircularProgressIndicator(
-          strokeWidth: widget.strokeWidth,
+          strokeWidth: CatchStroke.progressIndicator,
           color: widget.color,
         ),
       ),

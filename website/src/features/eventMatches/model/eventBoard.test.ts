@@ -39,8 +39,8 @@ describe("an event's board", () => {
   });
 
   it("takes only two whole scores, and a draw only where the event allows one", () => {
-    expect(typedScores(["11", " 9 "])).toEqual([11, 9]);
-    for (const typed of [["11", ""], ["1.5", "2"], ["-1", "2"], ["10000", "1"]]) expect(typedScores(typed)).toBeNull();
+    expect(typedScores([11, 9])).toEqual([11, 9]);
+    for (const typed of [[11, null], [null, 2], [10000, 1]]) expect(typedScores(typed)).toBeNull();
     expect(decidesMatch(matchBoard, [5, 5])).toBe(false);
     expect(decidesMatch({...matchBoard, result: {kind: "match", allowDraw: true}}, [5, 5])).toBe(true);
   });
@@ -90,7 +90,7 @@ describe("a judge's sheet", () => {
   it("offers buttons for a short range and a checked number for a long one", () => {
     expect(markChoices({minimum: 1, maximum: 5})).toEqual([1, 2, 3, 4, 5]);
     expect(markChoices({minimum: 0, maximum: 100})).toBeNull();
-    expect(["7", "11", "", "7.5"].map((value) => typedMark(value, {minimum: 1, maximum: 10}))).toEqual([7, null, null, null]);
+    expect([7, 11, null].map((value) => typedMark(value, {minimum: 1, maximum: 10}))).toEqual([7, null, null]);
   });
 });
 

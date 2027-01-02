@@ -91,7 +91,7 @@ void main() {
       tester,
       const HostProgramAlertScreen(programId: plannerProgramId),
     );
-    expect(find.text('Staff: Door'), findsOneWidget);
+    expect(find.textContaining('Staff: Door'), findsOneWidget);
     expect(find.text('Turn off'), findsNothing);
     await tester.tap(find.text('Turn on'));
     await pumpFeatureUi(tester);

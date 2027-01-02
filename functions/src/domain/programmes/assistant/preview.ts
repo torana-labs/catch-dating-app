@@ -77,7 +77,9 @@ export async function previewProgramAssistantReplyHandler(
   const passedOn = async (reason: EscalationReason, recorded = false,
     tokens = {input: 0, output: 0}): Promise<Response> => {
     if (!recorded && !(await recordRun(db, {...base, status: "escalated", reason})).created) {
-      throw new HttpsError("already-exists", "This request id was already used.");
+      throw new HttpsError("already-exists",
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     return respond({programId: data.programId, runId: base.runId, outcome: "passedOn",
       reply: holdingReply(language, settings.replyWithin, reason), reason, language,
@@ -88,7 +90,9 @@ export async function previewProgramAssistantReplyHandler(
   const runtime = deps.runtime();
   if (!runtime.enabled) {
     if (!(await recordRun(db, {...base, status: "skipped", reason: "assistantOff"})).created) {
-      throw new HttpsError("already-exists", "This request id was already used.");
+      throw new HttpsError("already-exists",
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     return respond({programId: data.programId, runId: base.runId, outcome: "unavailable",
       reply: null, reason: "assistantOff", language, inputTokens: 0, outputTokens: 0,
@@ -112,7 +116,9 @@ export async function previewProgramAssistantReplyHandler(
     tokenCap: settings.dailyTokenBudget, nowMillis: () => deps.now().toMillis(),
     deliver: async () => undefined});
   if (step.kind === "duplicate") {
-    throw new HttpsError("already-exists", "This request id was already used.");
+    throw new HttpsError("already-exists",
+      "This was already saved with different details. Refresh and try " +
+        "again.");
   }
   const tokens = {input: step.run.inputTokens, output: step.run.outputTokens};
   if (step.kind === "passedOn") return passedOn(step.reason, true, tokens);

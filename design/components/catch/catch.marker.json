@@ -38,12 +38,10 @@
         "tsType": "CatchMarkerVariant",
         "values": [
           "dot",
-          "ring",
-          "check",
-          "number"
+          "ring"
         ],
         "default": "dot",
-        "notes": "The system's kind."
+        "notes": "The system's kind. Web only: check and number."
       },
       {
         "name": "size",
@@ -57,7 +55,7 @@
           "lg"
         ],
         "default": "md",
-        "notes": "8, 10 or 12; checks and numbers are 20."
+        "notes": "8, 10 or 12."
       },
       {
         "name": "tone",
@@ -71,10 +69,10 @@
           "success",
           "warning",
           "danger",
-          "info",
           "format"
         ],
-        "default": "ink"
+        "default": "ink",
+        "notes": "Web only: info."
       },
       {
         "name": "format",
@@ -96,31 +94,21 @@
         "required": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "default": false
-      },
-      {
-        "name": "value",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number"
+        "default": false,
+        "notes": "Web only."
       }
     ],
     "states": [
       "dot",
       "ring",
-      "check",
-      "number",
       "tones",
-      "format",
-      "live"
+      "format"
     ],
     "slots": [],
     "tokens": [
       "format.run.accent",
       "theme.light.color.ink",
       "theme.light.color.ink3",
-      "theme.light.color.indigo",
       "duration.pulse"
     ],
     "dartRoles": [
@@ -131,8 +119,7 @@
       "CatchRootScope"
     ],
     "goldens": [
-      "meter_family",
-      "index_row_board_family"
+      "meter_family"
     ],
     "accessibility": {
       "largeText": {
@@ -151,7 +138,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring, number or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. CatchTimelineList draws a plan's steps with it. Web only: a live marker pulses, and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
     ]
   },
   "governance": {
@@ -191,8 +178,7 @@
     "symbol": "CatchMarker",
     "file": "packages/catch_ui/lib/src/primitives/catch_marker.dart",
     "constructors": [
-      "CatchMarker",
-      "CatchMarker.number"
+      "CatchMarker"
     ]
   },
   "level": "L2",

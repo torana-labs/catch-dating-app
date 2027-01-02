@@ -61,6 +61,13 @@ void main() {
       expect(sale.placeCount, 2);
       expect(sale.guestName, 'Asha Verma');
       expect(sale.providerPaymentId, 'pay_test_1');
+      // Servers that don't send it yet owe nothing as far as the app knows.
+      expect(sale.refundPendingMinor, 0);
+      final owed = HostSale.fromView('lantern-lane', 'pp_1', {
+        ..._view(),
+        'refundPendingMinor': 120000,
+      });
+      expect(owed.refundPendingMinor, 120000);
     });
 
     test('refuses another organizer, another id or another version', () {
@@ -99,7 +106,7 @@ void main() {
   test('money over a chart bar is short and never cut', () {
     expect(hostSalesCompactMoney('en', 'INR', 61000000), '₹6.1L');
     expect(hostSalesCompactMoney('en', 'INR', 38500000), '₹3.9L');
-    expect(hostSalesCompactMoney('en', 'INR', 95000), '₹950');
+    expect(hostSalesCompactMoney('en', 'INR', 4850000), '₹48,500');
     expect(hostSalesCompactMoney('en', 'INR', 0), '₹0');
     expect(hostSalesCompactMoney('en', 'USD', 12500000), r'$125K');
   });
@@ -143,6 +150,34 @@ void main() {
     testWidgets('rupees and Nepali rupees are hundredths', (tester) async {
       expect(await lastBar(tester, 'INR'), 3000);
       expect(await lastBar(tester, 'NPR'), 3000);
+    });
+
+    testWidgets('the chart names its currency once it leaves another out', (
+      tester,
+    ) async {
+      Future<void> pump({required bool leavesOut}) => pumpOrganizerBody(
+        tester,
+        HostSalesBody(
+          state: HostSalesState(
+            currencyCode: 'INR',
+            month: month,
+            currentMonth: month,
+            filter: HostSalesFilter.all,
+            summary: summary,
+            history: const [summary],
+            historyLeavesOut: leavesOut,
+          ),
+          onAction: (_) {},
+          onOpenSale: (_) {},
+        ),
+      );
+      await pump(leavesOut: false);
+      expect(find.text('Ticket sales before refunds and fees'), findsOneWidget);
+      await pump(leavesOut: true);
+      expect(
+        find.text('Ticket sales before refunds and fees · INR'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('yen have no minor unit', (tester) async {

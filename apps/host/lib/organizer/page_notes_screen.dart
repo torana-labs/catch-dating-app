@@ -10,8 +10,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,12 +46,6 @@ class _OrganizerPageNotesScreenState
               OrganizerTabRequest(organizer: organizer, uid: scope.uid),
             ),
           );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [OrganizerPageNotesController.changeMutation],
-      errorContext: AppErrorContext.organizer,
-    );
     final Widget body;
     if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
@@ -65,19 +59,41 @@ class _OrganizerPageNotesScreenState
         permission: OrganizerPermission.page,
       );
     } else {
-      body = CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
-          OrganizerPageNotesSection(
-            notes: organizerNotesInOrder(organizer.notes),
-            busy: ref
-                .watch(OrganizerPageNotesController.changeMutation)
-                .isPending,
-            onAdd: () => unawaited(_add(organizer)),
-            onNote: (note) => unawaited(_options(organizer, note)),
-          ),
-        ],
-      );
+      final notes = organizerNotesInOrder(organizer.notes);
+      final changing = <String>{};
+      final errors = <String, Object>{};
+      keepNewestMutationFailure(ref, [
+        for (final note in notes)
+          OrganizerPageNotesController.changeMutation(note.id),
+      ]);
+      for (final note in notes) {
+        final change = ref.watch(
+          OrganizerPageNotesController.changeMutation(note.id),
+        );
+        if (change.isPending) changing.add(note.id);
+        if (failedMutationError(change) case final error?) {
+          errors[note.id] = error;
+        }
+      }
+      body = CatchPageBody.sections([
+        OrganizerPageNotesSection(
+          notes: notes,
+          changing: changing,
+          errors: errors,
+          onNote: (note) => unawaited(_options(organizer, note)),
+        ),
+        CatchButton(
+          key: const ValueKey<String>('page-notes-add'),
+          label: l10n.hostOrganizerPageNoteAdd,
+          variant: notes.isEmpty
+              ? CatchButtonVariant.primary
+              : CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: organizer.notes.length >= organizerNoteLimit
+              ? null
+              : () => unawaited(_add(organizer)),
+        ),
+      ]);
     }
     return CatchRoot(
       child: CatchScreen(
@@ -114,9 +130,8 @@ class _OrganizerPageNotesScreenState
     final l10n = context.l10n;
     final action = await showCatchBottomSheet<_NoteAction>(
       context: context,
-      builder: (sheetContext) => CatchSheet.standard(
-        title: l10n.hostOrganizerPageNoteOptions,
-        child: CatchSection(
+      builder: (sheetContext) => CatchSheet.sections([
+        CatchSection(
           children: [
             for (final (action, label) in [
               if (note.pinned)
@@ -136,11 +151,11 @@ class _OrganizerPageNotesScreenState
               ),
           ],
         ),
-      ),
+      ], title: l10n.hostOrganizerPageNoteOptions),
     );
     if (action == null || !mounted) return;
     try {
-      await OrganizerPageNotesController.changeMutation.run(ref, (tx) {
+      await OrganizerPageNotesController.changeMutation(note.id).run(ref, (tx) {
         final notes = tx.get(organizerPageNotesControllerProvider.notifier);
         return action == _NoteAction.remove
             ? notes.remove(organizerId: organizer.id, noteId: note.id)
@@ -151,7 +166,7 @@ class _OrganizerPageNotesScreenState
               );
       });
     } on Object {
-      // The mutation listener shows the error.
+      // The list says why over the note, from the mutation.
     }
   }
 }

@@ -13,7 +13,7 @@ class SetupYouState {
     required this.completionOnly,
     required this.eventRequirements,
     required this.isSaving,
-    required this.saveErrorMessage,
+    required this.saveError,
     required this.dateOfBirth,
     required this.today,
     required this.birthdayMissingMessage,
@@ -23,7 +23,7 @@ class SetupYouState {
     required bool completionOnly,
     required List<String>? eventRequirements,
     required bool isSaving,
-    required String? saveErrorMessage,
+    required Object? saveError,
     required DateTime? dateOfBirth,
     required DateTime today,
     required AppLocalizations l10n,
@@ -32,7 +32,7 @@ class SetupYouState {
       completionOnly: completionOnly,
       eventRequirements: eventRequirements,
       isSaving: isSaving,
-      saveErrorMessage: saveErrorMessage,
+      saveError: saveError,
       dateOfBirth: dateOfBirth,
       today: today,
       birthdayMissingMessage: l10n.onboardingSetupYouValidationBirthday,
@@ -42,7 +42,7 @@ class SetupYouState {
   final bool completionOnly;
   final List<String>? eventRequirements;
   final bool isSaving;
-  final String? saveErrorMessage;
+  final Object? saveError;
   final DateTime? dateOfBirth;
   final DateTime today;
   final String birthdayMissingMessage;

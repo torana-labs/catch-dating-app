@@ -40,8 +40,8 @@ function setup({on = true, status = "armed", startsIn = 10} = {}) {
   store.write("users/app/pushInstallations/phone", {token: "t",
     appRole: "consumer", updatedAt: at(NOW)});
   store.write("users/web/contactPermissions/catch", {senderKind: "catch",
-    senderId: "catch", granted: ["whatsapp:marketing"], grants: {
-      "whatsapp:marketing": {status: "optedIn", endpointE164: phone,
+    senderId: "catch", granted: ["whatsapp:eventOperations"], grants: {
+      "whatsapp:eventOperations": {status: "optedIn", endpointE164: phone,
         receiptId: "r"}}});
   const queued: string[] = [];
   const deps: TellPeopleDeps = {now: () => NOW,

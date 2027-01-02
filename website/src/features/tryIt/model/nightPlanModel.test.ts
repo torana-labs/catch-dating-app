@@ -6,11 +6,11 @@ import {nightPlanFixtures} from "../../../stories/fixtures/nightPlanCommands";
 import {
   nightPlanCapacityLine,
   nightPlanGroupLines,
-  nightPlanGuestCount,
   nightPlanHeadline,
   nightPlanMissions,
   nightPlanMixingLine,
   nightPlanRunOfShow,
+  nightPlanTakesGuests,
   nightRehearsalGuestUrl,
   nightRehearsalPayload,
   nightRehearsalSeed,
@@ -23,9 +23,7 @@ const withGroups = (groups: Partial<NightPlan["groups"]>, extra: Partial<NightPl
 
 describe("plan-a-night model", () => {
   it("takes a whole head count from 2 to 1,000, as night.plan does", () => {
-    expect(nightPlanGuestCount(" 32 ")).toBe(32);
-    expect(nightPlanGuestCount("1,000")).toBe(1000);
-    for (const typed of ["", "1", "1001", "12.5", "-4", "thirty", "1e2"]) expect(nightPlanGuestCount(typed), typed).toBeNull();
+    expect([null, 1, 2, 1000, 1001].map(nightPlanTakesGuests)).toEqual([false, false, true, true, false]);
   });
 
   it("names the night by format and head count", () => {

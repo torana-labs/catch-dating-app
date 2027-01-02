@@ -8,7 +8,6 @@ import {CatchPageBody} from "./CatchPageBody";
 const copy: CatchSearchFieldCopy = {
   searchLabel: "Search organizers",
   clearTooltip: (placeholder) => `Clear ${placeholder}`,
-  closeSearchLabel: "Close search",
 };
 const meta = {
   title: "Web UI/CatchSearchField",
@@ -18,22 +17,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Transient() {
+function Searching() {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  return <CatchSearchField recipe="expanding" copy={copy} value={query} onChanged={setQuery}
-    status={open ? "expanded" : "collapsed"} onOpenSearch={() => setOpen(true)}
-    onCloseSearch={() => setOpen(false)} autofocus />;
+  return <CatchSearchField copy={copy} value={query} onChanged={setQuery} />;
 }
 function States() {
   return <CatchStack gap={16}>
     <CatchSearchField copy={copy} />
     <CatchSearchField copy={copy} value="Fort Greene Run Club" />
     <CatchSearchField copy={copy} placeholder="Search paid-event organizers" />
-    <CatchSearchField copy={copy} value="Disabled search" enabled={false} />
-    <CatchSearchField recipe="expanding" copy={copy} status="collapsed" />
-    <CatchSearchField recipe="expanding" copy={copy} status="expanded" onCloseSearch={() => {}} />
-    <Transient />
   </CatchStack>;
 }
 export const Contract: Story = {
@@ -47,27 +39,20 @@ export const Contract: Story = {
 export const Empty: Story = {};
 export const Filled: Story = {args: {value: "Delhi"}};
 export const Focused: Story = {args: {autofocus: true}};
-export const Disabled: Story = {args: {value: "Delhi", enabled: false}};
-export const Collapsed: Story = {render: () => <CatchSearchField recipe="expanding" copy={copy} status="collapsed" />};
-export const Expanded: Story = {render: () => <CatchSearchField recipe="expanding" copy={copy} onCloseSearch={() => {}} />};
 export const LargeText: Story = {
   render: () => <div style={{"--catch-typography-web-secondary-size": "28px", "--catch-typography-web-secondary-line-height": "40px"} as CSSProperties}><States /></div>,
 };
 
 export const Interactive: Story = {
-  render: () => <Transient />,
+  render: () => <Searching />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", {name: copy.searchLabel}));
     const input = canvas.getByRole("searchbox");
-    await expect(input).toHaveFocus();
     await userEvent.type(input, "Delhi");
     await expect(input).toHaveValue("Delhi");
     await userEvent.click(canvas.getByRole("button", {name: "Clear Search organizers"}));
     await expect(input).toHaveValue("");
     await expect(input).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button", {name: copy.closeSearchLabel}));
-    await expect(canvas.queryByRole("searchbox")).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", {name: copy.searchLabel})).toBeVisible();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };

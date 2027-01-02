@@ -1,6 +1,7 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/messages/event_assignment_feature_choices_section.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,17 +15,22 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(authenticatedSessionProvider);
+    final session = catchAsyncStateFromAsyncValue(
+      ref.watch(authenticatedSessionProvider),
+    );
     return CatchSheet.sections([
-      switch (session) {
-        AsyncData(:final value) => EventAssignmentFeatureChoicesSection(
-          key: ValueKey((eventId, value)),
+      if (session.hasError)
+        CatchLocalizedErrorBanner(
+          session.error!,
+          title: context.l10n.eventMatchingFailed,
+          onRetry: () => ref.invalidate(authenticatedSessionProvider),
+        )
+      else
+        EventAssignmentFeatureChoicesSection(
+          key: ValueKey((eventId, session.value)),
           eventId: eventId,
-          session: value,
+          session: session.value,
         ),
-        AsyncError(:final error) => CatchLocalizedErrorBanner(error),
-        AsyncLoading() => const CatchLoadingIndicator(),
-      },
     ], title: context.l10n.eventMatchingTitle);
   }
 }

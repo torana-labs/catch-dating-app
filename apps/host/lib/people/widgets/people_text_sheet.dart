@@ -4,7 +4,7 @@ import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A sheet that asks for one piece of text (a note or a tag) and pops it,
+/// A sheet that asks for one piece of text, such as a note, and pops it,
 /// trimmed, when the host saves; null when they close it.
 ///
 /// With [onSave] it stays open while the text saves and pops only once that
@@ -82,6 +82,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
               example: widget.placeholder,
               value: _text,
               onChanged: typed,
+              autofocus: true,
               lines: widget.lines,
             ),
         ],

@@ -1,4 +1,4 @@
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -243,7 +243,7 @@ Widget catchTimestampedMessageContractStates(BuildContext context) {
               text: example.$2,
               timestamp: example.$3,
               textStyle: _messageStyle(context),
-              timestampStyle: CatchTextStyles.numericMeta(context),
+              timestampStyle: CatchTextStyles.meta(context),
             ),
           ),
         ),

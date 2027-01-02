@@ -1,8 +1,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -23,31 +21,14 @@ Widget catchSkeletonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSkeleton',
     contractId: 'catch.skeleton',
-    states: const ['card', 'box', 'text', 'text-block', 'derived-content'],
+    states: const ['box', 'derived-content'],
     children: [
-      WidgetbookContractStateCard(
-        label: 'card',
-        child: CatchSkeleton.card(
-          height: WidgetbookPreviewLayout.skeletonCardHeight,
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'box',
         child: CatchSkeleton.box(
           width: WidgetbookPreviewLayout.skeletonBoxWidth,
           height: CatchSpacing.s5,
-          radius: CatchRadius.pill,
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'text',
-        child: CatchSkeleton.text(
-          width: WidgetbookPreviewLayout.skeletonTextWidth,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'text-block',
-        child: CatchSkeleton.textBlock(lines: 3),
       ),
       WidgetbookContractStateCard(
         label: 'derived-content',
@@ -55,16 +36,8 @@ Widget catchSkeletonContractStates(BuildContext context) {
           child: CatchSection(
             title: 'Customer details',
             children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Name',
-                body: 'Customer name',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Mobile number',
-                body: '+919876543210',
-              ),
+              CatchFactRow(label: 'Name', value: 'Customer name'),
+              CatchFactRow(label: 'Mobile number', value: '+919876543210'),
             ],
           ),
         ),
@@ -105,9 +78,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
         label: 'small',
         child: SizedBox.square(
           dimension: WidgetbookPreviewLayout.loadingIndicatorSmallExtent,
-          child: CatchLoadingIndicator(
-            strokeWidth: CatchStroke.progressIndicator,
-          ),
+          child: CatchLoadingIndicator(),
         ),
       ),
       WidgetbookContractStateCard(
@@ -131,10 +102,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'inline-commit',
-        child: CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.actionSpinnerExtent,
-          color: t.ink,
-        ),
+        child: CatchLoadingIndicator.inline(color: t.ink),
       ),
     ],
   );
@@ -179,6 +147,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'data',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('3 events ready'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -188,6 +157,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.loadingSlotHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: const AsyncValue.loading(),
             builder: (context, value) => Text(value),
           ),
@@ -208,6 +178,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'refreshing',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: refreshing,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -215,6 +186,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'stale-data-with-error',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: staleDataWithError,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {
@@ -228,6 +200,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: AsyncValue.error(
               Exception('Could not load events'),
               StackTrace.current,
@@ -240,6 +213,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'skip-loading-on-refresh',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('Existing data remains visible'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {CatchAsyncBoundaryMode.refresh},

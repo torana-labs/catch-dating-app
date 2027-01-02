@@ -54,10 +54,6 @@ abstract final class CatchElevation {
   /// Alias of the day [float]; P7 deletes it.
   static const List<BoxShadow> card = GeneratedCatchElevationTokens.card;
 
-  /// Alias of the day [float]; P7 deletes it. Its readers are floating controls
-  /// and popovers, and the sheet shadow points up.
-  static const List<BoxShadow> raised = GeneratedCatchElevationTokens.raised;
-
   /// Alias of the day [dialog]; P7 deletes it.
   static const List<BoxShadow> overlay = GeneratedCatchElevationTokens.overlay;
 
@@ -74,10 +70,5 @@ abstract final class CatchElevation {
       blurRadius: CatchSpacing.micro6,
       offset: const Offset(0, CatchSpacing.micro2),
     ),
-  ];
-
-  /// A hard ring of [color] drawn [width] outside a shape, with no blur.
-  static List<BoxShadow> ring(Color color, double width) => <BoxShadow>[
-    BoxShadow(color: color, spreadRadius: width),
   ];
 }

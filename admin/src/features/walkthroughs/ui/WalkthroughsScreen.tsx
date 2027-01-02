@@ -1,3 +1,4 @@
+import {weekdayDayMonthTime} from "@catch/web-data/dates";
 import {webUrl} from "@catch/brand";
 import {
   CatchButton, CatchDock, CatchEmptyState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
@@ -25,8 +26,7 @@ const views: Array<{value: WalkthroughsView; label: string}> = [{value: "upcomin
 
 const title = (booking: WalkthroughBooking) => booking.name ?? booking.details.organisation ?? booking.phone;
 
-const dateTime = (value: string) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short",
-  hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"}).format(new Date(value));
+const when = (value: string) => weekdayDayMonthTime(value, "Asia/Kolkata");
 
 /** Walkthroughs hosts booked on the website: who, when, and whether staff confirmed the time with them. */
 export function WalkthroughsScreen({controller, selectedId, onSelect}: {
@@ -36,7 +36,7 @@ export function WalkthroughsScreen({controller, selectedId, onSelect}: {
   const [editing, setEditing] = useState(false);
   const body = list.isError && !list.data ? (
     <CatchEmptyState title="Walkthroughs could not be loaded" message="Nothing was changed."
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void list.refetch()} />} />
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void list.refetch()} />} />
   ) : !list.data ? <CatchEmptyState title="Loading walkthroughs…" announce="polite" /> :
     !bookings.length ? <CatchEmptyState title={view === "upcoming" ? "No walkthroughs booked" : "No walkthroughs in the last 60 days"}
       message={view === "upcoming" ? "When a host picks a time on the website, it shows here and in the Inbox." : undefined} /> : (
@@ -77,13 +77,13 @@ function facts(booking: WalkthroughBooking): CatchMetaEntry[] {
     {label: "Where it is", value: state.label, ...(state.tone === "neutral" ? {} : {tone: state.tone})},
     {label: "WhatsApp", value: booking.phone},
     {label: "Organization", value: details.organisation ?? "Not given"},
-    {label: "Booked", value: dateTime(booking.createdAt)},
+    {label: "Booked", value: when(booking.createdAt)},
     {label: "Moved", value: booking.rescheduleCount === 0 ? "Never" : booking.rescheduleCount === 1 ? "Once" : `${booking.rescheduleCount} times`},
     ...(details.whatYouRun ? [{label: "What they run", value: details.whatYouRun, wide: true}] : []),
-    ...(booking.confirmed && staffConfirmation ? [{label: "Confirmed", value: [dateTime(staffConfirmation.at), staffConfirmation.note]
+    ...(booking.confirmed && staffConfirmation ? [{label: "Confirmed", value: [when(staffConfirmation.at), staffConfirmation.note]
       .filter(Boolean).join(" · "), wide: true}] : []),
     ...(cancellation ? [{label: cancellation.by === "staff" ? "Canceled by staff" : "Canceled by the host",
-      value: [dateTime(cancellation.at), cancellation.reason].filter(Boolean).join(" · "), wide: true}] : []),
+      value: [when(cancellation.at), cancellation.reason].filter(Boolean).join(" · "), wide: true}] : []),
   ];
 }
 
@@ -103,7 +103,7 @@ function WalkthroughDetail({booking, controller, onClose}: {
         <CatchStack gap={12}>
           <CatchText as="p" variant="body">{message}</CatchText>
           <CatchStack direction="row">
-            <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm"
+            <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary"
               onPressed={() => void navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))} />
           </CatchStack>
         </CatchStack>

@@ -23,7 +23,7 @@ import {activePhoneCountry} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
-import {tryItCities, tryItLocalDate} from "../../tryIt/model/tryItModel";
+import {tryItCities, tryItLocalDate, tryItLocalTime} from "../../tryIt/model/tryItModel";
 import {useHostSignUpController, type HostSignUpController, type HostSignUpStage} from "../controllers/useHostSignUpController";
 import {usePaymentsStartController} from "../controllers/usePaymentsStartController";
 import {formatField, stepFailure, stepHead} from "./hostStartParts";
@@ -46,9 +46,9 @@ function Contact({signUp: {sheet}}: {signUp: HostSignUpController}) {
               status={sheet.status.tone === "is-error" ? "error" : "ready"} value={sheet.code} />
             <CatchButton fullWidth label={words.verify} onPressed={noop} status={busy} type="submit" />
             <CatchStack align="center" direction="row" gap={8} justify="between" wrap>
-              <CatchButton label={words.change} onPressed={sheet.pending ? null : sheet.changePhone} size="sm" variant="quiet" />
+              <CatchButton label={words.change} onPressed={sheet.pending ? null : sheet.changePhone} variant="quiet" />
               <CatchButton label={sheet.resendIn > 0 ? fill(words.resendIn, {seconds: sheet.resendIn}) : words.resend}
-                onPressed={sheet.pending || sheet.resendIn > 0 ? null : () => void sheet.resend()} size="sm" variant="quiet" />
+                onPressed={sheet.pending || sheet.resendIn > 0 ? null : () => void sheet.resend()} variant="quiet" />
             </CatchStack>
           </CatchStack>
         </CatchForm>
@@ -129,7 +129,7 @@ function Done({signUp, stage}: StageProps<"done">) {
       {stepHead(words.title, words.lead)}
       <CatchSection container="tile">
         <CatchIndexRow density="compact" status={words.status} title={draft.name} wrap
-          subtitle={fill(words.when, {date: tryItLocalDate(draft.localDate), time: draft.localStartTime})} />
+          subtitle={fill(words.when, {date: tryItLocalDate(draft.localDate), time: tryItLocalTime(draft.localStartTime)})} />
       </CatchSection>
       {draft.imported ? <CatchText as="p" tone="secondary" variant="body-small">{words.keep}</CatchText> : null}
       <CatchStack gap={8}>
@@ -141,7 +141,7 @@ function Done({signUp, stage}: StageProps<"done">) {
         <CatchText as="p" tone="secondary" variant="body-small">{fill(words.appLead, {phone: signUp.phone ?? ""})}</CatchText>
         <CatchStack align="center" direction="row" gap={12} wrap>
           {stores.map((store) => <CatchStoreButton {...store} key={store.store} size="m" />)}
-          {browser ? <CatchButton href={browser} label={copy.app.open} newTab size="md" variant="quiet" /> : null}
+          {browser ? <CatchButton href={browser} label={copy.app.open} newTab variant="quiet" /> : null}
         </CatchStack>
       </CatchStack>
     </CatchStack>

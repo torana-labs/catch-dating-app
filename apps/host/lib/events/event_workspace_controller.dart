@@ -122,7 +122,6 @@ HostEventWorkspaceState hostEventWorkspaceController(
         )
         ? facts?.grossMinor ?? _ticketSales(ref, event)
         : null,
-    ticketsSold: facts?.ticketsSold,
     arrivalReady: facts?.arrivalReady,
   );
 }
@@ -137,13 +136,7 @@ num? _ticketSales(Ref ref, Event event) {
   final report = catchAsyncStateFromAsyncValue(
     ref.watch(hostAnalyticsProvider(_salesRead(session, event))),
   ).value;
-  final card = report?.data.summaryCards
-      .where((card) => card.id == HostAnalyticsMetricIds.revenue)
-      .firstOrNull;
-  if (card == null || card.status == HostAnalyticsMetricStatus.missing) {
-    return null;
-  }
-  return card.value;
+  return report?.data.metric(HostAnalyticsMetricIds.revenue)?.value;
 }
 
 HostAnalyticsRead _salesRead(AuthenticatedSession session, Event event) =>

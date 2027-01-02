@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
@@ -15,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// [CatchRootScope] (compact outside a root), and the display roles its
 /// register ([CatchRootScope.registerOf]). The web `CatchText` takes the same
 /// variant, tone, align, maxLines and numeric props.
-class CatchText extends StatelessWidget {
+class CatchText extends StatelessWidget implements CatchSectionPart {
   const CatchText(
     this.data, {
     super.key,
@@ -25,13 +26,8 @@ class CatchText extends StatelessWidget {
     this.maxLines,
     this.numeric = false,
     this.fitWords = false,
-    this.semanticsLabel,
     this.trailing,
-  }) : assert(maxLines == null || maxLines > 0),
-       assert(
-         trailing == null || semanticsLabel == null,
-         'The trailing icon is read with the text; label the icon instead.',
-       );
+  }) : assert(maxLines == null || maxLines > 0);
 
   /// How wide [text] is on one line in [variant].
   static double lineWidth(
@@ -66,6 +62,9 @@ class CatchText extends StatelessWidget {
       ? CatchRegister.quiet
       : CatchRootScope.registerOf(context);
 
+  @override
+  CatchSectionPartVariant get sectionRole => CatchSectionPartVariant.text;
+
   final String data;
   final CatchTextVariant variant;
   final CatchTextTone tone;
@@ -81,7 +80,6 @@ class CatchText extends StatelessWidget {
   /// at large text sizes the type shrinks until the longest word fits, where
   /// it would otherwise be cut in two. The display roles always do.
   final bool fitWords;
-  final String? semanticsLabel;
 
   /// An icon that says something about the text, such as a verified seal. It
   /// stays on the line of the last word however the text wraps, and is read
@@ -135,7 +133,6 @@ class CatchText extends StatelessWidget {
       textAlign: align,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      semanticsLabel: semanticsLabel,
     );
     final size = style.fontSize;
     return size != null &&

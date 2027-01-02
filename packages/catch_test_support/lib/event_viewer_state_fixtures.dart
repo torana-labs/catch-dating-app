@@ -1,4 +1,5 @@
 import 'package:catch_bookings/domain/event_viewer_state.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
 
 T _named<T extends Enum>(List<T> values, String name) =>
@@ -17,6 +18,7 @@ EventViewerState viewerFixture({
   String eventId = 'event-1',
   String organizerId = 'club-1',
   EventHostMembershipFacts? hostMembership,
+  GuestEventCard? conflict,
 }) => EventViewerState(
   eventId: eventId,
   organizerId: organizerId,
@@ -36,4 +38,5 @@ EventViewerState viewerFixture({
         ),
   quotedPriceInPaise: price,
   hostMembership: hostMembership,
+  conflict: conflict,
 );

@@ -25,13 +25,14 @@
       "node"
     ]
   },
-  "command": "node tool/ui_capture/check_capture_coverage.mjs",
+  "command": "node tool/ui_capture/check_capture_coverage.mjs --check",
   "surface": "local-read",
   "status": "active",
-  "description": "Checks every routed screen is captured, aliased, planned, or explicitly excluded for UI captures.",
+  "description": "Checks every routed screen is captured, aliased, planned, or explicitly excluded for UI captures, and that every capture is a whole entry with a plain id that its page's list names.",
   "checks": [
     "node --check tool/ui_capture/check_capture_coverage.mjs",
     "node tool/ui_capture/check_capture_coverage.mjs --check"
   ],
-  "role": "finder"
+  "role": "gate",
+  "queueGate": "always"
 }

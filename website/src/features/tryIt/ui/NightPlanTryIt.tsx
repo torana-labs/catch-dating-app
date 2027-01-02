@@ -3,6 +3,7 @@ import {
   CatchField,
   CatchForm,
   CatchIndexRow,
+  CatchNumberField,
   CatchQrCode,
   CatchSection,
   CatchStack,
@@ -44,8 +45,8 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
           <CatchField<NightPlanFormat> errorText={state.fields.format ? copy[state.fields.format] : null} hintText={copy.formatHint} inputMode={inputMode}
             itemLabelBuilder={(format) => copy.formatLabels[format]} labelMode="visible" onChanged={flow.setFormat} recipe="select" required
             title={form.label} value={state.format} values={nightPlanFormats} />
-          <CatchField errorText={state.fields.guests ? copy[state.fields.guests] : null} inputHint={copy.guestsHint} inputMode={inputMode} keyboardType="number"
-            labelMode="visible" onChanged={flow.setGuests} recipe="input" required title={copy.guests} value={state.guests} />
+          <CatchNumberField error={state.fields.guests ? copy[state.fields.guests] : null} hint={copy.guestsHint} label={copy.guests} labelMode="visible"
+            onChanged={state.busy ? null : flow.setGuests} required value={state.guests} />
           <CatchStack align="start">
             <CatchButton label={form.submitLabel} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
           </CatchStack>
@@ -103,7 +104,7 @@ function Rehearsal({state, controller, shown}: {state: NightPlanFlowState; contr
         <CatchText as="p" tone="secondary" variant="body">{copy.rehearsal.readyLead}</CatchText>
         <CatchStack align="start" gap={12}>
           <CatchQrCode label={copy.rehearsal.qr} size="m" value={rehearsal.guestUrl} />
-          <CatchButton href={rehearsal.guestUrl} label={copy.rehearsal.open} size="sm" variant="secondary" />
+          <CatchButton href={rehearsal.guestUrl} label={copy.rehearsal.open} variant="secondary" />
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.rehearsal.sameAsHosts}</CatchText>
       </CatchStack>

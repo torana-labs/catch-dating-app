@@ -21,7 +21,7 @@ export function usePastSalesToolController() {
   const deps = useContext(pastSalesDepsContext);
   const frame = useTryItFrame("report", () => createPastSalesFlow({...deps, client: deps.client ?? createTryItCommandClient()}),
     ({stage, file, details}: PastSalesFlowState) => ({
-      hasInput: file !== null || Object.values(details).some((value) => value.trim() !== ""),
+      hasInput: file !== null || Object.values(details).some((value) => value !== null && value !== ""),
       resultShown: stage.name === "review" || stage.name === "done",
     }));
   const {flow} = frame;

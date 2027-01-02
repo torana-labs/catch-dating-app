@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
@@ -15,7 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'rehearsal_late_join_test.dart' show lateJoinBootstrap;
+import '../support/events/rehearsal_late_join_fixtures.dart';
 
 void main() {
   Future<_Repository> pump(WidgetTester tester) async {
@@ -49,14 +51,14 @@ void main() {
     return repository;
   }
 
-  HostRehearsalLateJoinMessageSection section(WidgetTester tester) =>
-      tester.widget(find.byType(HostRehearsalLateJoinMessageSection));
+  HostRehearsalLateJoinReportsSection reports(WidgetTester tester) =>
+      tester.widget(find.byType(HostRehearsalLateJoinReportsSection));
 
   testWidgets('a practice send names the message and shows its attempt', (
     tester,
   ) async {
     final repository = await pump(tester);
-    expect(section(tester).attempts, hasLength(1));
+    expect(reports(tester).attempts, hasLength(1));
 
     final send = find.byKey(const ValueKey('host-rehearsal-late-join-send'));
     await tester.ensureVisible(send);
@@ -67,8 +69,11 @@ void main() {
         repository.changes.single.command as RehearsalDispatchMessage;
     expect(command.messageId, practiceMessageId);
     expect(command.outcome.toJson(), {'kind': 'delivered'});
-    expect(section(tester).attempts, hasLength(2));
-    expect(section(tester).held, isFalse);
+    expect(reports(tester).attempts, hasLength(2));
+    expect(
+      find.byKey(const ValueKey('host-rehearsal-late-join-held')),
+      findsNothing,
+    );
   });
 
   testWidgets('a send the rules hold back says nothing was sent', (
@@ -87,9 +92,32 @@ void main() {
     );
   });
 
+  testWidgets('a command pressed while another is on its way goes after it', (
+    tester,
+  ) async {
+    final repository = await pump(tester)
+      ..gate = Completer<void>();
+    final send = find.byKey(const ValueKey('host-rehearsal-late-join-send'));
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await _settle(tester);
+    reports(tester).onReport!(
+      'attempt-1',
+      const RehearsalDeliveryFailed(RehearsalDeliveryFailure.technical),
+    );
+    await _settle(tester);
+    expect(repository.changes, hasLength(1));
+    repository.gate!.complete();
+    await _settle(tester);
+    expect(
+      [for (final change in repository.changes) change.command.runtimeType],
+      [RehearsalDispatchMessage, RehearsalRecordReceipt],
+    );
+  });
+
   testWidgets('a later report names its own attempt', (tester) async {
     final repository = await pump(tester);
-    section(tester).onReport!(
+    reports(tester).onReport!(
       'attempt-1',
       const RehearsalDeliveryFailed(RehearsalDeliveryFailure.technical),
     );
@@ -115,6 +143,9 @@ Future<void> _settle(WidgetTester tester) async {
 class _Repository extends Fake implements EventRehearsalRepository {
   final changes = <RehearsalAssistanceChange>[];
   bool holds = false;
+
+  /// Holds a command until the test lets it go.
+  Completer<void>? gate;
 
   EventRehearsalBootstrap _snapshot() {
     final raw = lateJoinBootstrap('departed');
@@ -175,6 +206,7 @@ class _Repository extends Fake implements EventRehearsalRepository {
     RehearsalAssistanceChange change,
   ) async {
     changes.add(change);
+    await gate?.future;
     final result = _snapshot();
     change.requireResult(result);
     return result;

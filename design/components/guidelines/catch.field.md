@@ -1,6 +1,6 @@
 Text, phone, number, choice and code entry with the label, help and error built in.
 
-**Registry:** `catch.field` · Flutter and React: `CatchField` · In this system: `Catch.Field`
+**Registry:** `catch.field` · Flutter: `CatchTextField` and its relatives · React: `CatchField` · In this system: `Catch.Field`
 
 ## When to use
 Always give a `label` (search fields excepted). Put help under the field, not in the placeholder. Errors say what to do.
@@ -22,10 +22,8 @@ In Flutter each kind of value has its own field, with `label`, `help`, `error` a
 
 A form puts one `CatchFormScope` around its fields with the limits of each, and a field finds its own by `field:`. In the apps the limits come from the data contract through `.limits` (`catch_platform/forms/contract_limits.dart`); a page adds `.needed` or `.whenGiven` where it asks for more or less than its draft does. The standard words (Cancel, Saving…) come from the app's root, so a field takes no `copy`.
 
-`CatchField.input` and its relatives still work and are being replaced.
-
 ## What you provide
-`label`, `help`, `error`, `kind` (text, phone, number, email, textarea, select, date, search, code), `size` (lg 52, md 44), `prefix`, `suffix`, `leadingIcon`, `counter` with `maxLength`, `options`, `length`, plus the usual input props.
+`label`, `help`, `error`, `kind` (text, phone, number, email, textarea, select, date, search, code), `size` (lg 52, md 44), `prefix`, `suffix`, `counter` with `maxLength`, `options`, `length`, plus the usual input props.
 
 ## How it adapts
 White on day and on tiles, the raised night tile on dark. Search fields are pills on the grey tile.
@@ -37,22 +35,11 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 ## Flutter
 
 `catch.field`:
-- `CatchField.read`
-- `CatchField.content`
-- `CatchField.nav`
-- `CatchField.action`
-- `CatchField.toggle`
-- `CatchField.input`
-- `CatchField.inputActions`
-- `CatchField.control`
-- `CatchField.choices`
-- `CatchField.optionCards`
-- `CatchField.stepper`
-- `CatchField.add`
-- `CatchField.select`
+- `CatchTextField`
+- `CatchTextField.paragraph`
 `catch.search_field`:
 - `CatchSearchField`
-- `CatchSearchField.expanding`
+- `CatchSearchField.bar`
 <!-- generated:flutter:end -->
 
 ## Replaces

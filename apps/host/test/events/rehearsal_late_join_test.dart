@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
@@ -13,7 +12,7 @@ import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
-import 'package:catch_platform/cryptography/sha256_digest.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
@@ -23,6 +22,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/events/rehearsal_late_join_fixtures.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
@@ -116,7 +117,10 @@ void main() {
   });
 
   group('late joiner form', () {
-    Future<void> pump(WidgetTester tester, Widget child) async {
+    Future<void> pump(
+      WidgetTester tester,
+      HostRehearsalLateJoinForm form,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(430, 2400);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -127,7 +131,16 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CatchRoot(
-            child: Scaffold(body: SingleChildScrollView(child: child)),
+            child: Scaffold(
+              body: Builder(
+                builder: (context) => CatchSheet.sections(
+                  form.sections(context),
+                  title: 'Asha',
+                  action: form.save(context),
+                  primary: form.primary(context),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -141,6 +154,8 @@ void main() {
       HostRehearsalLateJoinMode mode = HostRehearsalLateJoinMode.automatic,
       HostRehearsalLateJoinStatus status = HostRehearsalLateJoinStatus.none,
       Set<String> later = const <String>{},
+      HostRehearsalLateJoinCommand? running,
+      Object? pointsError,
     }) {
       final movement = movementReview('departed');
       return HostRehearsalLateJoinView(
@@ -152,7 +167,9 @@ void main() {
         latestReply: 'On my way',
         groups: movement.groups,
         groupId: movement.scope.groupId,
-        points: movement.destinations,
+        points: pointsError == null ? movement.destinations : null,
+        pointsError: pointsError,
+        running: running,
         pointId: movement.destinations.first.alternativeId,
         laterPointIds: later,
         mode: mode,
@@ -194,7 +211,7 @@ void main() {
           onPause: () => calls.add('pause'),
         ),
       );
-      expect(find.text('Automatic messages on · 2 tries left'), findsOneWidget);
+      expect(find.text('2 tries left'), findsOneWidget);
       expect(
         find.text('Join us at Stop one.\nThey answered: On my way'),
         findsOneWidget,
@@ -239,8 +256,9 @@ void main() {
       await tap('host-rehearsal-late-join-deadline');
       await tap('host-rehearsal-late-join-add-outcome');
       await tap('host-rehearsal-late-join-publish');
-      await tap('host-rehearsal-late-join-save');
-      await tap('host-rehearsal-late-join-pause');
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      await tap('host-rehearsal-late-join-status');
       expect(calls, [
         'point:$second',
         'later:$second',
@@ -260,6 +278,7 @@ void main() {
     testWidgets('publishing waits for a departure and for automatic help', (
       tester,
     ) async {
+      var resumed = 0;
       await pump(
         tester,
         HostRehearsalLateJoinForm(
@@ -280,7 +299,7 @@ void main() {
           onOutcomes: (_) {},
           onRetry: () {},
           onReload: () {},
-          onResume: () {},
+          onResume: () => resumed++,
         ),
       );
       expect(find.textContaining('The group hasn’t left yet.'), findsOneWidget);
@@ -292,14 +311,83 @@ void main() {
         find.byKey(const ValueKey('host-rehearsal-late-join-publish')),
       );
       expect(publish.onPressed, isNull);
-      expect(
-        find.byKey(const ValueKey('host-rehearsal-late-join-resume')),
-        findsOneWidget,
+      expect(find.text('Paused · 2 tries left'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('host-rehearsal-late-join-status')),
       );
-      expect(
-        find.byKey(const ValueKey('host-rehearsal-late-join-pause')),
-        findsNothing,
+      expect(resumed, 1);
+    });
+
+    testWidgets(
+      'only the command on its way spins, and the others can be pressed',
+      (tester) async {
+        final calls = <String>[];
+        await pump(
+          tester,
+          HostRehearsalLateJoinForm(
+            view: view(
+              phase: HostRehearsalLateJoinPhase.submitting,
+              running: HostRehearsalLateJoinCommand.save,
+              status: HostRehearsalLateJoinStatus.automatic,
+            ),
+            onGroup: (_) {},
+            onPoint: (_) {},
+            onLater: (_) {},
+            onLaterLabel: (_, _) {},
+            onMode: (_) {},
+            onRules: () {},
+            onChannels: () {},
+            onDeadline: () {},
+            onClearDeadline: () {},
+            onOutcomes: (_) {},
+            onRetry: () {},
+            onReload: () {},
+            onPublish: () => calls.add('publish'),
+            onSave: () => calls.add('save'),
+            onPause: () => calls.add('pause'),
+          ),
+        );
+        final publish = find.byKey(
+          const ValueKey('host-rehearsal-late-join-publish'),
+        );
+        expect(
+          tester.widget<CatchButton>(publish).status,
+          CatchButtonStatus.idle,
+        );
+        await tester.tap(publish);
+        await tester.tap(
+          find.byKey(const ValueKey('host-rehearsal-late-join-status')),
+        );
+        // The sheet takes them in turn.
+        expect(calls, ['publish', 'pause']);
+      },
+    );
+
+    testWidgets('places that did not load say so and can be read again', (
+      tester,
+    ) async {
+      var reloaded = 0;
+      await pump(
+        tester,
+        HostRehearsalLateJoinForm(
+          view: view(pointsError: StateError('unavailable')),
+          onGroup: (_) {},
+          onPoint: (_) {},
+          onLater: (_) {},
+          onLaterLabel: (_, _) {},
+          onMode: (_) {},
+          onRules: () {},
+          onChannels: () {},
+          onDeadline: () {},
+          onClearDeadline: () {},
+          onOutcomes: (_) {},
+          onRetry: () {},
+          onReload: () => reloaded++,
+        ),
       );
+      expect(find.text('Still loading'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      expect(reloaded, 1);
     });
 
     testWidgets('an unconfirmed command offers its retry, not new choices', (
@@ -325,10 +413,10 @@ void main() {
           onPublish: () {},
         ),
       );
-      final publish = tester.widget<CatchButton>(
+      expect(
         find.byKey(const ValueKey('host-rehearsal-late-join-publish')),
+        findsNothing,
       );
-      expect(publish.onPressed, isNull);
       final retry = find.text('Check again');
       await tester.ensureVisible(retry);
       await tester.tap(retry);
@@ -397,6 +485,7 @@ void main() {
             theme: AppTheme.light,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            builder: (_, child) => CatchNoticeOverlay(child: child!),
             home: CatchRoot(
               child: Consumer(
                 builder: (context, ref, _) => Scaffold(
@@ -442,65 +531,6 @@ void main() {
     });
   });
 }
-
-/// The departed movement fixture with the host settings review its session
-/// carries, as the host reads it in practice tools.
-Map<String, Object?> lateJoinBootstrap(String name) {
-  final raw = movementBootstrap(name);
-  final session = raw['session']! as Map<String, Object?>;
-  final review = raw['movementReview']! as Map<String, Object?>;
-  final staff = raw['staffReview']! as Map<String, Object?>;
-  final id = session['id']! as String;
-  final start = 0;
-  final minutes = (session['setup']! as Map)['durationMinutes']! as int;
-  final groups = [
-    for (final group in staff['groups']! as List)
-      {
-        'groupId': (group as Map)['groupId'],
-        'label': group['label'],
-        'preference': {'kind': 'inherit'},
-        'effective': null,
-        'status': 'unconfigured',
-        'origin': 'none',
-        'setup': {
-          'eventEnd': start + minutes * 60000,
-          'destinations': (review['progress']! as Map)['destinations'],
-        },
-      },
-  ];
-  raw['settingsReview'] = {
-    'context': {
-      'mode': 'rehearsal',
-      'rehearsalId': id,
-      'virtualEventId': 'practice:${sha256Digest(jsonEncode(id))}',
-      'clockId': staff['clockId'],
-    },
-    'setupRevision': session['setupRevision'],
-    'runtimeRevision': session['runtimeRevision'],
-    'serverTime': 1000,
-    'sourceHash': 'a' * 64,
-    'canConfigure': true,
-    'runtime': null,
-    'suggested': {
-      'kind': 'lateJoin',
-      'version': 1,
-      'setting': {'kind': 'enabled', 'authority': 'executeWithinPolicy'},
-      'config': {
-        'destination': {'kind': 'confirmedGroupProgress'},
-        'cutoff': {'kind': 'eventEnd'},
-        'maxMessagesPerEpisode': 3,
-        'minimumMinutesBetweenMessages': 10,
-        'updateOn': 'materialGuidanceChange',
-        'unanswered': 'keepUnknownUntilCutoff',
-      },
-    },
-    'groups': groups,
-  };
-  return raw;
-}
-
-EventRehearsalBootstrap lateJoinSnapshot(String name) =>
-    EventRehearsalBootstrap.fromCallableData(lateJoinBootstrap(name));
 
 /// Answers rehearsal reads from the late joiner fixture and holds each
 /// assistance command until the test confirms it.

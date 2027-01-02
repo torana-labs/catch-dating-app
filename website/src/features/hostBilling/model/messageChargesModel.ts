@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {formatHomeMicros} from "@catch/web-data/money";
 import type {
   GetOrganizerMessageChargesCallablePayload,
@@ -21,11 +22,11 @@ export const messagesAloneMinimumMinor = 10_000;
 
 /** Calendar dates as a date field holds them, YYYY-MM-DD; both days are included. */
 export interface ChargeDates {
-  from: string;
-  to: string;
+  from: string | null;
+  to: string | null;
 }
 
-const dayStart = (date: string): number => Date.parse(`${date}T00:00:00${indiaOffset}`);
+const dayStart = (date: string | null): number => Date.parse(`${date}T00:00:00${indiaOffset}`);
 
 /** The day in India an instant falls in, as a date field holds it. */
 export function dateValue(atMillis: number): string {
@@ -43,7 +44,7 @@ export function chargesRequest(organizerId: string, period: ChargePeriod,
   if (period !== "dates") return {organizerId, period};
   const fromMillis = dayStart(dates.from);
   const toMillis = dayStart(dates.to) + dayMillis;
-  // Written so that a date still being typed (NaN) fails it.
+  // Written so that an empty date (NaN) fails it.
   if (!(toMillis > fromMillis && toMillis - fromMillis <= longestRangeDays * dayMillis)) return null;
   return {organizerId, period, fromMillis, toMillis};
 }
@@ -65,7 +66,6 @@ export function parseMessageCharges(value: unknown): MessageCharges | null {
 /** The price of one message: ₹0.115. */
 export const messageRate = (micros: number): string => formatHomeMicros(micros);
 
-const barDay = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "Asia/Kolkata"});
 const mostBars = 6;
 
 /**
@@ -80,7 +80,7 @@ export function chargeBars(charges: MessageCharges): {label: string; value: numb
   const days = Math.max(1, Math.ceil((toMillis - first) / dayMillis));
   const span = Math.ceil(days / mostBars) * dayMillis;
   const bars = Array.from({length: Math.ceil(days * dayMillis / span)}, (_, index) =>
-    ({label: barDay.format(first + index * span), value: 0}));
+    ({label: monthDay(first + index * span, "Asia/Kolkata"), value: 0}));
   for (const row of byDay) {
     const bar = bars[Math.floor((dayStart(row.day) - first) / span)];
     if (bar) bar.value += row.count;

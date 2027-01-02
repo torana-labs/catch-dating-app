@@ -28,7 +28,7 @@ Future<void> _pump(WidgetTester tester, Widget body, {Widget? overlay}) async {
   await tester.pump();
 }
 
-HostEventPlanState _editable() {
+HostEventPlanState _editable({bool counted = true}) {
   final ready = planReady();
   return HostEventPlanState(
     status: ready.status,
@@ -39,7 +39,7 @@ HostEventPlanState _editable() {
     steps: ready.steps,
     unitKind: ready.unitKind,
     unitSize: ready.unitSize,
-    unitCount: ready.unitCount,
+    unitCount: counted ? ready.unitCount : null,
     options: ready.options,
     editable: true,
     stepsEditable: true,
@@ -49,6 +49,23 @@ HostEventPlanState _editable() {
 
 void main() {
   setUpAll(loadCatchTestFonts);
+
+  testWidgets('a plan with no set number of teams says it fits the guests', (
+    tester,
+  ) async {
+    final state = _editable(counted: false);
+    await _pump(
+      tester,
+      HostEventPlanBody(
+        state: state,
+        options: state.options,
+        onOption: (_, _) {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Teams of ${state.unitSize}'), findsOneWidget);
+    expect(find.text('As needed'), findsOneWidget);
+  });
 
   testWidgets('steps open the editor and Add a step adds one', (tester) async {
     final state = _editable();
@@ -64,12 +81,8 @@ void main() {
         onAddStep: () => opened.add('add'),
       ),
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-step-1')),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
-    );
+    await tester.tap(find.text(state.steps[1].step.title));
+    await tester.tap(find.text('Add a step'));
     expect(opened, [1, 'add']);
     // What the line under a step is, is said once for all of them.
     expect(
@@ -92,10 +105,7 @@ void main() {
         onAddStep: () => fail('locked steps do not add'),
       ),
     );
-    expect(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
-      findsNothing,
-    );
+    expect(find.text('Add a step'), findsNothing);
   });
 
   test('the first edit sends the steps with derived ids', () {

@@ -98,11 +98,9 @@ and loading semantics. The separate `shimmer` package is removed in the same
 migration. Engine imports remain internal to `catch_ui`. `AppTheme` remains
 an app adapter that adds the activity-domain palette to `CatchTheme`; it does
 not define another theme.
-The field API, form editors, constraints and input-bound policies live in
-`catch_ui`. Typed choices use named constructors such as
-`CatchField<T>.choices`; record configuration preserves const construction and
-one keyed widget identity. The one-file D6 budget exception belongs only to
-its constructor facade; state and renderers retain the ordinary size limit.
+The fields and the limits they keep to (`CatchFieldLimits`) live in `catch_ui`.
+Each kind of value has a field of its own, and the typed ones share one box,
+`CatchFieldInput`.
 App-generated schema constants supply their concrete paths and values; callers
 retain localized validation copy and save orchestration.
 `CatchLocalizedErrorState`, scaffold, sliver and inline adapters map app errors
@@ -268,8 +266,8 @@ in `tool/lib/organizer_name_findings.mjs`.
 
 7. The old project context names some pre-migration error files. The current
    error owner is this document; app-facing errors must use the
-   `CatchErrorState` family, `CatchLocalizedErrorBanner.mutation`,
-   `listenToCatchMutationErrors`, or `showCatchNoticeError` as appropriate.
+   `CatchErrorState` family, `CatchLocalizedErrorBanner.mutation` or
+   `showCatchNoticeError` as appropriate.
 
 8. Private helper widgets are not an acceptable long-term destination for
    reusable UI. A widget must be public and catalogable, merged into a canonical
@@ -1101,10 +1099,8 @@ Screen composition should be predictable:
 Row pages use a full-width body.
 `CatchSection.rows` owns the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
-rounded group. Section alone owns headers and between-row rules. `CatchField`
-owns interaction and takes sealed `CatchRecordLayout` or
-`CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
-cannot accept callbacks. A value with an action of its own, such as Copy, is a
+rounded group. Section alone owns headers and between-row rules.
+`CatchIndexRow` owns what a row does. A value with an action of its own, such as Copy, is a
 `CatchFactRow`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
@@ -1121,7 +1117,7 @@ The state viewport does not select responsive layouts or own state content.
 
 Screen-level padding belongs at the screen/body boundary, not scattered across
 unrelated child widgets. Use `CatchInsets`, `CatchGaps`, `CatchPageBody`,
-`CatchSectionList`, and other semantic layout primitives described below.
+`CatchStack`, and other semantic layout primitives described below.
 
 If a parent owns a `CustomScrollView`, async loading/error/empty/data branches
 should usually be sliver-native. Box widgets can still be used at composition
@@ -1139,7 +1135,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
-  view, the status banner under the top bar, and clearance above a floating
+  view, the clear space under the top bar, and clearance above a floating
   bottom bar, without forcing unlike routes into one visual form.
 - A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
   destination with peer views (People with Messages and Forms, an event's
@@ -1148,8 +1144,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page lists its sections in `CatchPageBody.sections`,
   which spaces them, with a second column's in `aside`; the screen frame
-  scrolls it. Older pages still put `CatchSectionList.responsive` in
-  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
+  scrolls it. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1249,14 +1244,14 @@ Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`.
-`CatchScreen` consumes that scope once, shows the
-banner under its top bar and clears the scope for nested content. Standard
-body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
+`CatchTopBar` reads that scope and draws it as its last line; `CatchScreen`
+draws it only where there is no bar, and clears the scope for nested content.
+Standard body spacing remains 16 pt after the line. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
-`CatchBanner.statuses` owns full-width paint, common icon/label/detail/action
-lanes, wrapping and touch targets. It does not read providers, position an
+`CatchBanner.statuses` owns the line's icon, words, link, wrapping and touch
+target, and paints no ground of its own. It does not read providers, position an
 overlay, dismiss itself or infer retry/sync behavior. The resolved
 `catch_status_strip_is_layout_owned` lint prohibits feature construction
 (including aliases and constructor tear-offs); features supply data instead.
@@ -1354,9 +1349,7 @@ shrink-wrapped builder list is permitted for dynamic rows. R2 in
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
 on tap. Immediate filters have Reset all as the `action` beside the title and one
-`secondary`, Done. Editors put what saves in `primary`. `CatchSheet.standard`
-takes one child whose screen still spaces its parts and draws its buttons with
-`CatchButton.sheet`; no new sheet uses it. Native wheel pickers and capturable
+`secondary`, Done. Editors put what saves in `primary`. Native wheel pickers and capturable
 share cards retain their distinct shared interaction contracts.
 
 Root-screen overlays that still coexist with the floating tab bar should use
@@ -1537,24 +1530,15 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 
 **Section-page composition**
 
-`CatchSectionList` owns ordered complete sections. Its `.inset`, `.sliver`,
-`.responsive`, and `.panes` recipes preserve their distinct layout protocols
-through named constructors. Every constructor declares an empty-state owner
-or explicit omission; a recipe must not duplicate its parent's gutter or scroll
-owner. Section delimiters stay with `CatchSection`.
-
-Section-based non-sliver routes put `CatchSectionList.responsive` in
-`CatchPageBody.screen` instead of rebuilding screen gutters, a
-content clamp, field visibility, and terminal shell clearance independently:
-the body owns gutters, and the screen frame owns the page scroll, its terminal
-clearance and the field-visibility obstruction. The route explicitly chooses either a centered
-reading lane or `adaptiveTwoColumn`; there is no automatic rule that turns
-every wide form into two columns. Adaptive composition measures the page's
-remaining local width after rail/sidebar chrome and screen gutters. At the
-named 660 px component threshold, complete `CatchSection` blocks move into
-their declared primary or secondary lane; below it, including narrow split
-windows, the original list order returns in one capped column. The layout never
-splits a section or teaches `CatchField` about the viewport.
+A page lists its complete sections in `CatchPageBody.sections`, which spaces
+them, owns the gutters and may cap them at the reading lane. What belongs in a
+second column goes in `aside`: from 960 px of the page's own width it stands
+beside the rest, and below that it follows them, unless the page lists its
+narrow order in `stacked`. The screen frame owns the page
+scroll, its terminal clearance and the field-visibility obstruction. Inside a
+part of a page, such as a sheet or a form, `CatchStack` with the section gap
+spaces sections. Section delimiters stay with `CatchSection`, and the layout
+never splits a section or tells a field about the viewport.
 
 **Workspace geometry and input**
 
@@ -1677,7 +1661,7 @@ remain in `packages/platform/lib/theme` until their Phase 3 disposition.
 | Semantic layout role | `package:catch_tokens/catch_tokens.dart` or a shared primitive | `CatchGaps.section`, `CatchInsets.pageBody`, `CatchLayout.maxContentWidth` | A value describes a repeated relationship or viewport/content contract. |
 | Expressive palette role | `ActivityPalette` / `CatchTokens` theme extensions | activity swatches, functional status colors, photo grade overlays | Color communicates activity, state, or theme meaning rather than decoration. |
 | Component contract | Owning component or primitive | profile tab body padding, ticket geometry, control shell sizing | A value is tied to one component family and should not become a global token yet. |
-| Sanctioned art | Painter/canvas owner with a narrow comment | graded image grain, activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
+| Sanctioned art | Painter/canvas owner with a narrow comment | activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
 
 Do not add a new token namespace just because one raw value exists. Add a
 primitive token when the value belongs to the global scale; add a semantic role
@@ -1870,15 +1854,10 @@ Team) draws `CatchViewScreen`:
   clamp, 20 pt gutter and 16 pt body start. A view may supply a larger semantic
   content extent when its records carry several operational columns; that
   changes only the centered lane, not scroll ownership.
-- Expandable fields reuse the nearest existing vertical scroll position. A body
-  that sits behind shell chrome publishes the obstruction through
-  `CatchFieldVisibilityScope` and supplies enough terminal scroll extent for its
-  final field to clear that chrome. `CatchField` drives the chosen position
-  frame by frame with the same duration and curve as the disclosure geometry so
-  newly available extent is consumed without an end snap. Rapid close cancels
-  the drive, direct user scrolling wins, reduced motion jumps immediately, and
-  a zero-duration final correction covers any residual clamp. Do not add a
-  second `ScrollController` to implement this.
+- A body that sits behind shell chrome publishes what is covered through
+  `CatchFieldVisibilityScope` and leaves enough room under its last field. The
+  field being typed in then scrolls clear of the bar by itself; do not add a
+  second `ScrollController` for it.
 
 ### Current Screen Layout Decisions
 
@@ -2002,9 +1981,7 @@ Placement rules additionally cover top-bar action ownership, shell-owned tab
 scaffolds, field/section context, explicit collection empty-state policy,
 AsyncValue loading/error coverage, raw error surfaces, and feature-local shell
 measurement. Every Catch analyzer diagnostic is now a zero-tolerance CI
-failure. `CatchSectionList` makes the empty-state decision explicit in its API:
-callers provide `emptyBuilder` or name the deliberate
-`emptyStateOmitted: true` opt-out.
+failure.
 
 Cross-file rules use
 `tool/architecture/check_ui_composition_contracts.dart`, which resolves every
@@ -2045,7 +2022,7 @@ empty, retry, stale data, and mutation failure are handled.
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
 | Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
-| Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation`, `listenToCatchMutationErrors`, or `showCatchNoticeError` |
+| Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation` or `showCatchNoticeError` |
 | Form validation | Form/controller/domain validator | field error text or inline form banner |
 | Optional enrichment failure | Repository/view model | keep primary UI alive, log through error context when useful |
 | Platform/plugin failure | Service/repository/controller seam | typed app error, transient CatchNotice for a brief user action failure |
@@ -2203,13 +2180,13 @@ delivery channels:
 - `CatchErrorState` owns one cardless error renderer with caller-resolved copy.
   `CatchLocalizedErrorState` maps app error objects through the inherited locale.
   Both use `CatchErrorStateMode` for placement within their owning content.
-  Full-screen, inline, and compact modes never invent a new fill or outline; they inherit containment
+  Full-screen and inline modes never invent a new fill or outline; they inherit containment
   from the route or section that owns the failed content.
-- `CatchErrorScaffold` adapts the root page. Section errors use the inline/compact modes of
+- `CatchErrorScaffold` adapts the root page. Section errors use the inline mode of
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
-- `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchStateViewport` owns full-screen placement.
+- `CatchEmptyState` renders successful empty results, laid out as an error is;
+  `CatchStateViewport` owns full-screen placement.
   Their `actions` list shares the same slot spelling while empty results retain
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
@@ -2219,11 +2196,6 @@ delivery channels:
 - `CatchLocalizedErrorBanner.mutation` is the persistent Riverpod mutation recipe
   on that notice, with app-localized copy. Callers retain the mutation subscription; the
   recipe renders only its error state through the same copy/recovery boundary.
-- `listenToCatchMutationErrors` subscribes during the owning Consumer build,
-  in the branch that owns the action. It preserves keyed mutation handles,
-  subscribes once per distinct handle, and publishes only pending-to-error
-  transitions. Riverpod cancels the subscriptions when that branch or widget
-  leaves; rebuilds never replay an existing failure.
 - `showCatchNoticeError` is the canonical transient action failure surface.
 - `CatchFrameworkErrorState` is only for `ErrorWidget.builder` / framework
   build/render crashes. It is a placement adapter, not a second anatomy: it
@@ -2367,8 +2339,7 @@ Rules:
   `CatchLocalizedErrorState` when the input is an app error object.
 - Persistent mutation/form failures use `CatchLocalizedErrorBanner` or
   `CatchLocalizedErrorBanner.mutation`.
-- Transient action failures use `listenToCatchMutationErrors` or
-  `showCatchNoticeError`.
+- Transient action failures use `showCatchNoticeError`.
 - Flutter framework/build/layout crashes use `CatchFrameworkErrorState`, the
   family's `ErrorWidget.builder` placement adapter, not an app-facing adapter
   with retry or mapped copy.
@@ -2415,18 +2386,6 @@ return Column(
 );
 ```
 
-For transient errors, subscribe in the owning Consumer build branch:
-
-```dart
-listenToCatchMutationErrors(
-  context,
-  ref,
-  mutations: [EventBookingController.joinMutation],
-  errorContext: AppErrorContext.event,
-);
-return EventDetailBody(...);
-```
-
 Use try/catch in controllers only for adding useful context, rollback, converting
 callback APIs to futures, or intentionally continuing after a logged local
 failure. Do not catch only to show UI from a controller.
@@ -2470,7 +2429,7 @@ notices. F6 or Shift+F6 transfers focus between notice controls and the prior
 route focus; showing a notice never steals keyboard focus. Text wraps and
 long actions move below the content when their measured widths do not fit.
 Arrival cards never consume header/body layout space. They sit
-above title, tabs and persistent status strips, including on pushed routes.
+above title, tabs and the bar's last line, including on pushed routes.
 `catch_notice_host_is_app_owned` rejects route-local hosts and
 `catch_notification_delivery_is_service_owned` rejects raw foreground SDK
 subscriptions outside `FcmService`; both rules resolve aliases/tear-offs.
@@ -2649,7 +2608,7 @@ Candidate patterns:
 | App-level transient feedback | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
 | Error banner | `packages/catch_ui/lib/src/components/catch_banner.dart` |
 | Mutation helpers | `packages/platform/lib/riverpod_ui/mutation_error_util.dart` |
-| Mutation subscriptions and transient error notices | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
+| Transient error notices | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
 | Global error handlers | `packages/catch_pages/lib/frame/app_bootstrap.dart` |
 
 ### Event conversation session ownership
@@ -3312,16 +3271,15 @@ provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
 insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
-the pickers, the contained sheets and navigation, and renders one step screen
-per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
-`CreateTicketsScreen`, `CreatePlanScreen`, `CreateShareScreen`, each a
-`CreateStepLayout` with the step top bar and the bar dock) or
+the pickers, the sheets over a step and navigation, and renders one
+`CreateStepLayout` per step on phones (the step top bar, the step's form and
+the bar dock), then `CreateShareScreen`, or
 `CreateEditorScreen` (the editor pane layout with the step list and the live
 poster) on expanded windows. The bodies take `CreateFlowState` and
 `CreateHandlers` and watch nothing; the draft is the form, and every write is
 a progressive-setup command (create, basics update, details, preferences,
 publication) through the setup controllers, which follow their listeners.
-The draft poster and the plan step row live in the events `parts/`. The
+The draft poster lives in the events `parts/`. The
 folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero
@@ -3546,17 +3504,11 @@ qualifier today.
   root, view-switching and pushed screens all draw it, and `CatchViewScreen`
   switches peer views inside it without creating another Scaffold. Its
   `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
-  `CatchSelectionField` is the form-value and validation member used by
-  `CatchField.select`. It owns a nullable selection and reconciles removed
-  options and delegates the panel to `CatchMenu`.
-  `CatchFieldTrailingRow` owns the field's bounded trailing lane; it composes
-  the status indicator and toggle input while `CatchFieldRow` owns the full
-  leading/body/trailing layout. Its native input suffix recipe retains clear
-  action precedence, fallback content and native target spacing.
-  `CatchSearchField` owns browse-query editing and clear/close behavior,
-  separately from form validation and commit orchestration. Fixed and transient
-  recipes share their native input; `CatchSearchFieldStatus` requests collapsed
-  or expanded visibility while explicit animation progress retains precedence.
+  `CatchPickerField` is the box of every picked value, and `CatchFieldInput`
+  that of every typed one; both draw `CatchFieldBoxLayout`.
+  `CatchSearchField` owns browse-query editing and clear behavior, separately
+  from form validation and commit orchestration. It is always open, in a bar
+  as on a page.
   Header owns a heading assembly with optional supporting copy, count or
   actions; HeaderTitle owns the title itself. A section and a sheet draw their
   title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`
@@ -3578,23 +3530,19 @@ qualifier today.
   Justify are Stack's axes (`CatchStackGap`, `CatchStackDirection`,
   `CatchStackAlign`, `CatchStackJustify`). Color names a palette choice,
   such as a format, ink or tile, never a raw colour.
-  Field context options name their actual scope owner:
-  `CatchDividedFieldInteractionScopeMode` selects section interaction policy;
-  `CatchFieldGeometryScopeMode` assigns the content gutter; and
-  `CatchFieldGeometryScopeVariant` publishes the resolved paint silhouette.
-  Policy and resolved geometry stay distinct: only a contained section can
-  establish a section clip, and gutter ownership does not imply a paint shape.
   Editorial display sizes are the `CatchTextStylesSize` axis of the typography
   foundation.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
-  `header`, `summary`, `next`, `aside`; builders end in `Builder`; callbacks start
-  with `on`. The last ten are the design system's own slot names for the app frame
-  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30; `aside` 2026-12-31): an app
+  `header`, `summary`, `next`, `aside`, `stacked`; builders end in `Builder`;
+  callbacks start with `on`. The last eleven are the design system's own slot
+  names for the app frame (2026-11-04; `floatingAction` 2026-12-24; `titleCard`
+  2026-12-30; `aside` 2026-12-31; `stacked` 2027-01-02): an app
   shell's `navigation` and `overlay`, a screen's `topBar`, `titleCard`, `dock`,
   `floatingAction` and `overlay`, navigation's `header`, a dock's `summary` and `next`,
-  and a page's `aside`, its second column on a wide window.
+  a page's `aside`, its second column on a wide window, and its `stacked`, the
+  order of everything where there is only one.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.
@@ -4374,8 +4322,7 @@ comment in its first 20 lines; no file passes 2,500 lines, exemption or not.
 The reason lives next to the code it excuses, so there is no baseline file to
 refresh. Today's exemptions are the Host route table in
 `apps/host/lib/routing/host_router.dart` (the route inventory requires every Host `GoRoute`
-there), the `CatchField` facade in
-`packages/catch_ui/lib/src/components/catch_field.dart`, and two pre-existing
+there) and two pre-existing
 monoliths that should be split before they grow further.
 
 Known generated suffixes and configured localization outputs are excluded; a
@@ -5176,12 +5123,6 @@ Widget build(BuildContext context) {
       ),
     );
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventDetailController.toggleSavedEventMutation],
-      errorContext: AppErrorContext.event,
-    );
     return Scaffold(
       backgroundColor: style.pageBackground,
       body: EventDetailBody(
@@ -5241,7 +5182,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        heroTag: widget.heroTag,
       ),
       bottomNavigationBar: _eventDetailBottomNavigationBar(
         event: vm.event,
@@ -5268,7 +5208,6 @@ Widget build(BuildContext context) {
     return EventDetailOptimisticBody(
       event: widget.initialEvent!,
       organizerId: widget.organizerId,
-      heroTag: widget.heroTag,
       inviteCode: widget.inviteCode,
       inviteLinkId: widget.inviteLinkId,
     );
@@ -5312,8 +5251,9 @@ Root titles use `CatchTopBar.screen`, with the platform `headline` role, optiona
 `bodyS`, and leading/action/search slots in the canonical renderer.
 The former `CatchScreenHeader` renderer is retired.
 
-Preferred size and paint use the same scaled line budgets. At text scale 1.5
-or greater titles and subtitles may use two lines and actions reflow underneath.
+Preferred size and paint use the same scaled line budgets. At text scale 1.3
+or greater a title may use four lines, under its actions where they leave it too
+little room.
 Feature screens must not compensate with their own line counts or heights.
 The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.
@@ -5512,86 +5452,36 @@ class CalendarEventSummary {
 }
 ```
 
-### Exhibit ARCH-FORM-DESCRIPTOR-001: Typed Form Row Orchestration
+### Exhibit ARCH-FORM-FIELDS-001: A Form Of Typed Fields
 
-<!-- exhibit-freshness: ARCH-FORM-DESCRIPTOR-001 owner=recursive_audit_loop -->
+<!-- exhibit-freshness: ARCH-FORM-FIELDS-001 owner=recursive_audit_loop -->
 
 Reference files:
 
-- `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormSingleChoiceField` members
-- `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
+- `packages/catch_ui/lib/src/components/catch_form_scope.dart`
+- `packages/platform/lib/forms/contract_limits.dart`
+- `apps/consumer/lib/profile/widgets/profile_saved_field.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
-- `apps/host/lib/organizer/page_edit_body.dart`
-- `packages/platform/test/catch_ui/patterns/catch_form_descriptors_test.dart`
-- `apps/host/test/organizer/contract_alignment_test.dart`
-- `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
-- on-demand `build/reports/flutter_form_contract_inventory.json`
 - `tool/contracts/generate_flutter_form_contract_inventory.mjs`
 
-Use this pattern when multiple form surfaces need the same row mapping,
-single-expanded-field behavior, and per-field patch save loop. Feature state
-owns labels, values, validation policy, and typed patch factories. The shared
-`CatchFormList<P>` owns canonical `CatchField` composition, accordion
-wiring, pending/error presentation, and one `Future<bool> Function(P)` save
-delegate. Product-specific controls use `CatchFormCustomRow<P>` and the
-provided scope instead of adding feature policy to core.
+A form names its fields in an enum and gives one `CatchFormScope` the limits of
+each, from the generated contract. A field finds its own by `field:`, so no
+field is told its limits and the kit never sees a contract. The screen's state
+holds the values and decides which fields apply. An inactive field must not
+validate or reach the record only because its draft was kept. See
+[`design_language.md` §7.4](design_language.md#74-conditional-hierarchy) for how
+one question follows another.
 
-The descriptor family is shared, provider-free data. Its generic visitor retains
-each choice row's item type; the form list owns all row construction, schema
-assertions and editor keys inside `build`. Descriptors have no rendering methods.
+A form saves from its own button. Where each answer saves by itself, as in the
+guest profile, one wrapper does it for every field: `ProfileSavedField` saves
+what is typed once the box is left and what is picked at once, keeps typed words
+that did not save beside the reason and Try again, and puts a failed pick back.
+The controller sends the saves one after another.
 
-`CatchFormChoiceField` drafts several choices in the row and saves them with
-Done. `CatchFormSingleChoiceField` opens its list in a sheet and saves a pick at
-once; a save that fails brings the saved choice back. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
-the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
-and localized error interpretation remain caller-owned.
-
-Text commit behavior is a form-section policy, not descriptor styling.
-`CatchFormList<P>` defaults to `CatchFormListMode.explicit`, which
-renders the canonical staged editor and Cancel/Done actions for every text row.
-An existing section may select `CatchFormListMode.onBlur` as one explicit
-compatibility decision while its product behavior is migrated. Do not add a
-per-row boolean: sibling rows in one form section must not drift between commit
-models.
-
-The mapper accepts semantic section content (`title`, `count`, `trailing`, and
-`footer`) but does not forward colors, divider roles/insets, gaps, lead/first
-position, or internal-divider switches. `CatchSection` owns those
-visual defaults and infers its field divider alignment. If a form genuinely
-needs a different section role, add a reviewed semantic composition rather
-than reopening raw styling parameters on the descriptor mapper.
-
-The consumer Profile About You section remains the descriptor reference
-prototype. Host Club Identity and Contact are the first promoted descriptor
-adopter: both sections use typed `UpdateOrganizerPatch` descriptors and one save
-delegate. Running/Lifestyle retain their existing self-profile descriptors, and
-onboarding retains its step-specific composition.
-
-A form's feature state decides which fields apply. An inactive field must not
-validate as an active input or affect submitted behavior merely because its
-draft value was retained, and collapsing an active editor does not deactivate
-it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy)
-for the presentation rule and required visual review.
-
-Schema-derived configuration is broader than descriptor adoption. Every
-editable canonical control and descriptor instance in both installable apps
-binds a generated field contract, including text fields, choices, option
-groups/cards, chips, toggles, steppers, range sliders, OTP entry, and direct or
-top-bar search. The generated Flutter form-contract inventory is the exhaustive
-boundary; descriptor migration may continue incrementally without reopening
-contract drift.
-
-```dart
-CatchFormList<UpdateUserProfilePatch>(
-  title: context.l10n.userProfileProfileTabTitleAboutYou,
-  textCommitMode: CatchFormListMode.onBlur,
-  rows: editState.aboutSectionRows,
-  accordion: _fieldAccordion,
-  onSave: _saveAboutPatch,
-  errorTextBuilder: _profileSaveErrorText,
-)
-```
+Every control in both installable apps that can hold a wrong value binds a
+generated field contract: text, number, money and phone fields, steppers and
+range sliders. A switch, a choice, a card, a chip and a search can't hold one,
+so they name none. The generated inventory lists them all.
 
 ### Exhibit ARCH-DATA-CURSOR-001: Bounded Cursor Read Window
 

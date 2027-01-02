@@ -1,3 +1,4 @@
+import {monthDay, monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchBadge,
@@ -5,18 +6,19 @@ import {
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
-  CatchSkeleton,
-  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
+  CatchMomentField,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
   CatchSheet,
+  CatchSkeleton,
+  CatchStack,
   CatchTable,
+  type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
-  type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -48,8 +50,6 @@ import {
   hostActivityTypes,
   messageLogEffect,
   replyLogEffect,
-  isoFrom,
-  localInput,
   movableStages,
   researchLabels,
   stageLabel,
@@ -107,9 +107,9 @@ const researchFilters: SalesResearchStatus[] = ["new", "needs_research", "ready_
 
 const columns: CatchTableColumn<Row>[] = [
   {key: "host", label: "Host", kind: "title"},
-  {key: "research", label: "Research", width: "170px"},
+  {key: "research", label: "Research", width: "170px", onPhone: "end"},
   {key: "lifecycle", label: `On ${brand.name}`, width: "170px"},
-  {key: "next", label: "Next step", width: "260px"},
+  {key: "next", label: "Next step", width: "260px", onPhone: "line"},
 ];
 
 const tabs: Array<{value: HostTab; label: string}> = [
@@ -122,7 +122,7 @@ const nextStepKinds: SalesTaskKind[] = ["follow_up", "reply", "demo", "pilot", "
 function tomorrowMorning(): string {
   const at = new Date(Date.now() + 86_400_000);
   at.setHours(10, 0, 0, 0);
-  return localInput(at);
+  return at.toISOString();
 }
 
 /** In a form, why there is nothing to choose: the list failed or is still loading. Null once it is there. */
@@ -130,7 +130,7 @@ function listProblem(name: string, {failed, loading, retry}: {failed: boolean; l
   if (failed) {
     return <>
       <CatchText as="p" variant="body-small" role="alert">{name} could not be loaded.</CatchText>
-      <CatchButton label="Try again" variant="secondary" size="sm" onPressed={retry} />
+      <CatchButton label="Try again" variant="secondary" onPressed={retry} />
     </>;
   }
   return loading ? <CatchText as="p" variant="body-small" role="status">{`Loading ${name.toLowerCase()}…`}</CatchText> : null;
@@ -144,8 +144,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   const [type, setType] = useState<typeof hostActivityTypes[number]["value"]>("note");
   const [channel, setChannel] = useState<"email" | "whatsapp" | "instagram_dm" | "other">("whatsapp");
   const [note, setNote] = useState("");
-  const [when, setWhen] = useState(() => localInput(new Date()));
-  const occurredAt = isoFrom(when);
+  const [occurredAt, setOccurredAt] = useState<string | null>(() => new Date().toISOString());
   const manual = type === "outreach_sent_manual";
   const submit = async () => {
     if (await model.logActivity({type, note: note.trim(), ...(occurredAt ? {occurredAt} : {}), ...(manual ? {channel, attestation: "sent_elsewhere_by_actor" as const} : {})})) onClose();
@@ -162,7 +161,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", instagram_dm: "Instagram DM", email: "Email", other: "Somewhere else"})[value] ?? value}
           helperText={`You're saying you sent this outside ${brand.name}. ${brand.name} can't confirm it arrived.`}
           onChanged={(value) => setChannel((value ?? "whatsapp") as typeof channel)} /> : null}
-        <CatchField recipe="input" title="When" value={when} onChanged={setWhen} keyboardType="datetime" />
+        <CatchMomentField label="When" value={occurredAt} onChanged={setOccurredAt} />
         <CatchField recipe="input" title="What should the team know?" maxLines={3} value={note} onChanged={setNote} />
       </CatchStack>
     </CatchSheet>
@@ -172,9 +171,8 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
 function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () => void}) {
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<SalesTaskKind>("follow_up");
-  const [due, setDue] = useState(tomorrowMorning);
+  const [dueAt, setDueAt] = useState<string | null>(tomorrowMorning);
   const [contactId, setContactId] = useState("");
-  const dueAt = isoFrom(due);
   // Following up or arranging a demo needs someone reviewed for drafts; the server checks that again when saving.
   const outbound = kind === "follow_up" || kind === "demo";
   const reviewed = model.contacts.filter((contact) => contact.relationship.contactabilityStatus === "draft_reviewed");
@@ -198,7 +196,7 @@ function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () =>
         ) : peopleProblem(model) ?? <CatchText as="p" variant="body-small" role="alert">
           {model.canEditResearch ? "Nobody here is reviewed for drafts yet. Review someone under People, or choose another kind." :
             "Nobody here is reviewed for drafts yet. Ask a reviewer, or choose another kind."}</CatchText>) : null}
-        <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
+        <CatchMomentField label="Due" value={dueAt} onChanged={setDueAt} />
       </CatchStack>
     </CatchSheet>
   );
@@ -210,9 +208,8 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
   const [owner, setOwner] = useState(deal?.ownerUid ?? model.uid ?? "");
   const [stage, setStage] = useState(deal?.stage ?? "new_enquiry");
   const [nextStep, setNextStep] = useState(deal?.nextStep ?? "");
-  const [due, setDue] = useState(deal?.nextStepAt ? localInput(new Date(deal.nextStepAt)) : tomorrowMorning());
+  const [nextStepAt, setNextStepAt] = useState<string | null>(() => deal?.nextStepAt ?? tomorrowMorning());
   const [reason, setReason] = useState("");
-  const nextStepAt = isoFrom(due);
   const needsReason = stage === "closed_lost" || deal?.stage === "closed_lost";
   const won = deal?.stage === "closed_won";
   const ready = !won && owner && nextStep.trim() && nextStepAt && (!needsReason || reason.trim());
@@ -227,12 +224,12 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
         <CatchField recipe="select" title="Kind of deal" value={motion} onChanged={(value) => setMotion(value ?? motion)}
           {...selectChoices(dealMotions.some((item) => item.value === motion) ? dealMotions : [{value: motion, label: motion}, ...dealMotions])} />
         {model.canEditResearch && model.uid && owner !== model.uid ?
-          <CatchButton label="Assign to me" variant="secondary" size="sm" onPressed={() => setOwner(model.uid ?? owner)} /> : null}
+          <CatchButton label="Assign to me" variant="secondary" onPressed={() => setOwner(model.uid ?? owner)} /> : null}
         <CatchField recipe="select" title="Stage" value={stage} values={stages} itemLabelBuilder={stageLabel}
           helperText={won ? "A won deal is closed by its payment." : "Closing as won needs a recorded payment, under Payment and close."}
           onChanged={(value) => setStage(value ?? stage)} />
         <CatchField recipe="input" title="Next step" value={nextStep} onChanged={setNextStep} />
-        <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
+        <CatchMomentField label="Due" value={nextStepAt} onChanged={setNextStepAt} />
         {needsReason ? <CatchField recipe="input" title="Why it closed, or why it's reopening" maxLines={3} value={reason} onChanged={setReason} /> : null}
       </CatchStack>
     </CatchSheet>
@@ -260,7 +257,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
           itemLabelBuilder={(value) => researchLabels[value as SalesResearchStatus]?.text ?? value}
           onChanged={(value) => setResearchStatus((value ?? researchStatus) as SalesResearchStatus)} /> : null}
         {model.canEditResearch && model.uid && owner !== model.uid ?
-          <CatchButton label="Assign to me" variant="secondary" size="sm" onPressed={() => setOwner(model.uid)} /> : null}
+          <CatchButton label="Assign to me" variant="secondary" onPressed={() => setOwner(model.uid)} /> : null}
         <CatchField recipe="input" title="Summary" maxLines={4} value={summary} onChanged={setSummary}
           helperText={!account.summary && host.imported?.summary ? "From the import. Save to keep it." : undefined} />
         <CatchField recipe="input" title="Next action" value={nextAction} onChanged={setNextAction} />
@@ -326,7 +323,7 @@ function PersonSheet({model, person, imported, hostName, onClose}: {model: Sales
 
 /** Where an imported email or phone came from, and what adding it does and doesn't allow. */
 function importedRouteHelp(route: SalesImportedRoute): string {
-  const when = route.importedAt ? ` on ${new Date(route.importedAt).toLocaleDateString()}` : "";
+  const when = route.importedAt ? ` on ${monthDayYear(route.importedAt, readerTimeZone)}` : "";
   return `From the import ${route.sourceId ?? ""}${when}. It's recorded as this person's evidence, so you can review them for drafts. ` +
     "It stays unverified, and adding it doesn't mean we can message them.";
 }
@@ -384,7 +381,7 @@ type ClaimKey = SalesEvidence["claimKey"];
 type SourceType = SalesEvidence["sourceType"];
 type Confidence = SalesEvidence["confidence"];
 
-const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
+const date = (value: string) => monthDayYear(value, readerTimeZone);
 
 /** "competitor-tie" reads "Competitor tie". */
 const signalLabel = (signalId: string) => {
@@ -407,19 +404,18 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   const [signalId, setSignalId] = useState("");
   const [sourceType, setSourceType] = useState<SourceType>("human_note");
   const [sourceRef, setSourceRef] = useState("");
-  const [observedAt, setObservedAt] = useState(() => localInput(new Date()));
+  const [observedAt, setObservedAt] = useState<string | null>(() => new Date().toISOString());
   const [confidence, setConfidence] = useState<Confidence>("medium");
   const [learned, setLearned] = useState("");
   const [excerpt, setExcerpt] = useState("");
-  const observed = isoFrom(observedAt);
   const signals = model.evidenceSignals.filter((signal) => signal.claimKey === claimKey);
   const ruleSignal = signals.some((signal) => signal.signalId === signalId) ? signalId : "";
-  const ready = sourceRef.trim().length > 0 && observed !== null && (claimKey !== "operation" || signalId.trim().length > 0);
+  const ready = sourceRef.trim().length > 0 && observedAt !== null && (claimKey !== "operation" || signalId.trim().length > 0);
   const submit = async () => {
     if (!ready) return;
     const saved = await model.addEvidence({contactId: contactId || null, claimKey,
       ...(ruleSignal || claimKey === "operation" ? {signalId: signalId.trim()} : {}),
-      sourceType, sourceRef: sourceRef.trim(), observedAt: observed, confidence,
+      sourceType, sourceRef: sourceRef.trim(), observedAt, confidence,
       normalizedValue: learned.trim() || null, excerpt: excerpt.trim() || null});
     if (saved) onClose();
   };
@@ -438,7 +434,7 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           onChanged={(value) => setSourceType((value ?? sourceType) as SourceType)} />
         <CatchField recipe="input" title="Source" maxLength={320} value={sourceRef} onChanged={setSourceRef}
           helperText="A link, or where someone can find it." />
-        <CatchField recipe="input" keyboardType="datetime" title="Seen on" value={observedAt} onChanged={setObservedAt} />
+        <CatchMomentField label="Seen on" value={observedAt} onChanged={setObservedAt} />
         <CatchField recipe="select" title="Confidence" value={confidence} values={keysOf(evidenceConfidenceLabels)}
           itemLabelBuilder={(value) => evidenceConfidenceLabels[value as Confidence]}
           onChanged={(value) => setConfidence((value ?? confidence) as Confidence)} />
@@ -486,7 +482,7 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
           ...(pending ? [] : [{label: proposal.status === "accepted" ? "Accepted because" : "Rejected because", value: proposal.reviewReason ?? "Not recorded"}]),
         ]} />
         {/^https?:\/\//u.test(evidence.sourceRef) ?
-          <CatchButton label="Open the source" variant="secondary" size="sm" href={evidence.sourceRef} newTab onPressed={() => undefined} /> : null}
+          <CatchButton label="Open the source" variant="secondary" href={evidence.sourceRef} newTab onPressed={() => undefined} /> : null}
         {pending && model.canEditResearch && signals.length ?
           <PolicySignalField signals={signals} value={signals.some((signal) => signal.signalId === signalId) ? signalId : ""}
             onChanged={(value) => setSignalId(value || (known ? "" : suggested))} /> :
@@ -511,7 +507,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
     <>
       <CatchSection title="Evidence" {...(evidenceProblem(model) ? {} : {count: model.evidence.length})} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
-          <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryEvidence} />} /> :
+          <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryEvidence} />} /> :
           model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState title="No evidence yet" />}>
         {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="body-small"
           subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
@@ -521,7 +517,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
       {model.suggestions.length || model.suggestionsFailed ? (
         <CatchSection title="Suggestions to review" dividers="none"
           {...(model.suggestionsFailed ? {} : {count: model.suggestions.filter((proposal) => proposal.status === "pending").length})}
-          empty={<CatchEmptyState title="Suggestions could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retrySuggestions} />} />}>
+          empty={<CatchEmptyState title="Suggestions could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retrySuggestions} />} />}>
           {model.suggestions.map((proposal) => <CatchIndexRow key={proposal.proposalId} titleVariant="body-small"
             title={proposal.evidence.normalizedValue ?? proposal.evidence.excerpt ?? proposal.evidence.sourceRef}
             subtitle={[evidenceClaimLabels[proposal.evidence.claimKey], proposal.clientId ? "From the assistant" : "From staff",
@@ -601,7 +597,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
   const openTasks = host.tasks.filter((task) => task.status === "open");
   const conversations = host.activities.filter((activity) => activity.type !== "note");
   const notes = host.activities.filter((activity) => activity.type === "note");
-  const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(value));
+  const date = (value: string) => monthDay(value, readerTimeZone);
   const counts: Partial<Record<HostTab, number>> = {conversations: conversations.length, deals: host.opportunities.length};
   let body;
   if (model.tab === "overview") {
@@ -673,7 +669,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         </CatchSection>
         <CatchSection title="People" {...(peopleProblem(model) ? {} : {count: model.contacts.length})} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "person"})}}
           empty={model.contactsFailed ?
-            <CatchEmptyState title="People could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryContacts} />} /> :
+            <CatchEmptyState title="People could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryContacts} />} /> :
             model.contactsLoading ? <CatchSkeleton count={2} label="Loading people" shape="rows" /> : <CatchEmptyState title="Nobody yet" />}>
           {model.contacts.map((contact) => {
             const {relationship} = contact;
@@ -736,7 +732,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
     return <CatchPaneLayout pattern="reading" main={<>
       <CatchWorkspaceHeader title="Host" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
       {model.hostFailed ? <CatchEmptyState title="This host could not be loaded" message="It may not be in Sales, or the connection failed."
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryHost} />} /> :
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryHost} />} /> :
         <CatchSkeleton label="Loading this host" shape="rows" />}
     </>} />;
   }
@@ -773,7 +769,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
         </>} />
       {rows.length ? <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
         model.isFailed ? <CatchEmptyState title="Hosts could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry} />} /> :
           model.isLoading ? <CatchSkeleton label="Loading hosts" shape="rows" /> :
             <CatchEmptyState title={filtered ? "No hosts match" : "No hosts yet"} announce="polite"
               message={filtered ? "Try another name, or clear the filters." : "Add one, or import a list."} />}

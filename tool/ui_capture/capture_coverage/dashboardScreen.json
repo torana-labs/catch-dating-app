@@ -7,8 +7,6 @@
     "dashboard_home_loading",
     "dashboard_home_profile_error",
     "dashboard_home_offline",
-    "dashboard_home_memberships_error",
-    "dashboard_home_booked_events_error",
     "dashboard_home_empty_start",
     "dashboard_home_recommendations_loading",
     "dashboard_home_recommendations_error",

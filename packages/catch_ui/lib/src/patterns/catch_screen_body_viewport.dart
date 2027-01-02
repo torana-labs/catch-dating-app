@@ -1,4 +1,7 @@
 // catch_ui: internal
+import 'dart:math' as math;
+
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
@@ -108,6 +111,7 @@ class CatchScreenBodyInset extends StatelessWidget {
     super.key,
     required this.covered,
     this.coveredTop = 0,
+    this.heroTop,
     required this.child,
   });
 
@@ -115,13 +119,29 @@ class CatchScreenBodyInset extends StatelessWidget {
 
   /// How much the bar over the start of the body covers.
   final double coveredTop;
+
+  /// How tall the bar over a hero is; null without one. The hero runs up under
+  /// it, and its words start below the safe area, which grows with whatever
+  /// the bar holds beside its row of controls.
+  final double? heroTop;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>();
-    final media = MediaQuery.of(context);
+    final heroTop = this.heroTop;
+    final device = MediaQuery.of(context);
+    final media = heroTop == null
+        ? device
+        : device.copyWith(
+            padding: device.padding.copyWith(
+              top: math.max(
+                device.padding.top,
+                heroTop - CatchTopBarTokens.rowExtent,
+              ),
+            ),
+          );
     final covered = this.covered;
     final bottomOverlayInset = covered ?? scope?.bottomOverlayInset ?? 0;
     return MediaQuery(

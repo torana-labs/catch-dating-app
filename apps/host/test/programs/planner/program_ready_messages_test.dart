@@ -35,6 +35,10 @@ void main() {
     );
     await pump(onPlan: () {});
     expect(find.text('Ask everyone to reply'), findsOneWidget);
+    // The first four show until the host asks for the rest.
+    expect(find.text('Sangeet starts soon'), findsNothing);
+    await tester.tap(find.textContaining(RegExp(r'^Show \d+ more$')));
+    await tester.pump();
     await tester.tap(find.text('Sangeet starts soon'));
     expect(opened?.template, ProgramMessageTemplate.functionStarting);
     expect(opened?.function?.functionId, 'sangeet');
@@ -64,7 +68,7 @@ void main() {
               OrganizerFunctionDetail(
                 functionId: 'afterparty',
                 name: 'After party',
-                startsAt: sangeet.endsAt.subtract(const Duration(minutes: 20)),
+                startsAt: sangeet.endsAt.subtract(const Duration(minutes: 80)),
                 endsAt: sangeet.endsAt.add(const Duration(hours: 2)),
                 venueName: sangeet.venueName,
                 status: ProgramFunctionStatus.scheduled,
@@ -85,10 +89,7 @@ void main() {
       ),
     );
     expect(find.text('Check your schedule'), findsOneWidget);
-    expect(
-      find.text('For 20 minutes. Change one of the times.'),
-      findsOneWidget,
-    );
+    expect(find.text('For 80 min. Change one of the times.'), findsOneWidget);
     await tester.tap(find.text('Sangeet and After party overlap'));
     expect(opened, 'afterparty');
   });

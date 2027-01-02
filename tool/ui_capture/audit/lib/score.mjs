@@ -22,6 +22,7 @@ export const CHECKS = [
   ["spot2", "One spotlight block on screen at once"],
   ["nest3", "Blocks nest at most once"],
   ["nestSame", "A tile does not sit in a tile of the same color"],
+  ["nestBox", "Only the nested tile sits in a box"],
   ["header", "The page has a top bar"],
   ["brandFont", "The brand font appears only where the rules allow"],
   ["edge", "Sections start at the page edge inset"],
@@ -37,16 +38,20 @@ export const CHECKS = [
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
 
-/** Indexes a measurement once: pieces by id and their children. */
+/**
+ * Indexes a measurement once: what someone can see, the pieces by id and their
+ * children. What nothing paints, such as a copy that only keeps room free, is
+ * left out.
+ */
 export function indexMeasurement(m) {
-  const byId = new Map();
+  const seen = list => (list ?? []).filter(x => !x.hid);
+  const pieces = seen(m.pieces);
   const kids = new Map();
-  for (const p of m.pieces ?? []) {
-    byId.set(p.i, p);
+  for (const p of pieces) {
     if (!kids.has(p.p)) kids.set(p.p, []);
     kids.get(p.p).push(p);
   }
-  return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
+  return {...m, texts: seen(m.texts), boxes: seen(m.boxes), pieces, byId: new Map(pieces.map(p => [p.i, p])), kids};
 }
 
 /** The layer the app draws its messages in. It also wraps every page. */
@@ -66,6 +71,19 @@ export function chain(d, o) {
     o = p.p;
   }
   return out;
+}
+
+/**
+ * The sheet, dialog, menu or message that piece `o` stands in, or -1 on the
+ * page itself. Each is read on its own, apart from what it covers.
+ */
+function layerOf(d, o, rules) {
+  return chain(d, o).find(p => rules.pieces.layers.includes(p.n))?.i ?? -1;
+}
+
+/** Whether `o` is drawn as a gray bar while a page loads: nobody reads it. */
+function isPlaceholder(d, o, rules) {
+  return chain(d, o).some(p => rules.pieces.placeholders.includes(p.n));
 }
 
 function realChain(d, o, rules) {
@@ -100,14 +118,21 @@ function inside(a, b, t) {
  * at the bottom of the tall page.
  */
 function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
-  const fold = d.h;
   const floating = rules.pieces.floating;
-  const vertical = r[1] < fold && r[1] + r[3] > 0;
+  const floats = chain(d, ownerId).some(p => floating.includes(p.n));
+  // The dock covers the foot of the page under it.
+  const dock = floats ? null : d.pieces.find(p => p.n === rules.pieces.dock && p.r && p.r[2] === d.w && p.r[3] > 0);
+  const vertical = r[1] < d.h - (dock?.r[3] ?? 0) && r[1] + r[3] > 0;
   const across = !horizontal || (r[0] < d.w && r[0] + r[2] > 0);
   if (vertical && across) return true;
   if (!across) return false;
-  return chain(d, ownerId).some(p => floating.includes(p.n));
+  return floats;
 }
+
+const visible = color => Boolean(color) && !color.startsWith("00");
+
+/** Whether a box paints something: a fill, a picture or an outline. */
+const painted = b => visible(b.c) || (b.bs > 0 && visible(b.bc)) || Boolean(b.img) || Boolean(b.g);
 
 /** Whether piece `p` floats: always, or in the form the rules name. */
 function floats(p, rules) {
@@ -127,8 +152,11 @@ const f = (check, fields) => ({check, ...fields});
  * Every check on one measurement of `app`. `copy` is the app's own wording,
  * from loadCopy(). Returns {findings, stats}.
  */
-export function scoreMeasurement(measurement, rules, {app = "host", copy = new Set()} = {}) {
-  const d = measurement.byId ? measurement : indexMeasurement(measurement);
+export function scoreMeasurement(measurement, rules, {id, app = "host", copy = new Set()} = {}) {
+  const all = measurement.byId ? measurement : indexMeasurement(measurement);
+  // While a page loads, its sample words and colors are drawn as gray bars.
+  const read = list => list.filter(x => !isPlaceholder(all, x.o, rules));
+  const d = {...all, texts: read(all.texts), boxes: read(all.boxes)};
   const W = d.w;
   const H = d.h;
   const out = Object.fromEntries(CHECK_IDS.map(id => [id, []]));
@@ -147,13 +175,14 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     const v = ch[0]?.variant ?? null;
     // The bar title has its own size, which is not on the body scale.
     const bar = v === rules.text.barTitleVariant;
-    if (!(bar ? rules.text.barTitleSizes : sizes).includes(s)) {
+    const allowed = bar ? rules.text.barTitleSizes : rules.text.variantSizes[v] ?? sizes;
+    if (!allowed.includes(s)) {
       const key = bar ? "bar20" : "size";
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
     // Each is on its own scale, but no role has the two together.
-    else if ((bar ? rules.text.barTitleSizes : sizes).includes(s) && !pairs.has(`${s}/${t.w}`)) {
+    else if (allowed.includes(s) && !pairs.has(`${s}/${t.w}`)) {
       out.textPair.push(f("textPair", {value: `${s}/${t.w}`, piece: own, variant: v, label: t.t, r: t.r}));
     }
   }
@@ -182,7 +211,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     const p = ch[0];
     const h = b.r[3];
     const w = b.r[2];
-    if (p.n === button.piece && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
+    // Words without a box have only a tap target, which nobody sees.
+    if (p.n === button.piece && painted(b) && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
       out.btnH.push(f("btnH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
     }
     if (p.n === chip.piece && h >= chip.minHeight && w >= chip.minWidth &&
@@ -224,7 +254,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   const prim = rules.primary;
   const blocks = new Map();
   for (const p of d.pieces) {
-    if (p.n === prim.piece && p.variant === prim.variant && p.r && p.r[3] > 0) {
+    if (p.n === prim.piece && p.variant === prim.variant && p.r && p.r[3] > 0 && !isPlaceholder(d, p.p, rules)) {
       let blk = -1;
       for (const a of chain(d, p.p)) {
         if (prim.blocks.includes(a.n)) {
@@ -250,8 +280,11 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     }
   }
   const vis = allp.filter(p => onFirstScreen(d, p.r, p.i, rules, {horizontal: true}));
-  if (vis.length > 1 && !out.primary2.length) {
-    out.primaryScreen.push(f("primaryScreen", {piece: prim.piece, value: vis.length, label: vis.map(p => p.label ?? null).join(" | "), rects: vis.map(p => p.r)}));
+  const layerOfPrimary = new Map(vis.map(p => [p, layerOf(d, p.i, rules)]));
+  for (const layer of out.primary2.length ? [] : new Set(layerOfPrimary.values())) {
+    const beside = vis.filter(p => layerOfPrimary.get(p) === layer);
+    if (beside.length < 2) continue;
+    out.primaryScreen.push(f("primaryScreen", {piece: prim.piece, value: beside.length, label: beside.map(p => p.label ?? null).join(" | "), rects: beside.map(p => p.r)}));
   }
 
   // Rule 1: one spotlight per screen.
@@ -271,18 +304,23 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   const tiles = d.boxes.filter(b => b.k === "bg" && (b.c ?? "").slice(0, 2) === "ff" && !ne.ignoreColors.includes(b.c) &&
     (b.rad ?? 0) >= ne.minRadius && b.r[2] >= ne.minWidth && b.r[3] >= ne.minHeight && b.r[2] < W - 2);
   for (const b of tiles) {
-    const par = tiles.filter(a => a !== b && inside(b.r, a.r, ne.insideTolerance) && a.r[2] * a.r[3] > b.r[2] * b.r[3]);
+    const layer = layerOf(d, b.o, rules);
+    const par = tiles.filter(a => a !== b && inside(b.r, a.r, ne.insideTolerance) && a.r[2] * a.r[3] > b.r[2] * b.r[3] &&
+      layerOf(d, a.o, rules) === layer);
     if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
+    else if (par.length === 1 && !ne.nested.includes(b.c) && !chain(d, b.o).some(p => ne.controls.includes(p.n))) {
+      out.nestBox.push(f("nestBox", {piece: owner(d, b.o, rules), value: b.c, at: b.at ?? null, r: b.r}));
+    }
   }
 
-  // Rule 4: every page has a top bar.
+  // Rule 4: every page has a top bar, but for the messages the rule names.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
   const drawn = n => d.pieces.some(p => p.n === n && p.r && p.r[3] > 0);
   const bar = tb.length ? (tb[0].variant ?? null) : !drawn(hd.page) && drawn(hd.sheetTitle) ? "sheet" : "none";
   stats.bar = bar;
-  if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
+  if (bar === "none" && !(id in hd.expected)) out.header.push(f("header", {piece: "none", label: "none"}));
 
   // In the apps the rule names, the brand font only where the rules allow: on a screen whose top bar kind
   // is listed, or inside a listed piece (a preview of what guests see).
@@ -302,25 +340,53 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 9: page edge and section gaps.
   const se = rules.sections;
   const secs = d.pieces.filter(p => p.n === se.piece && p.r && p.r[3] > 0 && p.r[2] > W * se.minWidthShare);
-  const xs = counter(secs.map(p => p.r[0]));
-  stats.edge = mostCommon(xs);
-  for (const [x, n] of xs) {
-    if (x !== se.pageEdge) out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
+  stats.edge = mostCommon(counter(secs.map(p => p.r[0])));
+  // In a box a section starts on the box's inner edge.
+  const inBox = p => {
+    const box = chain(d, p.p).find(q => q.n === se.box && q.r);
+    return Boolean(box) && p.r[0] === box.r[0] + se.boxPadding;
+  };
+  for (const [x, n] of counter(secs.filter(p => p.r[0] !== se.pageEdge && !inBox(p)).map(p => p.r[0]))) {
+    out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
   }
   const byParent = new Map();
   for (const p of secs) {
-    if (!byParent.has(p.p)) byParent.set(p.p, []);
-    byParent.get(p.p).push(p);
+    // A scope around a section draws nothing: the section stands where it does.
+    let parent = p.p;
+    while (se.through.includes(d.byId.get(parent)?.n)) parent = d.byId.get(parent).p;
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(p);
   }
   const gaps = [];
-  for (const v of byParent.values()) {
+  // A page also has parts that are no section, such as a photo, a line of text
+  // or a button. The space is then measured to that part. What a section holds
+  // may reach over its edge, as the room around a small button does.
+  const shown = [
+    ...all.texts,
+    // The fade at the save bar runs from side to side over the page under it.
+    ...all.boxes.filter(b => painted(b) && b.r[2] < W),
+    ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i, piece: true})),
+  ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));
+  for (const [parent, v] of byParent) {
+    // Boxes that belong together stand closer: in a stack, or as the parts of
+    // one section.
+    const around = chain(d, parent);
+    const grouped = around.find(p => !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s)))?.n === se.group || around.some(p => p.n === se.piece);
+    const right = [se.gap, ...(W >= se.wideFrom ? [se.wideGap] : []), ...(grouped ? [se.groupGap] : [])];
+    const held = (o, piece) => chain(d, o).slice(piece ? 1 : 0).some(p => p.n === se.piece && !around.includes(p));
     v.sort((a, b) => a.r[1] - b.r[1]);
     for (let i = 0; i + 1 < v.length; i++) {
-      const a = v[i];
-      const b = v[i + 1];
-      const g = b.r[1] - (a.r[1] + a.r[3]);
-      gaps.push(g);
-      if (g !== se.gap) out.gap.push(f("gap", {piece: se.piece, value: g, r: [b.r[0], a.r[1] + a.r[3], b.r[2], Math.max(1, g)]}));
+      const end = v[i].r[1] + v[i].r[3];
+      const [x, start, w] = v[i + 1].r;
+      const layer = layerOf(d, v[i].i, rules);
+      const between = shown.filter(({r, o, piece}) => r[1] >= end && r[1] + r[3] <= start && r[0] < x + w && r[0] + r[2] > x &&
+        layerOf(d, o, rules) === layer && !held(o, piece)).map(({r}) => r);
+      const top = Math.min(start, ...between.map(r => r[1]));
+      const bottom = Math.max(end, ...between.map(r => r[1] + r[3]));
+      const spaces = between.length ? [[end, top - end], [bottom, start - bottom]] : [[end, start - end]];
+      gaps.push(...spaces.map(([, g]) => g));
+      const wrong = spaces.find(([, g]) => !right.some(r => Math.abs(g - r) <= se.tolerance));
+      if (wrong) out.gap.push(f("gap", {piece: se.piece, value: wrong[1], r: [x, wrong[0], w, Math.max(1, wrong[1])]}));
     }
   }
   stats.gaps = gaps;
@@ -328,7 +394,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 11: badges holding sentences, and lists inside tiles.
   const bs = rules.badgeSentence;
   for (const p of d.pieces) {
-    if (p.n === bs.piece && p.label && p.label.split(/\s+/u).filter(Boolean).length >= bs.minWords && p.r && p.r[3] > 0) {
+    if (p.n === bs.piece && p.label && p.label.split(/\s+/u).filter(Boolean).length >= bs.minWords && p.r && p.r[3] > 0 &&
+        !isPlaceholder(d, p.i, rules)) {
       out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
     }
   }
@@ -353,7 +420,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   if (rules.repeat.apps.includes(app)) out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
   // The looks: rows of a list, switchers, text styles, box edges, control sizes.
-  const helpers = {chain, onFirstScreen, pyRound};
+  const helpers = {chain, layerOf, onFirstScreen, painted, pyRound};
   Object.assign(out, lookFindings(d, rules, helpers));
 
   // Text mix on the first screen.
@@ -401,6 +468,8 @@ export function findingKey(x) {
     case "nest3":
     case "nestSame":
       return x.piece;
+    case "nestBox":
+      return x.at ?? x.piece;
     case "header":
       return "no top bar";
     case "brandFont":

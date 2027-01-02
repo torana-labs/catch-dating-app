@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_senders.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
@@ -14,19 +15,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_runtime_editor.g.dart';
 
-enum AssistanceRuntimeEditorPhase {
-  choosing,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class AssistanceRuntimeEditorState {
   const AssistanceRuntimeEditorState();
   bool get canDismiss => switch (this) {
     AssistanceRuntimeForm(:final phase) =>
-      phase != AssistanceRuntimeEditorPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     AssistanceRuntimeIdle() || AssistanceRuntimeFormUnavailable() => true,
   };
 }
@@ -44,27 +37,26 @@ final class AssistanceRuntimeFormUnavailable
 final class AssistanceRuntimeForm extends AssistanceRuntimeEditorState {
   const AssistanceRuntimeForm._(
     this._review, {
-    this.phase = AssistanceRuntimeEditorPhase.choosing,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final AssistanceRuntimeSession _review;
   AssistanceRuntimeSession get review => _review;
-  final AssistanceRuntimeEditorPhase phase;
+  final EventAssistancePhase phase;
   AssistanceRuntimeCommand? get decision => change?.command;
   final AssistanceRuntimeChange? change;
   final AssistanceRuntimeResult? result;
   final Object? error;
-  bool get canSelect =>
-      phase == AssistanceRuntimeEditorPhase.choosing && review.isCurrent;
+  bool get canSelect => phase == EventAssistancePhase.ready && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == AssistanceRuntimeEditorPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == AssistanceRuntimeEditorPhase.choosing ||
-      phase == AssistanceRuntimeEditorPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   AssistanceRuntimeForm _after(
-    AssistanceRuntimeEditorPhase phase, {
+    EventAssistancePhase phase, {
     required AssistanceRuntimeChange change,
     AssistanceRuntimeResult? result,
     Object? error,
@@ -247,10 +239,7 @@ class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor {
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(
-      AssistanceRuntimeEditorPhase.submitting,
-      change: change,
-    );
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -316,11 +305,7 @@ class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor {
       result.requireChange(change, actorUid: form.review.account.uid);
       _clearPending();
       _publish(
-        form._after(
-          AssistanceRuntimeEditorPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -342,8 +327,8 @@ class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor {
         _publish(
           form._after(
             definitive
-                ? AssistanceRuntimeEditorPhase.refreshRequired
-                : AssistanceRuntimeEditorPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

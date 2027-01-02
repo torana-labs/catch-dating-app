@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Bounded numeric adjustment with accelerated hold-to-repeat controls.
 ///
 /// Numeric changes are clamped to the supplied limits.
-class CatchStepper extends StatelessWidget {
+class CatchStepper extends StatelessWidget implements CatchRowControl {
   const CatchStepper({
     super.key,
     required this.value,
@@ -20,9 +21,7 @@ class CatchStepper extends StatelessWidget {
     this.min,
     this.max,
     this.step = 1,
-    this.unit,
     this.valueLabelBuilder,
-    this.enabled = true,
   }) : assert(step > 0, 'CatchStepper requires a positive step.'),
        assert(min == null || max == null || min <= max);
 
@@ -31,11 +30,9 @@ class CatchStepper extends StatelessWidget {
   final num? min;
   final num? max;
   final num step;
-  final String? unit;
   final String Function(num value)? valueLabelBuilder;
   final String decreaseSemanticLabel;
   final String increaseSemanticLabel;
-  final bool enabled;
 
   void _step(num delta) {
     final next = _nextValue(delta);
@@ -44,13 +41,11 @@ class CatchStepper extends StatelessWidget {
   }
 
   VoidCallback? get _decrease {
-    if (!enabled) return null;
     if (onChanged == null || (min != null && value <= min!)) return null;
     return () => _step(-step);
   }
 
   VoidCallback? get _increase {
-    if (!enabled) return null;
     if (onChanged == null || (max != null && value >= max!)) return null;
     return () => _step(step);
   }
@@ -60,8 +55,7 @@ class CatchStepper extends StatelessWidget {
     final t = CatchTokens.of(context);
     final decrease = _decrease;
     final increase = _increase;
-    final number = valueLabelBuilder?.call(value) ?? _formatNumber(value);
-    final formatted = unit == null ? number : '$number $unit';
+    final formatted = valueLabelBuilder?.call(value) ?? _formatNumber(value);
     // The circles end on the stepper's own edges, in line with what is above
     // and below it; the rest of each target runs inward.
     final gap =

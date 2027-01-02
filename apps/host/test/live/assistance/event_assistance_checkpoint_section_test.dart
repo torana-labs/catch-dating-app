@@ -1,4 +1,5 @@
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -23,21 +24,19 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: CatchPageBody(
-              child: EventAssistanceCheckpointSection(
-                reviewIdentity: view,
-                availability: view.availability,
-                names: names,
-                progressRevision: view.scope.progressRevision,
-                phase: EventAssistanceCheckpointPhase.ready,
-                contextMessage: 'Everyone',
-                canReport: view.canReport,
-                onConfirm: decisions.add,
-                onRetry: () {},
-                onReload: () {},
-                onDone: () {},
-              ),
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: EventAssistanceCheckpointForm(
+              key: ObjectKey(view),
+              availability: view.availability,
+              names: names,
+              phase: EventAssistancePhase.ready,
+              contextMessage: 'Everyone',
+              canReport: view.canReport,
+              onConfirm: decisions.add,
+              onRetry: () {},
+              onReload: () {},
+              onDone: () {},
             ),
           ),
         ),
@@ -85,10 +84,10 @@ void main() {
         ),
         names: const {'b': 'Priya Sharma'},
       );
-      final row = tester.widget<CatchField>(
+      final row = tester.widget<CatchPersonRow>(
         find.byKey(const ValueKey('checkpoint.guest.a')),
       );
-      expect(row.states.contains(WidgetState.selected), isTrue);
+      expect(row.selected, isTrue);
       expect(find.text('We can’t show this guest'), findsOneWidget);
       await tap(tester, find.byKey(const ValueKey('checkpoint.guest.a')));
       await tap(tester, find.byKey(const ValueKey('checkpoint.guest.b')));

@@ -218,6 +218,9 @@ class FakeOrganizersRepository implements OrganizersRepository {
 
   /// Fails the next team changes when set.
   Object? teamError;
+
+  /// Holds a removal until it completes.
+  Future<void>? teamWait;
   final permissionChanges =
       <
         ({
@@ -237,6 +240,13 @@ class FakeOrganizersRepository implements OrganizersRepository {
   String nextHostConversationMatchId = 'host-inquiry-match-id';
   Object? conversationError;
   bool? notificationsEnabled;
+
+  /// Every notification choice sent, and what the first one waits for.
+  final List<bool> notificationChoices = [];
+  Completer<void>? firstNotificationChoice;
+
+  /// What starting a chat with this host waits for, by uid.
+  final Map<String, Completer<String>> conversations = {};
   Object? createError;
   Object? joinError;
   Object? leaveError;
@@ -321,6 +331,8 @@ class FakeOrganizersRepository implements OrganizersRepository {
   }) async {
     notificationsOrganizerId = organizerId;
     notificationsEnabled = enabled;
+    notificationChoices.add(enabled);
+    if (notificationChoices.length == 1) await firstNotificationChoice?.future;
   }
 
   @override
@@ -423,6 +435,8 @@ class FakeOrganizersRepository implements OrganizersRepository {
     required String organizerId,
     required String uid,
   }) async {
+    await teamWait;
+    if (teamError case final error?) throw error;
     removedHostOrganizerId = organizerId;
     removedHostUid = uid;
   }
@@ -432,6 +446,7 @@ class FakeOrganizersRepository implements OrganizersRepository {
     required String organizerId,
     required String uid,
   }) async {
+    if (teamError case final error?) throw error;
     transferredOwnershipOrganizerId = organizerId;
     transferredOwnershipUid = uid;
   }
@@ -446,7 +461,8 @@ class FakeOrganizersRepository implements OrganizersRepository {
     startedConversationHostUid = hostUid;
     startedConversationEventId = eventId;
     if (conversationError case final error?) throw error;
-    return nextHostConversationMatchId;
+    return await conversations[startedConversationHostUid]?.future ??
+        nextHostConversationMatchId;
   }
 }
 

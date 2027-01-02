@@ -97,7 +97,7 @@ export async function claimParticipantFormProfileHandler(
     }
     if ((user?.profileRevision ?? 0) !== data.expectedProfileRevision) {
       throw new HttpsError("aborted",
-        "Your profile changed. Review the latest values before saving.");
+        "Your profile changed. Check the latest details before saving.");
     }
     const proposal = await readParticipantFormProfileProposal({db, tx, uid,
       responseId: data.responseId});
@@ -249,7 +249,7 @@ export function reviewedUserProfile(input: {
     .filter(([key]) => !legacy.has(key)));
   if (!validateUserProfileDocument(validated)) {
     throw new HttpsError("invalid-argument",
-      "Review the profile fields and correct any unsupported values.");
+      "Check your profile. One of the answers can’t be saved.");
   }
   return result as unknown as User;
 }

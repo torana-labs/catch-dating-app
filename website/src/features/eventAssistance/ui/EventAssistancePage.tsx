@@ -56,7 +56,7 @@ export function EventAssistanceView({screen, submit, refresh, refreshing, textPr
       >
         {textPreferences}
         <CatchStack align="start">
-          <CatchButton label={copy.refresh} onPressed={refresh} size="md"
+          <CatchButton label={copy.refresh} onPressed={refresh}
             status={refreshing ? "loading" : "idle"} variant={screen.reason === "alreadyJoined" ? "secondary" : "primary"} />
         </CatchStack>
       </EventBookingFrame>
@@ -84,7 +84,7 @@ export function EventAssistanceView({screen, submit, refresh, refreshing, textPr
             <CatchText as="h2" variant="title-row">{copy.replyHeading}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
               {view.choices.map((choice, index) => (
-                <CatchButton key={choice.choiceId} label={choice.label} size="md"
+                <CatchButton key={choice.choiceId} label={choice.label}
                   onPressed={!screen.fresh || screen.pending ||
                     (screen.retryChoice !== null && screen.retryChoice !== choice.choiceId) ? null : () => submit(choice.choiceId)}
                   status={screen.pendingChoice === choice.choiceId ? "loading" : "idle"}
@@ -101,7 +101,7 @@ export function EventAssistanceView({screen, submit, refresh, refreshing, textPr
         </CatchText> : null}
         {screen.notice ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{screen.notice}</CatchText> : null}
         <CatchStack align="start">
-          <CatchButton label={copy.refresh} onPressed={screen.pending ? null : refresh} size="md"
+          <CatchButton label={copy.refresh} onPressed={screen.pending ? null : refresh}
             status={refreshing ? "loading" : "idle"} variant="secondary" />
         </CatchStack>
       </CatchStack>

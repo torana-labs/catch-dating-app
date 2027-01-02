@@ -9,17 +9,17 @@ import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
+import 'package:catch_host_app/people/widgets/person_tags_sheet.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -60,32 +60,18 @@ Future<void> addHostPersonNote(
   );
 }
 
-/// Asks for a tag and adds it to the person's tags.
-Future<void> addHostPersonTag(
+/// Shows the person's tags, to take some away and add others.
+Future<void> editHostPersonTags(
   BuildContext context,
   HostAudienceContactDetail detail,
 ) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
-  final l10n = context.l10n;
-  if (detail.manualTags.length >= HostPeopleCommands.tagLimit) {
-    showCatchNotice(
-      context,
-      l10n.hostPeopleTagLimit(count: HostPeopleCommands.tagLimit),
-      tone: CatchNoticeTone.warning,
-    );
-    return;
-  }
-  await showCatchBottomSheet<String>(
+  await showCatchBottomSheet<bool>(
     context: context,
-    builder: (_) => HostPeopleTextSheet(
-      title: l10n.hostPeopleAddTag,
-      fieldTitle: l10n.hostPeopleTagField,
-      saveLabel: l10n.hostPeopleAddTagSave,
-      maxLength: CatchContractConstraints
-          .mutateOrganizerContactCallablePayloadManualTagsItems
-          .maxLength,
-      onSave: (label) => HostPeopleCommands.tagsMutation.run(
+    builder: (_) => HostPersonTagsSheet(
+      tags: [for (final tag in detail.manualTags) tag.label],
+      onSave: (labels) => HostPeopleCommands.tagsMutation.run(
         container,
         (tx) => tx
             .get(hostPeopleCommandsProvider)
@@ -93,10 +79,7 @@ Future<void> addHostPersonTag(
               organizerId: detail.organizerId,
               contactId: detail.contactId,
               expectedRevision: detail.revision,
-              labels: {
-                for (final tag in detail.manualTags) tag.label,
-                label,
-              }.toList(),
+              labels: labels.toList(),
             ),
       ),
     ),
@@ -266,20 +249,19 @@ Future<void> removeHostPerson(
   final l10n = context.l10n;
   final confirmed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerTeamRemoveTitle(name: detail.displayName),
     message: context.l10n.hostPeopleRemoveBody,
     confirmLabel: l10n.hostOrganizerTeamRemove,
     danger: true,
   );
   if (confirmed != true || !context.mounted) return;
-  final root = Navigator.of(context, rootNavigator: true).context;
+  final root = Navigator.of(context, rootNavigator: true);
   final uid = catchAsyncStateFromAsyncValue(container.read(uidProvider)).value;
   if (uid == null) return;
   try {
     await _run(
       container,
-      HostCustomersController.removeMutation,
+      HostCustomersController.removeMutation(detail.contactId),
       (customers) => customers.removeCustomer(
         key: (
           actorUid: uid,
@@ -289,14 +271,17 @@ Future<void> removeHostPerson(
         expectedRevision: detail.revision,
       ),
     );
-  } on Object {
+  } on Object catch (error) {
     // Their page shows why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.organizer);
+    }
     return;
   }
   if (root.mounted) {
     showCatchNotice(
-      root,
-      context.l10n.hostPeopleRemoved(name: detail.displayName),
+      root.context,
+      l10n.hostPeopleRemoved(name: detail.displayName),
       tone: CatchNoticeTone.success,
     );
   }
@@ -308,7 +293,7 @@ Future<void> removeHostPerson(
 Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
   final l10n = context.l10n;
   // The sheet may be closed by the time a person is back, or is not.
-  final page = Navigator.of(context, rootNavigator: true).context;
+  final page = Navigator.of(context, rootNavigator: true);
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => Consumer(
@@ -316,13 +301,31 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         final removed = catchAsyncStateFromAsyncValue(
           ref.watch(hostRemovedPeopleProvider(organizerId)),
         );
-        final restoring = ref.watch(HostCustomersController.restoreMutation);
+        // Each person has a restore of their own, so one never stands in for
+        // another.
+        final restoring = {
+          for (final person
+              in removed.value?.people ?? const <HostRemovedPerson>[])
+            person.contactId: ref.watch(
+              HostCustomersController.restoreMutation(person.contactId),
+            ),
+        };
+        final failed = restoring.values
+            .where((restoring) => restoring.hasError)
+            .firstOrNull;
 
         Future<void> restore(HostRemovedPerson person) async {
-          // The list is read again after each one; until then a second would
-          // go out against the old one.
-          if (removed.isLoading || restoring.isPending) return;
-          await HostCustomersController.restoreMutation.run(
+          final mutation = HostCustomersController.restoreMutation(
+            person.contactId,
+          );
+          if (ref.read(mutation).isPending) return;
+          // A failure shows until the next try.
+          for (final MapEntry(key: other, value: state) in restoring.entries) {
+            if (state.hasError) {
+              HostCustomersController.restoreMutation(other).reset(ref);
+            }
+          }
+          await mutation.run(
             ref,
             (tx) => tx
                 .get(hostCustomersControllerProvider)
@@ -331,7 +334,7 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
           if (!page.mounted) return;
           final name = person.displayName?.trim() ?? '';
           showCatchNotice(
-            page,
+            page.context,
             name.isEmpty
                 ? l10n.hostPeopleRestoredNoName
                 : l10n.hostPeopleRestored(name: name),
@@ -342,9 +345,16 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         return HostRemovedPeopleSheet(
           removed: removed.value,
           failed: removed.hasError,
-          error: restoring.hasError
+          // Someone restored stays listed until the list is read again.
+          restoring: {
+            for (final MapEntry(key: contactId, value: state)
+                in restoring.entries)
+              if (state.isPending || (state.isSuccess && !removed.hasError))
+                contactId,
+          },
+          error: failed != null
               ? mutationErrorMessage(
-                  restoring,
+                  failed,
                   l10n: l10n,
                   context: AppErrorContext.organizer,
                 )
@@ -353,12 +363,8 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
           // A failure shows in the sheet, from the mutation.
           onRestore: (person) => unawaited(
             restore(person).onError((Object error, _) {
-              if (context.mounted || !page.mounted) return;
-              showCatchNoticeError(
-                page,
-                writeFailure(error),
-                errorContext: AppErrorContext.organizer,
-              );
+              if (context.mounted) return;
+              sayHostPeopleFailure(page, error, AppErrorContext.organizer);
             }),
           ),
         );

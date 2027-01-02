@@ -45,9 +45,11 @@ void main() {
         organizer: organizer,
       );
 
-      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('Booked'), findsOneWidget);
-      expect(find.text('TK-0001-AA'), findsOneWidget);
+      expect(find.byType(CatchQrImage), findsOneWidget);
+      // The signed code is for the scanner, too long for anyone to read out.
+      expect(find.text('TK-0001-AA'), findsNothing);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_ABC123'), findsOneWidget);
       expect(find.textContaining(event.title), findsAtLeastNWidgets(1));
@@ -65,8 +67,8 @@ void main() {
         ticket: (_) async => null,
       );
 
-      expect(find.text("You're in."), findsOneWidget);
-      expect(find.text('TK-0001-AA'), findsNothing);
+      expect(find.text('You’re in.'), findsOneWidget);
+      expect(find.byType(CatchQrImage), findsNothing);
       expect(find.text('Try again'), findsNothing);
     });
 
@@ -85,7 +87,7 @@ void main() {
         },
       );
 
-      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       await tester.ensureVisible(find.text('Try again'));
       await tester.pump();
@@ -178,7 +180,6 @@ void main() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Your payment isn’t finished'), findsOneWidget);
       expect(find.textContaining('Finish paying in Stripe'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
       expect(findByTooltip('Back to event'), findsOneWidget);
@@ -223,7 +224,7 @@ void main() {
         payment: payment,
       );
       expect(find.text('Booking canceled'), findsWidgets);
-      expect(find.text("You're in."), findsNothing);
+      expect(find.text('You’re in.'), findsNothing);
       expect(find.text('Open Stripe checkout'), findsNothing);
       expect(find.text('View payment history'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -323,6 +324,30 @@ void main() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('We can’t find this event'), findsOneWidget);
       expect(find.text('It may have been taken down.'), findsOneWidget);
+      expect(find.text('View payment history'), findsOneWidget);
+    });
+
+    testWidgets('a booking that does not load says so, not the payment', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            watchEventProvider('event-1').overrideWith(
+              (ref) => Stream<Event?>.error(StateError('event failed')),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: PaymentConfirmationScreen(data: confirmationData),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      expect(find.text('Your booking didn’t load'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.textContaining('payment'), findsNothing);
     });
   });
 }

@@ -125,7 +125,7 @@ void main() {
       );
       final groupChat = find.byKey(DashboardHomeBody.actionKey('groupChat'));
       expect(groupChat, findsOneWidget);
-      expect(find.text('Group chat'), findsOneWidget);
+      expect(find.text('Event chat'), findsOneWidget);
 
       await tester.tap(groupChat);
       expect(actions.calls, ['group chat chat-event']);
@@ -175,8 +175,8 @@ void main() {
       final checkIn = find.byKey(DashboardHomeBody.actionKey('checkIn'));
       final button = tester.widget<CatchButton>(checkIn);
       expect(button.status, CatchButtonStatus.loading);
-      // No handler, so a tap cannot start a second check-in.
-      expect(button.onPressed, isNull);
+      // A tap cannot start a second check-in.
+      await tester.tapAt(tester.getCenter(checkIn));
       expect(actions.calls, isEmpty);
     });
 
@@ -575,7 +575,7 @@ Future<void> _pumpBody(
         size: size,
         child: CatchScreen(
           body: DashboardHomeBody(
-            viewModel: viewModel,
+            data: CatchData.ready(viewModel),
             now: _now,
             actions: (actions ?? _RecordingActions()).actions,
             organizerNames: organizerNames,

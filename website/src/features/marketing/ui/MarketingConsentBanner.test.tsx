@@ -83,7 +83,7 @@ test("marketing measurement includes site analytics, as the stored choice requir
   fireEvent.click(screen.getByRole("button", {name: "Customize"}));
   fireEvent.click(checkbox(/Marketing measurement/u));
   expect(checkbox(/Site analytics/u).checked).toBe(true);
-  expect(checkbox(/Site analytics/u).disabled).toBe(true);
+  expect(checkbox(/Site analytics/u).getAttribute("aria-disabled")).toBe("true");
   fireEvent.click(screen.getByRole("button", {name: "Save choices"}));
   expect(getMarketingConsent()).toMatchObject({choice: "accepted", analytics: true, marketing: true});
 });

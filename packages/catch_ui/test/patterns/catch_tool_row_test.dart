@@ -131,4 +131,38 @@ void main() {
     expect(picked, 'households');
     expect(find.text('Households 3'), findsNothing);
   });
+
+  testWidgets('over a map the menu is a pill that names the choice', (
+    tester,
+  ) async {
+    int? picked;
+    await _pump(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: CatchToolMenu<int>.floating(
+          icon: CatchIcons.nearMe,
+          options: const [
+            CatchOption(value: 0, label: 'Any distance'),
+            CatchOption(value: 5, label: 'Within 5 km'),
+          ],
+          selected: 5,
+          semanticsLabel: 'Distance, within 5 km',
+          onChanged: (value) => picked = value,
+        ),
+      ),
+    );
+    expect(find.byIcon(CatchIcons.nearMe), findsOneWidget);
+    expect(find.byIcon(CatchIcons.expand), findsOneWidget);
+    expect(find.bySemanticsLabel('Distance, within 5 km'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(CatchButton)).height,
+      greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+    );
+    await tester.tap(find.text('Within 5 km'));
+    await pumpUi(tester);
+    await tester.tap(find.text('Any distance'));
+    await pumpUi(tester);
+    expect(picked, 0);
+  });
 }

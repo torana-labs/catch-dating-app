@@ -70,6 +70,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
             HostOfferPerson(
               id: contactId,
               name: detail.response.identity.primaryLabel,
+              link: ws.personalLinks[contactId] ?? '',
             ),
       ],
       recipients: [
@@ -113,9 +114,6 @@ extension _HostOfferFrameView on _HostOfferFrameState {
                   ? HostOfferManual(
                       status: selected.manualPayment.status,
                       reference: selected.manualPayment.evidenceReference,
-                      failed:
-                          manual?.error != null ||
-                          manual?.pendingMutation != null,
                       busy: manual?.busy ?? true,
                     )
                   : null,
@@ -134,7 +132,6 @@ extension _HostOfferFrameView on _HostOfferFrameState {
                                 : HostOfferAdmissionPhase.ready)
                           : HostOfferAdmissionPhase.check,
                       blocker: admission.preview?.blocker,
-                      failed: admission.error != null,
                       busy: admission.busy,
                       error: admission.error == null
                           ? null
@@ -147,7 +144,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
             ),
       busy: ws.loading,
       canCancel: ws.canCancelPreparation,
-      failed: ws.error != null,
+      error: ws.error,
       stale: ws.selectionStale,
       canRetry: !ws.hasUnresolvedCommand,
       recipientCount: widget.scope.query?.selectionIntent?.ids.length ?? 1,
@@ -166,6 +163,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
       issued: flow.status == HostOfferFlowStatus.committed,
       canChangeEvent: !ws.hasUnresolvedCommand,
       creatingEvent: widget.creatingEvent,
+      createError: widget.createError,
       canCreateEvent: ref.watch(
         hostCanProvider(
           widget.scope.offers.organizerId,

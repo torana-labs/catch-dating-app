@@ -45,8 +45,7 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
   @override
   void didUpdateWidget(OutmoreBookingSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_isOpen(widget.event) != _isOpen(oldWidget.event) ||
-        widget.mutation.hasError) {
+    if (_isOpen(widget.event) == _picked || widget.mutation.hasError) {
       _picked = null;
     }
   }
@@ -90,11 +89,7 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
                 ? l10n.hostEventsSourcesBookingPaid
                 : l10n.hostEventsSourcesBookingFree,
             value: _picked ?? open,
-            contractExemption:
-                'Booking is opened and closed by its own command, which reads '
-                'the event for the mode.',
             onChanged: (on) {
-              if (mutation.isPending) return;
               setState(() => _picked = on);
               widget.onChanged(on);
             },
@@ -107,12 +102,10 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
             onTap: () => widget.onFix(fix),
           )
         else
-          CatchIndexRow(
+          CatchFactRow(
             key: const ValueKey<String>('outmore-booking-blocked'),
-            title: l10n.hostEventsSourcesBlocked,
-            meta: block.reason(l10n),
-            end: const CatchRowEnd.none(),
-            onTap: null,
+            label: l10n.hostEventsSourcesBlocked,
+            value: block.reason(l10n),
           ),
       ],
     );

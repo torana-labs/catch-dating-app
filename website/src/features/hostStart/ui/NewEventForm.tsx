@@ -1,4 +1,4 @@
-import {CatchButton, CatchField, CatchForm, CatchIndexRow, CatchLoadingIndicator, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchField, CatchForm, CatchIndexRow, CatchLoadingIndicator, CatchSection, CatchStack, CatchText, CatchTimeField} from "@catch/web-ui";
 import {hostStartCopy as copy} from "@content/hostStart";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy} from "@content/tryIt";
@@ -32,10 +32,10 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
           <CatchField autoComplete="off" errorText={problems.name ? words.nameRequired : null} inputHint={words.nameHint} inputMode={inputMode}
             labelMode="visible" onChanged={(value) => set("name", value)} recipe="input" required title={words.name} value={fields.name} />
           <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
-            <CatchField errorText={problems.date ? words[problems.date === "datePast" ? "datePast" : "dateRequired"] : null} inputMode={inputMode}
-              keyboardType="date" labelMode="visible" onChanged={(value) => set("date", value)} recipe="input" required title={words.date} value={fields.date} />
-            <CatchField errorText={problems.time ? words.timeRequired : null} inputMode={inputMode} keyboardType="time" labelMode="visible"
-              onChanged={(value) => set("time", value)} recipe="input" required title={words.time} value={fields.time} />
+            <CatchDateField error={problems.date ? words[problems.date === "datePast" ? "datePast" : "dateRequired"] : null} label={words.date}
+              labelMode="visible" onChanged={saving ? null : (value) => set("date", value)} required value={fields.date} />
+            <CatchTimeField error={problems.time ? words.timeRequired : null} label={words.time} labelMode="visible"
+              onChanged={saving ? null : (value) => set("time", value)} required value={fields.time} />
           </CatchStack>
           <CatchField autoComplete="off" inputHint={words.placeHint} inputMode={inputMode} labelMode="visible"
             onChanged={(value) => set("place", value)} recipe="input" title={words.place} value={fields.place} />
@@ -47,7 +47,7 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
         </CatchStack>
       </CatchForm>
       {event.canImport ? (
-        <CatchStack align="start"><CatchButton label={words.useLink} onPressed={saving ? null : event.showLink} size="sm" variant="quiet" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={words.useLink} onPressed={saving ? null : event.showLink} variant="quiet" /></CatchStack>
       ) : null}
     </CatchStack>
   );
@@ -57,7 +57,7 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
 function LinkSteps({event, title}: {event: NewEventController; title: string}) {
   const {link: {state, flow, submit, confirm}} = event;
   const {stage, busy} = state;
-  const back = <CatchStack align="start"><CatchButton label={words.type} onPressed={busy ? null : event.showTyped} size="sm" variant="quiet" /></CatchStack>;
+  const back = <CatchStack align="start"><CatchButton label={words.type} onPressed={busy ? null : event.showTyped} variant="quiet" /></CatchStack>;
   switch (stage.name) {
     case "working":
       return (

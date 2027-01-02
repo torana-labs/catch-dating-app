@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -24,7 +23,8 @@ enum CatchDockPlacement { auto, bar, card }
 /// [header] sits above the actions in either place: an offline notice, upload
 /// progress; a [footer] sits below them: a footnote. Past a fifth of the
 /// screen height, at large text, the header and the footer scroll rather than
-/// take the screen.
+/// take the screen. In either place they are no wider than a
+/// page of reading.
 ///
 /// The bar is one surface with the page: it paints the ground of the page
 /// above it through the home indicator to the bottom edge, and never draws a
@@ -41,20 +41,19 @@ class CatchDock extends StatefulWidget {
     this.placement = CatchDockPlacement.auto,
     this.header,
     this.footer,
+    this.pageWaits = true,
   }) : child = null;
 
   /// The dock's surface around controls the caller lays out: a demo console,
   /// a member count beside two actions. Use the default constructor whenever
   /// the dock is one primary action.
-  const CatchDock.custom({
-    super.key,
-    required Widget this.child,
-    this.placement = CatchDockPlacement.auto,
-    this.header,
-    this.footer,
-  }) : primary = null,
-       secondary = null,
-       summary = null;
+  const CatchDock.custom({super.key, required Widget this.child, this.header})
+    : pageWaits = true,
+      placement = CatchDockPlacement.auto,
+      footer = null,
+      primary = null,
+      secondary = null,
+      summary = null;
 
   /// Null only in [CatchDock.custom].
   final CatchDockAction? primary;
@@ -74,6 +73,14 @@ class CatchDock extends StatefulWidget {
 
   /// [CatchDock.custom]: the controls in place of the actions.
   final Widget? child;
+
+  /// Whether the page over it takes no taps while an action is being done.
+  /// False only where the work goes on beside what the person does: a save in
+  /// the background, an upload.
+  final bool pageWaits;
+
+  /// Whether the page over it waits now.
+  bool get holdsPage => pageWaits && CatchActionRow.isBusy(primary, secondary);
 
   /// [placement] resolved against the CatchRoot size class.
   CatchDockPlacement placementOf(BuildContext context) =>
@@ -145,14 +152,9 @@ class _CatchDockState extends State<CatchDock> {
   @override
   Widget build(BuildContext context) {
     final CatchDock(:primary, :secondary, :summary, :child) = widget;
-    final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final gutter = switch (CatchRootScope.sizeClassOf(context)) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final screen = _observed ?? CatchScreenScope.maybeOf(context);
     // The page's own ground, or nothing until the page reports it: the
     // scaffold behind the dock then shows through, which is the same colour.
@@ -178,7 +180,7 @@ class _CatchDockState extends State<CatchDock> {
     ];
     final primaryButton = primary == null
         ? null
-        : CatchPrimaryActionButton(primary);
+        : CatchActionRow(primary: primary);
 
     if (place == CatchDockPlacement.card) {
       return Padding(
@@ -189,38 +191,37 @@ class _CatchDockState extends State<CatchDock> {
           gutter,
           safeBottom + CatchSpacing.s4,
         ),
-        child: CatchSurface(
-          block: CatchSurfaceBlock.floating,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.micro10,
-            children: [
-              ?header,
-              if (primaryButton == null)
-                ?child
-              else ...[
-                if (summary != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: CatchSpacing.s2,
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: GeneratedCatchLayoutTokens.paneLane,
+            ),
+            child: CatchSurface(
+              block: CatchSurfaceBlock.floating,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: CatchSpacing.micro10,
+                children: [
+                  ?header,
+                  if (primaryButton == null)
+                    ?child
+                  else if (summary == null)
+                    CatchActionRow(primary: primary, secondary: secondary)
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: CatchSpacing.s2,
+                      ),
+                      child: summary,
                     ),
-                    child: summary,
-                  )
-                else if (secondary != null)
-                  CatchButton(
-                    key: secondary.key,
-                    label: secondary.label,
-                    onPressed: secondary.onPressed,
-                    variant: CatchButtonVariant.quiet,
-                    foregroundColor: secondary.destructive
-                        ? tokens.danger
-                        : null,
-                  ),
-                primaryButton,
-              ],
-              ?footer,
-            ],
+                    primaryButton,
+                  ],
+                  ?footer,
+                ],
+              ),
+            ),
           ),
         ),
       );
@@ -259,11 +260,19 @@ class _CatchDockState extends State<CatchDock> {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: CatchSpacing.s2,
-          children: [?header, actions, ?footer],
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: GeneratedCatchLayoutTokens.paneLane,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.s2,
+              children: [?header, actions, ?footer],
+            ),
+          ),
         ),
       ),
     );

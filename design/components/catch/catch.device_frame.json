@@ -78,16 +78,14 @@
         "phone",
         "android",
         "tablet",
-        "tablet-portrait",
         "tilt-left",
         "tilt-right",
         "on-ink",
         "small",
         "browser",
-        "browser-compact",
-        "bleed"
+        "browser-compact"
       ]
     },
-    "notes": "A generic device bezel (phone, Android phone with a punch-hole camera, or tablet held either way; nothing unique to Apple hardware) around an app screen, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. A browser kind puts a quiet window with an optional address around a desktop capture, and bleed runs a device off its band's bottom edge, which clips it. The website uses it for its product pages and Admin for its feature posts."
+    "notes": "A generic device bezel (phone, Android phone with a punch-hole camera, or a tablet on its side; nothing unique to Apple hardware) around an app screen, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. A browser kind puts a quiet window with an optional address around a desktop capture. The website uses it for its product pages and Admin for its feature posts."
   }
 }

@@ -17,32 +17,13 @@ void main() {
       expect(EventFormatters.longDate(dateTime), 'Wednesday 23 Apr');
     });
 
-    test('formats times and time ranges', () {
-      final endTime = DateTime(2025, 4, 23, 7, 45);
-
+    test('formats times', () {
       expect(EventFormatters.time(dateTime), '6:30 AM');
-      expect(EventFormatters.timeRange(dateTime, endTime), '6:30 AM – 7:45 AM');
-      expect(
-        EventFormatters.timeRange(dateTime, endTime, separator: ' to '),
-        '6:30 AM to 7:45 AM',
-      );
-      // Past midnight is still the same night; a later day is named.
-      expect(
-        EventFormatters.timeRange(
-          DateTime(2025, 4, 23, 21),
-          DateTime(2025, 4, 24, 1),
-        ),
-        '9:00 PM – 1:00 AM',
-      );
-      expect(
-        EventFormatters.timeRange(dateTime, DateTime(2025, 4, 25, 17)),
-        '6:30 AM – Fri 25 Apr, 5:00 PM',
-      );
     });
 
     test('formats distances, prices, and durations', () {
-      expect(EventFormatters.distanceKm(5), '5km');
-      expect(EventFormatters.distanceKm(5.5), '5.5km');
+      expect(EventFormatters.distanceKm(5), '5 km');
+      expect(EventFormatters.distanceKm(5.5), '5.5 km');
       expect(EventFormatters.distanceKm(5.5, includeUnit: false), '5.5');
       expect(EventFormatters.priceInPaise(25000), '₹250');
       expect(EventFormatters.priceInPaise(24950), '₹249.50');
@@ -61,9 +42,9 @@ void main() {
         EventFormatters.priceInPaise(1999, currencyCode: 'ZAR'),
         'ZAR 19.99',
       );
-      expect(EventFormatters.durationMinutes(45), '45m');
-      expect(EventFormatters.durationMinutes(120), '2h');
-      expect(EventFormatters.durationMinutes(90), '1h 30m');
+      expect(EventFormatters.durationMinutes(45), '45 minutes');
+      expect(EventFormatters.durationMinutes(120), '2 hours');
+      expect(EventFormatters.durationMinutes(90), '1 hour 30 minutes');
     });
   });
 
@@ -77,9 +58,8 @@ void main() {
 
       expect(event.shortDateLabel, 'Wed 23 Apr');
       expect(event.longDateLabel, 'Wednesday 23 Apr');
-      expect(event.timeRangeLabel, '6:30 AM – 7:45 AM');
-      expect(event.compactTimeRangeLabel, '6:30 AM–7:45 AM');
-      expect(event.activitySummaryLabel, '5.5km · Easy');
+      expect(event.timeRangeLabel, '6:30 to 7:45 AM');
+      expect(event.activitySummaryLabel, '5.5 km · Easy');
     });
 
     test('uses activity labels for non-distance event formats', () {

@@ -37,7 +37,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
           Correct one host at a time. The original import record and its source rows stay in place.
         </CatchText>
         {c.hostsFailed ? <CatchEmptyState title="This import's hosts could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={c.retryHosts} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={c.retryHosts} />} /> : null}
         {c.isLoadingHosts ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Loading this import's hosts…</CatchText> : null}
         {!c.isLoadingHosts && !c.hostsFailed && !c.hosts.length ? <CatchEmptyState title="This import added or updated no hosts" /> : null}
         {c.hosts.length ? <CatchField recipe="select" title="Host" value={c.selected}
@@ -45,7 +45,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
           {...selectChoices(c.hosts.map((host) => ({value: c.hostKey(host), label: host.name})))} /> : null}
         {c.plan.isFetching && !plan ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Planning the correction…</CatchText> : null}
         {c.plan.isError ? <CatchEmptyState title="The correction could not be planned" message={salesErrorMessage(c.plan.error, "Nothing was changed. Try again.")}
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.plan.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void c.plan.refetch()} />} /> : null}
         {plan?.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           This host is already corrected. Refresh their Sales record to see where it stands.</CatchText> : null}
         {plan?.mode === "archive_companion" && !plan.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small">

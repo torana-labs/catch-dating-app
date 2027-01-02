@@ -2,15 +2,18 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_customise_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_page_body.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_source_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +41,9 @@ class _HostEventRehearsalStartScreenState
   EventRehearsalConfiguration? _configuration;
   bool _loadingSource = false;
 
+  /// Why the picked event could not be copied.
+  Object? _sourceError;
+
   @override
   Widget build(BuildContext context) {
     final provider = eventRehearsalEntryProvider(
@@ -45,46 +51,57 @@ class _HostEventRehearsalStartScreenState
       widget.sourceEventId,
     );
     final mutation = ref.watch(EventRehearsalController.createMutation);
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventRehearsalController.createMutation],
-      errorContext: AppErrorContext.event,
-    );
-    return CatchAsyncBoundary<EventRehearsalEntryData>(
-      value: ref.watch(provider),
-      errorContext: AppErrorContext.event,
-      onRetry: () => ref.invalidate(provider),
-      loadingBuilder: (_) => const EventRehearsalEntryStateScaffold(
-        child: CatchLoadingIndicator(),
-      ),
-      errorBuilder: (_, error, stack, retry) =>
-          EventRehearsalEntryStateScaffold(
-            child: CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.event,
-              onRetry: retry,
+    return CatchRoot(
+      child: CatchAsyncBoundary<EventRehearsalEntryData>(
+        value: ref.watch(provider),
+        errorContext: AppErrorContext.event,
+        onRetry: () => ref.invalidate(provider),
+        loadingBuilder: (_) =>
+            const EventRehearsalEntryStateScaffold(data: CatchData.loading()),
+        errorBuilder: (context, error, _, retry) =>
+            EventRehearsalEntryStateScaffold(
+              data: _eventGone(error)
+                  ? CatchData.empty(
+                      CatchEmptyState(
+                        icon: CatchIcons.noResults,
+                        title: context.l10n.hostEventsMissingTitle,
+                        message: context.l10n.hostEventsMissingBody,
+                      ),
+                    )
+                  : catchDataFailed(
+                      context,
+                      error,
+                      failed: context.l10n.hostRehearsalStartFailed,
+                      errorContext: AppErrorContext.event,
+                      onRetry: retry,
+                    ),
             ),
-          ),
-      builder: (context, data) {
-        final configuration =
-            _configuration ??
-            (widget.startFromOrganizerDefaults
-                ? EventRehearsalConfiguration.defaults(
-                    organizerDefaults: data.organizerDefaults,
-                  )
-                : data.initialConfiguration);
-        return EventRehearsalEntryScaffold(
-          configuration: configuration,
-          isPending: _loadingSource || mutation.isPending,
-          onChooseSource: () => _chooseSource(data, configuration),
-          onChooseScenario: () => _chooseScenario(configuration),
-          onCustomise: () => _customise(configuration),
-          onStart: () => _start(configuration),
-        );
-      },
+        builder: (context, data) {
+          final configuration =
+              _configuration ??
+              (widget.startFromOrganizerDefaults
+                  ? EventRehearsalConfiguration.defaults(
+                      organizerDefaults: data.organizerDefaults,
+                    )
+                  : data.initialConfiguration);
+          return EventRehearsalEntryScaffold(
+            configuration: configuration,
+            isPending: _loadingSource || mutation.isPending,
+            error: _sourceError ?? failedMutationError(mutation),
+            onChooseSource: () => _chooseSource(data, configuration),
+            onChooseScenario: () => _chooseScenario(configuration),
+            onCustomise: () => _customise(configuration),
+            onStart: () => _start(configuration),
+          );
+        },
+      ),
     );
   }
+
+  /// The event to practice was deleted, or it is someone else's.
+  bool _eventGone(Object error) =>
+      widget.sourceEventId != null &&
+      (error is DocumentNotFoundException || error is PermissionException);
 
   Future<void> _chooseSource(
     EventRehearsalEntryData data,
@@ -98,6 +115,8 @@ class _HostEventRehearsalStartScreenState
       ),
     );
     if (source == null || !mounted) return;
+    EventRehearsalController.createMutation.reset(ref);
+    setState(() => _sourceError = null);
     if (source.eventId == current.sourceEvent?.id &&
         source.activityKind == current.sampleActivityKind) {
       return;
@@ -133,13 +152,7 @@ class _HostEventRehearsalStartScreenState
         ),
       );
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+      if (mounted) setState(() => _sourceError = error);
     } finally {
       planRead.close();
       if (mounted) setState(() => _loadingSource = false);
@@ -174,6 +187,7 @@ class _HostEventRehearsalStartScreenState
   }
 
   Future<void> _start(EventRehearsalConfiguration configuration) async {
+    setState(() => _sourceError = null);
     final setup = eventRehearsalConfigurationSetup(context.l10n, configuration);
     late final EventRehearsalCreated created;
     try {
@@ -207,21 +221,38 @@ class _HostEventRehearsalStartScreenState
   }
 }
 
-/// The entry route while its sources load or after they fail: the same top
-/// bar over the loading or error state, centred in the screen.
+/// The entry route while its sources load or after they fail, under the same
+/// top bar.
 class EventRehearsalEntryStateScaffold extends StatelessWidget {
-  const EventRehearsalEntryStateScaffold({super.key, required this.child});
-  final Widget child;
+  const EventRehearsalEntryStateScaffold({super.key, required this.data});
+
+  final CatchData<EventRehearsalConfiguration> data;
+
+  static final _sample = EventRehearsalConfiguration.defaults(
+    organizerDefaults: const OrganizerHostDefaults(),
+  );
 
   @override
-  Widget build(BuildContext context) => CatchScreen(
-    topBar: CatchTopBar(
-      variant: CatchTopBarVariant.tool,
-      title: context.l10n.hostEventRehearsalTitle,
-      back: const CatchTopBarBack(),
+  Widget build(BuildContext context) => CatchRoot(
+    child: CatchScreen(
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: context.l10n.hostEventRehearsalTitle,
+        back: const CatchTopBarBack(),
+      ),
+      body: CatchDataBody<EventRehearsalConfiguration>(
+        data: data,
+        sample: _sample,
+        lane: CatchPageBodySize.reading,
+        sectionsBuilder: (configuration) => [
+          EventRehearsalEntryPageBody(
+            configuration: configuration,
+            onChooseSource: () {},
+            onChooseScenario: () {},
+            onCustomise: () {},
+          ),
+        ],
+      ),
     ),
-    // The frame holds the state open to the page's height, so it centers.
-    fill: true,
-    body: CatchPageBody.screen(child: Center(child: child)),
   );
 }

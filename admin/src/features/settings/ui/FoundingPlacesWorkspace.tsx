@@ -1,10 +1,11 @@
+import {monthDayYear} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
+  CatchButton, CatchDateField, CatchEmptyState, CatchField, CatchIndexRow, CatchNumberField, CatchSection, CatchSheet, CatchStack, CatchText,
 } from "@catch/web-ui";
 import {marketLabel} from "../../../shared/config/launchMarkets";
 import type {FoundingOffer} from "../api/foundingPlacesRepository";
 import {
-  foundingReasonMaxLength, foundingTimeZone, type FoundingPlacesController, type FoundingPlacesEditor,
+  foundingReasonMaxLength, foundingTimeZone, foundingZoneName, type FoundingPlacesController, type FoundingPlacesEditor,
 } from "../controllers/useFoundingPlacesController";
 
 /** Settings → Payments' founding places, for the Admin Owner; nothing for anyone else. */
@@ -15,8 +16,7 @@ export function renderFoundingPlaces(controller: FoundingPlacesController) {
 /** "38 of 50 left · Ends 31 Jan 2027", "Sold out · 50 of 50 taken". */
 function placesLine(offer: FoundingOffer): string {
   const {cap, endsAtMillis, marketId, placesLeft, status, takenCount} = offer;
-  const ends = endsAtMillis === null ? null : new Intl.DateTimeFormat("en-IN",
-    {dateStyle: "medium", timeZone: foundingTimeZone(marketId)}).format(endsAtMillis);
+  const ends = endsAtMillis === null ? null : monthDayYear(endsAtMillis, foundingTimeZone(marketId));
   return [
     status === "soldOut" ? "Sold out" : status === "closed" ? "Closed" : null,
     status === "open" ? `${placesLeft} of ${cap} left` : `${takenCount} of ${cap} taken`,
@@ -31,7 +31,7 @@ function FoundingPlaces({controller}: {controller: FoundingPlacesController}) {
       {...(loadState === "ready" && unopenedCities.length ? {action: {label: "Open a city", onPressed: controller.startOpen}} : {})}>
       {loadState === "loading" ? <CatchText as="p" variant="body-small" tone="secondary">Loading founding places</CatchText> : null}
       {loadState === "error" ? <CatchEmptyState title="Founding places could not be loaded" message={controller.loadError ?? undefined}
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.refresh} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.refresh} />} /> : null}
       {loadState === "ready" && !offers.length ? <CatchEmptyState title="No city is open"
         message="New hosts everywhere get the standard trial." /> : null}
       {offers.map((offer) => <CatchIndexRow key={offer.marketId} density="regular" wrap title={marketLabel(offer.marketId)}
@@ -44,9 +44,7 @@ function FoundingPlaces({controller}: {controller: FoundingPlacesController}) {
 }
 
 function endDateHelp(marketId: string | null): string {
-  const zone = marketId === null ? null : new Intl.DateTimeFormat("en-US",
-    {timeZone: foundingTimeZone(marketId), timeZoneName: "longGeneric"}).formatToParts(0)
-    .find((part) => part.type === "timeZoneName")?.value;
+  const zone = marketId === null ? null : foundingZoneName(foundingTimeZone(marketId));
   return `Closes at the end of this day${zone ? `, ${zone}` : ""}. A past date closes the city now.`;
 }
 
@@ -67,10 +65,10 @@ function FoundingPlacesSheet({controller, editor}: {controller: FoundingPlacesCo
         </CatchText>
         {offer ? null : <CatchField recipe="select" title="City" hintText="Choose a city" value={draft.marketId} values={unopenedCities}
           itemLabelBuilder={marketLabel} errorText={problems.marketId} onChanged={(marketId) => setDraft({marketId})} />}
-        <CatchField recipe="input" title="Number of places" keyboardType="number" value={draft.places} errorText={problems.places}
+        <CatchNumberField label="Number of places" value={draft.places} error={problems.places}
           onChanged={(places) => setDraft({places})} />
-        <CatchField recipe="input" title="End date (optional)" keyboardType="date" value={draft.endDate} errorText={problems.endDate}
-          helperText={endDateHelp(draft.marketId)} onChanged={(endDate) => setDraft({endDate})} />
+        <CatchDateField label="End date (optional)" value={draft.endDate}
+          help={endDateHelp(draft.marketId)} onChanged={(endDate) => setDraft({endDate})} />
         <CatchField recipe="input" title="Reason" maxLines={3} maxLength={foundingReasonMaxLength} value={draft.reason}
           errorText={problems.reason} onChanged={(reason) => setDraft({reason})} />
         {saveError ? <CatchText as="p" variant="body-small" tone="danger" role="alert">{saveError}</CatchText> : null}

@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_editor.dart';
+import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +71,13 @@ class _HostFormAutomationsScreenState
     final sources = catchAsyncStateFromAsyncValue(
       ref.watch(hostSavedAudienceFilterOptionsProvider(widget.organizerId)),
     ).value;
+    final form = switch (widget.formId) {
+      final id? => catchAsyncStateFromAsyncValue(
+        ref.watch(hostFormEditorControllerProvider(widget.organizerId, id)),
+      ),
+      null => null,
+    };
+    final gone = hostFormIsGone(form);
     final scopeTitle = widget.formId == null
         ? null
         : sources?.forms
@@ -78,26 +85,6 @@ class _HostFormAutomationsScreenState
               .firstOrNull
               ?.title;
     final state = value.value;
-    final Widget body;
-    if (state == null && value.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(provider),
-        ),
-      );
-    } else {
-      body = HostFormAutomationsBody(
-        formId: widget.formId,
-        state: state,
-        sources: sources,
-        onEdit: _edit,
-        onPreset: (name, kind) => unawaited(_preset(name, kind)),
-        onLoadMore: ref.read(provider.notifier).loadMore,
-        onRetry: () => ref.invalidate(provider),
-      );
-    }
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-form-automations-screen'),
@@ -111,30 +98,33 @@ class _HostFormAutomationsScreenState
               key: const ValueKey<String>('automation-create'),
               icon: CatchIcons.add,
               tooltip: l10n.hostAutomationNew,
-              onPressed: () => _edit(null),
+              onPressed: gone ? null : () => _edit(null),
             ),
           ],
         ),
-        body: body,
+        body: HostFormAutomationsBody(
+          formId: widget.formId,
+          data: state != null && !gone
+              ? CatchData.ready(state)
+              : hostFormUnread(
+                  context,
+                  gone ? form! : value,
+                  failed: l10n.hostFormAutomationsLoadFailed,
+                  onRetry: () => ref.invalidate(provider),
+                ),
+          sources: sources,
+          onEdit: _edit,
+          onPreset: (kind) => unawaited(
+            ref
+                .read(provider.notifier)
+                .createPreset(
+                  name: hostFormAutomationActionText(l10n, kind),
+                  kind: kind,
+                ),
+          ),
+          onLoadMore: ref.read(provider.notifier).loadMore,
+        ),
       ),
     );
-  }
-
-  Future<void> _preset(String name, HostFormAutomationActionKind kind) async {
-    final provider = hostFormAutomationsControllerProvider(
-      widget.organizerId,
-      widget.formId,
-    );
-    final saved = await ref
-        .read(provider.notifier)
-        .createPreset(
-          name: name,
-          trigger: HostFormAutomationTrigger.responseSubmitted,
-          actions: [kind],
-        );
-    if (saved || !mounted) return;
-    if (ref.read(provider).asData?.value.error case final error?) {
-      showCatchNoticeError(context, error, errorContext: AppErrorContext.forms);
-    }
   }
 }

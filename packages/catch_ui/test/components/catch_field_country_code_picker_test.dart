@@ -22,8 +22,6 @@ Widget _host({ValueChanged<String>? onChanged}) => MaterialApp(
         dialCode: '+91',
         country: 'IN',
         countries: _countries,
-        searchHint: 'Search countries',
-        noMatches: 'No country matches',
         onChanged: onChanged,
       ),
     ),
@@ -40,7 +38,21 @@ void main() {
     expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink);
     expect(
       tester.getSize(find.byKey(_field)).height,
-      greaterThanOrEqualTo(CatchField.mdControlHeight),
+      greaterThanOrEqualTo(CatchControlMetrics.mdMinHeight),
+    );
+  });
+
+  testWidgets('the chip grows with the dial code at double text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(_host(onChanged: (_) {}));
+    final code = find.text('+91');
+    final style = tester.widget<Text>(code).style!;
+    expect(
+      tester.getSize(code).height,
+      greaterThanOrEqualTo(style.fontSize! * 2 * style.height!),
     );
   });
 

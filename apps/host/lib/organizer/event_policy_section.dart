@@ -106,7 +106,6 @@ class OrganizerEventPolicySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g8,
     children: [
       OrganizerPolicyDefaultsCard(
         key: const ValueKey<String>('event-policy-card'),

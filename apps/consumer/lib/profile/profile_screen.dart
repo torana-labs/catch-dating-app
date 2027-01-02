@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/your_plans_controller.dart';
+import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -33,6 +33,8 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _hostAppFailed = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,16 +43,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // rows: each
     // stays hidden until its read answers, and the row still opens.
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
-    final upcoming = uid == null
+    // The same plans that the row opens.
+    final plans = uid == null
         ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(watchEventParticipationsForUserProvider(uid)),
-          ).value;
-    final saved = uid == null
-        ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(watchSavedEventsForUserProvider(uid)),
-          ).value;
+        : ref.watch(
+            yourPlansStateProvider(
+              uid: uid,
+              now: ref.watch(dashboardNowProvider),
+            ),
+          );
+    final counts = plans?.status == YourPlansStatus.ready ? plans : null;
     final payments = uid == null
         ? null
         : catchAsyncStateFromAsyncValue(
@@ -72,13 +74,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       user: user,
       age: user?.ageOn(DateTime.now()),
       error: profile.error,
-      upcomingCount: upcoming?.length,
-      savedCount: saved?.length,
+      upcomingCount: counts?.bookedCount,
+      savedCount: counts?.saved.length,
       activeMembershipCount: memberships
           ?.where((membership) => membership.isCurrent)
           .length,
       lastPayment: payments == null ? null : youLastPayment(payments),
-      paymentsLoaded: payments != null,
+      noPayments: payments != null && !payments.any(youPaid),
       quality: switch (profile.previewProfile) {
         final preview? => profileQualitySummary(preview),
         null => null,
@@ -103,6 +105,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         body: YouBody(
           state: state,
           onOpen: _open,
+          hostAppFailed: _hostAppFailed,
           onRetry: () => ref.invalidate(watchUserProfileProvider),
         ),
       ),
@@ -137,15 +140,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _openHostApp() async {
-    final failed = context.l10n.youHostOpenFailed;
+    setState(() => _hostAppFailed = false);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_ProfileScreenState._openHostApp:await:liveBrandProvider.future watch CAT156 -- Reads the live address of the host app before the tap opens it; the widget holds only that the last try failed.
+      final brand = await ref.read(liveBrandProvider.future);
+      // provider-graph: ownership-widget-async:_ProfileScreenState._openHostApp:await:externalLinkControllerProvider.openHostApp watch CAT156 -- Opening the host app through the platform link controller; the widget holds only that the last try failed, to say so until the next one.
       opened = await ref
           .read(externalLinkControllerProvider)
-          .openHostApp(brand: await ref.read(liveBrandProvider.future));
-    } catch (_) {
+          .openHostApp(brand: brand);
+    } on Object {
+      // The notice over the link says it.
       opened = false;
     }
-    if (!opened && mounted) showCatchNotice(context, failed);
+    if (!opened && mounted) setState(() => _hostAppFailed = true);
   }
 }

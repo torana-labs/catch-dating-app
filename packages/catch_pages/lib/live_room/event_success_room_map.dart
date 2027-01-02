@@ -5,10 +5,11 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_pages/live_room/event_success_room_map_copy.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -80,8 +81,28 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
   var _destinations = const <EventSuccessSpatialDestination>[];
   String? _destinationUnitId;
   var _scope = EventSuccessSpatialScope.pinned;
-  var _pending = false;
+  final _writes = WritesInTurn<void>();
+
+  /// The selected guest's possible places are being read.
+  var _previewing = false;
+
+  /// Counts the picks; only the last one's places are drawn.
+  int _previewTurn = 0;
+
+  /// The guests whose change is asked for and not done yet.
+  final _saving = <String>[];
+
+  /// Why the selected guest's places could not be read.
   Object? _error;
+
+  /// Why a guest's place was not saved, by guest: another guest's move does
+  /// not take it down.
+  final _saveErrors = <String, Object>{};
+
+  /// The host chose a place or how long it holds before the places were read,
+  /// so the recommendation does not replace it.
+  bool _chosePlace = false;
+  bool _choseScope = false;
   String? _lastActionKey;
   DateTime? _lastActionAt;
 
@@ -156,7 +177,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       final invalid = destination != null && !destination.valid;
       final reason = destination?.reason == null
           ? null
-          : _reasonLabel(context, destination!.reason!);
+          : roomMapReasonLabel(context, destination!.reason!);
       final alert = assignments.any(
         (assignment) => widget.exclusionAlertUids.contains(assignment.uid),
       );
@@ -165,8 +186,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       // Units are choices only while a Host is placing an attendee. Until
       // then (and always on the guest's read-only map) they are plain tiles at
       // full strength, so only a refused destination ever looks disabled. A
-      // pending save keeps the choices live; _chooseDestination ignores taps
-      // until it settles, so the map doesn't flash faded.
+      // pending save keeps the choices live, so the map doesn't flash faded.
       final choosing = widget.interactive && attendeeSelected;
       final onTap = !choosing || invalid
           ? null
@@ -181,7 +201,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       // An empty table says so, so every tile carries the same three lines
       // and a row's tiles stand level.
       final occupants =
-          _occupantSummary(context, assignments, profileByUid) ??
+          roomMapOccupantSummary(context, assignments, profileByUid) ??
           context.l10n.eventSuccessRoomMapOpen;
       if (widget.viewerUid case final viewerUid?) {
         final own = assignments.any((seat) => seat.uid == viewerUid);
@@ -229,7 +249,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                     CatchText(unit.label, variant: CatchTextVariant.titleRow),
                     gapH4,
                     CatchText(
-                      _occupancyLabel(context, unit, assignments),
+                      roomMapOccupancyLabel(context, unit, assignments),
                       variant: CatchTextVariant.bodyMeta,
                       tone: CatchTextTone.secondary,
                       numeric: true,
@@ -253,11 +273,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             : CatchChoiceTile(
                 key: ValueKey<String>('event_success.room.unit.${unit.id}'),
                 variant: CatchChoiceTileVariant.tile,
-                contractExemption: 'A room unit on the live seat map.',
                 title: unit.label,
                 // The reason shows as text, not a tooltip: tablets have no hover.
                 subtitle: invalid ? reason ?? occupants : occupants,
-                meta: _occupancyLabel(context, unit, assignments),
+                meta: roomMapOccupancyLabel(context, unit, assignments),
                 selected: selectedDestination,
                 format: format,
                 emphasis: alert
@@ -268,7 +287,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 onTap: onTap,
               ),
       );
-      final pending = _pending;
+      final pending = _waits;
       tiles.add(
         !attendeeSelected || !widget.interactive
             ? tile
@@ -281,23 +300,59 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               ),
       );
     }
-    Widget content(bool canDrag) => CatchSectionList(
-      emptyStateOmitted: true,
-      gap: CatchSpacing.s3,
-      children: [
-        if (widget.showHeader)
-          CatchSection(
-            title: context.l10n.eventSuccessRoomMapTitle,
-            children: [
-              CatchText(
-                context.l10n.eventSuccessRoomMapSubtitle,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+    // The units as system choice tiles in reading order: two a row on a
+    // compact width, three on a medium one and four on an expanded one,
+    // read from the map's own width. Each row shares the width equally;
+    // the tiles size to their content.
+    final grid = CatchViewport.box(
+      builder: (context, viewport) {
+        final columns = switch (viewport.sizeClass) {
+          CatchWindowSize.compact => 2,
+          CatchWindowSize.medium => 3,
+          CatchWindowSize.expanded => 4,
+        };
+        return CatchStack(
+          children: [
+            for (var start = 0; start < tiles.length; start += columns)
+              CatchStack.gridLine(
+                children: [
+                  for (var index = start; index < start + columns; index++)
+                    // An empty share keeps a short last row's tiles the
+                    // width of the rows above.
+                    index < tiles.length
+                        ? tiles[index]
+                        : const SizedBox.shrink(),
+                ],
               ),
-            ],
-          ),
+          ],
+        );
+      },
+    );
+    // Before the host confirms anyone, nobody stands out.
+    final confirming = widget.assignments.any(
+      (assignment) => assignment.confirmedLayoutUnitId != null,
+    );
+    Widget content(bool canDrag) => CatchStack(
+      gap: CatchStackGap.section,
+      children: [
         if (widget.interactive && _error != null)
-          CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            _error!,
+            title: context.l10n.eventSuccessRoomMapPlacesFailed,
+            context: AppErrorContext.event,
+          ),
+        if (widget.interactive)
+          for (final assignment in widget.assignments)
+            if (_saveErrors[assignment.uid] case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                title: context.l10n.eventSuccessRoomMapMoveFailed(
+                  name:
+                      profileByUid[assignment.uid]?.name ??
+                      assignment.displayTitle,
+                ),
+                context: AppErrorContext.event,
+              ),
         if (widget.interactive && _selected != null)
           _EventSuccessSelectedPlacementCard(
             assignment: _selected!,
@@ -305,66 +360,59 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             currentUnit: unitById(_selected!.layoutUnitId),
             destinationUnit: unitById(_destinationUnitId),
             scope: _scope,
-            pending: _pending,
+            pending: _waits,
             needsAttention: widget.exclusionAlertUids.contains(_selected!.uid),
-            onScopeChanged: (scope) => setState(() => _scope = scope),
+            onScopeChanged: (scope) => setState(() {
+              _scope = scope;
+              _choseScope = true;
+            }),
             onMove: _destinationUnitId == null
                 ? null
                 : () => unawaited(_applyDestination(_destinationUnitId!)),
             onConfirm: widget.onConfirmPosition == null
                 ? null
-                : () => _run(
-                    () => widget.onConfirmPosition!(_selected!),
-                    key: 'confirm:${_selected!.uid}',
-                  ),
+                : () {
+                    final selected = _selected!;
+                    final confirm = widget.onConfirmPosition!;
+                    return _run(
+                      selected.uid,
+                      () => confirm(selected),
+                      key: 'confirm:${selected.uid}',
+                    );
+                  },
             onRelease: widget.onReleasePinned == null
                 ? null
-                : () => _run(
-                    () => widget.onReleasePinned!(_selected!),
-                    key: 'release:${_selected!.uid}',
-                  ),
+                : () {
+                    final selected = _selected!;
+                    final release = widget.onReleasePinned!;
+                    return _run(
+                      selected.uid,
+                      () => release(selected),
+                      key: 'release:${selected.uid}',
+                    );
+                  },
           ),
-        // The units as system choice tiles in reading order: two a row on a
-        // compact width, three on a medium one and four on an expanded one,
-        // read from the map's own width. Each row shares the width equally;
-        // the tiles size to their content.
-        CatchViewport.box(
-          builder: (context, viewport) {
-            final columns = switch (viewport.sizeClass) {
-              CatchWindowSize.compact => 2,
-              CatchWindowSize.medium => 3,
-              CatchWindowSize.expanded => 4,
-            };
-            return CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (var start = 0; start < tiles.length; start += columns)
-                  CatchStack.gridLine(
-                    gap: CatchStackGap.g8,
-                    children: [
-                      for (var index = start; index < start + columns; index++)
-                        // An empty share keeps a short last row's tiles the
-                        // width of the rows above.
-                        index < tiles.length
-                            ? tiles[index]
-                            : const SizedBox.shrink(),
-                    ],
-                  ),
-              ],
-            );
-          },
-        ),
+        if (widget.showHeader)
+          CatchSection(
+            title: context.l10n.eventSuccessRoomMapTitle,
+            // The tiles bring their own boxes.
+            dividers: CatchSectionPlacement.none,
+            children: [grid],
+          )
+        else
+          grid,
         if (widget.interactive) ...[
           CatchSection(
-            title: context.l10n.eventSuccessRoomMapSelectAttendee,
+            title: context.l10n.eventSuccessRoomMapGuests,
+            note: context.l10n.eventSuccessRoomMapSelectAttendee,
             children: [
               for (final assignment in widget.assignments)
                 EventSuccessAttendeeSpatialRow(
                   assignment: assignment,
                   profile: profileByUid[assignment.uid],
                   unitLabel: unitById(assignment.layoutUnitId)?.label,
+                  confirming: confirming,
                   selected: _selected?.uid == assignment.uid,
-                  pending: _pending,
                   canDrag: canDrag,
                   onSelect: _selectAssignment,
                 ),
@@ -387,19 +435,29 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     );
   }
 
+  /// Whether the selected guest's card has to wait; another can be picked.
+  bool get _waits => _previewing || _saving.contains(_selected?.uid);
+
   Future<void> _selectAssignment(EventSuccessAssignment assignment) async {
-    if (_pending || _isDebounced('preview:${assignment.uid}')) return;
+    if (_isDebounced('preview:${assignment.uid}')) return;
+    final turn = ++_previewTurn;
     setState(() {
       _selected = assignment;
       _destinations = const [];
       _destinationUnitId = null;
       _scope = EventSuccessSpatialScope.pinned;
-      _pending = true;
+      _previewing = true;
+      _chosePlace = _choseScope = false;
       _error = null;
     });
+    var destinations = const <EventSuccessSpatialDestination>[];
     try {
-      final destinations = await widget.onPreview!(assignment);
-      if (!mounted || _selected?.uid != assignment.uid) return;
+      // In its turn too: what is free depends on the move being saved.
+      await _writes.run(() async {
+        if (!mounted || turn != _previewTurn) return;
+        destinations = await widget.onPreview!(assignment);
+      }, action: ('preview', turn));
+      if (!mounted || turn != _previewTurn) return;
       final recommendation = destinations
           .where((destination) => destination.valid)
           .map((destination) => destination.recommendedScope)
@@ -410,56 +468,83 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           .firstOrNull;
       setState(() {
         _destinations = destinations;
-        _destinationUnitId = recommendedDestination?.unitId;
-        _scope = recommendation ?? EventSuccessSpatialScope.pinned;
+        // A place that turned out not to be free is no choice any more.
+        final free = destinations.any(
+          (destination) =>
+              destination.valid && destination.unitId == _destinationUnitId,
+        );
+        if (!_chosePlace || !free) {
+          _destinationUnitId = recommendedDestination?.unitId;
+        }
+        if (!_choseScope) {
+          _scope = recommendation ?? EventSuccessSpatialScope.pinned;
+        }
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && turn == _previewTurn) {
+        setState(() => _error = error);
+      }
     } finally {
-      if (mounted) setState(() => _pending = false);
+      // Someone was picked since: that preview is still coming.
+      if (mounted && turn == _previewTurn) {
+        setState(() => _previewing = false);
+      }
     }
   }
 
   void _chooseDestination(String unitId) {
-    if (_pending || _selected == null) return;
-    setState(() => _destinationUnitId = unitId);
+    if (_selected == null) return;
+    setState(() {
+      _destinationUnitId = unitId;
+      _chosePlace = true;
+    });
   }
 
   Future<void> _applyDestination(String unitId) async {
     final assignment = _selected;
+    final scope = _scope;
+    final reassign = widget.onReassign!;
     if (assignment == null) return;
     await _run(
-      () => widget.onReassign!(assignment, unitId, _scope),
-      key: 'reassign:${assignment.uid}:$unitId:${_scope.name}',
+      assignment.uid,
+      () => reassign(assignment, unitId, scope),
+      key: 'reassign:${assignment.uid}:$unitId:${scope.name}',
       clearSelection: true,
     );
   }
 
+  /// Saves what was asked for [uid]; one asked for meanwhile waits for its
+  /// turn.
   Future<void> _run(
+    String uid,
     Future<void> Function() action, {
     required String key,
     bool clearSelection = false,
   }) async {
-    if (_pending || _isDebounced(key)) return;
+    if (_isDebounced(key)) return;
     setState(() {
-      _pending = true;
-      _error = null;
+      _saving.add(uid);
+      _saveErrors.remove(uid);
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_EventSuccessRoomMapState._run:await:action watch CAT156 -- Existing bounded review signal at _EventSuccessRoomMapState._run (await:action). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await action();
-      if (mounted && clearSelection) {
+      await _writes.run(action, action: key);
+      if (mounted && clearSelection && _selected?.uid == uid) {
         setState(() {
           _selected = null;
+          _previewing = false;
           _destinations = const [];
           _destinationUnitId = null;
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      _fail(uid, error);
     } finally {
-      if (mounted) setState(() => _pending = false);
+      if (mounted) setState(() => _saving.remove(uid));
     }
+  }
+
+  void _fail(String uid, Object error) {
+    if (mounted) setState(() => _saveErrors[uid] = error);
   }
 
   bool _isDebounced(String key) {
@@ -551,8 +636,10 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ? context.l10n.eventSuccessRoomMapNeedsAttention
                     : confirmed
                     ? context.l10n.eventSuccessRoomMapConfirmedShort
+                    : currentUnit == null
+                    ? context.l10n.eventSuccessRoomMapNotPlaced
                     : context.l10n.eventSuccessRoomMapAssigned,
-                tone: needsAttention
+                tone: needsAttention || currentUnit == null
                     ? CatchBadgeTone.warning
                     : confirmed
                     ? CatchBadgeTone.success
@@ -578,7 +665,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
               unitLabel: destinationUnit!.label,
             ),
       status: (pending) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-      onPressed: pending ? null : onMove,
+      onPressed: onMove,
       fullWidth: true,
     );
     final stackedHeader = Column(
@@ -609,7 +696,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CatchChoiceInput<EventSuccessSpatialScope>.segmented(
+                child: CatchPageTabBar<EventSuccessSpatialScope>.segmented(
                   options: [
                     CatchOption(
                       value: EventSuccessSpatialScope.thisRound,
@@ -622,11 +709,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ),
                   ],
                   selected: scope,
-                  contract: CatchContractConstraints
-                      .eventSuccessSpatialActionCallablePayloadScope,
-                  contractValueBuilder: (value) => value.name,
-                  onChanged: pending ? null : onScopeChanged,
-                  showDivider: false,
+                  onChanged: onScopeChanged,
                 ),
               ),
               if (secondaryActions.isNotEmpty) ...[
@@ -664,70 +747,3 @@ int _compareReadingOrder(
   if (byColumn != 0) return byColumn;
   return left.order.compareTo(right.order);
 }
-
-/// How many occupants a unit tile names before it counts the rest.
-const _namedOccupants = 2;
-
-/// The unit's occupants compactly, "Rhea, Dev +2": first names from their
-/// public profiles, or the assignment's own title when no profile is loaded.
-/// Null for an empty unit.
-String? _occupantSummary(
-  BuildContext context,
-  List<EventSuccessAssignment> assignments,
-  Map<String, PublicProfile> profileByUid,
-) {
-  if (assignments.isEmpty) return null;
-  final ordered = [...assignments]
-    ..sort((left, right) => left.uid.compareTo(right.uid));
-  final names = [
-    for (final assignment in ordered)
-      _firstName(profileByUid[assignment.uid]?.name) ?? assignment.displayTitle,
-  ];
-  final named = names.take(_namedOccupants).join(', ');
-  final more = names.length - _namedOccupants;
-  return more > 0
-      ? context.l10n.eventSuccessRoomMapUnitOccupantsMore(
-          names: named,
-          count: more,
-        )
-      : named;
-}
-
-String? _firstName(String? name) {
-  final first = name?.trim().split(RegExp(r'\s+')).first;
-  return first == null || first.isEmpty ? null : first;
-}
-
-/// How full the unit is, "3 of 4", and how many of its attendees the Host
-/// has confirmed are there: the seat rings used to show that per seat.
-String _occupancyLabel(
-  BuildContext context,
-  EventSuccessLayoutUnit unit,
-  List<EventSuccessAssignment> assignments,
-) {
-  final confirmed = assignments
-      .where((assignment) => assignment.confirmedLayoutUnitId == unit.id)
-      .length;
-  return confirmed == 0
-      ? context.l10n.eventSuccessRoomMapUnitOccupancy(
-          occupied: assignments.length,
-          capacity: unit.capacity,
-        )
-      : context.l10n.eventSuccessRoomMapUnitOccupancyConfirmed(
-          occupied: assignments.length,
-          capacity: unit.capacity,
-          confirmed: confirmed,
-        );
-}
-
-String _reasonLabel(
-  BuildContext context,
-  EventSuccessSpatialDestinationReason reason,
-) => switch (reason) {
-  EventSuccessSpatialDestinationReason.capacity =>
-    context.l10n.eventSuccessRoomMapReasonCapacity,
-  EventSuccessSpatialDestinationReason.safetyKeepApart =>
-    context.l10n.eventSuccessRoomMapReasonSafety,
-  EventSuccessSpatialDestinationReason.declaredConstraint =>
-    context.l10n.eventSuccessRoomMapReasonConstraint,
-};

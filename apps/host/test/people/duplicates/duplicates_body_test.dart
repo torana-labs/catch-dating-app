@@ -25,7 +25,7 @@ class _Calls {
 Future<_Calls> _pump(
   WidgetTester tester,
   HostDuplicatesState state, {
-  HostDuplicateAttempt? attempt,
+  Map<String, HostDuplicateAttempt> attempts = const {},
   Object? undoError,
 }) async {
   final calls = _Calls();
@@ -33,7 +33,7 @@ Future<_Calls> _pump(
     tester,
     HostPeopleDuplicatesBody(
       state: state,
-      attempt: attempt,
+      attempts: attempts,
       undoError: undoError,
       onView: calls.views.add,
       onDecide: (pair, decision) => switch (decision) {
@@ -98,15 +98,13 @@ void main() {
     expect(find.text('Show again'), findsNothing);
   });
 
-  testWidgets('while a command runs, every pair waits', (tester) async {
+  testWidgets('while one pair is decided, another can be', (tester) async {
     final calls = await _pump(
       tester,
       _ready(pairs: [duplicatePair('pair-1'), duplicatePair('pair-2')]),
-      attempt: (
-        pairId: 'pair-1',
-        decision: HostDuplicateDecision.different,
-        error: null,
-      ),
+      attempts: {
+        'pair-1': (decision: HostDuplicateDecision.different, error: null),
+      },
     );
 
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-2')));
@@ -114,8 +112,8 @@ void main() {
       find.byKey(const ValueKey('host-duplicate-different-pair-2')),
     );
 
-    expect(calls.merges, isEmpty);
-    expect(calls.different, isEmpty);
+    expect(calls.merges, ['pair-2']);
+    expect(calls.different, ['pair-2']);
     // Only the pressed button says it is at work.
     expect(
       tester
@@ -132,11 +130,12 @@ void main() {
     final calls = await _pump(
       tester,
       _ready(pairs: [duplicatePair('pair-1'), duplicatePair('pair-2')]),
-      attempt: (
-        pairId: 'pair-2',
-        decision: HostDuplicateDecision.merge,
-        error: StateError('offline'),
-      ),
+      attempts: {
+        'pair-2': (
+          decision: HostDuplicateDecision.merge,
+          error: StateError('offline'),
+        ),
+      },
     );
     expect(
       find.descendant(
@@ -161,11 +160,12 @@ void main() {
     await _pump(
       tester,
       _ready(view: HostDuplicatesFilter.markedDifferent),
-      attempt: (
-        pairId: 'elsewhere',
-        decision: HostDuplicateDecision.merge,
-        error: StateError('offline'),
-      ),
+      attempts: {
+        'elsewhere': (
+          decision: HostDuplicateDecision.merge,
+          error: StateError('offline'),
+        ),
+      },
     );
     expect(find.byType(CatchNotice), findsOneWidget);
   });
@@ -282,6 +282,9 @@ void main() {
       final popped = await pumpSheet(tester, duplicatePair('pair-1'));
 
       expect(find.text('Are these the same person?'), findsOneWidget);
+      // What tells the two apart is there before one of them goes.
+      expect(find.textContaining('rhea@example.com'), findsOneWidget);
+      expect(find.textContaining('From a spreadsheet'), findsOneWidget);
       expect(
         find.text(
           'Rhea K’s events, sources and contact details move to Rhea '

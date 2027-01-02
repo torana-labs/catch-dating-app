@@ -212,19 +212,17 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
             <CatchText as="h2" variant="title-row">{customize.title}</CatchText>
             <CatchText as="p" tone="secondary" variant="body-small">{customize.essential}</CatchText>
             {customize.categories.map((category) => (
-              // A category another includes is locked on, not unavailable: its words keep their colors.
-              <div className={styles.category} data-locked={lockedBy.has(category.id) || undefined} key={category.id}>
-                <CatchCheckboxInput description={category.description} label={category.label}
-                  onChanged={lockedBy.has(category.id) ? null : (value) => toggle(category.id, value)}
-                  value={ticked.includes(category.id)} />
-              </div>
+              // A category another one includes is locked on.
+              <CatchCheckboxInput description={category.description} key={category.id} label={category.label}
+                onChanged={lockedBy.has(category.id) ? null : (value) => toggle(category.id, value)}
+                value={ticked.includes(category.id)} />
             ))}
             <div className={styles.phoneOnly}>{statement}</div>
           </div>
           <div className={styles.footer} ref={footer}>
             <CatchStack gap={8}>
-              <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} size="md" variant="primary" />
-              <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} size="md" variant="quiet" />
+              <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} variant="primary" />
+              <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} variant="quiet" />
             </CatchStack>
           </div>
         </Fragment>
@@ -239,15 +237,15 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
           <div className={styles.footer} ref={footer}>
             <div className={styles.choices}>
               <div className={allow.shortLabel ? styles.wideOnly : undefined}>
-                <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} size="md" variant="primary" />
+                <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} variant="primary" />
               </div>
               {allow.shortLabel ? (
                 <div className={styles.phoneOnly}>
-                  <CatchButton fullWidth label={allow.shortLabel} onPressed={allow.onPressed} size="md" variant="primary" />
+                  <CatchButton fullWidth label={allow.shortLabel} onPressed={allow.onPressed} variant="primary" />
                 </div>
               ) : null}
-              <div><CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} size="md" variant="secondary" /></div>
-              <div><CatchButton fullWidth label={customize.label} onPressed={() => show(true)} size="md" variant="quiet" /></div>
+              <div><CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} variant="secondary" /></div>
+              <div><CatchButton fullWidth label={customize.label} onPressed={() => show(true)} variant="quiet" /></div>
             </div>
           </div>
         </Fragment>

@@ -51,7 +51,7 @@ class CatchSectionHeader extends StatelessWidget {
         final endWidth =
             catchIndexRowTitleWidth(context, action.label, linkStyle) +
             (action.opens && CatchDisclosureIcon.shownIn(context)
-                ? CatchSpacing.s1 + CatchDisclosureIcon.width
+                ? CatchSpacing.micro6 + CatchDisclosureIcon.width
                 : 0);
         // The end drops under the title before it squeezes it. A link of up to
         // half the line may sit beside a title that wraps, except at large
@@ -70,10 +70,12 @@ class CatchSectionHeader extends StatelessWidget {
             : CatchButton.text(
                 label: link.label,
                 onPressed: link.onPressed,
+                status: link.busy
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
                 trailing: link.opens && CatchDisclosureIcon.shownIn(context)
                     ? const CatchDisclosureIcon()
                     : null,
-                leadingGap: CatchSpacing.s1,
                 textStyle: linkStyle,
                 padding: drops
                     ? const EdgeInsets.symmetric(horizontal: CatchSpacing.s3)
@@ -87,7 +89,6 @@ class CatchSectionHeader extends StatelessWidget {
                               )
                             : CatchSpacing.s6,
                       ),
-                minimumSize: const Size(0, CatchSpacing.s8),
               );
         if (drops) {
           return Column(
@@ -127,7 +128,7 @@ class CatchSectionHeader extends StatelessWidget {
           children: [
             Expanded(child: heading),
             if (button != null)
-              // The label sits on the title's baseline. Its 48 px target
+              // The label sits on the title's baseline. Its tap target
               // overhangs the title line instead of making it taller, so what
               // has a link starts where anything without one does.
               CatchBaselineOverhangLayout(child: button)

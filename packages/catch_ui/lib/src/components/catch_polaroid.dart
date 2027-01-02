@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// quiet handwritten-note lane rendered in Catch's editorial typography.
 ///
 /// Product context remains outside the object. Event overlap, reactions, and
-/// relationship state may be supplied as overlays or surrounding composition,
+/// relationship state belong in the composition around it,
 /// but the polaroid itself only represents the person.
 class CatchPolaroid extends StatelessWidget {
   const CatchPolaroid({
@@ -18,8 +18,6 @@ class CatchPolaroid extends StatelessWidget {
     required this.name,
     this.kicker,
     this.meta,
-    this.mediaOverlay,
-    this.accentColor,
     this.onTap,
     this.showArrow = false,
   });
@@ -28,8 +26,6 @@ class CatchPolaroid extends StatelessWidget {
   final String name;
   final String? kicker;
   final String? meta;
-  final Widget? mediaOverlay;
-  final Color? accentColor;
   final VoidCallback? onTap;
   final bool showArrow;
 
@@ -58,10 +54,7 @@ class CatchPolaroid extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 CatchLayout.personPolaroidMediaRadius,
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [media, ?mediaOverlay],
-              ),
+              child: media,
             ),
           ),
           gapH10,
@@ -70,10 +63,7 @@ class CatchPolaroid extends StatelessWidget {
               kickerText.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.kicker(
-                context,
-                color: accentColor ?? t.primary,
-              ),
+              style: CatchTextStyles.kicker(context, color: t.primary),
             ),
             gapH4,
           ],
@@ -100,7 +90,7 @@ class CatchPolaroid extends StatelessWidget {
               metaText.toUpperCase(),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.numericMeta(context, color: t.ink2),
+              style: CatchTextStyles.meta(context, color: t.ink2),
             ),
           ],
         ],

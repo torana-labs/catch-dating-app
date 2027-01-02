@@ -93,13 +93,12 @@ Widget catchToolButtonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchToolButton',
     contractId: 'catch.button.tool',
-    states: const ['default', 'counted', 'disabled', 'loading'],
+    states: const ['default', 'counted', 'disabled'],
     children: [
-      for (final (state, count, onPressed, status) in [
-        ('default', 0, widgetbookNoop, CatchButtonStatus.idle),
-        ('counted', 2, widgetbookNoop, CatchButtonStatus.idle),
-        ('disabled', 0, null, CatchButtonStatus.idle),
-        ('loading', 0, widgetbookNoop, CatchButtonStatus.loading),
+      for (final (state, count, onPressed) in [
+        ('default', 0, widgetbookNoop),
+        ('counted', 2, widgetbookNoop),
+        ('disabled', 0, null),
       ])
         WidgetbookContractStateCard(
           label: state,
@@ -109,7 +108,6 @@ Widget catchToolButtonContractStates(BuildContext context) {
               label: 'Filters',
               icon: CatchIcons.filters,
               count: count,
-              status: status,
               onPressed: onPressed,
             ),
           ),
@@ -127,7 +125,7 @@ Widget catchToolMenuContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchToolMenu',
     contractId: 'catch.button.tool_menu',
-    states: const ['closed'],
+    states: const ['closed', 'floating'],
     children: [
       WidgetbookContractStateCard(
         label: 'closed',
@@ -139,6 +137,22 @@ Widget catchToolMenuContractStates(BuildContext context) {
               CatchOption(value: 'households', label: 'Households'),
             ],
             selected: 'people',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'floating',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchToolMenu<int>.floating(
+            icon: CatchIcons.nearMe,
+            options: const [
+              CatchOption(value: 0, label: 'Any distance'),
+              CatchOption(value: 5, label: 'Within 5 km'),
+            ],
+            selected: 5,
+            semanticsLabel: 'Distance, within 5 km',
             onChanged: (_) {},
           ),
         ),

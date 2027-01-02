@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -8,6 +11,7 @@ import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -56,12 +60,38 @@ void main() {
       // What it is narrowed to says more than the version it is narrowed in.
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
       expect(find.textContaining('Published version'), findsNothing);
-      expect(find.textContaining('${Brand.name} form'), findsWidgets);
+      // Coming through the form itself is no news.
+      expect(find.textContaining('${Brand.name} form'), findsNothing);
 
       await tester.tap(find.text('Oldest first'));
       await tester.tap(find.text('Filter'));
       await tester.pump();
       expect([sorted, opened], [1, 1]);
+    });
+
+    testWidgets('a list of one status says it once, over the list', (
+      tester,
+    ) async {
+      for (final filter in [
+        HostResponsesFilter.all,
+        HostResponsesFilter.submitted,
+      ]) {
+        await pumpFormsBody(
+          tester,
+          HostResponsesBody(
+            state: HostResponsesState(
+              status: HostResponsesStatus.content,
+              filter: filter,
+              entries: [formEntries.first],
+            ),
+            now: formsNow,
+            onSearch: (_) {},
+            onOpen: (_) {},
+            onLoadMore: () {},
+          ),
+        );
+        expect(find.text('New'), findsOneWidget);
+      }
     });
 
     testWidgets('a narrowed list with no answers says nothing matches', (
@@ -148,19 +178,88 @@ void main() {
         ),
       );
 
-      expect(find.text('All versions'), findsOneWidget);
-      expect(find.text('Version 1'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('response-version-all')));
-      await tester.tap(find.byKey(const ValueKey('response-version-2')));
-      await tester.tap(
-        find.byKey(const ValueKey('response-filter-pace-brisk')),
-      );
-      await tester.tap(find.byKey(const ValueKey('response-filter-pace-easy')));
+      Future<void> pick(String version) async {
+        await tester.tap(find.byKey(const ValueKey('response-version')));
+        await pumpFeatureUi(tester);
+        await tester.tap(find.text(version));
+        await pumpFeatureUi(tester);
+      }
+
+      await pick('All versions');
+      await pick('Version 2');
+      await tester.tap(find.text('Brisk'));
+      await tester.tap(find.text('Easy'));
       await tester.tap(find.text('Reset all'));
 
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);
       expect(reset, 1);
+    });
+
+    testWidgets('takes only as many answers as the server does, and says so', (
+      tester,
+    ) async {
+      final max = CatchContractConstraints
+          .listOrganizerFormResponsesCallablePayloadAnswerFiltersItemsValues
+          .maxItems!;
+      final values = [for (var i = 0; i <= max; i++) 'choice $i'];
+      var chosen = 0;
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 3, selected: 3),
+            options: [
+              HostFormResponseFilterOption(
+                questionId: 'many',
+                label: 'Many',
+                options: {for (final value in values) value: value},
+              ),
+            ],
+            answers: {'many': values.take(max).toSet()},
+            onVersion: (_) {},
+            onAnswers: (_, _) => chosen++,
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.textContaining('choice 0'));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), 'choice $max');
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchMultiChoiceSheet<String>),
+          matching: find.widgetWithText(CatchCheckboxInput, 'choice $max'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text('Pick up to $max.'), findsWidgets);
+      expect(chosen, 0);
+    });
+
+    testWidgets('the oldest of many versions can be found', (tester) async {
+      final versions = <int?>[];
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 60, selected: 60),
+            options: const [],
+            answers: const {},
+            onVersion: versions.add,
+            onAnswers: (_, _) {},
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('response-version')));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), '4');
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Version 4'));
+      await pumpFeatureUi(tester);
+      expect(versions, [4]);
     });
 
     testWidgets('every version hides the answer filters', (tester) async {
@@ -179,40 +278,6 @@ void main() {
       );
 
       expect(find.text('Your easy pace'), findsNothing);
-    });
-
-    testWidgets('a form with more than fifty versions takes a number', (
-      tester,
-    ) async {
-      final versions = <int?>[];
-      await pumpFormsBody(
-        tester,
-        CatchPageBody.screen(
-          child: HostResponsesFilterSheet(
-            version: const HostResponsesVersion(published: 60, selected: 60),
-            options: const [],
-            answers: const {},
-            onVersion: versions.add,
-            onAnswers: (_, _) {},
-            onReset: null,
-          ),
-        ),
-      );
-
-      expect(find.text('Version 11'), findsOneWidget);
-      expect(find.text('Version 10'), findsNothing);
-      await tester.enterText(
-        find.byKey(const ValueKey('response-version-number')),
-        '4',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.enterText(
-        find.byKey(const ValueKey('response-version-number')),
-        '99',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-
-      expect(versions, [4]);
     });
   });
 
@@ -251,9 +316,10 @@ void main() {
     });
   });
 
-  testWidgets('Next answer opens the next application in place', (
-    tester,
-  ) async {
+  Future<List<(String, Object?)>> openFirst(
+    WidgetTester tester, {
+    HostApplicationsController? applications,
+  }) async {
     final entries = [
       formEntry(id: 'a', name: 'A'),
       formEntry(id: 'b', name: 'B'),
@@ -272,6 +338,11 @@ void main() {
       ),
       routes: [
         GoRoute(
+          path: '/offer/:responseId',
+          name: Routes.hostResponseOfferScreen.name,
+          builder: (_, _) => const Text('the offer'),
+        ),
+        GoRoute(
           path: '/application/:applicationId',
           name: Routes.hostApplicationDetailScreen.name,
           builder: (context, state) {
@@ -289,11 +360,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (applications != null) ...[
+            hostApplicationsControllerProvider.overrideWithValue(applications),
+            for (final id in ['application-a', 'application-b'])
+              hostFormResponseDetailProvider(
+                organizerId: 'org-1',
+                responseId: 'response-$id',
+              ).overrideWith((_) async => _response(id)),
+          ],
           for (final id in ['application-a', 'application-b'])
-            hostApplicationDetailProvider(
-              'org-1',
-              id,
-            ).overrideWith((_) => Stream.value(_application(id))),
+            hostApplicationDetailProvider('org-1', id).overrideWith(
+              (_) => Stream.value(
+                _application(id, answered: applications != null),
+              ),
+            ),
           hostFormResponsesControllerProvider(
             request,
           ).overrideWith(() => _Responses(entries)),
@@ -308,6 +388,15 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
+    return opened;
+  }
+
+  Finder step(String way) => find.byKey(ValueKey('host-response-$way'));
+
+  testWidgets('Next answer opens the next application in place', (
+    tester,
+  ) async {
+    final opened = await openFirst(tester);
     final previous = tester.widget<CatchIconAction>(
       find.byKey(const ValueKey('host-response-previous')),
     );
@@ -322,7 +411,96 @@ void main() {
     );
     expect(next.onPressed, isNull);
   });
+
+  testWidgets('Next answer waits for the decision, and stays when it fails', (
+    tester,
+  ) async {
+    final applications = _Applications();
+    final opened = await openFirst(tester, applications: applications);
+    final l10n = tester.element(find.byType(HostResponseScreen)).l10n;
+    for (final (saved, page) in [
+      (false, 'application-a'),
+      (true, 'application-b'),
+    ]) {
+      await tester.tap(find.text(l10n.hostFormsReviewNotNow));
+      await tester.pump();
+      await tester.tap(step('next'));
+      await tester.pump();
+      expect(opened.last.$1, 'application-a');
+      applications.answer(saved: saved);
+      await pumpFeatureUi(tester);
+      expect(opened.last.$1, page);
+      expect(find.byType(CatchNotice), saved ? findsNothing : findsOneWidget);
+    }
+  });
+
+  testWidgets('an offer opens although Next answer was pressed meanwhile', (
+    tester,
+  ) async {
+    final applications = _Applications();
+    final opened = await openFirst(tester, applications: applications);
+    final l10n = tester.element(find.byType(HostResponseScreen)).l10n;
+    await tester.tap(find.text(l10n.hostFormsResponseOffer));
+    await tester.pump();
+    await tester.tap(step('next'));
+    applications.answer(saved: true);
+    await pumpFeatureUi(tester);
+    expect(find.text('the offer'), findsOneWidget);
+    expect(opened.last.$1, 'application-a');
+  });
 }
+
+HostFormResponseDetail _response(String applicationId) =>
+    HostFormResponseDetail(
+      applicationId: applicationId,
+      response: HostFormResponseSummary(
+        responseId: 'response-$applicationId',
+        formId: 'form-1',
+        formTitle: 'Form',
+        versionId: 'version-1',
+        version: 1,
+        status: HostFormResponseStatus.submitted,
+        identityKind: HostFormResponseIdentityKind.phoneVerified,
+        identity: const HostFormResponseIdentity(
+          displayName: 'Tara',
+          email: null,
+          phoneE164: null,
+          origin: HostFormDataOrigin.respondentGranted,
+        ),
+        sourceLinkId: null,
+        sourceLabel: null,
+        submittedAt: DateTime(2026, 9),
+        withdrawnAt: null,
+        highlights: const [],
+        conversionKinds: const {},
+      ),
+      contactId: 'person-1',
+      answers: const [],
+      consentVersion: 'v1',
+      completionMillis: 1,
+    );
+
+class _Applications extends Fake implements HostApplicationsController {
+  var _answer = Completer<HostApplicationReviewResult>();
+
+  void answer({required bool saved}) {
+    saved
+        ? _answer.complete(_Reviewed())
+        : _answer.completeError(StateError('offline'));
+    _answer = Completer();
+  }
+
+  @override
+  Future<HostApplicationReviewResult> reviewApplication({
+    required String organizerId,
+    required String applicationId,
+    required int expectedRevision,
+    required HostApplicationReviewStatus reviewStatus,
+    String? reviewNote,
+  }) => _answer.future;
+}
+
+class _Reviewed extends Fake implements HostApplicationReviewResult {}
 
 class _Responses extends HostFormResponsesController {
   _Responses(this.entries);
@@ -340,27 +518,29 @@ class _Responses extends HostFormResponsesController {
       );
 }
 
-HostApplicationDetail _application(String id) => HostApplicationDetail(
-  organizerId: 'org-1',
-  applicationId: id,
-  formId: 'form-1',
-  formVersionId: 'version-1',
-  targetKind: 'organizer',
-  targetId: null,
-  applicantDisplayName: id,
-  reviewStatus: HostApplicationReviewStatus.submitted,
-  answers: const [],
-  outreach: const HostApplicationOutreach(
-    phoneE164: null,
-    email: null,
-    instagramUrl: null,
-    linkedinUrl: null,
-  ),
-  reviewNote: null,
-  assignedReviewerUid: null,
-  submittedAt: DateTime(2026, 9),
-  reviewedAt: null,
-  revision: 2,
-  contactId: 'person-1',
-  dataAccessState: 'submittedFormResponse',
-);
+HostApplicationDetail _application(String id, {bool answered = false}) =>
+    HostApplicationDetail(
+      organizerId: 'org-1',
+      applicationId: id,
+      sourceResponseId: answered ? 'response-$id' : null,
+      formId: 'form-1',
+      formVersionId: 'version-1',
+      targetKind: 'organizer',
+      targetId: null,
+      applicantDisplayName: id,
+      reviewStatus: HostApplicationReviewStatus.submitted,
+      answers: const [],
+      outreach: const HostApplicationOutreach(
+        phoneE164: null,
+        email: null,
+        instagramUrl: null,
+        linkedinUrl: null,
+      ),
+      reviewNote: null,
+      assignedReviewerUid: null,
+      submittedAt: DateTime(2026, 9),
+      reviewedAt: null,
+      revision: 2,
+      contactId: 'person-1',
+      dataAccessState: 'submittedFormResponse',
+    );

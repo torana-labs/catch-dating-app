@@ -146,11 +146,6 @@
       "notes": "Messages when the conversations cannot be read, with Try again."
     },
     {
-      "id": "host_inbox_offline",
-      "status": "captured",
-      "notes": "Messages when the conversations cannot be read offline."
-    },
-    {
       "id": "host_inbox_empty",
       "status": "captured",
       "notes": "Messages with no conversations yet."
@@ -181,7 +176,7 @@
       "notes": "An event scope whose bookings are known but nobody has written yet."
     },
     {
-      "id": "host_inbox_broadcast_composer",
+      "id": "host_compose_phone",
       "status": "captured",
       "notes": "The event announcement compose screen, ready to send."
     },
@@ -258,7 +253,7 @@
       "source": "An offline failure is described by the shared error copy, with Try again.",
       "nextAction": "None.",
       "captureIds": [
-        "host_inbox_offline"
+        "host_inbox_error"
       ]
     },
     {
@@ -355,7 +350,7 @@
       "source": "HostComposeScreen sends one announcement through HostComposeCommands under one request id per draft: a failed send retries the same id, and a changed draft gets a new one.",
       "nextAction": "None.",
       "captureIds": [
-        "host_inbox_broadcast_composer",
+        "host_compose_phone",
         "host_inbox_broadcast_pending",
         "host_inbox_broadcast_error"
       ],

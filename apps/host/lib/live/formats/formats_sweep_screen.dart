@@ -17,7 +17,9 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,7 +53,6 @@ class HostFormatsSweepScreen extends ConsumerStatefulWidget {
 
 class _HostFormatsSweepScreenState
     extends ConsumerState<HostFormatsSweepScreen> {
-  final Set<String> _marking = {};
   final Map<HostEventCloseOutOption, bool> _changed = {};
 
   /// One request id per close-out save, so a retry cannot apply it twice.
@@ -63,16 +64,25 @@ class _HostFormatsSweepScreenState
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsSweepControllerProvider(event));
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        EventSuccessController.accountabilityResolutionMutation,
-        EventSuccessController.completePlanMutation,
-        HostEventCloseOutCommands.closeOutMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final marks = {
+      for (final person in state.out)
+        person.attendeeId: ref.watch(
+          EventSuccessController.accountabilityResolutionMutation(
+            person.attendeeId,
+          ),
+        ),
+    };
+    keepNewestMutationFailure(ref, [
+      EventSuccessController.completePlanMutation,
+      HostEventCloseOutCommands.closeOutMutation,
+    ]);
+    final closeError =
+        failedMutationError(
+          ref.watch(EventSuccessController.completePlanMutation),
+        ) ??
+        failedMutationError(
+          ref.watch(HostEventCloseOutCommands.closeOutMutation),
+        );
     final closeOut = state.closeOut;
     final options = {...?closeOut?.options, ..._changed};
     final ready = state.status == HostFormatsSweepStatus.ready;
@@ -91,8 +101,15 @@ class _HostFormatsSweepScreenState
         ),
         body: HostFormatsSweepBody(
           state: state,
-          marking: _marking,
-          onAccounted: (person) => unawaited(_markAccounted(person)),
+          marking: {
+            for (final MapEntry(:key, :value) in marks.entries)
+              if (value.isPending) key,
+          },
+          markErrors: {
+            for (final MapEntry(:key, :value) in marks.entries)
+              key: ?failedMutationError(value),
+          },
+          onAccounted: _markAccounted,
           onCall: _call,
           onRetry: () {
             ref.invalidate(watchEventAttendeesProvider(event.id));
@@ -110,12 +127,16 @@ class _HostFormatsSweepScreenState
         dock: !ready
             ? null
             : CatchDock(
+                header: closeError == null
+                    ? null
+                    : CatchLocalizedErrorBanner(
+                        closeError,
+                        context: AppErrorContext.event,
+                      ),
                 primary: CatchDockAction(
                   label: l10n.hostFormatsSweepClose,
                   loading: _closing,
-                  onPressed: _closing
-                      ? null
-                      : () => unawaited(_close(state, options)),
+                  onPressed: () => unawaited(_close(state, options)),
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostFormatsSweepMessage,
@@ -126,24 +147,20 @@ class _HostFormatsSweepScreenState
     );
   }
 
-  Future<void> _markAccounted(HostFormatsOut person) async {
-    setState(() => _marking.add(person.attendeeId));
-    // The existing accountability resolution, returned; its error shows as
-    // a notice where this screen listens to the mutation.
-    await EventSuccessController.accountabilityResolutionMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(eventSuccessControllerProvider.notifier)
-              .setAccountabilityResolution(
-                eventId: widget.event.id,
-                attendeeId: person.attendeeId,
-                resolution: EventSuccessAccountabilityResolution.returned,
-              ),
-        )
-        .then<void>((_) {}, onError: (Object _) {});
-    if (mounted) setState(() => _marking.remove(person.attendeeId));
-  }
+  /// Says they are back; why it was not saved stands over their row.
+  void _markAccounted(HostFormatsOut person) =>
+      EventSuccessController.accountabilityResolutionMutation(person.attendeeId)
+          .run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .setAccountabilityResolution(
+                  eventId: widget.event.id,
+                  attendeeId: person.attendeeId,
+                  resolution: EventSuccessAccountabilityResolution.returned,
+                ),
+          )
+          .ignore();
 
   /// Calls a guest on the number they gave.
   void _call(String phone) => unawaited(
@@ -221,7 +238,7 @@ class _HostFormatsSweepScreenState
         );
       }
     } on Object {
-      // Each mutation's error shows as a notice.
+      // It is said over the buttons.
       return;
     } finally {
       if (mounted) setState(() => _closing = false);

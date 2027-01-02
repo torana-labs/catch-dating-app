@@ -108,6 +108,18 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize paneClassOf(BuildContext context) =>
       maybeOf(context)?.paneClass ?? sizeClassOf(context);
 
+  /// The side margin of a page and of its top bar and dock, from the width of
+  /// its pane or window: 20 on a phone, 32 on a medium one and 48 on an
+  /// expanded one.
+  static double gutterOf(BuildContext context) =>
+      gutterFor(paneClassOf(context));
+
+  static double gutterFor(CatchWindowSize size) => switch (size) {
+    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
+    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
+    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
+  };
+
   /// The register text speaks in: the nearest scope's, or the app's default
   /// ([CatchRoot.defaultRegister]) outside every root, as in a dialog.
   static CatchRegister registerOf(BuildContext context) =>
@@ -254,6 +266,23 @@ Color catchGroundInk(
   CatchFormat? format,
 ) => switch (ground) {
   CatchGround.ground || CatchGround.tile || CatchGround.nested => tokens.ink,
-  CatchGround.night || CatchGround.nightTile => CatchTokens.dark.ink,
+  CatchGround.night ||
+  CatchGround.nightTile ||
+  CatchGround.nightNested => CatchTokens.dark.ink,
   CatchGround.colour => format?.ink ?? tokens.onFormat,
 };
+
+/// The quiet fill that shows on [ground], for a badge, a round icon or a
+/// track: the tile's own fill on a page, and on a tile the nested one. A
+/// block nested in a tile takes the tile's fill again, by day and at night.
+Color catchGroundFill(CatchTokens tokens, CatchGround ground) =>
+    switch (ground) {
+      CatchGround.ground ||
+      CatchGround.nested ||
+      CatchGround.night ||
+      CatchGround.nightNested => tokens.tile,
+      CatchGround.tile || CatchGround.nightTile => tokens.nested,
+      CatchGround.colour => CatchTokens.editorialWhite.withValues(
+        alpha: GeneratedCatchOpacityTokens.onColour,
+      ),
+    };

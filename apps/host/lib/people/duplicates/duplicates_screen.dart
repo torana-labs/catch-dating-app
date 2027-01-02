@@ -5,9 +5,10 @@ import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// evidence for each, and the pairs marked as different people.
 ///
 /// It watches [hostDuplicatesControllerProvider], keeps the view and the
-/// pair a command runs on, and turns the body's callbacks into the merge
+/// pairs a command runs on, and turns the body's callbacks into the merge
 /// commands. Merge asks which record stays in [HostMergeConfirmSheet] and
 /// offers Undo afterwards; every command reads the review again, and the
 /// people it names update through their own listeners.
@@ -36,7 +37,12 @@ class HostPeopleDuplicatesScreen extends ConsumerStatefulWidget {
 class _HostPeopleDuplicatesScreenState
     extends ConsumerState<HostPeopleDuplicatesScreen> {
   HostDuplicatesFilter _view = HostDuplicatesFilter.open;
-  HostDuplicateAttempt? _attempt;
+
+  /// The last decision about each pair, until it went through.
+  final _attempts = <String, HostDuplicateAttempt>{};
+
+  /// The merge whose Undo was pressed last.
+  String? _undoing;
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +62,16 @@ class _HostPeopleDuplicatesScreenState
         ),
         body: HostPeopleDuplicatesBody(
           state: state,
-          attempt: _attempt,
-          undoError: failedMutationError(
-            ref.watch(HostDuplicateCommands.undoMutation),
-          ),
+          attempts: _attempts,
+          undoError: switch (_undoing) {
+            final receipt? => failedMutationError(
+              ref.watch(HostDuplicateCommands.undoMutation(receipt)),
+            ),
+            null => null,
+          },
           onView: (view) => setState(() {
             _view = view;
-            if (_attempt?.error != null) _attempt = null;
+            _attempts.removeWhere((_, attempt) => attempt.error != null);
           }),
           onDecide: (pair, decision) => unawaited(switch (decision) {
             HostDuplicateDecision.merge => _merge(pair),
@@ -122,6 +131,7 @@ class _HostPeopleDuplicatesScreenState
           onAction: () {
             // The person page keeps Undo merge once this page is closed.
             if (!mounted) return;
+            setState(() => _undoing = receipt.receiptId);
             unawaited(
               undoHostMerge(
                 context,
@@ -158,13 +168,11 @@ class _HostPeopleDuplicatesScreenState
     Future<T> Function(HostDuplicateCommands commands) command, {
     required ValueChanged<T> onDone,
   }) async {
-    setState(
-      () => _attempt = (
-        pairId: pair.candidateId,
-        decision: decision,
-        error: null,
-      ),
-    );
+    final pairId = pair.candidateId;
+    if (_attempts[pairId] case final running? when running.error == null) {
+      return;
+    }
+    setState(() => _attempts[pairId] = (decision: decision, error: null));
     try {
       // provider-graph: ownership-widget-async-callback:_HostPeopleDuplicatesScreenState._command:await:command watch CAT156 -- Each merge command runs through its HostDuplicateCommands mutation, which owns pending and error (listened to above); the widget keeps only which pair the running command acts on, for that card's spinner. Move the pair id into the mutation state in the CAT156 migration.
       final result = await mutation.run(
@@ -172,13 +180,12 @@ class _HostPeopleDuplicatesScreenState
         (tx) => command(tx.get(hostDuplicateCommandsProvider)),
       );
       if (!mounted) return;
-      setState(() => _attempt = null);
+      setState(() => _attempts.remove(pairId));
       onDone(result);
     } on Object catch (error) {
       if (!mounted) return;
       setState(
-        () => _attempt = (
-          pairId: pair.candidateId,
+        () => _attempts[pairId] = (
           decision: decision,
           error: writeFailure(error),
         ),
@@ -196,7 +203,6 @@ Future<void> confirmUndoHostMerge(
   final l10n = context.l10n;
   final confirmed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostPeopleUndoMergeTitle,
     message: l10n.hostPeopleUndoMergeBody(name: merge.sourceDisplayName),
     confirmLabel: l10n.hostPeopleUndoMerge,
@@ -218,20 +224,21 @@ Future<void> undoHostMerge(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
+  final root = Navigator.of(context, rootNavigator: true);
+  final done = context.l10n.hostPeopleUndoneNotice;
   try {
-    await HostDuplicateCommands.undoMutation.run(
+    await HostDuplicateCommands.undoMutation(mergeReceiptId).run(
       container,
       (tx) => tx
           .get(hostDuplicateCommandsProvider)
           .undo(organizerId: organizerId, mergeReceiptId: mergeReceiptId),
     );
-    if (!context.mounted) return;
-    showCatchNotice(
-      context,
-      context.l10n.hostPeopleUndoneNotice,
-      tone: CatchNoticeTone.success,
-    );
-  } on Object {
+    if (!root.mounted) return;
+    showCatchNotice(root.context, done, tone: CatchNoticeTone.success);
+  } on Object catch (error) {
     // The page it was pressed on says why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.organizer);
+    }
   }
 }

@@ -13,14 +13,12 @@ void _registerProfilePromptsPageTests() {
           selectedPromptIds: defaultProfilePromptIds,
           answerTexts: answers,
           isCompleting: true,
-          completeErrorMessage: 'Could not save prompts.',
+          completeError: StateError('offline'),
         );
 
         expect(complete.answeredCount, maxProfilePromptAnswers);
         expect(complete.canContinue, isTrue);
         expect(complete.canSubmit, isFalse);
-        expect(complete.progressLabel, 'All $maxProfilePromptAnswers answered');
-        expect(complete.hasCompleteError, isTrue);
         expect(
           complete.availablePromptIds(1),
           isNot(contains(complete.selectedPromptIdForSlot(0))),
@@ -58,22 +56,13 @@ void _registerProfilePromptsPageTests() {
     testWidgets('provider-free step shows progress and forwards continue', (
       tester,
     ) async {
-      final controllers = OnboardingProfilePromptsTextControllers(
-        answers: [
-          for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-            TextEditingController(text: 'Answer ${index + 1}'),
-        ],
-      );
-      for (final controller in controllers.answers) {
-        addTearDown(controller.dispose);
-      }
       final state = OnboardingProfilePromptsState.fromSelections(
         selectedPromptIds: defaultProfilePromptIds,
         answerTexts: [
           for (var index = 0; index < maxProfilePromptAnswers; index += 1)
             'Answer ${index + 1}',
         ],
-        completeErrorMessage: 'Could not save prompts.',
+        completeError: StateError('offline'),
       );
       var continueCount = 0;
       (int, String)? promptChange;
@@ -85,8 +74,8 @@ void _registerProfilePromptsPageTests() {
             body: OnboardingProfilePromptsStep(
               frame: _frame(OnboardingStep.prompts),
               state: state,
-              controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
+                onAnswerChanged: (_, _) {},
                 onPromptChanged: (index, promptId) {
                   promptChange = (index, promptId);
                 },
@@ -98,11 +87,7 @@ void _registerProfilePromptsPageTests() {
       );
       await pumpOnboardingUi(tester);
 
-      expect(
-        find.text('All $maxProfilePromptAnswers answered'),
-        findsOneWidget,
-      );
-      expect(find.text('Could not save prompts.'), findsOneWidget);
+      expect(find.text('Your answers aren’t saved yet'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
       await pumpOnboardingUi(tester);
@@ -111,18 +96,7 @@ void _registerProfilePromptsPageTests() {
       expect(promptChange, isNull);
     });
 
-    testWidgets('pending completion freezes prompt questions and answers', (
-      tester,
-    ) async {
-      final controllers = OnboardingProfilePromptsTextControllers(
-        answers: [
-          for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-            TextEditingController(text: 'Answer ${index + 1}'),
-        ],
-      );
-      for (final controller in controllers.answers) {
-        addTearDown(controller.dispose);
-      }
+    testWidgets('the button waits while the answers are saved', (tester) async {
       final state = OnboardingProfilePromptsState.fromSelections(
         selectedPromptIds: defaultProfilePromptIds,
         answerTexts: [
@@ -139,8 +113,8 @@ void _registerProfilePromptsPageTests() {
             body: OnboardingProfilePromptsStep(
               frame: _frame(OnboardingStep.prompts),
               state: state,
-              controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
+                onAnswerChanged: (_, _) {},
                 onPromptChanged: (_, _) {},
                 onContinue: () {},
               ),
@@ -150,23 +124,6 @@ void _registerProfilePromptsPageTests() {
       );
       await pumpOnboardingUi(tester);
 
-      expect(
-        tester
-            .widget<CatchSection>(
-              find.byKey(const ValueKey('onboarding-prompt-question-0')),
-            )
-            .action
-            ?.onPressed,
-        isNull,
-      );
-      expect(
-        tester
-            .widget<CatchField>(
-              find.byKey(const ValueKey('onboarding-prompt-answer-0')),
-            )
-            .enabled,
-        isFalse,
-      );
       expect(
         tester
             .widget<CatchButton>(
@@ -196,7 +153,7 @@ void _registerProfilePromptsPageTests() {
 
       // The mode-specific copy now lives in the flow header (see
       // onboarding_step_test `headerCopy`); the page renders its prompt
-      // selectors and Continue affordance in completion mode.
+      // selectors and a button that says what is missing.
       for (var index = 0; index < maxProfilePromptAnswers; index += 1) {
         expect(
           find.byKey(ValueKey('onboarding-prompt-question-$index')),
@@ -207,7 +164,7 @@ void _registerProfilePromptsPageTests() {
           findsOneWidget,
         );
       }
-      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Answer 3 prompts to go on'), findsOneWidget);
     });
 
     testWidgets('prompt pickers hide prompts selected in other slots', (
@@ -228,14 +185,14 @@ void _registerProfilePromptsPageTests() {
         ),
       );
 
-      final sheet = find.byType(CatchSelectionSheet<String>);
+      final sheet = find.byType(CatchSheet);
       Finder choice(String title) =>
           find.descendant(of: sheet, matching: find.text(title));
       final unusedPrompt = profilePromptCatalog.firstWhere(
         (definition) => !defaultProfilePromptIds.contains(definition.id),
       );
 
-      await tester.tap(_changeLinkOf(1));
+      await tester.tap(_questionOf(1));
       await pumpOnboardingUi(tester);
       expect(sheet, findsOneWidget);
       expect(
@@ -250,9 +207,9 @@ void _registerProfilePromptsPageTests() {
       expect(sheet, findsNothing);
       expect(find.text(unusedPrompt.title), findsOneWidget);
 
-      await tester.ensureVisible(_changeLinkOf(2));
+      await tester.ensureVisible(_questionOf(2));
       await pumpOnboardingUi(tester);
-      await tester.tap(_changeLinkOf(2));
+      await tester.tap(_questionOf(2));
       await pumpOnboardingUi(tester);
       expect(sheet, findsOneWidget);
       expect(choice(unusedPrompt.title), findsNothing);

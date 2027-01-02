@@ -66,7 +66,7 @@ final class ChatRouteStateProvider
   }
 }
 
-String _$chatRouteStateHash() => r'cc886e9c99ac475575c1a0c59c62e814a0ae829e';
+String _$chatRouteStateHash() => r'771adb90ceecd3c74bc8008d7423f2ebb7a9951a';
 
 final class ChatRouteStateFamily extends $Family
     with $FunctionalFamilyOverride<ChatRouteState, ChatRouteStateArgs> {

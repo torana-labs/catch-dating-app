@@ -19,9 +19,9 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -30,10 +30,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ends one agent's access. One runs at a time.
+/// Ends one agent's access.
 final organizerAgentDisconnectMutation = Mutation<void>();
 
-/// Answers one request from an agent. One runs at a time.
+/// Answers one request from an agent.
 final organizerAgentAnswerMutation =
     Mutation<({AgentApprovalResult result, AgentApproval approval})>();
 
@@ -58,9 +58,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// Connections ended here, hidden while the list is read again.
   final _ended = <String>{};
 
-  /// From the tap on Disconnect until its answer, the question included.
-  bool _asking = false;
-  String? _disconnectingId;
+  /// The connections being ended.
+  final _disconnecting = <String>{};
 
   /// Requests answered here, hidden while the list is read again.
   final _over = <String>{};
@@ -68,8 +67,22 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// New versions of requests that changed before they were approved, until
   /// the list is read again.
   final _changed = <String, AgentApproval>{};
-  ({String id, AgentApprovalDecision decision})? _answering;
-  OrganizerAgentAnswer? _answer;
+
+  /// The answers on their way, and how the last ones ended, by the request.
+  final _answering = <String, AgentApprovalDecision>{};
+  final _answers = <String, OrganizerAgentAnswer>{};
+
+  /// What did not go through, each where it was pressed and until its next
+  /// try.
+  final _disconnectErrors = <String, String>{};
+  String? _unopenedPlan;
+  String? _copyError;
+
+  String _words(Object error) => appErrorMessage(
+    writeFailure(error),
+    l10n: context.l10n,
+    context: AppErrorContext.organizer,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +92,6 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [organizerAgentDisconnectMutation],
-      errorContext: AppErrorContext.organizer,
-    );
     final Widget body;
     if (scope == null || organizer == null) {
       body = HostOrganizerScopeBody(
@@ -122,66 +129,73 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           (signedIn.hasError || (approvals?.hasError ?? false));
       // All are read at once, so nothing pops in over the agents. Limits that
       // can't be read only go unsaid: the server applies them either way.
-      if (agents != null &&
+      final ready =
+          agents != null &&
           (asked != null || askedFailed) &&
-          (access != null || limits.hasError)) {
-        body = OrganizerAgentsBody(
-          state: OrganizerAgentsState(
-            agents: [
-              for (final agent in agents)
-                if (!_ended.contains(agent.id)) agent,
-            ],
-            now: ref.watch(appClockProvider).now(),
-            disconnectingId: _disconnectingId,
-            limits: access == null
-                ? null
-                : OrganizerAgentLimits(
-                    organizer: organizer,
-                    access: access,
-                    uid: scope.uid,
+          (access != null || limits.hasError);
+      body = OrganizerAgentsBody(
+        data: ready
+            ? CatchData.ready(
+                OrganizerAgentsState(
+                  agents: [
+                    for (final agent in agents)
+                      if (!_ended.contains(agent.id)) agent,
+                  ],
+                  now: ref.watch(appClockProvider).now(),
+                  disconnecting: _disconnecting,
+                  disconnectErrors: _disconnectErrors,
+                  unopenedPlan: _unopenedPlan,
+                  copyError: _copyError,
+                  limits: access == null
+                      ? null
+                      : OrganizerAgentLimits(
+                          organizer: organizer,
+                          access: access,
+                          uid: scope.uid,
+                        ),
+                  approvals: OrganizerAgentApprovalsState(
+                    approvals: [
+                      for (final approval in asked ?? const <AgentApproval>[])
+                        if (!_over.contains(approval.id))
+                          _changed[approval.id] ?? approval,
+                    ],
+                    failed: askedFailed,
+                    answering: _answering,
+                    answers: [..._answers.values],
                   ),
-            approvals: OrganizerAgentApprovalsState(
-              approvals: [
-                for (final approval in asked ?? const <AgentApproval>[])
-                  if (!_over.contains(approval.id))
-                    _changed[approval.id] ?? approval,
-              ],
-              failed: askedFailed,
-              answering: _answering,
-              answer: _answer,
-            ),
-          ),
-          address: _address,
-          onDecide: (approval, decision) =>
-              unawaited(_decide(approval, decision)),
-          onReviewPlan: (eventId) => unawaited(_reviewPlan(eventId)),
-          onRetryApprovals: () =>
-              ref.invalidate(requests ?? authenticatedSessionProvider),
-          onActivity: (agent) => context.pushNamed(
-            Routes.hostOrganizerScreen.name,
-            queryParameters: {
-              'organizerId': organizer.id,
-              'tab': 'agents',
-              'agentId': agent.id,
-            },
-          ),
-          onDisconnect: (agent) => unawaited(_disconnect(organizer.id, agent)),
-          onChangeAccess: (host) => context.pushNamed(
-            Routes.hostOrganizerHostAgentsScreen.name,
-            pathParameters: {'hostId': host.uid},
-            queryParameters: {'organizerId': organizer.id},
-          ),
-          onCopyAddress: () => unawaited(_copyAddress()),
-        );
-      } else if (error != null && !value.isLoading) {
-        body = CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
-          onRetry: () => ref.invalidate(provider),
-        );
-      } else {
-        body = const CatchPageBody(child: CatchLoadingIndicator());
-      }
+                ),
+              )
+            : error != null && !value.isLoading
+            ? catchDataFailed(
+                context,
+                error,
+                failed: l10n.hostOrganizerAgentsReadFailed,
+                errorContext: AppErrorContext.organizer,
+                onRetry: () => ref.invalidate(provider),
+              )
+            : const CatchData.loading(),
+        address: _address,
+        onDecide: (approval, decision) =>
+            unawaited(_decide(approval, decision)),
+        onReviewPlan: (eventId) => unawaited(_reviewPlan(eventId)),
+        onRetryApprovals: () =>
+            ref.invalidate(requests ?? authenticatedSessionProvider),
+        onActivity: (agent) => context.pushNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {
+            'organizerId': organizer.id,
+            'tab': 'agents',
+            'agentId': agent.id,
+          },
+        ),
+        onDisconnect: (agent) => unawaited(_disconnect(organizer.id, agent)),
+        onChangeAccess: (host) => context.pushNamed(
+          Routes.hostOrganizerHostAgentsScreen.name,
+          pathParameters: {'hostId': host.uid},
+          queryParameters: {'organizerId': organizer.id},
+        ),
+        onCopyAddress: () => unawaited(_copyAddress()),
+      );
     }
     return CatchRoot(
       child: CatchScreen(
@@ -197,22 +211,23 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   }
 
   Future<void> _disconnect(String organizerId, AgentConnection agent) async {
-    if (_asking) return;
-    _asking = true;
+    if (_disconnecting.contains(agent.id)) return;
+    final l10n = context.l10n;
+    final name = organizerAgentName(l10n, agent.agentName);
+    final confirmed = await showCatchConfirmDialog(
+      context: context,
+      title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
+      message: l10n.hostOrganizerAgentsDisconnectBody,
+      confirmLabel: l10n.hostOrganizerAgentsDisconnect,
+      cancelLabel: l10n.hostOrganizerAgentsKeep,
+      danger: true,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _disconnecting.add(agent.id);
+      _disconnectErrors.remove(agent.id);
+    });
     try {
-      final l10n = context.l10n;
-      final name = organizerAgentName(l10n, agent.agentName);
-      final confirmed = await showCatchConfirmDialog(
-        copy: catchDialogCopy(l10n),
-        context: context,
-        title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
-        message: l10n.hostOrganizerAgentsDisconnectBody,
-        confirmLabel: l10n.hostOrganizerAgentsDisconnect,
-        cancelLabel: l10n.hostOrganizerAgentsKeep,
-        danger: true,
-      );
-      if (confirmed != true || !mounted) return;
-      setState(() => _disconnectingId = agent.id);
       await organizerAgentDisconnectMutation.run(ref, (tx) async {
         final tags = tx.get(cacheTagsProvider);
         await tx
@@ -230,11 +245,14 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
         context,
         l10n.hostOrganizerAgentsDisconnected(agent: name),
       );
-    } on Object {
-      // The mutation listener shows the error; the agent stays to retry.
+    } on Object catch (error) {
+      // The agent stays to retry.
+      if (mounted) {
+        setState(() => _disconnectErrors[agent.id] = _words(error));
+      }
     } finally {
-      _asking = false;
-      if (mounted) setState(() => _disconnectingId = null);
+      _disconnecting.remove(agent.id);
+      if (mounted) setState(() {});
     }
   }
 
@@ -242,10 +260,12 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     AgentApproval approval,
     AgentApprovalDecision decision,
   ) async {
-    if (_answering != null) return;
+    if (_answering.containsKey(approval.id)) return;
     setState(() {
-      _answering = (id: approval.id, decision: decision);
-      _answer = null;
+      // How another ended stays while it may still be news.
+      if (_answering.isEmpty) _answers.clear();
+      _answers.remove(approval.id);
+      _answering[approval.id] = decision;
     });
     OrganizerAgentAnswer answer;
     try {
@@ -293,15 +313,17 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     }
     if (!mounted) return;
     setState(() {
-      _answering = null;
-      _answer = answer;
+      _answering.remove(approval.id);
+      _answers[approval.id] = answer;
     });
   }
 
   /// The plan's own page on the website, where it can be changed too.
   Future<void> _reviewPlan(String eventId) async {
+    setState(() => _unopenedPlan = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._reviewPlan:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the plan through the platform link controller; the widget holds only why the last try failed, to say so until the next one.
       opened = await ref
           .read(externalLinkControllerProvider)
           .openExternal(
@@ -311,24 +333,21 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ),
           );
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // The request says that it did not open.
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (!opened && mounted) setState(() => _unopenedPlan = eventId);
   }
 
   Future<void> _copyAddress() async {
+    setState(() => _copyError = null);
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._copyAddress:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last try failed, to say so until the next one.
       await ref.read(clipboardControllerProvider).copyText(_address);
       if (mounted) {
         showCatchNotice(context, context.l10n.hostOrganizerAgentsAddressCopied);
       }
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _copyError = _words(error));
     }
   }
 }

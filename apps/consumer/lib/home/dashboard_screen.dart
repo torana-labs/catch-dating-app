@@ -21,14 +21,14 @@ import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,31 +94,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             onPressed: _openActivity,
           );
 
-    final Widget body = switch (state.status) {
-      DashboardHomeScreenStatus.loading => const DashboardHomeSkeleton(),
-      DashboardHomeScreenStatus.error => CatchLocalizedErrorState(
-        state.error!.error,
-        context: AppErrorContext.dashboard,
-        onRetry: () => _retry(state.error!),
-      ),
-      DashboardHomeScreenStatus.empty => CatchEmptyState(
-        icon: CatchIcons.explore,
-        title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
-        message: l10n.dashboardHomeNothingBookedBody,
-        actions: [
-          CatchButton(
-            label: l10n.dashboardHomeFindSomething,
-            onPressed: _openExplore,
+    final data = switch (state.status) {
+      DashboardHomeScreenStatus.loading =>
+        const CatchData<DashboardFullViewModel>.loading(),
+      DashboardHomeScreenStatus.error =>
+        catchDataFailed<DashboardFullViewModel>(
+          context,
+          state.error!.error,
+          failed: l10n.dashboardHomeFailed,
+          errorContext: AppErrorContext.dashboard,
+          onRetry: () => _retry(state.error!),
+        ),
+      DashboardHomeScreenStatus.empty =>
+        CatchData<DashboardFullViewModel>.empty(
+          CatchEmptyState(
+            icon: CatchIcons.explore,
+            title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
+            message: l10n.dashboardHomeNothingBookedBody,
+            actions: [
+              CatchButton(
+                label: l10n.dashboardHomeFindSomething,
+                onPressed: _openExplore,
+              ),
+            ],
           ),
-        ],
-      ),
-      DashboardHomeScreenStatus.full => DashboardHomeBody(
-        viewModel: state.viewModel!,
-        now: now,
-        actions: _actions(state),
-        organizerNames: _organizerNames(state.viewModel!),
-        checkIn: _checkInState(),
-      ),
+        ),
+      DashboardHomeScreenStatus.full => CatchData.ready(state.viewModel!),
     };
 
     final header = state.header;
@@ -133,7 +134,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           status: _status(context, now, header.city),
           actions: [?activityBell],
         ),
-        body: body,
+        body: DashboardHomeBody(
+          data: data,
+          now: now,
+          actions: _actions(state),
+          organizerNames: switch (state.viewModel) {
+            final viewModel? => _organizerNames(viewModel),
+            null => const <String, String>{},
+          },
+          checkIn: _checkInState(state.viewModel),
+        ),
       ),
     );
   }
@@ -162,7 +172,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   DashboardHomeActions _actions(DashboardHomeScreenState state) {
-    final user = state.user!;
+    // Null while Home loads, when nothing can be pressed.
+    final user = state.user;
     return DashboardHomeActions(
       onOpenBooking: (event) {
         _logAction(_moduleFor(state, event), 'view_event');
@@ -177,7 +188,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
       onCheckIn: (event) {
         _logAction(_moduleFor(state, event), 'check_in');
-        unawaited(_runCheckInFlow(user, event));
+        if (user != null) unawaited(_runCheckInFlow(user, event));
       },
       onDirections: (event) {
         _logAction(_moduleFor(state, event), 'directions');
@@ -212,6 +223,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
       onReview: (event) {
         _logAction(_moduleFor(state, event), 'write_review');
+        if (user == null) return;
         showWriteReviewSheet(
           context: context,
           organizerId: event.organizerId,
@@ -252,15 +264,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   /// Whether the check-in command is running or failed.
-  DashboardCheckInState _checkInState() {
+  DashboardCheckInState _checkInState(DashboardFullViewModel? viewModel) {
+    final eventId = viewModel?.arrivalAction?.card.eventId;
+    if (eventId == null) return DashboardCheckInState.idle;
     final checkInMutation = ref.watch(
-      DashboardEventFocusController.selfCheckInMutation,
+      DashboardEventFocusController.selfCheckInMutation(eventId),
     );
     return DashboardCheckInState(
       isPending: checkInMutation.isPending,
-      error: checkInMutation.hasError
-          ? (checkInMutation as MutationError).error
-          : null,
+      error: failedMutationError(checkInMutation),
     );
   }
 
@@ -344,24 +356,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
     if (venueSessionToken == null || !mounted) return;
     try {
-      await DashboardEventFocusController.selfCheckInMutation.run(ref, (
-        tx,
-      ) async {
-        await controller.selfCheckIn(tx, card.eventId, venueSessionToken);
-        if (!mounted) return;
-        // The companion and the celebration need the whole event; read the
-        // one event checked in to, not the list.
-        final event = await controller.readCheckedInEvent(tx, card.eventId);
-        if (event == null || !mounted) return;
-        final launchResult = await ref
-            .read(eventSuccessCompanionLaunchServiceProvider)
-            .launchIfAvailable(context: context, uid: user.uid, event: event);
-        if (!mounted ||
-            launchResult != EventSuccessCompanionLaunchResult.unavailable) {
-          return;
-        }
-        await _celebrate(event);
-      });
+      await DashboardEventFocusController.selfCheckInMutation(card.eventId).run(
+        ref,
+        (tx) async {
+          await controller.selfCheckIn(tx, card.eventId, venueSessionToken);
+          if (!mounted) return;
+          // The companion and the celebration need the whole event; read the
+          // one event checked in to, not the list.
+          final event = await controller.readCheckedInEvent(tx, card.eventId);
+          if (event == null || !mounted) return;
+          final launchResult = await ref
+              .read(eventSuccessCompanionLaunchServiceProvider)
+              .launchIfAvailable(context: context, uid: user.uid, event: event);
+          if (!mounted ||
+              launchResult != EventSuccessCompanionLaunchResult.unavailable) {
+            return;
+          }
+          await _celebrate(event);
+        },
+      );
     } catch (_) {
       // The mutation state owns the inline error under the buttons.
     }

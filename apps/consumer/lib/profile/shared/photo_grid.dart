@@ -2,12 +2,12 @@ import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_consumer_app/profile/shared/photo_slot_tile.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_reorderable_grid_view/entities/reorderable_animation_config.dart';
 import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared embedded layout contract for ready and loading profile photo grids.
+/// How the grid of profile photos is laid out inside a page.
 ///
 /// The surrounding page owns system safe-area padding, so the nested grid must
 /// not inherit [MediaQuery.padding] through [GridView]'s default behavior.
@@ -28,7 +28,7 @@ abstract final class ProfilePhotoGridLayout {
 /// Slots are filled densely: a filled slot opens its photo, to change its
 /// words, replace it or delete it. The next empty slot shows a + icon and adds
 /// a photo; the remaining ones are inactive.
-class PhotoGrid extends StatefulWidget {
+class PhotoGrid extends StatefulWidget with CatchOutlinedField {
   const PhotoGrid({
     super.key,
     required this.profilePhotos,

@@ -1,13 +1,14 @@
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The longest invite link name the server takes.
 const int hostEventInviteLabelLimit = 80;
+
+enum _ShareField { invite }
 
 /// Sharing a saved event: its link with Copy and Share and, for an
 /// invite-only night, named invite links, one per place the host shares it,
@@ -21,21 +22,21 @@ class HostEventShareBody extends StatelessWidget {
     required this.link,
     required this.inviteOnly,
     required this.onCopy,
-    required this.onShare,
+    this.onPoster,
     this.linkError,
     this.codeMissing = false,
     this.inviteLinks,
     this.inviteLinksError,
     this.onRetry,
     this.newLabel = '',
-    this.labelController,
     this.onNewLabel,
     this.onCreate,
     this.onCopyInvite,
     this.onTurnOff,
-    this.pending = false,
-    this.shareError,
-    this.inviteError,
+    this.workingLinkIds = const {},
+    this.creating = false,
+    this.copyError,
+    this.inviteErrors = const {},
     this.createError,
   });
 
@@ -51,7 +52,10 @@ class HostEventShareBody extends StatelessWidget {
   /// invite links show.
   final bool inviteOnly;
   final VoidCallback onCopy;
-  final VoidCallback onShare;
+
+  /// Opens a poster whose QR opens the link, for walk-ins at the door; null
+  /// when they can't book with it.
+  final VoidCallback? onPoster;
 
   /// Named invite links, newest first; null while they are read.
   final List<EventInviteLink>? inviteLinks;
@@ -63,21 +67,22 @@ class HostEventShareBody extends StatelessWidget {
   final VoidCallback? onRetry;
   final String newLabel;
 
-  /// The new link's name field, which the screen clears after a create.
-  final TextEditingController? labelController;
   final ValueChanged<String>? onNewLabel;
   final VoidCallback? onCreate;
   final ValueChanged<EventInviteLink>? onCopyInvite;
   final ValueChanged<EventInviteLink>? onTurnOff;
 
-  /// An invite link command is on its way.
-  final bool pending;
+  /// The named links whose Copy or Turn off is on its way.
+  final Set<String> workingLinkIds;
 
-  /// Why the last command did not go through, each over what was pressed: Copy
-  /// or Share, the named link whose Copy or Turn off it was, and making a new
-  /// one.
-  final Object? shareError;
-  final ({String linkId, Object error})? inviteError;
+  /// The new link is being made.
+  final bool creating;
+
+  /// Why the last command did not go through, each over what was pressed: Copy,
+  /// the named links whose Copy or Turn off it was, by their ids, and making a
+  /// new one.
+  final Object? copyError;
+  final Map<String, Object> inviteErrors;
   final Object? createError;
 
   @override
@@ -85,131 +90,105 @@ class HostEventShareBody extends StatelessWidget {
     final l10n = context.l10n;
     final link = this.link;
     final inviteLinks = this.inviteLinks;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
+    return CatchPageBody.sections([
+      CatchSection(
+        footer: CatchText(
+          inviteOnly
+              ? l10n.hostEventsShareInviteLinkNote
+              : l10n.hostEventsShareLinkNote,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
         children: [
-          CatchSection(
-            title: inviteOnly
-                ? l10n.hostEventsShareInviteLinkTitle
-                : l10n.hostEventsShareLinkTitle,
-            kicker: inviteOnly
-                ? l10n.hostEventsShareInviteLinkNote
-                : l10n.hostEventsShareLinkNote,
-            children: [
-              if (link == null && linkError != null)
-                CatchLocalizedErrorBanner(
-                  linkError!,
-                  key: const ValueKey<String>('host-event-share-link-error'),
-                  context: AppErrorContext.event,
-                  onRetry: onRetry,
-                )
-              else if (codeMissing)
-                CatchText(
-                  l10n.hostEventsShareCodeMissing,
-                  key: const ValueKey<String>('host-event-share-code-missing'),
-                  tone: CatchTextTone.secondary,
-                )
-              else if (link == null)
-                const CatchLoadingIndicator()
-              else
-                CatchStack(
-                  children: [
-                    CatchText(
-                      link,
-                      key: const ValueKey<String>('host-event-share-link'),
-                      tone: CatchTextTone.secondary,
-                      maxLines: 2,
-                    ),
-                    if (shareError case final error?)
-                      CatchLocalizedErrorBanner(
-                        error,
-                        context: AppErrorContext.event,
-                      ),
-                    CatchStack(
-                      direction: CatchStackDirection.row,
-                      gap: CatchStackGap.g8,
-                      equal: true,
-                      children: [
-                        CatchButton(
-                          key: const ValueKey<String>('host-event-share-copy'),
-                          label: l10n.hostEventsShareCopy,
-                          leading: CatchIcon(CatchIcons.copy),
-                          fullWidth: true,
-                          onPressed: onCopy,
-                        ),
-                        CatchButton(
-                          key: const ValueKey<String>('host-event-share-share'),
-                          label: l10n.hostEventsShareShare,
-                          variant: CatchButtonVariant.secondary,
-                          leading: CatchIcon(CatchIcons.share),
-                          fullWidth: true,
-                          onPressed: onShare,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          if (inviteOnly)
-            CatchSection(
-              title: l10n.hostEventsShareNamedTitle,
-              kicker: l10n.hostEventsShareNamedNote,
-              empty: inviteLinks == null
+          if (copyError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          if (link == null && linkError != null)
+            CatchLocalizedErrorBanner(
+              linkError!,
+              key: const ValueKey<String>('host-event-share-link-error'),
+              context: AppErrorContext.event,
+              onRetry: onRetry,
+            )
+          else
+            CatchFactRow(
+              key: const ValueKey<String>('host-event-share-link'),
+              label: inviteOnly
+                  ? l10n.hostEventsShareInviteLinkTitle
+                  : l10n.hostEventsShareLinkTitle,
+              value: codeMissing ? l10n.hostEventsShareCodeMissing : link,
+              action: link == null
                   ? null
-                  : l10n.hostEventsShareNamedEmpty,
-              children: [
-                if (inviteLinks == null && inviteLinksError != null)
-                  CatchLocalizedErrorBanner(
-                    inviteLinksError!,
-                    key: const ValueKey<String>(
-                      'host-event-invite-links-error',
+                  : CatchRowEndAction(
+                      key: const ValueKey<String>('host-event-share-copy'),
+                      label: l10n.hostEventsShareCopyShort,
+                      onPressed: onCopy,
                     ),
-                    context: AppErrorContext.event,
-                    onRetry: onRetry,
-                  )
-                else if (inviteLinks == null)
-                  const CatchLoadingIndicator()
-                else
-                  for (final invite in inviteLinks) ...[
-                    if (inviteError case (
-                      :final linkId,
-                      :final error,
-                    ) when linkId == invite.id)
-                      CatchLocalizedErrorBanner(
-                        error,
-                        context: AppErrorContext.event,
-                      ),
-                    HostEventInviteLinkRow(
-                      key: ValueKey<String>('host-event-invite-${invite.id}'),
-                      invite: invite,
-                      pending: pending,
-                      onCopy: onCopyInvite,
-                      onTurnOff: onTurnOff,
-                    ),
-                  ],
-              ],
             ),
-          if (inviteOnly)
-            // One stack, not a list of rows: no line between the name and the
-            // button that makes the link. The field is a lane of its own.
-            CatchStack(
-              children: [
-                CatchFieldLanes.single(
-                  child: CatchField.input(
-                    key: const ValueKey<String>('host-event-invite-new-label'),
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostEventsShareNewLabel,
-                    placeholder: l10n.hostEventsShareNewPlaceholder,
-                    maxLength: hostEventInviteLabelLimit,
-                    controller: labelController,
-                    contractExemption:
-                        'A name the host gives an invite link; the create '
-                        'command validates it and stores no contact detail.',
-                    onChanged: onNewLabel,
+        ],
+      ),
+      if (onPoster case final onPoster?)
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-share-poster'),
+              title: l10n.hostCreateQrTitle,
+              support: l10n.hostCreateQrNote,
+              onTap: onPoster,
+            ),
+          ],
+        ),
+      if (inviteOnly)
+        CatchSection(
+          title: l10n.hostEventsShareNamedTitle,
+          footer: CatchText(
+            l10n.hostEventsShareNamedNote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          empty: inviteLinks == null ? null : l10n.hostEventsShareNamedEmpty,
+          more: inviteLinks == null && inviteLinksError == null
+              ? CatchSectionMore(
+                  label: l10n.hostEventsStillLoading,
+                  status: CatchButtonStatus.loading,
+                  onPressed: () {},
+                )
+              : null,
+          children: [
+            if (inviteLinks == null && inviteLinksError != null)
+              CatchLocalizedErrorBanner(
+                inviteLinksError!,
+                key: const ValueKey<String>('host-event-invite-links-error'),
+                context: AppErrorContext.event,
+                onRetry: onRetry,
+              )
+            else
+              for (final invite
+                  in inviteLinks ?? const <EventInviteLink>[]) ...[
+                if (inviteErrors[invite.id] case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
                   ),
+                HostEventInviteLinkRow(
+                  key: ValueKey<String>('host-event-invite-${invite.id}'),
+                  invite: invite,
+                  busy: workingLinkIds.contains(invite.id),
+                  onCopy: onCopyInvite,
+                  onTurnOff: onTurnOff,
                 ),
+              ],
+          ],
+        ),
+      if (inviteOnly)
+        CatchFormScope(
+          limits: const {
+            _ShareField.invite: CatchFieldLimits(
+              maxLength: hostEventInviteLabelLimit,
+            ),
+          },
+          child: CatchSection(
+            footer: CatchStack(
+              children: [
                 if (createError case final error?)
                   CatchLocalizedErrorBanner(
                     error,
@@ -219,70 +198,107 @@ class HostEventShareBody extends StatelessWidget {
                   key: const ValueKey<String>('host-event-invite-create'),
                   label: l10n.hostEventsShareCreate,
                   variant: CatchButtonVariant.secondary,
+                  status: creating
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
                   leading: CatchIcon(CatchIcons.add),
                   fullWidth: true,
-                  onPressed: pending || newLabel.trim().isEmpty
+                  onPressed: newLabel.trim().isEmpty || onCreate == null
                       ? null
                       : onCreate,
                 ),
               ],
             ),
-        ],
-      ),
-    );
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('host-event-invite-new-label'),
+                // No contract: a name for the host's own link, which the
+                // create command checks.
+                field: _ShareField.invite,
+                label: l10n.hostEventsShareNewLabel,
+                example: l10n.hostEventsShareNewPlaceholder,
+                value: newLabel,
+                onChanged: onNewLabel,
+              ),
+            ],
+          ),
+        ),
+    ]);
   }
 }
 
-/// One named invite link: its name and how many opened and booked through it
-/// (or that it is turned off). While it works the row ends in Copy, with Turn
-/// off as quiet text under the counts.
+/// One named invite link: its name and how many opened and booked through it,
+/// or that it is turned off. While it works it opens Copy and Turn off.
 class HostEventInviteLinkRow extends StatelessWidget {
   const HostEventInviteLinkRow({
     super.key,
     required this.invite,
-    required this.pending,
+    this.busy = false,
     this.onCopy,
     this.onTurnOff,
   });
 
   final EventInviteLink invite;
-  final bool pending;
+
+  /// Its own Copy or Turn off is on its way.
+  final bool busy;
   final ValueChanged<EventInviteLink>? onCopy;
   final ValueChanged<EventInviteLink>? onTurnOff;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final off = invite.isDisabled;
-    return CatchIndexRow(
+    final counts = l10n.hostEventsShareNamedCounts(
+      opened: invite.openCount,
+      booked: invite.confirmedCount,
+    );
+    if (invite.isDisabled) {
+      return CatchFactRow(
+        label: invite.label,
+        value: l10n.hostEventsShareNamedOff,
+      );
+    }
+    return CatchLinkRow(
       title: invite.label,
-      subtitle: off
-          ? l10n.hostEventsShareNamedOff
-          : l10n.hostEventsShareNamedCounts(
-              opened: invite.openCount,
-              booked: invite.confirmedCount,
-            ),
-      onTap: null,
-      density: CatchIndexRowSize.roomy,
-      end: off
-          ? const CatchRowEnd.none()
-          : CatchRowEnd.action(
-              key: ValueKey<String>('host-event-invite-copy-${invite.id}'),
-              label: l10n.hostEventsShareCopyShort,
-              onPressed: pending || onCopy == null
+      support: counts,
+      busy: busy,
+      onTap: () async {
+        final command = await showCatchBottomSheet<HostInviteLinkCommand>(
+          context: context,
+          builder: (context) => CatchSheet.sections(
+            const [],
+            title: invite.label,
+            subtitle: counts,
+            primary: CatchDockAction(
+              key: const ValueKey<String>('host-event-invite-copy'),
+              label: l10n.hostEventsShareCopyLink,
+              onPressed: onCopy == null
                   ? null
-                  : () => onCopy!(invite),
+                  : () => Navigator.of(context).pop(HostInviteLinkCommand.copy),
             ),
-      footer: off
-          ? null
-          : CatchButton(
-              key: ValueKey<String>('host-event-invite-off-${invite.id}'),
+            secondary: CatchDockAction(
+              key: const ValueKey<String>('host-event-invite-off'),
               label: l10n.hostEventsShareTurnOff,
-              variant: CatchButtonVariant.quiet,
-              onPressed: pending || onTurnOff == null
+              destructive: true,
+              onPressed: onTurnOff == null
                   ? null
-                  : () => onTurnOff!(invite),
+                  : () => Navigator.of(
+                      context,
+                    ).pop(HostInviteLinkCommand.turnOff),
             ),
+          ),
+        );
+        switch (command) {
+          case HostInviteLinkCommand.copy:
+            onCopy?.call(invite);
+          case HostInviteLinkCommand.turnOff:
+            onTurnOff?.call(invite);
+          case null:
+        }
+      },
     );
   }
 }
+
+/// What a host can do with a named invite link.
+enum HostInviteLinkCommand { copy, turnOff }

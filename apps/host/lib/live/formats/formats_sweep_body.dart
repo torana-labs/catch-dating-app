@@ -2,6 +2,8 @@ import 'package:catch_host_app/events/event_close_out_body.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +22,7 @@ class HostFormatsSweepBody extends StatelessWidget {
     required this.onCall,
     required this.onRetry,
     this.marking = const <String>{},
+    this.markErrors = const <String, Object>{},
     this.options = const <HostEventCloseOutOption, bool>{},
     this.onOption,
   });
@@ -36,6 +39,9 @@ class HostFormatsSweepBody extends StatelessWidget {
   /// Guests whose mark is on its way, by attendee.
   final Set<String> marking;
 
+  /// Why a guest's last mark was not saved, by attendee.
+  final Map<String, Object> markErrors;
+
   /// The after-the-night switches as the host has them now, saved or not.
   final Map<HostEventCloseOutOption, bool> options;
 
@@ -45,52 +51,34 @@ class HostFormatsSweepBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsSweepStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostFormatsSweepStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+    return CatchDataBody<HostFormatsSweepState>(
+      data: switch (state.status) {
+        HostFormatsSweepStatus.loading => const CatchData.loading(),
+        HostFormatsSweepStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostFormatsSweepFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsSweepStatus.ready:
-        break;
-    }
-    final crawl = state.kind == HostFormatsSweepKind.crawl;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+        ),
+        HostFormatsSweepStatus.ready => CatchData.ready(state),
+      },
+      sample: HostFormatsSweepState.sample,
+      sectionsBuilder: (state) {
+        final crawl = state.kind == HostFormatsSweepKind.crawl;
+        return [
           CatchStack(
-            gap: CatchStackGap.g8,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.baseline,
-                children: [
-                  CatchText(
-                    crawl
-                        ? l10n.hostFormatsSweepHomeCount(count: state.accounted)
-                        : l10n.hostFormatsSweepBackCount(
-                            count: state.accounted,
-                          ),
-                    variant: CatchTextVariant.displayTitle,
-                  ),
-                  Flexible(
-                    child: CatchText(
-                      l10n.hostFormatsSweepOfTotal(
-                        total: state.checkedIn,
-                        out: state.out.length,
-                      ),
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ),
-                ],
+              CatchText(
+                crawl
+                    ? l10n.hostFormatsSweepHomeCount(count: state.accounted)
+                    : l10n.hostFormatsSweepBackCount(count: state.accounted),
+                variant: CatchTextVariant.displayTitle,
+              ),
+              CatchText(
+                l10n.hostFormatsSweepOfTotal(total: state.checkedIn),
+                tone: CatchTextTone.secondary,
               ),
               CatchText(
                 state.finished
@@ -104,9 +92,17 @@ class HostFormatsSweepBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsSweepStillOut,
+            action: state.out.isEmpty
+                ? null
+                : CatchSectionAction.fact('${state.out.length}'),
             empty: l10n.hostFormatsSweepAllAccounted,
             children: [
-              for (final person in state.out)
+              for (final person in state.out) ...[
+                if (markErrors[person.attendeeId] case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
                 HostFormatsOutRow(
                   key: ValueKey<String>('formats-out-${person.attendeeId}'),
                   person: person,
@@ -115,6 +111,7 @@ class HostFormatsSweepBody extends StatelessWidget {
                   onAccounted: () => onAccounted(person),
                   onCall: onCall,
                 ),
+              ],
             ],
           ),
           if (onOption case final onOption?)
@@ -130,8 +127,8 @@ class HostFormatsSweepBody extends StatelessWidget {
                   ),
               ],
             ),
-        ],
-      ),
+        ];
+      },
     );
   }
 }
@@ -162,25 +159,22 @@ class HostFormatsOutRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final phone = person.phone;
-    return CatchIndexRow(
-      title: person.name,
-      subtitle: person.group,
-      onTap: null,
-      marker: CatchIndexRowTone.warning,
-      density: CatchIndexRowSize.roomy,
-      end: CatchRowEnd.action(
+    return CatchPersonRow(
+      name: person.name,
+      support: person.group,
+      action: CatchRowEndAction(
         key: ValueKey<String>('formats-out-mark-${person.attendeeId}'),
         label: crawl
             ? l10n.hostFormatsSweepMarkHome
             : l10n.hostFormatsSweepMarkBack,
-        onPressed: pending ? null : onAccounted,
+        busy: pending,
+        onPressed: onAccounted,
       ),
-      footer: phone == null
+      secondAction: phone == null
           ? null
-          : CatchButton(
+          : CatchRowEndAction(
               key: ValueKey<String>('formats-out-call-${person.attendeeId}'),
               label: l10n.hostFormatsSweepCall,
-              variant: CatchButtonVariant.quiet,
               onPressed: () => onCall(phone),
             ),
     );

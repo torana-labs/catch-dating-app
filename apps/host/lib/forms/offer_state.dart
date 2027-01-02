@@ -56,10 +56,13 @@ class HostOfferEvent {
 /// A person in the offer, by the id the action needs.
 @immutable
 class HostOfferPerson {
-  const HostOfferPerson({required this.id, required this.name});
+  const HostOfferPerson({required this.id, required this.name, this.link = ''});
 
   final String id;
   final String? name;
+
+  /// Their own payment link as typed so far.
+  final String link;
 }
 
 /// An offer made earlier for this event.
@@ -83,7 +86,6 @@ class HostOfferManual {
   const HostOfferManual({
     required this.status,
     this.reference,
-    this.failed = false,
     this.busy = false,
   });
 
@@ -91,7 +93,6 @@ class HostOfferManual {
 
   /// The reference the guest gave for their transfer.
   final String? reference;
-  final bool failed;
   final bool busy;
 }
 
@@ -101,7 +102,6 @@ class HostOfferAdmission {
   const HostOfferAdmission({
     required this.phase,
     this.blocker,
-    this.failed = false,
     this.busy = false,
     this.error,
   });
@@ -110,7 +110,6 @@ class HostOfferAdmission {
 
   /// Why the person cannot be let in, from the server.
   final String? blocker;
-  final bool failed;
   final bool busy;
 
   /// What went wrong with the last check or confirm, in the host's words.
@@ -192,7 +191,7 @@ class HostOfferState {
     this.selected,
     this.busy = false,
     this.canCancel = false,
-    this.failed = false,
+    this.error,
     this.stale = false,
     this.canRetry = false,
     this.recipientCount = 1,
@@ -201,6 +200,7 @@ class HostOfferState {
     this.issued = false,
     this.canChangeEvent = false,
     this.creatingEvent = false,
+    this.createError,
     this.canCreateEvent = true,
     this.canCloseExisting = false,
   });
@@ -235,7 +235,10 @@ class HostOfferState {
 
   /// Preparing can still be stopped.
   final bool canCancel;
-  final bool failed;
+
+  /// What went wrong with the last read or step.
+  final Object? error;
+  bool get failed => error != null;
 
   /// The answers changed under the offer; it starts again.
   final bool stale;
@@ -260,9 +263,20 @@ class HostOfferState {
   /// A new event is being made to offer.
   final bool creatingEvent;
 
+  /// Why the last try to make an event went nowhere.
+  final Object? createError;
+
   /// This person may make events for the organizer.
   final bool canCreateEvent;
 
   /// An open offer can go back to every offer made, for a selection.
   final bool canCloseExisting;
+
+  /// There is no event to choose from, so the page says only that.
+  bool get withoutEvents => events.isEmpty && event == null && !stale;
+
+  /// The events were asked for and none came, so there is nothing to send:
+  /// Try again or Create event is the page's one button.
+  bool get nothingToSend =>
+      withoutEvents && (failed || stage != HostOfferStage.loading && !busy);
 }

@@ -22,6 +22,17 @@ class OrganizerMomentEditScreen extends ConsumerStatefulWidget {
       _OrganizerMomentEditScreenState();
 }
 
+/// The texts of a message whose length the server limits.
+enum _MomentField { name, title }
+
+final _momentLimits = <Object, CatchFieldLimits>{
+  _MomentField.name:
+      CatchContractConstraints.upsertOrganizerMomentCallablePayloadName.limits,
+  _MomentField.title: CatchContractConstraints
+      .upsertOrganizerMomentCallablePayloadActionTitleTemplate
+      .limits,
+};
+
 class _OrganizerMomentEditScreenState
     extends ConsumerState<OrganizerMomentEditScreen>
     with FormDraftKeeping {
@@ -44,7 +55,6 @@ class _OrganizerMomentEditScreenState
 
   /// The duty a staff message goes to, by its stored name; null until picked.
   String? _audienceDuty;
-  late final TextEditingController _variables;
 
   /// The duty its attention item is for; null until picked.
   String? _actionDuty;
@@ -56,7 +66,7 @@ class _OrganizerMomentEditScreenState
   late OrganizerMomentTriggerKind _triggerKind;
   late OrganizerMomentSense _sense;
   late OrganizerMomentAudienceKind _audienceKind;
-  late bool _participantsSignedUp;
+  late MomentGuests _guests;
   late Set<OrganizerMomentRsvpState> _audienceRsvp;
   late bool _householdDedupe;
   late bool _travelTimeLead;
@@ -64,9 +74,13 @@ class _OrganizerMomentEditScreenState
   late OrganizerMomentActionKind _actionKind;
   late OrganizerMomentAttentionSeverity _severity;
 
+  /// One id for every try, so saving again after a lost answer finds the
+  /// message instead of making another.
+  late final String _momentId =
+      widget.initialMoment?.momentId ?? newPrivateEventRequestId();
+
   bool _busy = false;
   Object? _error;
-  VoidCallback? _retryError;
   String? _validation;
 
   @override
@@ -90,9 +104,9 @@ class _OrganizerMomentEditScreenState
     _triggerFunctionId = moment?.initiation.functionId;
     _sense = moment?.sense ?? OrganizerMomentSense.audience;
     _audienceKind =
-        moment?.audience.kind ?? OrganizerMomentAudienceKind.eventParticipants;
-    _participantsSignedUp =
-        moment?.audience.statuses.contains('signedUp') ?? true;
+        moment?.audience.kind ??
+        momentAudiences(widget.scope, _initiationKind).first;
+    _guests = MomentGuests.of(moment?.audience.statuses);
     _audienceFunctionId = moment?.audience.functionId;
     _audienceRsvp =
         (moment?.audience.rsvp ?? const [OrganizerMomentRsvpState.attending])
@@ -102,14 +116,11 @@ class _OrganizerMomentEditScreenState
     _rsvpPendingOnly = moment?.audience.rsvpPendingOnly ?? false;
     _audienceDuty = _duties.known(moment?.audience.duty);
     _audienceScopeIds = {...?moment?.audience.scopeIds};
-    _actionKind = moment?.action.kind ?? OrganizerMomentActionKind.push;
+    _actionKind = moment?.action.kind ?? _actions.first;
     _connectionId = moment?.action.connectionId;
     _templateId = ProgramMessageTemplate.fromKey(
       moment?.action.templateId,
     )?.key;
-    _variables = TextEditingController(
-      text: momentVariablesText(moment?.action.variables ?? const {}),
-    );
     _notificationType = moment?.action.notificationType;
     _actionDuty = _duties.known(moment?.action.duty);
     _severity =
@@ -124,11 +135,7 @@ class _OrganizerMomentEditScreenState
   }
 
   /// Every text of the message, by the name its draft has.
-  late final _texts = {
-    'name': _name,
-    'variables': _variables,
-    'titleTemplate': _titleTemplate,
-  };
+  late final _texts = {'name': _name, 'titleTemplate': _titleTemplate};
   late final Map<String, Object?> _saved;
 
   @override
@@ -136,18 +143,50 @@ class _OrganizerMomentEditScreenState
 
   @override
   void restoreDraft(Map<String, Object?> values) {
-    setState(() => _putBack(values));
+    setState(() {
+      _putBack(values);
+      _fit();
+    });
     showCatchNotice(context, context.l10n.hostDraftBack);
   }
 
   void _edit(VoidCallback change) {
-    setState(change);
+    setState(() {
+      change();
+      _fit();
+    });
     keepDraft();
+  }
+
+  /// What the message can do for who gets it now. What it was saved doing for
+  /// them stays on offer.
+  List<OrganizerMomentActionKind> get _actions => momentActions(
+    _audienceKind,
+    kept: switch (widget.initialMoment) {
+      final saved? when saved.audience.kind == _audienceKind =>
+        saved.action.kind,
+      _ => null,
+    },
+  );
+
+  /// Moves a choice the server would refuse beside the others to one it takes:
+  /// what starts a message limits who gets it, and who gets it limits what it
+  /// does.
+  void _fit() {
+    T fitting<T>(T now, List<T> allowed) =>
+        allowed.contains(now) ? now : allowed.first;
+    _initiationKind = fitting(_initiationKind, momentInitiations(widget.scope));
+    _audienceKind = fitting(
+      _audienceKind,
+      momentAudiences(widget.scope, _initiationKind),
+    );
+    _sense = fitting(_sense, momentSenses(_initiationKind, _audienceKind));
+    _actionKind = fitting(_actionKind, _actions);
   }
 
   @override
   void dispose() {
-    for (final controller in [_name, _variables, _titleTemplate]) {
+    for (final controller in [_name, _titleTemplate]) {
       controller.dispose();
     }
     super.dispose();
@@ -196,115 +235,114 @@ class _OrganizerMomentEditScreenState
             title: widget.initialMoment == null
                 ? l.hostMomentsNew
                 : l.hostMomentEdit,
-            back: CatchTopBarBack(onPressed: _busy ? () {} : widget.onCancel),
+            back: CatchTopBarBack(
+              onPressed: () {
+                if (!_busy) widget.onCancel();
+              },
+            ),
           ),
           dock: CatchDock(
+            header: switch ((_error, _validation)) {
+              (final error?, _) => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+              ),
+              (_, final message?) => CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: message,
+              ),
+              _ => null,
+            },
             primary: CatchDockAction(
               label: l.hostMomentSave,
               key: const ValueKey('moment-save'),
               loading: _busy,
-              onPressed: _busy ? null : _save,
+              onPressed: _save,
             ),
           ),
-          body: CatchPageBody.screen(
-            lane: CatchPageBodySize.reading,
+          // What is typed while it saves would be lost with the page.
+          body: AbsorbPointer(
+            absorbing: _busy,
             child: Form(
               key: _formKey,
-              child: CatchStack(
-                gap: CatchStackGap.section,
-                children: [
-                  if (_error case final error?)
-                    CatchLocalizedErrorState(
-                      error,
-                      context: AppErrorContext.event,
-                      mode: CatchErrorStateMode.compact,
-                      onRetry: _busy ? null : (_retryError ?? _save),
-                    ),
+              child: CatchFormScope(
+                limits: _momentLimits,
+                child: CatchPageBody.sections([
                   if (listsError ?? setupError case final error?)
-                    CatchLocalizedErrorState(
+                    CatchLocalizedErrorBanner(
                       error,
                       context: AppErrorContext.event,
-                      mode: CatchErrorStateMode.compact,
                       onRetry: () => ref.invalidate(
                         listsError == null
                             ? hostMessagingSetupProvider(organizerId!)
                             : organizerProgramDetailProvider(programId!),
                       ),
                     ),
-                  if (_validation case final message?)
-                    CatchText(
-                      message,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.danger,
-                    ),
                   CatchSection(
+                    dividers: CatchSectionPlacement.none,
                     children: [
-                      CatchField.input(
-                        copy: catchFieldCopy(l),
+                      CatchTextField(
                         key: const ValueKey('moment-name'),
-                        title: l.hostMomentName,
-                        contract: CatchContractConstraints
-                            .upsertOrganizerMomentCallablePayloadName,
-                        controller: _name,
-                        states: <WidgetState>{if (_busy) WidgetState.disabled},
+                        field: _MomentField.name,
+                        label: l.hostMomentName,
+                        value: _name.text,
+                        onChanged: (text) => setState(() => _name.text = text),
                       ),
                     ],
                   ),
                   CatchSection(
                     title: l.hostMomentWhen,
+                    dividers: CatchSectionPlacement.none,
                     children: [
-                      CatchField<OrganizerMomentInitiationKind>.select(
+                      CatchChoiceField<OrganizerMomentInitiationKind>(
                         key: const ValueKey('moment-initiation'),
-                        copy: catchFieldCopy(l),
-                        title: l.hostMomentInitiation,
-                        contract: CatchContractConstraints
-                            .upsertOrganizerMomentCallablePayloadInitiationKind,
-                        contractValueBuilder: (kind) => kind.name,
-                        values: OrganizerMomentInitiationKind.values,
-                        itemLabelBuilder: (kind) => _initiationLabel(l, kind),
+                        label: l.hostMomentInitiation,
                         value: _initiationKind,
-                        states: <WidgetState>{if (_busy) WidgetState.disabled},
-                        onChanged: (kind) {
-                          if (kind != null) {
-                            _edit(() => _initiationKind = kind);
-                          }
-                        },
+                        options: [
+                          for (final kind in momentInitiations(widget.scope))
+                            CatchSelectionMenuItem(
+                              value: kind,
+                              label: _initiationLabel(l, kind),
+                            ),
+                        ],
+                        onChanged: (picked) =>
+                            _edit(() => _initiationKind = picked!),
                       ),
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.scheduled)
-                        CatchField.nav(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentFireTime,
-                          body: _scheduledAt == null
-                              ? l.hostMomentFireTimeEmpty
-                              : AppTimeFormatters.dateTime(_scheduledAt!),
+                        CatchPickerField(
+                          key: const ValueKey('moment-schedule'),
+                          label: l.hostMomentFireTime,
+                          text: switch (_scheduledAt) {
+                            null => null,
+                            final at => AppTimeFormatters.dateTime(at),
+                          },
+                          placeholder: l.hostMomentFireTimeEmpty,
                           icon: CatchIcons.date,
-                          onTap: _busy ? null : _pickSchedule,
+                          onOpen: _pickSchedule,
                         ),
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.anchored) ...[
-                        CatchField<OrganizerMomentAnchorKind>.select(
+                        CatchChoiceField<OrganizerMomentAnchorKind>(
                           key: const ValueKey('moment-anchor'),
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentAnchor,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadInitiationAnchorKind,
-                          contractValueBuilder: (anchor) => anchor.name,
-                          values: momentAnchors(widget.scope, {
-                            _anchorKind,
-                            widget.initialMoment?.initiation.anchorKind,
-                          }),
-                          itemLabelBuilder: (anchor) =>
-                              _anchorLabel(l, anchor, widget.scope.kind),
+                          label: l.hostMomentAnchor,
                           value: _anchorKind,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onChanged: (anchor) {
-                            if (anchor != null) {
-                              _edit(() => _anchorKind = anchor);
-                            }
-                          },
+                          options: [
+                            for (final anchor in momentAnchors(widget.scope, {
+                              _anchorKind,
+                              widget.initialMoment?.initiation.anchorKind,
+                            }))
+                              CatchSelectionMenuItem(
+                                value: anchor,
+                                label: _anchorLabel(
+                                  l,
+                                  anchor,
+                                  widget.scope.kind,
+                                ),
+                              ),
+                          ],
+                          onChanged: (picked) =>
+                              _edit(() => _anchorKind = picked!),
                         ),
                         CatchChoiceField<int>(
                           key: const ValueKey('moment-offset'),
@@ -322,10 +360,8 @@ class _OrganizerMomentEditScreenState
                                     l.hostMomentOffsetNow,
                               ),
                           ],
-                          onChanged: _busy
-                              ? null
-                              : (minutes) =>
-                                    _edit(() => _offsetMinutes = minutes!),
+                          onChanged: (minutes) =>
+                              _edit(() => _offsetMinutes = minutes!),
                         ),
                         if (_functionAnchored)
                           CatchChoiceField<String>(
@@ -333,32 +369,26 @@ class _OrganizerMomentEditScreenState
                             label: l.hostMomentFunction,
                             value: _anchorFunctionId,
                             options: choices.functions(_anchorFunctionId),
-                            onChanged: _busy
-                                ? null
-                                : (id) => _edit(() => _anchorFunctionId = id),
+                            onChanged: (id) =>
+                                _edit(() => _anchorFunctionId = id),
                           ),
                       ],
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.triggered) ...[
-                        CatchField<OrganizerMomentTriggerKind>.select(
+                        CatchChoiceField<OrganizerMomentTriggerKind>(
                           key: const ValueKey('moment-trigger'),
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentTrigger,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadInitiationTriggerKind,
-                          contractValueBuilder: (trigger) => trigger.name,
-                          values: OrganizerMomentTriggerKind.values,
-                          itemLabelBuilder: (trigger) =>
-                              _triggerLabel(l, trigger),
+                          label: l.hostMomentTrigger,
                           value: _triggerKind,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onChanged: (trigger) {
-                            if (trigger != null) {
-                              _edit(() => _triggerKind = trigger);
-                            }
-                          },
+                          options: [
+                            for (final trigger
+                                in OrganizerMomentTriggerKind.values)
+                              CatchSelectionMenuItem(
+                                value: trigger,
+                                label: _triggerLabel(l, trigger),
+                              ),
+                          ],
+                          onChanged: (picked) =>
+                              _edit(() => _triggerKind = picked!),
                         ),
                         if (widget.scope.programId != null)
                           CatchChoiceField<String>(
@@ -367,51 +397,71 @@ class _OrganizerMomentEditScreenState
                             value: _triggerFunctionId,
                             options: choices.functions(_triggerFunctionId),
                             optional: true,
-                            onChanged: _busy
-                                ? null
-                                : (id) => _edit(() => _triggerFunctionId = id),
+                            onChanged: (id) =>
+                                _edit(() => _triggerFunctionId = id),
                           ),
                       ],
                     ],
                   ),
                   CatchSection(
                     title: l.hostMomentAudienceSection,
+                    dividers: CatchSectionPlacement.none,
                     children: [
-                      CatchField<OrganizerMomentSense>.select(
-                        copy: catchFieldCopy(l),
-                        title: l.hostMomentSense,
-                        contract: CatchContractConstraints
-                            .upsertOrganizerMomentCallablePayloadSense,
-                        contractValueBuilder: (sense) => sense.name,
-                        values: OrganizerMomentSense.values,
-                        itemLabelBuilder: (sense) => switch (sense) {
-                          OrganizerMomentSense.individual =>
-                            l.hostMomentSenseIndividual,
-                          OrganizerMomentSense.audience =>
-                            l.hostMomentSenseAudience,
-                        },
+                      CatchChoiceField<OrganizerMomentSense>(
+                        label: l.hostMomentSense,
                         value: _sense,
-                        states: <WidgetState>{if (_busy) WidgetState.disabled},
-                        onChanged: (sense) {
-                          if (sense != null) _edit(() => _sense = sense);
-                        },
+                        options: [
+                          for (final sense in momentSenses(
+                            _initiationKind,
+                            _audienceKind,
+                          ))
+                            CatchSelectionMenuItem(
+                              value: sense,
+                              label: switch (sense) {
+                                OrganizerMomentSense.individual =>
+                                  l.hostMomentSenseIndividual,
+                                OrganizerMomentSense.audience =>
+                                  l.hostMomentSenseAudience,
+                              },
+                            ),
+                        ],
+                        onChanged: (picked) => _edit(() => _sense = picked!),
                       ),
-                      CatchField<OrganizerMomentAudienceKind>.select(
-                        copy: catchFieldCopy(l),
-                        title: l.hostMomentAudience,
-                        contract: CatchContractConstraints
-                            .upsertOrganizerMomentCallablePayloadAudienceKind,
-                        contractValueBuilder: (kind) => kind.name,
-                        values: momentAudiences(widget.scope, {_audienceKind}),
-                        itemLabelBuilder: (kind) => _audienceLabel(l, kind),
+                      CatchChoiceField<OrganizerMomentAudienceKind>(
+                        key: const ValueKey('moment-audience'),
+                        label: l.hostMomentAudience,
                         value: _audienceKind,
-                        states: <WidgetState>{if (_busy) WidgetState.disabled},
-                        onChanged: (kind) {
-                          if (kind != null) {
-                            _edit(() => _audienceKind = kind);
-                          }
-                        },
+                        options: [
+                          for (final kind in momentAudiences(
+                            widget.scope,
+                            _initiationKind,
+                          ))
+                            CatchSelectionMenuItem(
+                              value: kind,
+                              label: _audienceLabel(l, kind),
+                            ),
+                        ],
+                        onChanged: (picked) =>
+                            _edit(() => _audienceKind = picked!),
                       ),
+                      if (_audienceKind ==
+                          OrganizerMomentAudienceKind.eventParticipants)
+                        CatchChoiceField<MomentGuests>(
+                          key: const ValueKey('moment-guests'),
+                          label: l.hostMomentGuests,
+                          value: _guests,
+                          options: [
+                            for (final guests in MomentGuests.values)
+                              CatchSelectionMenuItem(
+                                value: guests,
+                                label: guests.label(l),
+                              ),
+                          ],
+                          help: _guests == MomentGuests.notYet
+                              ? l.hostMomentGuestsNotYetHelp
+                              : null,
+                          onChanged: (picked) => _edit(() => _guests = picked!),
+                        ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
                         CatchChoiceField<String>(
@@ -419,9 +469,8 @@ class _OrganizerMomentEditScreenState
                           label: l.hostMomentFunction,
                           value: _audienceFunctionId,
                           options: choices.functions(_audienceFunctionId),
-                          onChanged: _busy
-                              ? null
-                              : (id) => _edit(() => _audienceFunctionId = id),
+                          onChanged: (id) =>
+                              _edit(() => _audienceFunctionId = id),
                         ),
                         CatchMultiChoiceField<OrganizerMomentRsvpState>(
                           key: const ValueKey('moment-audience-rsvp'),
@@ -439,28 +488,25 @@ class _OrganizerMomentEditScreenState
                                 },
                               ),
                           ],
-                          onChanged: _busy
-                              ? null
-                              : (states) => _edit(() => _audienceRsvp = states),
+                          onChanged: (states) =>
+                              _edit(() => _audienceRsvp = states),
                         ),
                       ],
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.staffDuty) ...[
-                        CatchField<String>.select(
-                          copy: catchFieldCopy(l),
+                        CatchChoiceField<String>(
                           key: const ValueKey('moment-audience-duty'),
-                          title: l.hostMomentDuty,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadAudienceDuty,
-                          contractValueBuilder: (duty) => duty,
-                          values: _duties.names,
-                          itemLabelBuilder: (duty) => _duties.label(l, duty),
+                          label: l.hostMomentDuty,
                           value: _audienceDuty,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onChanged: (duty) =>
-                              _edit(() => _audienceDuty = duty),
+                          options: [
+                            for (final duty in _duties.names)
+                              CatchSelectionMenuItem(
+                                value: duty,
+                                label: _duties.label(l, duty),
+                              ),
+                          ],
+                          onChanged: (picked) =>
+                              _edit(() => _audienceDuty = picked!),
                         ),
                         // Event staff hold a role for the whole event, so
                         // places narrow only a program's duties.
@@ -469,90 +515,70 @@ class _OrganizerMomentEditScreenState
                             key: const ValueKey('moment-audience-scopes'),
                             label: l.hostMomentPlaces,
                             placeholder: l.hostMomentPlacesAll,
-                            help: _audienceScopeIds.isEmpty
+                            // A longer list says it in its box.
+                            help:
+                                _audienceScopeIds.isEmpty &&
+                                    places.length <=
+                                        CatchMultiChoiceField.inViewUpTo
                                 ? l.hostMomentPlacesAll
                                 : null,
                             optional: true,
                             values: _audienceScopeIds,
                             options: places,
-                            onChanged: _busy
-                                ? null
-                                : (ids) => _edit(() => _audienceScopeIds = ids),
+                            onChanged: (ids) =>
+                                _edit(() => _audienceScopeIds = ids),
                           ),
                       ],
                     ],
                   ),
                   // Switches read as rows, so they stand apart from the fields.
-                  if (_audienceKind != OrganizerMomentAudienceKind.staffDuty &&
-                      _audienceKind != OrganizerMomentAudienceKind.subject)
+                  if (_audienceKind ==
+                          OrganizerMomentAudienceKind.functionGuests ||
+                      _audienceKind == OrganizerMomentAudienceKind.households)
                     CatchSection(
                       children: [
                         if (_audienceKind ==
-                            OrganizerMomentAudienceKind.eventParticipants)
-                          CatchField.toggle(
-                            copy: catchFieldCopy(l),
-                            title: l.hostMomentSignedUpOnly,
-                            contractExemption:
-                                'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
-                            value: _participantsSignedUp,
-                            onChanged: _busy
-                                ? null
-                                : (v) => _edit(() => _participantsSignedUp = v),
-                          ),
-                        if (_audienceKind ==
                             OrganizerMomentAudienceKind.functionGuests) ...[
-                          CatchField.toggle(
-                            copy: catchFieldCopy(l),
+                          CatchSettingRow(
                             title: l.hostMomentHouseholdDedupe,
-                            contract: CatchContractConstraints
-                                .upsertOrganizerMomentCallablePayloadAudienceHouseholdDedupe,
                             value: _householdDedupe,
-                            onChanged: _busy
-                                ? null
-                                : (v) => _edit(() => _householdDedupe = v),
+                            onChanged: (on) =>
+                                _edit(() => _householdDedupe = on),
                           ),
-                          CatchField.toggle(
-                            copy: catchFieldCopy(l),
+                          CatchSettingRow(
                             key: const ValueKey('moment-audience-travel-lead'),
                             title: l.hostMomentTravelTimeLead,
-                            contract: CatchContractConstraints
-                                .upsertOrganizerMomentCallablePayloadAudienceTravelTimeLead,
                             value: _travelTimeLead,
-                            onChanged: _busy
-                                ? null
-                                : (v) => _edit(() => _travelTimeLead = v),
+                            onChanged: (on) =>
+                                _edit(() => _travelTimeLead = on),
                           ),
                         ],
                         if (_audienceKind ==
                             OrganizerMomentAudienceKind.households)
-                          CatchField.toggle(
-                            copy: catchFieldCopy(l),
+                          CatchSettingRow(
                             title: l.hostMomentRsvpPendingOnly,
-                            contract: CatchContractConstraints
-                                .upsertOrganizerMomentCallablePayloadAudienceRsvpPendingOnly,
                             value: _rsvpPendingOnly,
-                            onChanged: _busy
-                                ? null
-                                : (v) => _edit(() => _rsvpPendingOnly = v),
+                            onChanged: (on) =>
+                                _edit(() => _rsvpPendingOnly = on),
                           ),
                       ],
                     ),
                   CatchSection(
                     title: l.hostMomentActionSection,
+                    dividers: CatchSectionPlacement.none,
                     children: [
-                      CatchField<OrganizerMomentActionKind>.select(
-                        copy: catchFieldCopy(l),
-                        title: l.hostMomentAction,
-                        contract: CatchContractConstraints
-                            .upsertOrganizerMomentCallablePayloadActionKind,
-                        contractValueBuilder: (kind) => kind.name,
-                        values: momentActions(widget.scope, {_actionKind}),
-                        itemLabelBuilder: (kind) => _actionLabel(l, kind),
+                      CatchChoiceField<OrganizerMomentActionKind>(
+                        label: l.hostMomentAction,
                         value: _actionKind,
-                        states: <WidgetState>{if (_busy) WidgetState.disabled},
-                        onChanged: (kind) {
-                          if (kind != null) _edit(() => _actionKind = kind);
-                        },
+                        options: [
+                          for (final kind in _actions)
+                            CatchSelectionMenuItem(
+                              value: kind,
+                              label: _actionLabel(l, kind),
+                            ),
+                        ],
+                        onChanged: (picked) =>
+                            _edit(() => _actionKind = picked!),
                       ),
                       if (_actionKind ==
                           OrganizerMomentActionKind.sendTemplate) ...[
@@ -566,30 +592,14 @@ class _OrganizerMomentEditScreenState
                                   choices.setup?.connection == null
                               ? l.hostProgramMessageNoSender
                               : null,
-                          onChanged: _busy
-                              ? null
-                              : (id) => _edit(() => _connectionId = id),
+                          onChanged: (id) => _edit(() => _connectionId = id),
                         ),
                         CatchChoiceField<String>(
                           key: const ValueKey('moment-template'),
                           label: l.hostMomentTemplate,
                           value: _templateId,
                           options: choices.templates,
-                          onChanged: _busy
-                              ? null
-                              : (id) => _edit(() => _templateId = id),
-                        ),
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
-                          key: const ValueKey('moment-variables'),
-                          title: l.hostMomentVariables,
-                          contractExemption:
-                              'Template substitutions; one key=value pair per line.',
-                          controller: _variables,
-                          minLines: 2,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
+                          onChanged: (id) => _edit(() => _templateId = id),
                         ),
                       ],
                       if (_actionKind == OrganizerMomentActionKind.push) ...[
@@ -609,68 +619,59 @@ class _OrganizerMomentEditScreenState
                               setting: kind.settingLabel(l),
                             ),
                           },
-                          onChanged: _busy
-                              ? null
-                              : (kind) => _edit(() => _notificationType = kind),
+                          onChanged: (kind) =>
+                              _edit(() => _notificationType = kind),
                         ),
                       ],
                       if (_actionKind ==
                           OrganizerMomentActionKind.staffAttention) ...[
-                        CatchField<String>.select(
-                          copy: catchFieldCopy(l),
+                        CatchChoiceField<String>(
                           key: const ValueKey('moment-action-duty'),
-                          title: l.hostMomentDuty,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadActionDuty,
-                          contractValueBuilder: (duty) => duty,
-                          values: _duties.names,
-                          itemLabelBuilder: (duty) => _duties.label(l, duty),
+                          label: l.hostMomentDuty,
                           value: _actionDuty,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onChanged: (duty) => _edit(() => _actionDuty = duty),
+                          options: [
+                            for (final duty in _duties.names)
+                              CatchSelectionMenuItem(
+                                value: duty,
+                                label: _duties.label(l, duty),
+                              ),
+                          ],
+                          onChanged: (picked) =>
+                              _edit(() => _actionDuty = picked!),
                         ),
-                        CatchField<OrganizerMomentAttentionSeverity>.select(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentSeverity,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadActionSeverity,
-                          contractValueBuilder: (severity) => severity.name,
-                          values: OrganizerMomentAttentionSeverity.values,
-                          itemLabelBuilder: (severity) => switch (severity) {
-                            OrganizerMomentAttentionSeverity.info =>
-                              l.hostMomentSeverityInfo,
-                            OrganizerMomentAttentionSeverity.warning =>
-                              l.hostMomentSeverityWarning,
-                            OrganizerMomentAttentionSeverity.urgent =>
-                              l.hostMomentSeverityUrgent,
-                          },
+                        CatchChoiceField<OrganizerMomentAttentionSeverity>(
+                          label: l.hostMomentSeverity,
                           value: _severity,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onChanged: (severity) {
-                            if (severity != null) {
-                              _edit(() => _severity = severity);
-                            }
-                          },
+                          options: [
+                            for (final severity
+                                in OrganizerMomentAttentionSeverity.values)
+                              CatchSelectionMenuItem(
+                                value: severity,
+                                label: switch (severity) {
+                                  OrganizerMomentAttentionSeverity.info =>
+                                    l.hostMomentSeverityInfo,
+                                  OrganizerMomentAttentionSeverity.warning =>
+                                    l.hostMomentSeverityWarning,
+                                  OrganizerMomentAttentionSeverity.urgent =>
+                                    l.hostMomentSeverityUrgent,
+                                },
+                              ),
+                          ],
+                          onChanged: (picked) =>
+                              _edit(() => _severity = picked!),
                         ),
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
+                        CatchTextField(
                           key: const ValueKey('moment-title-template'),
-                          title: l.hostMomentTitleTemplate,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadActionTitleTemplate,
-                          controller: _titleTemplate,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
+                          field: _MomentField.title,
+                          label: l.hostMomentTitleTemplate,
+                          value: _titleTemplate.text,
+                          onChanged: (text) =>
+                              setState(() => _titleTemplate.text = text),
                         ),
                       ],
                     ],
                   ),
-                ],
+                ], lane: CatchPageBodySize.reading),
               ),
             ),
           ),
@@ -682,7 +683,6 @@ class _OrganizerMomentEditScreenState
   Future<void> _pickSchedule() async {
     final now = DateTime.now();
     final date = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: _scheduledAt ?? now.add(const Duration(hours: 1)),
       firstDate: now.subtract(const Duration(days: 365)),
@@ -690,7 +690,6 @@ class _OrganizerMomentEditScreenState
     );
     if (!mounted || date == null) return;
     final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
     );
@@ -727,6 +726,10 @@ class _OrganizerMomentEditScreenState
       return l.hostMomentDutyRequired;
     }
     if (_actionKind == OrganizerMomentActionKind.staffAttention &&
+        _titleTemplate.text.trim().isEmpty) {
+      return l.hostMomentTitleRequired;
+    }
+    if (_actionKind == OrganizerMomentActionKind.staffAttention &&
         _actionDuty == null) {
       return l.hostMomentDutyRequired;
     }
@@ -746,9 +749,13 @@ class _OrganizerMomentEditScreenState
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final invalid = _validate();
     if (invalid != null) {
-      setState(() => _validation = invalid);
+      setState(() {
+        _error = null;
+        _validation = invalid;
+      });
       return;
     }
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _error = null;
@@ -760,7 +767,7 @@ class _OrganizerMomentEditScreenState
       await ref
           .read(organizerMomentsControllerProvider(widget.scope).notifier)
           .save(
-            momentId: widget.initialMoment?.momentId,
+            momentId: _momentId,
             name: _name.text.trim(),
             initiation: _buildInitiation(),
             sense: _sense,
@@ -771,10 +778,7 @@ class _OrganizerMomentEditScreenState
       if (mounted) widget.onSaved();
     } on Object catch (error) {
       if (mounted) {
-        setState(() {
-          _error = error;
-          _retryError = _save;
-        });
+        setState(() => _error = error);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -17,18 +17,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatar',
     contractId: 'catch.person_avatar',
-    states: const [
-      'photo',
-      'fallback-initials',
-      'ring',
-      'status-dot',
-      'obscured',
-      'square',
-      'count',
-      'monogram',
-      'monogram-display',
-      'editable',
-    ],
+    states: const ['photo', 'fallback-initials', 'ring', 'square', 'editable'],
     children: [
       const WidgetbookContractStateCard(
         label: 'photo',
@@ -51,51 +40,12 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           borderColor: t.primary,
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'status-dot',
-        child: CatchAvatar(
-          size: 56,
-          name: 'Noor Khan',
-          status: CatchAvatarStatus.online,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'obscured',
-        child: CatchAvatar(size: 56, name: 'Private guest', obscured: true),
-      ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'square',
-        child: CatchAvatar(
-          size: 56,
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xl,
           name: 'Host team',
           variant: CatchAvatarVariant.square,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'count',
-        child: CatchAvatar.count(
-          countLabelBuilder: ((count) => '+$count'),
-          size: 48,
-          count: 19,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram',
-        child: CatchAvatar.monogram(
-          size: 36,
-          name: 'Riya S.',
-          ground: CatchBandGround.pink,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram-display',
-        child: CatchAvatar.monogram(
-          size: 88,
-          name: 'Driftwood Bay Runners',
-          initials: 'DB',
-          ground: CatchBandGround.coral,
-          borderWidth: WidgetbookPreviewLayout.displayAvatarBorderWidth,
-          borderColor: CatchTokens.editorialWhite,
         ),
       ),
       WidgetbookContractStateCard(
@@ -123,13 +73,7 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatarViewport',
     contractId: 'catch.person_avatar.shell',
-    states: const [
-      'circle',
-      'square',
-      'label-fit',
-      'obscured-circle',
-      'obscured-square',
-    ],
+    states: const ['circle', 'square', 'label-fit'],
     children: [
       WidgetbookContractStateCard(
         label: 'circle',
@@ -152,28 +96,16 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
           size: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: Text(
             '+199',
-            style: CatchTextStyles.avatarCount(
+            style: CatchTextStyles.avatarMonogram(
               context,
               size:
                   WidgetbookPreviewLayout.avatarPreviewExtent *
-                  CatchLayout.avatarCountFontScale,
+                  CatchLayout.personAvatarInitialsScale,
               color: t.ink2,
             ),
           ),
         ),
       ),
-      for (final variant in CatchAvatarVariant.values)
-        WidgetbookContractStateCard(
-          label: 'obscured-${variant.name}',
-          child: CatchAvatarViewport.obscured(
-            size: 56,
-            variant: variant,
-            child: const CatchAvatarInitialsSurface(
-              name: 'Private guest',
-              size: 56,
-            ),
-          ),
-        ),
     ],
   );
 }
@@ -187,24 +119,13 @@ Widget catchAvatarInitialsSurfaceContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatarInitialsSurface',
     contractId: 'catch.person_avatar.initials',
-    states: const ['derived', 'explicit', 'empty'],
+    states: const ['derived', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'derived',
         child: SizedBox.square(
           dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: CatchAvatarInitialsSurface(name: 'Aanya Rao', size: 56),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'explicit',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
-          child: CatchAvatarInitialsSurface(
-            name: 'Host team',
-            initials: 'HT',
-            size: 56,
-          ),
         ),
       ),
       WidgetbookContractStateCard(

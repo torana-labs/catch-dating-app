@@ -1,3 +1,4 @@
+import {dayKey} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
@@ -25,9 +26,9 @@ const key = ["admin", "settings", "founding-places"] as const;
 export interface FoundingPlacesDraft {
   /** Null until a city is chosen. */
   marketId: string | null;
-  places: string;
-  /** "2027-01-31", or "" for no end date. */
-  endDate: string;
+  places: number | null;
+  /** "2027-01-31", or null for no end date. */
+  endDate: string | null;
   reason: string;
 }
 
@@ -135,17 +136,17 @@ export function useFoundingPlacesController({canManage, onNotice}: {
 
 function newEditor(data: FoundingOffers): FoundingPlacesEditor {
   return {offer: null, problems: {}, saveError: null, draft: {marketId: null,
-    places: String(data.defaultCap), endDate: "", reason: ""}};
+    places: data.defaultCap, endDate: null, reason: ""}};
 }
 
 function draftFrom(offer: FoundingOffer): FoundingPlacesDraft {
-  return {marketId: offer.marketId, places: String(offer.cap),
+  return {marketId: offer.marketId, places: offer.cap,
     endDate: endDateOf(offer), reason: ""};
 }
 
-function endDateOf(offer: FoundingOffer): string {
-  return offer.endsAtMillis === null ? "" :
-    dateInZone(offer.endsAtMillis, foundingTimeZone(offer.marketId));
+function endDateOf(offer: FoundingOffer): string | null {
+  return offer.endsAtMillis === null ? null :
+    dayKey(offer.endsAtMillis, foundingTimeZone(offer.marketId));
 }
 
 function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
@@ -154,11 +155,10 @@ function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
   } {
   const problems: FoundingPlacesEditor["problems"] = {};
   const {marketId} = draft;
-  const places = draft.places.trim();
-  const cap = /^\d+$/u.test(places) ? Number(places) : Number.NaN;
+  const cap = draft.places ?? 0;
   const reason = draft.reason.trim();
   // An untouched date keeps its exact stored moment.
-  const endsAtMillis = draft.endDate === "" || marketId === null ? null :
+  const endsAtMillis = draft.endDate === null || marketId === null ? null :
     offer && draft.endDate === endDateOf(offer) ? offer.endsAtMillis :
       endOfDayMillis(draft.endDate, foundingTimeZone(marketId));
   if (marketId === null) problems.marketId = "Choose a city.";
@@ -167,9 +167,6 @@ function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
   } else if (cap < taken) {
     problems.places = `${taken} ${taken === 1 ? "place is" : "places are"} ` +
       "already taken, so this can't be lower.";
-  }
-  if (endsAtMillis !== null && !(endsAtMillis > 0)) {
-    problems.endDate = "Enter a valid date.";
   }
   if (reason.length < minReason || reason.length > foundingReasonMaxLength) {
     problems.reason =
@@ -187,13 +184,10 @@ export function foundingTimeZone(marketId: string): string {
     ?.timeZone ?? "UTC";
 }
 
-/** "2027-01-31" for an instant in a time zone. */
-function dateInZone(millis: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-US", {timeZone, year: "numeric",
-    month: "2-digit", day: "2-digit"}).formatToParts(millis);
-  const part = (type: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
+/** "India Time": how a person names a zone, for the line that says when a day ends. */
+export function foundingZoneName(timeZone: string): string | undefined {
+  return new Intl.DateTimeFormat("en-US", {timeZone, timeZoneName: "longGeneric"}).formatToParts(0)
+    .find((part) => part.type === "timeZoneName")?.value;
 }
 
 /** The last millisecond of a day in a time zone; NaN for a date that isn't one. */

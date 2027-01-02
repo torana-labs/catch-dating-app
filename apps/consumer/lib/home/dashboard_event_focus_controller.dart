@@ -9,8 +9,8 @@ class DashboardEventFocusController {
 
   final WidgetRef ref;
 
-  static final Mutation<void> selfCheckInMutation =
-      EventBookingController.selfCheckInMutation;
+  static Mutation<void> selfCheckInMutation(String eventId) =>
+      EventBookingController.selfCheckInMutation(eventId);
 
   Future<void> selfCheckIn(
     MutationTransaction tx,

@@ -57,6 +57,7 @@ HostMembership _prepaid({
   ),
 );
 
+const _anotherId = 'another-membership';
 const _renewKey = ValueKey('host-membership-renew-$testMembershipId');
 const _checkKey = ValueKey('host-membership-renew-check-$testMembershipId');
 const _opensKey = ValueKey('host-membership-renew-opens-$testMembershipId');
@@ -83,6 +84,7 @@ class _Functions extends Fake implements FirebaseFunctions {
 
   @override
   HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) {
+    if (name == 'manageMyHostMembership') return _Refusing();
     expect(name, 'manageHostMembershipCheckout');
     return _Callable(this);
   }
@@ -102,6 +104,13 @@ class _Callable extends Fake implements HttpsCallable {
         : _functions.refresh!();
     return _Result<T>(answer as T);
   }
+}
+
+/// Refuses every pause, resume and cancel.
+class _Refusing extends Fake implements HttpsCallable {
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
+      throw FirebaseFunctionsException(code: 'internal', message: 'refused');
 }
 
 class _Result<T> extends Fake implements HttpsCallableResult<T> {
@@ -206,7 +215,9 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: MyMembershipsState.from(memberships: [membership]),
+            data: CatchData.ready(
+              MyMembershipsState.from(memberships: [membership]),
+            ),
             now: testNow,
             onAction: (_, _) {},
             renewal: renewal,
@@ -291,6 +302,19 @@ void main() {
       }
     });
 
+    testWidgets('only one payment page is prepared at a time', (tester) async {
+      await pumpList(
+        tester,
+        _prepaid(periodEnd: testNow.add(const Duration(days: 2))),
+        renewal: const (
+          membershipId: _anotherId,
+          checkout: null,
+          pending: MembershipRenewalStep.start,
+        ),
+      );
+      expect(_button(tester, _renewKey).onPressed, isNull);
+    });
+
     testWidgets('no renew for a subscription member', (tester) async {
       for (final membership in [
         testMembership(),
@@ -310,6 +334,7 @@ void main() {
       WidgetTester tester, {
       required Object? Function() prepare,
       Object? Function()? refresh,
+      Map<String, Object?>? another,
     }) async {
       final db = FakeFirebaseFirestore();
       await db
@@ -321,6 +346,9 @@ void main() {
               interval: 'annual',
             ),
           );
+      if (another != null) {
+        await db.collection('hostMemberships').doc(_anotherId).set(another);
+      }
       final functions = _Functions(prepare: prepare, refresh: refresh);
       final opened = <Uri>[];
       await tester.pumpWidget(
@@ -403,6 +431,42 @@ void main() {
       expect(find.byType(CatchNotice), findsOneWidget);
       expect(find.byKey(_pendingKey), findsNothing);
       expect(_button(tester, _renewKey).onPressed, isNotNull);
+    });
+
+    testWidgets('a failure stands with the membership it is about', (
+      tester,
+    ) async {
+      await pumpBody(
+        tester,
+        prepare: () => throw FirebaseFunctionsException(
+          code: 'internal',
+          message: 'refused',
+        ),
+        another: _prepaidMap(
+          periodEnd: DateTime.now().add(const Duration(days: 1)),
+          status: 'canceling',
+          cancelAtPeriodEnd: true,
+          atPeriodEnd: 'expire',
+        ),
+      );
+      const resume = ValueKey('host-membership-resume-$_anotherId');
+      for (final (button, id) in [
+        (_renewKey, testMembershipId),
+        (resume, _anotherId),
+      ]) {
+        await tester.ensureVisible(find.byKey(button));
+        await tester.tap(find.byKey(button));
+        await pumpFeatureUi(tester);
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('host-membership-$id')),
+            matching: find.byType(CatchNotice),
+          ),
+          findsOneWidget,
+        );
+      }
+      // The first keeps its own failure while the second has one too.
+      expect(find.byType(CatchNotice), findsNWidgets(2));
     });
   });
 }

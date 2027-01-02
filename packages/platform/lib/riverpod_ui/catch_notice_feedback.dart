@@ -4,7 +4,6 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 int _feedbackSequence = 0;
@@ -36,9 +35,11 @@ void showCatchNotice(
 }
 
 /// Publishes a localized transient failure and preserves an explicit retry.
+/// Its [title] says what failed, such as "Your answer wasn’t saved".
 void showCatchNoticeError(
   BuildContext context,
   Object error, {
+  String? title,
   AppErrorContext errorContext = AppErrorContext.generic,
   VoidCallback? onRetry,
   String? dedupeKey,
@@ -58,10 +59,12 @@ void showCatchNoticeError(
           id: 'feedback.${_feedbackSequence++}',
           // With nothing under the title and no button, the title is the whole
           // sentence.
-          title: descriptor.detail == null && retry == null
-              ? descriptor.message
-              : descriptor.title,
-          message: descriptor.detail,
+          title:
+              title ??
+              (descriptor.detail == null && retry == null
+                  ? descriptor.message
+                  : descriptor.title),
+          message: title == null ? descriptor.detail : descriptor.message,
           icon: descriptor.icon,
           tone: CatchNoticeTone.danger,
           actionLabel: retry == null ? null : descriptor.retryLabel,
@@ -69,25 +72,4 @@ void showCatchNoticeError(
           dedupeKey: errorDedupeKey,
         ),
       );
-}
-
-/// Subscribe during the Consumer build branch that owns these mutations.
-/// Existing failures are never replayed after rebuilds.
-void listenToCatchMutationErrors(
-  BuildContext context,
-  WidgetRef ref, {
-  required List<Mutation<dynamic>> mutations,
-  AppErrorContext errorContext = AppErrorContext.generic,
-}) {
-  for (final mutation in mutations.toSet()) {
-    ref.listen(mutation, (previous, current) {
-      if (previous?.isPending == true && current is MutationError) {
-        showCatchNoticeError(
-          context,
-          writeFailure(current.error),
-          errorContext: errorContext,
-        );
-      }
-    });
-  }
 }

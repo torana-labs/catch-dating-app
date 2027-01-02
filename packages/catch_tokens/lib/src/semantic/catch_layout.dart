@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
+import 'package:catch_tokens/src/components/catch_button_tokens.dart';
 import 'package:catch_tokens/src/components/catch_field_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
@@ -37,20 +38,11 @@ abstract final class CatchLayout {
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double personAvatarInitialsScale = 0.34;
-  static const double avatarCountFontScale = 0.30;
-  static const double avatarObscuringBlurSigma = 3.5;
-  static const double avatarObscuringScale = 1.16;
   // A label rectangle stays inside the circular frame, including its corners.
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
-  static const double distanceRingLabelOverhang = 10.0;
-  static const double distanceRingLabelHorizontal = 9.0;
-  static const double fieldRowVerticalPadding =
-      CatchFieldTokens.rowVerticalPadding;
   static const double fieldRowTextLaneInset = CatchFieldTokens.textLaneInset;
-  static const double fieldTrailingValueMaxWidth =
-      CatchFieldTokens.trailingValueMaxWidth;
   static const double searchFieldIconSize = 15.0;
   static const double searchFieldIconGap = 10.0;
   static const double searchFieldClearSize = 32.0;
@@ -105,7 +97,6 @@ abstract final class CatchLayout {
 
   static double actionMenuAlignmentXFor(double menuWidth) =>
       -(menuWidth - iconButtonSize);
-  static const double avatarStatusDotExtent = 9.0;
 
   /// The pencil on an avatar that changes its picture, and how far it hangs
   /// over the corner.
@@ -140,9 +131,6 @@ abstract final class CatchLayout {
   /// A card floating over a map keeps a phone's width, so the map leads.
   static const double mapCardMaxWidth = 380.0;
   static const double noticeIconExtent = CatchSpacing.s9;
-
-  /// Available strip width (after page gutters) needed for inline actions.
-  static const double statusStripInlineMinWidth = 320;
   static const double otpDigitHeight = CatchSpacing.s16;
   static const double otpDigitGap = CatchSpacing.micro10;
   static const double otpCaretWidth = 2.0;
@@ -166,12 +154,7 @@ abstract final class CatchLayout {
   /// button in view while the rest scrolls. Under it, as on a phone held
   /// sideways with the keyboard open, the button scrolls with the rest.
   static const double sheetPinnedFooterMinHeight = 240.0;
-  static const double sheetHeaderGap = CatchSpacing.s3;
-  static const double sheetGlyphTileSize = CatchSpacing.s11;
-  static const double sheetGlyphIconSize = 22.0;
   static const double sheetViewportMaxHeightFraction = 0.9;
-  static const double skeletonCardHeight = 120.0;
-  static const double skeletonTextHeight = CatchIconSize.sm;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;
@@ -208,11 +191,11 @@ abstract final class CatchLayout {
       tabBarExtent + tabBarDragCancelSlop;
   static const double workspaceDirectoryWidth = 360.0;
 
-  /// Leading glyph plus its readable separation inside an option label.
-  static double get optionGroupIconSlotExtent =>
-      CatchIconSize.sm + CatchSpacing.s2;
   static const double topBarHeight = 56.0;
-  static const double topBarTrailingMaxRatio = 0.58;
+
+  /// A chip inside its outline: with it, as tall as a button of a row of tools.
+  static const double chipContentMinHeight =
+      CatchButtonTokens.rowHeight - CatchStroke.hairline * 2;
 
   /// The label line, and the bar, at the label's capped text scale: larger
   /// text grows them instead of spilling out.
@@ -261,8 +244,36 @@ abstract final class CatchLayout {
   static const int richShareCardMaxTags = 3;
   static const double eventTicketDividerHeight = 20.0;
   static const double ticketNotchRadius = 10.0;
+  static const double ticketPerforationInset =
+      ticketNotchRadius + CatchSpacing.s2;
 
-  static const double skeletonTextShortWidth = 64.0;
-  static const double skeletonTextTitleWidth = 132.0;
   static const double profilePhotoEditorBoundaryMargin = 160.0;
+
+  /// The format's glyph in the corner of a cover with no photo.
+  static const double activityCoverGlyphExtent = 132.0;
+
+  /// The date tile that leads an event's row.
+  static const double dateTileWidth = 56.0;
+
+  /// A stat tile's least height, so a row of them lines up.
+  static const double metricTileMinHeight = 118.0;
+
+  /// The widest a centered sentence runs before it is hard to read.
+  static const double stateMessageMaxWidth = 420.0;
+
+  /// The tile behind a lone icon, and the icon in it.
+  static const double iconTileExtent = 42.0;
+  static const double iconTileGlyphExtent = 21.0;
+
+  /// The widest a place's name runs on a map.
+  static const double mapMarkerLabelMaxWidth = 160.0;
+
+  /// An editor's step list, the system's default `--pane-steps`.
+  static const double editorStepsWidth = 200.0;
+
+  /// The track of Apple's own switch.
+  static const double appleSwitchTrackWidth = 51.0;
+
+  /// The chevron at a row's end once its clear space is trimmed.
+  static const double disclosureWidth = 13.0;
 }

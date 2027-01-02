@@ -56,8 +56,8 @@ const approvedAlways = [
   "copy:mobile-catalog",
   "data:run-record-adoption",
   "design:component-enforcement-coverage",
-  "design:field-facade-inventory",
-  "design:host-event-field-contracts",
+  // A gallery page that goes takes its kept pictures with it; 0.3 s.
+  "design:gallery-pictures",
   "design:host-shell-coverage",
   "design:icon-family-usage",
   "design:library-shims",
@@ -89,6 +89,7 @@ const approvedAlways = [
   "platform:app-package-graphs",
   "platform:app-targets",
   "test:flutter-test-size",
+  "ui-capture:coverage",
   "web:admin-components",
   "web:admin-feature-exports",
   "web:admin-feature-ui-size",

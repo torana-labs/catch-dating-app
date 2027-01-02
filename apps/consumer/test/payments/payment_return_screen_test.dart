@@ -15,6 +15,7 @@ import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -22,6 +23,7 @@ import 'package:catch_test_support/payments/payment_test_fakes.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _paymentId = 'pp_0123456789abcdef0123456789abcdef';
@@ -44,6 +46,7 @@ Future<void> _pumpReturn(
   required Future<PaymentConfirmationData> Function() payment,
   String paymentId = _paymentId,
   bool settle = true,
+  bool eventGone = false,
 }) async {
   final shown = buildEvent(priceInPaise: 60000);
   await tester.pumpWidget(
@@ -55,7 +58,9 @@ Future<void> _pumpReturn(
           eventId: shown.id,
           paymentId: paymentId,
         ).overrideWith((ref) => payment()),
-        watchEventProvider(shown.id).overrideWith((ref) => Stream.value(shown)),
+        watchEventProvider(
+          shown.id,
+        ).overrideWith((ref) => Stream.value(eventGone ? null : shown)),
         watchOrganizerProvider(
           shown.organizerId,
         ).overrideWith((ref) => Stream.value(buildOrganizer())),
@@ -68,9 +73,28 @@ Future<void> _pumpReturn(
           ),
         ),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: AppTheme.light,
-        home: PaymentReturnScreen(eventId: shown.id, paymentId: paymentId),
+        routerConfig: GoRouter(
+          initialLocation: '/returned',
+          routes: [
+            GoRoute(
+              path: '/returned',
+              builder: (_, _) =>
+                  PaymentReturnScreen(eventId: shown.id, paymentId: paymentId),
+            ),
+            for (final route in [
+              Routes.eventDetailScreen,
+              Routes.eventTeamLinkScreen,
+              Routes.dashboardScreen,
+            ])
+              GoRoute(
+                path: route.path,
+                name: route.name,
+                builder: (_, _) => Text('went to ${route.name}'),
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -196,7 +220,7 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.completed),
     );
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
     expect(find.text(_paymentId), findsOneWidget);
     expect(find.text('Your payment isn’t finished'), findsNothing);
   });
@@ -224,9 +248,9 @@ void main() {
     );
     expect(find.text('Your payment isn’t finished'), findsOneWidget);
     expect(find.textContaining('Finish paying in Khalti'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
-    expect(find.text("You're in."), findsNothing);
-    expect(find.text('View payment history'), findsOneWidget);
+    expect(find.text('You’re in.'), findsNothing);
+    expect(find.text('View payment history'), findsNothing);
+    expect(find.text('Back to event'), findsOneWidget);
   });
 
   testWidgets('a failed payment shows the event with what went wrong', (
@@ -234,9 +258,10 @@ void main() {
   ) async {
     await _pumpReturn(tester, payment: () async => _data(PaymentStatus.failed));
     expect(find.text('Payment not completed'), findsOneWidget);
-    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('View payment history'), findsNothing);
+    expect(find.text('Back to event'), findsOneWidget);
     expect(find.text(buildEvent().title), findsWidgets);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 
   testWidgets('a cancelled booking cannot celebrate', (tester) async {
@@ -245,7 +270,7 @@ void main() {
       payment: () async => _data(PaymentStatus.refunded),
     );
     expect(find.text('Booking canceled'), findsWidgets);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 
   testWidgets('a payment that can’t be read is never called failed', (
@@ -272,9 +297,41 @@ void main() {
     );
     expect(find.text('We couldn’t check your payment'), findsOneWidget);
     expect(find.text('Check again'), findsOneWidget);
-    expect(find.text('View payment history'), findsOneWidget);
+    expect(find.text('View payment history'), findsNothing);
+    expect(find.text('Back to event'), findsOneWidget);
     expect(find.text(_paymentId), findsNothing);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
+  });
+
+  for (final (found, payment, page) in [
+    ('failed', () async => _data(PaymentStatus.failed), 'eventDetailScreen'),
+    (
+      'could not be read',
+      () async => throw const PaymentFailedException('Unable to reach it.'),
+      'eventTeamLinkScreen',
+    ),
+  ]) {
+    testWidgets('after one that $found, Back to event opens the event', (
+      tester,
+    ) async {
+      await _pumpReturn(tester, payment: payment);
+      await tester.tap(find.text('Back to event'));
+      await pumpFeatureUi(tester);
+      expect(find.text('went to $page'), findsOneWidget);
+    });
+  }
+
+  testWidgets('with the event gone the way on is home', (tester) async {
+    await _pumpReturn(
+      tester,
+      payment: () async => _data(PaymentStatus.failed),
+      eventGone: true,
+    );
+    expect(find.text('We can’t find this event'), findsOneWidget);
+    expect(find.text('View payment history'), findsNothing);
+    await tester.tap(find.text('Back to home'));
+    await pumpFeatureUi(tester);
+    expect(find.text('went to dashboardScreen'), findsOneWidget);
   });
 
   testWidgets('a link without a payment id shows an error, not the event', (
@@ -287,8 +344,9 @@ void main() {
           throw const PaymentFailedException('This payment link is not valid.'),
     );
     expect(find.text('We couldn’t check your payment'), findsOneWidget);
-    expect(find.text('View payment history'), findsOneWidget);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('View payment history'), findsNothing);
+    expect(find.text('Back to event'), findsOneWidget);
+    expect(find.text('You’re in.'), findsNothing);
   });
 }
 

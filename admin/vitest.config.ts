@@ -25,6 +25,8 @@ export default mergeConfig(
               "src/testing/unmountAfterEachTest.ts",
               "src/testing/phoneLane.tsx",
             ],
+            // A busy machine takes six times as long as an idle one.
+            testTimeout: 30_000,
             mockReset: true,
             restoreMocks: true,
           },

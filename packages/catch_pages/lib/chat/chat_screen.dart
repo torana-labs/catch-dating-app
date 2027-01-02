@@ -17,15 +17,20 @@ import 'package:catch_pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_pages/chat/suvbot_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_message_list.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
@@ -86,6 +91,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _notifyDraftChanged() =>
       widget.onDraftChanged?.call(_textController.text);
 
+  /// Another try starts with the last failure gone.
+  void _forgetFailure() {
+    for (final mutation in [
+      ChatController.sendMessageMutation(widget.matchId),
+      ChatController.sendImageMutation(widget.matchId),
+      ChatController.blockUserMutation(widget.matchId),
+    ]) {
+      if (ref.read(mutation).hasError) mutation.reset(ref);
+    }
+  }
+
   void _resetUnread(String? uid, {bool force = false}) {
     _readMarkerController.markForUid(uid, force: force);
   }
@@ -104,11 +120,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _send() async {
     final uid = ref.read(uidProvider).value;
     final text = _textController.text.trim();
-    final sendMutation = ref.read(ChatController.sendMessageMutation);
+    final sendMutation = ref.read(
+      ChatController.sendMessageMutation(widget.matchId),
+    );
     if (text.isEmpty || sendMutation.isPending || uid == null) return;
 
+    _forgetFailure();
     try {
-      await ChatController.sendMessageMutation.run(ref, (tx) async {
+      await ChatController.sendMessageMutation(widget.matchId).run(ref, (
+        tx,
+      ) async {
         await tx
             .get(chatControllerProvider.notifier)
             .sendMessage(matchId: widget.matchId, senderId: uid, text: text);
@@ -159,11 +180,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (isSuvbotConversation(matchId: widget.matchId)) return;
 
     final uid = ref.read(uidProvider).value;
-    final imageMutation = ref.read(ChatController.sendImageMutation);
+    final imageMutation = ref.read(
+      ChatController.sendImageMutation(widget.matchId),
+    );
     if (imageMutation.isPending || uid == null) return;
 
+    _forgetFailure();
     try {
-      await ChatController.sendImageMutation.run(ref, (tx) async {
+      await ChatController.sendImageMutation(widget.matchId).run(ref, (
+        tx,
+      ) async {
         await tx
             .get(chatControllerProvider.notifier)
             .sendImage(matchId: widget.matchId, senderId: uid);
@@ -175,9 +201,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   ChatThreadActionUi _threadActionUi() {
     return ChatThreadActionUi(
-      showFeedback: (message) {
+      showNothingToShare: () {
         if (!mounted) return;
-        showCatchNotice(context, message);
+        showCatchNotice(context, context.l10n.chatShareNothing);
+      },
+      showReported: (name) {
+        if (!mounted) return;
+        showCatchNotice(context, context.l10n.chatReported(name: name));
       },
       showShareCard: (request) {
         if (!mounted) return;
@@ -277,34 +307,57 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     final routeError = routeState.routeError;
     final authError = routeState.authError;
+    final gone =
+        (routeState.matchAsync.isSettledData &&
+            routeState.matchAsync.value == null) ||
+        // The rules refuse a chat that was blocked or removed.
+        switch (routeState.matchAsync.error) {
+          final error? => isPermissionDenied(error),
+          null => false,
+        };
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        ChatController.sendMessageMutation,
-        ChatController.sendImageMutation,
-        ChatController.blockUserMutation,
-        SuvbotController.requestMutation,
-      ],
-      errorContext: AppErrorContext.chat,
+    // What failed stands over the composer, where messages are sent from; a
+    // block is pressed in the menu, which has closed by then.
+    final failure =
+        [
+              (
+                ChatController.sendMessageMutation(widget.matchId),
+                context.l10n.chatMessageNotSent,
+              ),
+              (
+                ChatController.sendImageMutation(widget.matchId),
+                context.l10n.chatPhotoNotSent,
+              ),
+              (
+                ChatController.blockUserMutation(widget.matchId),
+                context.l10n.chatNotBlocked(name: chatState.name),
+              ),
+            ]
+            .map((each) => (failedMutationError(ref.watch(each.$1)), each.$2))
+            .where((each) => each.$1 != null)
+            .firstOrNull;
+    final controls = failedMutationError(
+      ref.watch(SuvbotController.requestMutation),
     );
     final l10n = context.l10n;
     final menu = availableThreadActions.isEmpty
         ? null
         : CatchActionMenu<ChatThreadAction>(
             tooltip: l10n.chatsChatScreenTooltipChatActions,
-            onSelected: (action) => unawaited(
-              _threadActionController.runThreadAction(
-                action: action,
-                chatState: chatState,
-                messages: routeState.messages,
-                uid: routeState.uid,
-                event: routeState.event,
-                share: routeState.share,
-                ui: _threadActionUi(),
-              ),
-            ),
+            onSelected: (action) {
+              _forgetFailure();
+              unawaited(
+                _threadActionController.runThreadAction(
+                  action: action,
+                  chatState: chatState,
+                  messages: routeState.messages,
+                  uid: routeState.uid,
+                  event: routeState.event,
+                  share: routeState.share,
+                  ui: _threadActionUi(),
+                ),
+              );
+            },
             items: availableThreadActions
                 .map((action) => _threadActionMenuItem(context, action))
                 .toList(),
@@ -333,11 +386,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         Expanded(
           child: authError != null
-              ? CatchPane(
-                  child: CatchLocalizedErrorState(
+              ? ChatThreadStateBody(
+                  catchDataFailed(
+                    context,
                     authError,
-                    context: AppErrorContext.auth,
+                    failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                    errorContext: AppErrorContext.auth,
                     onRetry: () => ref.invalidate(uidProvider),
+                  ),
+                )
+              : gone
+              ? ChatThreadStateBody(
+                  CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.noResults,
+                      title: l10n.chatGone,
+                      actions: [
+                        if (!widget.embedded) const CatchErrorBackButton(),
+                      ],
+                    ),
                   ),
                 )
               : routeError == null
@@ -348,10 +415,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       : () => _retryController.retry(
                           chatState.messagesRetryIntent!,
                         ),
-                  loadingBuilder: (_) =>
-                      const CatchPane(child: ChatMessageSkeleton()),
-                  errorBuilder: (_, _, _, onRetry) =>
-                      CatchPane(child: ChatMessageErrorState(onRetry: onRetry)),
+                  loadingBuilder: (_) => const ChatLoadingBody(),
+                  errorBuilder: (context, error, _, onRetry) =>
+                      ChatThreadStateBody(
+                        catchDataFailed(
+                          context,
+                          error,
+                          failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                          errorContext: AppErrorContext.chat,
+                          onRetry: onRetry,
+                        ),
+                      ),
                   builder: (context, messages) => ChatMessageList(
                     messages: messages,
                     currentUid: routeState.uid,
@@ -363,25 +437,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     scrollController: _scroll,
                   ),
                 )
-              : CatchPane(
-                  child: CatchErrorState(
-                    title: l10n.chatsChatScreenTitleMessagesUnavailable,
-                    message: appErrorMessage(
-                      routeError.error,
-                      l10n: l10n,
-                      context: AppErrorContext.chat,
-                    ),
-                    icon: CatchIcons.chat,
+              : ChatThreadStateBody(
+                  catchDataFailed(
+                    context,
+                    routeError.error,
+                    failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                    errorContext: AppErrorContext.chat,
                     onRetry: () =>
                         _retryController.retry(routeError.retryIntent),
-                    retryLabel:
-                        l10n.chatsChatScreenCatcherrorstateReloadMessages,
                   ),
                 ),
         ),
         if (routeState.showSuvbotActionBar)
           SuvbotDock(
             actions: routeState.suvbotActionsAsync,
+            error: controls,
             pending: routeState.suvbotPending,
             onAction: _runSuvbotAction,
             onTextAction: _runSuvbotTextAction,
@@ -390,15 +460,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   HostChatRetryIntent.reloadSuvbotActions,
             ),
           ),
-        if (routeState.showComposer)
+        if (failure case (final error?, final title))
+          CatchPageBody(
+            padding: CatchInsets.pageHorizontal.copyWith(
+              left: CatchRootScope.gutterOf(context),
+              right: CatchRootScope.gutterOf(context),
+              bottom: CatchSpacing.s2,
+            ),
+            child: CatchLocalizedErrorBanner(
+              error,
+              title: title,
+              context: AppErrorContext.chat,
+            ),
+          ),
+        if (routeState.showComposer && !gone)
           ChatInput(
             controller: _textController,
             sending: routeState.sendMessagePending,
-            onSend: chatState.composerDisabledReason == null ? _send : null,
-            onSendImage: chatState.composerDisabledReason == null
-                ? _sendImage
-                : null,
-            disabledReason: chatState.composerDisabledReason,
+            onSend: chatState.composerBlock == null ? _send : null,
+            onSendImage: chatState.composerBlock == null ? _sendImage : null,
+            disabledReason: switch (chatState.composerBlock) {
+              null => null,
+              HostChatComposerBlock.loading => context.l10n.chatComposerLoading,
+              HostChatComposerBlock.unavailable =>
+                context.l10n.chatComposerUnavailable,
+              HostChatComposerBlock.closed => context.l10n.chatComposerClosed,
+            },
             sendingImage: routeState.sendImagePending,
           ),
       ],
@@ -419,14 +506,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           title: chatState.name,
           status: kicker,
           // The name opens the person, so the bar needs no icon for it.
-          identity: CatchTopBarIdentity(
-            name: chatState.name,
-            imageUrl: chatState.photoUrl,
-            label: l10n.chatsProfileAction,
-            onPressed: chatState.profileNavigationEnabled
-                ? () => _openOtherProfile(chatState)
-                : null,
-          ),
+          identity: chatState.nameKnown
+              ? CatchTopBarIdentity(
+                  name: chatState.name,
+                  imageUrl: chatState.photoUrl,
+                  label: l10n.chatsProfileAction,
+                  onPressed: chatState.profileNavigationEnabled
+                      ? () => _openOtherProfile(chatState)
+                      : null,
+                )
+              : null,
           back: const CatchTopBarBack(),
           actions: [?menu],
         ),

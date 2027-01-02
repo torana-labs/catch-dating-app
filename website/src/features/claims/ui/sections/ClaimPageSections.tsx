@@ -10,7 +10,6 @@ import type {ClaimUrlState} from "../../model/claimRouting";
 import {claimWhileYouWaitItems} from "../../model/claimModel";
 import type {ClaimFlowController} from "../../controllers/useClaimFlowController";
 import {ClaimHead, ClaimPageCard} from "./ClaimParts";
-import {brand} from "../../../../content/brand";
 
 interface StatusAction {
   href: string;
@@ -50,7 +49,7 @@ export function ClaimSearchSection({controller}: {controller: ClaimFlowControlle
   return (
     <CatchStack gap={24}>
       <CatchSearchField
-        copy={{searchLabel: landing.search.label, clearTooltip: (value) => fill(landing.search.clear, {query: value}), closeSearchLabel: landing.search.close}}
+        copy={{searchLabel: landing.search.label, clearTooltip: (value) => fill(landing.search.clear, {query: value})}}
         onChanged={setQuery}
         placeholder={landing.search.placeholder}
         semanticLabel={landing.search.label}
@@ -122,12 +121,10 @@ export function ClaimUrlStateSection({
   state,
   listing,
   lookup,
-  requestId,
 }: {
   state: ClaimUrlState;
   listing: DirectoryOrganizer | null;
   lookup: string | null;
-  requestId: string | null;
 }) {
   if (state === "alreadyClaimed" && listing) {
     return (
@@ -177,9 +174,7 @@ export function ClaimUrlStateSection({
           ...(listing ? [{href: listing.path, label: websiteCopy["claimpagesections_0099"]}] : []),
           {href: "/claim/", label: websiteCopy["claimpagesections_0082"]},
         ]}
-        body={requestId ?
-          `Request ${requestId} is pending. ${brand.name} will verify ownership before attaching host tools.` :
-          `${brand.name} will verify ownership before attaching host tools, review responses, event publishing, or analytics.`}
+        body={flow.pending.body}
         items={claimWhileYouWaitItems(listing)}
         kicker={websiteCopy["claimpagesections_0045"]}
         title={listing ? `${listing.name} is already in owner review.` : "This claim is in owner review."}

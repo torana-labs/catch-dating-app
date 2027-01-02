@@ -65,15 +65,7 @@ void main() {
   testWidgets('a small button is 36 tall, on the tile fill and no outline', (
     tester,
   ) async {
-    await pump(
-      tester,
-      CatchButton(
-        label: 'Sort',
-        onPressed: () {},
-        variant: CatchButtonVariant.secondary,
-        size: CatchButtonSize.sm,
-      ),
-    );
+    await pump(tester, CatchButton.tool(label: 'Sort', onPressed: () {}));
     final decoration = buttonDecoration(tester);
     final tokens = CatchTokens.of(tester.element(find.byType(CatchButton)));
     expect(buttonSize(tester).height, CatchButtonTokens.rowHeight);
@@ -117,11 +109,9 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(2)),
         child: SizedBox(
           width: 120,
-          child: CatchButton(
+          child: CatchButton.tool(
             label: 'Send the reminder to every guest',
             onPressed: () {},
-            size: CatchButtonSize.sm,
-            fullWidth: true,
           ),
         ),
       ),
@@ -132,10 +122,7 @@ void main() {
       greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
     );
 
-    await pump(
-      tester,
-      CatchButton(label: 'Edit', onPressed: () {}, size: CatchButtonSize.sm),
-    );
+    await pump(tester, CatchButton.tool(label: 'Edit', onPressed: () {}));
     expect(buttonSize(tester).height, CatchButtonTokens.rowHeight);
     expect(
       tester.getSize(find.byType(CatchButton)).height,

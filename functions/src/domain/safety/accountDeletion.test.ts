@@ -1106,7 +1106,7 @@ test("account deletion preserves checkout identity before or after deletion",
       await assert.rejects(deleteAccountEventParticipations({
         db: h.deps.firestore(), uid: "runner1",
         now: admin.firestore.FieldValue.serverTimestamp(), nowMillis: 1000}),
-      /payment reconciliation/u);
+      /payment that isn’t finished/u);
       assert.equal(h.rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
         "event1", "uid", "runner1")}`].state, "ready");
       assert.equal(h.rows["eventSeatLedgers/event1"].checkoutHeld, 1);

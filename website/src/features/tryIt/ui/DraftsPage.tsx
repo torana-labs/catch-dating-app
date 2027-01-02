@@ -19,7 +19,7 @@ import type {TryItDrafts} from "../../../shared/firebase/firebase";
 import {SignInButton} from "../../account/ui/SignInSheet";
 import {useDraftsPageController, type DraftsPageController} from "../controllers/useTryItDrafts";
 import {isUpcoming, keepDate} from "../model/tryItDrafts";
-import {tryItLocalDate} from "../model/tryItModel";
+import {tryItLocalDate, tryItLocalTime} from "../model/tryItModel";
 import {TryItClaimInHost} from "./TryItFrame";
 
 export function DraftsPage() {
@@ -42,14 +42,14 @@ export function DraftsView(props: DraftsPageController) {
           {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {signIn ? (
             <CatchGroundCard ground="white" outlined>
-              <CatchStack align="start"><SignInButton label={signIn.action} size="md" variant="primary" /></CatchStack>
+              <CatchStack align="start"><SignInButton label={signIn.action} variant="primary" /></CatchStack>
             </CatchGroundCard>
           ) : null}
           {phase === "failed" ? (
-            <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />} message={copy.failed} />
+            <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />} message={copy.failed} />
           ) : null}
           {phase === "empty" ? (
-            <CatchEmptyState actions={<CatchButton href="/tools/event-page-from-link/" label={copy.empty.action} size="md" variant="secondary" />}
+            <CatchEmptyState actions={<CatchButton href="/tools/event-page-from-link/" label={copy.empty.action} variant="secondary" />}
               message={copy.empty.message} title={copy.empty.title} />
           ) : null}
           {phase === "ready" && drafts?.organizer ? (
@@ -90,7 +90,7 @@ function Kept({deletesAt, keep, keeping}: DraftsPageController & {deletesAt: str
           <CatchText as="h2" variant="title-row">{fill(words.until, {date})}</CatchText>
           <CatchText as="p" tone="secondary" variant="body-small">{words.lead}</CatchText>
         </CatchStack>
-        {keep ? <CatchButton label={words.action} onPressed={keep} size="md" status={keeping === "busy" ? "loading" : "idle"} variant="secondary" /> : null}
+        {keep ? <CatchButton label={words.action} onPressed={keep} status={keeping === "busy" ? "loading" : "idle"} variant="secondary" /> : null}
         <CatchStack role="status">
           {keeping === "done" ? <CatchText as="p" tone="secondary" variant="body-small">{fill(words.done, {date})}</CatchText> : null}
           {keeping === "failed" ? <CatchText as="p" tone="danger" variant="body-small">{words.failed}</CatchText> : null}
@@ -109,7 +109,7 @@ function Events({events, remember}: {events: TryItDrafts["events"]; remember: Dr
         const guests = event.guestCount === 1 ? words.guest : event.guestCount ? fill(words.guests, {count: String(event.guestCount)}) : null;
         return (
           <CatchIndexRow density="roomy" key={event.eventId} status={words.status} title={name} wrap
-            subtitle={[fill(words.when, {date: tryItLocalDate(event.localDate), time: event.localStartTime}), guests].filter(Boolean).join(" · ")}
+            subtitle={[fill(words.when, {date: tryItLocalDate(event.localDate), time: tryItLocalTime(event.localStartTime)}), guests].filter(Boolean).join(" · ")}
             footer={isUpcoming(event.localDate) ? (
               <>
                 <CatchButton href="/product/messages-and-growth/#try" label={words.links} onPressed={() => remember(event)}

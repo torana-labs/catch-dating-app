@@ -555,7 +555,11 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey('explore-event-open-me')));
+      // The Map button floats over the middle of a tall cover.
+      await tester.tapAt(
+        tester.getTopLeft(find.byKey(const ValueKey('explore-event-open-me'))) +
+            const Offset(24, 24),
+      );
       await pumpFeatureUi(tester);
 
       expect(harness.pushed, contains('event:open-me'));

@@ -153,7 +153,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
           .run(ref, (tx) async {
             await tx.get(authControllerProvider.notifier).verifyOtp(code);
           })
-          .catchError((Object _) {}),
+          .catchError((Object _) {
+            // Corrected while the wrong one was checked.
+            if (mounted && _code.text != code) _verify(_code.text);
+          }),
     );
   }
 

@@ -1,8 +1,7 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/staff/staff_guest_row.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -21,7 +20,8 @@ class StaffGuestsBody extends StatefulWidget {
     required this.onShareLink,
     required this.onAddGuests,
     required this.onEditGroup,
-    this.sharingHouseholdId,
+    this.sharing = const {},
+    this.linkFailures = const {},
   });
 
   final StaffGuestsState state;
@@ -35,8 +35,11 @@ class StaffGuestsBody extends StatefulWidget {
   /// Opens a group, or a new group for null.
   final ValueChanged<ProgramGuestGroupRow?> onEditGroup;
 
-  /// The household whose RSVP link is being made.
-  final String? sharingHouseholdId;
+  /// The households whose RSVP link is being made or waits its turn.
+  final Set<String> sharing;
+
+  /// Why a household's link could not be shared, by household.
+  final Map<String, String> linkFailures;
 
   @override
   State<StaffGuestsBody> createState() => _StaffGuestsBodyState();
@@ -111,9 +114,7 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
               ),
               CatchSearchField(
                 key: const ValueKey<String>('staff-guests-search'),
-                copy: catchSearchFieldCopy(l10n),
                 value: _search,
-                contractExemption: 'Local guest list search query.',
                 placeholder: l10n.staffGuestsSearch,
                 semanticLabel: l10n.staffGuestsSearch,
                 onChanged: (value) => setState(() => _search = value),
@@ -122,15 +123,12 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   children: [
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: const ValueKey<String>('staff-guests-waiting'),
                       label: l10n.hostProgramKeyNoReply,
                       count: state.waitingCount,
                       selected: _waitingOnly,
-                      mode: CatchChipMode.multiple,
-                      size: CatchChipSize.sm,
-                      onPressed: () =>
-                          setState(() => _waitingOnly = !_waitingOnly),
+                      onChanged: (only) => setState(() => _waitingOnly = only),
                     ),
                   ],
                 ),
@@ -161,20 +159,34 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
               action: switch (family.household) {
                 final household? when state.canShareLinks => CatchSectionAction(
                   label: l10n.programsGuestsShareRsvpLink,
-                  onPressed: widget.sharingHouseholdId == null
-                      ? () => widget.onShareLink(household)
-                      : null,
+                  busy: widget.sharing.contains(household.householdId),
+                  onPressed: () => widget.onShareLink(household),
                 ),
                 _ => null,
               },
               children: [
+                if (widget.linkFailures[family.household?.householdId]
+                    case final message?)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: message,
+                  ),
                 for (final guest in family.members)
-                  StaffGuestRow(
+                  CatchPersonRow(
                     key: ValueKey<String>(
                       'staff-guests-guest-${guest.guestId}',
                     ),
-                    state: state,
-                    guest: guest,
+                    name: guest.displayName,
+                    support: programReplyLine(
+                      l10n,
+                      names: [
+                        for (final function in state.functions) function.name,
+                      ],
+                      replies: [
+                        for (final function in state.functions)
+                          state.reply(guest, function),
+                      ],
+                    ),
                     onTap: () => widget.onEditGuest(guest),
                   ),
               ],

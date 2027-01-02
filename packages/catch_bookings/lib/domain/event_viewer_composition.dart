@@ -91,6 +91,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
   EventViewerState result({
     EventViewerRestriction? restriction,
     EventViewerRoute? route,
+    GuestEventCard? conflict,
   }) => EventViewerState(
     eventId: event.id,
     organizerId: event.organizerId,
@@ -114,6 +115,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
     route: route,
     quotedPriceInPaise: quoted,
     hostMembership: facts,
+    conflict: conflict,
   );
   EventViewerState deny(EventViewerRestriction reason) =>
       result(restriction: reason);
@@ -195,14 +197,21 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
         break;
     }
   }
-  final overlaps = sources.scheduledEvents.any(
-    (other) =>
-        other.eventId != event.id &&
-        !other.isCancelled &&
-        other.startTime.isBefore(event.endTime) &&
-        event.startTime.isBefore(other.endTime ?? other.startTime),
-  );
-  if (overlaps) return deny(EventViewerRestriction.scheduleConflict);
+  final overlapped = sources.scheduledEvents
+      .where(
+        (other) =>
+            other.eventId != event.id &&
+            !other.isCancelled &&
+            other.startTime.isBefore(event.endTime) &&
+            event.startTime.isBefore(other.endTime ?? other.startTime),
+      )
+      .firstOrNull;
+  if (overlapped != null) {
+    return result(
+      restriction: EventViewerRestriction.scheduleConflict,
+      conflict: overlapped,
+    );
+  }
   return result(
     route: offerActive
         ? EventViewerRoute.catchWaitlistOffer

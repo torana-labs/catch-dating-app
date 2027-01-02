@@ -1,4 +1,6 @@
-import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchStack, CatchIndexRow, CatchSheet, CatchText} from "@catch/web-ui";
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
+import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchIndexRow, CatchMomentField, CatchSheet,
+  CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {PartnerAccess} from "../api/salesPartnerAccess";
@@ -6,7 +8,7 @@ import {useSalesPartnerAccessController, type PartnerRevokeScope} from "../contr
 import {useSalesPartnerOfferController} from "../controllers/useSalesPartnerOfferController";
 import {SalesPartnerWordingWorkspace} from "./SalesPartnerWordingWorkspace";
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const day = (value: string) => monthDay(value, readerTimeZone);
 
 function partnerName(access: PartnerAccess): string {
   const uid = access.assignment?.partnerUid ?? "";
@@ -67,20 +69,19 @@ function OfferSheet({offer: c, organizerName, onClose}: {
   const operationPending = useAdminOperationPending();
   const [partnerUid, setPartnerUid] = useState("");
   const [nextAction, setNextAction] = useState("");
-  const [reviewAt, setReviewAt] = useState("");
-  const [expiresAt, setExpiresAt] = useState("");
+  const [reviewAt, setReviewAt] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reviewed, setReviewed] = useState(false);
   const locked = operationPending || !!c.ticket;
   const mode = locked ? "inactive" : "editable";
-  const change = (setter: (value: string) => void) => (value: string) => {
+  const change = <T,>(setter: (value: T) => void) => (value: T) => {
     setter(value);
     setReviewed(false);
   };
-  const iso = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : "";
   const ready = !locked && reviewed && partnerUid.trim() && nextAction.trim() && reason.trim() && reviewAt && expiresAt;
   const submit = async () => {
-    if (await c.offer({partnerUid, nextAction, reason, reviewAt: iso(reviewAt), expiresAt: iso(expiresAt)})) onClose();
+    if (reviewAt && expiresAt && await c.offer({partnerUid, nextAction, reason, reviewAt, expiresAt})) onClose();
   };
   return (
     <CatchSheet open onClose={onClose} title="Offer to a referral partner" subtitle={organizerName}
@@ -94,10 +95,10 @@ function OfferSheet({offer: c, organizerName, onClose}: {
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         <CatchField recipe="input" title="Partner's account id" value={partnerUid} onChanged={change(setPartnerUid)} inputMode={mode} />
         <CatchField recipe="input" title="What they should do next" maxLines={3} value={nextAction} onChanged={change(setNextAction)} inputMode={mode} />
-        <CatchField recipe="input" title="Review on" keyboardType="datetime" value={reviewAt} onChanged={change(setReviewAt)} inputMode={mode}
-          helperText="Within 30 days." />
-        <CatchField recipe="input" title="Offer ends" keyboardType="datetime" value={expiresAt} onChanged={change(setExpiresAt)} inputMode={mode}
-          helperText="After the review, and within 90 days." />
+        <CatchMomentField label="Review on" value={reviewAt} onChanged={locked ? null : change(setReviewAt)}
+          help="Within 30 days." />
+        <CatchMomentField label="Offer ends" value={expiresAt} onChanged={locked ? null : change(setExpiresAt)}
+          help="After the review, and within 90 days." />
         <CatchField recipe="input" title="Why this partner" maxLines={2} value={reason} onChanged={change(setReason)} inputMode={mode} />
         <CatchCheckboxInput label={`I checked this organizer and the exact account ${partnerUid || "above"}`} value={reviewed}
           onChanged={locked ? null : setReviewed} />

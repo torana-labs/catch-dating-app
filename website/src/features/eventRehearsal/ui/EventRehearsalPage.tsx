@@ -1,3 +1,4 @@
+import {readerTimeZone, time} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -130,10 +131,7 @@ export function EventRehearsalPreview({
   const faultNotice = bootstrap.session.faultId === "none"
     ? null
     : eventRehearsalCopy.faultNotices[bootstrap.session.faultId];
-  const clock = new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(bootstrap.session.virtualNowMillis);
+  const clock = time(bootstrap.session.virtualNowMillis, readerTimeZone);
   const blocked = pending || !replyState.fresh ||
     replyState.retryChoice !== null || requiredDataRetry;
   const actionButton = (action: EventRehearsalGuestAction, variant: "primary" | "secondary") => (
@@ -142,7 +140,6 @@ export function EventRehearsalPreview({
       label={eventRehearsalActionLabel(action)}
       leadingIcon={action === "askForHelp" ? "help" : undefined}
       onPressed={blocked ? null : () => onAction(action)}
-      size="sm"
       status={pending ? "loading" : "idle"}
       variant={variant}
     />
@@ -226,8 +223,7 @@ export function EventRehearsalPreview({
             <RehearsalStatus error={status.tone === "is-error"} message={status.message} />
             {!replyState.fresh && !bootstrap.actor.assistanceMessage ? (
               <CatchStack align="start">
-                <CatchButton label={eventRehearsalCopy.refresh} onPressed={pending ? null : onRefresh}
-                  size="sm" variant="secondary" />
+                <CatchButton label={eventRehearsalCopy.refresh} onPressed={pending ? null : onRefresh} variant="secondary" />
               </CatchStack>
             ) : null}
           </CatchStack>
@@ -277,8 +273,7 @@ function EventRehearsalRequiredData({bootstrap, pending, fresh, retryRequired,
           </CatchSection>
           <CatchStack align="start">
             <CatchButton label={eventRehearsalCopy.requiredDataSubmit}
-              onPressed={pending || !fresh || blockedByReply ? null : onSubmit}
-              size="sm" status={pending ? "loading" : "idle"} />
+              onPressed={pending || !fresh || blockedByReply ? null : onSubmit} status={pending ? "loading" : "idle"} />
           </CatchStack>
           {retryRequired && !pending ? <RehearsalStatus message={eventRehearsalCopy.requiredDataUncertain} /> : null}
           {!fresh ? <RehearsalStatus message={eventRehearsalCopy.replyStale} /> : null}
@@ -316,8 +311,7 @@ function EventRehearsalJoiningInstruction({bootstrap, pending, state, onReply,
                   onPressed={pending || blocked || !state.fresh ||
                     (state.retryChoice !== null && state.retryChoice !== choice.choiceId) ? null :
                     () => onReply({messageId: message.messageId,
-                      intentRevision: message.intentRevision, choiceId: choice.choiceId})}
-                  size="sm" status={state.pendingChoice === choice.choiceId ? "loading" : "idle"}
+                      intentRevision: message.intentRevision, choiceId: choice.choiceId})} status={state.pendingChoice === choice.choiceId ? "loading" : "idle"}
                   variant="secondary" />
               ))}
             </CatchStack>
@@ -326,8 +320,7 @@ function EventRehearsalJoiningInstruction({bootstrap, pending, state, onReply,
         {state.notice ? <RehearsalStatus error message={state.notice} /> : null}
         {!state.fresh || state.notice || (!canRespond && !saved) ? (
           <CatchStack align="start">
-            <CatchButton label={eventRehearsalCopy.refresh} onPressed={pending ? null : onRefresh}
-              size="sm" variant="secondary" />
+            <CatchButton label={eventRehearsalCopy.refresh} onPressed={pending ? null : onRefresh} variant="secondary" />
           </CatchStack>
         ) : null}
       </CatchStack>

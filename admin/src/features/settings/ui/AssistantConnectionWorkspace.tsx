@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchEmptyState, CatchIndexRow, CatchSection, CatchStack, CatchText,
 } from "@catch/web-ui";
@@ -17,7 +18,7 @@ function delegationLine(assistant: Assistant): string {
     delegation.organizers === "queue" ? "the whole outreach queue" :
       delegation.organizers === "assigned" ? "the hosts assigned to you" :
         `${delegation.organizers} host${delegation.organizers === 1 ? "" : "s"}`;
-  const until = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(delegation.expiresAt));
+  const until = monthDay(delegation.expiresAt, readerTimeZone);
   const keeps = [delegation.allowedActions.length ? `${delegation.allowedActions.length} Sales actions on ${scope}` : null,
     adminPermissionsLine(delegation.adminPermissions)].filter(Boolean).join(", and ");
   return `Keeps its access: ${keeps}, until ${until}`;
@@ -64,7 +65,7 @@ function ConnectionRequest({controller, data, roles}: {
             ))}
           </CatchStack>
         ) : null}
-        {keepsAccess ? <CatchButton label="Change its access" variant="secondary" size="sm" onPressed={() => {
+        {keepsAccess ? <CatchButton label="Change its access" variant="secondary" onPressed={() => {
           // It starts from what the assistant does today, so nothing widens unseen.
           const named = existing?.delegation?.namedOrganizers ?? [];
           setChoice({permissions: existing?.delegation?.permissions ?? [],
@@ -105,7 +106,7 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId, rol
   if (request.isError || !request.data) {
     return <CatchEmptyState title="This connection request could not be opened"
       message={[errorText(request.error, ""), "If trying again doesn't help, start the connection again from the assistant app."].filter(Boolean).join(" ")}
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void request.refetch()} />} />;
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void request.refetch()} />} />;
   }
   return <ConnectionRequest controller={controller} data={request.data} roles={roles} />;
 }

@@ -1,9 +1,11 @@
 import {
   CatchButton,
   CatchChip,
+  CatchDateField,
   CatchField,
   CatchFlowLayout,
   CatchFormStepList,
+  type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
   CatchMeter,
@@ -15,7 +17,6 @@ import {
   CatchSurface,
   CatchText,
   CatchTopBar,
-  type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -99,7 +100,7 @@ export function StepOneCard({stepOne, onContinue, continueHref, idPrefix, titleA
       <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={errors.phone} inputHint={one.phone.hint}
         onChanged={(value) => update("phone", value)} recipe="phone" title={one.phone.label} value={draft.phone} />
       <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
-        <CatchField errorText={errors.date} keyboardType="date" onChanged={(value) => update("date", value)} recipe="input" title={one.date.label} value={draft.date} />
+        <CatchDateField error={errors.date} label={one.date.label} onChanged={(value) => update("date", value ?? "")} value={draft.date} />
         <CatchField errorText={errors.destination} inputHint={one.destination.hint} onChanged={(value) => update("destination", value)} recipe="input"
           title={one.destination.label} value={draft.destination} />
       </CatchStack>
@@ -177,7 +178,7 @@ function SentCard({application}: {application: WeddingsApplicationController}) {
         <CatchButton href="/weddings/" label={sent.back} />
         <CatchButton href="/weddings/#follow" label={sent.follow} variant="secondary" />
       </CatchStack>
-      <CatchStack align="start"><CatchButton label={sent.edit} onPressed={application.reopen} size="sm" variant="quiet" /></CatchStack>
+      <CatchStack align="start"><CatchButton label={sent.edit} onPressed={application.reopen} variant="quiet" /></CatchStack>
       </CatchStack>
     </CatchGroundCard>
   );
@@ -200,7 +201,7 @@ function StepTwoPage({application}: {application: WeddingsApplicationController}
         <CatchText variant="title-row">{stepTwoSummary(application.stepOne.draft)}</CatchText>
         <CatchText tone="secondary" variant="body-small">{stepTwoContact(application.stepOne.draft)}</CatchText>
         <CatchStack align="start">
-          <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} size="sm" variant="quiet" />
+          <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} variant="quiet" />
         </CatchStack>
       </CatchStack>
     </CatchGroundCard>

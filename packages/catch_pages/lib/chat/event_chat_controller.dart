@@ -9,6 +9,7 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -31,7 +32,8 @@ class EventChatState {
     this.active = true,
     this.ownTypingRevision = 0,
     this.busy = false,
-    this.error,
+    this.sending = false,
+    this.failure,
   }) : messages = List.unmodifiable(messages),
        typing = List.unmodifiable(typing);
   final String uid;
@@ -42,9 +44,17 @@ class EventChatState {
   final DateTime receivedAt;
   final int serverTimeMillis, ownTypingRevision;
   final bool busy, active;
-  final Object? error;
-  bool get canSend =>
-      active && access.canPostMessages && !busy && error == null;
+
+  /// What makes the chat [busy] is a message on its way.
+  final bool sending;
+
+  /// Why the last message, reaction or menu action did not go through. It
+  /// stays until the next one.
+  final Object? failure;
+
+  /// Whether the guest may write here, also while something is being sent.
+  bool get canWrite => active && access.canPostMessages;
+  bool get canSend => canWrite && !busy;
   List<EventChatTyping> typingAt(DateTime now) {
     final estimatedServerTime =
         serverTimeMillis + now.difference(receivedAt).inMilliseconds;
@@ -53,7 +63,11 @@ class EventChatState {
         .toList();
   }
 
-  EventChatState pending() => EventChatState(
+  EventChatState _with({
+    bool busy = false,
+    bool sending = false,
+    Object? failure,
+  }) => EventChatState(
     uid: uid,
     access: access,
     messages: messages,
@@ -63,7 +77,9 @@ class EventChatState {
     serverTimeMillis: serverTimeMillis,
     ownTypingRevision: ownTypingRevision,
     active: active,
-    busy: true,
+    busy: busy,
+    sending: sending,
+    failure: failure,
   );
 }
 
@@ -90,6 +106,11 @@ class EventChatController extends _$EventChatController {
   bool _signalReadAgain = false;
   DateTime? _lastReadAt;
   final _requests = <String, String>{};
+
+  /// The change on its way, and why the last one failed. Both outlive a look
+  /// at another page, so coming back still says so.
+  ({bool sending})? _writing;
+  Object? _failure;
   bool _typingWanted = false;
   bool _typingBusy = false;
   bool _typingMayBeActive = false;
@@ -105,6 +126,8 @@ class EventChatController extends _$EventChatController {
     _pageCount = 1;
     _loadingEarlier = false;
     _requests.clear();
+    _writing = null;
+    _failure = null;
     _timer?.cancel();
     _typingWanted = false;
     _typingBusy = false;
@@ -256,10 +279,10 @@ class EventChatController extends _$EventChatController {
     );
   }
 
+  /// Reads everything again, also while a change is on its way: the chat stays
+  /// on the page, marked busy, until the new one is here.
   Future<void> refresh() async {
-    if (!ref.mounted || !_foreground || state.asData?.value.busy == true) {
-      return;
-    }
+    if (!ref.mounted || !_foreground) return;
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null) return;
     final generation = _generation;
@@ -274,7 +297,7 @@ class EventChatController extends _$EventChatController {
         return;
       }
       _rememberTypingRevision(result.ownTypingRevision);
-      state = AsyncData(result);
+      state = AsyncData(_marked(result));
       unawaited(_syncTyping());
     } on Object catch (error, stack) {
       if (_current(uid, generation) && epoch == _readEpoch) {
@@ -287,6 +310,13 @@ class EventChatController extends _$EventChatController {
       }
     }
   }
+
+  /// [chat] with what is on its way in it and what failed.
+  EventChatState _marked(EventChatState chat) => chat._with(
+    busy: _writing != null,
+    sending: _writing?.sending ?? false,
+    failure: _failure,
+  );
 
   Future<void> loadEarlier() async {
     final current = state.asData?.value;
@@ -380,31 +410,43 @@ class EventChatController extends _$EventChatController {
     ),
   );
 
+  /// One change after another: a second one waits for the first and is judged
+  /// by the chat as it is then.
+  final _changes = WritesInTurn<bool>();
+
   Future<bool> _mutate(
     String key,
-    Future<void> Function(EventChatRepository repository, String requestId) run,
-  ) async {
+    Future<void> Function(EventChatRepository repository, String requestId)
+    run, {
+    bool sending = false,
+  }) async {
     final current = state.asData?.value;
     if (current == null || current.busy || !_foreground) return false;
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null || uid != current.uid) return false;
     final generation = _generation;
-    _readEpoch++;
-    _timer?.cancel();
-    state = AsyncData(current.pending());
+    _writing = (sending: sending);
+    _failure = null;
+    state = AsyncData(_marked(current));
     final requestKey = jsonEncode([uid, eventId, key]);
     try {
       await run(ref.read(eventChatRepositoryProvider), _requestId(requestKey));
       if (!_current(uid, generation)) return false;
       _requests.remove(requestKey);
-      state = const AsyncLoading();
+      _writing = null;
       await refresh();
       return true;
-    } on Object catch (error, stack) {
-      if (_current(uid, generation)) {
-        _scheduleRoomBoundary(current);
-        state = AsyncError(error, stack);
-      }
+    } on Object catch (error) {
+      if (!_current(uid, generation)) return false;
+      _writing = null;
+      _failure = error;
+      // Leaving the page took the messages away; coming back reads them.
+      if (!_foreground) return false;
+      final shown = state.asData?.value;
+      if (shown != null) state = AsyncData(_marked(shown));
+      // A refusal can mean the chat changed meanwhile. Without a connection
+      // there is nothing to read, and the chat stays as it is.
+      if (shown == null || error is! NetworkException) unawaited(refresh());
       return false;
     }
   }
@@ -414,7 +456,7 @@ class EventChatController extends _$EventChatController {
     required String reviewedUid,
     DateTime? opensAt,
     DateTime? closesAt,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current == null || current.uid != reviewedUid) return false;
     final access = current.access;
@@ -438,14 +480,14 @@ class EventChatController extends _$EventChatController {
         closesAt: closesAt,
       ),
     );
-  }
+  }, action: ('access', action, opensAt, closesAt));
 
   Future<bool> send(
     String text, {
     required String reviewedUid,
     String? replyToMessageId,
     bool announcement = false,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current?.canSend != true ||
         current!.uid != reviewedUid ||
@@ -484,21 +526,21 @@ class EventChatController extends _$EventChatController {
               replyToMessageId,
               requestId,
             ),
+      sending: true,
     );
     if (sent) draftChanged(false);
     return sent;
-  }
+  }, action: ('send', text.trim(), replyToMessageId, announcement));
 
   Future<bool> actOnMessage(
     EventChatMessage reviewed,
     EventChatSafetyAction action, {
     required String reviewedUid,
     PersonReportReason? reason,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current == null ||
         !current.active ||
-        current.busy ||
         !current.access.canReadMessages ||
         current.uid != reviewedUid) {
       return false;
@@ -534,32 +576,42 @@ class EventChatController extends _$EventChatController {
         requestId,
       ),
     );
-  }
+  }, action: ('message', reviewed.messageId, action, reason));
 
   Future<bool> react(
     EventChatMessage reviewed,
     EventChatReaction? reaction, {
     required String reviewedUid,
-  }) async {
-    final current = state.asData?.value;
-    if (current?.canSend != true || current!.uid != reviewedUid) return false;
-    final message = current.messages
+  }) {
+    // Seen before the message or the reaction changed elsewhere: not this one.
+    final seen = state.asData?.value.messages
         .where((row) => row.messageId == reviewed.messageId)
         .firstOrNull;
-    if (message == null ||
-        !message.available ||
-        message.myReactionRevision != reviewed.myReactionRevision) {
-      return false;
+    if (seen?.myReactionRevision != reviewed.myReactionRevision) {
+      return Future.value(false);
     }
-    return _mutate(
-      jsonEncode([
-        'reaction',
-        reviewed.messageId,
-        reviewed.myReactionRevision,
-        reaction?.name,
-      ]),
-      (repository, requestId) =>
-          repository.react(current.uid, eventId, reviewed, reaction, requestId),
-    );
+    return _changes.run(() async {
+      final current = state.asData?.value;
+      if (current?.canSend != true || current!.uid != reviewedUid) return false;
+      final message = current.messages
+          .where((row) => row.messageId == reviewed.messageId)
+          .firstOrNull;
+      if (message == null || !message.available) return false;
+      return _mutate(
+        jsonEncode([
+          'reaction',
+          message.messageId,
+          message.myReactionRevision,
+          reaction?.name,
+        ]),
+        (repository, requestId) => repository.react(
+          current.uid,
+          eventId,
+          message,
+          reaction,
+          requestId,
+        ),
+      );
+    }, action: ('reaction', reviewed.messageId, reaction));
   }
 }

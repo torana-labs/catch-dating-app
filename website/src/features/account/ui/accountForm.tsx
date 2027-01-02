@@ -1,4 +1,4 @@
-import {CatchField, CatchPhoneCodeStep, CatchText} from "@catch/web-ui";
+import {CatchDateField, CatchField, CatchPhoneCodeStep, CatchText} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
 import {optionalAccountFields} from "../../../shared/contracts/generated/profileRequirements";
 import {accountCopy} from "../../../content/account";
@@ -41,7 +41,7 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
     onResend={() => void account.resendCode()}
     onSend={(event) => void account.handleSubmit(event)}
     onVerify={(event) => void account.handleSubmit(event)}
-    otherWays={account.uid ? null : <SignInButton label={accountCopy.otherWays} size="md" />}
+    otherWays={account.uid ? null : <SignInButton label={accountCopy.otherWays} />}
     pending={account.pending}
     phone={account.phoneNumber}
     phoneVerified={account.verified}
@@ -50,14 +50,12 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
     step={account.stage === "code" ? "code" : "phone"}
   >
     {!account.account?.dateOfBirth && (account.ageRequired ||
-      (askBirthDate && optionalAccountFields.includes("dateOfBirth"))) ? <CatchField
-      recipe="input"
+      (askBirthDate && optionalAccountFields.includes("dateOfBirth"))) ? <CatchDateField
+      autoComplete="bday"
       id={`${account.id}-birth`}
-      title={account.ageRequired ? accountCopy.requiredBirth : accountCopy.optionalBirth}
+      label={account.ageRequired ? accountCopy.requiredBirth : accountCopy.optionalBirth}
+      onChanged={account.pending ? null : account.setDateOfBirth}
       value={account.dateOfBirth}
-      onChanged={(value) => account.setDateOfBirth(value)}
-      inputMode={editable}
-      keyboardType="date"
     /> : null}
   </CatchPhoneCodeStep>;
 }

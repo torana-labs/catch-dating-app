@@ -11,11 +11,15 @@ import 'package:catch_pages/memberships/host_membership_join_controller.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Consumer "My memberships": every paid membership, its savings, the
@@ -39,15 +43,26 @@ class MyMembershipsScreen extends ConsumerWidget {
           value: ref.watch(uidProvider),
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
+          loadingBuilder: (_) => MyMembershipsList.idle(),
           builder: (context, uid) => uid == null
-              ? CatchPageBody.screen(
-                  children: [
+              ? MyMembershipsList.idle(
+                  data: CatchData.empty(
                     CatchEmptyState(
                       icon: CatchIcons.locked,
                       title: l10n.membershipsSignInTitle,
                       message: l10n.membershipsSignInBody,
+                      actions: [
+                        CatchButton(
+                          label: l10n.sharedActionSignIn,
+                          onPressed: () => context.go(
+                            signInLocation(
+                              from: Routes.myMembershipsScreen.path,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 )
               : MyMembershipsBody(uid: uid),
         ),
@@ -96,6 +111,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
   /// A renewal pays the membership's own plan and interval through the join
   /// flow, which opens the provider's page.
   Future<void> _renew(HostMembership membership) async {
+    _forgetFailures(membership.id);
     setState(() => _renewal = (membershipId: membership.id, checkout: null));
     try {
       final checkout = await HostMembershipJoinController.startMutation.run(
@@ -119,9 +135,23 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     }
   }
 
+  /// The next thing tried at a membership takes down what failed there before.
+  void _forgetFailures(String membershipId) {
+    for (final action in [
+      MyMembershipsController.changeMutation(membershipId),
+      if (_renewal?.membershipId == membershipId) ...[
+        HostMembershipJoinController.startMutation,
+        HostMembershipJoinController.refreshMutation,
+      ],
+    ]) {
+      if (ref.read(action).hasError) action.reset(ref);
+    }
+  }
+
   Future<void> _check(HostMembershipCheckout checkout) async {
     final membershipId = _renewal?.membershipId;
     if (membershipId == null) return;
+    _forgetFailures(membershipId);
     try {
       final next = await HostMembershipJoinController.refreshMutation.run(
         ref,
@@ -161,9 +191,12 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 
   @override
   Widget build(BuildContext context) {
+    keepNewestMutationFailure(ref, [
+      HostMembershipJoinController.startMutation,
+      HostMembershipJoinController.refreshMutation,
+    ]);
     final provider = myMembershipsViewModelProvider(widget.uid);
-    final change = ref.watch(MyMembershipsController.changeMutation);
-    final inFlight = ref.watch(myMembershipsControllerProvider);
+    final changes = ref.watch(myMembershipsControllerProvider);
     final start = ref.watch(HostMembershipJoinController.startMutation);
     final refresh = ref.watch(HostMembershipJoinController.refreshMutation);
     final renewal = _renewal;
@@ -174,21 +207,35 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         : refresh.hasError
         ? refresh
         : null;
-    final failed = change.hasError ? change : renewalFailed;
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
-      errorContext: AppErrorContext.payments,
       onRetry: () => ref.invalidate(provider),
-      builder: (context, state) => MyMembershipsList(
-        state: state,
+      loadingBuilder: (_) => MyMembershipsList.idle(),
+      errorBuilder: (context, error, _, onRetry) => MyMembershipsList(
+        data: catchDataFailed(
+          context,
+          error,
+          failed: context.l10n.membershipsFailed,
+          errorContext: AppErrorContext.payments,
+          onRetry: onRetry,
+        ),
         now: DateTime.now(),
-        pendingChange: change.isPending ? inFlight : null,
-        error: failed == null
-            ? null
-            : CatchLocalizedErrorBanner.mutation(
-                mutation: failed,
-                context: AppErrorContext.payments,
+        onAction: (_, _) {},
+      ),
+      builder: (context, state) => MyMembershipsList(
+        data: CatchData.ready(state),
+        now: DateTime.now(),
+        pendingChanges: changes,
+        failures: {
+          if (renewalFailed != null)
+            renewal!.membershipId: ?failedMutationError(renewalFailed),
+          for (final row in state.rows)
+            row.membership.id: ?failedMutationError(
+              ref.watch(
+                MyMembershipsController.changeMutation(row.membership.id),
               ),
+            ),
+        },
         renewal: renewal == null
             ? null
             : (
@@ -201,15 +248,19 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
                     : null,
               ),
         onRenewal: _onRenewal,
+        onFindEvents: () => context.go(Routes.exploreScreen.path),
         onAction: (membership, action) async {
           if (!await _confirm(context, membership, action)) return;
-          if (!context.mounted) return;
-          await MyMembershipsController.changeMutation.run(
-            ref,
-            (tx) => tx
-                .get(myMembershipsControllerProvider.notifier)
-                .change(membershipId: membership.id, action: action),
-          );
+          if (!mounted) return;
+          _forgetFailures(membership.id);
+          MyMembershipsController.changeMutation(membership.id)
+              .run(
+                ref,
+                (tx) => tx
+                    .get(myMembershipsControllerProvider.notifier)
+                    .change(membershipId: membership.id, action: action),
+              )
+              .ignore();
         },
       ),
     );
@@ -225,7 +276,6 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     if (action != HostMembershipAction.resume) {
       final confirmed = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l10n),
         title: action == HostMembershipAction.pause
             ? l10n.membershipsConfirmPauseTitle
             : l10n.membershipsConfirmCancelTitle,
@@ -247,92 +297,115 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 class MyMembershipsList extends StatelessWidget {
   const MyMembershipsList({
     super.key,
-    required this.state,
+    required this.data,
     required this.now,
     required this.onAction,
-    this.pendingChange,
-    this.error,
+    this.pendingChanges = const [],
+    this.failures = const {},
     this.renewal,
     this.onRenewal,
+    this.onFindEvents,
   });
 
-  final MyMembershipsState state;
+  /// While there is nothing to act on: still loading, or signed out.
+  MyMembershipsList.idle({super.key, this.data = const CatchData.loading()})
+    : now = DateTime.now(),
+      onAction = ((_, _) {}),
+      pendingChanges = const [],
+      failures = const {},
+      renewal = null,
+      onRenewal = null,
+      onFindEvents = null;
+
+  final CatchData<MyMembershipsState> data;
   final DateTime now;
   final void Function(HostMembership membership, HostMembershipAction action)
   onAction;
 
-  /// The change on its way: its button spins and every other waits.
-  final MembershipChange? pendingChange;
-  final Widget? error;
+  /// The changes asked for and not done yet: their buttons spin.
+  final List<MembershipChange> pendingChanges;
 
-  /// The prepaid renewal the member started: while a step is on its way,
-  /// every other button waits.
+  /// Why a change or a renewal did not go through, by its membership.
+  final Map<String, Object> failures;
+
+  /// The prepaid renewal the member started. One payment page at a time: while
+  /// a step is on its way, no other membership can be renewed.
   final MembershipRenewal? renewal;
 
   /// Starts, checks or reopens a prepaid renewal; null offers none.
   final void Function(HostMembership membership, MembershipRenewalStep step)?
   onRenewal;
 
+  /// Where a member without memberships goes next.
+  final VoidCallback? onFindEvents;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.isEmpty) {
-      return CatchPageBody.screen(
-        children: [
+    return CatchDataBody<MyMembershipsState>(
+      data: switch (data) {
+        CatchDataReady(:final value) when value.isEmpty => CatchData.empty(
           CatchEmptyState(
             icon: CatchIcons.membership,
             title: l10n.membershipsEmptyTitle,
             message: l10n.membershipsEmptyBody,
-          ),
-        ],
-      );
-    }
-    return CatchPageBody.screen(
-      children: [
-        ?error,
-        CatchSurface(
-          key: const ValueKey('host-membership-total-saved'),
-          child: CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                l10n.membershipsTotalSavedTitle,
-                variant: CatchTextVariant.labelKicker,
-              ),
-              CatchText(
-                [
-                  for (final total in state.savedTotals)
-                    hostMembershipPrice(
-                      total.amountInPaise,
-                      currency: total.currency,
-                    ),
-                ].join(' · '),
-                variant: CatchTextVariant.displaySm,
-                numeric: true,
-              ),
-              CatchText(
-                l10n.membershipsTotalSavedBody,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+            actions: [
+              if (onFindEvents case final onFindEvents?)
+                CatchButton(
+                  label: l10n.sharedActionFindEvents,
+                  onPressed: onFindEvents,
+                ),
             ],
           ),
+        ),
+        final data => data,
+      },
+      sample: MyMembershipsState.sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (state) => [
+        // The membership is gone since: it has no buttons to say this over.
+        for (final MapEntry(:key, :value) in failures.entries)
+          if (!state.rows.any((row) => row.membership.id == key))
+            CatchLocalizedErrorBanner(
+              value,
+              title: l10n.membershipsUpdateFailed,
+              context: AppErrorContext.payments,
+            ),
+        CatchMetricSection(
+          key: const ValueKey('host-membership-total-saved'),
+          children: [
+            CatchMetricTile.stat(
+              label: l10n.membershipsTotalSavedTitle,
+              value: [
+                for (final total in state.savedTotals)
+                  hostMembershipPrice(
+                    total.amountInPaise,
+                    currency: total.currency,
+                  ),
+              ].join(' · '),
+              note: l10n.membershipsTotalSavedBody,
+            ),
+          ],
         ),
         for (final row in state.rows)
           HostMembershipSection(
             row: row,
             now: now,
-            pendingAction: pendingChange?.membershipId == row.membership.id
-                ? pendingChange?.action
-                : null,
-            enabled: pendingChange == null && renewal?.pending == null,
+            pendingActions: {
+              for (final change in pendingChanges)
+                if (change.membershipId == row.membership.id) change.action,
+            },
             onAction: (action) => onAction(row.membership, action),
+            error: failures[row.membership.id],
             renewal: renewal?.membershipId == row.membership.id
                 ? renewal
                 : null,
             onRenewal: switch (onRenewal) {
-              final onRenewal? => (step) => onRenewal(row.membership, step),
-              null => null,
+              final onRenewal?
+                  when renewal?.pending == null ||
+                      renewal?.membershipId == row.membership.id =>
+                (step) => onRenewal(row.membership, step),
+              _ => null,
             },
           ),
       ],

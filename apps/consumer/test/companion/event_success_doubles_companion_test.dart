@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/companion/companion_schedule_entry.dart';
-import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
@@ -91,24 +91,32 @@ void main() {
     await _pump(
       tester,
       Builder(
-        builder: (context) => CompanionScheduleRow.game(
-          event: buildEvent(),
-          slot: _doublesSlot(0),
-          profilesByUid: {
-            for (final (uid, name) in const [
-              ('tara', 'Tara'),
-              ('nikhil', 'Nikhil'),
-              ('zoya', 'Zoya'),
-            ])
-              uid: buildPublicProfile(uid: uid, name: name),
-          },
-          l10n: context.l10n,
+        builder: (context) => CatchTimelineList(
+          steps: [
+            CompanionScheduleStep.game(
+              context.l10n,
+              now: DateTime(2026),
+              event: buildEvent(),
+              slot: _doublesSlot(0),
+              profilesByUid: {
+                for (final (uid, name) in const [
+                  ('tara', 'Tara'),
+                  ('nikhil', 'Nikhil'),
+                  ('zoya', 'Zoya'),
+                ])
+                  uid: buildPublicProfile(uid: uid, name: name),
+              },
+            ),
+          ],
         ),
       ),
     );
 
     expect(find.text('You and Tara'), findsOneWidget);
-    expect(find.text('Court 2, against Nikhil and Zoya'), findsOneWidget);
+    expect(
+      find.textContaining('Court 2, against Nikhil and Zoya'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a round runs in the time of the event, not of the phone', (
@@ -131,22 +139,43 @@ void main() {
       ),
     );
 
-    expect(find.text('Round 1 · 7:00 PM–7:20 PM'), findsOneWidget);
+    expect(find.text('Round 1 · 7:00 to 7:20 PM'), findsOneWidget);
   });
 
   testWidgets('the bench says to mix in the common area', (tester) async {
     await _pump(
       tester,
       Builder(
-        builder: (context) => CompanionScheduleRow.bench(
-          event: buildEvent(),
-          slot: _bench(1, note: EventSuccessBenchNote.commonArea),
-          l10n: context.l10n,
+        builder: (context) => CatchTimelineList(
+          steps: [
+            CompanionScheduleStep.bench(
+              context.l10n,
+              now: DateTime(2026),
+              event: buildEvent(),
+              slot: _bench(1, note: EventSuccessBenchNote.commonArea),
+            ),
+          ],
         ),
       ),
     );
 
     expect(find.text('You sit this one out'), findsOneWidget);
-    expect(find.text('Mingle with the others'), findsOneWidget);
+    expect(find.textContaining('Mingle with the others'), findsOneWidget);
+  });
+
+  test('a round is over, on now or still to come', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final slot = _doublesSlot(0);
+    CatchSectionStepStatus at(DateTime now) => CompanionScheduleStep.game(
+      l10n,
+      event: buildEvent(),
+      slot: slot,
+      profilesByUid: const {},
+      now: now,
+    ).status;
+    const minute = Duration(minutes: 1);
+    expect(at(slot.startsAt.subtract(minute)), CatchSectionStepStatus.next);
+    expect(at(slot.startsAt), CatchSectionStepStatus.current);
+    expect(at(slot.endsAt), CatchSectionStepStatus.done);
   });
 }

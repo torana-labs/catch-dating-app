@@ -6,18 +6,11 @@ extension _ButtonMeasures on CatchButton {
   /// Whether it is words without a box, which start where the content starts.
   /// A quiet button that fills its width is centered in it like any other.
   bool get _bare =>
-      variant == CatchButtonVariant.quiet &&
-      !fullWidth &&
-      !_row &&
-      !_text &&
-      !_command;
-
-  /// Whether it is the small button, in the fill of a row's button.
-  bool get _small => _row || size == CatchButtonSize.sm && !_bare;
+      variant == CatchButtonVariant.quiet && !fullWidth && !_row && !_text;
 
   _ButtonSizeSpec get _spec => _bare
       ? _ButtonSizeSpec.words
-      : _small
+      : _row
       ? _ButtonSizeSpec.row
       : _ButtonSizeSpec.page;
 
@@ -31,18 +24,15 @@ extension _ButtonMeasures on CatchButton {
       : _spec.padding;
 
   double _lineWidth(BuildContext context, double side) {
-    final (style, sides, gap) = _text
+    final (style, sides) = _text
         ? (
             textStyle ?? CatchTextStyles.titleS(context),
             padding.resolve(Directionality.of(context)).horizontal,
-            leadingGap,
           )
-        : _command
-        ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
-        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
+        : (_spec.textStyle(context), side * 2);
     final icons = [
       for (final icon in [?leading, ?trailing])
-        gap +
+        CatchSpacing.micro6 +
             switch (icon) {
               CatchIcon(:final size) || Icon(:final size?) => size,
               _ => CatchIconSize.md,

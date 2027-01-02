@@ -20,24 +20,23 @@ class ProgramFunctionAttendanceRow extends StatelessWidget {
     final l10n = context.l10n;
     final came = attendance.checkedInGuests;
     final coming = attendance.attendingGuests;
-    return CatchIndexRow(
-      title: name,
-      titleMaxLines: 2,
-      subtitle: [
-        if (coming > 0) l10n.hostProgramAttendanceSaidYes(count: coming),
-        if (attendance.noShowGuests > 0)
-          l10n.hostProgramAttendanceMissed(count: attendance.noShowGuests),
-        if (attendance.walkInGuests > 0)
-          l10n.hostProgramAttendanceWalkIns(count: attendance.walkInGuests),
-      ].join(' · '),
+    final support = [
+      if (coming > 0) l10n.hostProgramAttendanceSaidYes(count: coming),
+      if (attendance.noShowGuests > 0)
+        l10n.hostProgramAttendanceMissed(count: attendance.noShowGuests),
+      if (attendance.walkInGuests > 0)
+        l10n.hostProgramAttendanceWalkIns(count: attendance.walkInGuests),
+    ].join(' · ');
+    return CatchFactRow(
+      label: name,
+      value: came == 0
+          ? null
+          : l10n.hostProgramAttendanceCameCount(count: came),
+      support: support.isEmpty ? null : support,
       // More can come than said yes: someone who never replied, or a walk-in.
-      progress: came == 0 || coming < came
+      meter: came == 0 || coming < came
           ? null
           : CatchIndexRowProgress(value: came, max: coming, label: name),
-      end: came == 0
-          ? const CatchRowEnd.none()
-          : CatchRowEnd.value(l10n.hostProgramAttendanceCameCount(count: came)),
-      onTap: null,
     );
   }
 }

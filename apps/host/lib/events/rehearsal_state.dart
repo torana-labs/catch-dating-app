@@ -1,18 +1,18 @@
-import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the rehearsal screen is: reading, practising, ended, or unable to
 /// read the rehearsal.
-enum HostRehearsalStatus { loading, running, ended, error }
+enum HostRehearsalStatus { loading, running, ended, missing, error }
 
 /// One step of the rehearsed plan and where it stands.
 @immutable
 class HostRehearsalStep {
-  const HostRehearsalStep({required this.step, required this.progress});
+  const HostRehearsalStep({required this.step, required this.status});
 
   final EventRunOfShowStep step;
-  final HostEventStepProgress progress;
+  final CatchSectionStepStatus status;
 }
 
 /// Everything the rehearsal screen shows, as plain values.

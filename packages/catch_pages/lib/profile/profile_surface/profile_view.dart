@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Pure and fixture-friendly so the surface can be golden-tested without a real
 /// `PublicProfile`. The real data is mapped on at integration time via
-/// `profileViewFromCardContent` (see `profile_view_mapper.dart`).
+/// `profileViewFromPublicProfile` (see `profile_view_mapper.dart`).
 ///
 /// A profile is a photo hero plus an ordered list of [ProfileSectionData]s.
 /// Every section that the Catches flow lets you react to carries a
@@ -92,7 +92,7 @@ class ProfilePhotoSectionData extends ProfileSectionData {
   final String? caption;
 }
 
-/// A titled group of icon + text facts (details, lifestyle).
+/// A titled group of facts (details, lifestyle).
 class ProfileFactsSectionData extends ProfileSectionData {
   const ProfileFactsSectionData({
     required this.title,
@@ -104,9 +104,5 @@ class ProfileFactsSectionData extends ProfileSectionData {
   final List<ProfileFact> facts;
 }
 
-@immutable
-class ProfileFact {
-  const ProfileFact({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-}
+/// What was asked and what they answered: "Height", "178 cm".
+typedef ProfileFact = ({String label, String value});

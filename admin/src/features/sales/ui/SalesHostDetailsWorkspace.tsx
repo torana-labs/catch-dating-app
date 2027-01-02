@@ -56,7 +56,7 @@ function ChangeValueSheet({field, host, model, onClose}: {
           <CatchText tone="secondary" as="p" variant="body-small" role="alert">
             Someone else changed this. It's now: {valueLabel(current?.value)}.
           </CatchText>
-          <CatchButton label="Use the latest value" variant="secondary" size="sm" onPressed={() => {
+          <CatchButton label="Use the latest value" variant="secondary" onPressed={() => {
             setText(String(current?.value ?? ""));
             setRevision(current?.revision ?? 0);
           }} />
@@ -72,7 +72,7 @@ export function SalesHostDetailsWorkspace({host, model}: {host: SalesAccountDeta
   return (
     <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})} dividers="none"
       empty={model.privateFieldsFailed ? <CatchEmptyState title="Private details could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryPrivateFields} />} /> :
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryPrivateFields} />} /> :
         model.privateFieldsLoading ? <CatchEmptyState title="Loading private details…" /> :
           <CatchEmptyState title="No private fields yet" message="Add them in Settings, under Sales." />}>
       {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small"

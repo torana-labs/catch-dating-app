@@ -19,14 +19,40 @@ bool rehearsalHasRoom(EventRehearsalBootstrap rehearsal) =>
 /// The live room's own seat map over the made-up guests, to practice moving
 /// someone, confirming where they are and letting a fixed seat go. Every
 /// move is the rehearsal's own command; no real seat changes.
-class EventRehearsalRoomSection extends ConsumerWidget {
+class EventRehearsalRoomSection extends ConsumerStatefulWidget {
   const EventRehearsalRoomSection({super.key, required this.rehearsal});
 
   final EventRehearsalBootstrap rehearsal;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EventRehearsalRoomSection> createState() =>
+      _EventRehearsalRoomSectionState();
+}
+
+class _EventRehearsalRoomSectionState
+    extends ConsumerState<EventRehearsalRoomSection> {
+  /// What the last move left. The next one can be sent before the rehearsal
+  /// itself has come back with it.
+  EventRehearsalSession? _moved;
+
+  @override
+  void didUpdateWidget(EventRehearsalRoomSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final session = widget.rehearsal.session;
+    final before = oldWidget.rehearsal.session;
+    // Started over: its revisions count from the beginning again.
+    if (session.id != before.id ||
+        session.runtimeRevision < before.runtimeRevision) {
+      _moved = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final rehearsal = widget.rehearsal;
+    // A move that waited for its turn is sent even when the room was left.
+    final container = ProviderScope.containerOf(context, listen: false);
     final room = buildEventRehearsalRuntimeProjection(
       rehearsal,
       practiceGuestLabel: l10n.hostEventRehearsalChooseGuest,
@@ -38,59 +64,59 @@ class EventRehearsalRoomSection extends ConsumerWidget {
       EventRehearsalSpatialAction action, {
       String? destinationUnitId,
       EventRehearsalSpatialScope? scope,
-    }) => EventRehearsalController.spatialMutation.run(
-      ref,
-      (tx) => tx
+    }) => EventRehearsalController.spatialMutation.run(container, (tx) async {
+      final moved = _moved;
+      final session = rehearsal.session;
+      _moved = await tx
           .get(eventRehearsalControllerProvider.notifier)
           .controlSpatial(
-            session: rehearsal.session,
+            session:
+                moved != null && moved.runtimeRevision > session.runtimeRevision
+                ? moved
+                : session,
             actorId: assignment.uid,
             action: action,
             destinationUnitId: destinationUnitId,
             scope: scope,
-          ),
-    );
+          );
+    });
 
     return CatchSection(
       key: const ValueKey<String>('rehearsal-room'),
       title: l10n.hostEventRehearsalRoomTitle,
+      footer: CatchText(
+        l10n.hostEventRehearsalRoomBody,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
       children: [
-        CatchStack(
-          children: [
-            CatchText(
-              l10n.hostEventRehearsalRoomBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            EventSuccessRoomMap(
-              layout: room.layout,
-              assignments: room.assignments,
-              profiles: room.profiles,
-              activityKind: room.event.eventFormat.activityKind,
-              showHeader: false,
-              onPreview: (assignment) async => rehearsalSeatChoices(
-                rehearsal,
-                layout: room.layout,
-                assignments: room.assignments,
-                moving: assignment,
-              ),
-              onReassign: (assignment, unitId, scope) => move(
-                assignment,
-                EventRehearsalSpatialAction.reassign,
-                destinationUnitId: unitId,
-                scope: switch (scope) {
-                  EventSuccessSpatialScope.thisRound =>
-                    EventRehearsalSpatialScope.thisRound,
-                  EventSuccessSpatialScope.pinned =>
-                    EventRehearsalSpatialScope.pinned,
-                },
-              ),
-              onConfirmPosition: (assignment) =>
-                  move(assignment, EventRehearsalSpatialAction.confirmPosition),
-              onReleasePinned: (assignment) =>
-                  move(assignment, EventRehearsalSpatialAction.releasePinned),
-            ),
-          ],
+        EventSuccessRoomMap(
+          layout: room.layout,
+          assignments: room.assignments,
+          profiles: room.profiles,
+          activityKind: room.event.eventFormat.activityKind,
+          showHeader: false,
+          onPreview: (assignment) async => rehearsalSeatChoices(
+            rehearsal,
+            layout: room.layout,
+            assignments: room.assignments,
+            moving: assignment,
+          ),
+          onReassign: (assignment, unitId, scope) => move(
+            assignment,
+            EventRehearsalSpatialAction.reassign,
+            destinationUnitId: unitId,
+            scope: switch (scope) {
+              EventSuccessSpatialScope.thisRound =>
+                EventRehearsalSpatialScope.thisRound,
+              EventSuccessSpatialScope.pinned =>
+                EventRehearsalSpatialScope.pinned,
+            },
+          ),
+          onConfirmPosition: (assignment) =>
+              move(assignment, EventRehearsalSpatialAction.confirmPosition),
+          onReleasePinned: (assignment) =>
+              move(assignment, EventRehearsalSpatialAction.releasePinned),
         ),
       ],
     );

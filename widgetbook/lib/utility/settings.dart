@@ -102,28 +102,6 @@ Widget settingsScreenStates(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Blocked account row',
-  type: CatchIndexRow,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
-  child: CatchSection(
-    children: [
-      CatchIndexRow(
-        title: 'Maya Shah',
-        subtitle: 'Blocked from event chat',
-        leading: CatchAvatar.system(
-          size: CatchAvatarSize.md,
-          name: 'Maya Shah',
-        ),
-        onTap: null,
-        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
-      ),
-    ],
-  ),
-);
-
 Widget settingsDangerDialogStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
     title: 'CatchDialog',
@@ -132,7 +110,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'delete account confirmation',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Delete account?',
             message:
                 'This removes your public profile, signs you out, and keeps only the minimal records required for safety and payment history.',
@@ -150,7 +128,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'sign out confirmation pattern',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Log out?',
             message: 'You can sign back in with your phone number.',
             actions: [
@@ -174,30 +152,6 @@ Widget settingsMutationStates(BuildContext context) {
     title: 'SettingsScreen mutation lifecycle',
     contractId: 'screen.settings.account.mutations',
     children: [
-      WidgetbookPageStateCard(
-        label: 'preference save pending',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _SettingsScope(
-            blockedUsersStream: Stream.value(const <BlockedUser>[]),
-            child: const _SettingsMutationSeeder(
-              mode: _SettingsMutationMode.preferencePending,
-              child: SettingsScreen(),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'preference save error',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _SettingsScope(
-            blockedUsersStream: Stream.value(const <BlockedUser>[]),
-            child: const _SettingsMutationSeeder(
-              mode: _SettingsMutationMode.preferenceError,
-              child: SettingsScreen(),
-            ),
-          ),
-        ),
-      ),
       WidgetbookPageStateCard(
         label: 'delete account pending',
         child: WidgetbookUtilityDeviceFrame(
@@ -252,8 +206,6 @@ Widget settingsMutationStates(BuildContext context) {
 }
 
 enum _SettingsMutationMode {
-  preferencePending,
-  preferenceError,
   deletePending,
   deleteError,
   signOutPending,
@@ -297,15 +249,6 @@ class _SettingsMutationSeederState
 
   void _seed() {
     switch (widget.mode) {
-      case _SettingsMutationMode.preferencePending:
-        _runPending(SettingsController.savePreferenceMutation);
-        break;
-      case _SettingsMutationMode.preferenceError:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          'Preference save failed',
-        );
-        break;
       case _SettingsMutationMode.deletePending:
         _runPending(SettingsController.requestAccountDeletionMutation);
         break;
@@ -319,7 +262,12 @@ class _SettingsMutationSeederState
         _runPending(AuthSessionController.signOutMutation);
         break;
       case _SettingsMutationMode.unblockError:
-        _runError(SettingsController.unblockUserMutation, 'Unblock failed');
+        _runError(
+          SettingsController.unblockUserMutation(
+            UtilitySurfaceFixtures.blockedUsers.first.uid,
+          ),
+          'Unblock failed',
+        );
         break;
     }
   }

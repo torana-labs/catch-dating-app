@@ -47,14 +47,9 @@ Widget messagingPermissionsPageStates(BuildContext context) =>
                     title: 'WhatsApp permissions',
                     back: CatchTopBarBack(),
                   ),
-                  body: CatchPageBody.screen(
-                    lane: CatchPageBodySize.reading,
-                    child: MessagingPermissionsPageBody(
-                      state: _state(pending: pending),
-                      onWithdraw: (_) {},
-                      onRefresh: () {},
-                      onLoadMore: () {},
-                    ),
+                  body: MessagingPermissionsPageBody(
+                    data: CatchData.ready(_state(pending: pending)),
+                    onWithdraw: (_) {},
                   ),
                 ),
               ),
@@ -66,7 +61,7 @@ Widget messagingPermissionsPageStates(BuildContext context) =>
 MessagingPermissionsState _state({bool pending = false}) =>
     MessagingPermissionsState(
       uid: 'preview-participant',
-      pendingKey: pending ? 'catch' : null,
+      pendingKeys: {if (pending) 'catch'},
       page: MessagingPermissionPage(
         catchPermission: const MessagingPermission(
           organizerId: null,

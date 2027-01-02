@@ -1,5 +1,7 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchSkeleton, CatchStack, CatchIndexRow, CatchMetaRow, CatchSection, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow,
+  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import {selectChoices} from "../model/salesLabels";
@@ -21,11 +23,10 @@ function label(value: string): string {
 function date(value: string): string {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? "Date unavailable" :
-    parsed.toLocaleDateString(undefined, {day: "numeric", month: "short",
-      year: "numeric"});
+    monthDayYear(parsed, readerTimeZone);
 }
 function QueryProblem({message, retry}: {message: string; retry: () => void}) {
-  return <CatchEmptyState title={message} actions={<CatchButton {...small} label="Try again" onPressed={retry} />} />;
+  return <CatchEmptyState title={message} actions={<CatchButton variant="secondary" label="Try again" onPressed={retry} />} />;
 }
 
 const claimOptions: Array<{value: EvidenceClaim; label: string}> = [
@@ -36,19 +37,19 @@ const claimOptions: Array<{value: EvidenceClaim; label: string}> = [
   {value: "other", label: "Other reviewed evidence"},
 ];
 type PolicyForm = {status: IntelligencePolicy["status"];
-  high: string; medium: string; factors: Array<{
-    name: string; weight: string; maxAgeDays: string;
+  high: number | null; medium: number | null; factors: Array<{
+    name: string; weight: number | null; maxAgeDays: number | null;
     claimKeys: EvidenceClaim[]}>};
 function blankPolicyForm(): PolicyForm {
-  return {status: "paused", high: "", medium: "",
-    factors: Array.from({length: 7}, () => ({name: "", weight: "",
-      maxAgeDays: "", claimKeys: []}))};
+  return {status: "paused", high: null, medium: null,
+    factors: Array.from({length: 7}, () => ({name: "", weight: null,
+      maxAgeDays: null, claimKeys: []}))};
 }
 function formFromPolicy(policy: IntelligencePolicy): PolicyForm {
-  return {status: policy.status, high: String(policy.priorityBands.high),
-    medium: String(policy.priorityBands.medium), factors: policy.factors.map(
-      (factor) => ({name: label(factor.id), weight: String(factor.weight),
-        maxAgeDays: String(factor.maxAgeDays), claimKeys: [...factor.claimKeys]}))};
+  return {status: policy.status, high: policy.priorityBands.high,
+    medium: policy.priorityBands.medium, factors: policy.factors.map(
+      (factor) => ({name: label(factor.id), weight: factor.weight,
+        maxAgeDays: factor.maxAgeDays, claimKeys: [...factor.claimKeys]}))};
 }
 function factorId(name: string): string {
   return name.normalize("NFKD").replace(/[^A-Za-z0-9]+/gu, "_")
@@ -62,19 +63,17 @@ function policyFromForm(form: PolicyForm, existing: IntelligencePolicy | null,
     "revision"> | null {
   const factors = form.factors.map((row, index) => ({id: resolvedFactorId(
     row.name, existing?.factors[index]?.id),
-    weight: Number(row.weight), maxAgeDays: Number(row.maxAgeDays),
+    weight: row.weight ?? 0, maxAgeDays: row.maxAgeDays ?? 0,
     claimKeys: [...row.claimKeys]}));
-  const high = Number(form.high); const medium = Number(form.medium);
+  const {high, medium} = form;
   if (factors.length !== 7 ||
       new Set(factors.map((row) => row.id)).size !== 7 ||
-      factors.some((row) => !row.id || !Number.isInteger(row.weight) ||
-        row.weight < 1 || row.weight > 100 ||
-        !Number.isInteger(row.maxAgeDays) || row.maxAgeDays < 1 ||
+      factors.some((row) => !row.id || row.weight < 1 || row.weight > 100 ||
+        row.maxAgeDays < 1 ||
         row.maxAgeDays > 365 || row.claimKeys.length < 1) ||
       factors.reduce((sum, row) => sum + row.weight, 0) !== 100 ||
-      !Number.isFinite(high) || !Number.isFinite(medium) ||
-      high > 100 || high <= medium || medium < 0 ||
-      !form.high.trim() || !form.medium.trim()) return null;
+      high === null || medium === null ||
+      high > 100 || high <= medium || medium < 0) return null;
   return {policyId: existing?.policyId ?? newPolicyId,
     version: `revision_${expectedRevision + 1}`, status: form.status,
     factors, priorityBands: {high, medium},
@@ -105,8 +104,8 @@ function IntelligenceBody({organizerId, organizerName, currentUserUid,
           can be drafted for {organizerName}. Nothing here sends a message.</CatchText>
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
-        {c.pending ? <CatchButton {...small} label="Retry unchanged request" onPressed={c.busy ? null : () => void c.retry()} /> : null}
-        <CatchButton {...small} label="Refresh current source" onPressed={c.busy || c.pending ? null : () => void c.refresh()} />
+        {c.pending ? <CatchButton variant="secondary" label="Retry unchanged request" onPressed={c.busy ? null : () => void c.retry()} /> : null}
+        <CatchButton variant="secondary" label="Refresh current source" onPressed={c.busy || c.pending ? null : () => void c.refresh()} />
       </CatchStack>
     </CatchSection>
     {isAdminOwner ? <PolicyPanel c={c} /> : null}
@@ -160,16 +159,16 @@ function PolicyPanel({c}: {c: Controller}) {
           c.catalog.isError ? "The private fit policy could not be loaded." : "Loading the private fit policy…"}</CatchText>}
       {stale ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This policy changed since it was opened.
         Refresh and compare before saving.</CatchText> : null}
-      {!editing && c.catalog.data ? <CatchButton {...small} label={existing ? "Review policy settings" : "Set up private fit policy"} onPressed={locked ? null : () => setEditing(true)} /> : null}
+      {!editing && c.catalog.data ? <CatchButton variant="secondary" label={existing ? "Review policy settings" : "Set up private fit policy"} onPressed={locked ? null : () => setEditing(true)} /> : null}
       {editing ? <>
         <CatchText as="h3" variant="title-row">Seven factors</CatchText>
         {form.factors.map((row, index) => <CatchSection key={index} title={`Factor ${index + 1}`} dividers="none">
           <CatchStack gap={12}>
             <CatchField recipe="input" title={`Factor ${index + 1} name`} value={row.name} onChanged={(name) => changeFactor(index, {name})} inputMode={mode} />
-            <CatchField recipe="input" title={`Factor ${index + 1} weight out of 100`} min="1" max="100" value={row.weight}
-              onChanged={(weight) => changeFactor(index, {weight})} inputMode={mode} keyboardType="number" />
-            <CatchField recipe="input" title={`Factor ${index + 1} evidence age limit in days`} min="1" max="365" value={row.maxAgeDays}
-              onChanged={(maxAgeDays) => changeFactor(index, {maxAgeDays})} inputMode={mode} keyboardType="number" />
+            <CatchNumberField label={`Factor ${index + 1} weight out of 100`} value={row.weight}
+              onChanged={locked ? null : (weight) => changeFactor(index, {weight})} />
+            <CatchNumberField label={`Factor ${index + 1} evidence age limit in days`} value={row.maxAgeDays}
+              onChanged={locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})} />
             <CatchText tone="secondary" as="p" variant="body-small">Evidence kinds for factor {index + 1}</CatchText>
             {claimOptions.map((option) => <CatchCheckboxInput key={`${index}-${option.value}`} value={row.claimKeys.includes(option.value)}
               label={`${option.label} · factor ${index + 1}`}
@@ -178,9 +177,9 @@ function PolicyPanel({c}: {c: Controller}) {
           </CatchStack>
         </CatchSection>)}
         <CatchText tone="secondary" as="p" variant="body-small">Weights must total 100. Current total: {form.factors.reduce((sum,
-          row) => sum + (Number(row.weight) || 0), 0)}.</CatchText>
-        <CatchField recipe="input" title="High priority begins at" min="0" max="100" value={form.high} onChanged={(high) => update({high})} inputMode={mode} keyboardType="number" />
-        <CatchField recipe="input" title="Medium priority begins at" min="0" max="100" value={form.medium} onChanged={(medium) => update({medium})} inputMode={mode} keyboardType="number" />
+          row) => sum + (row.weight ?? 0), 0)}.</CatchText>
+        <CatchNumberField label="High priority begins at" value={form.high} onChanged={locked ? null : (high) => update({high})} />
+        <CatchNumberField label="Medium priority begins at" value={form.medium} onChanged={locked ? null : (medium) => update({medium})} />
         <CatchField recipe="select" title="Policy availability" value={form.status} inputMode={mode}
           onChanged={(status) => update({status: (status ?? "") as PolicyForm["status"]})}
           {...selectChoices([{value: "paused", label: "Paused · no scoring or drafting"}, {value: "active", label: "Active after owner review"}])} />
@@ -190,8 +189,8 @@ function PolicyPanel({c}: {c: Controller}) {
           evidence kinds, freshness limits and weights totaling 100. High
           priority must be above medium priority.</CatchText> : null}
         <CatchStack gap={8} direction="row" wrap>
-          <CatchButton size="sm" label="Save reviewed policy" onPressed={!candidate || stale || locked || (Boolean(existing) && !dirty) ? null : () => void save()} />
-          <CatchButton {...small} label="Cancel changes" onPressed={locked ? null : () => {
+          <CatchButton label="Save reviewed policy" onPressed={!candidate || stale || locked || (Boolean(existing) && !dirty) ? null : () => void save()} />
+          <CatchButton variant="secondary" label="Cancel changes" onPressed={locked ? null : () => {
             setEditing(false); setDirty(false);
             if (existing) {setForm(formFromPolicy(existing)); setFormRevision(existing.revision);} else setForm(blankPolicyForm());
           }} />
@@ -263,7 +262,7 @@ function FitPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         {stale ? <CatchStack gap={8}>
           <CatchText as="p" variant="body-small" role="alert">This factor or policy changed during your review.
             Your edits are retained. Compare the current review before saving.</CatchText>
-          <CatchButton {...small} label="Use current factor review" onPressed={() => selectFactor(factorId)} />
+          <CatchButton variant="secondary" label="Use current factor review" onPressed={() => selectFactor(factorId)} />
         </CatchStack> : null}
         <CatchField recipe="select" title="Factor" value={factorId} onChanged={(value) => selectFactor(value ?? "")}
           {...selectChoices([{value: "", label: "Choose factor"}, ...policy.factors.map((item) => ({value: item.id, label: label(item.id)}))])} />
@@ -276,7 +275,7 @@ function FitPanel({c, organizerId}: {c: Controller; organizerId: string}) {
             <CatchField recipe="select" title="Reviewed host evidence on this page" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}
               {...selectChoices([{value: "", label: "Choose evidence"}, ...relevant.map((row) => ({value: row.evidenceId, label: `${label(row.claimKey)} · ${row.sourceRef}`}))])} />
           </> : <CatchField recipe="input" title="Why is this unknown or disputed?" maxLines={2} value={reason} onChanged={setReason} />}
-          <CatchButton size="sm" label="Record review" onPressed={c.busy || c.pending || stale || (state === "known" ? !evidenceId : !reason.trim()) ? null : () => void save()} />
+          <CatchButton label="Record review" onPressed={c.busy || c.pending || stale || (state === "known" ? !evidenceId : !reason.trim()) ? null : () => void save()} />
         </> : null}
       </> : null}
       <CatchStack gap={8} direction="row" wrap>
@@ -292,17 +291,16 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
   const [kind, setKind] = useState<ApprovedClause["kind"]>("observation");
   const [wording, setWording] = useState("");
   const [evidenceId, setEvidenceId] = useState("");
-  const [expires, setExpires] = useState("");
+  const [expires, setExpires] = useState<string | null>(null);
   const [citationSelections, setCitationSelections] = useState<Record<string, string[]>>({});
   const catalog = c.catalog.data;
   const save = async () => {
-    const expiry = new Date(expires);
-    if (!wording.trim() || Number.isNaN(expiry.getTime()) ||
-        expiry.getTime() <= Date.now() || (kind !== "cta" && !evidenceId)) return;
+    if (!wording.trim() || !expires ||
+        Date.parse(expires) <= Date.now() || (kind !== "cta" && !evidenceId)) return;
     const result = await c.saveClause({kind, text: wording.trim(),
       evidenceIds: evidenceId ? [evidenceId] : [],
-      validUntil: expiry.toISOString()});
-    if (result) {setWording(""); setEvidenceId(""); setExpires("");}
+      validUntil: expires});
+    if (result) {setWording(""); setEvidenceId(""); setExpires(null);}
   };
   const locked = c.busy || Boolean(c.pending);
   return <CatchSection title="Reviewed wording" dividers="none">
@@ -341,9 +339,9 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
             ...(c.evidence.data?.rows ?? []).map((row) => ({value: row.evidenceId, label: `${label(row.claimKey)} · ${row.sourceRef}`}))])} />
         {c.evidence.data ? null : <CatchText tone="secondary" as="p" variant="body-small" role={c.evidence.isError ? "alert" : "status"}>
           {c.evidence.isError ? "Reviewed evidence could not be loaded." : "Loading reviewed evidence…"}</CatchText>}
-        {c.evidence.isError && !c.evidence.data ? <CatchButton {...small} label="Try again" onPressed={() => void c.evidence.refetch()} /> : null}
-        <CatchField recipe="input" title="Valid until" value={expires} onChanged={setExpires} keyboardType="datetime" />
-        <CatchButton {...small} label="Save sentence for approval" onPressed={locked || !wording.trim() || !expires || (kind !== "cta" && !evidenceId) ? null : () => void save()} />
+        {c.evidence.isError && !c.evidence.data ? <CatchButton variant="secondary" label="Try again" onPressed={() => void c.evidence.refetch()} /> : null}
+        <CatchMomentField label="Valid until" value={expires} onChanged={setExpires} />
+        <CatchButton variant="secondary" label="Save sentence for approval" onPressed={locked || !wording.trim() || !expires || (kind !== "cta" && !evidenceId) ? null : () => void save()} />
       </> : null}
     </CatchStack>
   </CatchSection>;
@@ -404,7 +402,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
           c.job.data?.status === "completed" ? "Ready for review" :
             c.job.data?.status === "running" ? "Still preparing" :
               c.job.isError ? "Could not confirm status" : "Checking"}</CatchText>
-        <CatchButton {...small} label="Check again" onPressed={() => void c.job.refetch()} />
+        <CatchButton variant="secondary" label="Check again" onPressed={() => void c.job.refetch()} />
       </CatchStack> : null}
       <CatchText as="h3" variant="title-row">Saved drafts</CatchText>
       {c.drafts.isError ? <QueryProblem message="Saved drafts could not load." retry={() => void c.drafts.refetch()} /> : null}
@@ -428,10 +426,10 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         ]} />
         {selected.status === "pending_review" ? <>
           <CatchText tone="secondary" as="p" variant="body-small">Approve, edit or send it back in Messages, where you can see who gets it.</CatchText>
-          <CatchButton {...small} label="Open it in Messages" href={`/sales/messages/${encodeURIComponent(selected.draftId)}`} />
+          <CatchButton variant="secondary" label="Open it in Messages" href={`/sales/messages/${encodeURIComponent(selected.draftId)}`} />
         </> : selected.status === "rejected" ? <CatchText tone="secondary" as="p" variant="body-small">
           Sent back: {selected.reviewReason ?? "no reason recorded"}</CatchText> :
-          <CatchButton {...small} label="Copy approved text" onPressed={locked ? null : () => void copy()} />}
+          <CatchButton variant="secondary" label="Copy approved text" onPressed={locked ? null : () => void copy()} />}
         {copyStatus ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{copyStatus}</CatchText> : null}
       </> : null}
     </CatchStack>

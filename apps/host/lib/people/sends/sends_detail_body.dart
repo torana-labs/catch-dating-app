@@ -7,6 +7,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// A sent announcement or follower update: who it reached, when, and how
 /// delivery went.
@@ -88,83 +89,80 @@ class HostSendsCampaignSection extends StatelessWidget {
     final l10n = context.l10n;
     final counts = campaign.audienceCounts;
     final delivery = campaign.deliveryCounts;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format;
+    CatchDockAction actionOf(
+      HostCampaignAction action,
+      String label, {
+      bool quiet = false,
+    }) => CatchDockAction(
+      key: ValueKey<String>('host-campaign-${action.name}'),
+      label: label,
+      emphasis: quiet
+          ? CatchDockActionEmphasis.quiet
+          : CatchDockActionEmphasis.primary,
+      loading: action == running,
+      onPressed: () {
+        if (running == null) onAction(action);
+      },
+    );
     return CatchStack(
       key: ValueKey<String>('host-campaign-report-${campaign.campaignId}'),
       children: [
-        CatchNotice.inline(
-          tone: campaign.blockers.isEmpty
-              ? CatchNoticeTone.status
-              : CatchNoticeTone.warning,
-          title: l10n.hostsHostAudienceCampaignStatus(
-            status: l10n.hostSendsCampaignStatus(status: campaign.status),
+        if (campaign.blockers.isNotEmpty)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: [
+              for (final blocker in campaign.blockers)
+                hostCampaignBlockerLabel(l10n, blocker),
+            ].join('\n'),
           ),
-          body: [
-            l10n.hostsHostAudienceCampaignCounts(
-              total: counts['total'],
-              reachable: counts['reachable'],
-              optedOut: counts['optedOut'],
-              unknown: counts['unknown'],
-            ),
-            for (final blocker in campaign.blockers)
-              hostCampaignBlockerLabel(l10n, blocker),
-            if (delivery.values.values.any((value) => value > 0))
-              l10n.hostsHostAudienceDeliveryCounts(
-                sent: delivery['sent'],
-                delivered: delivery['delivered'],
-                read: delivery['read'],
-                failed: delivery['failed'],
+        CatchSection(
+          title: l10n.hostSendsCampaignStatus(status: campaign.status),
+          children: [
+            for (final (label, value) in [
+              (
+                l10n.hostSendsReachable,
+                l10n.hostSendsReachableCount(
+                  reachable: number(counts['reachable']),
+                  total: number(counts['total']),
+                ),
               ),
-          ].join('\n'),
+              (l10n.hostSendsOptedOut, number(counts['optedOut'])),
+              (l10n.hostSendsUnknownPermission, number(counts['unknown'])),
+              if (delivery.values.values.any((value) => value > 0)) ...[
+                (l10n.hostPeopleSendSent, number(delivery['sent'])),
+                (l10n.hostPeopleSendDelivered, number(delivery['delivered'])),
+                (l10n.hostPeopleSendRead, number(delivery['read'])),
+                (l10n.hostSendsNotArrived, number(delivery['failed'])),
+              ],
+            ])
+              CatchFactRow(label: label, value: value),
+          ],
         ),
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          wrap: true,
-          children: [
-            for (final (action, label, variant) in [
-              if (campaign.canApprove)
-                (
-                  HostCampaignAction.approve,
-                  l10n.hostsHostAudienceApprove,
-                  CatchButtonVariant.primary,
-                ),
-              if (campaign.canDispatch)
-                (
-                  HostCampaignAction.send,
-                  l10n.hostsHostAudienceSendNow,
-                  CatchButtonVariant.primary,
-                ),
-              (
-                HostCampaignAction.refresh,
-                l10n.hostsHostAudienceRefresh,
-                CatchButtonVariant.secondary,
-              ),
-              if (canCancel)
-                (
-                  HostCampaignAction.cancel,
-                  l10n.hostsHostAudienceCancel,
-                  CatchButtonVariant.quiet,
-                ),
-              (
-                HostCampaignAction.newCampaign,
-                l10n.hostsHostAudienceNewCampaign,
-                CatchButtonVariant.quiet,
-              ),
-            ])
-              CatchButton(
-                key: ValueKey<String>('host-campaign-${action.name}'),
-                label: label,
-                variant: variant,
-                status: action == running
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: () {
-                  if (running == null) onAction(action);
-                },
-              ),
-          ],
-        ),
+        CatchActionRow.equal([
+          if (campaign.canApprove)
+            actionOf(HostCampaignAction.approve, l10n.hostsHostAudienceApprove),
+          if (campaign.canDispatch)
+            actionOf(HostCampaignAction.send, l10n.hostsHostAudienceSendNow),
+          actionOf(HostCampaignAction.refresh, l10n.hostsHostAudienceRefresh),
+        ], filled: campaign.canApprove || campaign.canDispatch ? 0 : null),
+        CatchActionRow.equal([
+          if (canCancel)
+            actionOf(
+              HostCampaignAction.cancel,
+              l10n.hostsHostAudienceCancel,
+              quiet: true,
+            ),
+          actionOf(
+            HostCampaignAction.newCampaign,
+            l10n.hostsHostAudienceNewCampaign,
+            quiet: true,
+          ),
+        ]),
       ],
     );
   }

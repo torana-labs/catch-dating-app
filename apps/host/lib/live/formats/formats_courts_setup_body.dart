@@ -1,7 +1,6 @@
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +42,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         HostFormatsCourtsSetupStatus.loading => const CatchData.loading(),
         HostFormatsCourtsSetupStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsCourtsSetupFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
@@ -69,52 +68,43 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         return [
           CatchSection(
             children: [
-              CatchIndexRow(
+              CatchStepperField(
+                key: const ValueKey<String>('formats-setup-courts'),
                 title: l10n.hostFormatsCourtsCourts,
-                subtitle: l10n.hostFormatsCourtsCourtsNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('formats-setup-courts'),
-                    value: draft.courts,
-                    min: 1,
-                    max: 12,
-                    decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
-                    increaseSemanticLabel: l10n.hostFormatsMoreCourts,
-                    onChanged: editable
-                        ? (value) =>
-                              onDraft(draft.copyWith(courts: value.toInt()))
-                        : null,
-                  ),
-                ),
+                help: l10n.hostFormatsCourtsCourtsNote,
+                value: draft.courts,
+                // No contract: the plan keeps the number with its courts'
+                // names.
+                min: 1,
+                max: 12,
+                decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
+                increaseSemanticLabel: l10n.hostFormatsMoreCourts,
+                onChanged: editable
+                    ? (value) => onDraft(draft.copyWith(courts: value))
+                    : null,
               ),
-              CatchIndexRow(
-                title: l10n.hostFormatsCourtsMinutes,
-                subtitle: l10n.hostFormatsCourtsMinutesNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('formats-setup-minutes'),
-                    value: draft.minutes,
-                    min: 5,
-                    max: 30,
-                    decreaseSemanticLabel: l10n.hostFormatsShorterGames,
-                    increaseSemanticLabel: l10n.hostFormatsLongerGames,
-                    onChanged: editable
-                        ? (value) =>
-                              onDraft(draft.copyWith(minutes: value.toInt()))
-                        : null,
-                  ),
-                ),
+              CatchDurationField(
+                key: const ValueKey<String>('formats-setup-minutes'),
+                label: l10n.hostFormatsCourtsMinutes,
+                help: l10n.hostFormatsCourtsMinutesNote,
+                minutes: draft.minutes,
+                // No contract: a round shorter or longer than these is no
+                // game.
+                steps: [
+                  for (var minutes = 5; minutes <= 30; minutes++) minutes,
+                ],
+                onChanged: editable
+                    ? (minutes) => onDraft(draft.copyWith(minutes: minutes))
+                    : null,
               ),
-              CatchIndexRow(
-                title: l10n.hostFormatsCourtsRounds,
-                subtitle: l10n.hostFormatsCourtsRoundsNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.value('$rounds'),
+            ],
+          ),
+          CatchSection(
+            children: [
+              CatchFactRow(
+                label: l10n.hostFormatsCourtsRounds,
+                value: '$rounds',
+                support: l10n.hostFormatsCourtsRoundsNote,
               ),
             ],
           ),
@@ -143,20 +133,17 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                   ),
             children: [
               if (courtTime != null)
-                CatchIndexRow(
+                CatchFactRow(
                   key: const ValueKey<String>('formats-setup-court-time'),
                   // The note above says how many sit out.
-                  title: l10n.hostFormatsCourtsFairTime(
+                  label: l10n.hostFormatsCourtsFairTime(
                     minutes: courtTime.aboutMinutes,
                   ),
-                  subtitle: l10n.hostFormatsCourtsFairRange(
+                  value: l10n.hostFormatsCourtsFairRange(
                     min: courtTime.minMinutes,
                     max: courtTime.maxMinutes,
                     rounds: courtTime.rounds,
                   ),
-                  titleMaxLines: 2,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
                 ),
               if (state.previewed) ...[
                 CatchFactRow(
@@ -192,8 +179,6 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                     HostFormatsCourtsAim.closeGames =>
                       l10n.hostFormatsAimCloseGamesNote,
                   },
-                  contract: CatchContractConstraints
-                      .eventSuccessPlanDocumentStructureConfigClusterActivityAttributes,
                   selected: draft.aim == aim,
                   onTap: editable
                       ? () => onDraft(draft.copyWith(aim: aim))
@@ -203,19 +188,13 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsUseAnswers,
-            action: CatchSectionAction.opens(
-              label: l10n.hostFormatsAllRules,
-              onPressed: onRules,
-            ),
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 key: const ValueKey<String>('formats-setup-rules'),
                 title: l10n.hostFormatsUseAnswersRow,
-                subtitle: l10n.hostFormatsUseAnswersNote,
+                support: l10n.hostFormatsUseAnswersNote,
                 icon: CatchIcons.forms,
                 onTap: onRules,
-                density: CatchIndexRowSize.roomy,
-                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

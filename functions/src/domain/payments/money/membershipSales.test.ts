@@ -6,6 +6,7 @@ import {contractFile} from "../../../platform/testing/contractFixtures";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/fakeFirestore";
 import {getHostMembershipSalesHandler, readMembershipSales} from
   "./membershipSales";
+import {readMonthSalesByCurrency} from "./organizerSalesReport";
 import {membershipCharge as charge} from "./membershipSalesFixture";
 
 const december = {organizerId: "org-one", fromMonth: "2026-12",
@@ -88,4 +89,35 @@ test("only the owner and hosts given sales may ask, and no member is named", asy
   await assert.rejects(ask(db, "stranger"), /let you see sales/u);
   await assert.rejects(ask(db, null));
   await assert.rejects(ask(db, "owner-uid", "2026-13"));
+});
+
+test("a month's sales never add two currencies together", async () => {
+  const sale = (currency: string, amountMinor: number, changes = {}) => ({
+    organizerId: "org-one", month: "2026-12", capturedAtMillis: 1, currency,
+    amountMinor, refundedMinor: 0, providerFeeMinor: 10, placeCount: 1,
+    eventId: "event-1", itemName: "Quiz night", ...changes});
+  const db = new FakeFirestore({
+    "organizers/org-one": {hostUserId: "owner-uid", ownerUserId: "owner-uid",
+      hostUserIds: ["owner-uid"], hostProfiles: []},
+    "hostSaleViews/a": sale("INR", 50_000, {placeCount: 2}),
+    "hostSaleViews/b": sale("NPR", 90_000),
+    "hostSaleViews/c": sale("INR", 30_000, {refundedMinor: 30_000}),
+    "hostSaleViews/d": sale("INR", 1, {month: "2026-11"}),
+    "hostSaleViews/e": sale("INR", 1, {organizerId: "org-two"}),
+  });
+  const answer = await ask(db, "owner-uid");
+  assert.deepEqual(answer.sales, [
+    {currency: "INR", paymentCount: 2, placeCount: 3, amountMinor: 80_000,
+      refundedMinor: 30_000, providerFeeMinor: 20},
+    {currency: "NPR", paymentCount: 1, placeCount: 1, amountMinor: 90_000,
+      refundedMinor: 0, providerFeeMinor: 10}]);
+  assert.deepEqual(answer.totals, []);
+  const matches = new Ajv({strict: false, validateSchema: false})
+    .addSchema(contractFile("shared/event_common.schema.json"))
+    .compile(contractFile(
+      "callable_responses/get_host_membership_sales_response.schema.json"));
+  assert.equal(matches(answer), true);
+  await assert.rejects(readMonthSalesByCurrency(db.asFirestore(),
+    {organizerId: "org-one", month: "2026-12"}, {cap: 2, pageSize: 2}),
+  /more than 2 sales/u);
 });

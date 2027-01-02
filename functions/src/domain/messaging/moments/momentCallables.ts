@@ -67,6 +67,7 @@ import {
   type MomentScope,
 } from "./momentModel";
 import {
+  earlierManualRun,
   replanMoment,
   runManualMoment,
   type MomentRunnerDeps,
@@ -75,6 +76,7 @@ import {momentToWire} from "./momentWire";
 import {momentTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf} from "../../../platform/records/programEvents";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
@@ -201,7 +203,8 @@ export async function upsertOrganizerMomentHandler(
       existing.data() as Record<string, unknown>);
     if (current === null) {
       throw new HttpsError(
-        "failed-precondition", "Stored moment is unreadable.");
+        "failed-precondition",
+        "This message couldn’t be read. Contact support.");
     }
     if (!sameScope(current.scope, scope)) {
       throw new HttpsError(
@@ -319,7 +322,8 @@ async function transition(
   const current = momentFromDocument(snap.data() as Record<string, unknown>);
   if (current === null) {
     throw new HttpsError(
-      "failed-precondition", "Stored moment is unreadable.");
+      "failed-precondition",
+      "This message couldn’t be read. Contact support.");
   }
   if (!sameScope(current.scope, params.scope)) {
     throw new HttpsError(
@@ -358,7 +362,7 @@ async function lifecycleWrite(
     await replanMoment(db, result.moment, deps.nowMillis());
   } catch (error) {
     logger.warn("Moment lifecycle replan deferred to sweep", {
-      momentId: result.moment.momentId, error,
+      momentId: result.moment.momentId, error: errorFacts(error),
     });
   }
   return {moment: result.moment};
@@ -386,6 +390,11 @@ export async function runOrganizerMomentHandler(
   if (current === null || !sameScope(current.scope, params.scope)) {
     throw new HttpsError("not-found", "Moment not found.");
   }
+  // A tap whose answer got lost may be sent again after somebody paused the
+  // moment. Refusing it would make the app start a new send of its own.
+  const earlier = await earlierManualRun(
+    db, params.momentId, params.requestKey);
+  if (earlier !== null) return earlier;
   if (current.status !== "armed") {
     throw new HttpsError(
       "failed-precondition", "Only armed moments can be run manually.");

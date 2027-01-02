@@ -53,6 +53,9 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
   /// The host Message was pressed for last; a failure stands over their row.
   String? _messaged;
 
+  /// Counts the presses of Message; only the last one opens a chat.
+  int _messagePress = 0;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +73,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
     BuildContext buttonContext,
     OrganizerHostProfile host,
   ) async {
+    final press = ++_messagePress;
     setState(() => _messaged = host.uid);
     final String matchId;
     try {
@@ -87,7 +91,13 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       // The notice over their row says why.
       return;
     }
-    if (!buttonContext.mounted) return;
+    // Message was pressed again since: that one opens the chat.
+    // Nor does a chat open over a page that was opened meanwhile.
+    if (!buttonContext.mounted ||
+        press != _messagePress ||
+        ModalRoute.of(buttonContext)?.isCurrent == false) {
+      return;
+    }
     unawaited(
       buttonContext.pushNamed(
         Routes.chatScreen.name,
@@ -123,6 +133,11 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       }
     }
 
+    keepNewestMutationFailure(ref, [
+      OrganizerFollowController.joinMutation,
+      OrganizerFollowController.leaveMutation,
+      OrganizerFollowController.pushNotificationsMutation,
+    ]);
     final joinMutation = ref.watch(OrganizerFollowController.joinMutation);
     final leaveMutation = ref.watch(OrganizerFollowController.leaveMutation);
     final pushMutation = ref.watch(
@@ -163,7 +178,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         organizerPushNotificationsEnabled:
             currentMembership?.pushNotificationsEnabled ?? false,
         isOrganizerPushMutating: pushMutation.isPending,
-        isMessageHostPending: messageHostMutation.isPending,
+        pendingHostUid: messageHostMutation.isPending ? _messaged : null,
       );
       void openPage(Uri url) =>
           unawaited(ref.read(externalLinkControllerProvider).openExternal(url));
@@ -273,7 +288,6 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
               onFollow: followMutating
                   ? null
                   : () {
-                      OrganizerFollowController.leaveMutation.reset(ref);
                       OrganizerFollowController.joinMutation
                           .run(
                             ref,
@@ -286,7 +300,6 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
               onUnfollow: followMutating
                   ? null
                   : () {
-                      OrganizerFollowController.joinMutation.reset(ref);
                       OrganizerFollowController.leaveMutation
                           .run(
                             ref,
@@ -296,7 +309,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                           )
                           .ignore();
                     },
-              onToggleNotifications: () => OrganizerFollowController
+              onToggleNotifications: (enabled) => OrganizerFollowController
                   .pushNotificationsMutation
                   .run(
                     ref,
@@ -304,8 +317,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                         .get(organizerFollowControllerProvider.notifier)
                         .setPushNotifications(
                           organizerId: organizerId,
-                          enabled:
-                              !(followState?.pushNotificationsEnabled ?? false),
+                          enabled: enabled,
                         ),
                   )
                   .ignore(),

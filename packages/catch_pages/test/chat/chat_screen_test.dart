@@ -6,6 +6,7 @@ import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/data/suvbot_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
@@ -20,6 +21,7 @@ import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
+import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -32,6 +34,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -279,6 +282,7 @@ Future<void> pumpConsumerMatchChat(
   WidgetTester tester, {
   FakeConversationRepository? conversationRepository,
   FakeSafetyRepository? safetyRepository,
+  String matchId = 'match-1',
   String? initialDraftText,
   ValueChanged<String>? onDraftChanged,
 }) async {
@@ -306,7 +310,7 @@ Future<void> pumpConsumerMatchChat(
       child: CatchNoticeTestApp(
         theme: AppTheme.light,
         home: ChatScreen(
-          matchId: 'match-1',
+          matchId: matchId,
           otherProfile: otherProfile,
           initialDraftText: initialDraftText,
           onDraftChanged: onDraftChanged,
@@ -519,7 +523,8 @@ void main() {
         ChatShareCardRequest? shareRequest;
         var closedAfterBlock = false;
         final ui = ChatThreadActionUi(
-          showFeedback: feedback.add,
+          showNothingToShare: () => feedback.add('nothing to share'),
+          showReported: (name) => feedback.add('reported $name'),
           showShareCard: (request) => shareRequest = request,
           confirmBlock: (targetName) async {
             confirmedBlocks.add(targetName);
@@ -537,7 +542,7 @@ void main() {
           share: share,
           ui: ui,
         );
-        expect(feedback, ['Send a message before sharing a card.']);
+        expect(feedback, ['nothing to share']);
 
         await controller.runThreadAction(
           action: ChatThreadAction.shareCard,
@@ -561,7 +566,7 @@ void main() {
           ui: ui,
         );
         expect(runner.reportCalls, ['runner-2']);
-        expect(feedback.last, 'Report submitted for Taylor.');
+        expect(feedback.last, 'reported Taylor');
 
         await controller.runThreadAction(
           action: ChatThreadAction.block,
@@ -597,7 +602,8 @@ void main() {
       final feedback = <String>[];
       var closedAfterBlock = false;
       final ui = ChatThreadActionUi(
-        showFeedback: feedback.add,
+        showNothingToShare: () => feedback.add('nothing to share'),
+        showReported: (name) => feedback.add('reported $name'),
         showShareCard: (_) {},
         confirmBlock: (_) async => true,
         closeAfterBlock: () => closedAfterBlock = true,
@@ -795,7 +801,7 @@ void main() {
       expect(state.messageOtherName, 'Aarav');
       expect(state.messagesRetryIntent, isNull);
       expect(state.suvbotActionsRetryIntent, isNull);
-      expect(state.composerDisabledReason, isNull);
+      expect(state.composerBlock, isNull);
     });
 
     test('names host fallback and disabled composer states', () {
@@ -838,8 +844,8 @@ void main() {
 
       expect(fallback.name, 'Host conversation');
       expect(fallback.safetyTargetName, 'this person');
-      expect(loading.composerDisabledReason, 'Loading chat...');
-      expect(blocked.composerDisabledReason, 'This chat is closed.');
+      expect(loading.composerBlock, HostChatComposerBlock.loading);
+      expect(blocked.composerBlock, HostChatComposerBlock.closed);
     });
 
     test('scopes Cross Paths plans and closes the composer after expiry', () {
@@ -862,7 +868,7 @@ void main() {
       expect(state.shareCardEnabled, isFalse);
       expect(state.profileNavigationEnabled, isTrue);
       expect(state.safetyActionsEnabled, isTrue);
-      expect(state.composerDisabledReason, 'This chat is closed.');
+      expect(state.composerBlock, HostChatComposerBlock.closed);
     });
 
     test('marks Block disabled while it is pending', () {
@@ -1168,6 +1174,70 @@ void main() {
   });
 
   group('ChatScreen', () {
+    for (final (how, matches) in [
+      ('missing', FakeMatchRepository()),
+      // What the rules answer once a chat is blocked.
+      (
+        'refused',
+        FakeMatchRepository(
+          matchStream: () => Stream.error(
+            FirebaseException(
+              plugin: 'cloud_firestore',
+              code: 'permission-denied',
+            ),
+          ),
+        ),
+      ),
+    ]) {
+      testWidgets('a $how chat is gone and names nobody', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+              matchRepositoryProvider.overrideWithValue(matches),
+              conversationRepositoryProvider.overrideWithValue(
+                FakeConversationRepository(),
+              ),
+            ],
+            child: CatchNoticeTestApp(
+              theme: AppTheme.light,
+              home: const ChatScreen(matchId: 'match-1'),
+            ),
+          ),
+        );
+        await pumpFeatureUi(tester);
+
+        expect(find.text('This chat is no longer here'), findsOneWidget);
+        expect(find.text('Back'), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
+        expect(find.byType(CatchAvatar), findsNothing);
+      });
+    }
+
+    testWidgets('what failed in one chat is not said in another', (
+      tester,
+    ) async {
+      final conversations = FakeConversationRepository(failSends: true);
+      const failure = 'Something went wrong. Try again.';
+      await pumpConsumerMatchChat(
+        tester,
+        conversationRepository: conversations,
+      );
+      await tester.enterText(find.byType(TextField), 'Still here');
+      await tester.pump();
+      await tester.tap(find.byIcon(CatchIcons.send));
+      await pumpFeatureUi(tester);
+      expect(find.text(failure), findsOneWidget);
+
+      await pumpConsumerMatchChat(
+        tester,
+        conversationRepository: conversations,
+        matchId: 'match-2',
+      );
+      expect(find.text(failure), findsNothing);
+    });
+
     testWidgets('hydrates the other profile without route extra', (
       tester,
     ) async {
@@ -1484,7 +1554,10 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-2', contextId: 'match-1', reasonCode: 'threats'),
       ]);
-      expect(find.text('Report submitted for Taylor.'), findsOneWidget);
+      expect(
+        find.text('Report about Taylor sent to ${Brand.name}.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -1510,7 +1583,10 @@ void main() {
           ),
         ]);
         expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-        expect(find.text('Report submitted for Taylor.'), findsNothing);
+        expect(
+          find.text('Report about Taylor sent to ${Brand.name}.'),
+          findsNothing,
+        );
       },
     );
 
@@ -1528,7 +1604,7 @@ void main() {
 
       expect(find.text('Block Taylor?'), findsOneWidget);
       expect(
-        find.textContaining('You will stop seeing each other'),
+        find.textContaining('You’ll stop seeing each other'),
         findsOneWidget,
       );
 
@@ -1623,7 +1699,7 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(find.text('Try again in a moment.'), findsOneWidget);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       final buildsBeforeRetry = messageProviderBuilds;
 
       await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
@@ -1761,7 +1837,10 @@ void main() {
             reasonCode: 'threats',
           ),
         ]);
-        expect(find.text('Report submitted for Aarav.'), findsOneWidget);
+        expect(
+          find.text('Report about Aarav sent to ${Brand.name}.'),
+          findsOneWidget,
+        );
 
         await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
@@ -2010,7 +2089,14 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['guest-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      // Over the composer, and still there later.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      final said = find.text('Something went wrong. Try again.');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThan(tester.getTopLeft(find.byType(ChatInput)).dy),
+      );
     });
   });
 

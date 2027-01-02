@@ -41,5 +41,5 @@ export const continuationCopy = {
   retryRequest: "Check status before retrying this request.",
   refreshBeforeRetry: "Refresh the setup before retrying.",
   availableUntil: (date: string) => `Available until ${date}.`,
-  awaitingReview: (requestId: string) => `Claim request ${requestId} is awaiting review. Check status above after review.`,
+  awaitingReview: "Your request is with our team. Check its status above once they have looked at it.",
 } as const;

@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/matches/companion_matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
@@ -13,7 +14,7 @@ import 'package:flutter/widgets.dart';
 
 /// A guest's matches or stage turn: what they do next, any score waiting for
 /// them, who they play with, and how everyone stands.
-class CompanionMatchesSection extends StatelessWidget {
+class CompanionMatchesSection extends StatefulWidget {
   const CompanionMatchesSection({
     super.key,
     required this.state,
@@ -23,9 +24,8 @@ class CompanionMatchesSection extends StatelessWidget {
     required this.onRetry,
     this.online = true,
     this.asOf,
-    this.busy = false,
-    this.error,
-    this.errorContestId,
+    this.sending = const {},
+    this.failures = const {},
   });
 
   final CompanionMatchesState state;
@@ -39,42 +39,97 @@ class CompanionMatchesSection extends StatelessWidget {
 
   /// When the board was last known to be fresh.
   final DateTime? asOf;
-  final bool busy;
 
-  /// Why the score for the match [errorContestId] was not sent.
-  final Object? error;
-  final String? errorContestId;
+  /// The matches whose score is on its way.
+  final Set<String> sending;
+
+  /// Why a score was not sent, by its match.
+  final Map<String, Object> failures;
+
+  @override
+  State<CompanionMatchesSection> createState() =>
+      _CompanionMatchesSectionState();
+}
+
+class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
+  /// A score half typed goes along when its match is called and moves into the
+  /// colored card.
+  final _scoreKeys = <String, GlobalKey>{};
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final CompanionMatchesSection(
+      :state,
+      :now,
+      :color,
+      :onSend,
+      :onRetry,
+      :online,
+      :asOf,
+      :sending,
+      :failures,
+    ) = widget;
     final board = state.board;
     switch (state.status) {
       case CompanionMatchesStatus.loading:
-        return const CatchLoadingIndicator();
+        return CatchSkeleton.content(
+          child: CompanionMomentSurface(
+            color: color,
+            title: CatchSkeleton.sampleRecordTitle,
+            body: CatchSkeleton.sampleDescriptionText,
+          ),
+        );
       case CompanionMatchesStatus.error:
-        return CatchErrorState(
+        return CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
           title: l10n.guestMatchesFailedTitle,
-          message: l10n.guestMatchesFailedBody,
-          retryLabel: l10n.guestMatchesRetry,
-          onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
+          body: l10n.guestMatchesFailedBody,
+          actions: [
+            CatchNoticeAction.reload(
+              label: l10n.guestMatchesRetry,
+              onPressed: onRetry,
+            ),
+          ],
         );
       case CompanionMatchesStatus.notYet:
-        return CatchSurface(
-          child: CatchEmptyState(
-            title: state.turns
-                ? l10n.guestMatchesNoTurnTitle
-                : l10n.guestMatchesNoMatchTitle,
-            message: state.turns
-                ? l10n.guestMatchesNoTurnBody
-                : l10n.guestMatchesNoMatchBody,
-          ),
+        return CompanionMomentSurface(
+          color: color,
+          title: state.turns
+              ? l10n.guestMatchesNoTurnTitle
+              : l10n.guestMatchesNoMatchTitle,
+          body: state.turns
+              ? l10n.guestMatchesNoTurnBody
+              : l10n.guestMatchesNoMatchBody,
         );
       case CompanionMatchesStatus.ready:
         break;
     }
     final tasks = state.tasks(now);
+    // The score of the match that is on goes in its own card, not in a second
+    // one below it.
+    final inHero = switch (state.hero) {
+      CompanionMatchesOnNow(:final contest) =>
+        tasks.where((task) => task.contest.id == contest.id).firstOrNull,
+      _ => null,
+    };
+    final scores = {
+      for (final task in tasks)
+        task: CompanionScoreTaskSection(
+          // A new score to answer starts from what was sent, not from what
+          // this phone typed before.
+          key: _scoreKeys.putIfAbsent(
+            '${task.contest.id}-${task.step.name}',
+            GlobalKey.new,
+          ),
+          board: board!,
+          task: task,
+          inCard: task == inHero,
+          busy: sending.contains(task.contest.id),
+          error: failures[task.contest.id],
+          onSend: (scores) => onSend(task.contest, scores),
+        ),
+    };
     final mine = state.mine;
     final own = state.own;
     final matches = [
@@ -100,34 +155,17 @@ class CompanionMatchesSection extends StatelessWidget {
           color: color,
           online: online,
           hasTasks: tasks.isNotEmpty,
+          child: scores[inHero],
         ),
         for (final task in tasks)
-          CompanionScoreTaskSection(
-            // A new score to answer starts from what was sent, not from what
-            // this phone typed before.
-            key: ValueKey<String>(
-              'companion-score-${task.contest.id}-${task.step.name}',
-            ),
-            board: board!,
-            task: task,
-            busy: busy,
-            error: task.contest.id == errorContestId ? error : null,
-            onSend: (scores) => onSend(task.contest, scores),
-          ),
+          if (task != inHero) scores[task]!,
         for (final team in state.playing)
           // Someone who plays alone is already named above.
           if (team.memberNames.length > 1)
             CatchSection(
-              title: team.name,
+              title: l10n.afterEventYourGroupNamed(group: team.name),
               children: [
-                for (final name in team.memberNames)
-                  CatchIndexRow(
-                    title: name,
-                    titleMaxLines: 3,
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
+                for (final name in team.memberNames) CatchPersonRow(name: name),
               ],
             ),
         if (matches.isNotEmpty)
@@ -135,16 +173,12 @@ class CompanionMatchesSection extends StatelessWidget {
             title: l10n.guestMatchesYours,
             children: [
               for (final contest in matches)
-                CatchIndexRow(
-                  title: contestName(l10n, board!, contest),
-                  titleMaxLines: 3,
-                  body: board.placeOf(contest),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                  end: switch (_matchStatus(l10n, contest)) {
-                    final status? => CatchRowEnd.value(status),
-                    null => const CatchRowEnd.none(),
-                  },
+                CatchFactRow(
+                  label: contestName(l10n, board!, contest),
+                  value: [
+                    ?board.placeOf(contest),
+                    ?_matchStatus(l10n, contest),
+                  ].join(' · '),
                 ),
             ],
           ),
@@ -168,6 +202,7 @@ class CompanionMatchesHeroSection extends StatelessWidget {
     required this.color,
     required this.online,
     required this.hasTasks,
+    this.child,
   });
 
   final CompanionMatchesState state;
@@ -175,6 +210,9 @@ class CompanionMatchesHeroSection extends StatelessWidget {
   final CatchSurfaceColor color;
   final bool online;
   final bool hasTasks;
+
+  /// The score of the match that is on, to send or to answer.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -206,9 +244,15 @@ class CompanionMatchesHeroSection extends StatelessWidget {
           count: board.entries.length,
         ),
         body: switch ((
-          board.entry(placing.entryId)?.name ?? '',
+          // Someone in one team knows whose place it is; it stands below.
+          state.playing.length > 1
+              ? board.entry(placing.entryId)?.name ?? ''
+              : '',
           board.markOf(placing.entryId),
         )) {
+          ('', final mark?) => l10n.guestMatchesMark(
+            mark: contestScore([mark]),
+          ),
           (final name, final mark?) => l10n.guestMatchesWithMark(
             name: name,
             mark: contestScore([mark]),
@@ -251,35 +295,14 @@ class CompanionMatchesHeroSection extends StatelessWidget {
         tone: CatchTextTone.secondary,
       );
     }
-    if (kicker.isEmpty) {
-      return CatchSurface(
-        child: CatchEmptyState(title: title, message: body),
-      );
-    }
-    return CatchSurface(
+    final line = [if (kicker.isNotEmpty) kicker, ?trailing].join(' · ');
+    return CompanionMomentSurface(
       key: const ValueKey<String>('companion-matches-hero'),
-      block: CatchSurfaceBlock.spotlight,
       color: color,
-      child: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: CatchSpacing.s3,
-            children: [
-              CatchText(kicker, variant: CatchTextVariant.labelKicker),
-              if (trailing != null)
-                CatchText(
-                  trailing,
-                  variant: CatchTextVariant.labelKicker,
-                  numeric: true,
-                ),
-            ],
-          ),
-          CatchText(title, variant: CatchTextVariant.displayLg),
-          CatchText(body),
-        ],
-      ),
+      kicker: line.isEmpty ? null : line,
+      title: title,
+      body: body.isEmpty ? null : body,
+      child: child,
     );
   }
 }
@@ -317,9 +340,12 @@ class CompanionScoreTaskSection extends StatefulWidget {
     required this.task,
     required this.busy,
     required this.onSend,
+    this.inCard = false,
     this.error,
   });
 
+  /// It stands in the card of its match, which already names it.
+  final bool inCard;
   final EventContestBoard board;
   final CompanionScoreTask task;
   final bool busy;
@@ -342,144 +368,138 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
   late bool _editing = widget.task.step == CompanionScoreStep.enter;
 
   @override
-  void dispose() {
-    _entry.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = widget.board;
     final task = widget.task;
     final contest = task.contest;
     final other = contestSide(l10n, board, contest.sides[1 - task.side]);
-    final match = contestName(l10n, board, contest);
-    if (_editing) {
-      return CatchSurface(
-        child: CatchStack(
-          children: [
-            CatchText(
-              l10n.guestMatchesEnterTitle,
-              variant: CatchTextVariant.titleBar,
-            ),
-            EventContestScoreSection(
-              board: board,
-              contest: contest,
-              entry: _entry,
-            ),
-            CatchText(
-              l10n.guestMatchesEnterNote(name: other),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            if (widget.error case final error?)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchButton(
-              key: const ValueKey<String>('companion-score-send'),
-              label: l10n.guestMatchesSend,
-              fullWidth: true,
-              status: widget.busy
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: widget.busy ? null : _send,
-            ),
-            if (task.step != CompanionScoreStep.enter)
-              CatchButton(
-                label: l10n.guestMatchesCancel,
-                variant: CatchButtonVariant.quiet,
-                fullWidth: true,
-                onPressed: () => setState(() => _editing = false),
-              ),
-          ],
-        ),
-      );
-    }
     final theirs = task.theirs;
-    if (task.step == CompanionScoreStep.confirm && theirs != null) {
-      return CatchSurface(
-        child: CatchStack(
+    // Gray is too faint on the event's own color.
+    final noteTone = widget.inCard
+        ? CatchTextTone.inherit
+        : CatchTextTone.secondary;
+    final List<Widget> children;
+    if (_editing) {
+      children = [
+        CatchText(
+          l10n.guestMatchesEnterTitle,
+          variant: CatchTextVariant.titleBar,
+        ),
+        EventContestScoreSection(board: board, contest: contest, entry: _entry),
+        CatchText(
+          l10n.guestMatchesEnterNote(name: other),
+          variant: CatchTextVariant.bodySmall,
+          tone: noteTone,
+        ),
+        if (widget.error case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
+        CatchButton(
+          key: const ValueKey<String>('companion-score-send'),
+          label: l10n.guestMatchesSend,
+          fullWidth: true,
+          status: widget.busy
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: _send,
+        ),
+        if (task.step != CompanionScoreStep.enter)
+          CatchButton(
+            label: l10n.guestMatchesCancel,
+            variant: CatchButtonVariant.quiet,
+            fullWidth: true,
+            onPressed: () => setState(() => _editing = false),
+          ),
+      ];
+    } else if (task.step == CompanionScoreStep.confirm && theirs != null) {
+      children = [
+        CatchText(
+          l10n.guestMatchesConfirmTitle,
+          variant: CatchTextVariant.titleBar,
+        ),
+        CatchText(
+          l10n.guestMatchesConfirmNote(name: other),
+          variant: CatchTextVariant.bodySmall,
+          tone: noteTone,
+        ),
+        CatchSection(
           children: [
-            CatchText(
-              l10n.guestMatchesConfirmTitle,
-              variant: CatchTextVariant.titleBar,
-            ),
-            CatchText(
-              l10n.guestMatchesConfirmNote(name: other),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
             for (final (index, side) in contest.sides.indexed)
-              CatchIndexRow(
-                title: contestSide(l10n, board, side),
-                titleMaxLines: 3,
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: CatchRowEnd.value('${theirs[index]}'),
+              CatchFactRow(
+                label: contestSide(l10n, board, side),
+                value: '${theirs[index]}',
               ),
-            if (widget.error case final error?)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchButton(
-              key: const ValueKey<String>('companion-score-confirm'),
-              label: l10n.guestMatchesConfirm,
-              fullWidth: true,
-              status: widget.busy
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: widget.busy ? null : () => widget.onSend(theirs),
-            ),
-            CatchButton(
-              label: l10n.guestMatchesWrong,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => setState(() => _editing = true),
-            ),
           ],
         ),
-      );
-    }
-    final score = contestScore(task.own ?? const []);
-    final (title, body) = switch (task.step) {
-      CompanionScoreStep.unsent => (
-        l10n.eventMatchesNotSent,
-        l10n.guestMatchesUnsentBody(score: score),
-      ),
-      CompanionScoreStep.refused => (
-        l10n.guestMatchesRefusedTitle,
-        l10n.guestMatchesRefusedBody(score: score),
-      ),
-      CompanionScoreStep.disputed => (
-        l10n.guestMatchesDisputedTitle,
-        l10n.guestMatchesDisputedBody(
-          own: score,
-          theirs: contestScore(theirs ?? const []),
+        if (widget.error case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
+        CatchButton(
+          key: const ValueKey<String>('companion-score-confirm'),
+          label: l10n.guestMatchesConfirm,
+          fullWidth: true,
+          status: widget.busy
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: () => widget.onSend(theirs),
         ),
-      ),
-      _ => (
-        l10n.guestMatchesWaiting(name: other),
-        l10n.guestMatchesYouSent(score: score),
-      ),
-    };
-    return CatchSurface(
-      child: CatchStack(
-        children: [
-          CatchText(title, variant: CatchTextVariant.titleBar),
+        CatchButton(
+          label: l10n.guestMatchesWrong,
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: () => setState(() => _editing = true),
+        ),
+      ];
+    } else {
+      final score = contestScore(task.own ?? const []);
+      final (title, body) = switch (task.step) {
+        CompanionScoreStep.unsent => (
+          l10n.eventMatchesNotSent,
+          l10n.guestMatchesUnsentBody(score: score),
+        ),
+        CompanionScoreStep.refused => (
+          l10n.guestMatchesRefusedTitle,
+          l10n.guestMatchesRefusedBody(score: score),
+        ),
+        CompanionScoreStep.disputed => (
+          l10n.guestMatchesDisputedTitle,
+          l10n.guestMatchesDisputedBody(
+            own: score,
+            theirs: contestScore(theirs ?? const []),
+          ),
+        ),
+        _ => (
+          l10n.guestMatchesWaiting(name: other),
+          l10n.guestMatchesYouSent(score: score),
+        ),
+      };
+      children = [
+        CatchText(title, variant: CatchTextVariant.titleBar),
+        if (!widget.inCard)
           CatchText(
-            match,
+            contestName(l10n, board, contest),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          CatchText(body),
-          CatchButton(
-            key: const ValueKey<String>('companion-score-change'),
-            label: l10n.guestMatchesChange,
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => setState(() => _editing = true),
-          ),
-        ],
-      ),
-    );
+        CatchText(body),
+        CatchButton(
+          key: const ValueKey<String>('companion-score-change'),
+          label: l10n.guestMatchesChange,
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: () => setState(() => _editing = true),
+        ),
+      ];
+    }
+    final stack = CatchStack(children: children);
+    return widget.inCard ? stack : CatchSurface(child: stack);
   }
 
   void _send() {
@@ -536,21 +556,18 @@ class _CompanionStageOrderSectionState
     final rows = [
       for (final (index, turn) in turns.indexed)
         if (_all || index >= start && index < start + shown || isMine(turn))
-          CatchIndexRow(
-            title: contestName(l10n, board, turn),
-            titleMaxLines: 3,
+          CatchFactRow(
+            label: contestName(l10n, board, turn),
             rank: index + 1,
-            density: CatchIndexRowSize.compact,
             selected: isMine(turn),
-            onTap: null,
-            end: CatchRowEnd.value(switch (turn.status) {
+            value: switch (turn.status) {
               EventContestStatus.called => l10n.eventMatchesOnStage,
               EventContestStatus.scheduled => AppTimeFormatters.time(
                 turn.startsAt ?? board.startsAt,
               ),
               EventContestStatus.cancelled => l10n.guestMatchesDidNotPlay,
-              _ => l10n.eventMatchesDone,
-            }),
+              _ => l10n.sharedStatusDone,
+            },
           ),
     ];
     return CatchSection(

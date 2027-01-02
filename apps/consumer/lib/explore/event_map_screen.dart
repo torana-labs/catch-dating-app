@@ -15,7 +15,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +34,6 @@ class EventMap extends ConsumerStatefulWidget {
     this.showOverviewControl = false,
     this.overviewRequest = 0,
     this.chromePadding = EdgeInsets.zero,
-    this.preserveCanvasWhenEmpty = false,
     this.selectedEventId,
     this.initialSelectedEventId,
   });
@@ -60,7 +58,6 @@ class EventMap extends ConsumerStatefulWidget {
 
   /// What the screen's own controls cover at each edge of the map.
   final EdgeInsets chromePadding;
-  final bool preserveCanvasWhenEmpty;
   final String? selectedEventId;
   final String? initialSelectedEventId;
 
@@ -125,40 +122,22 @@ class _EventMapState extends ConsumerState<EventMap> {
                 selectedCityWasUserSelected: selectedCityWasUserSelected,
               );
 
-              if (!widget.preserveCanvasWhenEmpty && viewModel.isEmpty) {
-                return Center(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.map,
-                    title:
-                        context.l10n.eventsEventMapScreenTitleNoMappedEventsYet,
-                    message: context
-                        .l10n
-                        .eventsEventMapScreenMessageJoinOrganizersBookEvents,
-                  ),
-                );
-              }
-              return Stack(
-                children: [
-                  Positioned.fill(
-                    child: EventPinsMap(
-                      items: viewModel.effectivePinnedItems,
-                      externalItems: viewModel.externalPinnedItems,
-                      initialCenter: mapCenter,
-                      selectedEventId: selectedEventId,
-                      selectedEventCenter: selectedEventCenter,
-                      enableNetworkTiles: widget.enableNetworkTiles,
-                      userLocation: deviceLocation,
-                      distanceRingRadiusKm: widget.distanceRingRadiusKm,
-                      showOverviewControl: widget.showOverviewControl,
-                      overviewRequest: widget.overviewRequest,
-                      chromePadding: widget.chromePadding,
-                      onEventSelected: _selectEvent,
-                      onExternalEventSelected: _selectExternalEvent,
-                      onMapTapped: _clearSelection,
-                      onCameraCenterChanged: widget.onCameraCenterChanged,
-                    ),
-                  ),
-                ],
+              return EventPinsMap(
+                items: viewModel.effectivePinnedItems,
+                externalItems: viewModel.externalPinnedItems,
+                initialCenter: mapCenter,
+                selectedEventId: selectedEventId,
+                selectedEventCenter: selectedEventCenter,
+                enableNetworkTiles: widget.enableNetworkTiles,
+                userLocation: deviceLocation,
+                distanceRingRadiusKm: widget.distanceRingRadiusKm,
+                showOverviewControl: widget.showOverviewControl,
+                overviewRequest: widget.overviewRequest,
+                chromePadding: widget.chromePadding,
+                onEventSelected: _selectEvent,
+                onExternalEventSelected: _selectExternalEvent,
+                onMapTapped: _clearSelection,
+                onCameraCenterChanged: widget.onCameraCenterChanged,
               );
             },
           ),

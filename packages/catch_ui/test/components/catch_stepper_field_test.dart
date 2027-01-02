@@ -26,20 +26,17 @@ Widget _row({
             key: _rowKey,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: CatchField.input(
+              Expanded(
+                child: CatchTextField(
                   key: _priceKey,
-                  copy: _copy,
-                  title: 'Price',
-                  contractExemption: 'A test field.',
-                  initialValue: '499',
+                  label: 'Price',
+                  value: '499',
+                  onChanged: (_) {},
                 ),
               ),
               const SizedBox(width: CatchSpacing.s4),
               CatchStepperField(
-                copy: _copy,
                 title: 'Places',
-                contractExemption: 'A test field.',
                 value: value,
                 min: min,
                 max: max,
@@ -93,7 +90,6 @@ void main() {
         theme: CatchTheme.light,
         home: Scaffold(
           body: CatchStepperField(
-            copy: _copy,
             title: 'Rounds',
             value: 4,
             contract: const CatchContractFieldConstraints(
@@ -242,27 +238,3 @@ void main() {
     expect(tester.widget<EditableText>(_places).readOnly, isTrue);
   });
 }
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Clear $value';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

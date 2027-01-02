@@ -17,7 +17,7 @@
   "absorbs": [
     "CatchErrorState"
   ],
-  "summary": "Successful empty content uses stacked page or inline section anatomy. Inline title icons occupy the heading only; message-only states omit the decorative icon and paragraphs keep the full width.",
+  "summary": "Successful empty content: an icon, a title, a sentence and an action, centered, for a page or a section.",
   "dart": {
     "symbol": "CatchEmptyState",
     "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
@@ -68,7 +68,8 @@
         "type": "object",
         "required": false,
         "dartType": "IconData?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "title",
@@ -98,7 +99,8 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Web only."
       },
       {
         "name": "variant",
@@ -110,7 +112,8 @@
         "values": [
           "stacked",
           "inline"
-        ]
+        ],
+        "notes": "Web only."
       },
       {
         "name": "kind",
@@ -123,13 +126,11 @@
           "empty",
           "done"
         ],
-        "notes": "done: a queue the person has cleared, with a success mark when no icon is given."
+        "notes": "done: a queue the person has cleared, with a success mark when no icon is given; on the web only this kind has an icon."
       }
     ],
     "states": [
       "stacked",
-      "inline",
-      "surface",
       "with-action",
       "title-only",
       "message-only"
@@ -155,9 +156,7 @@
       "theme.light.color.line"
     ],
     "dartRoles": [
-      "CatchStateLayout",
-      "CatchEmptyStateVariant",
-      "CatchSurface"
+      "CatchStateLayout"
     ],
     "goldens": [],
     "members": [],
@@ -207,7 +206,7 @@
   "surfaceComparisons": [
     {
       "entry": "website:shared_card_grid",
-      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
+      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
     }
   ],
   "system": {

@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 MessagingPermissionsState _state({String? pendingKey, Object? error}) =>
     MessagingPermissionsState(
       uid: 'person',
-      pendingKey: pendingKey,
+      pendingKeys: {?pendingKey},
       error: error,
       page: MessagingPermissionPage(
         catchPermission: const MessagingPermission(
@@ -92,14 +92,42 @@ void main() {
       });
     }
   }
-  testWidgets('pending withdrawal disables both senders', (tester) async {
-    await _pump(tester, _state(pendingKey: 'catch'), (_) {});
-    for (final key in ['withdraw-catch', 'withdraw-organizer:rsvp']) {
-      expect(
-        tester.widget<CatchButton>(find.byKey(ValueKey(key))).onPressed,
-        isNull,
-      );
-    }
+  testWidgets('while one sender stops, another can be stopped too', (
+    tester,
+  ) async {
+    final actions = <MessagingPermission>[];
+    await _pump(tester, _state(pendingKey: 'catch'), actions.add);
+    final other = find.byKey(const ValueKey('withdraw-organizer:rsvp'));
+    final button = tester.widget<CatchButton>(other);
+    // Only the button that was pressed changes.
+    expect(button.onPressed, isNotNull);
+    expect(button.isLoading, isFalse);
+    await tester.ensureVisible(other);
+    await tester.tap(other);
+    await tester.pump();
+    expect(actions.single.organizerId, 'rsvp');
+  });
+  testWidgets('a stop that failed says so with its own sender', (tester) async {
+    await _pump(
+      tester,
+      MessagingPermissionsState(
+        uid: 'person',
+        page: _state().page,
+        error: StateError('synthetic'),
+        failedKey: 'organizer:rsvp:marketing',
+      ),
+      (_) {},
+      onWithdrawPurpose: (_, _) {},
+    );
+    final notice = find.byType(CatchNotice);
+    expect(notice, findsOneWidget);
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    final operations = find.byKey(
+      const ValueKey('organizer:rsvp-eventOperations'),
+    );
+    final marketing = find.byKey(const ValueKey('organizer:rsvp-marketing'));
+    expect(top(notice), greaterThan(top(operations)));
+    expect(top(notice), lessThan(top(marketing)));
   });
   testWidgets('each organizer purpose has its own withdrawal action', (
     tester,
@@ -192,22 +220,19 @@ Future<void> _pump(
               variant: CatchTopBarVariant.tool,
               title: 'WhatsApp permissions',
             ),
-            body: CatchPageBody.screen(
-              lane: CatchPageBodySize.reading,
-              child: MessagingPermissionsPageBody(
-                state: state,
-                onWithdraw: onWithdraw,
-                onWithdrawPurpose: onWithdrawPurpose,
-                onRefresh: () {},
-                onLoadMore: () {},
-              ),
+            body: MessagingPermissionsPageBody(
+              data: CatchData.ready(state),
+              onWithdraw: onWithdraw,
+              onWithdrawPurpose: onWithdrawPurpose,
+              onRefresh: () {},
+              onLoadMore: () {},
             ),
           ),
         ),
       ),
     ),
   );
-  if (state.busy) {
+  if (state.pendingKeys.isNotEmpty) {
     await tester.pump();
   } else {
     await pumpFeatureUi(tester);

@@ -152,18 +152,15 @@ Widget hostPeopleFilteredCapture() => CatchScreen(
 /// The same filters on an expanded window, before any match is found.
 Widget hostPeopleFilteredWideCapture() => CatchScreen.fixed(
   body: HostPeopleDesktopBody(
-    state: peopleFilteredState(people: const [], canLoadMore: true),
+    list: HostPeopleBody(
+      state: peopleFilteredState(people: const [], canLoadMore: true),
+      onSearch: (_) {},
+      onFilters: () {},
+      onOpenPerson: (_) {},
+      onLoadMore: () {},
+      onRetry: () {},
+    ),
     person: null,
-    selectedContactId: null,
-    onSearch: (_) {},
-    onFilters: () {},
-    onSelectPerson: (_) {},
-    onMessagePerson: () {},
-    onAddTag: () {},
-    onLoadMore: () {},
-    onRetry: () {},
-    onRetryPerson: () {},
-    onRetryPersonHistory: () {},
   ),
 );
 
@@ -249,7 +246,9 @@ class _ComposeSendCaptureState extends ConsumerState<_ComposeSendCapture> {
       if (!mounted) return;
       void write(Element element) {
         if (element.widget case final EditableText field) {
-          field.controller.text = 'Doors open at 7. Tables are first come.';
+          const text = 'Doors open at 7. Tables are first come.';
+          field.controller.text = text;
+          field.onChanged?.call(text);
         }
         element.visitChildren(write);
       }
@@ -352,7 +351,7 @@ Widget hostPersonCallsCapture() => CatchScreen(
       ],
     ),
     onMessage: () {},
-    onAddTag: () {},
+    onEditTags: () {},
     onRetryHistory: () {},
     onRetry: () {},
   ),
@@ -360,16 +359,14 @@ Widget hostPersonCallsCapture() => CatchScreen(
 
 /// A person with older notes and WhatsApp stopped by the team.
 Widget hostPersonNotesCapture() => CatchScreen(
-  body: CatchPageBody(
-    child: HostPersonBody(
-      state: personState(
-        detail: peopleDetail(notes: personNotes(3), whatsappPaused: true),
-      ),
-      onEditNote: (_) {},
-      onMessage: () {},
-      onAddTag: () {},
-      onRetryHistory: () {},
-      onRetry: () {},
+  body: HostPersonBody(
+    state: personState(
+      detail: peopleDetail(notes: personNotes(3), whatsappPaused: true),
     ),
+    onEditNote: (_) {},
+    onMessage: () {},
+    onEditTags: () {},
+    onRetryHistory: () {},
+    onRetry: () {},
   ),
 );

@@ -47,8 +47,7 @@ export function markChoices({minimum, maximum}: JudgeSheet["range"]): number[] |
   return maximum - minimum > 10 ? null : Array.from({length: maximum - minimum + 1}, (_, index) => minimum + index);
 }
 
-export function typedMark(value: string, {minimum, maximum}: JudgeSheet["range"]): number | null {
-  const mark = /^\d{1,3}$/u.test(value.trim()) ? Number(value) : null;
+export function typedMark(mark: number | null, {minimum, maximum}: JudgeSheet["range"]): number | null {
   return mark !== null && mark >= minimum && mark <= maximum ? mark : null;
 }
 

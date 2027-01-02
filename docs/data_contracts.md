@@ -74,7 +74,8 @@ more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
 who runs their own page there has a public page that opens from its link, an
 unclaimed listing has none, and Explore shows no events there. An event takes
 the city nearest its venue, so no such city may sit within 80 km of a `live`
-one. Aliases, slugs, ids and `legacyIds` are unique
+one; when a city goes live, such a neighbour becomes one of its aliases, as
+Gandhinagar is Ahmedabad's. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run
@@ -3356,33 +3357,32 @@ constant, the generator fails on a path no schema projects, and
 Dart source references. Constant names are settled against every projected
 field, so adding or removing a binding never renames another constant.
 
-The presentation-neutral `CatchContractFieldConstraints` value type and
-`CatchContractFieldPolicy` live in `packages/catch_ui/lib/src/components/`.
+The presentation-neutral `CatchContractFieldConstraints` and `CatchFieldLimits`
+value types live in `packages/catch_ui/lib/src/components/`.
 The generated app file imports that shared type and owns the concrete schema
 paths, values, and `CatchContractConstraints` lookup. The shared UI package
 does not import the generated app constants or the schema generator.
 
-`CatchContractFieldPolicy` applies those constants at runtime. Text controls
-derive validators, counters, and length formatters; choices filter values
-through an explicit typed-to-wire serializer; steppers and range sliders derive
-bounds and steps. Explicit UI values may narrow a contract for product policy
-but cannot relax it. Composite controls bind each independently stored endpoint.
+`CatchFieldLimits` applies those constants at runtime. A text field stops at
+the longest text, counts to it and says what is wrong when its form is sent;
+steppers and range sliders take their bounds and steps. Explicit UI values may
+narrow a contract for product policy but cannot relax it. A range binds both of
+its ends.
 
-Every editable canonical control and descriptor instance under production
-`lib/` is covered by the source scanner. Its optional report is generated at
-`build/reports/flutter_form_contract_inventory.json`. The scanner
-recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
-range sliders, toggles, OTP entry, direct and top-bar search fields,
-`CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
-`CatchNumberField`, `CatchMoneyField`, `CatchStepperField` and `PhoneNumberField` name themselves
-with `field:` and take their limits from the form's one map
-(`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
-the name up there; one that saves nothing says why in a `// No contract:`
-comment among its arguments. The scanner fails when a
-control lacks its generated contract, a typed choice lacks its serializer, a
-range lacks either endpoint, or an exemption is not explicit. The current two
-exemptions are disclosure-only Host analytics controls, not editable form
-values.
+Every control under production `lib/` that can hold a wrong value is covered
+by the source scanner. Its optional report is generated at
+`build/reports/flutter_form_contract_inventory.json`. The scanner recognizes
+range sliders and the typed fields. `CatchTextField`, `CatchNumberField`, `CatchMoneyField`, `CatchStepperField`
+and `PhoneNumberField` name themselves with `field:` and take their limits from
+the form's one map (`CreateField.name: CatchContractConstraints.x.limits`), so
+the scanner looks the name up there; one that saves nothing says why in a
+`// No contract:` comment among its arguments. The scanner fails when a control
+lacks its generated contract, a range lacks either endpoint, or an exemption is
+not explicit.
+
+A switch, a choice row, a card, a chip and a search hold no wrong value, so the
+scanner leaves them out and they take no contract. `CatchSearchField` ends at
+120 letters by itself, which every search of the server accepts.
 
 Run the exhaustive gate with:
 
@@ -5133,8 +5133,15 @@ Confirmed opt-in requires matching grant evidence. The exact authenticated
 `/settings/whatsapp` route remains available before profile setup.
 `withdrawParticipantMessagingPermission` stops one chosen purpose or the whole
 sender, preserving SMS and other organizers, and writes an immutable
-`participantSettings` receipt. Catch has marketing only; its withdrawal receipts
-have a null source organizer. Sender-wide STOP covers both active and pending
+`participantSettings` receipt. Catch asks two questions of its own:
+`whatsapp:eventOperations`, messages about the person's own bookings, and
+`whatsapp:marketing`, offers. A yes to one is no yes to the other, so the
+booking messages (`transactional/whatsappPermission.ts`) never read the offers
+answer. `grantBookingMessagesPermission` records the booking yes for the phone
+number the person signed in with; its words and version live in
+`platform/contact/catchBookingConsent.ts`. Catch's withdrawal receipts have a
+null source organizer. A yes to booking messages after a sender-wide withdrawal
+allows those alone. Sender-wide STOP covers both active and pending
 purposes. The reviewed receipt is an optimistic fence; fresh and replayed
 withdrawals return the current canonical purpose projection rather than an
 optimistic local state. Decision ordering allows an explicit newer grant after
@@ -5381,9 +5388,11 @@ WhatsApp permission from room membership.
 
 `actOnEventChatMessage` offers separate report, block and remove actions. The
 server derives the target from an immutable, currently readable room message;
-`expectedUid` fences account changes. Reporting requires a reason and writes a
-source-bound reference into the existing Catch safety queue, without a public
-report or copied message body. Blocking creates the existing global block edge;
+`expectedUid` fences account changes. Reporting requires a reason from the list
+`reportUser` takes and files the same report through the same code, with its
+deadlines and the reporter's notice, and a reference to the message instead of
+a copied body. Codes earlier apps send keep working. A retry after a lost
+answer finishes what the first try left open and repeats nothing. Blocking creates the existing global block edge;
 all event projections check it, and the existing block trigger closes matches.
 Removal is available only to the sender or a current organizer manager and hides
 both the message and reply previews. Its original server-only content may remain
@@ -5595,7 +5604,11 @@ also updates the `programFunctionGuests` row and recomputes
 the function's checked-in count inside the same transaction; rejected
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
-`invalidTransition`) without blocking the batch's valid writes.
+`invalidTransition`) without blocking the batch's valid writes. At an
+`allGuests` function a program guest without a row is expected, as on the door
+list: the first fact creates their row as invited with no answer. At a
+`selectedGuests` function only a walk-in may create one. A payment at the door
+is taken for the same guests and creates no row.
 
 Money taken at a door is a separate fact from attendance.
 `recordProgramDoorPayment` and `recordEventDoorPayment` write one
@@ -5999,6 +6012,27 @@ The guest, vendor, hotel and family web link reads carry the branding as an
 optional `branding` field (absent when unset). The family link
 (`getProgramFamilyView`) is counts only: function names and headcounts,
 never guest or household names, phone numbers, rooms or notes.
+
+### Programme WhatsApp Permission
+
+A household's own answer (`programHouseholds.messagingConsent`) decides
+whether a programme may message it on WhatsApp, and a no always stops. For a
+household that hasn't answered,
+`organizerPrograms.whatsappConfirmation` says whether its messages wait for
+the host (`required`) and keeps who confirmed that these guests agreed, when,
+and the version and hash of the words (`confirmProgramWhatsapp`; the first
+time counts). `programWhatsappPermission.ts` is the one rule, asked by planned
+messages, announcements and reminders, and again in the transaction that
+claims each send.
+
+While `required` is set and nobody confirmed, a planned message waits and is
+tried again every 5 minutes. Ten minutes before its run expires it gives up:
+the send is recorded as not sent with the reason `hostConfirmation`, and
+`organizerMomentViews.plan.unconfirmedCount` counts it for the host. An
+announcement leaves the household out with the reason `unknownPermission`.
+Programmes without the field don't wait. Nothing sets `required` yet: that
+comes once the app that asks is out. The app reads `whatsappConfirmation` from
+`organizerProgramViews`.
 
 ### Programme WhatsApp Threads
 

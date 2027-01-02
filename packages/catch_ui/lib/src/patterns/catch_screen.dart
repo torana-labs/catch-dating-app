@@ -8,6 +8,8 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
@@ -208,12 +210,12 @@ class CatchScreen extends StatefulWidget {
     this.topBar,
     required this.body,
     this.dock,
-    this.floatingAction,
     this.overlay,
   }) : _fixed = true,
        _views = false,
        _thread = false,
        titleCard = null,
+       floatingAction = null,
        fill = false,
        onRefresh = null,
        _fullBleed = false;
@@ -227,12 +229,12 @@ class CatchScreen extends StatefulWidget {
     super.key,
     required CatchTopBar this.topBar,
     required this.body,
-    this.overlay,
   }) : _fixed = true,
        _views = false,
        _thread = true,
        titleCard = null,
        dock = null,
+       overlay = null,
        floatingAction = null,
        fill = false,
        onRefresh = null,
@@ -259,12 +261,13 @@ class CatchScreen extends StatefulWidget {
   /// A screen drawn edge to edge with no top bar, no dock and no status
   /// banner: a map, a splash, a welcome. [body] runs under the status bar and
   /// the home indicator and places its own controls clear of them.
-  const CatchScreen.fullBleed({super.key, required this.body, this.overlay})
+  const CatchScreen.fullBleed({super.key, required this.body})
     : topBar = null,
       titleCard = null,
       _views = false,
       _thread = false,
       dock = null,
+      overlay = null,
       floatingAction = null,
       _fixed = true,
       fill = false,
@@ -320,6 +323,10 @@ class _CatchScreenState extends State<CatchScreen>
   CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
   final CatchScreenCollapse _collapse = CatchScreenCollapse();
+  final CatchPaneEdge _paneEdge = CatchPaneEdge();
+
+  /// How many of the page's bodies keep to the reading lane.
+  final ValueNotifier<int> _readingBodies = ValueNotifier(0);
 
   /// A `subject` bar, which lies over the page's hero.
   final GlobalKey _heroBar = GlobalKey();
@@ -354,6 +361,7 @@ class _CatchScreenState extends State<CatchScreen>
     _shellDocks?.report(this, onTop: false);
     _glide?.dispose();
     _collapse.dispose();
+    _paneEdge.dispose();
     super.dispose();
   }
 
@@ -474,16 +482,31 @@ class _CatchScreenState extends State<CatchScreen>
         final shellInset = CatchTabViewportScope.bottomOverlayInsetOf(context);
         final overHero = topBar?.variant == CatchTopBarVariant.subject;
         final underBar = _barOverBody(context);
+        final barOver = topBar != null && (overHero || underBar);
         // A body that scrolls itself starts below the bar, but for a thread.
         final belowBar = !_scrollsBody && !widget._thread;
         final fullBleed = widget._fullBleed;
+        // Each view has a page of its own, so none speaks for the card.
+        final body = CatchReadingLaneScope(
+          bodies: _readingBodies,
+          reports: !widget._views,
+          child: widget.body,
+        );
         final Widget scrolled = widget._fixed
-            ? widget.body
+            ? body
             : CatchScreenBodyViewport(
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
                 titleCard: widget.titleCard,
-                child: widget.body,
+                // While the dock saves, the page takes no taps and no typing but
+                // scrolls. An open field keeps its words for the next try.
+                child: AbsorbPointer(
+                  absorbing: dock?.holdsPage ?? false,
+                  child: ExcludeFocus(
+                    excluding: dock?.holdsPage ?? false,
+                    child: body,
+                  ),
+                ),
               );
         final overBody =
             dock != null && dock.placementOf(context) == CatchDockPlacement.bar;
@@ -498,18 +521,16 @@ class _CatchScreenState extends State<CatchScreen>
                 MediaQuery.viewInsetsOf(context).bottom > 0
             ? null
             : widget.floatingAction;
-        // The banner keeps its own slot, so a status coming or going never
-        // changes the ancestry of the body and its focused fields.
-        final statuses = fullBleed
+        // The top bar holds what the whole app reports. Without one the page
+        // starts with it. It keeps its own slot, so a line that comes or goes
+        // never changes the ancestry of the body and its focused fields.
+        final statuses = fullBleed || topBar != null
             ? const <CatchBannerStatus>[]
             : CatchBannerStatusScope.of(context);
-        final Widget banner = statuses.isEmpty
-            ? const SizedBox.shrink()
-            : CatchBanner.statuses(statuses: statuses);
         final frame = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (topBar != null && !overHero && !underBar) topBar,
+            if (topBar != null && !barOver) topBar,
             Expanded(
               child: CustomMultiChildLayout(
                 delegate: CatchScreenFrameLayout(
@@ -524,9 +545,9 @@ class _CatchScreenState extends State<CatchScreen>
                     // The dock and the floating action lay out first, so the body
                     // knows how much of its end is covered in the same frame.
                     child: Semantics(
-                      container: floatingAction != null || underBar,
-                      explicitChildNodes: floatingAction != null || underBar,
-                      sortKey: floatingAction == null && !underBar
+                      container: floatingAction != null || barOver,
+                      explicitChildNodes: floatingAction != null || barOver,
+                      sortKey: floatingAction == null && !barOver
                           ? null
                           : CatchScreenPlacement.body.readingOrder,
                       child: LayoutBuilder(
@@ -537,61 +558,51 @@ class _CatchScreenState extends State<CatchScreen>
                               : 0.0;
                           final listened = NotificationListener<Notification>(
                             onNotification: _handleScroll,
-                            child: CatchBannerStatusScope(
-                              statuses: const [],
+                            child: CatchBannerStatusScope.drawn(
+                              context,
                               child: CatchScreenBodyInset(
                                 covered:
                                     constraints is CatchScreenBodyConstraints
                                     ? constraints.covered
                                     : null,
-                                coveredTop: belowBar ? 0 : coveredTop,
+                                coveredTop: underBar && !belowBar
+                                    ? coveredTop
+                                    : 0,
+                                heroTop: overHero ? coveredTop : null,
                                 child: Padding(
                                   padding: EdgeInsets.only(
-                                    top: belowBar ? coveredTop : 0,
+                                    top: underBar && belowBar ? coveredTop : 0,
                                   ),
                                   child: scrolled,
                                 ),
                               ),
                             ),
                           );
-                          return Stack(
-                            children: [
-                              Positioned.fill(
-                                child: fullBleed
-                                    ? listened
-                                    : SafeArea(
-                                        top: topBar == null,
-                                        bottom: false,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            if (!overHero && !underBar) banner,
-                                            Expanded(child: listened),
-                                          ],
-                                        ),
-                                      ),
-                              ),
-                              if (topBar != null && overHero)
-                                Positioned(
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
+                          return fullBleed
+                              ? listened
+                              : SafeArea(
+                                  top: topBar == null,
+                                  bottom: false,
                                   child: Column(
-                                    mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      KeyedSubtree(
-                                        key: _heroBar,
-                                        child: topBar,
-                                      ),
-                                      banner,
+                                      if (statuses.isNotEmpty)
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: CatchRootScope.gutterOf(
+                                              context,
+                                            ),
+                                            vertical: CatchSpacing.s2,
+                                          ),
+                                          child: CatchBanner.statuses(
+                                            statuses: statuses,
+                                          ),
+                                        ),
+                                      Expanded(child: listened),
                                     ],
                                   ),
-                                ),
-                            ],
-                          );
+                                );
                         },
                       ),
                     ),
@@ -600,9 +611,9 @@ class _CatchScreenState extends State<CatchScreen>
                     LayoutId(
                       id: CatchScreenPlacement.dock,
                       child: Semantics(
-                        container: floatingAction != null || underBar,
-                        explicitChildNodes: floatingAction != null || underBar,
-                        sortKey: floatingAction == null && !underBar
+                        container: floatingAction != null || barOver,
+                        explicitChildNodes: floatingAction != null || barOver,
+                        sortKey: floatingAction == null && !barOver
                             ? null
                             : CatchScreenPlacement.dock.readingOrder,
                         child: Visibility.maintain(
@@ -689,17 +700,16 @@ class _CatchScreenState extends State<CatchScreen>
                     ),
                   // Over the body, so the page scrolls under it, and first for a
                   // screen reader.
-                  if (topBar != null && underBar)
+                  if (barOver)
                     LayoutId(
                       id: CatchScreenPlacement.topBar,
                       child: Semantics(
                         container: true,
                         explicitChildNodes: true,
                         sortKey: CatchScreenPlacement.topBar.readingOrder,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [topBar, banner],
+                        child: KeyedSubtree(
+                          key: overHero ? _heroBar : null,
+                          child: topBar,
                         ),
                       ),
                     ),
@@ -717,21 +727,29 @@ class _CatchScreenState extends State<CatchScreen>
               data: _data,
               // One stack whether or not an overlay shows, so a toast coming and
               // going never rebuilds the frame or loses its scroll position.
-              child: CatchScreenTitleScope(
-                data: CatchScreenTitle(
-                  collapse: _collapse,
-                  overBody: underBar,
-                  carded: widget.titleCard != null,
-                  settled: !_scrollsBody,
-                  title: topBar?.title,
-                  kicker: topBar?.kicker,
-                ),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: frame),
-                    if (overlay != null)
-                      Positioned.fill(child: CatchOverlayScope(child: overlay)),
-                  ],
+              child: CatchPaneEdgeScope(
+                edge: _paneEdge,
+                child: CatchReadingLaneScope(
+                  bodies: _readingBodies,
+                  child: CatchScreenTitleScope(
+                    data: CatchScreenTitle(
+                      collapse: _collapse,
+                      overBody: underBar,
+                      carded: widget.titleCard != null,
+                      settled: !_scrollsBody,
+                      title: topBar?.title,
+                      kicker: topBar?.kicker,
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: frame),
+                        if (overlay != null)
+                          Positioned.fill(
+                            child: CatchOverlayScope(child: overlay),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

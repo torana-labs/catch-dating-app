@@ -13,11 +13,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -48,6 +46,9 @@ class HostFormatsCourtsScreen extends ConsumerStatefulWidget {
 class _HostFormatsCourtsScreenState
     extends ConsumerState<HostFormatsCourtsScreen>
     with HostFormatsTicker<HostFormatsCourtsScreen> {
+  /// Why tonight's rounds could not be read to edit them.
+  Object? _editError;
+
   @override
   DateTime? get fixedNow => widget.now;
 
@@ -56,17 +57,8 @@ class _HostFormatsCourtsScreenState
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsCourtsControllerProvider(event));
-    final rotating = ref
-        .watch(EventSuccessController.publishRotationRoundMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        EventSuccessController.publishRotationRoundMutation,
-        EventSuccessController.overrideGuidedRotationsMutation,
-      ],
-      errorContext: AppErrorContext.event,
+    final rotate = ref.watch(
+      EventSuccessController.publishRotationRoundMutation(state.nextRoundIndex),
     );
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -92,19 +84,21 @@ class _HostFormatsCourtsScreenState
           final body = HostFormatsCourtsBody(
             state: state,
             now: now,
-            rotating: rotating,
+            rotating: rotate.isPending,
+            rotateError: failedMutationError(rotate),
+            editError: _editError,
             onRotate: () => unawaited(_rotate(state)),
-            onEditRotations: () => unawaited(_editRotations(state)),
+            onEditRotations: () {
+              // The round being sent changes what the editor would save on.
+              if (!rotate.isPending) unawaited(_editRotations(state));
+            },
             onSetUp: _openSetup,
             onRetry: () => ref.retryFailedReads(
               state.error,
               composition: hostFormatsCourtsControllerProvider(event),
             ),
           );
-          // On a tablet the body's panes scroll on their own.
-          return CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
-              ? CatchScreen.fixed(key: key, topBar: topBar, body: body)
-              : CatchScreen(key: key, topBar: topBar, body: body);
+          return CatchScreen(key: key, topBar: topBar, body: body);
         },
       ),
     );
@@ -125,6 +119,7 @@ class _HostFormatsCourtsScreenState
   /// rotation override.
   Future<void> _editRotations(HostFormatsCourtsState state) async {
     final event = widget.event;
+    setState(() => _editError = null);
     final List<EventSuccessAssignment> assignments;
     final List<PublicProfile> profiles;
     try {
@@ -148,34 +143,50 @@ class _HostFormatsCourtsScreenState
         eventSuccessAssignmentParticipantUids(assignments),
       );
       if (!mounted) return;
+      // provider-graph: ownership-widget-async:_HostFormatsCourtsScreenState._editRotations:await:eventSuccessAssignmentPeerProfilesProvider.future watch CAT156 -- Reads the players' names once to open the editor. Their provider owns the read; the screen keeps only why the editor did not open, said on the board until the next try.
       profiles = key.isEmpty
           ? const <PublicProfile>[]
           : await ref.read(
               eventSuccessAssignmentPeerProfilesProvider(key).future,
             );
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _editError = error);
       return;
     }
     if (!mounted || assignments.isEmpty) return;
+    var open = true;
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessRotationOverrideSheet(
         assignments: assignments,
         participantProfiles: profiles,
-        onOverride: (rounds) =>
-            EventSuccessController.overrideGuidedRotationsMutation.run(
-              ref,
-              (tx) => tx
-                  .get(eventSuccessControllerProvider.notifier)
-                  .overrideGuidedRotations(
-                    eventId: event.id,
-                    expectedRevision: state.liveControlRevision,
-                    rounds: rounds,
-                  ),
-            ),
+        // The sheet says why it failed; once it is gone, the board does.
+        onOverride: (rounds) => _saidHere(
+          () => !open,
+          EventSuccessController.overrideGuidedRotationsMutation.run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .overrideGuidedRotations(
+                  eventId: event.id,
+                  expectedRevision: state.liveControlRevision,
+                  rounds: rounds,
+                ),
+          ),
+        ),
       ),
     );
+    open = false;
+  }
+
+  /// Runs [save], and keeps why it failed for this page when [closed].
+  Future<void> _saidHere(bool Function() closed, Future<void> save) async {
+    try {
+      await save;
+    } on Object catch (error) {
+      if (mounted && closed()) setState(() => _editError = error);
+      rethrow;
+    }
   }
 
   Future<void> _rotate(HostFormatsCourtsState state) async {
@@ -183,14 +194,14 @@ class _HostFormatsCourtsScreenState
     final round = state.nextRoundIndex;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostFormatsRotateConfirmTitle(number: round + 1),
       message: l10n.hostFormatsRotateConfirmBody,
       confirmLabel: l10n.hostFormatsRotateConfirm,
     );
     if (confirmed != true || !mounted) return;
+    setState(() => _editError = null);
     try {
-      await EventSuccessController.publishRotationRoundMutation.run(
+      await EventSuccessController.publishRotationRoundMutation(round).run(
         ref,
         (tx) => tx
             .get(eventSuccessControllerProvider.notifier)
@@ -202,7 +213,7 @@ class _HostFormatsCourtsScreenState
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // It is said under the round.
     }
   }
 }

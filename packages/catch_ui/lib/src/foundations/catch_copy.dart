@@ -18,6 +18,11 @@ class CatchCopy {
     required this.search,
     required this.datePicker,
     required this.timePicker,
+    required this.cancel,
+    required this.confirm,
+    required this.stepDone,
+    required this.stepNow,
+    required this.stepNext,
     required this.fewer,
     required this.more,
     required this.noMatches,
@@ -29,6 +34,7 @@ class CatchCopy {
     required this.chooseTime,
     required this.chooseSeveral,
     required this.keepOne,
+    required this.pickUpTo,
     required this.outsideLimits,
   });
 
@@ -36,6 +42,15 @@ class CatchCopy {
   final CatchSearchFieldCopy search;
   final CatchPickerCopy datePicker;
   final CatchPickerCopy timePicker;
+
+  /// The two answers of a question whose page names neither.
+  final String cancel;
+  final String confirm;
+
+  /// Where a step of a schedule stands, heard before its title.
+  final String stepDone;
+  final String stepNow;
+  final String stepNext;
 
   /// What a stepper's two buttons do to what it counts: "Fewer places".
   final String Function(String label) fewer;
@@ -64,6 +79,9 @@ class CatchCopy {
   /// Why the last of several choices can't be taken out.
   final String keepOne;
 
+  /// Why one more can't be picked, given how many may be.
+  final String Function(int max) pickUpTo;
+
   /// What a number field says about a number outside its limits, given the
   /// limits as it writes them. At least one of them is set.
   final String Function(String? min, String? max) outsideLimits;
@@ -83,19 +101,14 @@ class CatchCopy {
         maxLengthMessage: _maxLengthMessage,
         patternMessage: _patternMessage,
       ),
-      cancelLabel: 'Cancel',
       doneLabel: 'Done',
-      clearLabel: 'Clear',
-      savingLabel: 'Saving…',
       savingSemanticLabel: 'Saving',
       savedSemanticLabel: 'Saved',
-      emptyValueText: _emptyValueText,
       clearTooltip: _clearFieldTooltip,
     ),
     search: CatchSearchFieldCopy(
       searchLabel: 'Search',
       clearTooltip: _clearTooltip,
-      closeSearchLabel: 'Close search',
       filterLabel: 'Filter',
       filterCountLabel: _filterCountLabel,
     ),
@@ -109,6 +122,11 @@ class CatchCopy {
       cancelLabel: 'Cancel',
       doneLabel: 'Done',
     ),
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    stepDone: 'Done',
+    stepNow: 'Now',
+    stepNext: 'Next',
     fewer: _fewer,
     more: _more,
     noMatches: 'No matches',
@@ -120,11 +138,13 @@ class CatchCopy {
     chooseTime: 'Choose a time',
     chooseSeveral: 'Choose one or more',
     keepOne: 'Keep at least one.',
+    pickUpTo: _pickUpTo,
     outsideLimits: _outsideLimits,
   );
 }
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
+String _pickUpTo(int max) => 'Pick up to $max.';
 String _more(String label) => 'More ${label.toLowerCase()}';
 String _duration(int minutes) {
   if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
@@ -170,7 +190,6 @@ String _maxLengthMessage(String label, int length) =>
 String _patternMessage(String label) => 'Enter a valid $label';
 String _characters(int count) =>
     count == 1 ? '1 character' : '$count characters';
-String _emptyValueText(String title) => 'Add ${title.trim().toLowerCase()}';
 String _outsideLimits(String? min, String? max) => switch ((min, max)) {
   (final min?, final max?) => 'Enter between $min and $max',
   (final min?, null) => 'Enter $min or more',

@@ -29,7 +29,7 @@ export function SalesProposalsWorkspace({controller, selectedId, onSelect}: {
   const {moreWaiting, proposals, rows} = controller;
   if (proposals.isError && !proposals.data) {
     return <CatchEmptyState title="New hosts could not be loaded" message="Nothing was approved or sent back."
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void proposals.refetch()} />} />;
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void proposals.refetch()} />} />;
   }
   if (proposals.isPending) return <CatchSkeleton label="Loading new hosts" shape="rows" />;
   if (!rows.length) return null;

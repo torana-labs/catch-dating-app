@@ -18,9 +18,9 @@ describe("CatchHeroSection", () => {
     expect(container.querySelector("header")).toBeNull();
   });
 
-  it("takes level 2 and sets the headline at the canvas's hero size at every size class (D26)", () => {
-    render(<CatchRoot size="expanded" theme="day"><CatchHeroSection level={2} title="Second" /></CatchRoot>);
-    const heading = screen.getByRole("heading", {level: 2, name: "Second"});
+  it("sets the headline at the canvas's hero size at every size class (D26)", () => {
+    render(<CatchRoot size="expanded" theme="day"><CatchHeroSection title="Second" /></CatchRoot>);
+    const heading = screen.getByRole("heading", {level: 1, name: "Second"});
     expect(heading.dataset).toMatchObject({variant: "display-hero", display: "hero"});
   });
 
@@ -105,6 +105,13 @@ describe("CatchHeroSection", () => {
     expect(css).not.toMatch(/@media[^{]*width/);
     const compact = css.slice(css.indexOf("@container catch-page (width < 840px)"));
     expect(compact).toMatch(/\.media\s*\{[^}]*align-items:\s*flex-start/);
+    // Stacked and side by side step at the same width, the band's own.
+    expect(compact).toMatch(/\.split[^{]*\{[^}]*flex-flow:\s*column/);
+    // A phone inset beside tall copy shows whole there, and runs off the band's foot only once stacked.
+    expect(css.slice(0, css.indexOf("@container"))).toMatch(/\.media\[data-inset\]\s*\{[^}]*--catch-website-hero-phone-bleed:\s*0px/);
+    expect(compact).toMatch(/\.media\[data-inset\]\s*\{[^}]*--catch-website-hero-phone-bleed:\s*var\(/);
+    // The phone keeps its own width whatever order the build loads the sheets in.
+    expect(css).toMatch(/\.media\[data-inset\] > :where\(:not\(\[data-bleed\]\)\)\s*\{[^}]*flex:\s*1 1 auto/);
     // A cropped media clips its foot (the band's bottom edge), never its top.
     expect(compact).toMatch(/\.media\[data-floating\]\s*\{[^}]*overflow-y:\s*clip/);
     expect(compact).toMatch(/\.fragment:nth-child\(n \+ 3\)\s*\{\s*display:\s*none/);
@@ -123,14 +130,6 @@ describe("CatchHeroSection", () => {
     const section = screen.getByRole("region");
     expect(section.dataset.band).toBe("ink");
     expect(section.querySelector("[data-catch-theme='dark']")).not.toBeNull();
-  });
-
-  it("sets the photo layout's copy in the dark theme over the photo", () => {
-    const {container} = render(<CatchHeroSection image="/photo.jpg" imageAlt="A sample photo" layout="photo" labels={["Tag"]} title="Photo headline" />);
-    expect(screen.getByRole("region", {name: "Photo headline"}).dataset.layout).toBe("photo");
-    expect(screen.getByRole("img", {name: "A sample photo"}).getAttribute("src")).toBe("/photo.jpg");
-    expect(screen.getByRole("heading", {name: "Photo headline"}).closest("[data-catch-theme='dark']")).not.toBeNull();
-    expect(container.querySelector("[data-ground='night']")).not.toBeNull();
   });
 
   it("passes an id through as the band's anchor", () => {

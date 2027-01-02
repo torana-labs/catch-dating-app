@@ -5,18 +5,20 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The team's tags, with Add a tag in the header, the latest note, and the
-/// notes before it behind the last row.
+/// The team's tags, the latest note, and the notes before it behind the last
+/// row. The tags' row edits them; without any, Add a tag in the header does.
 class HostPersonNotesSection extends StatefulWidget {
   const HostPersonNotesSection({
     super.key,
     required this.state,
-    required this.onAddTag,
+    required this.onEditTags,
     required this.onEditNote,
   });
 
   final HostPersonState state;
-  final VoidCallback onAddTag;
+
+  /// Opens the sheet that adds tags and takes them away.
+  final VoidCallback? onEditTags;
   final ValueChanged<HostCustomerNote>? onEditNote;
 
   @override
@@ -35,10 +37,13 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
     final shown = _older ? notes : notes.take(1);
     return CatchSection(
       title: l10n.hostPeopleNotesTitle,
-      action: CatchSectionAction(
-        label: l10n.hostPeopleAddTag,
-        onPressed: widget.onAddTag,
-      ),
+      action: switch (widget.onEditTags) {
+        final edit? when tags.isEmpty => CatchSectionAction(
+          label: l10n.hostPeopleAddTag,
+          onPressed: edit,
+        ),
+        _ => null,
+      },
       more: !_older && notes.length > 1
           ? CatchSectionMore(
               key: const ValueKey<String>('host-person-older-notes'),
@@ -61,6 +66,14 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
             key: const ValueKey<String>('host-person-tags'),
             label: l10n.hostPeopleFilterTags,
             value: [for (final tag in tags) tag.label].join(' · '),
+            action: switch (widget.onEditTags) {
+              final edit? => CatchRowEndAction(
+                key: const ValueKey<String>('host-person-edit-tags'),
+                label: l10n.hostPeopleEditTags,
+                onPressed: edit,
+              ),
+              null => null,
+            },
           ),
         for (final (index, note) in shown.indexed)
           CatchFactRow(

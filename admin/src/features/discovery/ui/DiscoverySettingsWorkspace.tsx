@@ -1,14 +1,16 @@
+import {dateTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
+  CatchNumberField,
   CatchStack,
-  CatchText,
   CatchTable,
+  type CatchTableColumn,
+  CatchText,
   CatchToggleInput,
   CatchWorkspaceHeader,
   useCatchViewport,
-  type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {
@@ -23,9 +25,9 @@ import {
   type DiscoverySettingsController,
 } from "../controllers/useDiscoverySettingsController";
 
-/** The form while it is edited: the band minimum stays as typed. */
+/** The form while it is edited: the band minimum may be empty. */
 type DiscoveryForm = Omit<DiscoverySettingsUpdate, "homeOrganizersMinimum"> &
-  {homeOrganizersMinimum: string};
+  {homeOrganizersMinimum: number | null};
 
 const SURFACES: ReadonlyArray<{key: DiscoverySurface; title: string;
   subtitle: string}> = [
@@ -45,9 +47,6 @@ const AUDIENCES: ReadonlyArray<{key: DiscoveryAudience; label: string}> = [
   {key: "notOnCatch", label: `Not on ${brand.name} yet`},
 ];
 
-const changedAt = new Intl.DateTimeFormat("en-IN", {day: "numeric",
-  month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-  timeZone: "Asia/Kolkata"});
 
 function toForm(rules: DiscoverySettingsUpdate): DiscoveryForm {
   return {
@@ -57,15 +56,13 @@ function toForm(rules: DiscoverySettingsUpdate): DiscoveryForm {
       plans: {...rules.surfaces.plans},
       totals: {...rules.surfaces.totals},
     },
-    homeOrganizersMinimum: String(rules.homeOrganizersMinimum),
+    homeOrganizersMinimum: rules.homeOrganizersMinimum,
     homeClaimAction: rules.homeClaimAction,
   };
 }
 
 function toUpdate(form: DiscoveryForm): DiscoverySettingsUpdate {
-  const text = form.homeOrganizersMinimum.trim();
-  return {...form,
-    homeOrganizersMinimum: /^\d+$/u.test(text) ? Number(text) : Number.NaN};
+  return {...form, homeOrganizersMinimum: form.homeOrganizersMinimum ?? 0};
 }
 
 function Section({title, children}: {title: string;
@@ -157,7 +154,7 @@ export function DiscoverySettingsWorkspace({
     stored.updatedByUid === currentUserUid ? "you" : "an owner";
   const lastChanged = stored.updatedAtMillis === null ?
     "Defaults, never changed." :
-    `Last changed ${changedAt.format(stored.updatedAtMillis)}` +
+    `Last changed ${dateTime(stored.updatedAtMillis, "Asia/Kolkata")}` +
       `${actor ? ` by ${actor}` : ""}.`;
   return (
     <>
@@ -227,20 +224,15 @@ export function DiscoverySettingsWorkspace({
           </Supporting>
         </Section>
         <Section title="Homepage">
-          <CatchField
-            errorText={minimumValid ? null :
+          <CatchNumberField
+            error={minimumValid ? null :
               `Choose a number from ${HOME_ORGANIZERS_MINIMUM_RANGE.min} ` +
               `to ${HOME_ORGANIZERS_MINIMUM_RANGE.max}`}
-            helperText="Fewer than this and the band is left out"
-            inputMode={edit ? "editable" : "readOnly"}
-            keyboardType="number"
-            max={HOME_ORGANIZERS_MINIMUM_RANGE.max}
-            min={HOME_ORGANIZERS_MINIMUM_RANGE.min}
-            onChanged={edit ? (value) =>
-              edit({homeOrganizersMinimum: value}) : undefined}
-            recipe="input"
-            suffixText="organizers"
-            title="Show the organizers band once a city has at least"
+            help="Fewer than this and the band is left out"
+            label="Show the organizers band once a city has at least"
+            onChanged={edit && ((value) =>
+              edit({homeOrganizersMinimum: value}))}
+            unit="organizers"
             value={current.homeOrganizersMinimum}
           />
           <CatchField

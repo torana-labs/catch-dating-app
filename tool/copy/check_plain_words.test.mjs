@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {findPlainWords, plainWordProblems, plainWordsLowered, readableText} from "./check_plain_words.mjs";
+import {findPlainWords, plainWordProblems, plainWordsLowered, readableText, structuredMessages} from "./check_plain_words.mjs";
 
 const roster = {word: "roster", match: "rosters?", say: "guest list"};
 const titleKey = "title";
@@ -48,4 +48,17 @@ test("the list names each word once, with something to say instead", () => {
     assert.ok(word && say && Number.isInteger(left), word);
     assert.doesNotThrow(() => new RegExp(match, "iu"));
   }
+});
+
+test("reads the structured copy people see, and not the notes beside it", () => {
+  const value = "Your roster";
+  const shown = structuredMessages({
+    constants: {eventSuccessPromptOpenFormat: {value}, eventSuccessLayerSafetyLabel: {value}},
+    messages: {
+      "coach.analyze.rationale.1": {value},
+      "library.dinner.summary.1": {value},
+      "library.dinner.wiringNotes.1": {value},
+    },
+  });
+  assert.deepEqual(Object.keys(shown), ["eventSuccessPromptOpenFormat", "coach.analyze.rationale.1", "library.dinner.summary.1"]);
 });

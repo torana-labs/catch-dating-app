@@ -12,9 +12,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Why these switches name no field of a data contract.
-const _exemption = 'Automatic message on or off.';
-
 /// Automatic messages: what goes out around each event, starting with the
 /// two built-in messages; the rules that keep people coming; Add an automatic
 /// message; and the WhatsApp number they go out from.
@@ -93,17 +90,16 @@ class HostAutomationsBody extends StatelessWidget {
       },
       sample: hostAutomationsSample,
       sectionsBuilder: (state) => [
-        if (error != null && !isUnconfirmedWrite(error))
-          CatchLocalizedErrorBanner(
-            error,
-            context: AppErrorContext.organizer,
-            onRetry: retry,
-          )
-        else if (retry != null)
+        if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
-            onRetry: saving ? null : retry,
-          ),
+            onRetry: retry,
+            sending: saving,
+            // The notice already says that it may have gone through.
+            error: error == null || isUnconfirmedWrite(error) ? null : error,
+          )
+        else if (error != null)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         CatchSection(
           title: l10n.hostPeopleAutomationsAroundTitle,
           empty: l10n.hostPeopleAutomationsEmpty,
@@ -113,7 +109,6 @@ class HostAutomationsBody extends StatelessWidget {
                 key: const ValueKey<String>('host-automations-reminder'),
                 title: l10n.hostEventSettingsArrival,
                 support: l10n.hostEventSettingsArrivalBody,
-                contractExemption: _exemption,
                 value: sending?.arrival ?? messages.reminder,
                 onChanged: save == null
                     ? null
@@ -123,7 +118,6 @@ class HostAutomationsBody extends StatelessWidget {
                 key: const ValueKey<String>('host-automations-thanks'),
                 title: l10n.hostEventSettingsThankYou,
                 support: l10n.hostEventSettingsThankYouBody,
-                contractExemption: _exemption,
                 value: sending?.thankYou ?? messages.thanks,
                 onChanged: save == null
                     ? null
@@ -241,7 +235,6 @@ class HostAutomationRuleRow extends StatelessWidget {
     support: saysWhen
         ? hostAutomationTrigger(context.l10n, rule.trigger)
         : null,
-    contractExemption: _exemption,
     value: changing ?? rule.enabled,
     onChanged: (enabled) => onSwitch(rule, enabled),
   );

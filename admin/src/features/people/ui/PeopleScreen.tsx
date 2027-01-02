@@ -1,19 +1,21 @@
+import {dateTime as dayAndTime, monthDay, monthYear, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchDateField,
   CatchEmptyState,
   CatchField,
-  CatchStack,
   CatchIndexRow,
+  type CatchMetricData,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
+  CatchStack,
   CatchTable,
+  type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
-  type CatchMetricData,
-  type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {PeopleSearchController} from
@@ -93,7 +95,6 @@ export function PeopleScreen({
             <CatchButton
               label="Account actions in Safety"
               onPressed={() => onOpenSafety(person.uid)}
-              size="sm"
               variant="secondary"
             />
             <CatchText as="p" tone="secondary" variant="body-meta">
@@ -125,8 +126,7 @@ export function PeopleScreen({
             </CatchText>
           ) : search.loadState === "error" ? (
             <CatchEmptyState title="People could not be searched"
-              actions={<CatchButton label="Try again" onPressed={search.retry}
-                size="sm" variant="secondary" />} />
+              actions={<CatchButton label="Try again" onPressed={search.retry} variant="secondary" />} />
           ) : rows.length === 0 ? (
             <CatchText as="p" tone="secondary" variant="body-small">
               {search.loadState === "loading" ? "Searching" : "No one matches."}
@@ -193,18 +193,16 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
           options={groupings} selected={activity.grouping} size="sm" />
         {activity.range === "custom" ? (
           <CatchStack direction="row" gap={12} wrap>
-            <CatchField keyboardType="date" onChanged={activity.setStartDate}
-              recipe="input" title="Start date" value={activity.startDate} />
-            <CatchField errorText={activity.rangeIssue}
-              keyboardType="date" onChanged={activity.setEndDate}
-              recipe="input" title="End date" value={activity.endDate} />
+            <CatchDateField label="Start date" onChanged={activity.setStartDate}
+              value={activity.startDate} />
+            <CatchDateField error={activity.rangeIssue} label="End date"
+              onChanged={activity.setEndDate} value={activity.endDate} />
           </CatchStack>
         ) : null}
         <CatchButton
           label={view === "idle" ? "Load activity" : "Reload activity"}
           status={view === "loading" ? "loading" : "idle"}
           onPressed={activity.rangeIssue ? null : activity.load}
-          size="sm"
           variant="secondary"
         />
         {view === "forbidden" || view === "missing" || view === "error" ? (
@@ -336,14 +334,11 @@ function whole(value: number | undefined): string {
 function periodLabel(value: string, grouping: PersonActivityGrouping): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", grouping === "month" ?
-    {month: "short", year: "numeric", timeZone: "UTC"} :
-    {day: "numeric", month: "short", timeZone: "UTC"}).format(date);
+  return grouping === "month" ? monthYear(date, "UTC") : monthDay(date, "UTC");
 }
 
 function dateTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {dateStyle: "medium",
-    timeStyle: "short"}).format(date);
+  return dayAndTime(date, readerTimeZone);
 }

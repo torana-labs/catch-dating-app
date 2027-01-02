@@ -5,6 +5,7 @@ import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
+import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -86,8 +87,11 @@ void main() {
     await press(tester, copy);
     expect(failure, findsNothing);
 
-    final named = find.byKey(const ValueKey('host-event-invite-copy-link-qr'));
-    await press(tester, named);
+    await press(
+      tester,
+      find.byKey(const ValueKey('host-event-invite-link-qr')),
+    );
+    await press(tester, find.byKey(const ValueKey('host-event-invite-copy')));
     expect(
       tester.getBottomLeft(failure).dy,
       lessThanOrEqualTo(
@@ -136,13 +140,31 @@ void main() {
           eventRehearsalRepositoryProvider.overrideWithValue(_Rehearsals()),
         ],
       );
-      final end = find.text('End rehearsal');
+      final end = find.text('End practice run');
       await press(tester, end);
       expect(
         tester.getBottomLeft(failure).dy,
         lessThan(tester.getTopLeft(end).dy),
       );
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a rehearsal that is over has nothing left to press',
+    (tester) async {
+      await open(
+        tester,
+        const HostRehearsalScreen(organizerId: 'org', sessionId: 'session-1'),
+        [
+          hostRehearsalControllerProvider('session-1').overrideWithValue(
+            const HostRehearsalState(status: HostRehearsalStatus.ended),
+          ),
+        ],
+      );
+      expect(find.text('This practice run is over.'), findsOneWidget);
+      expect(find.text('End practice run'), findsNothing);
+      expect(find.text('Open the practice door'), findsNothing);
     },
   );
 

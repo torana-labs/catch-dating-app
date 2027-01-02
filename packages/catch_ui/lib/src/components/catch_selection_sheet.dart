@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_menu_row.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
-import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Phone-friendly selection surface with mutually-exclusive row semantics.
@@ -18,6 +17,7 @@ class CatchSelectionSheet<T> extends StatefulWidget {
     required this.title,
     required this.items,
     required this.value,
+    this.opensOn,
     this.subtitle,
     this.actions = const [],
   });
@@ -27,6 +27,9 @@ class CatchSelectionSheet<T> extends StatefulWidget {
   final List<CatchSelectionMenuItem<T>> items;
   final List<CatchSelectionMenuItem<T>> actions;
   final T value;
+
+  /// The one in view when the list opens with nothing chosen.
+  final T? opensOn;
 
   @override
   State<CatchSelectionSheet<T>> createState() => _CatchSelectionSheetState<T>();
@@ -47,8 +50,14 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final CatchSelectionSheet(:title, :subtitle, :items, :actions, :value) =
-        widget;
+    final CatchSelectionSheet(
+      :title,
+      :subtitle,
+      :items,
+      :actions,
+      :value,
+      :opensOn,
+    ) = widget;
     return CatchSheet.sections(
       [
         for (final (key, variant, rows) in [
@@ -65,7 +74,12 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                       final chosen =
                           variant == CatchMenuItemVariant.choice &&
                           item.value == value;
-                      if (chosen) _show(row);
+                      if (chosen ||
+                          variant == CatchMenuItemVariant.choice &&
+                              item.value == opensOn &&
+                              !items.any((item) => item.value == value)) {
+                        _show(row);
+                      }
                       return CatchMenuRow<T>.sheet(
                         key: ValueKey<Object?>(item.value),
                         item: CatchMenuItem<T>(
@@ -80,10 +94,6 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                         ),
                         besideDots: rows.any((item) => item.format != null),
                         onSelected: (selected, _) {
-                          if (variant == CatchMenuItemVariant.choice &&
-                              selected != value) {
-                            catchSelectionHaptic();
-                          }
                           Navigator.of(context).pop(selected);
                         },
                       );

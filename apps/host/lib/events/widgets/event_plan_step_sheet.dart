@@ -3,9 +3,10 @@ import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+
+enum _StepField { title, note }
 
 /// One run-of-show step in a sheet: what happens, how many
 /// minutes and the host's note, with Save step and, for a step already in
@@ -54,71 +55,79 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
     final l10n = context.l10n;
     final title = _title.trim();
     final error = widget.saveError;
-    return CatchSheet.sections(
-      [
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('host-event-plan-step-title'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostEventsPlanStepTitle,
-              contractExemption: 'A run-of-show step title, capped at 80.',
-              initialValue: widget.step.title,
-              maxLength: 80,
-              onChanged: (value) => setState(() => _title = value),
-            ),
-            CatchField.input(
-              key: const ValueKey<String>('host-event-plan-step-note'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostEventsPlanStepNote,
-              contractExemption: 'A run-of-show host note, capped at 300.',
-              initialValue: widget.step.hostInstruction,
-              maxLength: 300,
-              maxLines: 3,
-              onChanged: (value) => setState(() => _note = value),
-            ),
-            CatchDurationField(
-              key: const ValueKey<String>('host-event-plan-step-minutes'),
-              label: l10n.hostCreateStepLength,
-              minutes: _minutes,
-              // The length it came with stays in reach after another is tried.
-              steps: [...planStepLengths, widget.step.durationMinutes],
-              onChanged: (minutes) =>
-                  setState(() => _minutes = minutes ?? _minutes),
-            ),
-          ],
-        ),
-      ],
-      key: const ValueKey<String>('host-event-plan-step-sheet'),
-      title: widget.isNew
-          ? l10n.hostEventsPlanNewStep
-          : l10n.hostEventsPlanEditStep,
-      primary: CatchDockAction(
-        key: const ValueKey<String>('host-event-plan-step-save'),
-        label: l10n.hostEventsPlanStepSave,
-        loading: widget.saving,
-        onPressed: title.isEmpty
-            ? null
-            : () => widget.onSave(
-                widget.step.copyWith(
-                  title: title,
-                  hostInstruction: _note.trim(),
-                  durationMinutes: _minutes,
+    return CatchFormScope(
+      // No contract: the plan's step texts, which the save checks as well.
+      limits: const {
+        _StepField.title: CatchFieldLimits(maxLength: 80),
+        _StepField.note: CatchFieldLimits(maxLength: 300),
+      },
+      child: CatchSheet.sections(
+        [
+          CatchStack(
+            children: [
+              CatchTextField(
+                // No contract: see the limits above.
+                key: const ValueKey<String>('host-event-plan-step-title'),
+                field: _StepField.title,
+                label: l10n.hostEventsPlanStepTitle,
+                value: _title,
+                onChanged: (value) => setState(() => _title = value),
+              ),
+              CatchTextField.paragraph(
+                // No contract: see the limits above.
+                key: const ValueKey<String>('host-event-plan-step-note'),
+                field: _StepField.note,
+                label: l10n.hostEventsPlanStepNote,
+                value: _note,
+                optional: true,
+                onChanged: (value) => setState(() => _note = value),
+              ),
+              CatchDurationField(
+                key: const ValueKey<String>('host-event-plan-step-minutes'),
+                label: l10n.hostCreateStepLength,
+                minutes: _minutes,
+                // The length it came with stays in reach after another is tried.
+                steps: [...planStepLengths, widget.step.durationMinutes],
+                onChanged: (minutes) =>
+                    setState(() => _minutes = minutes ?? _minutes),
+              ),
+            ],
+          ),
+        ],
+        key: const ValueKey<String>('host-event-plan-step-sheet'),
+        title: widget.isNew
+            ? l10n.hostEventsPlanNewStep
+            : l10n.hostEventsPlanEditStep,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-event-plan-step-save'),
+          label: l10n.hostEventsPlanStepSave,
+          loading: widget.saving,
+          onPressed: title.isEmpty
+              ? null
+              : () => widget.onSave(
+                  widget.step.copyWith(
+                    title: title,
+                    hostInstruction: _note.trim(),
+                    durationMinutes: _minutes,
+                  ),
                 ),
+        ),
+        secondary: widget.isNew || widget.onRemove == null
+            ? null
+            : CatchDockAction(
+                key: const ValueKey<String>('host-event-plan-step-remove'),
+                label: l10n.hostEventsPlanStepRemove,
+                destructive: true,
+                onPressed: widget.onRemove,
+              ),
+        error: error == null
+            ? null
+            : appErrorMessage(
+                error,
+                l10n: l10n,
+                context: AppErrorContext.event,
               ),
       ),
-      secondary: widget.isNew || widget.onRemove == null
-          ? null
-          : CatchDockAction(
-              key: const ValueKey<String>('host-event-plan-step-remove'),
-              label: l10n.hostEventsPlanStepRemove,
-              destructive: true,
-              onPressed: widget.onRemove,
-            ),
-      error: error == null
-          ? null
-          : appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),
     );
   }
 }

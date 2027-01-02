@@ -146,6 +146,37 @@ void main() {
     expect(add.onPressed, isNull);
   });
 
+  testWidgets('a change that did not go through is said over its note', (
+    tester,
+  ) async {
+    final pages = _Pages()..refuse = _offline;
+    final container = await _pump(
+      tester,
+      pages,
+      notes: [
+        _note('new', 'We meet at the north gate.', DateTime(2026, 11, 2)),
+        _note('old', 'Bring a light.', DateTime(2026, 10, 2)),
+      ],
+    );
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    final said = find.byType(CatchNotice);
+    expect(said, findsOneWidget);
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(
+      top(said),
+      greaterThan(top(find.text('We meet at the north gate.'))),
+    );
+    expect(top(said), lessThan(top(find.text('Bring a light.'))));
+    expect(container.read(catchNoticeControllerProvider).current, isNull);
+
+    pages.refuse = null;
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    expect(pages.calls, hasLength(2));
+    expect(said, findsNothing);
+  });
+
   testWidgets('keeps a note first, and removes one', (tester) async {
     final pages = _Pages();
     await _pump(tester, pages);
@@ -158,6 +189,34 @@ void main() {
     await _tap(tester, 'page-notes-remove');
     expect(pages.calls.last.$1, 'remove');
     expect(pages.calls.last.$3, 'gate');
+  });
+
+  testWidgets('a second note is pinned while the first still is', (
+    tester,
+  ) async {
+    final saving = Completer<void>();
+    final pages = _Pages()..wait = saving.future;
+    await _pump(
+      tester,
+      pages,
+      notes: [
+        for (final id in ['gate', 'quiz'])
+          _note(id, 'About the $id.', DateTime(2026, 11, 2)),
+      ],
+    );
+    for (final id in ['gate', 'quiz']) {
+      for (final key in ['page-notes-$id', 'page-notes-pin']) {
+        await tester.tap(find.byKey(ValueKey<String>(key)));
+        await tester.pump();
+        await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      }
+    }
+    expect(
+      [for (final call in pages.calls) call.$3],
+      ['gate true', 'quiz true'],
+    );
+    saving.complete();
+    await pumpFeatureUi(tester);
   });
 }
 

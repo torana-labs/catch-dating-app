@@ -14,12 +14,16 @@ class HostRemovedPeopleSheet extends StatelessWidget {
     required this.failed,
     required this.onRestore,
     required this.onRetry,
+    this.restoring = const {},
     this.error,
   });
 
   /// Null while the list is read, or when it could not be.
   final HostRemovedPeople? removed;
   final bool failed;
+
+  /// The contact ids being restored; their buttons wait.
+  final Set<String> restoring;
 
   /// Why the last person could not be restored.
   final String? error;
@@ -49,6 +53,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
             ),
             action: CatchRowEndAction(
               label: l10n.hostPeopleRestore,
+              busy: restoring.contains(person.contactId),
               onPressed: () => onRestore(person),
             ),
           ),
@@ -59,12 +64,13 @@ class HostRemovedPeopleSheet extends StatelessWidget {
         if (removed != null)
           list
         else if (failed)
-          CatchErrorState(
-            title: l10n.hostPeopleRemovedErrorTitle,
-            message: l10n.hostPeoplePersonErrorBody,
-            retryLabel: l10n.hostPeopleRetry,
-            onRetry: onRetry,
-            mode: CatchErrorStateMode.inline,
+          CatchSection(
+            more: CatchSectionMore(
+              label: l10n.hostPeopleRetry,
+              error: l10n.hostPeopleRemovedErrorTitle,
+              onPressed: onRetry,
+            ),
+            children: const [],
           )
         else
           CatchSkeleton.content(child: list),
@@ -72,7 +78,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
       title: l10n.hostPeopleRemovedTitle,
       error: error,
       secondary: CatchDockAction(
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

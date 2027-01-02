@@ -49,7 +49,7 @@ it("requires a separate sending attestation and records the user's UTC time", ()
   state.controller.currentDraft = draft("approved");
   render(<PartnerOutreachWorkspace {...props} />);
   expect(state.controller.record).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText("When you manually sent it (UTC)"), {target: {value: "2026-10-04T12:30"}});
+  fireEvent.change(screen.getByLabelText("When you manually sent it"), {target: {value: "2026-10-04T12:30"}});
   fireEvent.click(screen.getByLabelText("I manually sent this exact reviewed draft."));
   fireEvent.click(screen.getByRole("button", {name: "Record my manual-send attestation"}));
   expect(state.controller.record).toHaveBeenCalledWith("whatsapp", "2026-10-04T12:30:00.000Z");

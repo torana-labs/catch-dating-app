@@ -58,9 +58,6 @@ enum EventSuccessCompanionMutationCaptureMode {
   firstHelloStartPending,
   firstHelloCompletePending,
   compatibilityPending,
-  microPodsOptOutPending,
-  guidedRotationsOptOutPending,
-  wingmanRequestPending,
   feedbackPending,
   feedbackError,
 }
@@ -129,12 +126,6 @@ Widget eventSuccessCompanionCapture({
     ),
     selfCheckInActionState: SelfCheckInActionState(
       isCheckingIn: mutationMode == _Mode.selfCheckInPending,
-    ),
-    isSavingMicroPodsOptOut: mutationMode == _Mode.microPodsOptOutPending,
-    isSavingGuidedRotationsOptOut:
-        mutationMode == _Mode.guidedRotationsOptOutPending,
-    wingmanActionState: WingmanRequestActionState(
-      isSaving: mutationMode == _Mode.wingmanRequestPending,
     ),
     feedbackActionState: EventSuccessFeedbackActionState(
       isSaving: mutationMode == _Mode.feedbackPending,

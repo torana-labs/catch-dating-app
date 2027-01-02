@@ -11,7 +11,6 @@ const notice = read("../../../catch_ui/lib/src/components/catch_notice.dart");
 const errorState = read("../../../catch_ui/lib/src/components/catch_error_state.dart");
 const stateLayout = read("../../../catch_ui/lib/src/components/catch_state_layout.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const toneDart = read("../../../catch_ui/lib/src/components/catch_notice_tone.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const iconRoles = JSON.parse(read("../../../../design/tokens/catch.icons.json")) as {roles: Record<string, {glyph: string}>};
@@ -92,10 +91,10 @@ const inline = notice.slice(notice.indexOf("Widget _inlineNotice("));
 const inlineCss = noticeCss.slice(noticeCss.indexOf("Flutter CatchNotice.inline"));
 
 describe("CatchNotice.inline parity", () => {
-  it("is the inline recipe, its whole box filled with the tone's tint", () => {
+  it("is the inline recipe, its whole box filled with the tone's tint; only the apps drop it in a grey box", () => {
     expect(notice).toContain("CatchNotice.inline({");
     expect(noticeTs).toContain('recipe: "inline";');
-    expect(inline).toContain("color: tone.fill,");
+    expect(inline).toContain("color: boxed ? tone.fill : null,");
     expect(inlineCss).toContain("background: var(--catch-notice-fill);");
     expect(inline).toContain("color: tone.icon,");
     expect(inlineCss).toContain("color: var(--catch-notice-icon);");
@@ -122,7 +121,7 @@ describe("CatchNotice.inline parity", () => {
 
   it("draws every action as the button a row ends in, filled as on a tile", () => {
     expect(inline).toContain("CatchButton.row(");
-    expect(inline).toContain("CatchRootScope.dataOn(context, tone.ground)");
+    expect(inline).toMatch(/CatchRootScope\.dataOn\(\s*context,\s*boxed \? tone\.ground : ground,/);
     expect(toneDart).toContain("final tile = on.isNight ? CatchGround.nightTile : CatchGround.tile;");
     expect(noticeTs).toContain('const tile = catchGroundIsNight(ground) ? "night-tile" : "tile";');
     expect(noticeTs).toContain('status={status} variant="secondary"');
@@ -148,9 +147,8 @@ describe("CatchNotice.inline parity", () => {
 
 describe("CatchErrorState parity", () => {
   it("keeps the circle, spacing, roles, line cap and padding", () => {
-    expect(stateLayout).toContain("CatchIconTile.error(icon: icon, iconSize: _glyph)");
-    const glyph = Number(stateLayout.match(/_glyph = (\d+);/)?.[1]);
-    expect(errorCss).toContain(`[data-recipe="error"] { --catch-icon-tile-glyph: ${glyph}px; }`);
+    expect(stateLayout).toContain("CatchIconTile.error(icon: icon, iconSize: CatchSpacing.s7)");
+    expect(errorCss).toContain(`[data-recipe="error"] { --catch-icon-tile-glyph: ${spacing("s7")}px; }`);
     expect(stateLayout).toContain("spacing: CatchSpacing.s5,");
     expect(errorCss).toContain(".medallion + * { margin-top: var(--catch-space-s5); }");
     expect(stateLayout).toContain("spacing: CatchSpacing.s1,");
@@ -159,11 +157,9 @@ describe("CatchErrorState parity", () => {
     expect(errorTs).toContain('variant="title-bar"');
     const lines = Number(stateLayout.match(/_messageLines = (\d+);/)?.[1]);
     expect(errorTs).toContain(`maxLines={${lines}}`);
-    const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
+    const width = Number(layout.match(/stateMessageMaxWidth = ([\d.]+);/)?.[1]);
     expect(errorCss).toContain(`max-width: ${width}px;`);
-    expect(stateLayout).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
-    expect(errorCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
-    expect(errorState).toMatch(/CatchErrorStateMode\.compact\s+\? CatchSpacing\.s4\s+: CatchSpacing\.s5/);
-    expect(errorCss).toContain('.error[data-mode="compact"] { padding: var(--catch-space-s4); }');
+    expect(errorState).toContain("padding: const EdgeInsets.all(CatchSpacing.s5)");
+    expect(errorCss).toContain("padding: var(--catch-space-s5);");
   });
 });

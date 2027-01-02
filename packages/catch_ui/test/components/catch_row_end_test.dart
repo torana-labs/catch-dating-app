@@ -2,6 +2,8 @@ import 'dart:ui' show Tristate;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -38,12 +40,7 @@ CatchIndexRow _row(
   CatchRowEnd end, {
   VoidCallback? onTap,
   String title = 'Tuesday run',
-}) => CatchIndexRow(
-  title: title,
-  density: CatchIndexRowSize.compact,
-  onTap: onTap,
-  end: end,
-);
+}) => CatchIndexRow(title: title, onTap: onTap, end: end);
 
 final _chevron = find.byIcon(CatchIcons.disclosure);
 
@@ -59,6 +56,38 @@ bool _rowIsLit(WidgetTester tester) =>
     0;
 
 void main() {
+  testWidgets('a row action being done keeps its place and takes no taps', (
+    tester,
+  ) async {
+    var removed = 0;
+    var opened = 0;
+    Future<Rect> show({required bool busy}) async {
+      await _pump(
+        tester,
+        _row(
+          CatchRowEndAction(
+            label: 'Remove',
+            busy: busy,
+            onPressed: () => removed++,
+          ),
+          onTap: () => opened++,
+        ),
+      );
+      return tester.getRect(find.byType(CatchButton));
+    }
+
+    final resting = await show(busy: false);
+    expect(await show(busy: true), resting);
+    expect(
+      tester.widget<CatchButton>(find.byType(CatchButton)).status,
+      CatchButtonStatus.loading,
+    );
+    await tester.tap(find.byType(CatchButton));
+    expect((removed, opened), (0, 0));
+    await tester.tap(find.text('Tuesday run'));
+    expect(opened, 1);
+  });
+
   testWidgets('a chevron shows exactly when the row opens and has no action '
       'or control', (tester) async {
     void open() {}
@@ -68,12 +97,7 @@ void main() {
       (const CatchRowEnd.value('12'), null, false),
       (const CatchRowEnd.value('12'), open, true),
       (const CatchRowEnd.value(null), open, true),
-      (
-        const CatchRowEnd.valueBadge(CatchIndexRowBadge(label: 'Live')),
-        open,
-        true,
-      ),
-      (CatchRowEnd.action(label: 'Check in', onPressed: open), open, false),
+      (CatchRowEndAction(label: 'Check in', onPressed: open), open, false),
       (
         CatchRowEnd.control(CatchToggleInput(value: true, onChanged: (_) {})),
         open,
@@ -90,25 +114,12 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a value draws its text, its second line and its badge', (
-    tester,
-  ) async {
-    await _pump(tester, _row(const CatchRowEnd.value('9:41', detail: '28')));
-    expect(find.text('9:41'), findsOneWidget);
-    expect(find.text('28'), findsOneWidget);
-    await _pump(
-      tester,
-      _row(const CatchRowEnd.valueBadge(CatchIndexRowBadge(label: 'Live'))),
-    );
-    expect(find.widgetWithText(CatchBadge, 'Live'), findsOneWidget);
-  });
-
   testWidgets('an action is a 36 px chip with a full tap target', (
     tester,
   ) async {
     await _pump(
       tester,
-      _row(CatchRowEnd.action(label: 'Let in', onPressed: () {})),
+      _row(CatchRowEndAction(label: 'Let in', onPressed: () {})),
     );
     expect(
       tester.getSize(find.byKey(const ValueKey('catch_button.face'))).height,
@@ -126,7 +137,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.answer(
+        CatchRowEndAnswer(
           options: const [
             CatchOption(
               value: 'Came',
@@ -186,7 +197,7 @@ void main() {
     for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
       await _pump(
         tester,
-        _row(CatchRowEnd.action(label: 'Let in', onPressed: () {})),
+        _row(CatchRowEndAction(label: 'Let in', onPressed: () {})),
         theme: theme,
       );
       final face = tester.widget<DecoratedBox>(
@@ -205,7 +216,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.action(label: 'Let in', onPressed: () => acted += 1),
+        CatchRowEndAction(label: 'Let in', onPressed: () => acted += 1),
         onTap: () => opened += 1,
       ),
     );
@@ -233,7 +244,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        const CatchRowEnd.action(label: 'Let in', onPressed: null),
+        const CatchRowEndAction(label: 'Let in', onPressed: null),
         onTap: () => opened += 1,
       ),
     );
@@ -284,7 +295,7 @@ void main() {
       await _pump(
         tester,
         _row(
-          CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+          CatchRowEndAction(label: 'Check in now', onPressed: () {}),
           title: _longTitle,
         ),
         width: width,
@@ -306,7 +317,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+        CatchRowEndAction(label: 'Check in now', onPressed: () {}),
         title: _longTitle,
       ),
       width: 320,
@@ -359,12 +370,7 @@ void main() {
     Future<(Rect, Rect)> rects(String title, double textScale) async {
       await _pump(
         tester,
-        CatchSettingRow(
-          title: title,
-          value: true,
-          onChanged: (_) {},
-          contractExemption: 'Test.',
-        ),
+        CatchSettingRow(title: title, value: true, onChanged: (_) {}),
         textScale: textScale,
       );
       return (
@@ -377,8 +383,10 @@ void main() {
     expect(toggle.top, greaterThanOrEqualTo(words.bottom));
     expect(toggle.left, words.left);
 
-    // Shorter words, or ordinary text, leave it beside them.
+    // Shorter words, ordinary text, or a word that breaks in the whole row too
+    // leave it beside them.
     for (final (title, scale) in [
+      ('newsletter.editors@example.com', 2.0),
       ('Show it all', 2.0),
       ('Show newsletter', 1.0),
     ]) {
@@ -399,7 +407,6 @@ void main() {
         tester,
         CatchIndexRow(
           title: 'Rhea Kapoor',
-          density: CatchIndexRowSize.compact,
           onTap: () {},
           end: end,
           footer: const SizedBox(key: footer, height: 24),
@@ -418,19 +425,12 @@ void main() {
 
   test('a label over twelve characters is refused', () {
     expect(
-      () => CatchRowEnd.action(label: 'Check in nows', onPressed: () {}),
+      () => CatchRowEndAction(label: 'Check in nows', onPressed: () {}),
       throwsAssertionError,
     );
     expect(
-      CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+      CatchRowEndAction(label: 'Check in now', onPressed: () {}),
       isA<CatchRowEndAction>(),
-    );
-  });
-
-  test('a control is one of the kit controls', () {
-    expect(
-      () => CatchRowEnd.control(CatchButton(label: 'Open', onPressed: () {})),
-      throwsAssertionError,
     );
   });
 

@@ -4,8 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -48,12 +46,14 @@ class CatchExternalShareSheet extends StatefulWidget {
 class _CatchExternalShareSheetState extends State<CatchExternalShareSheet> {
   final _captureKey = GlobalKey();
   bool _sharing = false;
+  bool _failed = false;
 
   Future<void> _share(BuildContext buttonContext) async {
     if (_sharing) return;
-    setState(() => _sharing = true);
-    final shareFailureMessage =
-        buttonContext.l10n.coreCatchShareCardSheetVisiblecopyUnableToShareThis;
+    setState(() {
+      _sharing = true;
+      _failed = false;
+    });
 
     try {
       final box = buttonContext.findRenderObject() as RenderBox?;
@@ -76,12 +76,8 @@ class _CatchExternalShareSheetState extends State<CatchExternalShareSheet> {
         text: widget.text,
         origin: origin,
       );
-    } catch (error) {
-      if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        ExternalActionException(shareFailureMessage, cause: error),
-      );
+    } on Object {
+      if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -103,6 +99,9 @@ class _CatchExternalShareSheetState extends State<CatchExternalShareSheet> {
     footnote: widget.footnote,
     onShare: (buttonContext) => unawaited(_share(buttonContext)),
     isSharing: _sharing,
+    error: _failed
+        ? context.l10n.coreCatchShareCardSheetVisiblecopyUnableToShareThis
+        : null,
     maxWidth: widget.maxWidth,
   );
 }

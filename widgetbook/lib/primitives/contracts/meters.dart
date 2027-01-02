@@ -45,7 +45,7 @@ Widget catchMarkerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMarker',
     contractId: 'catch.marker',
-    states: const ['dot', 'ring', 'check', 'number', 'tones', 'format', 'live'],
+    states: const ['dot', 'ring', 'tones', 'format'],
     children: [
       _state(
         context,
@@ -70,30 +70,14 @@ Widget catchMarkerContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'check',
-        description: 'A step done.',
-        child: _row(const [CatchMarker(variant: CatchMarkerVariant.check)]),
-      ),
-      _state(
-        context,
-        label: 'number',
-        description: 'The editor step rail: the current step in ink.',
-        child: _row(const [
-          CatchMarker.number(1),
-          CatchMarker.number(2, tone: CatchMarkerTone.muted),
-        ]),
-      ),
-      _state(
-        context,
         label: 'tones',
-        description: 'Ink, muted, success, warning, danger and info.',
+        description: 'Ink, muted, success, warning and danger.',
         child: _row(const [
           CatchMarker(),
           CatchMarker(tone: CatchMarkerTone.muted),
           CatchMarker(tone: CatchMarkerTone.success),
           CatchMarker(tone: CatchMarkerTone.warning),
           CatchMarker(tone: CatchMarkerTone.danger),
-          CatchMarker(tone: CatchMarkerTone.info),
         ]),
       ),
       _state(
@@ -102,21 +86,6 @@ Widget catchMarkerContractStates(BuildContext context) {
         description: 'The format tone takes the root format.',
         format: CatchFormat.games,
         child: _row(const [CatchMarker(tone: CatchMarkerTone.format)]),
-      ),
-      _state(
-        context,
-        label: 'live',
-        description:
-            'The step happening now pulses; still under reduced motion.',
-        night: true,
-        format: CatchFormat.games,
-        child: _row(const [
-          CatchMarker(
-            tone: CatchMarkerTone.format,
-            size: CatchMarkerSize.lg,
-            live: true,
-          ),
-        ]),
       ),
     ],
   );
@@ -131,14 +100,7 @@ Widget catchMeterContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMeter',
     contractId: 'catch.meter',
-    states: const [
-      'progress',
-      'cap',
-      'segments',
-      'stack',
-      'on-colour',
-      'labelled',
-    ],
+    states: const ['progress', 'segments', 'stack', 'on-colour', 'labelled'],
     children: [
       _state(
         context,
@@ -148,24 +110,12 @@ Widget catchMeterContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'cap',
-        description: 'The Catch bill against its monthly cap.',
-        child: const CatchMeter(
-          value: 64,
-          limit: 80,
-          variant: CatchMeterVariant.cap,
-          label: 'This cycle',
-        ),
-      ),
-      _state(
-        context,
         label: 'segments',
-        description: 'Step 2 of 4, 4 px thick.',
+        description: 'Step 2 of 4.',
         child: const CatchMeter(
           value: 2,
           max: 4,
           variant: CatchMeterVariant.segments,
-          size: CatchMeterSize.sm,
           label: 'Step 2 of 4',
         ),
       ),
@@ -257,7 +207,6 @@ Widget catchCalendarContractStates(BuildContext context) {
     DateTime? min,
     DateTime? max,
     List<DateTime> marked = const [],
-    List<DateTime> repeats = const [],
     bool legend = false,
   }) => CatchCalendar(
     label: 'Pick a date',
@@ -266,10 +215,8 @@ Widget catchCalendarContractStates(BuildContext context) {
     min: min,
     max: max,
     marked: marked,
-    repeats: repeats,
     onChanged: (_) {},
     markedLabel: legend ? 'You already have something on' : null,
-    repeatsLabel: legend ? 'Rings show the next weekly dates' : null,
   );
   return WidgetbookContractFrame(
     title: 'CatchCalendar',
@@ -280,7 +227,6 @@ Widget catchCalendarContractStates(BuildContext context) {
       'min',
       'max',
       'marked',
-      'repeats',
       'legend',
       'night',
     ],
@@ -320,21 +266,11 @@ Widget catchCalendarContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'repeats',
-        description: 'Rings on the next weekly dates.',
-        child: calendar(
-          value: DateTime(2026, 11, 3),
-          repeats: [DateTime(2026, 11, 10), DateTime(2026, 11, 17)],
-        ),
-      ),
-      _state(
-        context,
         label: 'legend',
-        description: 'The legend for the dot and the ring.',
+        description: 'The legend for the dot.',
         child: calendar(
           value: DateTime(2026, 11, 3),
           marked: [DateTime(2026, 11, 4)],
-          repeats: [DateTime(2026, 11, 10)],
           legend: true,
         ),
       ),

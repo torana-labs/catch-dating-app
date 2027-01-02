@@ -5,7 +5,6 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import type {OrganizerEntitlementCallableResponse} from
   "../../../generated/contracts/organizerEntitlementCallableResponse";
 import {
-  parseCountValue,
   useOrganizerEntitlementController,
 } from "./useOrganizerEntitlementController";
 
@@ -129,7 +128,7 @@ describe("useOrganizerEntitlementController", () => {
 
     act(() => {
       result.current.setGrantField("sku", "planner_annual");
-      result.current.setGrantField("quantity", "2");
+      result.current.setGrantField("quantity", 2);
       result.current.setGrantField("receiptRef", "INV-2026-0042");
       result.current.setGrantField("note", "Manual invoice reconciled.");
     });
@@ -206,7 +205,7 @@ describe("useOrganizerEntitlementController", () => {
     expect(first.result.current.pendingGrant).toEqual(frozen);
     act(() => {
       first.result.current.setOrganizerId("organizer-2");
-      first.result.current.setGrantField("quantity", "9");
+      first.result.current.setGrantField("quantity", 9);
       first.result.current.setGrantField("receiptRef", "INV-TWO");
     });
     expect(first.result.current.pendingGrant).toEqual(frozen);
@@ -335,6 +334,19 @@ describe("useOrganizerEntitlementController", () => {
     });
     expect(h.result.current.grantDisabledReason).toBe(
       "Valid-until must be in the future when valid-from is blank.");
+    h.unmount();
+  });
+
+  it("refuses a quantity outside what one grant can hold", () => {
+    const h = renderHook(() => useOrganizerEntitlementController({
+      actorUid: "actor-a", onError: vi.fn(), onNotice: vi.fn(),
+    }), {wrapper: createWrapper()});
+    act(() => h.result.current.setOrganizerId("organizer-1"));
+    for (const quantity of [null, 0, 1_000_001]) {
+      act(() => h.result.current.setGrantField("quantity", quantity));
+      expect(h.result.current.grantDisabledReason)
+        .toBe("Enter a grant quantity from 1 to 1,000,000.");
+    }
     h.unmount();
   });
 
@@ -491,15 +503,5 @@ describe("useOrganizerEntitlementController", () => {
     }), {wrapper: createWrapper()});
     expect(resumed.result.current.pendingRevoke?.operationId).toBe(newer);
     resumed.unmount();
-  });
-});
-
-describe("parseCountValue", () => {
-  it("accepts positive whole quantities and rejects the rest", () => {
-    expect(parseCountValue("1")).toBe(1);
-    expect(parseCountValue(" 40 ")).toBe(40);
-    expect(parseCountValue("0")).toBeNull();
-    expect(parseCountValue("1.5")).toBeNull();
-    expect(parseCountValue("")).toBeNull();
   });
 });

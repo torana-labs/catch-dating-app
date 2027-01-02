@@ -4,7 +4,6 @@ import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -47,10 +46,17 @@ class EventPhotoViewerScreen extends ConsumerStatefulWidget {
       _EventPhotoViewerScreenState();
 }
 
+enum _PhotoChange { show, remove, report }
+
 class _EventPhotoViewerScreenState
     extends ConsumerState<EventPhotoViewerScreen> {
   PageController? _pages;
   int _index = 0;
+
+  /// The change made last; while it is on its way only its button spins.
+  _PhotoChange? _change;
+
+  bool get _busy => ref.read(EventPhotosController.reviewMutation).isPending;
 
   EventPhotosControllerProvider get _provider =>
       eventPhotosControllerProvider(widget.eventId);
@@ -68,7 +74,7 @@ class _EventPhotoViewerScreenState
     final photos = state?.photos ?? const <EventHostPhoto>[];
     final host = state?.album.canManage ?? false;
     final review = ref.watch(EventPhotosController.reviewMutation);
-    final busy = review.isPending;
+    final running = review.isPending ? _change : null;
     final failure = review.hasError
         ? CatchLocalizedErrorBanner.mutation(
             mutation: review,
@@ -96,7 +102,8 @@ class _EventPhotoViewerScreenState
     final remove = CatchDockAction(
       key: const ValueKey<String>('event-photo-remove'),
       label: l10n.eventPhotosRemove,
-      onPressed: busy || photo == null ? null : () => _remove(photo),
+      loading: running == _PhotoChange.remove,
+      onPressed: photo == null ? null : () => _remove(photo),
     );
     // Media sit on night, as platform photo viewers do; the close button
     // and the count read on it.
@@ -120,7 +127,10 @@ class _EventPhotoViewerScreenState
               ? null
               : CatchTopBarAction(
                   label: l10n.eventPhotosReport,
-                  onPressed: busy ? null : () => _report(photo),
+                  status: running == _PhotoChange.report
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () => _report(photo),
                 ),
           // Looking is the point here, so removing stays small in the bar. A
           // held photo says what happens to it in the dock instead.
@@ -130,12 +140,19 @@ class _EventPhotoViewerScreenState
                 key: const ValueKey<String>('event-photo-remove'),
                 icon: CatchIcons.delete,
                 tooltip: l10n.eventPhotosRemove,
-                onPressed: busy ? null : () => _remove(photo),
+                onPressed: running == _PhotoChange.remove
+                    ? null
+                    : () => _remove(photo),
               ),
           ],
         ),
         body: photos.isEmpty
-            ? const CatchLoadingIndicator()
+            ? Center(
+                child: AspectRatio(
+                  aspectRatio: 3 / 4,
+                  child: CatchSkeleton.box(height: double.infinity),
+                ),
+              )
             : PageView.builder(
                 controller: _pages,
                 itemCount: photos.length,
@@ -187,8 +204,8 @@ class _EventPhotoViewerScreenState
                     ? CatchDockAction(
                         key: const ValueKey<String>('event-photo-show'),
                         label: l10n.eventPhotosShow,
-                        loading: busy,
-                        onPressed: busy ? null : () => _show(photo),
+                        loading: running == _PhotoChange.show,
+                        onPressed: () => _show(photo),
                       )
                     : remove,
                 secondary: host ? remove : null,
@@ -197,27 +214,33 @@ class _EventPhotoViewerScreenState
     );
   }
 
-  Future<void> _show(EventHostPhoto photo) => _change(
-    (photos) => photos.show(photo.photoId),
-    done: (_) => context.l10n.eventPhotosShown,
-  );
+  Future<void> _show(EventHostPhoto photo) async {
+    if (_busy) return;
+    setState(() => _change = _PhotoChange.show);
+    await _run(
+      (photos) => photos.show(photo.photoId),
+      done: (_) => context.l10n.eventPhotosShown,
+    );
+  }
 
   Future<void> _remove(EventHostPhoto photo) async {
+    if (_busy) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
       title: l10n.eventPhotosRemoveTitle,
-      copy: catchDialogCopy(l10n),
       message: l10n.eventPhotosRemoveBody,
       confirmLabel: l10n.eventPhotosRemove,
       cancelLabel: l10n.eventPhotosRemoveKeep,
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    await _change((photos) => photos.remove(photo.photoId));
+    setState(() => _change = _PhotoChange.remove);
+    await _run((photos) => photos.remove(photo.photoId));
   }
 
   Future<void> _report(EventHostPhoto photo) async {
+    if (_busy) return;
     final l10n = context.l10n;
     final reason = await showCatchSelectionSheet<String?>(
       context: context,
@@ -235,7 +258,8 @@ class _EventPhotoViewerScreenState
       ],
     );
     if (reason == null || !mounted) return;
-    await _change(
+    setState(() => _change = _PhotoChange.report);
+    await _run(
       (photos) => photos.report(photo.photoId, reason),
       done: (hidden) => hidden
           ? context.l10n.eventPhotosReportedHidden
@@ -243,7 +267,7 @@ class _EventPhotoViewerScreenState
     );
   }
 
-  Future<void> _change<T>(
+  Future<void> _run<T>(
     Future<T> Function(EventPhotosController photos) change, {
     String Function(T result)? done,
   }) async {

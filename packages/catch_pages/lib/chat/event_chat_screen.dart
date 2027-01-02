@@ -6,10 +6,14 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
+import 'package:catch_pages/chat/widgets/event_chat_hours_sheet.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
+import 'package:catch_pages/profile/guest_form_check_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -29,13 +33,10 @@ class EventChatScreen extends ConsumerStatefulWidget {
   const EventChatScreen({
     super.key,
     required this.eventId,
-    this.pickSchedule,
     this.embedded = false,
   });
   final String eventId;
   final bool embedded;
-  final Future<({DateTime opensAt, DateTime closesAt})?> Function(BuildContext)?
-  pickSchedule;
   @override
   ConsumerState<EventChatScreen> createState() => _EventChatScreenState();
 }
@@ -109,34 +110,54 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
 
   Future<void> _send(String reviewedUid) async {
     final uid = ref.read(uidProvider).asData?.value;
-    if (uid != reviewedUid) {
-      return;
-    }
+    if (uid != reviewedUid) return;
     final text = _draft.text.trim();
     final reply = _replyId;
     final reviewed = ref
         .read(eventChatControllerProvider(widget.eventId))
         .asData
         ?.value;
+    final announcement = _announcement;
     final sent = await _controller.send(
       text,
       reviewedUid: reviewedUid,
       replyToMessageId: reply,
       announcement:
-          _announcement || reviewed?.access.roomStatus == 'announcementsOnly',
+          announcement || reviewed?.access.roomStatus == 'announcementsOnly',
     );
     if (!mounted || ref.read(uidProvider).asData?.value != uid || !sent) {
       return;
     }
-    if (_draft.text.trim() == text && _replyId == reply) {
+    // What was sent leaves the box, or Send would post it again; what was
+    // written or chosen since stays.
+    final now = _draft.text.trim();
+    if (now == text) {
       _draft.clear();
-      // An announcement notifies everyone, so it is chosen for one message.
-      setState(() {
-        _replyId = null;
-        _announcement = false;
-      });
+    } else if (now.startsWith('$text ') || now.startsWith('$text\n')) {
+      _draft.text = now.substring(text.length).trimLeft();
     }
+    setState(() {
+      if (_replyId == reply) _replyId = null;
+      // An announcement notifies everyone, so it is chosen for one message.
+      if (announcement) _announcement = false;
+    });
     unawaited(_scroll.showNewest());
+  }
+
+  /// What the person answers in the sheet or dialog that [open] shows over the
+  /// chat, which stays read under it. Null after the app was left meanwhile.
+  Future<T?> _ask<T>(Future<T?> Function() open) async {
+    _ownedDialog = true;
+    _dialogBackgrounded = false;
+    try {
+      final answer = await open();
+      return _dialogBackgrounded ? null : answer;
+    } finally {
+      _ownedDialog = false;
+      if (mounted) {
+        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
+      }
+    }
   }
 
   Future<void> _handleAccessAction(
@@ -158,21 +179,18 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     _ownedDialog = true;
     _dialogBackgrounded = false;
     try {
-      ({DateTime opensAt, DateTime closesAt})? window;
+      EventChatHours? window;
       if (action == EventChatAction.schedule) {
-        window = await (widget.pickSchedule ?? _pickSchedule)(context);
+        window = await showCatchBottomSheet<EventChatHours>(
+          context: context,
+          builder: (_) => EventChatHoursSheet(access: reviewed.access),
+        );
         if (!mounted || window == null) {
-          return;
-        }
-        if (!window.opensAt.isAfter(DateTime.now()) ||
-            !window.closesAt.isAfter(window.opensAt)) {
-          showCatchNotice(context, context.l10n.eventChatInvalidSchedule);
           return;
         }
       } else {
         final confirmed = await showCatchConfirmDialog(
           context: context,
-          copy: catchDialogCopy(context.l10n),
           title: context.l10n.eventChatArchive,
           message: context.l10n.eventChatArchiveDisclosure,
           confirmLabel: context.l10n.eventChatArchive,
@@ -188,7 +206,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           ref.read(uidProvider).asData?.value != reviewedUid ||
           latest == null ||
           latest.uid != reviewedUid ||
-          latest.busy ||
           latest.access.roomRevision != reviewed.access.roomRevision) {
         return;
       }
@@ -206,72 +223,42 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
   }
 
-  Future<({DateTime opensAt, DateTime closesAt})?> _pickSchedule(
-    BuildContext context,
-  ) async {
-    final now = DateTime.now();
-    final openDate = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: now.add(const Duration(days: 1)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (!context.mounted || openDate == null) return null;
-    final openTime = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(now),
-    );
-    if (!context.mounted || openTime == null) return null;
-    final closeDate = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: openDate,
-      firstDate: openDate,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (!context.mounted || closeDate == null) return null;
-    final closeTime = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: openTime,
-    );
-    if (!context.mounted || closeTime == null) return null;
-    return (
-      opensAt: DateTime(
-        openDate.year,
-        openDate.month,
-        openDate.day,
-        openTime.hour,
-        openTime.minute,
-      ),
-      closesAt: DateTime(
-        closeDate.year,
-        closeDate.month,
-        closeDate.day,
-        closeTime.hour,
-        closeTime.minute,
-      ),
-    );
-  }
-
-  /// Keeps the room open below its own sheet or dialog: on a phone that is the
-  /// route on top, and a room that went to the background takes no action.
+  /// What a person does about one message. A report goes out from its own
+  /// sheet; the other two ask first.
   Future<void> _messageAction(
     EventChatState reviewed,
     EventChatMessage message,
     EventChatSafetyAction action,
   ) async {
-    _ownedDialog = true;
-    try {
-      await _runMessageAction(reviewed, message, action);
-    } finally {
-      _ownedDialog = false;
-      if (mounted) {
-        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
-      }
+    if (action == EventChatSafetyAction.report) {
+      return _reportMessage(reviewed, message);
     }
+    final l = context.l10n;
+    final block = action == EventChatSafetyAction.block;
+    final confirmed = await _ask(
+      () => showCatchConfirmDialog(
+        context: context,
+        title: block ? l.eventChatBlock : l.eventChatRemove,
+        message: block
+            ? l.eventChatBlockDisclosure
+            : l.eventChatRemoveDisclosure,
+        confirmLabel: block ? l.eventChatBlock : l.eventChatRemove,
+        danger: true,
+      ),
+    );
+    if (confirmed != true) return;
+    if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
+    final saved = await _act(reviewed, message, action);
+    if (!mounted ||
+        ref.read(uidProvider).asData?.value != reviewed.uid ||
+        !saved) {
+      return;
+    }
+    setState(() {
+      _replyId = null;
+      _reactionId = null;
+    });
+    showCatchNotice(context, block ? l.eventChatBlocked : l.eventChatRemoved);
   }
 
   /// Sends the action. A failed try, or the app in the background meanwhile,
@@ -293,71 +280,32 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
   }
 
-  Future<void> _runMessageAction(
-    EventChatState reviewed,
-    EventChatMessage message,
-    EventChatSafetyAction action,
-  ) async {
-    final l = context.l10n;
-    if (action == EventChatSafetyAction.report) {
-      return _reportMessage(reviewed, message);
-    }
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      copy: catchDialogCopy(l),
-      title: action == EventChatSafetyAction.block
-          ? l.eventChatBlock
-          : l.eventChatRemove,
-      message: action == EventChatSafetyAction.block
-          ? l.eventChatBlockDisclosure
-          : l.eventChatRemoveDisclosure,
-      confirmLabel: action == EventChatSafetyAction.block
-          ? l.eventChatBlock
-          : l.eventChatRemove,
-      danger: true,
-    );
-    if (confirmed != true) return;
-    if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
-    final saved = await _act(reviewed, message, action);
-    if (!mounted ||
-        ref.read(uidProvider).asData?.value != reviewed.uid ||
-        !saved) {
-      return;
-    }
-    setState(() {
-      _replyId = null;
-      _reactionId = null;
-    });
-    showCatchNotice(
-      context,
-      action == EventChatSafetyAction.block
-          ? l.eventChatBlocked
-          : l.eventChatRemoved,
-    );
-  }
-
   Future<void> _reportMessage(
     EventChatState reviewed,
     EventChatMessage message,
   ) async {
     final l = context.l10n;
-    final sent = await showPersonReportSheet(
-      context,
-      name: message.senderName ?? '',
-      title: l.eventChatReport,
-      body: l.eventChatReportDisclosure,
-      onSend: (reason) async {
-        final saved = await _act(
-          reviewed,
-          message,
-          EventChatSafetyAction.report,
-          reason,
-        );
-        if (!saved) {
-          throw ref.read(eventChatControllerProvider(widget.eventId)).error ??
+    var sent = false;
+    await _ask(
+      () => showPersonReportSheet(
+        context,
+        name: message.senderName ?? '',
+        title: l.eventChatReport,
+        body: l.eventChatReportDisclosure,
+        onSend: (reason) async {
+          sent = await _act(
+            reviewed,
+            message,
+            EventChatSafetyAction.report,
+            reason,
+          );
+          if (sent) return;
+          final chat = ref.read(eventChatControllerProvider(widget.eventId));
+          throw chat.asData?.value.failure ??
+              chat.error ??
               StateError('The message changed.');
-        }
-      },
+        },
+      ),
     );
     if (sent && mounted) showCatchNotice(context, l.eventChatReported);
   }
@@ -394,7 +342,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         : CatchActionMenu<VoidCallback>(
             key: const ValueKey<String>('event-chat-menu'),
             tooltip: l.chatsChatScreenTooltipChatActions,
-            enabled: !current.busy,
             onSelected: (run) => run(),
             items: [
               CatchActionMenuItem(
@@ -424,7 +371,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
             ],
           );
     final canSeePeople = current?.access.canReadMessages == true;
-    final openPeople = !canSeePeople || current!.busy
+    final openPeople = !canSeePeople
         ? null
         : () => context.pushNamed(
             Routes.eventChatParticipantsScreen.name,
@@ -447,11 +394,13 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       value: value,
       retainDataOn: const {},
       loadingBuilder: (_) => const ChatLoadingBody(),
-      errorBuilder: (context, error, _, onRetry) => CatchErrorState(
-        title: l.eventChatFailed,
-        message: appErrorMessage(error, l10n: l),
-        retryLabel: l.sharedActionTryAgain,
-        onRetry: onRetry,
+      errorBuilder: (context, error, _, onRetry) => ChatThreadStateBody(
+        catchDataFailed(
+          context,
+          error,
+          failed: l.eventChatFailed,
+          onRetry: onRetry,
+        ),
       ),
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state) => EventChatPageBody(
@@ -462,6 +411,14 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         replyId: _replyId,
         reactionId: _reactionId,
         announcement: _announcement,
+        notice: switch (state.failure) {
+          final failure? => appErrorMessage(
+            failure,
+            l10n: l,
+            context: AppErrorContext.chat,
+          ),
+          null => null,
+        },
         onAnnouncementChanged: (value) => setState(() => _announcement = value),
         onSend: () => unawaited(_send(state.uid)),
         onMessageAction: (message, action) =>
@@ -474,7 +431,16 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         onAction: (action) => unawaited(_handleAccessAction(action, state.uid)),
         onReviewProfile: AppConfig.appRole.isHost
             ? null
-            : () => context.pushNamed(Routes.formProfilesScreen.name),
+            : () => unawaited(
+                openProfileToFinish(
+                  context,
+                  hasForm: ref.read(guestFormCheckProvider).hasForm(state.uid),
+                  from: Routes.eventChatScreen.path.replaceFirst(
+                    ':eventId',
+                    Uri.encodeComponent(widget.eventId),
+                  ),
+                ),
+              ),
         onReply: (id) => setState(() {
           _replyId = id;
           _reactionId = null;

@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchDock,
@@ -52,8 +53,7 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
   const deal = account?.opportunities[0];
   const steps: CatchSectionStep[] = [
     ...(account?.activities ?? []).slice(0, 6).reverse().map((activity): CatchSectionStep => ({
-      title: activity.note || activity.type, meta: new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"})
-        .format(new Date(activity.occurredAt)), state: "done"})),
+      title: activity.note || activity.type, meta: monthDay(activity.occurredAt, readerTimeZone), state: "done"})),
     {title: task.title, subtitle: due.text, meta: "Now", state: "current", ...(due.tone ? {tone: due.tone} : {})},
   ];
   return (
@@ -71,7 +71,7 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
       {model.accountFailed ? <CatchEmptyState title="This host's history could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryAccount ?? null} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryAccount ?? null} />} /> : null}
       <CatchSection title="How it got here" timeline={steps} dividers="none" />
       {task.status === "open" ? (
         <CatchDock recipe="pane"
@@ -130,7 +130,7 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
 }) {
   const [note, setNote] = useState("");
   const loaded = model.loadState === "ready";
-  const retry = {actions: <CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry ?? null} />};
+  const retry = {actions: <CatchButton label="Try again" variant="secondary" onPressed={model.retry ?? null} />};
   const rows: Row[] = model.rows.map((task) => {
     const due = dueLabel(task.dueAt);
     return {

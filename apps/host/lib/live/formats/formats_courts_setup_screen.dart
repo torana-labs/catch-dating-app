@@ -10,8 +10,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -40,30 +42,27 @@ class _HostFormatsCourtsSetupScreenState
     extends ConsumerState<HostFormatsCourtsSetupScreen> {
   HostFormatsCourtsDraft? _draft;
 
+  /// Preview was pressed: it saves first, then makes the rotations.
+  bool _previewing = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsCourtsSetupControllerProvider(event));
-    final saving = ref.watch(HostFormatsCommands.saveCourtsMutation).isPending;
+    keepNewestMutationFailure(ref, [
+      HostFormatsCommands.saveCourtsMutation,
+      EventSuccessController.generateGuidedRotationsMutation,
+    ]);
+    final save = ref.watch(HostFormatsCommands.saveCourtsMutation);
     final rotations = ref.watch(
       EventSuccessController.generateGuidedRotationsMutation,
     );
-    final generating = rotations.isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostFormatsCommands.saveCourtsMutation,
-        EventSuccessController.generateGuidedRotationsMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final error = failedMutationError(save) ?? failedMutationError(rotations);
     final draft = _draft ?? state.saved;
     final dirty = draft != state.saved;
     final ready =
         state.status == HostFormatsCourtsSetupStatus.ready && state.editable;
-    final busy = saving || generating;
     return CatchRoot(
       format: CatchFormat.courts,
       child: CatchScreen(
@@ -98,19 +97,34 @@ class _HostFormatsCourtsSetupScreenState
         dock: !ready
             ? null
             : CatchDock(
+                header: error == null
+                    ? null
+                    : CatchLocalizedErrorBanner(
+                        error,
+                        context: AppErrorContext.event,
+                      ),
                 primary: CatchDockAction(
                   label: l10n.hostFormatsSaveRotations,
-                  loading: saving,
-                  onPressed: dirty && !busy
-                      ? () => unawaited(_save(state, draft))
+                  loading: save.isPending && !_previewing,
+                  onPressed: dirty
+                      ? () {
+                          if (save.isPending || _previewing) return;
+                          unawaited(_save(state, draft));
+                        }
                       : null,
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostFormatsPreviewFirstRound,
-                  loading: generating,
-                  onPressed: busy
-                      ? null
-                      : () => unawaited(_preview(state, draft, dirty: dirty)),
+                  loading: _previewing,
+                  onPressed: () {
+                    if (save.isPending || _previewing) return;
+                    setState(() => _previewing = true);
+                    unawaited(
+                      _preview(state, draft, dirty: dirty).whenComplete(() {
+                        if (mounted) setState(() => _previewing = false);
+                      }),
+                    );
+                  },
                 ),
               ),
       ),
@@ -135,7 +149,7 @@ class _HostFormatsCourtsSetupScreenState
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // It is said over the buttons.
       return false;
     }
     if (!mounted) return false;

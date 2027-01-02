@@ -15,7 +15,6 @@ class CatchMenuItem<T> {
     this.enabled = true,
     this.variant = CatchMenuItemVariant.action,
     this.startsSection = false,
-    this.onSelected,
   }) : assert(
          !selected || variant == CatchMenuItemVariant.choice,
          'Only choice rows can be selected.',
@@ -34,5 +33,4 @@ class CatchMenuItem<T> {
   final bool enabled;
   final CatchMenuItemVariant variant;
   final bool startsSection;
-  final ValueChanged<T>? onSelected;
 }

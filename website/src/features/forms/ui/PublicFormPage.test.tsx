@@ -118,17 +118,42 @@ describe("public form choices", () => {
     expect(change).toHaveBeenLastCalledWith("city", null);
   });
 
-  it("keeps short choices visible as chips", () => {
+  it("keeps short choices in view", () => {
     renderForm({...city, options: city.options.slice(0, 2)});
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByRole("radio", {name: "Mumbai"})).not.toBeNull();
   });
 
-  it("labels optional questions and does not give them native required validation", () => {
+  it("says optional only where another question must be answered", () => {
     renderForm({...city, required: false});
-    expect(screen.getByText("optional")).not.toBeNull();
-    expect(screen.queryByText("required")).toBeNull();
+    expect(screen.queryByText("optional")).toBeNull();
     expect((screen.getByRole("combobox") as HTMLSelectElement).required).toBe(false);
+    cleanup();
+    const form = usePublicFormController.mock.results.at(-1)!.value;
+    const questions = [{...city, required: false}, {...city, questionId: "other", label: "Other city"}];
+    const section = {title: "Your city", questions};
+    usePublicFormController.mockReturnValue({...form, activeSection: section, visibleSections: [section],
+      form: {...form.form, definition: {...form.form.definition, sections: [section]}}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getAllByText("optional")).toHaveLength(1);
+    expect(screen.queryByText("required")).toBeNull();
+  });
+
+  it("says by the file question what it takes and why the last file failed", () => {
+    const photo = {...city, questionId: "photo", label: "Photo", kind: "file", options: [],
+      validation: {allowedMimeTypes: ["image/png"], maxFileCount: 2, maxFileSizeBytes: 5 * 1024 * 1024}} as unknown as PublicFormQuestion;
+    renderForm(photo);
+    expect(screen.getByText("Up to 2 files: PNG, up to 5 MB each")).not.toBeNull();
+    cleanup();
+    const removeUpload = vi.fn();
+    const form = usePublicFormController.mock.results.at(-1)!.value;
+    usePublicFormController.mockReturnValue({...form, answers: {photo: ["asset-1"]}, removeUpload,
+      uploads: {photo: {status: "error", label: "That file is too large. Choose one up to 5 MB."}}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("alert").textContent).toBe("That file is too large. Choose one up to 5 MB.");
+    expect(screen.getByText("Your earlier upload is still attached.")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Remove upload"}));
+    expect(removeUpload).toHaveBeenCalledWith("photo");
   });
 
   it("keeps legacy canonical mappings organizer-only", () => {
@@ -194,6 +219,64 @@ describe("embedded public form resize", () => {
   });
 });
 
+describe("public form that can't go on", () => {
+  const form = {organizer: {name: "Neemwood Run Club"}, availabilityMessage: "We're full, see you next month",
+    definition: {title: "Join the Sunday run", sections: [], appearance: {preset: "minimal"}}};
+
+  it("says the answers weren't sent, in the organizer's words, and leads back to them", () => {
+    const backToAnswers = vi.fn();
+    const retryClosed = vi.fn();
+    usePublicFormController.mockReturnValue({stage: "notSent", form, hasDraft: true, backToAnswers, retryClosed,
+      status: {message: "", tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "Your answers weren’t sent"})).not.toBeNull();
+    expect(screen.getByText("We're full, see you next month")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Back to your answers"}));
+    expect(backToAnswers).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retryClosed).toHaveBeenCalledOnce();
+  });
+
+  it("offers another try when the form didn't load, and blames nobody", () => {
+    const retryLoading = vi.fn();
+    usePublicFormController.mockReturnValue({stage: "unavailable", blocked: "load", form: null, retryLoading,
+      status: {message: "Something went wrong. Please try again.", tone: "is-error"}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "This form didn’t load"})).not.toBeNull();
+    expect(screen.queryByText(/organizer may have/u)).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retryLoading).toHaveBeenCalledOnce();
+  });
+
+  it("says that a crowded form opens by itself, and that no payment was found", () => {
+    usePublicFormController.mockReturnValue({stage: "unavailable", blocked: "busy", form: null, retryLoading: vi.fn(),
+      status: {message: publicFormsCopy.paymentRecoveryEmpty, tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "Many people are opening this form"})).not.toBeNull();
+    expect(screen.getByText(publicFormsCopy.paymentRecoveryEmpty)).not.toBeNull();
+    expect(screen.getByRole("button", {name: "Try again"})).not.toBeNull();
+  });
+});
+
+describe("public form review", () => {
+  it("lets nothing change while it is being sent", () => {
+    const section = {title: "Details", questions: [{...city, usedForGrouping: true, canonicalFieldId: null,
+      privacyClass: "organizerCustom"}]};
+    usePublicFormController.mockReturnValue({stage: "review", pending: true,
+      form: {organizer: {name: "Neemwood Run Club"}, messagingOffer: {termsVersion: "form-whatsapp-v1",
+        organizerWhatsapp: "Organizer WhatsApp"}, definition: {sections: [section], payment: null,
+        consent: {consentCopy: "Share my answers", retentionCopy: "Kept"}}},
+      visibleSections: [section], answers: {}, uploads: {}, consentAccepted: true,
+      messagingChoices: {organizerWhatsapp: true}, groupingChoices: {optedOut: false, allowedQuestionIds: []},
+      status: {message: "", tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((box) => box.disabled)).toBe(true);
+    expect((screen.getByRole("button", {name: "Back"}) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
 describe("public form payment", () => {
   it("offers recovery on a closed form without implying a new submission", () => {
     const recoverPayment = vi.fn();
@@ -217,9 +300,9 @@ describe("public form payment", () => {
     expect(screen.getByText(/This does not start another payment/u)).not.toBeNull();
   });
   function renderPayment(status: string, checkout = true) {
-    const pay = vi.fn();
-    const refresh = vi.fn();
-    usePublicFormController.mockReturnValue({stage: "payment",
+    const pay = vi.fn(() => new Promise<void>(() => {}));
+    const refresh = vi.fn(async () => {});
+    const controller = {stage: "payment",
       form: {organizer: {name: "RSVP"}, definition: {sections: [],
         appearance: {preset: "minimal"}, payment: {amountPaise: 20000, currency: "INR",
           refundPolicy: "Refunded if cancelled"}}},
@@ -227,9 +310,14 @@ describe("public form payment", () => {
       payments: {pay, refresh, pending: false, status: {message: "", tone: ""},
         payment: {status, checkout: checkout ? {} : null, mode: "test",
           amountPaise: 20000, currency: "INR", refundPolicy: "Refunded if cancelled"}},
-    });
-    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
-    return {pay, refresh};
+    };
+    usePublicFormController.mockReturnValue(controller);
+    const {rerender} = render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    const work = () => {
+      usePublicFormController.mockReturnValue({...controller, payments: {...controller.payments, pending: true}});
+      rerender(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    };
+    return {pay, refresh, work};
   }
 
   it("shows the fee, refund policy and admission boundary before checkout", () => {
@@ -239,6 +327,15 @@ describe("public form payment", () => {
     expect(screen.getByText(/Test checkout/u)).not.toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Pay ₹200 and submit"}));
     expect(pay).toHaveBeenCalledWith("RSVP");
+  });
+
+  it("shows the work only on the payment button that was pressed", () => {
+    const {refresh, work} = renderPayment("checkoutReady");
+    fireEvent.click(screen.getByRole("button", {name: "Pay ₹200 and submit"}));
+    work();
+    expect(screen.getAllByRole("button", {name: "Checking payment"})).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", {name: "Check payment status"}));
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("withholds payment and completion controls while verification is uncertain", () => {

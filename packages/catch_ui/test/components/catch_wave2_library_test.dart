@@ -1,9 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../support/pump_helpers.dart';
 
 Widget _host(Widget child, {double width = 390}) => MaterialApp(
   home: Scaffold(
@@ -80,18 +80,16 @@ void main() {
       _host(
         Wrap(
           children: [
-            const CatchChip.choice(
+            const CatchChip.selectable(
               label: 'Regulars',
               selected: false,
-              mode: CatchChipMode.single,
-              onPressed: null,
+              onChanged: null,
               count: 84,
             ),
-            CatchChip.choice(
+            CatchChip.selectable(
               label: 'Trivia regulars',
               selected: false,
-              mode: CatchChipMode.single,
-              onPressed: () => pressed++,
+              onChanged: (_) => pressed++,
               count: 61,
             ),
           ],
@@ -234,45 +232,4 @@ void main() {
     );
     expect(find.text('LL'), findsOneWidget);
   });
-
-  testWidgets('a field counter can stay painted at rest', (tester) async {
-    Widget field(CatchFieldSupportRowMode counter) => _host(
-      CatchField<void>.input(
-        copy: _copy,
-        title: 'One line',
-        initialValue: 'Quizzes',
-        maxLength: 80,
-        counter: counter,
-      ),
-    );
-    await tester.pumpWidget(field(CatchFieldSupportRowMode.whileFocused));
-    expect(find.text('7 / 80'), findsNothing);
-    await tester.pumpWidget(field(CatchFieldSupportRowMode.always));
-    await pumpUi(tester);
-    expect(find.text('7 / 80'), findsOneWidget);
-  });
 }
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value ?? '';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

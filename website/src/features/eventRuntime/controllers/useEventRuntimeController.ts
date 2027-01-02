@@ -120,7 +120,7 @@ export function useEventRuntimeController(
   const [wingmanTargetUid, setWingmanTargetUid] = useState("");
   const [welcomeRating, setWelcomeRating] = useState<number | null>(null);
   const [structureRating, setStructureRating] = useState<number | null>(null);
-  const [metNewPeopleCount, setMetNewPeopleCount] = useState(2);
+  const [metNewPeopleCount, setMetNewPeopleCount] = useState<number | null>(2);
   const [safetyConcern, setSafetyConcern] = useState(false);
   const [privateNote, setPrivateNote] = useState("");
   /** Skipping only puts the card away on this visit; nobody is told. */
@@ -808,7 +808,7 @@ export function useEventRuntimeController(
       }, {
         welcomeRating,
         structureRating,
-        metNewPeopleCount,
+        metNewPeopleCount: metNewPeopleCount ?? 0,
         safetyConcern,
         privateNote: privateNote.trim() || null,
       });

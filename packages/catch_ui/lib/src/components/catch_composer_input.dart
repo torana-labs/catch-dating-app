@@ -11,11 +11,42 @@ import 'package:material_ui/material_ui.dart';
 /// Whether a send is in flight.
 enum CatchComposerInputStatus { ready, sending }
 
+/// What the next message does beyond its own words: the message it answers, or
+/// that it is an announcement. It is a line over the field, and its close makes
+/// the next message an ordinary one again.
+@immutable
+class CatchComposerNext {
+  const CatchComposerNext({
+    this.key,
+    required this.title,
+    this.clearLabel = '',
+    this.onClear,
+    this.quote,
+    this.support,
+  }) : assert(onClear == null || clearLabel != '');
+
+  final Key? key;
+  final String title;
+
+  /// The words it answers, cut after two lines: they stand whole in the chat.
+  final String? quote;
+
+  /// What to know before sending, such as who will hear of it. Never cut.
+  final String? support;
+
+  /// What the close does, for a screen reader: "Cancel reply".
+  final String clearLabel;
+
+  /// Null where the next message can't be anything else.
+  final VoidCallback? onClear;
+}
+
 /// The system ChatComposer: the message field at the foot of a chat.
 ///
-/// A pill field on the tile with the send button after it, which stays
-/// disabled until there is text; [onSend] gets the trimmed text and the
-/// field clears. A null [onSend] disables sending. [leading] goes before the
+/// A rounded field on the tile with the send button after it, beside the last
+/// line as the text wraps. The button stays disabled until there is text;
+/// [onSend] gets the trimmed text and the field clears. [next] says over the
+/// field what that message does beyond its words. A null [onSend] disables sending. [leading] goes before the
 /// field (add a photo). [controller] keeps the draft with the caller; without
 /// one the composer owns it. A [closedNote] replaces the field in a chat that
 /// no longer takes messages. [placeholder] and [sendLabel] are
@@ -34,6 +65,7 @@ class CatchComposerInput extends StatefulWidget {
     this.onSend,
     this.controller,
     this.leading,
+    this.next,
     this.closedNote,
     this.status = CatchComposerInputStatus.ready,
     this.clearOnSend = true,
@@ -54,6 +86,7 @@ class CatchComposerInput extends StatefulWidget {
   final ValueChanged<String>? onSend;
   final TextEditingController? controller;
   final Widget? leading;
+  final CatchComposerNext? next;
 
   /// The chat is closed: "This chat closed when the event ended."
   final String? closedNote;
@@ -92,14 +125,11 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final gutter = switch (CatchRootScope.sizeClassOf(context)) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final closedNote = widget.closedNote;
     final leading = widget.leading;
+    final next = widget.next;
     final Widget content = closedNote != null
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s2),
@@ -124,45 +154,56 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                   widget.onSend != null &&
                   !_sending &&
                   value.text.trim().isNotEmpty;
-              const pill = OutlineInputBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(CatchRadius.pill),
-                ),
+              // Fixed corners: round ends on one line, and a box, not an oval,
+              // once the text wraps.
+              const box = OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(CatchRadius.lg)),
                 borderSide: BorderSide.none,
               );
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: CatchSpacing.s2,
                 children: [
                   ?leading,
                   Expanded(
-                    child: CatchTextInput(
-                      controller: _controller,
-                      autofocus: widget.autofocus,
-                      maxLength: widget.maxLength,
-                      minLines: 1,
-                      maxLines: widget.maxLines,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: widget.placeholder,
-                        counterText: '',
-                        isDense: true,
-                        filled: true,
-                        fillColor: t.tile,
-                        constraints: const BoxConstraints(
-                          minHeight: GeneratedCatchSizeTokens.controlMd,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: CatchSpacing.s4,
-                          vertical: CatchSpacing.micro10,
-                        ),
-                        border: pill,
-                        enabledBorder: pill,
-                        focusedBorder: pill.copyWith(
-                          borderSide: BorderSide(
-                            color: t.focus,
-                            width: CatchStroke.focus,
+                    // As tall as the buttons' tap area, so one line of text
+                    // stands level with them.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: CatchSpacing.s12,
+                      ),
+                      child: Center(
+                        heightFactor: 1,
+                        child: CatchTextInput(
+                          controller: _controller,
+                          autofocus: widget.autofocus,
+                          maxLength: widget.maxLength,
+                          minLines: 1,
+                          maxLines: widget.maxLines,
+                          textCapitalization: TextCapitalization.sentences,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          decoration: InputDecoration(
+                            hintText: widget.placeholder,
+                            counterText: '',
+                            isDense: true,
+                            filled: true,
+                            fillColor: t.tile,
+                            constraints: const BoxConstraints(
+                              minHeight: GeneratedCatchSizeTokens.controlMd,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: CatchSpacing.s4,
+                              vertical: CatchSpacing.micro10,
+                            ),
+                            border: box,
+                            enabledBorder: box,
+                            focusedBorder: box.copyWith(
+                              borderSide: BorderSide(
+                                color: t.focus,
+                                width: CatchStroke.focus,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -206,7 +247,52 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        child: content,
+        child: next == null || closedNote != null
+            ? content
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CatchSpacing.s1,
+                children: [
+                  Row(
+                    key: next.key,
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CatchText(
+                              next.title,
+                              variant: CatchTextVariant.labelAction,
+                            ),
+                            if (next.quote case final quote?)
+                              CatchText(
+                                quote,
+                                variant: CatchTextVariant.bodyMeta,
+                                tone: CatchTextTone.secondary,
+                                maxLines: 2,
+                              ),
+                            if (next.support case final support?)
+                              CatchText(
+                                support,
+                                variant: CatchTextVariant.bodyMeta,
+                                tone: CatchTextTone.secondary,
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (next.onClear case final onClear?)
+                        CatchIconAction.icon(
+                          icon: CatchIcons.close,
+                          tooltip: next.clearLabel,
+                          variant: CatchIconActionVariant.plain,
+                          onPressed: onClear,
+                        ),
+                    ],
+                  ),
+                  content,
+                ],
+              ),
       ),
     );
   }

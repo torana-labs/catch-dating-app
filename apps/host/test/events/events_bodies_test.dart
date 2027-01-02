@@ -15,7 +15,6 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_body.dart';
-import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -182,13 +181,13 @@ void main() {
     ) async {
       await pumpEvents(tester, eventsReady());
       final formats = tester
-          .widgetList<CatchIndexRow>(
+          .widgetList<CatchEventRow>(
             find.descendant(
               of: find.byType(HostEventsProgramRow),
-              matching: find.byType(CatchIndexRow),
+              matching: find.byType(CatchEventRow),
             ),
           )
-          .map((row) => row.date?.format)
+          .map((row) => row.date.format)
           .toList();
       expect(formats, [CatchFormat.dinner, CatchFormat.courts]);
     });
@@ -286,7 +285,7 @@ void main() {
 
     testWidgets('loading and error', (tester) async {
       await pumpEvents(tester, const HostEventsState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       final calls = await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.error),
@@ -327,13 +326,13 @@ void main() {
           plan: ready.plan,
           door: ready.door,
           ticketSalesMinor: 49900,
-          ticketsSold: 1,
           arrivalReady: true,
         ),
       );
       expect(find.text('3 of 4 done'), findsOneWidget);
       expect(find.text('Arrival message is ready'), findsOneWidget);
-      expect(find.text('1 ticket sold'), findsOneWidget);
+      // Booked already counts the places; not every one of them was sold.
+      expect(find.textContaining('sold'), findsNothing);
     });
 
     testWidgets('ready shows the poster, the checklist, the links, '
@@ -369,10 +368,6 @@ void main() {
       expect(
         find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
         findsOneWidget,
-      );
-      expect(
-        find.descendant(of: row, matching: find.byType(CatchAvatarRow)),
-        findsNothing,
       );
       await tester.tap(row);
       expect(calls, [HostEventWorkspaceAction.team]);
@@ -429,7 +424,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.missing),
       );
-      expect(find.text('This event is not here any more'), findsOneWidget);
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
       await pumpWorkspace(
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),
@@ -541,7 +536,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
@@ -718,45 +713,15 @@ void main() {
   });
 
   group('Rehearsal', () {
-    testWidgets('running shows the badge, the steps and the actions', (
-      tester,
-    ) async {
-      final calls = <String>[];
+    testWidgets('running shows the steps', (tester) async {
       final state = rehearsalReady();
       await _pump(
         tester,
-        HostRehearsalBody(
-          state: state,
-          onOpenDoor: () => calls.add('door'),
-          onEnd: () => calls.add('end'),
-          onRetry: () {},
-        ),
+        HostRehearsalBody(state: state, onRetry: () {}),
         theme: CatchThemeMode.night,
-      );
-      expect(
-        find.text('Practice · nothing is sent or charged'),
-        findsOneWidget,
       );
       expect(find.text('Run the event before it happens.'), findsOneWidget);
       expect(find.text(state.steps[1].step.title), findsOneWidget);
-      await tester.tap(find.text('Open the practice door'));
-      await tester.tap(find.text('End rehearsal'));
-      expect(calls, ['door', 'end']);
-    });
-
-    testWidgets('ended hides the actions', (tester) async {
-      await _pump(
-        tester,
-        HostRehearsalBody(
-          state: const HostRehearsalState(status: HostRehearsalStatus.ended),
-          onOpenDoor: () {},
-          onEnd: () {},
-          onRetry: () {},
-        ),
-        theme: CatchThemeMode.night,
-      );
-      expect(find.text('This rehearsal is over.'), findsOneWidget);
-      expect(find.text('End rehearsal'), findsNothing);
     });
   });
 }

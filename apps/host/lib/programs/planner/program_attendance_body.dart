@@ -17,6 +17,8 @@ class HostProgramAttendanceBody extends StatelessWidget {
     required this.onRetry,
     this.exporting = false,
     this.archiving = false,
+    this.exportFailure,
+    this.archiveFailure,
   });
 
   final HostProgramReport<ProgramAttendanceReport> state;
@@ -27,6 +29,10 @@ class HostProgramAttendanceBody extends StatelessWidget {
   final VoidCallback onRetry;
   final bool exporting;
   final bool archiving;
+
+  /// Why the last download failed, and why the program was not closed.
+  final String? exportFailure;
+  final String? archiveFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -92,29 +98,27 @@ class HostProgramAttendanceBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
           children: [
+            for (final message in [?exportFailure, ?archiveFailure])
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
             if (report.functions.isNotEmpty)
-              CatchIndexRow(
+              CatchTaskRow.action(
                 key: const ValueKey<String>('host-programme-attendance-export'),
-                icon: CatchIcons.download,
                 title: l10n.hostProgramAttendanceExport,
-                titleMaxLines: 2,
-                subtitle: l10n.hostProgramAttendanceExportBody,
-                end: CatchRowEnd.action(
+                support: l10n.hostProgramAttendanceExportBody,
+                action: CatchRowEndAction(
                   label: l10n.hostProgramAttendanceExportAction,
-                  onPressed: exporting ? null : onExport,
+                  busy: exporting,
+                  onPressed: onExport,
                 ),
-                onTap: null,
               ),
-            CatchIndexRow(
+            CatchTaskRow.action(
               key: const ValueKey<String>('host-programme-attendance-archive'),
-              icon: CatchIcons.archive,
               title: l10n.hostProgramAttendanceArchive,
-              titleMaxLines: 2,
-              end: CatchRowEnd.action(
+              action: CatchRowEndAction(
                 label: l10n.hostProgramAttendanceArchiveAction,
-                onPressed: archiving ? null : onArchive,
+                busy: archiving,
+                onPressed: onArchive,
               ),
-              onTap: null,
             ),
           ],
         ),

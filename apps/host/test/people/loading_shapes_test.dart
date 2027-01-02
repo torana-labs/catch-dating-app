@@ -29,7 +29,7 @@ void main() {
     'person': HostPersonBody(
       state: const HostPersonState.loading(),
       onMessage: () {},
-      onAddTag: () {},
+      onEditTags: () {},
       onRetry: () {},
       onRetryHistory: () {},
     ),
@@ -71,6 +71,7 @@ void main() {
       onClearFilters: () {},
       onOpenThread: (_) {},
       onRetry: () {},
+      onMore: () {},
     ),
     'Sent messages': HostSendsBody(
       state: const HostSendsState(tasksStatus: HostSendsReadStatus.error),

@@ -14,6 +14,8 @@ class WingmanRequestSection extends StatefulWidget {
   const WingmanRequestSection({
     super.key,
     required this.candidates,
+    this.loading = false,
+    this.othersHere = false,
     required this.actionState,
     required this.onSaveRequest,
     required this.onWithdrawRequest,
@@ -21,6 +23,12 @@ class WingmanRequestSection extends StatefulWidget {
   });
 
   final List<PublicProfile> candidates;
+
+  /// Who has checked in is still being read.
+  final bool loading;
+
+  /// Others have checked in, though none this guest asked to meet.
+  final bool othersHere;
   final WingmanRequestActionState actionState;
   final Future<void> Function(PublicProfile target, String note) onSaveRequest;
   final Future<void> Function() onWithdrawRequest;
@@ -31,118 +39,149 @@ class WingmanRequestSection extends StatefulWidget {
 }
 
 class _WingmanRequestSectionState extends State<WingmanRequestSection> {
-  late final TextEditingController _noteController = TextEditingController(
-    text: widget.existingRequest?.isActive == true
-        ? widget.existingRequest?.note ?? ''
-        : '',
-  );
+  late String _note = widget.existingRequest?.isActive == true
+      ? widget.existingRequest?.note ?? ''
+      : '';
   String? _optimisticTargetUid;
   String? _savingTargetUid;
   bool _withdrawing = false;
 
-  /// Whose row was pressed last; a failure stands over it.
+  /// Whose row was pressed last, and whether to cancel; a failure stands over
+  /// it.
   String? _pressedUid;
+  bool _cancelling = false;
 
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
+  /// One after the other: asking for someone replaces the one before.
+  final _writes = WritesInTurn<void>();
 
   @override
   Widget build(BuildContext context) {
-    final saving = widget.actionState.isSaving || _savingTargetUid != null;
-    final withdrawing = widget.actionState.isSaving || _withdrawing;
     final activeRequest = widget.existingRequest?.isActive == true
         ? widget.existingRequest
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
+    final requested = widget.candidates
+        .where((profile) => profile.uid == requestedTargetUid)
+        .firstOrNull;
     final l10n = context.l10n;
     final error = widget.actionState.error;
-    return CatchSection(
+    final withdraw = CatchRowEndAction(
+      label: l10n.companionRequestCancel,
+      semanticLabel: l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
+      onPressed: _withdrawing || requestedTargetUid == null
+          ? null
+          : () => _withdrawRequest(requestedTargetUid),
+    );
+    final section = CatchSection(
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: l10n
-                .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
-            contract:
-                CatchContractConstraints.eventSuccessWingmanRequestDocumentNote,
-            controller: _noteController,
-            maxLines: 2,
-          ),
+        CatchTextField.paragraph(
+          field: _GuestNoteField.wingman,
+          label: l10n
+              .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
+          value: _note,
+          onChanged: (note) => setState(() => _note = note),
+          lines: 2,
         ),
-        if (widget.candidates.isEmpty && requestedTargetUid == null)
+        if (widget.loading && requestedTargetUid == null)
+          CatchSkeleton.content(
+            child: CatchPersonRow(
+              name: CatchSkeleton.samplePersonName,
+              action: CatchRowEndAction(
+                label:
+                    l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost,
+                onPressed: () {},
+              ),
+            ),
+          )
+        else if (widget.candidates.isEmpty && requestedTargetUid == null)
           CatchText(
-            l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
+            widget.othersHere
+                ? l10n.companionNobodyMatches
+                : l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
             tone: CatchTextTone.secondary,
           )
         else ...[
-          // The card above names them, so the row only takes it back.
           if (requestedTargetUid != null) ...[
-            if (error != null && _pressedUid == requestedTargetUid)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchIndexRow(
-              title: l10n.companionRequestedRow,
-              end: CatchRowEnd.action(
-                label: l10n.companionRequestCancel,
-                semanticLabel:
-                    l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                onPressed: withdrawing
-                    ? null
-                    : () => _withdrawRequest(requestedTargetUid),
+            if (error != null && _cancelling)
+              CatchLocalizedErrorBanner(
+                error,
+                title: l10n.companionRequestCancelFailed,
+                context: AppErrorContext.event,
               ),
-              onTap: null,
-            ),
+            if (requested == null)
+              CatchFactRow(
+                label: l10n.companionRequestedRow,
+                value: null,
+                action: withdraw,
+              )
+            else
+              CatchPersonRow(
+                name: requested.name,
+                imageUrl: requested.primaryPhotoThumbnailUrl,
+                support: l10n.companionRequestedRow,
+                action: withdraw,
+              ),
           ],
           for (final candidate in widget.candidates.where(
             (profile) => profile.uid != requestedTargetUid,
           )) ...[
-            if (error != null && _pressedUid == candidate.uid)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchIndexRow(
-              leading: CatchAvatar.system(
-                size: CatchAvatarSize.md,
-                name: candidate.name,
-                imageUrl: candidate.primaryPhotoThumbnailUrl,
+            if (error != null && !_cancelling && _pressedUid == candidate.uid)
+              CatchLocalizedErrorBanner(
+                error,
+                title: l10n.companionRequestFailed,
+                context: AppErrorContext.event,
               ),
-              title: candidate.name,
-              end: CatchRowEnd.action(
+            CatchPersonRow(
+              name: candidate.name,
+              imageUrl: candidate.primaryPhotoThumbnailUrl,
+              action: CatchRowEndAction(
                 label: requestedTargetUid == null
                     ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
                     : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
-                onPressed: saving ? null : () => _saveRequest(candidate),
+                onPressed: _savingTargetUid == candidate.uid
+                    ? null
+                    : () => _saveRequest(candidate),
               ),
-              onTap: null,
             ),
           ],
         ],
       ],
     );
+    return CatchFormScope(limits: _guestNoteLimits, child: section);
   }
 
   Future<void> _saveRequest(PublicProfile candidate) async {
-    setState(() => _pressedUid = _savingTargetUid = candidate.uid);
+    final note = _note;
+    // Sent in its turn even when the guest has left the page by then.
+    final save = widget.onSaveRequest;
+    setState(() {
+      _pressedUid = _savingTargetUid = candidate.uid;
+      _cancelling = false;
+    });
     try {
-      // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._saveRequest:await:widget.onSaveRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._saveRequest (await:widget.onSaveRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await widget.onSaveRequest(candidate, _noteController.text);
+      await _writes.run(
+        () => save(candidate, note),
+        action: (candidate.uid, note),
+      );
       if (!mounted) return;
       setState(() => _optimisticTargetUid = candidate.uid);
     } on Object {
       // The notice over the row says why.
     } finally {
-      if (mounted) setState(() => _savingTargetUid = null);
+      if (mounted && _savingTargetUid == candidate.uid) {
+        setState(() => _savingTargetUid = null);
+      }
     }
   }
 
   Future<void> _withdrawRequest(String uid) async {
+    if (_withdrawing) return;
     setState(() {
       _pressedUid = uid;
-      _withdrawing = true;
+      _withdrawing = _cancelling = true;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._withdrawRequest:await:widget.onWithdrawRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._withdrawRequest (await:widget.onWithdrawRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await widget.onWithdrawRequest();
+      await _writes.run(widget.onWithdrawRequest, action: 'withdraw');
       if (!mounted) return;
       setState(() => _optimisticTargetUid = null);
     } on Object {

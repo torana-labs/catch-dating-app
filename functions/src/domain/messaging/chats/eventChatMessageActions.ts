@@ -19,16 +19,23 @@ import {validateActOnEventChatMessageCallablePayload} from
   "../../../platform/generated/validators/actOnEventChatMessageInput";
 import type {ActOnEventChatMessageCallableResponse as Result} from
   "../../../platform/generated/actOnEventChatMessageCallableResponse";
-import {prepareUserBlock, stageUserReport} from
-  "../../safety/safetyRecordWrites";
+import {prepareUserBlock} from "../../safety/safetyRecordWrites";
+import {reportRateLimit, stageSafetyReport} from
+  "../../safety/reporting";
+import {readSafetySettings} from "../../safety/safetyPolicy";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
-import {callableWithLimits} from "../../../platform/callables/callable";
+import type {HandlerSpec} from "../../../platform/callables/callable";
+
+export interface MessageActionDeps extends EventChatMessageDeps {
+  /** Finishes a report once it is saved (restrictAfterReport). */
+  afterReport: (reportId: string) => Promise<void>;
+}
 
 /** Safety actions bind the reviewed account and immutable room message.
  * Targets never come from the client; retries never restore a block. */
 export async function actOnEventChatMessageHandler(
   request: CallableRequest<unknown>,
-  deps: EventChatMessageDeps = messageDefaults,
+  deps: MessageActionDeps,
 ): Promise<Result> {
   const uid = requireAuth(request);
   const data = validateCallableWithAjv(request,
@@ -38,9 +45,11 @@ export async function actOnEventChatMessageHandler(
     throw new HttpsError("invalid-argument", "Choose a reason for the report.");
   }
   const db = deps.db();
-  await deps.rateLimit(db, uid, "actOnEventChatMessage", {
-    maxRequests: 20, windowMs: 60 * 1000,
-  });
+  // A report counts with the ones about a person: five a minute together.
+  await (data.action === "report" ?
+    deps.rateLimit(db, uid, "reportUser", reportRateLimit) :
+    deps.rateLimit(db, uid, "actOnEventChatMessage", {
+      maxRequests: 20, windowMs: 60 * 1000}));
   // The same hash names the report a "report" action files, so a retry past
   // the receipt's retention hits that report and fails rather than duplicating.
   const requestKey = chatHash(["messageAction", uid, data.requestId]);
@@ -48,7 +57,7 @@ export async function actOnEventChatMessageHandler(
     requestKey);
   const requestHash = eventChatRequestHash(uid, data.eventId,
     chatHash([data.eventId, data.messageId, data.action, data.reasonCode]));
-  return db.runTransaction(async (tx) => {
+  const result = await db.runTransaction(async (tx): Promise<Result> => {
     await readEventChatAccount(db, tx, uid);
     const receiptSnap = await tx.get(receiptRef);
     if (replayEventChatReceipt(receiptSnap.data(), {
@@ -72,13 +81,16 @@ export async function actOnEventChatMessageHandler(
     }
     const block = data.action === "block" ?
       await prepareUserBlock(tx, db, uid, targetUid) : null;
+    const settings = data.action === "report" ?
+      await readSafetySettings(db, tx) : null;
     const now = deps.now();
-    if (data.action === "report") {
-      stageUserReport(tx, db, requestKey, {
-        reporterUserId: uid, targetUserId: targetUid,
-        createdAt: now, source: "chat", status: "open",
+    if (settings) {
+      stageSafetyReport(tx, db, db.collection("reports").doc(requestKey), {
+        reporterUserId: uid,
+        reporterRole: access.view.role === "host" ? "organizer" : "guest",
+        targetUserId: targetUid, source: "chat",
         reasonCode: data.reasonCode!, contextId: messageRef.path,
-      });
+      }, settings, now);
     } else if (block) {
       block({createdAt: now, source: "chat"});
       // The existing onBlockCreated trigger closes guest matches as well.
@@ -93,14 +105,18 @@ export async function actOnEventChatMessageHandler(
       requestHash, revision: 1, nowMillis: now.toMillis()});
     return {applied: true, replayed: false};
   });
+  // Also on a retry: the first try may have stopped between the two.
+  if (data.action === "report") await deps.afterReport(requestKey);
+  return result;
 }
 
-export const actOnEventChatMessage = callableWithLimits(
-  {timeoutSeconds: 30, maxInstances: 20},
-  {
-    name: "actOnEventChatMessage",
-    policy: eventGuestsAndTeam,
-    input: validateActOnEventChatMessageCallablePayload,
-    handler: (request) => actOnEventChatMessageHandler(request),
-  },
-);
+/** The callable, given what happens after a report (entries/chats). */
+export const actOnEventChatMessageSpec = (
+  afterReport: MessageActionDeps["afterReport"]
+): HandlerSpec<Result> => ({
+  name: "actOnEventChatMessage",
+  policy: eventGuestsAndTeam,
+  input: validateActOnEventChatMessageCallablePayload,
+  handler: (request) =>
+    actOnEventChatMessageHandler(request, {...messageDefaults, afterReport}),
+});

@@ -162,7 +162,7 @@ Finder _approve([String id = 'ap_1']) =>
     find.byKey(ValueKey('organizer-approval-approve-$id'));
 Finder _decline([String id = 'ap_1']) =>
     find.byKey(ValueKey('organizer-approval-decline-$id'));
-final _notice = find.byKey(const ValueKey('organizer-agent-answer'));
+final _notice = find.byType(CatchNotice);
 Finder _inNotice(String text) =>
     find.descendant(of: _notice, matching: find.textContaining(text));
 
@@ -177,6 +177,7 @@ Future<ProviderContainer> _pump(
   String tab = 'agents',
   List<String?>? copied,
   List<Uri>? opened,
+  bool opens = true,
   Size size = const Size(390, 1600),
   double textScale = 1,
   Object? sessionError,
@@ -234,7 +235,7 @@ Future<ProviderContainer> _pump(
               mode = LaunchMode.platformDefault,
             }) async {
               opened.add(uri);
-              return true;
+              return opens;
             }),
           ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
@@ -264,21 +265,29 @@ void main() {
     expect(agents.reads, ['lantern-lane']);
     expect(find.text('Connected agents'), findsOneWidget);
     expect(find.text('Example Agent'), findsOneWidget);
-    expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
-    expect(find.text('Last active in the past hour'), findsOneWidget);
     expect(
-      find.text('See your events · Create private drafts'),
+      find.textContaining('Connected by you on 12 Dec 2026'),
       findsOneWidget,
     );
-    expect(find.text('Connected by Dev Patel on 30 Nov 2026'), findsOneWidget);
-    expect(find.text('Last active 5 hours ago'), findsOneWidget);
+    expect(find.textContaining('Last active in the past hour'), findsOneWidget);
+    expect(
+      find.textContaining('See your events · Create private drafts'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Connected by Dev Patel on 30 Nov 2026'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Last active 5 hours ago'), findsOneWidget);
     expect(find.text('Unnamed agent'), findsOneWidget);
     expect(
-      find.text('Connected by a former team member on 4 Sep 2026'),
+      find.textContaining('Connected by a former team member on 4 Sep 2026'),
       findsOneWidget,
     );
-    expect(find.text('Last active on 2 Oct 2026'), findsOneWidget);
+    expect(find.textContaining('Last active on 2 Oct 2026'), findsOneWidget);
     expect(find.text('Disconnect'), findsNWidgets(3));
+    // Read one by one, each row says whose it is.
+    expect(find.bySemanticsLabel('Disconnect, Unnamed agent'), findsOneWidget);
   });
 
   OrganizerAccess limited(List<String> agents) => OrganizerAccess(
@@ -292,8 +301,19 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _Agents([_mine, _teammate]), access: limited([]));
-    expect(find.text('Off. You turned off Dev’s agents'), findsOneWidget);
-    expect(find.text('See your events'), findsNothing);
+    expect(
+      find.textContaining('Off. You turned off Dev’s agents'),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data ?? '').split('\n').contains('See your events'),
+      ),
+      findsNothing,
+      reason: 'what the agent could do is not said of one that is off',
+    );
     expect(find.text('Change access'), findsOneWidget);
     await tester.tap(find.text('Change access'));
     await pumpFeatureUi(tester);
@@ -312,7 +332,7 @@ void main() {
     expect(find.text('Meher limits your agents'), findsOneWidget);
     expect(find.text('Change access'), findsNothing);
     expect(
-      find.text('See your events · Create private drafts'),
+      find.textContaining('See your events · Create private drafts'),
       findsOneWidget,
     );
   });
@@ -327,8 +347,11 @@ void main() {
       access: limited([]),
     );
     expect(find.text('Meher turned off your agents'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
-    expect(find.text('See your events · Create private drafts'), findsNothing);
+    expect(find.textContaining('\nOff'), findsOneWidget);
+    expect(
+      find.textContaining('See your events · Create private drafts'),
+      findsNothing,
+    );
   });
 
   testWidgets('a host with agents off is not given the address', (
@@ -408,15 +431,12 @@ void main() {
     await tester.tap(_disconnectOf(_mine));
     await pumpFeatureUi(tester);
     await tester.tap(_inDialog('Disconnect'));
-    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     expect(agents.disconnects, [('lantern-lane', 'mine')]);
-    // While it runs, no agent's button takes a tap, this one's included.
-    for (final agent in [_mine, _teammate]) {
-      expect(
-        tester.widget<CatchButton>(_disconnectOf(agent)).onPressed,
-        isNull,
-      );
-    }
+    // While it runs it takes no second tap.
+    await tester.tapAt(tester.getCenter(_disconnectOf(_mine)));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(_inDialog('Disconnect'), findsNothing);
 
     agents.agents.remove(_mine);
     agents.answer.complete();
@@ -428,6 +448,27 @@ void main() {
       container.read(catchNoticeControllerProvider).current?.title,
       'Example Agent is disconnected',
     );
+  });
+
+  testWidgets('a second agent is disconnected while the first still is', (
+    tester,
+  ) async {
+    final agents = _Agents([_mine, _teammate]);
+    await _pump(tester, agents);
+    for (final agent in [_mine, _teammate]) {
+      await tester.tap(_disconnectOf(agent));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      await tester.tap(_inDialog('Disconnect'));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    }
+    expect(agents.disconnects, [
+      for (final agent in [_mine, _teammate]) ('lantern-lane', agent.id),
+    ]);
+
+    agents.agents.clear();
+    agents.answer.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Disconnect'), findsNothing);
   });
 
   testWidgets('a failed refresh does not bring a disconnected agent back', (
@@ -462,14 +503,12 @@ void main() {
 
     expect(find.text('Example Agent'), findsWidgets);
     expect(agents.reads, hasLength(1));
-    expect(
-      container.read(catchNoticeControllerProvider).current?.tone,
-      CatchNoticeTone.danger,
-    );
-    expect(
-      tester.widget<CatchButton>(_disconnectOf(_mine)).onPressed,
-      isNotNull,
-    );
+    // Over its row, not in a message that leaves by itself.
+    expect(container.read(catchNoticeControllerProvider).current, isNull);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    await tester.tap(_disconnectOf(_mine));
+    await pumpFeatureUi(tester);
+    expect(_inDialog('Disconnect'), findsOneWidget);
   });
 
   testWidgets('Back goes to the Organizer tab', (tester) async {
@@ -508,7 +547,11 @@ void main() {
       expect(
         tester.getTopLeft(find.text('Waiting for your approval')).dy,
         lessThan(
-          tester.getTopLeft(find.text('Connected by you on 12 Dec 2026')).dy,
+          tester
+              .getTopLeft(
+                find.textContaining('Connected by you on 12 Dec 2026'),
+              )
+              .dy,
         ),
       );
       expect(agents.decisions, isEmpty);
@@ -527,6 +570,31 @@ void main() {
       expect(opened.single.path, '/host/events/review/');
       expect(opened.single.queryParameters, {'eventId': 'event-one'});
       expect(agents.decisions, isEmpty);
+    });
+
+    testWidgets('a plan that did not open is said by its request', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _Agents([_mine])..waiting.add(_request(eventId: 'event-one')),
+        opened: [],
+        opens: false,
+      );
+      await tester.tap(find.text('Review the plan'));
+      await pumpFeatureUi(tester);
+      final said = find.textContaining('didn’t open');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getTopLeft(said).dy,
+        lessThan(
+          tester
+              .getTopLeft(
+                find.textContaining('Connected by you on 12 Dec 2026'),
+              )
+              .dy,
+        ),
+      );
     });
 
     testWidgets('fit a narrow phone with large text', (tester) async {
@@ -548,10 +616,9 @@ void main() {
 
       await tester.tap(_approve());
       await tester.pump();
-      // While it runs, no request takes an answer.
-      for (final button in [_approve(), _decline(), _approve('ap_2')]) {
-        expect(tester.widget<CatchButton>(button).onPressed, isNull);
-      }
+      // While it runs, it takes no other answer.
+      await tester.tap(_decline());
+      await tester.pump();
       expect(agents.decisions, [
         ('ap_1', AgentApprovalDecision.approve, 'hash-1'),
       ]);
@@ -570,6 +637,35 @@ void main() {
       expect(_approve(), findsNothing);
       expect(_approve('ap_2'), findsOneWidget);
       expect(agents.approvalReads, 2);
+    });
+
+    testWidgets('two are answered quickly, and how each ended is said', (
+      tester,
+    ) async {
+      final agents = _Agents([_mine])
+        ..waiting.addAll([_request(), _request(id: 'ap_2')]);
+      await _pump(tester, agents);
+      final first = agents.decided;
+      await tester.tap(_approve());
+      await tester.pump();
+      final second = agents.decided = Completer();
+      await tester.ensureVisible(_decline('ap_2'));
+      await tester.tap(_decline('ap_2'));
+      await tester.pump();
+      expect(agents.decisions, [
+        ('ap_1', AgentApprovalDecision.approve, 'hash-1'),
+        ('ap_2', AgentApprovalDecision.decline, 'hash-1'),
+      ]);
+
+      first.completeError(StateError('offline'));
+      second.complete((
+        result: AgentApprovalResult.declined,
+        approval: _request(id: 'ap_2'),
+      ));
+      await pumpFeatureUi(tester);
+      expect(_notice, findsNWidgets(2));
+      expect(_approve(), findsOneWidget);
+      expect(_approve('ap_2'), findsNothing);
     });
 
     testWidgets('an answered request stays gone when the refresh fails', (
@@ -599,7 +695,10 @@ void main() {
         sessionError: StateError('offline'),
       );
 
-      expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
+      expect(
+        find.textContaining('Connected by you on 12 Dec 2026'),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey<String>('organizer-agent-approvals-failed')),
         findsOneWidget,
@@ -645,13 +744,13 @@ void main() {
       agents.decided.completeError(
         const BackendOperationException(
           code: AgentApprovalErrorCodes.gone,
-          message: 'Not waiting any more.',
+          message: 'Not waiting anymore.',
           context: _answering,
         ),
       );
       await tester.tap(_approve());
       await pumpFeatureUi(tester);
-      expect(_inNotice('This request isn’t waiting any more.'), findsOneWidget);
+      expect(_inNotice('This request isn’t waiting anymore.'), findsOneWidget);
       expect(_approve(), findsNothing);
 
       agents.decided = Completer()
@@ -732,7 +831,7 @@ void main() {
           filesToday: 1,
           nextCursor: 'next',
         );
-      final container = await _pump(tester, agents);
+      await _pump(tester, agents);
       await tester.tap(
         find.byKey(const ValueKey('organizer-agent-activity-mine')),
       );
@@ -744,19 +843,14 @@ void main() {
       expect(find.text('Today: 48 people · 1 file'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
       expect(find.textContaining('48 people'), findsNWidgets(2));
-      expect(find.text('Asked you'), findsOneWidget);
+      expect(find.textContaining('· Asked you'), findsOneWidget);
 
       // A page that fails keeps what is shown and can be asked for again.
       final more = find.byKey(const ValueKey('organizer-agent-activity-more'));
       await tester.tap(more);
       await pumpFeatureUi(tester);
-      expect(
-        container.read(catchNoticeControllerProvider).current?.tone,
-        CatchNoticeTone.danger,
-      );
+      expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
-      container.read(catchNoticeControllerProvider.notifier).clear();
-      await pumpFeatureUi(tester);
 
       agents.pages['next'] = AgentActivityLog(
         entries: [

@@ -1,10 +1,14 @@
+import {monthDayLong, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {
+  CatchAnswerInput,
   CatchButton,
   CatchCheckboxInput,
   CatchChip,
   CatchField,
   CatchIndexRow,
   CatchLoadingIndicator,
+  CatchMomentField,
+  CatchNumberField,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
@@ -43,27 +47,13 @@ export function HouseholdRsvpPage({credential}: {credential: Credential | null})
   return <HouseholdRsvpView credential={credential} {...controller} />;
 }
 
-const STATUS_CHOICES: {status: RsvpStatus; label: string}[] = [
-  {status: "attending", label: copy.attending},
-  {status: "maybe", label: copy.maybe},
-  {status: "declined", label: copy.declined},
+const STATUS_CHOICES: {value: RsvpStatus; label: string}[] = [
+  {value: "attending", label: copy.attending},
+  {value: "maybe", label: copy.maybe},
+  {value: "declined", label: copy.declined},
 ];
 
 const titleId = "household-rsvp-title";
-
-function formatFunctionWindow(fn: MemberFunctionView, timezone: string): string {
-  const date = new Intl.DateTimeFormat("en-IN", {
-    timeZone: timezone, weekday: "short", day: "numeric", month: "short",
-  }).format(new Date(fn.startsAtMillis));
-  const time = new Intl.DateTimeFormat("en-IN", {
-    timeZone: timezone, hour: "numeric", minute: "2-digit",
-  }).format(new Date(fn.startsAtMillis));
-  return `${date} · ${time}`;
-}
-
-function formatDay(millis: number, timezone: string): string {
-  return new Intl.DateTimeFormat("en-IN", {timeZone: timezone, day: "numeric", month: "long"}).format(new Date(millis));
-}
 
 type View = Extract<HouseholdRsvpScreen, {kind: "ready"}>["view"];
 
@@ -102,30 +92,11 @@ function MemberReply({
   return (
     <CatchStack gap={8}>
       <CatchText id={`${inputId}-label`} variant="label-action">{member.displayName}</CatchText>
-      <CatchStack aria-labelledby={`${inputId}-label`} direction="row" gap={6} role="radiogroup" wrap>
-        {STATUS_CHOICES.map((choice) => (
-          <CatchChip disabled={pending} key={choice.status} kind="choice" label={choice.label}
-            onPressed={() => onChange({rsvpStatus: choice.status})} selected={status === choice.status} />
-        ))}
-      </CatchStack>
+      <CatchAnswerInput labelledBy={`${inputId}-label`} onChanged={pending ? null : (rsvpStatus) => onChange({rsvpStatus})}
+        options={STATUS_CHOICES} value={status} />
       {attending ? (
-        <CatchField
-          recipe="input"
-          id={`${inputId}-party`}
-          title={copy.partySize}
-          min={1}
-          max={50}
-          inputHint={copy.partySizePlaceholder}
-          inputMode={pending ? "inactive" : "editable"}
-          value={partySize === null ? "" : String(partySize)}
-          onChanged={(value) => {
-            onChange({
-              partySize: value === "" ? null :
-                Math.max(1, Math.min(50, Number.parseInt(value, 10) || 1)),
-            });
-          }}
-          keyboardType="number"
-        />
+        <CatchNumberField hint={copy.partySizePlaceholder} id={`${inputId}-party`} label={copy.partySize} value={partySize}
+          onChanged={pending ? null : (value) => onChange({partySize: value === null ? null : Math.max(1, Math.min(50, value))})} />
       ) : null}
       <CatchField
         recipe="input"
@@ -149,7 +120,7 @@ function FunctionTile({fn, members, timezone, children}: {
       <CatchStack gap={2}>
         <CatchText as="h2" variant="title-bar">{fn.name}</CatchText>
         <CatchText tone="secondary" variant="body-small">
-          {fn.venueName ? `${formatFunctionWindow(fn, timezone)} · ${fn.venueName}` : formatFunctionWindow(fn, timezone)}
+          {fn.venueName ? `${weekdayDayMonthTime(fn.startsAtMillis, timezone)} · ${fn.venueName}` : weekdayDayMonthTime(fn.startsAtMillis, timezone)}
         </CatchText>
         {fn.dressCode ? <CatchText tone="secondary" variant="body-small">{`${copy.dressCodeLabel} ${fn.dressCode}`}</CatchText> : null}
         {fn.instructions ? <CatchText tone="secondary" variant="body-small">{fn.instructions}</CatchText> : null}
@@ -180,14 +151,6 @@ function MemberFoodNeeds({member, chosen, pending, onToggle}: {
 }
 
 const OTHER_DESTINATION = "__other";
-
-function toLocalInput(millis: number | null | undefined): string {
-  if (millis == null) return "";
-  const date = new Date(millis);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-` +
-    `${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 /** Two fields side by side, as the board pairs the flight and its landing. */
 function FieldPair({children}: {children: ReactNode}) {
@@ -227,16 +190,11 @@ function TravelBlock({
           value={draft?.flightNumber ?? ""}
           onChanged={(value) => onChange({flightNumber: value || null})}
         />
-        <CatchField
-          recipe="input"
+        <CatchMomentField
           id={`${inputId}-when`}
-          title={kind === "outbound" ? copy.travelWhenDeparture : copy.travelWhen}
-          inputMode={inputMode}
-          value={toLocalInput(draft?.scheduledArrivalAtMillis)}
-          onChanged={(value) => {
-            onChange({scheduledArrivalAtMillis: value === "" ? null : new Date(value).getTime()});
-          }}
-          keyboardType="datetime"
+          label={kind === "outbound" ? copy.travelWhenDeparture : copy.travelWhen}
+          onChanged={pending ? null : (at) => onChange({scheduledArrivalAtMillis: at === null ? null : Date.parse(at)})}
+          value={draft?.scheduledArrivalAtMillis == null ? null : new Date(draft.scheduledArrivalAtMillis).toISOString()}
         />
       </FieldPair>
       <FieldPair>
@@ -290,32 +248,10 @@ function TravelBlock({
         />
       ) : null}
       <FieldPair>
-        <CatchField
-          recipe="input"
-          id={`${inputId}-passengers`}
-          title={copy.travelPassengers}
-          min={1}
-          max={200}
-          inputMode={inputMode}
-          value={draft?.passengers == null ? "" : String(draft.passengers)}
-          onChanged={(value) => {
-            onChange({passengers: value === "" ? null : Math.max(1, Math.min(200, Number.parseInt(value, 10) || 1))});
-          }}
-          keyboardType="number"
-        />
-        <CatchField
-          recipe="input"
-          id={`${inputId}-luggage`}
-          title={copy.travelLuggage}
-          min={0}
-          max={500}
-          inputMode={inputMode}
-          value={draft?.luggageUnits == null ? "" : String(draft.luggageUnits)}
-          onChanged={(value) => {
-            onChange({luggageUnits: value === "" ? null : Math.max(0, Math.min(500, Number.parseInt(value, 10) || 0))});
-          }}
-          keyboardType="number"
-        />
+        <CatchNumberField id={`${inputId}-passengers`} label={copy.travelPassengers} value={draft?.passengers ?? null}
+          onChanged={pending ? null : (value) => onChange({passengers: value === null ? null : Math.max(1, Math.min(200, value))})} />
+        <CatchNumberField id={`${inputId}-luggage`} label={copy.travelLuggage} value={draft?.luggageUnits ?? null}
+          onChanged={pending ? null : (value) => onChange({luggageUnits: value && Math.min(500, value)})} />
       </FieldPair>
       {draft && travelDraftIncomplete(draft) ? (
         <CatchText tone="warning" variant="body-small">{copy.travelIncomplete}</CatchText>
@@ -380,7 +316,7 @@ export function HouseholdRsvpView({
       <CatchPageBody as={element} gutter={false} pb="s0" pt="s4">
         <CatchPaneLayout
           main={
-            <CatchStack aria-labelledby={titleId} as="section" gap="section">
+            <CatchStack aria-labelledby={titleId} as="section" data-fields="boxed" gap="section">
               {screen.kind === "loading" ? (
                 <>
                   <RsvpHead title={copy.loadingTitle} />
@@ -436,13 +372,13 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
       <CatchSurface block="spotlight" color={programmeFormat(view.branding)}>
         {first !== undefined && last !== undefined ? (
           <CatchText variant="label-kicker">
-            {fill(copy.dates, {first: formatDay(first, view.timezone), last: formatDay(last, view.timezone)})}
+            {fill(copy.dates, {first: monthDayLong(first, view.timezone), last: monthDayLong(last, view.timezone)})}
           </CatchText>
         ) : null}
         <CatchText as="h1" id={titleId} variant="display-lg">{view.programTitle}</CatchText>
         <CatchText variant="body">{fill(copy.greeting, {household: view.householdLabel})}</CatchText>
         {view.rsvpDeadlineAtMillis != null ? (
-          <CatchText variant="body">{fill(copy.replyBy, {day: formatDay(view.rsvpDeadlineAtMillis, view.timezone)})}</CatchText>
+          <CatchText variant="body">{fill(copy.replyBy, {day: monthDayLong(view.rsvpDeadlineAtMillis, view.timezone)})}</CatchText>
         ) : null}
       </CatchSurface>
       {functions.map(({fn, members}) => (

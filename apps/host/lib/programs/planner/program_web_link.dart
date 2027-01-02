@@ -2,15 +2,14 @@ import 'package:catch_host_app/programs/planner/program_planner_commands_control
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Makes a link for someone with no account (`issueProgramWebLink`) and
 /// opens the share sheet with it. [subjectId] is what the link is about: a
-/// trip, a vendor, a hotel, or the program itself for the family.
+/// trip, a vendor, a hotel, or the program itself for the family. [onFailed]
+/// hears null at the start and [failed] if it fails.
 Future<void> shareHostProgramWebLink(
   BuildContext context, {
   required String programId,
@@ -18,7 +17,9 @@ Future<void> shareHostProgramWebLink(
   required String subjectId,
   required String subject,
   required String failed,
+  required ValueChanged<String?> onFailed,
 }) async {
+  onFailed(null);
   // Captured before the first await: the screen may close meanwhile.
   final container = ProviderScope.containerOf(context, listen: false);
   final logger = container.read(errorLoggerProvider);
@@ -49,8 +50,6 @@ Future<void> shareHostProgramWebLink(
         );
   } on Object catch (error, stackTrace) {
     logger.logError(error, stackTrace, reason: 'share a program link');
-    if (context.mounted) {
-      showCatchNotice(context, failed, tone: CatchNoticeTone.danger);
-    }
+    if (context.mounted) onFailed(failed);
   }
 }

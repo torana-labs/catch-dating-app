@@ -10,7 +10,7 @@ import {parseArgs} from "node:util";
 import {repoRoot} from "../../lib/repo_paths.mjs";
 import {captureCatalogs, capturePackageDir} from "../lib/capture_catalog_sources.mjs";
 import {diffReports} from "./lib/baseline.mjs";
-import {compareCounts, countReport, countsMessage, defaultCountsPath, loweredCounts, readCounts, whyNotCounted, writeCounts} from "./lib/counts.mjs";
+import {compareCounts, countReport, countsMessage, defaultCountsPath, LARGE_TEXT, largeTextCountsPath, loweredCounts, readCounts, whyNotCounted, writeCounts} from "./lib/counts.mjs";
 import {APPS, appCoverage} from "./lib/coverage.mjs";
 import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
 import {renderHtml} from "./lib/html.mjs";
@@ -50,12 +50,14 @@ Options:
                           capture that reads the phone's own clock.
   --rescore <run-dir>     Score an existing run again (new rules) without Flutter.
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
-  --counts <check|lower>  Hold the run against the kept counts per check, in
+  --counts <check|lower>  Hold the run against the kept counts per page and check, in
                           tool/ui_capture/audit/audit_counts.json. check exits 1
                           when a count went up or has no number yet, and only
                           prints one that went down. lower writes the
                           lower numbers, and still exits 1 for one that went up.
-                          Needs a full run at 390x812, on Linux.
+                          Needs a full run at 390x812, on Linux. With
+                          --text-scale 2 it holds only what doesn't fit, against
+                          audit_counts_large_text.json.
   --counts-file <file>    Counts file. Default tool/ui_capture/audit/audit_counts.json.
   --strict                Exit 1 when a render fails or any problem is found.
   -h, --help              Show this help.
@@ -123,7 +125,7 @@ export function parseCli(argv) {
     rules: values.rules ?? defaultRulesPath,
     strict: Boolean(values.strict),
     counts: values.counts ?? null,
-    countsFile: values["counts-file"] ?? defaultCountsPath,
+    countsFile: values["counts-file"] ?? (number("text-scale", 1) === LARGE_TEXT ? largeTextCountsPath : defaultCountsPath),
     clock: parseClock(values.clock ?? DEFAULT_CLOCK),
     samePictures: Boolean(values["same-pictures"]),
   };

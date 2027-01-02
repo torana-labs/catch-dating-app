@@ -93,7 +93,7 @@
       "id": "invitation_unavailable",
       "kind": "permission",
       "status": "tested",
-      "source": "Missing invitation, missing supporting entity, signed-out identity, or a non-participant viewer fails closed through CatchErrorState.",
+      "source": "Missing invitation, missing supporting entity, signed-out identity, or a non-participant viewer fails closed through CatchEmptyState, also when the rules refuse an invitation that is open.",
       "tests": [
         "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
         "functions/test/rules/relationship_documents.rules.test.cjs"

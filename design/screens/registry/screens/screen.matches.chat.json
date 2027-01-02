@@ -147,11 +147,6 @@
       "notes": "Match chat message-load error and retry state."
     },
     {
-      "id": "match_chat_offline",
-      "status": "captured",
-      "notes": "Match chat offline-mapped message error state."
-    },
-    {
       "id": "match_chat_empty_thread",
       "status": "captured",
       "notes": "Match chat empty thread state."
@@ -204,12 +199,7 @@
     {
       "id": "match_chat_send_failure_snackbar",
       "status": "captured",
-      "notes": "Match chat send-failure snackbar state."
-    },
-    {
-      "id": "match_chat_report_failure_snackbar",
-      "status": "captured",
-      "notes": "Match chat report-failure snackbar state."
+      "notes": "Match chat after a failed send: the notice over the composer, with the draft kept."
     },
     {
       "id": "match_chat_block_confirm_dialog",
@@ -339,7 +329,7 @@
       "id": "send_failure",
       "kind": "mutation",
       "status": "captured",
-      "source": "Failed text send keeps composed text and surfaces shared snackbar feedback.",
+      "source": "Failed text send keeps the composed text and says so over the composer until the next try.",
       "tests": [
         "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
@@ -457,12 +447,11 @@
       "tests": [
         "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
-      "nextAction": "Captures registered for report failure and block confirmation; keep success/failure feedback proof when safety actions move again.",
+      "nextAction": "A failed report says so in its sheet; block confirmation is captured; keep success/failure feedback proof when safety actions move again.",
       "previewIds": [
         "ChatScreen/Route states"
       ],
       "captureIds": [
-        "match_chat_report_failure_snackbar",
         "match_chat_block_confirm_dialog"
       ]
     },
@@ -502,7 +491,7 @@
       "id": "keyboard_composer",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatInput uses compact pill CatchField with send action, multiline growth, keyboard-safe bottom dock, and image button.",
+      "source": "ChatInput uses CatchComposerInput with its send action, multiline growth, keyboard-safe bottom dock, and image button.",
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
         "ChatScreen/Route states"
@@ -522,7 +511,7 @@
         "ChatScreen/Route states"
       ],
       "captureIds": [
-        "match_chat_offline"
+        "match_chat_messages_error"
       ]
     },
     {
@@ -804,7 +793,7 @@
     {
       "id": "DS-MATCHES-CHAT-002",
       "status": "closed",
-      "nextAction": "Closed. Deterministic chat captures cover messages loading/error/offline, empty thread, event-context fallback, missing/blocked chat, image thread, Suvbot controls/error, share card, composer states, keyboard-open multiline, send/report failure snackbars, block confirmation, text scale, reduced motion, and paired light/dark populated thread. A fresh design-phone capture now compares within threshold against the registered Messaging thread reference after reference-safe-area and fixture alignment: mismatch 7.22%, meanDelta 8.50, maxDelta 240, masked 199692."
+      "nextAction": "Closed. Deterministic chat captures cover messages loading/error/offline, empty thread, event-context fallback, missing/blocked chat, image thread, Suvbot controls/error, share card, composer states, keyboard-open multiline, a failed send, block confirmation, text scale, reduced motion, and paired light/dark populated thread. A fresh design-phone capture now compares within threshold against the registered Messaging thread reference after reference-safe-area and fixture alignment: mismatch 7.22%, meanDelta 8.50, maxDelta 240, masked 199692."
     },
     {
       "id": "DS-MATCHES-CHAT-003",

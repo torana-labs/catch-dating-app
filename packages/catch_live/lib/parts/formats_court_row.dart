@@ -1,11 +1,10 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One court this round as a row: "Court 2" and the two players under it, or
-/// for doubles one partnership "against" the other. The time left is the same
-/// on every court, so the page says it once.
+/// One court this round as a row: "Court 2" and who plays on it, or for
+/// doubles one partnership "against" the other. The time left is the same on
+/// every court, so the page says it once.
 class FormatsCourtRow extends StatelessWidget {
   const FormatsCourtRow({
     super.key,
@@ -24,133 +23,15 @@ class FormatsCourtRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchIndexRow(
-      title: l10n.hostFormatsCourt(number: index + 1),
-      onTap: null,
-      density: CatchIndexRowSize.compact,
-      footer: opponents.isEmpty
-          ? FormatsPlayersRow(players: players)
-          : FormatsMatchupStack(players: players, opponents: opponents),
-      end: const CatchRowEnd.none(),
-    );
-  }
-}
-
-/// A doubles game: one partnership, "against", the other.
-class FormatsMatchupStack extends StatelessWidget {
-  const FormatsMatchupStack({
-    super.key,
-    required this.players,
-    required this.opponents,
-    this.size = GeneratedCatchSizeTokens.avatarSm,
-  });
-
-  final List<String> players;
-  final List<String> opponents;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        FormatsPlayersRow(players: players, size: size),
-        CatchText(
-          context.l10n.hostFormatsAgainst,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-        FormatsPlayersRow(players: opponents, size: size),
-      ],
-    );
-  }
-}
-
-/// One court as a tablet tile: its name and the players.
-class FormatsCourtTile extends StatelessWidget {
-  const FormatsCourtTile({
-    super.key,
-    required this.index,
-    required this.players,
-    this.opponents = const <String>[],
-  });
-
-  final int index;
-  final List<String> players;
-  final List<String> opponents;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSurface(
-      child: CatchStack(
-        children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
-            children: [
-              CatchText(
-                l10n.hostFormatsCourt(number: index + 1),
-                variant: CatchTextVariant.titleBar,
-              ),
-            ],
-          ),
-          if (opponents.isEmpty)
-            FormatsPlayersRow(
-              players: players,
-              size: GeneratedCatchSizeTokens.avatarMd,
-            )
-          else
-            FormatsMatchupStack(
-              players: players,
-              opponents: opponents,
-              size: GeneratedCatchSizeTokens.avatarMd,
+    final names = formatsFirstNames(context, players);
+    return CatchFactRow(
+      label: l10n.hostFormatsCourt(number: index + 1),
+      value: opponents.isEmpty
+          ? names
+          : l10n.hostFormatsAgainst(
+              players: names,
+              opponents: formatsFirstNames(context, opponents),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A few people as overlapping avatars and their first names: "Aanya and
-/// Dev".
-class FormatsPlayersRow extends StatelessWidget {
-  const FormatsPlayersRow({
-    super.key,
-    required this.players,
-    this.size = GeneratedCatchSizeTokens.avatarSm,
-    this.limit = 4,
-  });
-
-  final List<String> players;
-  final double size;
-  final int limit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.center,
-      children: [
-        CatchAvatarRow(
-          items: [
-            for (final name in players) CatchPersonAvatarItem(name: name),
-          ],
-          size: size,
-          limit: limit,
-          countLabelBuilder: (count) => l10n.hostFormatsMore(count: count),
-        ),
-        Flexible(
-          child: CatchText(
-            formatsFirstNames(context, players),
-            variant: CatchTextVariant.bodySmall,
-            maxLines: 1,
-          ),
-        ),
-      ],
     );
   }
 }

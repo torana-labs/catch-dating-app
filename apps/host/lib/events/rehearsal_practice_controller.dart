@@ -11,6 +11,7 @@ import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_membership.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -31,6 +32,11 @@ HostRehearsalPracticeState hostRehearsalPracticeController(
   final rehearsal = value.value;
   if (rehearsal == null) {
     return switch (value) {
+      // It was removed, or never was: nothing broke.
+      CatchAsyncState(error: DocumentNotFoundException()) =>
+        const HostRehearsalPracticeState(
+          status: HostRehearsalPracticeStatus.missing,
+        ),
       CatchAsyncState(:final error?) => HostRehearsalPracticeState(
         status: HostRehearsalPracticeStatus.error,
         error: error,

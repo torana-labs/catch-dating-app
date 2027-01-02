@@ -77,10 +77,12 @@ void main() {
   );
 
   test(
-    'unconfigured setup cannot start OAuth and concurrent operations are fenced',
+    'unconfigured setup cannot start OAuth, and a command goes after the one '
+    'that runs',
     () async {
       final repository = _Repository()..available = false;
-      final container = setup(repository, []);
+      final opened = <Uri>[];
+      final container = setup(repository, opened);
       await container.read(provider.future);
       await container.read(provider.notifier).connect();
       expect(repository.actions, [HostFormPaymentConnectionAction.list]);
@@ -88,18 +90,34 @@ void main() {
       await container.read(provider.notifier).refresh();
       repository.pending = Completer<HostFormPaymentSetup>();
       final refresh = container.read(provider.notifier).refresh();
-      await container.read(provider.notifier).connect();
-      expect(
-        repository.actions.where(
-          (a) => a == HostFormPaymentConnectionAction.begin,
-        ),
-        isEmpty,
+      final connect = container.read(provider.notifier).connect();
+      final again = container.read(provider.notifier).connect();
+      await pumpEventQueue();
+      Iterable<Object> begun() => repository.actions.where(
+        (a) => a == HostFormPaymentConnectionAction.begin,
       );
-      repository.pending!.completeError(StateError('unavailable'));
+      expect(begun(), isEmpty);
+      final failed = repository.pending!;
+      repository.pending = Completer<HostFormPaymentSetup>();
+      failed.completeError(StateError('unavailable'));
       await refresh;
+      await pumpEventQueue();
+      final answer = container.read(provider).requireValue;
+      expect(answer.setup.available, isTrue);
+      expect(answer.running, HostFormPaymentConnectionAction.begin);
+      final begin = repository.pending!;
+      repository.pending = null;
+      begin.complete(
+        HostFormPaymentSetup(
+          available: true,
+          connections: const [],
+          authorizationUri: Uri.parse('https://auth.razorpay.com/authorize'),
+        ),
+      );
+      await Future.wait([connect, again]);
+      expect(begun(), hasLength(1));
+      expect(opened, hasLength(1));
       expect(container.read(provider).requireValue.pending, isFalse);
-      expect(container.read(provider).requireValue.error, isNotNull);
-      expect(container.read(provider).requireValue.setup.available, isTrue);
     },
   );
   test(

@@ -7,6 +7,7 @@ import {
   CatchForm,
   CatchIndexRow,
   CatchNotice,
+  CatchNumberField,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
@@ -68,7 +69,7 @@ function Stage({controller: c}: {controller: JudgeScoringController}) {
   switch (c.phase) {
     case "loading": return <CatchSkeleton count={4} label={copy.loading} shape="rows" />;
     case "signedOut": return <Head body={copy.signInBody} title={copy.signInTitle}>
-      <SignInButton label={copy.signIn} size="md" variant="primary" />
+      <SignInButton label={copy.signIn} variant="primary" />
     </Head>;
     case "notJudge": return <Head body={copy.notJudgeBody(c.phone)} title={copy.notJudgeTitle}>
       <CatchButton label={copy.checkAgain} onPressed={c.retry} />
@@ -102,11 +103,11 @@ function Sheet({controller, board, sheet}: {controller: JudgeScoringController; 
       ) : open && open.mark !== null && !sheet.revealed ? (
         <CatchStack align="start" gap={12}>
           <CatchText role="status" variant="body">{open.unsent ? copy.unsent(open.mark) : copy.saved(open.mark)}</CatchText>
-          <CatchButton label={copy.change} onPressed={() => setPicked(open.entryId)} size="sm" variant="secondary" />
+          <CatchButton label={copy.change} onPressed={() => setPicked(open.entryId)} variant="secondary" />
         </CatchStack>
       ) : null}
       {picked && sheet.onStage && picked !== sheet.onStage.entryId ? (
-        <CatchStack align="start"><CatchButton label={copy.back} onPressed={() => setPicked(null)} size="sm" variant="quiet" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.back} onPressed={() => setPicked(null)} variant="quiet" /></CatchStack>
       ) : null}
       <Marked board={board} onPick={sheet.revealed ? null : setPicked} turns={sheet.begun.filter((turn) => turn !== open || sheet.revealed)} />
       <UpNext board={board} />
@@ -140,12 +141,12 @@ function Nobody({board, sheet}: {board: EventBoard; sheet: JudgeSheet}) {
 function MarkForm({turn, range, busy, onBegin, onSave}: {
   turn: JudgedTurn; range: JudgeSheet["range"]; busy: boolean; onBegin: () => void; onSave: (mark: number, note: string) => void;
 }) {
-  const [typed, setTyped] = useState(turn.mark === null ? "" : String(turn.mark));
+  const [typed, setTyped] = useState(turn.mark);
   const [note, setNote] = useState(turn.note ?? "");
   const [problem, setProblem] = useState(false);
   const choices = markChoices(range);
   const mark = typedMark(typed, range);
-  const choose = (value: string) => { onBegin(); setProblem(false); setTyped(value); };
+  const choose = (value: number | null) => { onBegin(); setProblem(false); setTyped(value); };
   return (
     <CatchForm aria-label={copy.yourMark} data-fields="boxed" noValidate onSubmit={(event) => {
       event.preventDefault();
@@ -159,14 +160,14 @@ function MarkForm({turn, range, busy, onBegin, onSave}: {
               <CatchText tone="secondary" variant="body-small">{copy.markRange(range.minimum, range.maximum)}</CatchText>
             </CatchStack>
             <CatchStack aria-label={copy.yourMark} direction="row" gap={8} role="radiogroup" wrap>
-              {choices.map((choice) => <CatchChip key={choice} kind="choice" label={String(choice)} onPressed={() => choose(String(choice))}
+              {choices.map((choice) => <CatchChip key={choice} kind="choice" label={String(choice)} onPressed={() => choose(choice)}
                 selected={mark === choice} />)}
             </CatchStack>
             {problem ? <CatchText role="alert" tone="danger" variant="body-small">{copy.markHint(range.minimum, range.maximum)}</CatchText> : null}
           </CatchStack>
         ) : (
-          <CatchField errorText={problem ? copy.markHint(range.minimum, range.maximum) : null} helperText={copy.markRange(range.minimum, range.maximum)}
-            keyboardType="number" maxLength={3} onChanged={choose} recipe="input" title={copy.yourMark} value={typed} />
+          <CatchNumberField error={problem ? copy.markHint(range.minimum, range.maximum) : null} help={copy.markRange(range.minimum, range.maximum)}
+            label={copy.yourMark} onChanged={choose} value={typed} />
         )}
         <CatchField maxLength={1000} maxLines={3} onChanged={(value) => { onBegin(); setNote(value); }} recipe="input" title={copy.note} value={note} />
         <CatchText tone="secondary" variant="body-small">{copy.privacy}</CatchText>

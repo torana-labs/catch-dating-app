@@ -3,7 +3,7 @@ import styles from "./CatchStoreButton.module.css";
 /** The app store a badge links to. */
 export type CatchStoreButtonStore = "appStore" | "googlePlay";
 
-/** Badge heights: l is 48px, m is 40px (the D20 large and medium heights). */
+/** Badge heights: l is 48px, as a button on the page; m is 40px. */
 export type CatchStoreButtonSize = "m" | "l";
 
 /**

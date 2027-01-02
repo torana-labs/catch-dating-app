@@ -1,3 +1,4 @@
+import {readerTimeZone, weekdayDayMonth} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -38,7 +39,7 @@ const filters: Array<{value: MyNominationsFilter; label: string}> = [
   {value: "waiting", label: "Waiting"}, {value: "stuck", label: "Stuck"},
 ];
 
-const day = (value: string) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short"}).format(new Date(value));
+const day = (value: string) => weekdayDayMonth(value, readerTimeZone);
 const toneOf = (tone: string) => tone === "success" || tone === "warning" || tone === "danger" ? tone : undefined;
 
 /** What happened to every organizer a sales associate sent. They nominate on WhatsApp; ops decide. */
@@ -77,7 +78,7 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
           onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
           model.isLoading ? <CatchSkeleton label="Loading your nominations" shape="rows" /> :
           model.error ? <CatchEmptyState title="Your nominations could not be loaded"
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry} />} /> :
           <CatchEmptyState title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
       </>}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick a nomination" message="Every step it took opens here." /> : detail ? <>
@@ -92,7 +93,7 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
         {detail.item.type === "stuck" ? <CatchDock recipe="pane" primary={{label: "Send another link", onPressed: onNominate}}
           next="You can't approve listings; ops and the owner do" /> : null}
       </> : model.detailError ? <CatchEmptyState title="This nomination could not be opened"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryDetail} />} /> :
         <CatchSkeleton count={2} label="Loading this nomination" shape="rows" />}
     />
   );

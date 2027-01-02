@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {dataMode} from "../../../shared/api/dataMode";
 import {useSalesFitQueueController} from
   "../controllers/useSalesFitQueueController";
@@ -19,8 +20,7 @@ function dateLabel(value: string | null): string {
   if (!value) return "No expiry date";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Date unavailable" :
-    date.toLocaleDateString(undefined, {day: "numeric", month: "short",
-      year: "numeric"});
+    monthDayYear(date, readerTimeZone);
 }
 
 export function renderSalesFitQueueWorkspace(actorUid: string,
@@ -84,7 +84,7 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
       {c.page.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading reviewed fit…</CatchText> : null}
       {c.page.isError ? <CatchEmptyState title={c.view === "outreach_review_candidate" ?
         "The current qualification policy or fit queue could not be checked." : "Current fit could not be loaded."}
-        actions={<CatchButton {...small} label="Try again" onPressed={() => void c.page.refetch()} />} /> : null}
+        actions={<CatchButton variant="secondary" label="Try again" onPressed={() => void c.page.refetch()} />} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.page.data?.omittedExpiredInPage ? <CatchText tone="secondary" as="p" variant="body-small" role="status">

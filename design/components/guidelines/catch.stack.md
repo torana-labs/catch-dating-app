@@ -19,12 +19,10 @@ Static.
 
 `catch.stack`:
 - `CatchStack`
+- `CatchStack.gridLine`
+- `CatchStack.rail`
 
-Flutter names the rail props `railWidth: CatchStackSize` (`narrow`, `wide`, `sidebar`, `fit`) and `railSide: CatchStackPlacement` (`start`, or `end` by default); the web's `CatchStackRailWidth` and `CatchStackRailSide` take the same values. A railed row has exactly two children and no `wrap` or `equal`.
-
-A railed row top-aligns its two children unless `align` says otherwise, where the web grid stretches them; a `fit` rail centres them on both. Below `collapseBelow` the row stacks in child order, so a start rail comes first.
-
-The web's `stickyRail` has no Flutter prop: the component lexicon caps booleans, and `wrap` and `equal` already take the two. A Flutter screen that needs a pinned rail scrolls the page child on its own instead.
+`CatchStack.rail(side:)` is two children on one line: the one on `side` keeps its own width, as the web's `railWidth="fit"` does, and the other takes the rest. The web's other rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them.
 <!-- generated:flutter:end -->
 
 ## Replaces

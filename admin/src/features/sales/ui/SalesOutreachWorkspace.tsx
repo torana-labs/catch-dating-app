@@ -1,5 +1,15 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
+  CatchButton,
+  CatchDateField,
+  CatchEmptyState,
+  CatchField,
+  CatchIndexRow,
+  CatchNumberField,
+  CatchSection,
+  CatchSheet,
+  CatchStack,
+  CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
@@ -48,15 +58,15 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
           {salesMessageText(text)}
         </>}
         <CatchStack direction="row" gap={8} wrap>
-          {text === undefined ? null : <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />}
-          <CatchButton label="I sent it" size="sm"
+          {text === undefined ? null : <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" onPressed={() => void copy()} />}
+          <CatchButton label="I sent it"
             onPressed={controller.isSaving ? null : () => void controller.report(item, "sent")} />
         </CatchStack>
         <CatchField recipe="select" title="Didn't send it?" value={reason ?? ""}
           onChanged={(value) => setReason(value ? value as OutreachNotSentReason : null)}
           {...selectChoices([{value: "", label: "Pick why"}, ...(Object.entries(notSentLabels) as Array<[OutreachNotSentReason, string]>)
             .map(([value, label]) => ({value, label}))])} />
-        {reason ? <CatchButton label="Mark not sent" variant="secondary" size="sm"
+        {reason ? <CatchButton label="Mark not sent" variant="secondary"
           onPressed={controller.isSaving ? null : () => void controller.report(item, "not_sent", reason)} /> : null}
       </CatchStack>
     </CatchSection>
@@ -67,7 +77,7 @@ function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachCo
   const settle = (outcome: "sent" | "not_sent" | "send_again") =>
     controller.isSaving ? null : () => void controller.settle(item, outcome);
   const where = item.channel === "email" ? "Email" : `Instagram${item.instagramHandle ? ` @${item.instagramHandle}` : ""}`;
-  const when = item.leasedAt ? ` · handed out ${new Date(item.leasedAt).toLocaleString("en-US", {dateStyle: "medium", timeStyle: "short"})}` : "";
+  const when = item.leasedAt ? ` · handed out ${monthDayTime(item.leasedAt, readerTimeZone)}` : "";
   return (
     <CatchSection title={item.organizerName || "Host"} container="tile">
       <CatchStack gap={12}>
@@ -77,34 +87,29 @@ function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachCo
           The sender didn't report back, so it may have gone out. Look at the conversation before you choose. Nothing else goes
           to this host until you do.
         </CatchText>
-        <CatchButton label="It was sent" size="sm" onPressed={settle("sent")} />
-        <CatchButton label="It wasn't, send it again" variant="secondary" size="sm" onPressed={settle("send_again")} />
-        <CatchButton label="It wasn't, don't send it" variant="secondary" size="sm" onPressed={settle("not_sent")} />
+        <CatchButton label="It was sent" onPressed={settle("sent")} />
+        <CatchButton label="It wasn't, send it again" variant="secondary" onPressed={settle("send_again")} />
+        <CatchButton label="It wasn't, don't send it" variant="secondary" onPressed={settle("not_sent")} />
       </CatchStack>
     </CatchSection>
   );
 }
 
-function number(value: string): number {
-  return value.trim() === "" ? Number.NaN : Number(value);
-}
-
 function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachController; onClose: () => void}) {
   const current = controller.status.data?.policy;
   const [timeZone, setTimeZone] = useState(current?.timeZone ?? "Asia/Kolkata");
-  const [rampStartsOn, setRampStartsOn] = useState(current?.rampStartsOn ?? new Date().toISOString().slice(0, 10));
-  const [starting, setStarting] = useState(String(current?.startingDailyCap ?? ""));
-  const [weekly, setWeekly] = useState(String(current?.weeklyIncrease ?? ""));
-  const [maximum, setMaximum] = useState(String(current?.maximumDailyCap ?? ""));
-  const [followUp, setFollowUp] = useState(String(current?.followUpDays ?? ""));
+  const [rampStartsOn, setRampStartsOn] = useState<string | null>(current?.rampStartsOn ?? new Date().toISOString().slice(0, 10));
+  const [starting, setStarting] = useState(current?.startingDailyCap ?? null);
+  const [weekly, setWeekly] = useState(current?.weeklyIncrease ?? null);
+  const [maximum, setMaximum] = useState(current?.maximumDailyCap ?? null);
+  const [followUp, setFollowUp] = useState(current?.followUpDays ?? null);
   const [problem, setProblem] = useState("");
   const save = async () => {
-    const policy: SalesOutreachPolicy = {timeZone: timeZone.trim(), rampStartsOn, startingDailyCap: number(starting),
-      weeklyIncrease: number(weekly), maximumDailyCap: number(maximum), followUpDays: number(followUp)};
-    const counts = [policy.startingDailyCap, policy.weeklyIncrease, policy.maximumDailyCap, policy.followUpDays];
-    if (counts.some((value) => !Number.isInteger(value) || value < 0)) {
-      setProblem("Enter whole numbers of zero or more."); return;
+    if (!rampStartsOn || starting === null || weekly === null || maximum === null || followUp === null) {
+      setProblem("Fill in every date and number."); return;
     }
+    const policy: SalesOutreachPolicy = {timeZone: timeZone.trim(), rampStartsOn, startingDailyCap: starting,
+      weeklyIncrease: weekly, maximumDailyCap: maximum, followUpDays: followUp};
     if (policy.maximumDailyCap < policy.startingDailyCap) {
       setProblem("The most per day can't be lower than the starting limit."); return;
     }
@@ -119,11 +124,11 @@ function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachCo
           The limit counts new conversations a day. It starts low and rises each week up to the most per day.
         </CatchText>
         <CatchField recipe="input" title="Time zone" value={timeZone} onChanged={setTimeZone} inputHint="Asia/Kolkata" />
-        <CatchField recipe="input" title="Ramp starts on" keyboardType="date" value={rampStartsOn} onChanged={setRampStartsOn} />
-        <CatchField recipe="input" title="Starting limit per day" keyboardType="number" value={starting} onChanged={setStarting} />
-        <CatchField recipe="input" title="Added each week" keyboardType="number" value={weekly} onChanged={setWeekly} />
-        <CatchField recipe="input" title="Most per day" keyboardType="number" value={maximum} onChanged={setMaximum} />
-        <CatchField recipe="input" title="Days before a follow-up" keyboardType="number" value={followUp} onChanged={setFollowUp} />
+        <CatchDateField label="Ramp starts on" value={rampStartsOn} onChanged={setRampStartsOn} />
+        <CatchNumberField label="Starting limit per day" value={starting} onChanged={setStarting} />
+        <CatchNumberField label="Added each week" value={weekly} onChanged={setWeekly} />
+        <CatchNumberField label="Most per day" value={maximum} onChanged={setMaximum} />
+        <CatchNumberField label="Days before a follow-up" value={followUp} onChanged={setFollowUp} />
         {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
       </CatchStack>
     </CatchSheet>
@@ -214,7 +219,7 @@ export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachC
       <CatchSection title="In hand" {...(status.data ? {count: items.length} : {})} dividers="none"
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach…</CatchText> : null}
         {status.data ? <CatchText as="p" variant="body-small" tone="secondary" role="status">{outreachStatusLine(status.data)}</CatchText> : null}
         {held ? <CatchText as="p" variant="body-small" tone="secondary">{held}</CatchText> : null}
@@ -236,7 +241,7 @@ export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOut
     <>
       <CatchSection title="Outreach rules" container="tile">
         {status.isError ? <CatchEmptyState title="Outreach rules could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach rules…</CatchText> : null}
         {status.data ? <CatchStack gap={12}>
           <CatchIndexRow title="Daily outreach limits" titleVariant="body-small"

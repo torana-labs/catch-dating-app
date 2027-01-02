@@ -63,7 +63,10 @@ class OnboardingFlowState {
               entryMode: entryMode,
               eventRequirements: eventRequirements,
               completionReason: completionReason,
-              canGoBack: previousStep != null && !data.operationPending,
+              // A visit from elsewhere goes back there from its first step.
+              canGoBack:
+                  (previousStep != null || entryMode.profileCompletionOnly) &&
+                  !data.operationPending,
             )
           : null,
     );

@@ -1,8 +1,9 @@
+import {time} from "@catch/web-data/dates";
 import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {getProgramDriverTrip, type ProgramDriverTripCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeDriverTripCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
-import {programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {useProgrammeLinkRead} from "../controllers/useProgrammeLinkRead";
 
 export type DriverTripView = ProgramDriverTripCallableResponse;
@@ -40,7 +41,7 @@ export function ProgrammeDriverTripView({screen, refresh, refreshing, timezone}:
       title={screen.kind === "ready" ? copy.topBar(screen.view.programTitle) : null}>
       {(trip) => {
         const directions = driverDirectionsUrl(trip);
-        const kicker = [copy.trip(trip.tripId), trip.vehicleClassLabel, trip.plateDisplay]
+        const kicker = [trip.vehicleClassLabel, trip.plateDisplay]
           .filter((part): part is string => Boolean(part));
         const seats = trip.passengers.reduce((sum, party) => sum + party.passengers, 0);
         return (
@@ -52,7 +53,7 @@ export function ProgrammeDriverTripView({screen, refresh, refreshing, timezone}:
             <CatchSurface block="tile">
               {trip.pickupLabel ? (
                 <CatchIndexRow density="compact" icon="arrivals" title={copy.pickup(trip.pickupLabel)} wrap
-                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(programmeTime(trip.departedAtMillis, timezone))} />
+                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(time(trip.departedAtMillis, timezone))} />
               ) : null}
               {trip.destinationLabel ? (
                 <CatchIndexRow density="compact" icon="hotel" status={copy.status[trip.status]}

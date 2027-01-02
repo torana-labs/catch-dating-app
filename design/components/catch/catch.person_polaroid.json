@@ -69,20 +69,6 @@
         "tsType": "string"
       },
       {
-        "name": "mediaOverlay",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode"
-      },
-      {
-        "name": "accentColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "onTap",
         "type": "callback",
         "required": false,
@@ -102,7 +88,6 @@
       "photo",
       "fallback-artwork",
       "read-only",
-      "reactable",
       "long-copy",
       "text-scale"
     ],
@@ -110,10 +95,6 @@
       {
         "name": "media",
         "kind": "required-media-widget"
-      },
-      {
-        "name": "mediaOverlay",
-        "kind": "optional-overlay-widget"
       }
     ],
     "tokens": [

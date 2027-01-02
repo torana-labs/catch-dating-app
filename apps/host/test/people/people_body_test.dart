@@ -132,18 +132,23 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPeopleDesktopBody(
-        state: peopleState(),
-        person: personState(),
-        selectedContactId: 'rk',
-        onSearch: calls.searches.add,
-        onFilters: () => filters++,
-        onSelectPerson: calls.people.add,
-        onMessagePerson: () => calls.message++,
-        onAddTag: () => calls.tag++,
-        onLoadMore: () => calls.more++,
-        onRetry: () => calls.retry++,
-        onRetryPersonHistory: () {},
-        onRetryPerson: () => calls.retry++,
+        list: HostPeopleBody(
+          state: peopleState(),
+          selectedContactId: 'rk',
+          onSearch: calls.searches.add,
+          onFilters: () => filters++,
+          onOpenPerson: calls.people.add,
+          onLoadMore: () => calls.more++,
+          onRetry: () => calls.retry++,
+        ),
+        person: HostPersonBody(
+          state: personState(),
+          pane: true,
+          onMessage: () => calls.message++,
+          onEditTags: () => calls.tag++,
+          onRetry: () => calls.retry++,
+          onRetryHistory: () {},
+        ),
       ),
       size: peopleDesktop,
     );
@@ -158,16 +163,46 @@ void main() {
     expect(find.text('Notes and tags'), findsOneWidget);
     expect(find.text('Only your team sees these'), findsOneWidget);
     expect(find.textContaining('Trivia regular'), findsOneWidget);
-    expect(find.text('Add a tag'), findsOneWidget);
+    // The tags' row does both, so nothing else offers a tag.
+    expect(find.text('Add a tag'), findsNothing);
 
     await tester.tap(find.text('Filter'));
     expect(filters, 1);
     await tester.tap(find.text('Aanya Sharma'));
-    await tester.tap(find.text('Add a tag'));
+    await tester.ensureVisible(find.text('Edit tags'));
+    await tester.pump();
+    await tester.tap(find.text('Edit tags'));
     await tester.enterText(find.byType(EditableText), 'Kabir');
     expect(calls.people.single.contactId, 'as');
     expect(calls.tag, 1);
     expect(calls.searches, ['Kabir']);
+  });
+
+  testWidgets('a list with nobody in it does not ask to pick someone', (
+    tester,
+  ) async {
+    for (final (state, asks) in [
+      (peopleState(), findsOneWidget),
+      (const HostPeopleState(status: HostPeopleStatus.ready), findsNothing),
+      (const HostPeopleState(status: HostPeopleStatus.loading), findsNothing),
+    ]) {
+      await pumpPeopleBody(
+        tester,
+        HostPeopleDesktopBody(
+          list: HostPeopleBody(
+            state: state,
+            onSearch: (_) {},
+            onFilters: () {},
+            onOpenPerson: (_) {},
+            onLoadMore: () {},
+            onRetry: () {},
+          ),
+          person: null,
+        ),
+        size: peopleDesktop,
+      );
+      expect(find.text('Pick someone to see them here.'), asks);
+    }
   });
 
   testWidgets('a person on a phone stacks who they are, Message, the stats, '
@@ -176,14 +211,12 @@ void main() {
     var tag = 0;
     await pumpPeopleBody(
       tester,
-      CatchPageBody(
-        child: HostPersonBody(
-          state: personState(),
-          onMessage: () => message++,
-          onAddTag: () => tag++,
-          onRetryHistory: () {},
-          onRetry: () {},
-        ),
+      HostPersonBody(
+        state: personState(),
+        onMessage: () => message++,
+        onEditTags: () => tag++,
+        onRetryHistory: () {},
+        onRetry: () {},
       ),
     );
 
@@ -195,33 +228,35 @@ void main() {
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
     expect(find.textContaining('Booked'), findsOneWidget);
-    expect(find.textContaining('Came · '), findsNWidgets(4));
+    expect(find.textContaining(RegExp('^Came')), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
 
     await tester.tap(find.text('Message'));
-    await tester.tap(find.text('Add a tag'));
+    await tester.tap(find.text('Edit tags'));
     expect(message, 1);
     expect(tag, 1);
   });
 
   testWidgets('a person with no nights says so', (tester) async {
+    var tag = 0;
     await pumpPeopleBody(
       tester,
-      CatchPageBody(
-        child: HostPersonBody(
-          state: HostPersonState(
-            status: HostPersonStatus.ready,
-            detail: peopleDetail(events: const [], nights: 0, tags: const []),
-          ),
-          onMessage: () {},
-          onAddTag: () {},
-          onRetryHistory: () {},
-          onRetry: () {},
+      HostPersonBody(
+        state: HostPersonState(
+          status: HostPersonStatus.ready,
+          detail: peopleDetail(events: const [], nights: 0, tags: const []),
         ),
+        onMessage: () {},
+        onEditTags: () => tag++,
+        onRetryHistory: () {},
+        onRetry: () {},
       ),
     );
     expect(find.text('No events with you yet'), findsOneWidget);
     expect(find.text('No events yet.'), findsOneWidget);
+    // Without a tag there is no row to edit them in.
+    await tester.tap(find.text('Add a tag'));
+    expect(tag, 1);
     expect(find.text('never a no-show'), findsNothing);
   });
 }

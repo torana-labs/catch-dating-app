@@ -84,11 +84,11 @@ Widget _sheet(BuildContext context) {
         const CatchText('Section title', variant: CatchTextVariant.titleBar),
         Text(
           'Functional UI body, set in the platform font for controls and dense text.',
-          style: CatchTextStyles.bodyL(context),
+          style: CatchTextStyles.bodyInput(context),
         ),
         Text(
           'Readable prose, set in the platform font for bios and details.',
-          style: CatchTextStyles.bodyL(context),
+          style: CatchTextStyles.bodyInput(context),
         ),
         const SizedBox(height: CatchSpacing.s2),
         Text(
@@ -98,7 +98,7 @@ Widget _sheet(BuildContext context) {
             color: CatchTokens.of(context).primary,
           ),
         ),
-        Text('7/10 · ₹1,400', style: CatchTextStyles.numericMeta(context)),
+        Text('7/10 · ₹1,400', style: CatchTextStyles.meta(context)),
         Text('5.2 KM · 24 MIN', style: CatchTextStyles.mono(context)),
         const SizedBox(height: CatchSpacing.s6),
 

@@ -173,8 +173,7 @@ function EventGettingThere({place, mapImageUrl, onMapsClick}: {
       dividers="none"
       footer={(
         <CatchStack align="start">
-          <CatchButton href={place.mapsHref} label={copy.gettingThere.openMaps} leadingIcon="location" newTab onPressed={onMapsClick}
-            size="md" variant="secondary" />
+          <CatchButton href={place.mapsHref} label={copy.gettingThere.openMaps} leadingIcon="location" newTab onPressed={onMapsClick} variant="secondary" />
         </CatchStack>
       )}
       size="lg"
@@ -229,7 +228,7 @@ function EventMore({events, follow}: {events: EventPageView["more"]; follow: Eve
               <CatchText as="p" tone="secondary" variant="body-small">{copy.follow.body}</CatchText>
               {follow.followers ? <CatchText as="p" tone="secondary" variant="body-small">{follow.followers}</CatchText> : null}
             </CatchStack>
-            <CatchButton href={follow.href} label={copy.follow.action} semanticsLabel={follow.label} size="md" variant="secondary" />
+            <CatchButton href={follow.href} label={copy.follow.action} semanticsLabel={follow.label} variant="secondary" />
           </CatchStack>
         </CatchSurface>
       )}

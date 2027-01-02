@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_avatar_initials_surface.dart';
 import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
 import 'package:catch_ui/src/primitives/catch_notch_clipper.dart';
@@ -15,14 +16,9 @@ import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-/// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
-/// in green, [away] in yellow.
-enum CatchAvatarStatus { none, online, checkedIn, away }
-
-/// The system avatar sizes: xs 24, sm 28, md 40, lg 48, xl 64, xxl 104.
+/// The system avatar sizes: sm 28, md 40, lg 48, xl 64, xxl 104.
 /// From xl up the initials take the display voice.
 enum CatchAvatarSize {
-  xs(GeneratedCatchSizeTokens.avatarXs, CatchSpacing.s3),
   sm(GeneratedCatchSizeTokens.avatarSm, CatchSpacing.s3),
   md(GeneratedCatchSizeTokens.avatarMd, CatchSpacing.micro14),
   lg(GeneratedCatchSizeTokens.avatarLg, CatchSpacing.s4),
@@ -76,25 +72,19 @@ enum CatchAvatarColor {
   };
 }
 
-/// Canonical avatar for photos, initials and counts.
-/// Callers own names, image URLs and count copy. This component
-/// owns fallback selection, the clipping frame, ring and optional online dot.
-/// The dot and the edit mark sit in a gap cut out of the picture.
-class CatchAvatar extends StatelessWidget {
+/// Canonical avatar for photos and initials.
+/// Callers own names and image URLs. This component
+/// owns fallback selection, the clipping frame and the ring.
+/// The edit mark sits in a gap cut out of the picture.
+class CatchAvatar extends StatelessWidget with CatchRowLead {
   const CatchAvatar({
     super.key,
     required this.size,
     this.name = '',
     this.imageUrl,
-    this.initials,
     this.borderWidth = 0,
     this.borderColor,
-    this.status = CatchAvatarStatus.none,
-    this.obscured = false,
-    this.variant = CatchAvatarVariant.circle,
-  }) : _count = null,
-       countLabelBuilder = null,
-       ground = null,
+  }) : variant = CatchAvatarVariant.circle,
        imageBytes = null,
        onEdit = null,
        editLabel = null,
@@ -113,9 +103,7 @@ class CatchAvatar extends StatelessWidget {
     required CatchAvatarSize size,
     this.name = '',
     this.imageUrl,
-    this.initials,
     CatchAvatarColor? color,
-    this.status = CatchAvatarStatus.none,
     this.variant = CatchAvatarVariant.circle,
     this.imageBytes,
     this.onEdit,
@@ -127,64 +115,14 @@ class CatchAvatar extends StatelessWidget {
        size = size.extent,
        _system = (size: size, color: color ?? CatchAvatarColor.of(name)),
        borderWidth = 0,
-       borderColor = null,
-       obscured = false,
-       _count = null,
-       countLabelBuilder = null,
-       ground = null;
-
-  /// Initials on a palette ground (Website v2): the ground's fill and ink. At
-  /// sizes where the initials reach 24px they take the display voice.
-  const CatchAvatar.monogram({
-    super.key,
-    required this.size,
-    required CatchBandGround this.ground,
-    this.name = '',
-    this.initials,
-    this.borderWidth = 0,
-    this.borderColor,
-    this.variant = CatchAvatarVariant.circle,
-  }) : _count = null,
-       countLabelBuilder = null,
-       imageUrl = null,
-       imageBytes = null,
-       onEdit = null,
-       editLabel = null,
-       status = CatchAvatarStatus.none,
-       obscured = false,
-       _system = null;
-
-  /// A count bubble with caller-owned formatting, including localization.
-  const CatchAvatar.count({
-    super.key,
-    required this.size,
-    required int count,
-    required String Function(int) this.countLabelBuilder,
-    this.borderWidth = 0,
-    this.borderColor,
-  }) : _count = count,
-       name = '',
-       imageUrl = null,
-       imageBytes = null,
-       onEdit = null,
-       editLabel = null,
-       initials = null,
-       status = CatchAvatarStatus.none,
-       obscured = false,
-       variant = CatchAvatarVariant.circle,
-       ground = null,
-       _system = null;
+       borderColor = null;
 
   final double size;
   final String name;
   final String? imageUrl;
-  final String? initials;
   final double borderWidth;
   final Color? borderColor;
-  final CatchAvatarStatus status;
-  final bool obscured;
   final CatchAvatarVariant variant;
-  final String Function(int)? countLabelBuilder;
 
   /// A picked picture that is not uploaded yet.
   final Uint8List? imageBytes;
@@ -195,21 +133,20 @@ class CatchAvatar extends StatelessWidget {
   /// What a tap does, for assistive technology. Null draws a plain avatar.
   final String? editLabel;
 
-  /// The palette ground of a [CatchAvatar.monogram].
-  final CatchBandGround? ground;
-  final int? _count;
   final ({CatchAvatarSize size, CatchAvatarColor color})? _system;
+
+  @override
+  double? get leadExtent => size;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final innerSize = size - borderWidth * 2;
     final Widget content;
-    var obscuresContent = false;
     final system = _system;
     if (system != null) {
       final (fill, ink) = system.color.resolve(t);
-      final label = initials ?? catchAvatarInitialsOf(name);
+      final label = catchAvatarInitialsOf(name);
       final initialsLayer = ColoredBox(
         color: fill,
         child: label.isEmpty
@@ -241,69 +178,21 @@ class CatchAvatar extends StatelessWidget {
               url,
               errorBuilder: (context, _, _) => initialsLayer,
             );
-    } else if (ground case final ground?) {
-      final label = initials ?? catchAvatarInitialsOf(name);
-      content = ColoredBox(
-        color: ground.fillColor,
-        child: label.isEmpty
-            ? null
-            : CatchAvatarViewport.label(
-                size: innerSize,
-                child: Text(
-                  label,
-                  style: CatchTextStyles.avatarMonogram(
-                    context,
-                    size: innerSize * CatchLayout.personAvatarInitialsScale,
-                    color: ground.inkColor,
-                  ),
-                ),
-              ),
-      );
-    } else if (_count != null) {
-      content = ColoredBox(
-        color: t.raised,
-        child: CatchAvatarViewport.label(
-          size: innerSize,
-          child: Text(
-            countLabelBuilder!(_count),
-            style: CatchTextStyles.avatarCount(
-              context,
-              size: innerSize * CatchLayout.avatarCountFontScale,
-              color: t.ink2,
-            ),
-          ),
-        ),
-      );
     } else if (imageUrl != null && imageUrl!.isNotEmpty) {
       content = CatchNetworkImage(
         imageUrl!,
-        errorBuilder: (context, _, _) => CatchAvatarInitialsSurface(
-          name: name,
-          initials: initials,
-          size: innerSize,
-        ),
+        errorBuilder: (context, _, _) =>
+            CatchAvatarInitialsSurface(name: name, size: innerSize),
       );
-      obscuresContent = obscured;
     } else {
-      content = CatchAvatarInitialsSurface(
-        name: name,
-        initials: initials,
-        size: innerSize,
-      );
-      obscuresContent = obscured;
+      content = CatchAvatarInitialsSurface(name: name, size: innerSize);
     }
 
-    Widget avatar = obscuresContent
-        ? CatchAvatarViewport.obscured(
-            size: innerSize,
-            variant: variant,
-            child: content,
-          )
-        : CatchAvatarViewport(
-            size: innerSize,
-            variant: variant,
-            child: content,
-          );
+    Widget avatar = CatchAvatarViewport(
+      size: innerSize,
+      variant: variant,
+      child: content,
+    );
     // While its page loads a picture is one round shape in its full size. Left
     // to the skeleton, only the initials in it would show.
     avatar = Skeleton.leaf(child: avatar);
@@ -312,12 +201,7 @@ class CatchAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          shape: variant == CatchAvatarVariant.circle
-              ? BoxShape.circle
-              : BoxShape.rectangle,
-          borderRadius: variant == CatchAvatarVariant.square
-              ? BorderRadius.circular(CatchRadius.md)
-              : null,
+          shape: BoxShape.circle,
           color: borderColor ?? Colors.transparent,
         ),
         padding: EdgeInsets.all(borderWidth),
@@ -377,44 +261,11 @@ class CatchAvatar extends StatelessWidget {
         ),
       );
     }
-    if (status == CatchAvatarStatus.none) return avatar;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        children: [
-          ClipPath(
-            clipper: const CatchNotchClipper(_statusNotch),
-            child: avatar,
-          ),
-          Positioned(
-            right: _gap,
-            bottom: _gap,
-            child: Container(
-              width: CatchLayout.avatarStatusDotExtent - _gap * 2,
-              height: CatchLayout.avatarStatusDotExtent - _gap * 2,
-              decoration: BoxDecoration(
-                color: status == CatchAvatarStatus.away
-                    ? t.formatGames
-                    : t.success,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return avatar;
   }
 
-  /// Between the picture and a mark on it.
+  /// Between the picture and the mark on it.
   static const double _gap = CatchStroke.underline;
-
-  static Rect _statusNotch(Size size) => Rect.fromLTWH(
-    size.width - CatchLayout.avatarStatusDotExtent,
-    size.height - CatchLayout.avatarStatusDotExtent,
-    CatchLayout.avatarStatusDotExtent,
-    CatchLayout.avatarStatusDotExtent,
-  );
 
   static Rect _editNotch(Size size) => Rect.fromLTWH(
     size.width +

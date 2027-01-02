@@ -1,11 +1,12 @@
-import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'rehearsal_controller.g.dart';
@@ -21,6 +22,9 @@ HostRehearsalState hostRehearsalController(Ref ref, String sessionId) {
   final rehearsal = value.value;
   if (rehearsal == null) {
     return switch (value) {
+      // It was removed, or never was: nothing broke.
+      CatchAsyncState(error: DocumentNotFoundException()) =>
+        const HostRehearsalState(status: HostRehearsalStatus.missing),
       CatchAsyncState(:final error?) => HostRehearsalState(
         status: HostRehearsalStatus.error,
         error: error,
@@ -53,11 +57,11 @@ HostRehearsalState hostRehearsalController(Ref ref, String sessionId) {
       for (final (index, step) in runOfShow.indexed)
         HostRehearsalStep(
           step: step,
-          progress: ended || (started && index < session.activeStepIndex)
-              ? HostEventStepProgress.done
+          status: ended || (started && index < session.activeStepIndex)
+              ? CatchSectionStepStatus.done
               : index == (started ? session.activeStepIndex : 0)
-              ? HostEventStepProgress.now
-              : HostEventStepProgress.next,
+              ? CatchSectionStepStatus.current
+              : CatchSectionStepStatus.next,
         ),
     ]),
   );

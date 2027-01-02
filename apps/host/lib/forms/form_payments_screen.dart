@@ -1,15 +1,12 @@
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_sheet.dart';
 import 'package:catch_host_app/forms/form_payments_body.dart';
-import 'package:catch_host_app/forms/form_payments_state.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -51,39 +48,17 @@ class _HostFormPaymentsScreenState
       _filter,
     );
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final title = catchAsyncStateFromAsyncValue(
+    final form = catchAsyncStateFromAsyncValue(
       ref.watch(
         hostFormEditorControllerProvider(widget.organizerId, widget.formId),
       ),
-    ).value?.editor.definition.title;
-    final page = value.value;
-    final state = HostFormPaymentsViewState(
-      filter: _filter,
-      items: page?.items ?? const [],
-      loading: page == null,
-      refreshing: value.isRefreshing,
-      hasMore: page?.hasMore ?? false,
-      loadingMore: page?.loadingMore ?? false,
-      loadMoreError: page?.loadMoreError,
     );
-    final body = value.hasError && page == null
-        ? CatchLocalizedErrorState(
-            value.error!,
-            context: AppErrorContext.forms,
-            onRetry: () => ref.invalidate(provider),
-          )
-        : HostFormPaymentsBody(
-            state: state,
-            onFilter: (filter) => setState(() => _filter = filter),
-            onOpen: _open,
-            onLoadMore: () => ref.read(provider.notifier).loadMore(),
-          );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostFormPaymentsTitle,
-          kicker: title,
+          kicker: form.value?.editor.definition.title,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             CatchIconAction.toolbar(
@@ -94,29 +69,31 @@ class _HostFormPaymentsScreenState
             ),
           ],
         ),
-        body: body,
+        body: HostFormPaymentsBody(
+          data: switch (value.value) {
+            final page? when !hostFormIsGone(form) => CatchData.ready(page),
+            _ => hostFormUnread(
+              context,
+              hostFormIsGone(form) ? form : value,
+              failed: l10n.hostFormPaymentsLoadFailed,
+              onRetry: () => ref.invalidate(provider),
+            ),
+          },
+          filter: _filter,
+          onFilter: (filter) => setState(() => _filter = filter),
+          onOpen: _open,
+          onLoadMore: () => ref.read(provider.notifier).loadMore(),
+        ),
       ),
     );
   }
 
   Future<void> _open(HostFormPaymentRecord payment) async {
-    final responseId = await showCatchBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => HostFormPaymentSheet(
-        payment: payment,
-        onOpenResponse: payment.responseId == null
-            ? null
-            : () => Navigator.of(sheetContext).pop(payment.responseId),
-        onCopy: (text) async {
-          await ref.read(clipboardControllerProvider).copyText(text);
-          if (sheetContext.mounted) {
-            showCatchNotice(
-              sheetContext,
-              sheetContext.l10n.hostOnboardingDoneCopied,
-            );
-          }
-        },
-      ),
+    final responseId = await showHostFormPayment(
+      context,
+      payment,
+      copyText: ref.read(clipboardControllerProvider).copyText,
+      opensResponse: true,
     );
     if (responseId == null || !mounted) return;
     await context.pushNamed(

@@ -27,13 +27,12 @@
     "ToggleChip",
     "SelectableChip"
   ],
-  "summary": "Canonical compact-label primitive for parent-owned choices, filters and removable values behind explicit named constructors.",
+  "summary": "Small round labels you tap to filter a list or to pick several, and removable values, behind named constructors.",
   "dart": {
     "symbol": "CatchChip",
     "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
     "constructors": [
       "CatchChip.selectable",
-      "CatchChip.choice",
       "CatchChip.removable",
       "CatchChip.filter"
     ]
@@ -51,10 +50,7 @@
         "choice",
         "dot",
         "colour-when-selected",
-        "input",
-        "link",
         "tag",
-        "sizes",
         "on-tile",
         "on-colour",
         "recipes",
@@ -65,14 +61,7 @@
           "states": [
             "selectable-resting",
             "selectable-selected",
-            "selectable-disabled",
-            "selectable-accented",
-            "selectable-with-leading",
-            "removable",
-            "truncated",
-            "choice-single",
-            "choice-multiple",
-            "choice-disabled"
+            "truncated"
           ],
           "drawnBy": "recipes"
         },
@@ -90,12 +79,6 @@
         },
         {
           "states": [
-            "choice-sm"
-          ],
-          "drawnBy": "sizes"
-        },
-        {
-          "states": [
             "choice-count"
           ],
           "drawnBy": "on-tile"
@@ -105,10 +88,17 @@
             "selectable-focused"
           ],
           "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
+            "selectable-disabled",
+            "removable"
+          ],
+          "reason": "Apps only: no web page draws a chip that is removed, colored by activity, turned off while selectable, or led by an icon."
         }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps the tag, selectable, choice and removable looks for the callers that use them; the apps have no tag, because words that only say something are text or a badge."
+    "notes": "Without a recipe the system Chip (kind filter, choice or tag; dot, colourWhenSelected, count), ground-aware like the system's. The recipe prop keeps the tag, selectable and choice looks for the callers that use them; the apps have no tag, because words that only say something are text or a badge."
   },
   "design": {
     "figma": {
@@ -150,7 +140,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Selectable, removable, filter, and choice when it has no dot."
+        "notes": "Filter only. Apps only: no web page sets it."
       },
       {
         "name": "onChanged",
@@ -158,7 +148,7 @@
         "required": false,
         "dartType": "ValueChanged<bool>?",
         "tsType": "(value: boolean) => void",
-        "notes": "Required only by CatchChip.selectable; state remains parent-owned."
+        "notes": "CatchChip.selectable; null locks the chip as it is. State remains parent-owned."
       },
       {
         "name": "onRemove",
@@ -166,49 +156,26 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Required only by CatchChip.removable; the whole chip is the removal action."
-      },
-      {
-        "name": "enabled",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "semanticsLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
+        "notes": "CatchChip.removable; the whole chip is the removal action, and null locks it. Apps only: no web page sets it."
       },
       {
         "name": "mode",
         "type": "enum",
-        "dartType": "CatchChipMode?",
-        "tsType": "CatchChipMode",
+        "tsType": "\"single\" | \"multiple\"",
         "required": false,
         "values": [
           "single",
           "multiple"
         ],
-        "notes": "Required by choice; checked semantics include exclusivity only for single choice."
+        "notes": "Web only: the choice recipe takes one or several."
       },
       {
         "name": "onPressed",
         "type": "callback",
-        "dartType": "VoidCallback?",
         "tsType": "() => void",
         "required": false,
-        "notes": "Required nullable action for choice; null disables both pointer and semantic activation."
+        "notes": "Web only: the system chip and the choice recipe; null disables the chip. In the apps CatchChip.filter does one thing with it.",
+        "dartType": "VoidCallback?"
       },
       {
         "name": "dot",
@@ -223,36 +190,22 @@
           "courts",
           "nightsOut"
         ],
-        "notes": "CatchChip.choice: a format colour before the label."
+        "notes": "CatchChip.selectable: a format color before the label."
       },
       {
         "name": "colourWhenSelected",
         "type": "bool",
         "required": false,
-        "dartType": "bool",
         "tsType": "boolean",
         "default": false,
-        "notes": "CatchChip.choice: a selected chip fills with the dot's colour, and a check in the chip's ink takes the dot's place at the same width."
-      },
-      {
-        "name": "size",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchChipSize",
-        "tsType": "CatchChipSize",
-        "values": [
-          "md",
-          "sm"
-        ],
-        "default": "md",
-        "notes": "CatchChip.choice and filter: sm is the 32 px chip."
+        "notes": "Web only: in the apps a chip with a dot always fills with the dot's color, and a check takes the dot's place at the same width."
       },
       {
         "name": "count",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "notes": "CatchChip.choice and CatchChip.selectable: a muted number after the label.",
+        "notes": "CatchChip.selectable: a muted number after the label.",
         "tsType": "number"
       }
     ],
@@ -261,23 +214,18 @@
       "selectable-selected",
       "selectable-disabled",
       "selectable-focused",
-      "selectable-accented",
-      "selectable-with-leading",
       "removable",
       "truncated",
-      "choice-single",
-      "choice-multiple",
-      "choice-disabled",
       "choice-dot",
       "choice-colour",
-      "choice-sm",
       "choice-count",
       "filter"
     ],
     "slots": [
       {
         "name": "leading",
-        "kind": "optional-leading-widget"
+        "kind": "optional-leading-widget",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "tokens": [
@@ -326,12 +274,9 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Choose selectable, choice, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
-      "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
-      "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
-      "Use OptionCard when each choice needs explanatory copy.",
-      "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or a selection sheet when they do not.",
-      "CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
+      "R7 in docs/ui_rules.md says when a chip is right and which control does the rest.",
+      "Selected chips use a solid fill and inverse ink, with no tick and no shadow. Selection state is always parent-owned.",
+      "CatchChip.filter is a plain action chip with no selected state, such as Add a tag."
     ]
   },
   "governance": {
@@ -359,7 +304,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     }
   ],
   "system": {

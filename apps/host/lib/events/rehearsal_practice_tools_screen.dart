@@ -4,6 +4,7 @@ import 'package:catch_host_app/events/rehearsal_late_join_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/events/rehearsal_practice_actions.dart';
+import 'package:catch_host_app/events/widgets/host_awaited_body.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_groups_section.dart';
@@ -22,9 +23,8 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -57,6 +57,7 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final read = ref.watch(eventRehearsalProvider(sessionId));
     final rehearsal = catchAsyncStateFromAsyncValue(read).value;
+    final gone = read.error is DocumentNotFoundException;
     final staff = rehearsal?.staffReview;
     final role = staff == null
         ? null
@@ -89,20 +90,24 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
           title: l10n.hostEventsRehearsalPracticeTools,
         ),
         body: rehearsal == null
-            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
-            : CatchPageBody.screen(
-                child: CatchStack(
-                  gap: CatchStackGap.section,
-                  children: hostRehearsalPracticeTools(
-                    rehearsal,
-                    role: role,
-                    busy: busy,
-                    failures: failures,
-                    actions: actions,
-                    onLateJoiner: (actorId) => ref
-                        .read(hostRehearsalLateJoinActionsProvider)
-                        .open(context, sessionId: sessionId, actorId: actorId),
-                  ),
+            ? HostAwaitedBody(
+                error: gone ? null : read.error,
+                missing: gone,
+                onRetry: () =>
+                    ref.invalidate(eventRehearsalProvider(sessionId)),
+                failed: l10n.hostEventsRehearsalErrorTitle,
+                gone: l10n.hostEventsRehearsalGone,
+              )
+            : CatchPageBody.sections(
+                hostRehearsalPracticeTools(
+                  rehearsal,
+                  role: role,
+                  busy: busy,
+                  failures: failures,
+                  actions: actions,
+                  onLateJoiner: (actorId) => ref
+                      .read(hostRehearsalLateJoinActionsProvider)
+                      .open(context, sessionId: sessionId, actorId: actorId),
                 ),
               ),
       ),
@@ -198,10 +203,8 @@ List<Widget> hostRehearsalPracticeTools(
     ),
     EventRehearsalSetupSection(
       session: session,
-      isLoading: busy,
+      onSave: actions.saveSetup,
       error: failures[EventRehearsalController.setupMutation],
-      onSave: (setup, scenario, actorCount) =>
-          actions.saveSetup(session, setup, scenario, actorCount),
     ),
     EventRehearsalRosterSection(rehearsal: rehearsal),
     EventRehearsalRecapSection(

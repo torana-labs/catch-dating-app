@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/companion_people_row.dart';
-import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_step.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_countdown_indicator.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_clock_mixin.dart';
@@ -96,7 +96,6 @@ class _EventSuccessAttendeeRevealSurfaceState
         title: next,
         body: l10n.companionRevealTogether,
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             EventSuccessCountdownIndicator(
               seconds: seconds,
@@ -152,22 +151,26 @@ class _EventSuccessAttendeeRevealSurfaceState
                     l10n.eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
               ),
         body: widget.peersLoading
-            ? l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames
+            ? null
             : companionGameOpponents(l10n, game, profilesByUid),
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             CatchText(
               eventSuccessRevealCompatibilityExplanation(game.compatibility),
             ),
-            if (!widget.peersLoading)
-              for (final earlier in games.skip(1))
-                CompanionScheduleRow.game(
-                  event: widget.event,
-                  slot: earlier,
-                  profilesByUid: profilesByUid,
-                  l10n: l10n,
-                ),
+            if (!widget.peersLoading && games.length > 1)
+              CatchTimelineList(
+                steps: [
+                  for (final earlier in games.skip(1))
+                    CompanionScheduleStep.game(
+                      l10n,
+                      event: widget.event,
+                      slot: earlier,
+                      profilesByUid: profilesByUid,
+                      now: now,
+                    ),
+                ],
+              ),
           ],
         ),
       );
@@ -209,19 +212,24 @@ class _EventSuccessAttendeeRevealSurfaceState
       body: eventSuccessRevealCompatibilityExplanation(group.compatibility),
       privacyLine: privacyLine,
       child: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           CompanionPeopleRow(
             loading: widget.peersLoading,
             profiles: [for (final uid in group.peerUids) ?profilesByUid[uid]],
           ),
-          if (!widget.peersLoading)
-            for (final earlier in groups.skip(1))
-              CompanionScheduleRow.group(
-                event: widget.event,
-                slot: earlier,
-                profilesByUid: profilesByUid,
-              ),
+          if (!widget.peersLoading && groups.length > 1)
+            CatchTimelineList(
+              steps: [
+                for (final earlier in groups.skip(1))
+                  CompanionScheduleStep.group(
+                    l10n,
+                    event: widget.event,
+                    slot: earlier,
+                    profilesByUid: profilesByUid,
+                    now: now,
+                  ),
+              ],
+            ),
         ],
       ),
     );

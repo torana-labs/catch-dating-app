@@ -30,13 +30,10 @@ import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +60,9 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _guestJoinedFilterResetQueued = false;
   ExploreFailures _failures = const ExploreFailures();
+
+  /// The list that [ExploreFailures.more] is about.
+  ExploreDiscoveryWindowRequest? _moreFailedFor;
   final Set<String> _loggedCrossPathsImpressions = <String>{};
   late final AppLifecycleListener _appReturn;
 
@@ -147,11 +147,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final body = ExploreBody(
       state: state,
       onRetry: () => _retry(feedState.error, city),
-      failures: _failures,
+      // What failed on one list is not said of the next.
+      failures:
+          _failures.more == null ||
+              feedState.value?.windowRequest == _moreFailedFor
+          ? _failures
+          : const ExploreFailures(),
       now: now,
       onQueryChanged: setQuery,
       filterCount: filterButton.activeCount,
       onFilter: _openFilters,
+      onOpenLocationSettings: _openLocationSettings,
       onFormatSelected: (format) =>
           ref.read(exploreFiltersProvider.notifier).setFormat(format),
       onTimeSelected: (filter) =>
@@ -201,12 +207,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               title: l10n.exploreTitle,
               search: expanded
                   ? CatchTopBarSearch(
-                      copy: catchSearchFieldCopy(l10n),
-                      contract: CatchContractConstraints
-                          .exploreSearchCallablePayloadQuery,
                       value: query,
                       placeholder: l10n.exploreSearchPlaceholder,
-                      tooltip: l10n.exploreSearchPlaceholder,
                       onChanged: setQuery,
                     )
                   : null,
@@ -430,13 +432,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           .loadNext();
     } on Object catch (error) {
       if (!mounted) return;
-      setState(() => _failures = ExploreFailures(more: error));
+      setState(() {
+        _failures = ExploreFailures(more: error);
+        _moreFailedFor = request;
+      });
     }
   }
 
   /// The Filters sheet: distance, followed organisers, rating, activity and
   /// area, with a live count of what they leave.
   void _openFilters() {
+    setState(() => _failures = const ExploreFailures());
     DeviceLocationFailure? locationFailure;
     unawaited(
       showCatchBottomSheet<void>(
@@ -474,7 +480,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   if (sheetContext.mounted) {
                     setSheetState(() => locationFailure = failure);
                   } else if (failure != null && mounted) {
-                    _showLocationFailure(failure);
+                    // Where the sheet that asked is gone, the page says it.
+                    setState(
+                      () => _failures = ExploreFailures(location: failure),
+                    );
                   }
                 },
                 locationFailure: locationFailure,
@@ -501,23 +510,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
-  /// Where the sheet that asked is gone, the page says it.
-  void _showLocationFailure(DeviceLocationFailure failure) {
-    final l10n = context.l10n;
-    final canOpenSettings = exploreLocationNeedsSettings(failure);
-    showCatchNotice(
-      context,
-      exploreLocationFailureMessage(l10n, failure),
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings ? _openLocationSettings : null,
-    );
+  void _openLocationSettings() {
+    unawaited(ref.read(deviceLocationProvider.notifier).openRecoverySettings());
+    setState(() => _failures = const ExploreFailures());
   }
-
-  void _openLocationSettings() => unawaited(
-    ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-  );
 
   void _scheduleGuestJoinedFilterReset() {
     if (_guestJoinedFilterResetQueued) return;

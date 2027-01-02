@@ -36,15 +36,15 @@ class HostMembershipPlanRow extends StatelessWidget {
         CatchBadgeTone.neutral,
       ),
     };
-    return CatchIndexRow(
+    return CatchLinkRow(
       key: ValueKey<String>('host-membership-plan-${plan.id}'),
       title: plan.name,
-      subtitle: l10n.hostOrganizerMembershipMembers(
+      support: l10n.hostOrganizerMembershipMembers(
         count: plan.activeMemberCount,
       ),
       badge: CatchIndexRowBadge(label: label, tone: tone),
+      value: price,
       onTap: onTap,
-      end: CatchRowEnd.value(price),
     );
   }
 }

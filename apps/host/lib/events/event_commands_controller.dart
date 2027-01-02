@@ -8,6 +8,7 @@ import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,9 +21,11 @@ part 'event_commands_controller.g.dart';
 class HostEventCommands extends _$HostEventCommands {
   static final savePlanMutation = Mutation<void>();
   static final guestOptionsMutation = Mutation<void>();
-  static final publicationMutation = Mutation<void>();
   static final attendanceMutation = Mutation<void>();
   static final defaultsMutation = Mutation<void>();
+
+  /// One line of guest option changes for each event.
+  final _guestOptions = <String, WritesInTurn<void>>{};
 
   @override
   void build() {}
@@ -54,19 +57,28 @@ class HostEventCommands extends _$HostEventCommands {
   }
 
   /// Saves what guests get from the event by itself, apart from the plan:
-  /// it can change after guests have booked.
+  /// it can change after guests have booked. A change made while one is on its
+  /// way waits for it, and holds what that one set.
   Future<void> saveGuestOptions({
     required String eventId,
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
   }) async {
     requireSignedInUid(ref, action: 'change what guests get');
-    await ref
-        .read(eventSuccessRepositoryProvider)
-        .saveGuestOptions(
-          eventId: eventId,
-          messages: messages,
-          guestPhotos: guestPhotos,
+    await _guestOptions
+        .putIfAbsent(eventId, WritesInTurn<void>.new)
+        .run(
+          () => ref
+              .read(eventSuccessRepositoryProvider)
+              .saveGuestOptions(
+                eventId: eventId,
+                messages: messages,
+                guestPhotos: guestPhotos,
+              ),
+          action: (
+            ([for (final message in messages) message.name]..sort()).join(' '),
+            guestPhotos,
+          ),
         );
   }
 

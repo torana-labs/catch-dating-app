@@ -10,19 +10,14 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.actionSpinnerExtent,
-          color: Colors.blue,
-        ),
-      ),
+      _wrap(const CatchLoadingIndicator.inline(color: Colors.blue)),
     );
     final glyph = tester.widget<Icon>(find.byIcon(CatchIcons.loading));
-    expect(glyph.size, CatchFieldTokens.actionSpinnerExtent);
+    expect(glyph.size, CatchFieldTokens.spinnerExtent);
     expect(glyph.color, Colors.blue);
     expect(
       tester.getSize(find.byType(CatchLoadingIndicator)),
-      const Size.square(CatchFieldTokens.actionSpinnerExtent),
+      const Size.square(CatchFieldTokens.spinnerExtent),
     );
     final rotation = tester.widget<RotationTransition>(
       find.byKey(const ValueKey('catch-field-spinner')),

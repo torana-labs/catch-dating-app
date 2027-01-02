@@ -1,9 +1,13 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/app_offline_status.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Draws a capture as the app is while the phone is offline.
+final captureOfflineProvider = Provider<bool>((_) => false);
 
 /// What the app root (`AppRouterRoot`) draws around every screen: the notices,
 /// and the band that says some of a screen did not load when the screen itself
@@ -19,19 +23,16 @@ class CaptureAppFrame extends ConsumerWidget {
     return CatchNoticeOverlay(
       child: CatchBannerStatusScope(
         statuses: [
-          if (isIncomplete)
+          if (ref.watch(captureOfflineProvider))
+            appOfflineStatus(context.l10n)
+          else if (isIncomplete)
             CatchBannerStatus(
               id: 'load.incomplete',
               label: context.l10n.sharedIncompleteTitle,
-              message: context.l10n.sharedIncompleteBody,
-              actions: [
-                CatchNoticeAction(
-                  label: context.l10n.sharedActionTryAgain,
-                  onPressed: ref
-                      .read(unexplainedFailuresProvider.notifier)
-                      .retry,
-                ),
-              ],
+              action: CatchNoticeAction(
+                label: context.l10n.sharedActionTryAgain,
+                onPressed: ref.read(unexplainedFailuresProvider.notifier).retry,
+              ),
             ),
         ],
         child: child,

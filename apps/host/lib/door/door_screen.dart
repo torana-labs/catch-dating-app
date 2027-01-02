@@ -18,13 +18,13 @@ import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
-    show HostManualAttendeeSheet, HostRuntimeClaimList;
+    show HostManualAttendeeSheet;
+import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -109,31 +109,33 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   /// What last did not go through, shown where it happened.
   DoorFailure? _failure;
 
-  /// The guest whose claim review is on its way.
-  String? _reviewingClaim;
+  /// The guests whose claim reviews are on their way, one after another.
+  final _reviewingClaims = <String>{};
+  final _claimReviews = WritesInTurn<void>();
 
   Future<void> _reviewClaim(
     EventRuntimeClaimRequest claim,
     EventRuntimeClaimDecision decision, {
     String? attendeeId,
   }) async {
-    if (_reviewingClaim != null) return;
+    if (_reviewingClaims.contains(claim.uid)) return;
     final l10n = context.l10n;
     setState(() {
-      _reviewingClaim = claim.uid;
+      _reviewingClaims.add(claim.uid);
       _failure = null;
     });
     try {
-      await DoorSession.reviewClaimMutation.run(
-        ref,
-        (tx) => tx
-            .get(doorSessionProvider(widget.eventId).notifier)
-            .reviewClaim(
-              uid: claim.uid,
-              decision: decision,
-              attendeeId: attendeeId,
-            ),
-      );
+      await DoorSession.reviewClaimMutation.run(ref, (tx) {
+        final session = tx.get(doorSessionProvider(widget.eventId).notifier);
+        return _claimReviews.run(
+          () => session.reviewClaim(
+            uid: claim.uid,
+            decision: decision,
+            attendeeId: attendeeId,
+          ),
+          action: claim.uid,
+        );
+      });
       if (!mounted) return;
       showCatchNotice(
         context,
@@ -144,7 +146,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     } on Object catch (error) {
       if (mounted) setState(() => _failure = (error: error, attendeeId: null));
     } finally {
-      if (mounted) setState(() => _reviewingClaim = null);
+      if (mounted) setState(() => _reviewingClaims.remove(claim.uid));
     }
   }
 
@@ -190,7 +192,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
         : const <EventRuntimeClaimRequest>[];
     final claims = pendingClaims.isEmpty
         ? null
-        : HostRuntimeClaimList(
+        : HostRuntimeClaimSection(
             key: const ValueKey<String>('door-claims'),
             claims: pendingClaims,
             attendees:
@@ -198,7 +200,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
                   ref.watch(watchEventAttendeesProvider(widget.eventId)),
                 ).value ??
                 const <EventAttendee>[],
-            pendingUid: _reviewingClaim,
+            pendingUids: _reviewingClaims,
             onApprove: (claim, attendeeId) => unawaited(
               _reviewClaim(
                 claim,
@@ -217,36 +219,28 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     final format = event == null
         ? null
         : catchFormatForActivity(event.eventFormat.activityKind);
-    final Widget body = state.status == DoorStatus.error
-        ? CatchLocalizedErrorState(
-            state.error!,
-            context: AppErrorContext.event,
-            onRetry: () => ref
-                .read(hostDoorReadActionsProvider)
-                .retryDoorReads(widget.eventId, manage: access.manage),
-          )
-        : DoorBody(
-            state: state,
-            format: format,
-            onFilter: _session.setFilter,
-            onSearch: _session.setQuery,
-            onLabel: _session.setLabel,
-            onGuestAction: (guest) =>
-                unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
-            onScan: _openScanner,
-            onOpenGuest: access.checkIn
-                ? (guest) => unawaited(_openGuest(guest, event))
-                : null,
-            onHideDone: _session.letGo,
-            failure: _failure,
-            onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
-            onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
-            onRetryReads: () => ref
-                .read(hostDoorReadActionsProvider)
-                .retryDoorReads(widget.eventId, manage: access.manage),
-            claims: claims,
-            access: access,
-          );
+    final body = DoorBody(
+      state: state,
+      format: format,
+      onFilter: _session.setFilter,
+      onSearch: _session.setQuery,
+      onLabel: _session.setLabel,
+      onGuestAction: (guest) =>
+          unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
+      onScan: _openScanner,
+      onOpenGuest: access.checkIn
+          ? (guest) => unawaited(_openGuest(guest, event))
+          : null,
+      onHideDone: _session.letGo,
+      failure: _failure,
+      onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
+      onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
+      onRetryReads: () => ref
+          .read(hostDoorReadActionsProvider)
+          .retryDoorReads(widget.eventId, manage: access.manage),
+      claims: claims,
+      access: access,
+    );
     final scan = access.checkIn
         ? CatchDockAction(
             label: l10n.doorScanTicket,
@@ -266,7 +260,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       title: event?.title ?? l10n.doorTitle,
       kicker: event == null
           ? null
-          : l10n.doorKicker(time: EventFormatters.time(event.startTime)),
+          : l10n.doorKicker(time: EventFormatters.time(event.localStartTime)),
       back: CatchTopBarBack(
         label: l10n.doorBack,
         onPressed: () => hostWorkspaceBack(
@@ -293,18 +287,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: format,
-      // When the door shows panes, they scroll on their own. Asked inside the
-      // root, which is what knows how wide the page is.
-      child: Builder(
-        builder: (context) => DoorBody.panesFor(context, state.status)
-            ? CatchScreen.fixed(
-                key: key,
-                topBar: topBar,
-                body: body,
-                dock: dock,
-              )
-            : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
-      ),
+      child: CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
     );
   }
 

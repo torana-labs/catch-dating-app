@@ -1,4 +1,5 @@
-import {CatchButton, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
+import {monthDayYear, shortWeekday} from "@catch/web-data/dates";
+import {CatchButton, CatchDateField, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import type {WalkthroughHours} from "../../../shared/api/walkthroughsApi";
 import {durationLabel, hoursProblem, timeChoices, weekdayLabels, withSaved} from "../model/walkthroughHours";
@@ -10,8 +11,8 @@ const leads = [0, 60, 120, 240, 1440, 2880];
 const horizons = [7, 14, 21, 28];
 const weekdays = [1, 2, 3, 4, 5, 6, 7];
 
-const dateLabel = (date: string) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", year: "numeric",
-  timeZone: "UTC"}).format(new Date(`${date}T00:00:00.000Z`));
+/** "Sat 12 Dec 2026" from a calendar day. */
+const dateLabel = (date: string) => `${shortWeekday(date, "UTC")} ${monthDayYear(date, "UTC")}`;
 
 function NumberChoice({title, value, choices, label, onChanged}: {
   title: string; value: number; choices: readonly number[]; label: (value: number) => string; onChanged: (value: number) => void;
@@ -38,7 +39,7 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
   const [hours, setHours] = useState(saved);
   // The copy these edits started from: a save made after someone else's is refused, not merged.
   const [revision] = useState(savedRevision);
-  const [closedDate, setClosedDate] = useState("");
+  const [closedDate, setClosedDate] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const change = (patch: Partial<WalkthroughHours>) => { setHours((current) => ({...current, ...patch})); setProblem(null); };
   const changeWindow = (index: number, patch: Partial<Window>) => change({
@@ -71,13 +72,13 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
                   </CatchStack>
                 </CatchStack>
                 <CatchStack direction="row">
-                  <CatchButton label="Remove" semanticsLabel={`Remove ${name} ${window.start} to ${window.end}`} variant="secondary" size="sm"
+                  <CatchButton label="Remove" semanticsLabel={`Remove ${name} ${window.start} to ${window.end}`} variant="secondary"
                     onPressed={() => change({weeklyWindows: hours.weeklyWindows.filter((_, at) => at !== index)})} />
                 </CatchStack>
               </CatchStack>;
             })}
             <CatchStack direction="row">
-              <CatchButton label="Add hours" variant="secondary" size="sm" onPressed={hours.weeklyWindows.length >= 28 ? null : () =>
+              <CatchButton label="Add hours" variant="secondary" onPressed={hours.weeklyWindows.length >= 28 ? null : () =>
                 change({weeklyWindows: [...hours.weeklyWindows, {weekday: unusedDay, start: "10:00", end: "18:00"}]})} />
             </CatchStack>
           </CatchStack>
@@ -97,12 +98,12 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
             {hours.closedDates.map((date) => <CatchIndexRow key={date} title={dateLabel(date)} titleVariant="body-small"
               trailing={<CatchButton label="Remove" semanticsLabel={`Remove ${dateLabel(date)}`} variant="secondary" size="sm"
                 onPressed={() => change({closedDates: hours.closedDates.filter((other) => other !== date)})} />} />)}
-            <CatchField recipe="input" title="A day with no walkthroughs" keyboardType="date" value={closedDate} onChanged={setClosedDate} />
+            <CatchDateField label="A day with no walkthroughs" value={closedDate} onChanged={setClosedDate} />
             <CatchStack direction="row">
-              <CatchButton label="Add day off" variant="secondary" size="sm"
+              <CatchButton label="Add day off" variant="secondary"
                 onPressed={closedDate && !hours.closedDates.includes(closedDate) && hours.closedDates.length < 120 ? () => {
                   change({closedDates: [...hours.closedDates, closedDate].sort()});
-                  setClosedDate("");
+                  setClosedDate(null);
                 } : null} />
             </CatchStack>
           </CatchStack>

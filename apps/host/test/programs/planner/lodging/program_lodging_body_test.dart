@@ -12,6 +12,7 @@ import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show InkWell;
 
 import '../planner_test_pump.dart';
 
@@ -104,8 +105,15 @@ Finder _key(String value) => find.byKey(ValueKey<String>(value));
 CatchChoiceTile _room(WidgetTester tester, String id) =>
     tester.widget<CatchChoiceTile>(_key('host-programme-lodging-room-$id'));
 
-CatchIndexRow _party(WidgetTester tester, String id) =>
-    tester.widget<CatchIndexRow>(_key('host-programme-lodging-party-$id'));
+CatchPersonRow _party(WidgetTester tester, String id) =>
+    tester.widget<CatchPersonRow>(_key('host-programme-lodging-party-$id'));
+
+/// The Move button, where it takes a tap: on a wide page it is as wide as its
+/// words.
+final _move = find.descendant(
+  of: _key('host-programme-lodging-move'),
+  matching: find.byType(InkWell),
+);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -142,7 +150,7 @@ void main() {
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
     expect(find.text('Empty room; enough beds'), findsOneWidget);
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, [
       [review.proposal.id, 'party', 'unit3'],
     ]);
@@ -244,9 +252,14 @@ void main() {
   testWidgets('a rebuild cannot overlap an unfinished move', (tester) async {
     final pending = Completer<void>();
     var moves = 0;
+    var previews = 0;
     final review = _review();
     Widget body() => _body(
       review,
+      onPreview: (_, _) async {
+        previews++;
+        return _options;
+      },
       onMove: (_, _, _) async {
         moves++;
         await pending.future;
@@ -255,18 +268,21 @@ void main() {
     await pumpPlannerBody(tester, body(), size: plannerDesktop);
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
-    await tester.tap(_key('host-programme-lodging-move'));
+    await tester.tap(_move);
     await tester.pump();
     expect(moves, 1);
     await pumpPlannerBody(tester, body(), size: plannerDesktop);
-    expect(_party(tester, 'party').onTap, isNull);
-    expect(_room(tester, 'unit3').onTap, isNull);
+    // Neither another group nor another room is taken until it is done.
+    await tester.tap(_key('host-programme-lodging-party-party'));
+    await tester.tap(_key('host-programme-lodging-room-unit'));
+    await tester.pump();
+    expect(previews, 1);
+    expect(moves, 1);
     pending.complete();
     await pumpFeatureUi(tester);
-    expect(_party(tester, 'party').onTap, isNotNull);
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, 2);
   });
 
@@ -286,7 +302,7 @@ void main() {
     expect(_key('host-programme-lodging-room-unit3'), findsNothing);
     expect(_key('host-programme-lodging-move'), findsNothing);
     await _tap(tester, _key('host-programme-lodging-room-unit2'));
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, ['unit2']);
   });
 
@@ -303,12 +319,6 @@ void main() {
       size: plannerDesktop,
     );
     expect(find.text('1 group still needs a room.'), findsOneWidget);
-    expect(
-      tester
-          .widget<CatchButton>(_key('host-programme-lodging-approve'))
-          .onPressed,
-      isNull,
-    );
     await _tap(tester, _key('host-programme-lodging-confirm-hotel2'));
     await _tap(tester, _key('host-programme-lodging-publish'));
     expect(decisions, [
@@ -325,7 +335,7 @@ void main() {
     await _tap(tester, _key('host-programme-lodging-board'));
     expect(_key('host-programme-lodging-room-unit'), findsOneWidget);
     await _tap(tester, findByTooltip('Plan the rooms'));
-    expect(_key('host-programme-lodging-approve'), findsOneWidget);
+    expect(_key('host-programme-lodging-publish'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

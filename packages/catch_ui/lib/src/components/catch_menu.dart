@@ -111,18 +111,32 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
                         skipTraversal: true,
                         child: Material(
                           type: MaterialType.transparency,
-                          child: CatchMenu<T>(
-                            width:
-                                widget.width ??
-                                (constraints.hasBoundedWidth
-                                    ? constraints.maxWidth
-                                    : CatchLayout.actionMenuWidth),
-                            items: widget.items,
-                            onSelected: (value, item) {
-                              // First, so it is not left over what opens next.
-                              _controller.close();
-                              widget.onSelected?.call(value, item);
-                            },
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? CatchMotion.none
+                                : CatchMotion.fast,
+                            curve: CatchMotion.standardCurve,
+                            builder: (context, shown, child) => Opacity(
+                              opacity: shown,
+                              child: Transform.scale(
+                                scale: 0.96 + 0.04 * shown,
+                                child: child,
+                              ),
+                            ),
+                            child: CatchMenu<T>(
+                              width:
+                                  widget.width ??
+                                  (constraints.hasBoundedWidth
+                                      ? constraints.maxWidth
+                                      : CatchLayout.actionMenuWidth),
+                              items: widget.items,
+                              onSelected: (value, item) {
+                                // First, so it is not left over what opens next.
+                                _controller.close();
+                                widget.onSelected?.call(value, item);
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -148,8 +162,9 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
 
     return CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
+      // At night a shadow says little, so what floats is lighter than the page.
+      backgroundColor: CatchTokens.of(context).raised,
       radius: CatchRadius.xl,
-      borderRole: CatchBorderRole.boundary,
       padding: EdgeInsets.zero,
       width: widget.width,
       clipBehavior: Clip.antiAlias,

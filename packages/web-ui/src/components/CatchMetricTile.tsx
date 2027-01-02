@@ -1,7 +1,6 @@
 "use client";
 
 import type {HTMLAttributes, ReactNode} from "react";
-import {CatchMeter} from "./CatchMeter";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
 import styles from "./CatchMetricTile.module.css";
@@ -19,8 +18,6 @@ export interface CatchMetricTileProps extends Omit<HTMLAttributes<HTMLDivElement
   note?: ReactNode;
   noteTone?: CatchMetricTileTone;
   layout?: CatchMetricTileLayout;
-  /** A thin meter under the value. */
-  meter?: {value: number; max?: number; label: string};
 }
 
 /**
@@ -30,12 +27,11 @@ export interface CatchMetricTileProps extends Omit<HTMLAttributes<HTMLDivElement
  * spotlights and strips with the value above the label; a fact is a small
  * tile whose value is words.
  */
-export function CatchMetricTile({label, value, note, noteTone = "secondary", layout = "tile", meter, className, ...rest}: CatchMetricTileProps) {
+export function CatchMetricTile({label, value, note, noteTone = "secondary", layout = "tile", className, ...rest}: CatchMetricTileProps) {
   const inner = (
     <>
       <CatchText className={styles.label} tone={layout === "inline" ? "inherit" : "secondary"} variant="label-kicker">{label}</CatchText>
       <CatchText className={styles.value} numeric={layout !== "fact"} variant={layout === "fact" ? "title-row" : layout === "tile" ? "display-title" : "display-section"}>{value}</CatchText>
-      {meter ? <CatchMeter label={meter.label} max={meter.max ?? 100} thickness={4} value={meter.value} /> : null}
       {note ? <CatchText className={styles.note} tone={noteTone} variant={layout === "fact" ? "body-meta" : "label-kicker"}>{note}</CatchText> : null}
     </>
   );

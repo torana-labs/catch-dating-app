@@ -1,13 +1,18 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
-  CatchStack,
   CatchIndexRow,
+  CatchMomentField,
+  CatchMoneyField,
+  CatchNumberField,
   CatchSection,
+  CatchStack,
   CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
+import {fieldCurrency} from "../../../shared/config/money";
 import type {
   MessagingBudgetController,
   MessagingBudgetPurpose,
@@ -58,7 +63,6 @@ const decisionOptions: Array<{label: string; value: MessagingBudgetController["d
 ];
 
 const count = new Intl.NumberFormat("en-IN");
-const day = new Intl.DateTimeFormat("en-IN", {dateStyle: "medium"});
 
 function Select<T extends string>({title, value, options, onChanged}: {
   title: string;
@@ -95,7 +99,7 @@ function grantStatus(grant: Grant): string {
 }
 
 function grantWindow(grant: Grant): string {
-  return `${day.format(grant.validFromMillis)} to ${grant.validUntilMillis === null ? "open" : day.format(grant.validUntilMillis)}`;
+  return `${monthDayYear(grant.validFromMillis, readerTimeZone)} to ${grant.validUntilMillis === null ? "open" : monthDayYear(grant.validUntilMillis, readerTimeZone)}`;
 }
 
 function priceLabel(sku: SkuCatalog[string]): string {
@@ -133,7 +137,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
         </CatchText>
         <CatchStack align="end" direction="row" gap={12}>
           <CatchField onChanged={controller.setOrganizerId} recipe="input" title="Organizer ID" value={controller.organizerId} />
-          <CatchButton label={controller.isLoading ? "Loading" : "Load"} onPressed={controller.isLoading ? null : () => void controller.load()} size="sm" variant="secondary" />
+          <CatchButton label={controller.isLoading ? "Loading" : "Load"} onPressed={controller.isLoading ? null : () => void controller.load()} variant="secondary" />
         </CatchStack>
         {entitlement ? (
           <CatchSection count={entitlement.grants.length} note={`ledger revision ${entitlement.revision}`} title="Their plans">
@@ -163,9 +167,8 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
               <CatchButton
                 label={controller.isRevoking ? "Revoking" : controller.pendingRevoke ? "Retry the revocation" : "Revoke"}
                 onPressed={controller.revokeDisabledReason || controller.isRevoking ? null : () => void controller.revoke()}
-                size="sm"
               />
-              <CatchButton label="Keep it" onPressed={() => controller.setRevokeTargetGrantId(null)} size="sm" variant="secondary" />
+              <CatchButton label="Keep it" onPressed={() => controller.setRevokeTargetGrantId(null)} variant="secondary" />
             </CatchStack>
           </CatchSection>
         ) : null}
@@ -181,9 +184,9 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
           />
           {sku ? <Fact title={`${sku.label} · ${priceLabel(sku)}`} value={`${limitLabel(sku)} · includes ${count.format(sku.includedFlightDays)} flight days and ${count.format(sku.includedWaConversations)} WhatsApp conversations`} /> : null}
           <Select onChanged={(value) => controller.setGrantField("unit", value)} options={unitOptions} title="Unit" value={controller.grantForm.unit} />
-          <CatchField keyboardType="number" onChanged={(value) => controller.setGrantField("quantity", value)} recipe="input" title="Quantity" value={controller.grantForm.quantity} />
-          <CatchField keyboardType="datetime" onChanged={(value) => controller.setGrantField("validFrom", value)} recipe="input" title="Valid from (optional)" value={controller.grantForm.validFrom} />
-          <CatchField keyboardType="datetime" onChanged={(value) => controller.setGrantField("validUntil", value)} recipe="input" title="Valid until (optional)" value={controller.grantForm.validUntil} />
+          <CatchNumberField label="Quantity" onChanged={(value) => controller.setGrantField("quantity", value)} value={controller.grantForm.quantity} />
+          <CatchMomentField label="Valid from (optional)" onChanged={(value) => controller.setGrantField("validFrom", value)} value={controller.grantForm.validFrom} />
+          <CatchMomentField label="Valid until (optional)" onChanged={(value) => controller.setGrantField("validUntil", value)} value={controller.grantForm.validUntil} />
           <Select onChanged={(value) => controller.setGrantField("source", value)} options={sourceOptions} title="Paid by" value={controller.grantForm.source} />
           <CatchField inputHint="2026-27/004" onChanged={(value) => controller.setGrantField("receiptRef", value)} recipe="input" title="Invoice number" value={controller.grantForm.receiptRef} />
           <CatchField maxLines={2} onChanged={(value) => controller.setGrantField("note", value)} recipe="input" title="Note" value={controller.grantForm.note} />
@@ -191,7 +194,6 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
           <CatchButton
             label={controller.isGranting ? "Recording" : controller.pendingGrant ? "Retry the grant" : "Grant the plan"}
             onPressed={controller.grantDisabledReason || controller.isGranting ? null : () => void controller.grant()}
-            size="sm"
           />
         </CatchSection>
       </CatchStack>
@@ -207,7 +209,7 @@ export function renderMessagingBudgetEditor(controller: MessagingBudgetControlle
 function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudgetController; onDone: () => void}) {
   const review = controller.reviewResult?.review ?? null;
   const decision = controller.reviewResult?.decision ?? null;
-  const currency = review?.budgets.kind === "reviewed" ? review.budgets.currency : "currency";
+  const currency = review?.budgets.kind === "reviewed" ? review.budgets.currency : null;
   return (
     <>
       <CatchWorkspaceHeader back={back(onDone)} kicker="Settings · Payments" title="Messaging budgets" />
@@ -221,7 +223,7 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
           <Select onChanged={(value) => controller.setScope("routeId", value)} options={routeOptions} title="Route" value={controller.scope.routeId} />
           <CatchField onChanged={(value) => controller.setScope("senderId", value)} recipe="input" title="Sender ID" value={controller.scope.senderId} />
           <Select onChanged={(value) => controller.setScope("purpose", value)} options={purposeOptions} title="Message purpose" value={controller.scope.purpose} />
-          <CatchButton label={controller.isReviewing ? "Reviewing" : "Review the setup"} onPressed={controller.isReviewing ? null : () => void controller.review()} size="sm" />
+          <CatchButton label={controller.isReviewing ? "Reviewing" : "Review the setup"} onPressed={controller.isReviewing ? null : () => void controller.review()} />
         </CatchSection>
         {review ? (
           <CatchSection title="What is set up">
@@ -240,11 +242,11 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
         {review ? (
           <CatchSection title="Decide">
             <Select onChanged={controller.setDecisionKind} options={decisionOptions} title="Decision" value={controller.decisionKind} />
-            {controller.decisionKind === "approve" ? (
+            {controller.decisionKind === "approve" && currency ? (
               <>
-                <CatchField inputHint="250.00" keyboardType="decimal" onChanged={controller.setEventLimit} recipe="input" title={`Event ceiling (${currency})`} value={controller.eventLimit} />
-                <CatchField inputHint="500.00" keyboardType="decimal" onChanged={controller.setSenderDayLimit} recipe="input" title={`Sender-day ceiling (${currency})`} value={controller.senderDayLimit} />
-                <CatchField keyboardType="datetime" onChanged={controller.setValidUntil} recipe="input" title="Approval expires" value={controller.validUntil} />
+                <CatchMoneyField amount={controller.eventLimit} currency={fieldCurrency(currency)} label="Event ceiling" onChanged={controller.setEventLimit} />
+                <CatchMoneyField amount={controller.senderDayLimit} currency={fieldCurrency(currency)} label="Sender-day ceiling" onChanged={controller.setSenderDayLimit} />
+                <CatchMomentField label="Approval expires" onChanged={controller.setValidUntil} value={controller.validUntil} />
               </>
             ) : null}
             <CatchField maxLines={3} onChanged={controller.setDecisionNote} recipe="input" title="Note" value={controller.decisionNote} />
@@ -252,7 +254,6 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
             <CatchButton
               label={controller.isDeciding ? "Recording" : "Record the decision"}
               onPressed={controller.decisionDisabledReason || controller.isDeciding ? null : () => void controller.decide()}
-              size="sm"
             />
           </CatchSection>
         ) : null}
@@ -263,7 +264,6 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
             <CatchButton
               label={controller.isStaging ? "Staging" : "Stage paused ceilings"}
               onPressed={controller.stageDisabledReason || controller.isStaging ? null : () => void controller.stage()}
-              size="sm"
             />
           </CatchSection>
         ) : null}

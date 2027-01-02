@@ -32,7 +32,6 @@ class EventPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g8,
     // The badge is as wide as its words, not the page.
     align: CatchStackAlign.start,
     children: [
@@ -93,7 +92,6 @@ class EventHeroImage extends StatelessWidget {
         padding: CatchSurfacePadding.lg,
         // The color runs up under the status bar and the floating top bar.
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             SizedBox(
               height:
@@ -167,18 +165,12 @@ class _EventStatusSectionState extends State<EventStatusSection> {
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.ink,
           child: CatchStack(
-            gap: CatchStackGap.g16,
             children: [
-              CatchStack(
-                gap: CatchStackGap.g4,
-                children: [
-                  CatchText(
-                    widget.status.title,
-                    variant: CatchTextVariant.displaySection,
-                  ),
-                  if (body != null) CatchText(body),
-                ],
+              CatchText(
+                widget.status.title,
+                variant: CatchTextVariant.displaySection,
               ),
+              if (body != null) CatchText(body),
               if (widget.onCheckIn case final checkIn?)
                 CatchButton(
                   label: l10n.eventPageCheckIn,
@@ -187,29 +179,20 @@ class _EventStatusSectionState extends State<EventStatusSection> {
                   onPressed: checkIn,
                 )
               else if (calendar != null || invite != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  equal: true,
-                  children: [
-                    if (invite != null)
-                      CatchButton(
-                        key: _inviteKey,
-                        label: l10n.eventPageInvite,
-                        variant: CatchButtonVariant.light,
-                        fullWidth: true,
-                        onPressed: () => invite(_inviteKey.currentContext!),
-                      ),
-                    if (calendar != null)
-                      CatchButton(
-                        key: _calendarKey,
-                        label: l10n.eventPageAddToCalendar,
-                        variant: CatchButtonVariant.secondary,
-                        fullWidth: true,
-                        onPressed: () => calendar(_calendarKey.currentContext!),
-                      ),
-                  ],
-                ),
+                CatchActionRow.equal([
+                  if (invite != null)
+                    CatchDockAction(
+                      key: _inviteKey,
+                      label: l10n.eventPageInvite,
+                      onPressed: () => invite(_inviteKey.currentContext!),
+                    ),
+                  if (calendar != null)
+                    CatchDockAction(
+                      key: _calendarKey,
+                      label: l10n.eventPageAddToCalendar,
+                      onPressed: () => calendar(_calendarKey.currentContext!),
+                    ),
+                ], filled: invite == null ? null : 0),
             ],
           ),
         );
@@ -222,21 +205,16 @@ class _EventStatusSectionState extends State<EventStatusSection> {
         return CatchSurface(
           child: CatchStack(
             children: [
-              CatchStack(
-                gap: CatchStackGap.g2,
-                children: [
-                  CatchText(
-                    widget.status.title,
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                  if (body != null)
-                    CatchText(
-                      body,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                ],
+              CatchText(
+                widget.status.title,
+                variant: CatchTextVariant.titleRow,
               ),
+              if (body != null)
+                CatchText(
+                  body,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
               if (widget.onManage case final manage?)
                 CatchButton(
                   label: l10n.eventPageManage,
@@ -292,63 +270,59 @@ class EventFactsSection extends StatelessWidget {
       children: [
         if (messageFailure case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        CatchIndexRow(
-          leading: CatchAvatar(
-            size: CatchAvatarSize.md.extent,
-            name: organizer.name,
-            imageUrl: organizer.logoUrl,
-            variant: CatchAvatarVariant.square,
-          ),
-          title: organizer.name,
-          titleMaxLines: 2,
+        CatchPersonRow(
+          name: organizer.name,
+          imageUrl: organizer.logoUrl,
           badge: organizer.verified
               ? CatchIndexRowBadge(
                   label: l10n.eventPageVerified,
                   tone: CatchBadgeTone.success,
                 )
               : null,
-          subtitle: organizer.detail,
-          end: message == null
-              ? const CatchRowEnd.opens()
-              : CatchRowEnd.action(
+          support: organizer.detail,
+          action: message == null
+              ? null
+              : CatchRowEndAction(
                   label: l10n.organizerPageMessageHost,
-                  onPressed: messagePending ? null : message,
+                  busy: messagePending,
+                  onPressed: message,
                 ),
           onTap: onOpenOrganizer,
         ),
-        CatchIndexRow(
+        CatchFactRow(
           icon: CatchIcons.event,
-          title: state.when.value,
-          subtitle: state.when.note,
-          end: const CatchRowEnd.none(),
-          onTap: null,
+          label: state.when.value,
+          value: null,
+          support: state.when.note,
         ),
-        CatchIndexRow(
-          icon: CatchIcons.location,
-          title: state.where.value,
-          titleMaxLines: 3,
-          subtitle: state.where.note,
-          end: onOpenMap == null
-              ? const CatchRowEnd.none()
-              : const CatchRowEnd.opens(),
-          onTap: onOpenMap,
-        ),
+        if (onOpenMap == null)
+          CatchFactRow(
+            icon: CatchIcons.location,
+            label: state.where.value,
+            value: null,
+            support: state.where.note,
+          )
+        else
+          CatchLinkRow(
+            icon: CatchIcons.location,
+            title: state.where.value,
+            support: state.where.note,
+            onTap: onOpenMap,
+          ),
         // How many, and nobody by name.
         if (state.goingCount case final count? when !state.isOver)
-          CatchIndexRow(
+          CatchFactRow(
             icon: CatchIcons.people,
-            title: l10n.eventPageGoingTitle(count: count),
-            subtitle: l10n.eventPageGoingNote,
-            end: const CatchRowEnd.none(),
-            onTap: null,
+            label: l10n.eventPageGoingTitle(count: count),
+            value: null,
+            support: l10n.eventPageGoingNote,
           ),
         if (showsPrice)
-          CatchIndexRow(
+          CatchFactRow(
             icon: CatchIcons.ticket,
-            title: state.price.label,
-            subtitle: state.price.unit,
-            end: const CatchRowEnd.none(),
-            onTap: null,
+            label: state.price.label,
+            value: null,
+            support: state.price.unit,
           ),
       ],
     );
@@ -389,43 +363,48 @@ class EventYourBookingSection extends StatelessWidget {
           : l10n.eventPageYourBookingTitle,
       children: [
         if (state.companion && !checkInOpen)
-          CatchIndexRow(
+          CatchLinkRow(
             icon: CatchIcons.magic,
-            title: l10n.eventsEventDetailBodyTitleEventCompanion,
-            subtitle: over
+            title: over
+                ? l10n.eventPageCompanionAfterTitle
+                : l10n.eventsEventDetailBodyTitleEventCompanion,
+            support: over
                 ? l10n.eventPageCompanionAfter
+                : state.arrived
+                ? l10n.eventPageCompanionDuring
                 : l10n.eventPageCompanionBefore,
-            end: const CatchRowEnd.opens(),
             onTap: onOpenCompanion,
           ),
-        if (state.chat != EventPageChat.hidden)
-          CatchIndexRow(
+        if (state.chat == EventPageChat.open)
+          CatchLinkRow(
             icon: CatchIcons.chat,
             title: l10n.eventChatTitle,
-            subtitle: state.chat == EventPageChat.failed
-                ? l10n.eventPageChatFailed
-                : over
-                ? l10n.eventPageChatAfter
-                : l10n.eventChatEntryBody,
-            end: state.chat == EventPageChat.failed
-                ? CatchRowEnd.action(
-                    label: l10n.eventPageChatRetry,
-                    onPressed: onRetryChat,
-                  )
-                : const CatchRowEnd.opens(),
-            onTap: state.chat == EventPageChat.failed ? null : onOpenChat,
+            support: over ? l10n.eventPageChatAfter : l10n.eventChatEntryBody,
+            onTap: onOpenChat,
           ),
         if (state.canLeave || state.preferences)
-          CatchIndexRow(
+          CatchLinkRow(
             icon: CatchIcons.settings,
             title: state.canLeave
                 ? l10n.eventPageManageTitle
                 : l10n.eventPagePreferencesTitle,
-            subtitle: state.canLeave
+            support: state.canLeave
                 ? l10n.eventPageManageBody
                 : l10n.eventPagePreferencesBody,
-            end: const CatchRowEnd.opens(),
             onTap: onManage,
+          ),
+        // Last, or it would read as the reason for the row under it.
+        if (state.chat == EventPageChat.failed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            title: l10n.eventChatTitle,
+            body: l10n.eventPageChatFailed,
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.eventPageChatRetry,
+                onPressed: onRetryChat,
+              ),
+            ],
           ),
       ],
     );
@@ -451,7 +430,6 @@ class EventWelcomeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final content = CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         CatchText(
           l10n.eventPageWelcomeKicker,
@@ -462,21 +440,19 @@ class EventWelcomeSection extends StatelessWidget {
         CatchSection(
           children: [
             for (final item in welcome)
-              CatchIndexRow(
-                title: switch (item) {
+              CatchFactRow(
+                label: switch (item) {
                   EventPageWelcome.introductions =>
                     l10n.eventPageWelcomeHelloTitle,
                   EventPageWelcome.sharedActivities =>
                     l10n.eventPageWelcomeTogetherTitle,
                 },
-                body: switch (item) {
+                value: switch (item) {
                   EventPageWelcome.introductions =>
                     l10n.eventPageWelcomeHelloBody,
                   EventPageWelcome.sharedActivities =>
                     l10n.eventPageWelcomeTogetherBody,
                 },
-                end: const CatchRowEnd.none(),
-                onTap: null,
               ),
           ],
         ),
@@ -499,27 +475,21 @@ class EventPlanSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = plan.steps;
     return CatchSection(
       title: plan.title,
-      timeline: true,
-      dividers: CatchSectionPlacement.none,
       children: [
-        for (final (index, step) in steps.indexed)
-          CatchIndexRow(
-            time: step.time,
-            marker: index == steps.length - 1
-                ? CatchIndexRowTone.neutral
-                : CatchIndexRowTone.info,
-            title: step.title,
-            subtitle: step.body,
-            density: CatchIndexRowSize.compact,
-            titleMaxLines: 2,
-            end: step.tag == null
-                ? const CatchRowEnd.none()
-                : CatchRowEnd.value(step.tag),
-            onTap: null,
-          ),
+        CatchTimelineList(
+          steps: [
+            for (final step in plan.steps)
+              CatchSectionStep(
+                time: step.time,
+                title: step.title,
+                subtitle: step.body,
+                meta: step.tag,
+                status: CatchSectionStepStatus.next,
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -575,12 +545,7 @@ class EventGoodToKnowSection extends StatelessWidget {
     title: context.l10n.eventsEventDetailOverviewSectionTitleGoodToKnow,
     children: [
       for (final note in notes)
-        CatchIndexRow(
-          title: note.label,
-          body: note.body,
-          end: const CatchRowEnd.none(),
-          onTap: null,
-        ),
+        CatchFactRow(label: note.label, value: note.body),
     ],
   );
 }
@@ -604,8 +569,9 @@ class EventPageReviewsSection extends StatelessWidget {
       title: context.l10n.eventPageReviewsTitle,
       children: [
         for (final review in reviews)
-          CatchIndexRow(
+          CatchReviewRow(
             title: review.name,
+            stars: review.rating,
             badge: CatchIndexRowBadge(
               label: review.badge,
               tone: review.verified
@@ -613,17 +579,8 @@ class EventPageReviewsSection extends StatelessWidget {
                   : CatchBadgeTone.neutral,
             ),
             body: review.body,
-            meta: review.meta,
-            footer: switch (review.reply) {
-              final reply? => CatchText(
-                reply,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              null => null,
-            },
-            density: CatchIndexRowSize.roomy,
-            end: CatchRowEnd.value(review.rating),
+            date: review.meta,
+            reply: review.reply,
             onTap: switch (review.review) {
               final own? when respond != null => () => respond(own),
               _ => null,

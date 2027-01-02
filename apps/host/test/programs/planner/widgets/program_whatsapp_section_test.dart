@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_section.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -38,7 +39,7 @@ Widget _message({
   whatsapp: whatsapp,
   onConfirmWhatsapp: (_) async {},
   onChanged: (_) {},
-  onPickDate: () {},
+  today: plannerNow,
 );
 
 void main() {
@@ -158,25 +159,36 @@ void main() {
   testWidgets('the list says how many were not sent, and why', (tester) async {
     await pumpPlannerBody(
       tester,
-      HostProgramMessageRow(
-        message: const ProgramPlannedMessage(
-          momentId: 'held',
-          name: 'Save the date',
-          revision: 1,
-          anchorKind: ProgramMessageAnchorKind.date,
-          anchorId: null,
-          state: ProgramMessageState.sent,
-          sentCount: 2,
-          unconfirmedCount: 3,
-          nextRunAt: null,
-          scheduledAt: null,
-          offsetMinutes: null,
-          audience: ProgramMessageAudience.everyone,
-          audienceFunctionId: null,
-          template: ProgramMessageTemplate.getReady,
+      HostProgramMessagesBody(
+        status: HostProgramStatus.ready,
+        messages: const ProgramPlannedMessages(
+          messages: [
+            ProgramPlannedMessage(
+              momentId: 'held',
+              name: 'Save the date',
+              revision: 1,
+              anchorKind: ProgramMessageAnchorKind.date,
+              anchorId: null,
+              state: ProgramMessageState.sent,
+              sentCount: 2,
+              unconfirmedCount: 3,
+              nextRunAt: null,
+              scheduledAt: null,
+              offsetMinutes: null,
+              audience: ProgramMessageAudience.everyone,
+              audienceFunctionId: null,
+              template: ProgramMessageTemplate.getReady,
+            ),
+          ],
         ),
         functions: const [],
-        onTap: () {},
+        hotels: const [],
+        onOpen: (_) {},
+        onPlan: () {},
+        onReadyMade: (_) {},
+        onLateArrivals: () {},
+        onRetry: () {},
+        now: plannerNow,
       ),
     );
     expect(

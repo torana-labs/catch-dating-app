@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_line_width.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:flutter/widgets.dart';
 
 enum CatchStackDirection { column, row }
@@ -18,7 +19,8 @@ enum CatchStackAlign { start, center, end, stretch, baseline }
 /// a column is as tall as its children.
 enum CatchStackJustify { start, center, end, between }
 
-/// A spacing token between children. [section] is 28 on compact and 40 wider.
+/// A spacing token between children. [section] is the gap between a page's
+/// sections: 28 on a phone and in a narrow pane, and 40 wider.
 /// `@catch/web-ui` takes the same steps as numbers.
 enum CatchStackGap {
   none(CatchSpacing.s0),
@@ -49,32 +51,7 @@ enum CatchStackGap {
           : GeneratedCatchLayoutTokens.sectionGapWide);
 }
 
-/// A row's fixed rail width ([CatchStack.railWidth]): the rail child keeps it
-/// and the other child takes the rest of the row. `@catch/web-ui` takes the
-/// same names.
-enum CatchStackSize {
-  /// 380 px, a booking card beside the page.
-  narrow,
-
-  /// 420 px, an organiser's rail beside the page.
-  wide,
-
-  /// 240 px, the layout sidebar: a rating beside its reviews.
-  sidebar,
-
-  /// The rail's own width, centred on the row: a field's submit button.
-  fit;
-
-  /// The rail's width in pixels; null for [fit], which keeps its own.
-  double? get extent => switch (this) {
-    narrow => GeneratedCatchLayoutTokens.stackRailNarrow,
-    wide => GeneratedCatchLayoutTokens.stackRailWide,
-    sidebar => GeneratedCatchLayoutTokens.sidebar,
-    fit => null,
-  };
-}
-
-/// Which child of a railed row is the rail ([CatchStack.railSide]).
+/// Which child of a [CatchStack.rail] keeps its own width.
 enum CatchStackPlacement { start, end }
 
 /// Lays children out in a column or a row with a token gap.
@@ -82,25 +59,16 @@ enum CatchStackPlacement { start, end }
 /// [equal] (rows only) gives the children equal shares of the width; on a
 /// phone at large text it becomes a column, so no share cuts a word in half.
 /// One line of a grid is a [CatchStack.gridLine], which stays a row.
-/// [collapseBelow] (rows only, medium or expanded) stacks the row into a
-/// column below that size class, read from the nearest [CatchRootScope] (compact
-/// outside a root); a collapsed row drops [equal] and keeps [align] only when
-/// it is center or end. [minShare] ([equal] rows only) breaks the row into
-/// full lines whenever an equal share of the width it is given falls below it:
-/// four figures become two lines of two. Buttons need no [minShare]: in an
-/// equal row, or beside a [CatchStackSize.fit] rail, they give up some of the
-/// space beside their labels, and stack whenever a label would still not fit
-/// on one line ([CatchLineWidth]). [wrap] flows the
-/// children onto new runs with the gap between runs too. Beside words without
-/// a box ([CatchLineWidth.bare]) a row's children stand at least 16 apart.
+/// Buttons in an equal row, or in a [CatchStack.rail], give up some of the space
+/// beside their labels, and stack whenever a label would still not fit on one
+/// line ([CatchLineWidth]). [wrap] flows the children onto new runs with the
+/// gap between runs too. A column with the [CatchStackGap.section] gap is spaced
+/// like the page around it: by its pane, and with no gap for a section that
+/// draws nothing. Beside words without a box ([CatchLineWidth.bare]) a row's
+/// children stand at least 16 apart.
 ///
-/// [railWidth] (rows only, two children) keeps one child at a fixed rail
-/// width, the child on [railSide] (the end by default), while the other takes
-/// the rest; pair it with [collapseBelow] so the two stack on a phone, where
-/// they keep their order. A railed row top-aligns its children unless [align]
-/// says otherwise; a [CatchStackSize.fit] rail centres them, and
-/// drops onto its own line on a phone at large text. Framework `Column` and `Row` stay legal for arrangement;
-/// this is what a body uses when it wants a token gap.
+/// Framework `Column` and `Row` stay legal for arrangement; this is what a body
+/// uses when it wants a token gap.
 class CatchStack extends StatelessWidget {
   const CatchStack({
     super.key,
@@ -110,25 +78,25 @@ class CatchStack extends StatelessWidget {
     this.justify,
     this.wrap = false,
     this.equal = false,
-    this.minShare,
-    this.collapseBelow,
-    this.railWidth,
-    this.railSide = CatchStackPlacement.end,
     required this.children,
-  }) : assert(
-         collapseBelow != CatchWindowSize.compact,
-         'collapseBelow is medium or expanded.',
-       ),
-       assert(
-         minShare == null ||
-             (direction == CatchStackDirection.row && equal && !wrap),
-         'minShare needs an equal row, without wrap.',
-       ),
-       assert(
-         railWidth == null ||
-             (direction == CatchStackDirection.row && !wrap && !equal),
-         'A rail is a row, without wrap or equal.',
-       ),
+  }) : _rail = null,
+       _isGridLine = false;
+
+  /// Two children on one line: the one on [side] keeps its own width and the
+  /// other takes the rest. They centre on the line, and stack on a phone at
+  /// large text. Two buttons are both `fullWidth`: they fill the column when
+  /// they stack.
+  const CatchStack.rail({
+    super.key,
+    CatchStackPlacement side = CatchStackPlacement.end,
+    required this.children,
+  }) : direction = CatchStackDirection.row,
+       gap = CatchStackGap.g12,
+       align = null,
+       justify = null,
+       wrap = false,
+       equal = false,
+       _rail = side,
        _isGridLine = false;
 
   /// One line of a grid, such as photos or the hours of a timetable: its
@@ -143,10 +111,7 @@ class CatchStack extends StatelessWidget {
        justify = null,
        wrap = false,
        equal = true,
-       minShare = null,
-       collapseBelow = null,
-       railWidth = null,
-       railSide = CatchStackPlacement.end,
+       _rail = null,
        _isGridLine = true;
 
   /// From this text size on a phone, an equal share cuts words such as
@@ -160,29 +125,23 @@ class CatchStack extends StatelessWidget {
   final bool wrap;
   final bool equal;
   final bool _isGridLine;
-  final double? minShare;
-  final CatchWindowSize? collapseBelow;
-  final CatchStackSize? railWidth;
-  final CatchStackPlacement railSide;
+  final CatchStackPlacement? _rail;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final sizeClass = CatchRootScope.sizeClassOf(context);
-    var isRow = direction == CatchStackDirection.row;
-    var isEqual = equal && isRow;
+    final isRow = direction == CatchStackDirection.row;
+    final isEqual = equal && isRow;
     var crossAlign = align;
-    final collapse = collapseBelow;
-    if (isRow && collapse != null && sizeClass.index < collapse.index) {
-      isRow = false;
-      isEqual = false;
-      crossAlign =
-          crossAlign == CatchStackAlign.center ||
-              crossAlign == CatchStackAlign.end
-          ? crossAlign
-          : null;
+    if (gap == CatchStackGap.section &&
+        !isRow &&
+        !wrap &&
+        justify == null &&
+        (crossAlign == null || crossAlign == CatchStackAlign.stretch)) {
+      return CatchSectionsLayout(children: children);
     }
-    final spacing = gap.resolve(sizeClass);
+    final spacing = gap.resolve(CatchRootScope.paneClassOf(context));
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final largeText =
         sizeClass == CatchWindowSize.compact && textScale >= _largeText;
@@ -200,13 +159,13 @@ class CatchStack extends StatelessWidget {
     ];
     // Words are as tall as a finger needs and a page's button is taller, so
     // buttons beside each other share one middle line.
-    if (isRow && !isEqual && !buttons.contains(null)) {
+    if (isRow && !buttons.contains(null)) {
       crossAlign ??= CatchStackAlign.center;
     }
     final minShare = isEqual && !_isGridLine
         ? buttons.nonNulls
               .map((button) => button.leastLineWidthOf(context))
-              .fold(this.minShare ?? 0.0, math.max)
+              .fold(0.0, math.max)
         : 0.0;
     if (minShare > 0) {
       return LayoutBuilder(
@@ -247,48 +206,37 @@ class CatchStack extends StatelessWidget {
     }
     final axis = isRow ? Axis.horizontal : Axis.vertical;
 
-    final rail = railWidth;
-    if (rail != null && isRow) {
+    if (_rail case final rail?) {
       assert(children.length == 2, 'A rail row has two children.');
-      final railFirst = railSide == CatchStackPlacement.start;
+      final railFirst = rail == CatchStackPlacement.start;
       final railChild = railFirst ? children.first : children.last;
       final mainChild = Expanded(
         child: railFirst ? children.last : children.first,
       );
-      final railAlign = switch (crossAlign) {
-        null when rail == CatchStackSize.fit => CrossAxisAlignment.center,
-        null ||
-        CatchStackAlign.start ||
-        CatchStackAlign.baseline => CrossAxisAlignment.start,
-        CatchStackAlign.center => CrossAxisAlignment.center,
-        CatchStackAlign.end => CrossAxisAlignment.end,
-        CatchStackAlign.stretch => CrossAxisAlignment.stretch,
-      };
       final stacked = CatchStack(
         gap: gap,
         align: CatchStackAlign.stretch,
         children: children,
       );
-      if (rail == CatchStackSize.fit && largeText) return stacked;
+      if (largeText) return stacked;
       final railButton = railFirst ? buttons.first : buttons.last;
       final mainButton = railFirst ? buttons.last : buttons.first;
-      if (rail != CatchStackSize.fit ||
-          railButton == null ||
-          mainButton == null) {
-        final extent = rail.extent ?? railButton?.lineWidthOf(context);
-        final sizedRail = extent == null
+      if (railButton == null || mainButton == null) {
+        final sizedRail = railButton == null
             ? railChild
-            : SizedBox(width: extent, child: railChild);
+            : SizedBox(
+                width: railButton.lineWidthOf(context),
+                child: railChild,
+              );
         return Row(
           spacing: spacing,
-          crossAxisAlignment: railAlign,
           children: railFirst ? [sizedRail, mainChild] : [mainChild, sizedRail],
         );
       }
       assert(
         railButton.fullWidth && mainButton.fullWidth,
-        'Both buttons of a fit rail are fullWidth: they fill the column when '
-        'they stack.',
+        'Both buttons of a rail are fullWidth: they fill the column when they '
+        'stack.',
       );
       // The rail keeps its usual width while the other button has its least.
       final usual = railButton.lineWidthOf(context);
@@ -304,7 +252,6 @@ class CatchStack extends StatelessWidget {
           );
           return Row(
             spacing: spacing,
-            crossAxisAlignment: railAlign,
             children: railFirst
                 ? [sizedRail, mainChild]
                 : [mainChild, sizedRail],

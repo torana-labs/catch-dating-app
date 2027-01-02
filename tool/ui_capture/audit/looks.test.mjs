@@ -20,7 +20,7 @@ function page() {
   return {m, add, text, box};
 }
 
-/** A boxed list whose rows are `{start, size, weight, taps, support, field}`. */
+/** A boxed list whose rows are `{start, size, weight, taps, support}`. */
 function list(rows) {
   const p = page();
   const section = p.add("CatchSection", -1, [20, 120, 350, rows.length * 68]);
@@ -29,7 +29,7 @@ function list(rows) {
   const lines = p.add("CatchRowLinesLayout", surface, [36, 120, 318, rows.length * 68]);
   rows.forEach((row, i) => {
     const y = 120 + i * 68;
-    const id = p.add(row.field ? "CatchField" : "CatchIndexRow", lines, [36, y, 318, 68], {
+    const id = p.add("CatchIndexRow", lines, [36, y, 318, 68], {
       title: `Row ${i}`, onTap: row.taps ? "on" : "off", ...(row.density ? {density: row.density} : {}),
     });
     if (row.boxed) p.add("CatchFieldBoxLayout", id, [36, y + 24, 318, 44]);
@@ -53,7 +53,7 @@ test("a list of one row look passes, and a second look is found", () => {
 });
 
 test("a small label over its value beside a large title is a second look", () => {
-  const rows = [{field: true, size: 14}, {field: true, size: 14}, {field: true, size: 17, support: true}];
+  const rows = [{size: 14}, {size: 14}, {size: 17, support: true}];
   assert.equal(found(list(rows), "rowLook").length, 1);
 });
 
@@ -64,7 +64,7 @@ test("two densities in one list are two looks", () => {
 
 test("bold for unread and outlined inputs are not a second look", () => {
   assert.equal(found(list([{weight: 700}, {weight: 600}]), "rowLook").length, 0);
-  assert.equal(found(list([{field: true, size: 15, boxed: true}, {size: 17}]), "rowLook").length, 0);
+  assert.equal(found(list([{size: 15, boxed: true}, {size: 17}]), "rowLook").length, 0);
 });
 
 test("a list may close with one tappable line about the whole list", () => {
@@ -173,6 +173,17 @@ test("one kind of button in two sizes is found; two kinds and a row's button are
   assert.equal(two[0].label, "B0 | B1");
   assert.equal(found(buttons([["primary", 48], ["quiet", 36]]), "controlSize").length, 0);
   assert.equal(found(buttons([["secondary", 48], ["secondary", 36, "CatchIndexRow"]]), "controlSize").length, 0);
+});
+
+test("a button that is words alone has no height to check", () => {
+  const at = (height, more) => {
+    const p = page();
+    const id = p.add("CatchButton", -1, [20, 200, 120, height], {label: "Later"});
+    p.box(id, [20, 200, 120, height], {rad: 12, ...more});
+    return found(p.m, "btnH").map(f => f.value);
+  };
+  assert.deepEqual(at(34, {}), [34]);
+  assert.deepEqual(at(34, {c: "00000000"}), []);
 });
 
 test("the layer the app draws its messages in does not make the page under it float", () => {

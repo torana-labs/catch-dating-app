@@ -78,7 +78,7 @@ void main() {
           payments: [payment],
           events: {'event-1': buildEvent()},
         );
-        expect(find.text(item.$4), findsOneWidget);
+        expect(find.textContaining(item.$4), findsOneWidget);
         expect(find.text('Paid'), findsNothing);
         expect(tester.takeException(), isNull);
         if (item.$1 == PaymentCancellationRefundState.reviewRequired) {
@@ -110,9 +110,9 @@ void main() {
       );
 
       expect(find.text('Payments and refunds'), findsOneWidget);
-      expect(find.text('Booking failed'), findsOneWidget);
+      expect(find.textContaining('Booking failed'), findsOneWidget);
       expect(
-        find.text(
+        find.textContaining(
           'You don’t have a place. Your refund may still be on its way.',
         ),
         findsOneWidget,
@@ -163,8 +163,8 @@ void main() {
           ],
           events: {'event-1': buildEvent()},
         );
-        expect(find.text(label), findsOneWidget);
-        expect(find.text(detail), findsWidgets);
+        expect(find.textContaining(label), findsOneWidget);
+        expect(find.textContaining(detail), findsWidgets);
         expect(find.textContaining('canceled'), findsNothing);
       });
     }
@@ -213,9 +213,11 @@ void main() {
         events: {'event-2': buildEvent(id: 'event-2')},
       );
 
-      expect(find.text('Refunded'), findsOneWidget);
+      expect(find.textContaining('Refunded'), findsOneWidget);
       expect(
-        find.text('Your booking didn’t go through. Your payment was refunded.'),
+        find.textContaining(
+          'Your booking didn’t go through. Your payment was refunded.',
+        ),
         findsOneWidget,
       );
     });
@@ -282,7 +284,8 @@ void main() {
       await tester.tap(find.text('How to get help with this booking'));
       await pumpFeatureUi(tester);
 
-      expect(find.byType(PaymentReceiptSheet), findsNothing);
+      // The receipt stays, because support asks for the IDs on it.
+      expect(find.byType(PaymentReceiptSheet), findsOneWidget);
       expect(
         find.text(
           'Contact ${Brand.name} support and give them the payment ID and order ID on this receipt.',
@@ -298,7 +301,8 @@ void main() {
         'CATCH_HELP_URL': 'https://example.com/help',
       });
       addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
-      Uri? opened;
+      final opened = <Uri>[];
+      final opening = Completer<void>();
       await _pumpPaymentHistory(
         tester,
         payments: [
@@ -313,7 +317,8 @@ void main() {
         ],
         events: {'event-5': buildEvent(id: 'event-5')},
         launchUrl: (uri, {mode = LaunchMode.platformDefault}) async {
-          opened = uri;
+          opened.add(uri);
+          await opening.future;
           return true;
         },
       );
@@ -324,9 +329,13 @@ void main() {
       await tester.ensureVisible(help);
       await tester.pump();
       await tester.tap(help);
+      await tester.tap(help);
+      opening.complete();
       await pumpFeatureUi(tester);
 
-      expect(opened, Uri.parse('https://example.com/help'));
+      // A second tap opens nothing more and leaves the page under the sheet.
+      expect(opened, [Uri.parse('https://example.com/help')]);
+      expect(find.byType(PaymentHistoryScreen), findsOneWidget);
       expect(
         find.textContaining('Contact ${Brand.name} support'),
         findsNothing,
@@ -436,7 +445,7 @@ void main() {
 
       // The row holds its place and says nothing about the event yet.
       expect(find.byType(PaymentHistoryRowTile), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Payment for')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('₹')), findsNothing);
       expect(find.text('Event name missing'), findsNothing);
 
       final resolvedEvent = buildEvent(id: 'event-loading');
@@ -500,6 +509,64 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('refund on its way'), findsOneWidget);
+    });
+
+    testWidgets('adds up refunds per currency and leaves none out', (
+      tester,
+    ) async {
+      Payment refunding(String id, String currency, int due) =>
+          _payment(
+            id: id,
+            orderId: 'order-$id',
+            eventId: 'event-1',
+            status: PaymentStatus.completed,
+            createdAt: DateTime(2025, 4, 8),
+          ).copyWith(
+            currency: currency,
+            cancellationRefund: PaymentCancellationRefund(
+              state: PaymentCancellationRefundState.pending,
+              targetAmountMinor: due,
+              confirmedAmountMinor: 0,
+            ),
+          );
+      await _pumpPaymentHistory(
+        tester,
+        payments: [
+          refunding('a', 'INR', 50000),
+          refunding('b', 'USD', 1200),
+          refunding('c', 'INR', 25000),
+        ],
+        events: {'event-1': buildEvent()},
+      );
+      expect(find.text(r'₹750 · $12 in refunds on their way'), findsOneWidget);
+    });
+
+    testWidgets('a sign-in that could not be read is asked for again', (
+      tester,
+    ) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            uidProvider.overrideWith((ref) {
+              reads += 1;
+              return reads == 1
+                  ? Stream<String?>.error(StateError('no sign-in'))
+                  : Stream.value('runner-1');
+            }),
+            watchPaymentsForUserProvider(
+              'runner-1',
+            ).overrideWith((ref) => Stream.value(const <Payment>[])),
+          ],
+          child: _wrapPhoneSized(const PaymentHistoryScreen()),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(reads, 2);
+      expect(find.text('Try again'), findsNothing);
     });
   });
 }

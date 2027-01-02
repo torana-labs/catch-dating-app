@@ -16,7 +16,7 @@ void main() {
         builder: (context) => Padding(
           padding: const EdgeInsets.all(24),
           child: DefaultTextStyle(
-            style: CatchTextStyles.bodyL(context),
+            style: CatchTextStyles.bodyInput(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -49,9 +49,8 @@ void main() {
       for (final scale in [1.0, 2.0]) {
         for (final (index, avatar) in [
           ..._avatars(),
-          const CatchAvatar(size: 56, name: 'W', initials: 'W'),
-          const CatchAvatar(size: 56, name: 'Accented', initials: 'ÅÉ'),
-          const CatchAvatar(size: 56, name: 'Long', initials: 'OUTMORE'),
+          const CatchAvatar(size: 56, name: 'W'),
+          const CatchAvatar(size: 56, name: 'Åsa Élan'),
         ].indexed) {
           const frameKey = ValueKey('avatar-frame');
           await tester.pumpWidget(
@@ -121,19 +120,9 @@ List<Widget> _avatars() => [
     borderWidth: 2,
     borderColor: Colors.black,
   ),
-  const CatchAvatar(
-    size: 56,
+  CatchAvatar.system(
+    size: CatchAvatarSize.xl,
     name: 'Host team',
     variant: CatchAvatarVariant.square,
-  ),
-  CatchAvatar.count(
-    size: 56,
-    count: 199,
-    countLabelBuilder: (count) => '+$count',
-  ),
-  CatchAvatar.count(
-    size: 56,
-    count: 3,
-    countLabelBuilder: (count) => '$count invités',
   ),
 ];

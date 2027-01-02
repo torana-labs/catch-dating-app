@@ -52,7 +52,7 @@ class CatchMapMarker extends StatelessWidget {
   static const double _ring = 3;
 
   /// The default [maxLabelWidth].
-  static const double labelMaxWidth = 160;
+  static const double labelMaxWidth = CatchLayout.mapMarkerLabelMaxWidth;
 
   /// Between the dot's ring and the pill.
   static const double labelGap = CatchSpacing.micro6;

@@ -87,17 +87,6 @@ abstract final class CatchInsets {
   static const EdgeInsetsDirectional authCountryCodeChipMargin =
       EdgeInsetsDirectional.only(start: CatchSpacing.s2);
 
-  /// Large vertical padding for tappable rows.
-  static const EdgeInsets tileVertical = EdgeInsets.symmetric(
-    vertical: CatchSpacing.s4,
-  );
-
-  /// A text action at the end of a line: its padding is all on the text's
-  /// side, so the word ends on the page's content edge.
-  static const EdgeInsetsDirectional endTextAction = EdgeInsetsDirectional.only(
-    start: CatchSpacing.s3,
-  );
-
   /// Compact tile padding for dense detail facts and status rows.
   static const EdgeInsets tileContentCompact = EdgeInsets.all(
     CatchSpacing.micro14,
@@ -110,10 +99,5 @@ abstract final class CatchInsets {
   static const EdgeInsets eventMapOverviewControl = EdgeInsets.only(
     top: CatchSpacing.s16,
     right: CatchSpacing.s5,
-  );
-
-  /// Vertical rhythm for one Profile information skeleton row.
-  static const EdgeInsets profileInfoSkeletonRow = EdgeInsets.symmetric(
-    vertical: CatchSpacing.micro14,
   );
 }

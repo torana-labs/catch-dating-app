@@ -109,7 +109,6 @@ void main() {
         inviteLinksError: offline,
         inviteOnly: true,
         onCopy: () {},
-        onShare: () {},
         onRetry: () => retried++,
       ),
     );
@@ -290,6 +289,7 @@ void main() {
         onNameChanged: (_) {},
         onCityChanged: (_) {},
         onAreaChanged: (_) {},
+        onClaim: (_) {},
         searchError: offline,
         onRetrySearch: () => retried++,
       ),

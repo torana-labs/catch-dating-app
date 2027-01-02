@@ -1,8 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// One event in a host report, as the fullest-nights list reads it.
 @immutable
@@ -55,7 +55,7 @@ class HostAnalyticsNight {
 }
 
 /// A reported event as a system list row: the day-and-date tile, places
-/// booked and the rating, Full (in success) or the fill percentage, and the
+/// booked and the rating, Full or the fill percentage, and the
 /// fill meter.
 class HostAnalyticsNightRow extends StatelessWidget {
   const HostAnalyticsNightRow({
@@ -90,9 +90,9 @@ class HostAnalyticsNightRow extends StatelessWidget {
       title: night.title,
       onTap: onTap,
       date: CatchIndexRowDate(
-        day: (showMonth ? DateFormat.MMM : DateFormat.E)(
-          Localizations.localeOf(context).toLanguageTag(),
-        ).format(start),
+        day: showMonth
+            ? AppTimeFormatters.shortMonth(start)
+            : AppTimeFormatters.shortWeekday(start),
         date: '${start.day}',
         format: night.format,
       ),

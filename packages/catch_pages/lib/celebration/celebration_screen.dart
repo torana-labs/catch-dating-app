@@ -6,15 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CelebrationDetail {
-  const CelebrationDetail({
-    required this.label,
-    required this.value,
-    this.icon,
-  });
+  const CelebrationDetail({required this.label, required this.value});
 
   final String label;
   final String value;
-  final IconData? icon;
 }
 
 class CelebrationAction {
@@ -116,7 +111,6 @@ class _CatchCelebrationScreenState extends ConsumerState<CelebrationScreen> {
           children: [
             widget.visual ?? CelebrationIcon(icon: widget.icon),
             CatchStack(
-              gap: CatchStackGap.g2,
               children: [
                 if (eyebrow != null)
                   CatchText(
@@ -125,11 +119,7 @@ class _CatchCelebrationScreenState extends ConsumerState<CelebrationScreen> {
                     tone: CatchTextTone.secondary,
                   ),
                 CatchText(widget.title, variant: CatchTextVariant.pageTitle),
-                CatchText(
-                  widget.message,
-                  variant: CatchTextVariant.bodyLead,
-                  tone: CatchTextTone.secondary,
-                ),
+                CatchText(widget.message, tone: CatchTextTone.secondary),
               ],
             ),
             if (widget.details.isNotEmpty)
@@ -168,7 +158,7 @@ class CelebrationIcon extends StatelessWidget {
   }
 }
 
-/// What the moment confirms, one system row per fact.
+/// What the moment confirms, one row per fact.
 class CelebrationDetailsCard extends StatelessWidget {
   const CelebrationDetailsCard({super.key, required this.details});
 
@@ -180,13 +170,7 @@ class CelebrationDetailsCard extends StatelessWidget {
       dividers: CatchSectionPlacement.all,
       children: [
         for (final detail in details)
-          CatchIndexRow(
-            title: detail.value,
-            subtitle: detail.label,
-            icon: detail.icon,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
+          CatchFactRow(label: detail.label, value: detail.value),
       ],
     );
   }
@@ -200,6 +184,6 @@ class CelebrationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchNotice.inline(body: note, icon: CatchIcons.instant);
+    return CatchNotice.inline(body: note, icon: CatchIcons.info);
   }
 }

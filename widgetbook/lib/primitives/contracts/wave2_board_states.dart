@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +68,6 @@ Widget catchAvatarWave2States(BuildContext context) {
             CatchAvatar.system(
               size: CatchAvatarSize.lg,
               name: 'Lantern Lane',
-              initials: 'LL',
               color: color,
             ),
           CatchAvatar.system(
@@ -210,19 +207,17 @@ Widget catchChipWave2States(BuildContext context) {
         context,
         label: 'choice-count',
         description: 'Filter chips with their counts.',
-        child: _wrap(const [
-          CatchChip.choice(
+        child: _wrap([
+          CatchChip.selectable(
             label: 'Everyone',
             selected: true,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 1284,
           ),
-          CatchChip.choice(
+          CatchChip.selectable(
             label: 'Regulars',
             selected: false,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 84,
           ),
         ]),
@@ -236,7 +231,6 @@ Widget catchChipWave2States(BuildContext context) {
             label: 'Add a tag',
             onPressed: widgetbookNoop,
             leading: Icon(CatchIcons.add),
-            size: CatchChipSize.sm,
           ),
           CatchChip.filter(
             label: 'Short answer',
@@ -244,33 +238,6 @@ Widget catchChipWave2States(BuildContext context) {
             leading: Icon(CatchIcons.add),
           ),
         ]),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 2 board states',
-  type: CatchField,
-  path: '[Core primitives]/Fields',
-)
-Widget catchFieldWave2States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchField',
-    contractId: 'catch.field',
-    states: const ['edit-counter-always'],
-    children: [
-      _state(
-        context,
-        label: 'edit-counter-always',
-        description: 'The length counter stays painted at rest.',
-        child: CatchField<void>.input(
-          copy: catchFieldCopy(context.l10n),
-          title: 'One line',
-          initialValue: 'Quizzes, runs and suppers in Bandra',
-          maxLength: 80,
-          counter: CatchFieldSupportRowMode.always,
-        ),
       ),
     ],
   );
@@ -377,16 +344,10 @@ Widget catchSectionWave2States(BuildContext context) {
           title: 'Keeping people coming',
           kicker: 'Each person gets at most one of these a week.',
           children: [
-            CatchIndexRow(
+            CatchSettingRow(
               title: 'We miss you',
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  value: true,
-                  onChanged: (_) {},
-                  semanticLabel: 'We miss you',
-                ),
-              ),
+              value: true,
+              onChanged: (_) {},
             ),
           ],
         ),

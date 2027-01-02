@@ -1,5 +1,5 @@
 import 'package:catch_events/domain/event_itinerary.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
@@ -33,6 +33,13 @@ class HostFormatsStop {
     final where = changed ? changedAddress : stop.location?.address;
     final trimmed = where?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// The line under its name: the address, or the place's name. A stop is
+  /// often named after its place, which needs no second line.
+  String? get place {
+    final where = (address ?? stop.location?.name)?.trim();
+    return where == stop.title.trim() ? null : where;
   }
 }
 

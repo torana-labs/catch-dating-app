@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'host_event_booking_controller_test.dart'
@@ -10,6 +13,7 @@ class _RegistrationRepository extends FakeEventRepository {
   final calls =
       <({Event event, EventPublicRegistrationMode mode, String requestId})>[];
   bool fail = false;
+  Completer<void>? gate;
   @override
   Future<void> configurePublicRegistration({
     required Event event,
@@ -17,11 +21,46 @@ class _RegistrationRepository extends FakeEventRepository {
     required String requestId,
   }) async {
     calls.add((event: event, mode: mode, requestId: requestId));
+    await gate?.future;
     if (fail) throw StateError('Lost response');
   }
 }
 
 void main() {
+  test('opened and closed again before the answer, booking ends closed, at '
+      'the revision the first change left', () async {
+    final repository = _RegistrationRepository()..gate = Completer<void>();
+    final container = buildHostControllerContainer(eventRepository: repository);
+    await primeUidProvider(container);
+    final subscription = container.listen(
+      hostEventBookingControllerProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    final controller = container.read(
+      hostEventBookingControllerProvider.notifier,
+    );
+    final event = buildEvent().copyWith(publicRegistrationRevision: 3);
+
+    final opening = controller.setPublicRegistration(
+      event: event,
+      enabled: true,
+    );
+    final closing = controller.setPublicRegistration(
+      event: event,
+      enabled: false,
+    );
+    await flushTestEventQueue();
+    expect(repository.calls.map((call) => call.mode), [
+      EventPublicRegistrationMode.free,
+    ]);
+
+    repository.gate!.complete();
+    await Future.wait([opening, closing]);
+    expect(repository.calls.last.mode, EventPublicRegistrationMode.closed);
+    expect(repository.calls.last.event.publicRegistrationRevision, 4);
+  });
+
   test(
     'paid registration retry retains its command and newer revisions get a new identity',
     () async {

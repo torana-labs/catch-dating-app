@@ -17,6 +17,7 @@ class _Calls {
   final actions = <HostDoorGuest>[];
   int scans = 0;
   int retries = 0;
+  int reloads = 0;
   int hides = 0;
   final opened = <HostDoorGuest>[];
   int discards = 0;
@@ -39,7 +40,7 @@ Future<_Calls> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen.fixed(
+        child: CatchScreen(
           body: DoorBody(
             state: state,
             onFilter: calls.filters.add,
@@ -49,6 +50,7 @@ Future<_Calls> _pump(
             onHideDone: () => calls.hides++,
             onScan: () => calls.scans++,
             onRetrySync: () => calls.retries++,
+            onRetryReads: () => calls.reloads++,
             onDiscardRefused: () => calls.discards++,
             access: access,
             failure: failure,
@@ -299,7 +301,7 @@ void main() {
   ) async {
     final calls = await _pump(tester, doorBoardState(needsReview: 2));
 
-    expect(find.text('2 changes did not save'), findsOneWidget);
+    expect(find.text('2 changes weren’t saved'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
@@ -314,18 +316,35 @@ void main() {
       size: const Size(1194, 834),
     );
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
-    expect(find.text('Scanner'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Scanner')).dx,
+      greaterThan(tester.getTopRight(find.text('Dev Patel')).dx),
+    );
     expect(find.text('Kabir Rao is in'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
     expect(calls.scans, 1);
   });
 
+  testWidgets('a guest list that did not load says so and tries again', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      DoorState(status: DoorStatus.error, error: StateError('offline')),
+      size: const Size(1194, 834),
+    );
+
+    expect(find.text('The guest list didn’t load'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('door-search')), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(calls.reloads, 1);
+  });
+
   testWidgets('loading draws the door shape', (tester) async {
     await _pump(tester, const DoorState.loading());
 
-    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchSearchField), findsOneWidget);
     expect(find.byType(HostDoorGuestRow), findsNWidgets(7));
   });

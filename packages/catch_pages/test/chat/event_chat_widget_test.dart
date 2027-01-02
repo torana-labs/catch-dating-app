@@ -139,7 +139,7 @@ void main() {
             await tester.tap(button);
             await pumpFeatureUi(tester);
             expect(find.text('Reply'), findsOneWidget);
-            expect(findByTooltip('React'), findsWidgets);
+            expect(find.text('React'), findsOneWidget);
           }
           expect(tester.takeException(), isNull);
         });
@@ -159,11 +159,25 @@ void main() {
       draft,
       scroll,
     );
-    expect(find.text('Open event chat'), findsOneWidget);
-    expect(find.text('Check my profile'), findsOneWidget);
+    expect(find.text('Open chat'), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.text('Join event chat'), findsNothing);
     await capture(tester, 'host-open-profile-review');
   });
+  for (final room in ['closed', 'archived']) {
+    testWidgets('a guest reads that a room that is $room has closed', (
+      tester,
+    ) async {
+      final draft = TextEditingController();
+      final scroll = CatchMessageListController();
+      addTearDown(draft.dispose);
+      addTearDown(scroll.dispose);
+      await pumpRoom(tester, fixture(roomStatus: room), draft, scroll);
+      expect(find.text('This chat has closed'), findsOneWidget);
+      expect(find.text('The chat isn’t open yet'), findsNothing);
+      expect(find.textContaining('can open an event chat'), findsNothing);
+    });
+  }
   for (final room in [
     'scheduled',
     'paused',
@@ -194,7 +208,7 @@ void main() {
             : findsNothing,
       );
       if (room == 'paused') {
-        expect(find.textContaining('Posting is paused'), findsOneWidget);
+        expect(find.textContaining('Messages are paused'), findsOneWidget);
       }
       if (room == 'announcementsOnly') {
         expect(find.textContaining('Only hosts can post'), findsOneWidget);
@@ -227,7 +241,7 @@ void main() {
       await pumpRoom(tester, state, draft, scroll);
       expect(find.byType(ChatInput), findsNothing);
       expect(find.text('Join event chat'), findsNothing);
-      expect(find.text('Open event chat'), findsNothing);
+      expect(find.text('Open chat'), findsNothing);
       expect(find.text('Looking forward to meeting everyone!'), findsNothing);
       expect(tester.takeException(), isNull);
       await capture(tester, 'fixture-$room');
@@ -310,7 +324,7 @@ void main() {
     for (final reaction in EventChatReaction.values) {
       final button = find.ancestor(
         of: find.text(reaction.emoji),
-        matching: find.byType(CatchChip),
+        matching: find.byType(CatchButton),
       );
       expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
       await tester.tap(button);

@@ -33,7 +33,7 @@ test("native source includes no-travel guests and rejects truncation",
       fake.setDoc("programGuests/extra-" + i,
         {...fake.getDoc("programGuests/guest-1")});
     }
-    await assert.rejects(read(), /complete-read limit/);
+    await assert.rejects(read(), /This program has too many rooms and stays to plan at once/u);
   });
 
 test("source fingerprints canonicalize maps but preserve timestamps and arrays",
@@ -48,11 +48,11 @@ test("source fingerprints canonicalize maps but preserve timestamps and arrays",
       lodgingEvidenceFingerprint(new Timestamp(1, 2)));
     assert.notEqual(lodgingEvidenceFingerprint(Timestamp.fromMillis(1000)),
       lodgingEvidenceFingerprint(["timestamp", 1, 0]));
-    assert.throws(() => lodgingEvidenceFingerprint(new Date()), /Unsupported/);
+    assert.throws(() => lodgingEvidenceFingerprint(new Date()), /This program’s rooms couldn’t be read/u);
     assert.notEqual(lodgingEvidenceFingerprint([1, 2]),
       lodgingEvidenceFingerprint([2, 1]));
     assert.throws(() => lodgingEvidenceFingerprint({missing: undefined}),
-      /Unsupported/);
+      /This program’s rooms couldn’t be read/u);
   });
 
 test("native edits advance counters even when snapshot counts stay equal",
@@ -124,5 +124,5 @@ test("source fence rejects foreign scope and rolls back with native writes",
       {organizerId: "foreign"});
     await assert.rejects(db.runTransaction((tx) =>
       prepareLodgingRevisionFence(tx, db, scope, emptyEvidence)),
-    /Invalid lodging source fence/);
+    /rooms couldn’t be read/u);
   });

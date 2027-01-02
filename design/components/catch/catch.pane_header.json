@@ -41,13 +41,6 @@
         "notes": "The breadcrumb before the title."
       },
       {
-        "name": "count",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "notes": "Muted after the title."
-      },
-      {
         "name": "note",
         "type": "string",
         "required": false,
@@ -60,13 +53,6 @@
         "required": false,
         "dartType": "CatchTopBarBack?",
         "notes": "A plain back or close button first; null onPressed pops."
-      },
-      {
-        "name": "action",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchTopBarAction?",
-        "notes": "The quieter labelled action, before the main one."
       },
       {
         "name": "button",

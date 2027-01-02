@@ -55,7 +55,7 @@
         "pressable"
       ]
     },
-    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column."
+    "notes": "React takes children, href (the whole block is a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column."
   },
   "design": {
     "figma": {
@@ -127,7 +127,7 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Makes the whole block a button with CatchRowPressSurface's hover and pressed overlays, clipped to the block's radius."
+        "notes": "Makes the whole block a button with CatchRowPressSurface's hover and pressed overlays, clipped to the block's radius. Apps only: no web page sets it."
       },
       {
         "name": "aspect",
@@ -135,7 +135,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number",
-        "notes": "Width over height; the content sits at the bottom."
+        "notes": "Width over height; the content sits at the bottom. Apps only: no web page sets it."
       },
       {
         "name": "semanticLabel",
@@ -255,7 +255,7 @@
     },
     {
       "entry": "website:shared_card_grid",
-      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
+      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
     },
     {
       "entry": "website:shared_catch_fee_section",
@@ -279,7 +279,7 @@
     },
     {
       "entry": "website:shared_flow_layout",
-      "reason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, its content column and fine print, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout."
+      "reason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, and its content column, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout."
     },
     {
       "entry": "website:shared_ground_card",
@@ -287,15 +287,15 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height and the ground fallback, so it is neither the detail hero nor a text style. It draws no caller-formatted metric (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_pricing_section",
-      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
+      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
     },
     {
       "entry": "website:shared_public_site_header",

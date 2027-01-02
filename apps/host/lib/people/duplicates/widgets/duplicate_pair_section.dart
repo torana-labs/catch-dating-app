@@ -48,18 +48,7 @@ class HostDuplicatePairSection extends StatelessWidget {
             for (final person in pair.contacts)
               CatchFactRow(
                 label: person.displayName,
-                value: [
-                  if (person.phoneE164 case final phone?)
-                    phoneForReading(phone),
-                  ?person.email,
-                  if (person.phoneE164 == null && person.email == null)
-                    l10n.hostPeopleDuplicatesNoContact,
-                  [
-                    hostDuplicateSourceLabel(l10n, person.primarySource),
-                    if (person.linkedAccount)
-                      l10n.hostPeopleDuplicatesCatchAccount,
-                  ].join(' · '),
-                ].join('\n'),
+                value: hostDuplicateFacts(l10n, person),
               ),
           ],
         ),
@@ -72,44 +61,51 @@ class HostDuplicatePairSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           )
         else
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [
-              for (final (decision, label) in [
-                if (marked)
-                  (
-                    HostDuplicateDecision.reopen,
-                    l10n.hostPeopleDuplicatesReopen,
-                  )
-                else ...[
-                  (HostDuplicateDecision.merge, l10n.hostPeopleDuplicatesMerge),
-                  (
-                    HostDuplicateDecision.different,
-                    l10n.hostPeopleDuplicatesDifferent,
-                  ),
-                ],
-              ])
-                CatchButton(
-                  key: ValueKey<String>(
-                    'host-duplicate-${decision.name}-${pair.candidateId}',
-                  ),
-                  label: label,
-                  variant: decision == HostDuplicateDecision.different
-                      ? CatchButtonVariant.quiet
-                      : CatchButtonVariant.secondary,
-                  status:
-                      attempt?.decision == decision && attempt?.error == null
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () => onDecide(decision),
+          CatchActionRow.equal([
+            for (final (decision, label) in [
+              if (marked)
+                (HostDuplicateDecision.reopen, l10n.hostPeopleDuplicatesReopen)
+              else ...[
+                (HostDuplicateDecision.merge, l10n.hostPeopleDuplicatesMerge),
+                (
+                  HostDuplicateDecision.different,
+                  l10n.hostPeopleDuplicatesDifferent,
                 ),
-            ],
-          ),
+              ],
+            ])
+              CatchDockAction(
+                key: ValueKey<String>(
+                  'host-duplicate-${decision.name}-${pair.candidateId}',
+                ),
+                label: label,
+                emphasis: decision == HostDuplicateDecision.different
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
+                loading:
+                    attempt?.decision == decision && attempt?.error == null,
+                onPressed: () => onDecide(decision),
+              ),
+          ]),
       ],
     );
   }
 }
+
+/// What tells one of two people from the other: their phone and email, then
+/// where the record came from and whether they have an account.
+String hostDuplicateFacts(
+  AppLocalizations l10n,
+  HostContactMergeCandidateContact person,
+) => [
+  if (person.phoneE164 case final phone?) phoneForReading(phone),
+  ?person.email,
+  if (person.phoneE164 == null && person.email == null)
+    l10n.hostPeopleDuplicatesNoContact,
+  [
+    hostDuplicateSourceLabel(l10n, person.primarySource),
+    if (person.linkedAccount) l10n.hostPeopleDuplicatesCatchAccount,
+  ].join(' · '),
+].join('\n');
 
 /// The evidence a pair rests on, as the review names it.
 String hostDuplicateEvidenceLabel(

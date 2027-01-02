@@ -3,14 +3,16 @@ import {
   type CatchBandGround,
   CatchBandHeader,
   CatchBarIndicator,
-  CatchField,
   CatchGroundCard,
   CatchMetricTile,
+  CatchMoneyField,
+  CatchNumberField,
   CatchRangeInput,
   CatchStack,
   CatchSurface,
   CatchText,
 } from "@catch/web-ui";
+import {marketCurrency} from "@content/markets/money";
 import {hostPricingLines} from "@content/pricing";
 import {formatNoShowCount as count, formatNoShowMoney as money, formatNoShowRate as percent} from "../model/noShowCalculatorModel";
 import {useNoShowCalculator} from "../controllers/useNoShowCalculator";
@@ -76,13 +78,12 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     <CatchGroundCard ground={ground === "paper" ? "white" : "paper"} padding="spacious">
       <CatchStack gap={20}>
         <CatchText as={heading} variant="title-row">{text("inputsTitle")}</CatchText>
-        <CatchField keyboardType="number" onChanged={calculator.setPlaces} recipe="input" title={text("places")} value={inputs.places} />
-        <CatchField keyboardType="number" onChanged={calculator.setEvents} recipe="input" title={text("events")} value={inputs.events} />
-        <CatchField helperText={text("priceHelp")} keyboardType="number" onChanged={calculator.setPrice}
-          prefixText="₹" recipe="input" title={text("price")} value={inputs.price} />
+        <CatchNumberField label={text("places")} onChanged={calculator.setPlaces} value={inputs.places} />
+        <CatchNumberField label={text("events")} onChanged={calculator.setEvents} value={inputs.events} />
+        <CatchMoneyField amount={inputs.price} currency={marketCurrency} help={text("priceHelp")} label={text("price")} onChanged={calculator.setPrice} />
         {figures.free ? (
-          <CatchField helperText={text("costPerHeadHelp")} keyboardType="number"
-            onChanged={calculator.setCostPerHead} prefixText="₹" recipe="input" title={text("costPerHead")} value={inputs.costPerHead} />
+          <CatchMoneyField amount={inputs.costPerHead} currency={marketCurrency} help={text("costPerHeadHelp")} label={text("costPerHead")}
+            onChanged={calculator.setCostPerHead} />
         ) : null}
         <CatchStack gap={8}>
           <CatchStack direction="row" gap={8} railWidth="fit">

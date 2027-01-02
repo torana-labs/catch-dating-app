@@ -12,11 +12,7 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
-CatchTicket _ticket({
-  String? code = 'LL-0627-QZ',
-  CatchTicketStatus status = CatchTicketStatus.valid,
-  String? statusLabel,
-}) => CatchTicket(
+CatchTicket _ticket({String? code = 'LL-0627-QZ'}) => CatchTicket(
   title: 'Tuesday Trivia Night',
   format: CatchFormat.games,
   organiser: 'Lantern Lane Social',
@@ -29,26 +25,35 @@ CatchTicket _ticket({
   guest: 'Aanya Sharma',
   codeHint: 'Show this at the door',
   codeLabel: 'Ticket code',
-  status: status,
-  statusLabel: statusLabel,
 );
 
 void main() {
-  testWidgets('a valid ticket draws its facts and the code as a QR', (
-    tester,
-  ) async {
+  testWidgets('a ticket draws its facts and the code as a QR', (tester) async {
     await tester.pumpWidget(_host(_ticket()));
 
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(find.text('Lantern Lane Social · Trivia'), findsOneWidget);
     expect(find.text('Harbour Room'), findsOneWidget);
-    expect(find.text('LL-0627-QZ'), findsOneWidget);
+    expect(find.text('LL-0627-QZ'), findsNothing);
     expect(find.text('Show this at the door'), findsOneWidget);
     final qr = tester.widget<QrImageView>(find.byType(QrImageView));
     expect(qr.size, CatchLayout.guestTicketQrExtent);
     expect(qr.semanticsLabel, 'Ticket code');
     expect(find.byType(CatchTicketDivider), findsOneWidget);
-    expect(find.byType(CatchBadge), findsNothing);
+  });
+
+  testWidgets('its name starts where its facts do, on a wide window too', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1200, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_host(_ticket()));
+    expect(
+      tester.getTopLeft(find.text('Tuesday Trivia Night')).dx,
+      tester.getTopLeft(find.text('When')).dx,
+    );
   });
 
   test('a code without a name for screen readers fails', () {
@@ -97,22 +102,5 @@ void main() {
     expect(find.byType(QrImageView), findsNothing);
     expect(find.byType(CatchTicketDivider), findsNothing);
     expect(find.text('Show this at the door'), findsNothing);
-  });
-
-  testWidgets('a used ticket fades its code and carries a badge', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(_ticket(status: CatchTicketStatus.used, statusLabel: 'Used')),
-    );
-
-    final fade = tester.widget<Opacity>(
-      find.ancestor(
-        of: find.byType(QrImageView),
-        matching: find.byType(Opacity),
-      ),
-    );
-    expect(fade.opacity, CatchOpacity.guestTicketSpentCode);
-    expect(find.widgetWithText(CatchBadge, 'Used'), findsOneWidget);
   });
 }

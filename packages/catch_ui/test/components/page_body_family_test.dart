@@ -3,73 +3,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('nested page insets accumulate and preserve explicit policy', (
+  testWidgets('nested page insets add up, each on its own side', (
     tester,
   ) async {
     EdgeInsets? outsets;
-    CatchDividedFieldInteractionScopeMode? interaction;
     final reader = Builder(
       builder: (context) {
         outsets = CatchFieldInteractionPlaneScope.outsetsOf(context);
-        interaction = CatchDividedFieldInteractionScope.interactionOf(context);
         return const SizedBox();
       },
     );
-    Future<void> pump(
-      TextDirection direction,
-      double start,
-    ) => tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: direction,
-          child: CatchFieldInteractionPlaneScope(
-            outsets: const EdgeInsets.only(left: 4, right: 6),
-            child: CatchDividedFieldInteractionScope(
-              interaction: CatchDividedFieldInteractionScopeMode.roundedTile,
-              child: CatchPageBody(
-                padding: EdgeInsetsDirectional.only(start: start, end: 17),
+    Future<void> pump(TextDirection direction, double start) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Directionality(
+              textDirection: direction,
+              child: CatchFieldInteractionPlaneScope(
+                outsets: const EdgeInsets.only(left: 4, right: 6),
                 child: CatchPageBody(
-                  padding: const EdgeInsetsDirectional.only(start: 3, end: 5),
-                  child: reader,
+                  padding: EdgeInsetsDirectional.only(start: start, end: 17),
+                  child: CatchPageBody(
+                    padding: const EdgeInsetsDirectional.only(start: 3, end: 5),
+                    child: reader,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     await pump(TextDirection.rtl, 11);
     expect(outsets, const EdgeInsets.only(left: 26, right: 20));
-    expect(interaction, CatchDividedFieldInteractionScopeMode.roundedTile);
     await pump(TextDirection.ltr, 11);
     expect(outsets, const EdgeInsets.only(left: 18, right: 28));
     await pump(TextDirection.ltr, 21);
     expect(outsets, const EdgeInsets.only(left: 28, right: 28));
-    expect(interaction, CatchDividedFieldInteractionScopeMode.roundedTile);
   });
-
-  testWidgets(
-    'page geometry supplies a default only without inherited policy',
-    (tester) async {
-      CatchDividedFieldInteractionScopeMode? interaction;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: CatchPageBody(
-            child: Builder(
-              builder: (context) {
-                interaction = CatchDividedFieldInteractionScope.interactionOf(
-                  context,
-                );
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-      expect(interaction, CatchDividedFieldInteractionScopeMode.fullBleed);
-    },
-  );
 
   testWidgets('a screen body never scrolls, even in a bounded box', (
     tester,

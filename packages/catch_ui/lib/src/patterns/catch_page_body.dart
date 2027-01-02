@@ -5,7 +5,8 @@ import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
-import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,15 +30,18 @@ class CatchPageBody extends StatelessWidget {
   /// gap, and no caller sets one. What belongs together goes in one section.
   ///
   /// From 960 px [aside] stands beside the [children] in a 360 px column, and the
-  /// two columns keep the phone's rhythm; under that it follows them. [lane]
-  /// caps a page of reading or a form at the 600 reading lane.
+  /// two columns keep the phone's rhythm; under that it follows them, unless
+  /// [stacked] lists the whole page in another order. So a page never asks how
+  /// wide it is. [lane] caps a page of reading or a form at the 600 reading
+  /// lane.
   const CatchPageBody.sections(
     List<Widget> children, {
     super.key,
     List<Widget> aside = const [],
+    List<Widget>? stacked,
     CatchPageBodySize lane = CatchPageBodySize.full,
   }) : _inset = null,
-       _sections = (children: children, aside: aside),
+       _sections = (children: children, aside: aside, stacked: stacked),
        _screen = (
          child: null,
          children: null,
@@ -46,7 +50,6 @@ class CatchPageBody extends StatelessWidget {
          gutter: true,
          pt: null,
          pb: null,
-         padding: null,
        );
 
   /// The system ScreenBody. Pass one [child], or put the sections straight in
@@ -67,7 +70,6 @@ class CatchPageBody extends StatelessWidget {
     bool gutter = true,
     double? pt,
     double? pb,
-    EdgeInsetsGeometry? padding,
   }) : assert(
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',
@@ -82,11 +84,11 @@ class CatchPageBody extends StatelessWidget {
          gutter: gutter,
          pt: pt,
          pb: pb,
-         padding: padding,
        );
 
   final ({Widget child, EdgeInsetsGeometry padding})? _inset;
-  final ({List<Widget> children, List<Widget> aside})? _sections;
+  final ({List<Widget> children, List<Widget> aside, List<Widget>? stacked})?
+  _sections;
   final ({
     Widget? child,
     List<Widget>? children,
@@ -95,7 +97,6 @@ class CatchPageBody extends StatelessWidget {
     bool gutter,
     double? pt,
     double? pb,
-    EdgeInsetsGeometry? padding,
   })?
   _screen;
 
@@ -108,16 +109,14 @@ class CatchPageBody extends StatelessWidget {
     if (screen != null) {
       final sections = _sections;
       final horizontal = screen.gutter
-          ? _gutter(CatchRootScope.paneClassOf(context))
+          ? CatchRootScope.gutterOf(context)
           : CatchSpacing.s0;
-      final padding =
-          screen.padding ??
-          EdgeInsets.fromLTRB(
-            horizontal,
-            screen.pt ?? topOf(context),
-            horizontal,
-            screen.pb ?? CatchSpacing.screenPb,
-          );
+      final padding = EdgeInsets.fromLTRB(
+        horizontal,
+        screen.pt ?? topOf(context),
+        horizontal,
+        screen.pb ?? CatchSpacing.screenPb,
+      );
       Widget content = SizedBox(
         width: double.infinity,
         child: sections == null
@@ -130,16 +129,21 @@ class CatchPageBody extends StatelessWidget {
                     },
                     children: screen.children!,
                   )
-            : sections.aside.isEmpty
+            : sections.aside.isEmpty && sections.stacked == null
             ? CatchSectionsLayout(children: sections.children)
             : LayoutBuilder(
                 builder: (context, constraints) {
                   // The page's own width, its side margins included.
                   final width = constraints.maxWidth + padding.horizontal;
-                  if (width < CatchPaneLayout.splitWidthOf(_twoColumns)) {
+                  if (!hasAsideAt(width)) {
                     return CatchSectionsLayout(
-                      children: [...sections.children, ...sections.aside],
+                      children:
+                          sections.stacked ??
+                          [...sections.children, ...sections.aside],
                     );
+                  }
+                  if (sections.aside.isEmpty) {
+                    return CatchSectionsLayout(children: sections.children);
                   }
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,10 +155,7 @@ class CatchPageBody extends StatelessWidget {
                         ),
                       ),
                       SizedBox(
-                        width: CatchPaneLayout.secondPaneWidthOf(
-                          _twoColumns,
-                          width,
-                        ),
+                        width: CatchPaneLayout.secondPaneWidthOf(_twoColumns),
                         child: CatchSectionsLayout.column(
                           children: sections.aside,
                         ),
@@ -165,16 +166,7 @@ class CatchPageBody extends StatelessWidget {
               ),
       );
       if (screen.lane == CatchPageBodySize.reading) {
-        content = Align(
-          alignment: AlignmentDirectional.topCenter,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: GeneratedCatchLayoutTokens.paneLane,
-            ),
-            child: content,
-          ),
-        );
+        content = CatchReadingLaneLayout(child: content);
       }
       return Padding(
         padding: padding,
@@ -186,9 +178,19 @@ class CatchPageBody extends StatelessWidget {
       );
     }
     final inset = _inset!;
-    final padding = inset.padding == CatchInsets.pageBody
-        ? CatchInsets.pageBody.copyWith(top: topOf(context))
-        : inset.padding;
+    final given = inset.padding;
+    // The page's sides are as wide as its window asks.
+    final gutter = CatchRootScope.gutterOf(context);
+    final padding =
+        given is EdgeInsets &&
+            given.left == CatchSpacing.screenPx &&
+            given.right == CatchSpacing.screenPx
+        ? given.copyWith(
+            left: gutter,
+            top: given == CatchInsets.pageBody ? topOf(context) : null,
+            right: gutter,
+          )
+        : given;
     return Padding(
       padding: padding,
       child: CatchFieldInteractionPlaneScope.fromPadding(
@@ -198,6 +200,12 @@ class CatchPageBody extends StatelessWidget {
       ),
     );
   }
+
+  /// Whether a page this wide, side margins included, stands its aside beside
+  /// the rest. A screen asks when something moves there from elsewhere, such
+  /// as a booking from the dock.
+  static bool hasAsideAt(double width) =>
+      width >= CatchPaneLayout.splitWidthOf(_twoColumns);
 
   /// The room above the first thing on the page. On a Host phone the clear
   /// space inside the bar (8 under its title) or the view switcher (12 under
@@ -209,11 +217,4 @@ class CatchPageBody extends StatelessWidget {
     }
     return CatchPageTabsScope.of(context) ? CatchSpacing.s1 : CatchSpacing.s2;
   }
-
-  /// The system gutter for a size class, as the top bar and dock use it.
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }

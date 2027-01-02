@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
@@ -8,38 +10,37 @@ import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/person_notes_section.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// One person, in board order. On a phone, stacked: the avatar, their name
-/// and line, Message, their stats, Notes and tags, their messages, the calls
-/// logged with them, what they answered about WhatsApp, where they came from
-/// and their nights. As the detail pane beside the People list: the pane
-/// header with Message, the avatar beside the name, the stats in one row,
-/// then their nights and the rest in the phone's order. Records merged into
-/// the person follow, each with Undo merge.
+/// One person. On a phone, stacked: who they are with Message, their stats,
+/// Notes and tags, their messages, the calls logged with them, what they
+/// answered about WhatsApp, where they came from and their events. As the
+/// detail pane beside the People list: the pane header with Message, who they
+/// are, the stats, then their events and the rest in the phone's order.
+/// Records merged into the person follow, each with Undo merge.
 class HostPersonBody extends StatelessWidget {
   const HostPersonBody({
     super.key,
     required this.state,
     required this.onMessage,
-    required this.onAddTag,
     required this.onRetry,
     required this.onRetryHistory,
     this.pane = false,
-    this.messaging = false,
+    this.attempts = const HostPersonAttempts(),
     this.menu,
+    this.onEditTags,
     this.onEditNote,
     this.onUndoMerge,
-    this.undoing = false,
   });
 
   final HostPersonState state;
   final VoidCallback onMessage;
-  final VoidCallback onAddTag;
   final VoidCallback onRetry;
 
   /// Reads their messages and where they came from again after a failure.
@@ -47,13 +48,14 @@ class HostPersonBody extends StatelessWidget {
 
   /// Drawn as the detail pane beside the People list.
   final bool pane;
-
-  /// A conversation is being opened.
-  final bool messaging;
+  final HostPersonAttempts attempts;
 
   /// The person's other actions, beside Message in the pane header; a phone
   /// has them in its top bar.
   final Widget? menu;
+
+  /// Add tags and take them away; null only shows them.
+  final VoidCallback? onEditTags;
 
   /// Change a note; null shows them without Edit note.
   final ValueChanged<HostCustomerNote>? onEditNote;
@@ -61,201 +63,178 @@ class HostPersonBody extends StatelessWidget {
   /// Undo one merge into the person; null hides the merged records.
   final ValueChanged<HostActiveContactMerge>? onUndoMerge;
 
-  /// A merge is being undone.
-  final bool undoing;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostPersonStatus.loading:
-        return CatchSkeleton.content(
-          child: HostPersonBody(
-            state: hostPersonSample,
-            pane: pane,
-            onMessage: onMessage,
-            onAddTag: onAddTag,
-            onRetry: onRetry,
-            onRetryHistory: onRetryHistory,
-          ),
-        );
-      case HostPersonStatus.error:
-        return CatchErrorState(
-          title: l10n.hostPeoplePersonErrorTitle,
-          message: l10n.hostPeoplePersonErrorBody,
-          retryLabel: l10n.hostPeopleRetry,
-          onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
-        );
-      case HostPersonStatus.ready:
-        break;
-    }
-    final line = hostPersonLine(l10n, state);
-    final messageStatus = messaging
+    final messageStatus = attempts.messaging
         ? CatchButtonStatus.loading
         : CatchButtonStatus.idle;
-    final stats = _HostPersonStats(state: state);
-    final nights = CatchSection(
-      title: l10n.hostPeopleNightsTitle,
-      empty: l10n.hostPeopleNightsEmpty,
-      children: [
-        for (final night in state.nightsWithYou)
-          PeopleNightRow(
-            key: ValueKey<String>('host-person-night-${night.eventId}'),
-            night: night,
+    final failures = [
+      if (attempts.messageError case final error?)
+        CatchLocalizedErrorBanner(error, context: AppErrorContext.chat),
+      if (attempts.removeError case final error?)
+        HostPersonRemoveNotice(error: error),
+    ];
+    return CatchDataBody<HostPersonState>(
+      data: switch (state.status) {
+        HostPersonStatus.loading => const CatchData.loading(),
+        HostPersonStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostPeoplePersonErrorTitle,
+            message: l10n.hostPeoplePersonErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
           ),
-      ],
-    );
-    final notes = HostPersonNotesSection(
-      state: state,
-      onAddTag: onAddTag,
-      onEditNote: onEditNote,
-    );
-    final calls = state.calls.isEmpty && !state.callsFailed
-        ? null
-        : CatchSection(
-            title: l10n.hostPeopleCallsTitle,
-            empty: l10n.hostPeopleCallsFailed,
-            children: [
-              for (final call in state.calls)
-                PeopleCallRow(
-                  key: ValueKey<String>('host-person-call-${call.outreachId}'),
-                  call: call,
+        ),
+        HostPersonStatus.ready => CatchData.ready(state),
+      },
+      sample: hostPersonSample,
+      sectionsBuilder: (state) {
+        final history = state.history;
+        final events = CatchSection(
+          title: l10n.hostPeopleNightsTitle,
+          empty: l10n.hostPeopleNightsEmpty,
+          children: [
+            for (final night in state.nightsWithYou)
+              PeopleNightRow(
+                key: ValueKey<String>('host-person-night-${night.eventId}'),
+                night: night,
+              ),
+          ],
+        );
+        return [
+          if (pane) ...[
+            CatchStack(
+              children: [
+                CatchPaneHeader(
+                  title: state.name,
+                  kicker: l10n.hostPeopleTitle,
+                  button: CatchTopBarAction(
+                    label: l10n.hostPeopleMessage,
+                    status: messageStatus,
+                    onPressed: onMessage,
+                  ),
+                  actions: [?menu],
                 ),
-            ],
-          );
-    final history = state.history;
-    final messages = HostPersonMessagesSection(
-      history: history,
-      onRetry: onRetryHistory,
-    );
-    final permission = state.whatsappPermission;
-    final whatsapp = permission == null
-        ? null
-        : HostPersonWhatsappSection(
-            permission: permission,
-            paused: state.detail?.whatsappAdminSuppressed ?? false,
-          );
-    final origins = history.status == HostPersonHistoryStatus.ready
-        ? HostPersonOriginsSection(origins: history.origins)
-        : null;
-    final undo = onUndoMerge;
-    final merged = undo == null || state.merges.isEmpty
-        ? null
-        : CatchSection(
-            title: l10n.hostPeopleMergedTitle,
-            children: [
-              for (final merge in state.merges)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-person-merge-${merge.mergeReceiptId}',
-                  ),
-                  title: merge.sourceDisplayName,
-                  subtitle: l10n.hostPeopleMergedOn(
-                    date: AppTimeFormatters.weekdayDayMonth(merge.mergedAt),
-                  ),
-                  density: CatchIndexRowSize.compact,
-                  end: CatchRowEnd.action(
-                    label: l10n.hostPeopleUndoMerge,
-                    onPressed: undoing ? null : () => undo(merge),
-                  ),
-                  onTap: null,
-                ),
-            ],
-          );
-    if (pane) {
-      return CatchStack(
-        gap: CatchStackGap.g28,
-        children: [
-          CatchPaneHeader(
-            title: state.name,
-            kicker: l10n.hostPeopleTitle,
-            button: CatchTopBarAction(
-              label: l10n.hostPeopleMessage,
-              status: messageStatus,
-              onPressed: onMessage,
+                ...failures,
+              ],
             ),
-            actions: [?menu],
-          ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g20,
-            align: CatchStackAlign.center,
-            children: [
-              CatchAvatar.system(size: CatchAvatarSize.xl, name: state.name),
-              Expanded(
-                child: CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    CatchText(
-                      state.name,
-                      variant: CatchTextVariant.displaySection,
-                      fitWords: true,
-                    ),
-                    CatchText(
-                      line,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
+            CatchPersonHeader(
+              name: state.name,
+              line: hostPersonLine(l10n, state),
+            ),
+          ] else
+            CatchStack(
+              children: [
+                CatchPersonHeader(
+                  name: state.name,
+                  line: hostPersonLine(l10n, state),
+                  actions: [
+                    CatchButton(
+                      label: l10n.hostPeopleMessage,
+                      leading: CatchIcon(
+                        CatchIcons.chat,
+                        size: CatchIconSize.md,
+                      ),
+                      status: messageStatus,
+                      onPressed: onMessage,
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          stats,
-          CatchStack(
-            gap: CatchStackGap.g32,
-            children: [
-              nights,
-              notes,
-              messages,
-              ?calls,
-              ?whatsapp,
-              ?origins,
-              ?merged,
-            ],
-          ),
-        ],
-      );
-    }
-    return CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          align: CatchStackAlign.start,
-          children: [
-            CatchAvatar.system(size: CatchAvatarSize.xxl, name: state.name),
-            CatchText(
-              state.name,
-              variant: CatchTextVariant.pageTitle,
-              fitWords: true,
+                ...failures,
+              ],
             ),
-            CatchText(
-              line,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+          _HostPersonStats(state: state),
+          if (pane) events,
+          HostPersonNotesSection(
+            state: state,
+            onEditTags: onEditTags,
+            onEditNote: onEditNote,
+          ),
+          HostPersonMessagesSection(history: history, onRetry: onRetryHistory),
+          if (state.calls.isNotEmpty || state.callsFailed)
+            CatchSection(
+              title: l10n.hostPeopleCallsTitle,
+              empty: l10n.hostPeopleCallsFailed,
+              children: [
+                for (final call in state.calls)
+                  PeopleCallRow(
+                    key: ValueKey<String>(
+                      'host-person-call-${call.outreachId}',
+                    ),
+                    call: call,
+                  ),
+              ],
             ),
-          ],
-        ),
-        CatchButton(
-          label: l10n.hostPeopleMessage,
-          leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
-          fullWidth: true,
-          status: messageStatus,
-          onPressed: onMessage,
-        ),
-        stats,
-        notes,
-        messages,
-        ?calls,
-        ?whatsapp,
-        ?origins,
-        nights,
-        ?merged,
-      ],
+          if (state.whatsappPermission case final permission?)
+            HostPersonWhatsappSection(
+              permission: permission,
+              paused: state.detail?.whatsappAdminSuppressed ?? false,
+            ),
+          if (history.status == HostPersonHistoryStatus.ready)
+            HostPersonOriginsSection(origins: history.origins),
+          if (!pane) events,
+          if (onUndoMerge case final undo? when state.merges.isNotEmpty)
+            CatchSection(
+              title: l10n.hostPeopleMergedTitle,
+              children: [
+                for (final merge in state.merges) ...[
+                  if (attempts.undoErrors[merge.mergeReceiptId]
+                      case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-person-merge-${merge.mergeReceiptId}',
+                    ),
+                    label: merge.sourceDisplayName,
+                    value: l10n.hostPeopleMergedOn(
+                      date: AppTimeFormatters.weekdayDayMonth(merge.mergedAt),
+                    ),
+                    action: CatchRowEndAction(
+                      label: l10n.hostPeopleUndoMerge,
+                      busy: attempts.undoing.contains(merge.mergeReceiptId),
+                      onPressed: () => undo(merge),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+        ];
+      },
     );
   }
+}
+
+/// Why the person was not removed. The menu it was picked from stays in view
+/// while the page scrolls, so the page comes back up to this.
+class HostPersonRemoveNotice extends StatefulWidget {
+  const HostPersonRemoveNotice({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  State<HostPersonRemoveNotice> createState() => _HostPersonRemoveNoticeState();
+}
+
+class _HostPersonRemoveNoticeState extends State<HostPersonRemoveNotice> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(Scrollable.ensureVisible(context, alignment: 0.5));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => CatchLocalizedErrorBanner(
+    widget.error,
+    context: AppErrorContext.organizer,
+  );
 }
 
 /// "Coming since March", or that they have no nights yet.
@@ -294,7 +273,14 @@ class _HostPersonStats extends StatelessWidget {
           value: NumberFormat.simpleCurrency(
             locale: moneyFormatLocale(locale, spent.currency),
             name: spent.currency,
-            decimalDigits: 0,
+            decimalDigits:
+                spent.amountMinor %
+                        currencyDefinitionForCode(
+                          spent.currency,
+                        ).minorUnitFactor ==
+                    0
+                ? 0
+                : null,
           ).format(currencyMajorUnits(spent.amountMinor, spent.currency)),
           note: l10n.hostPeopleStatSpentNote,
         ),

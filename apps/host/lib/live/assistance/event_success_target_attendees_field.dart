@@ -1,9 +1,10 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EventSuccessTargetAttendeesField extends StatelessWidget {
+/// How many guests the plan is made for.
+class EventSuccessTargetAttendeesField extends StatelessWidget
+    with CatchOutlinedField {
   const EventSuccessTargetAttendeesField({
     super.key,
     required this.value,
@@ -21,28 +22,22 @@ class EventSuccessTargetAttendeesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchStepperField(
-        title:
-            context.l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
-        contract: CatchContractConstraints
-            .eventSuccessPlanDocumentTargetAttendeeCount,
-        help: context.l10n
-            .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
-              recommendedMin: recommendedMin,
-              recommendedMax: recommendedMax,
-            ),
-        value: value,
-        min: 1,
-        max: 1000,
-        decreaseSemanticLabel: context
-            .l10n
-            .eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees,
-        increaseSemanticLabel: context
-            .l10n
-            .eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees,
-        onChanged: enabled ? (number) => onChanged(number.toInt()) : null,
-      ),
+    final l10n = context.l10n;
+    final title = l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees;
+    return CatchStepperField(
+      // No contract: the plan is made for a number, and nothing limits it.
+      title: title,
+      decreaseSemanticLabel: l10n.hostRunFewer(setting: title),
+      increaseSemanticLabel: l10n.hostRunMore(setting: title),
+      help: l10n
+          .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
+            recommendedMin: recommendedMin,
+            recommendedMax: recommendedMax,
+          ),
+      value: value,
+      min: 1,
+      max: 1000,
+      onChanged: enabled ? onChanged : null,
     );
   }
 }

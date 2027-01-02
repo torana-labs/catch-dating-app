@@ -87,7 +87,7 @@ function Move({controller, focus}: {controller: WalkthroughManageController; foc
         {controller.slotsProblem ? (
           <CatchStack align="start" gap={8} role="alert">
             <CatchText as="p" variant="body">{copy.problems.loadFailed}</CatchText>
-            <CatchButton label={copy.retry} onPressed={controller.reloadSlots} size="sm" variant="secondary" />
+            <CatchButton label={copy.retry} onPressed={controller.reloadSlots} variant="secondary" />
           </CatchStack>
         ) : !controller.slots ? (
           <CatchSkeleton count={3} label={copy.loading} shape="rows" />

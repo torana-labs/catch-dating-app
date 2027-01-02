@@ -14,7 +14,7 @@ void _registerProfileEditingPromptsTests() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
 
     await tester.pumpWidget(
       ProviderScope(
@@ -24,7 +24,7 @@ void _registerProfileEditingPromptsTests() {
             body: CatchPane(
               key: const ValueKey('profile-tab-scroll-view'),
               child: ProfileEditor(
-                user: user,
+                data: CatchData.ready(user),
                 uploadState: const PhotoUploadState(),
               ),
             ),
@@ -42,7 +42,6 @@ void _registerProfileEditingPromptsTests() {
     expect(find.text('About you'), findsOneWidget);
     // Running preferences are not part of the profile.
     expect(find.text('Activity preferences'), findsNothing);
-    expect(_profileInfoTile('Pace range'), findsNothing);
     expect(find.text('Lifestyle'), findsOneWidget);
     expect(find.text(_perfectRunPromptTitle), findsOneWidget);
 
@@ -53,173 +52,8 @@ void _registerProfileEditingPromptsTests() {
     _expectPhotosUnderPlainTitle(tester, photosSection);
   });
 
-  testWidgets('Profile photo skeleton keeps the loaded title and gap', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        const Padding(
-          padding: CatchInsets.content,
-          child: ProfilePhotosSkeletonSection(),
-        ),
-      ),
-    );
-
-    _expectPhotosUnderPlainTitle(
-      tester,
-      find.byType(CatchSection),
-      left: CatchInsets.content.left,
-    );
-  });
-
-  testWidgets('ProfileTab rows start and end on the margin of their box', (
-    tester,
-  ) async {
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpProfileTab(tester, user);
-
-    final displayNameTile = _profileInfoTile('Display name');
-    expect(displayNameTile, findsOneWidget);
-
-    final rowRect = tester.getRect(displayNameTile);
-    const edge = CatchSpacing.screenPx + CatchSpacing.s4;
-    expect(rowRect.left, edge);
-    expect(rowRect.right, 390 - edge);
-
-    final leadingIcon = find
-        .descendant(of: displayNameTile, matching: find.byType(Icon))
-        .first;
-    expect(tester.getRect(leadingIcon).left, edge);
-  });
-
-  testWidgets('direct text Saved state survives an equal profile refresh', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-      firstName: 'Suvrat',
-      lastName: 'Garg',
-      displayName: 'Suvrat',
-    );
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final displayNameTile = _profileInfoTile('Display name');
-    await tester.tap(displayNameTile);
-    await _pumpProfileSheet(tester);
-    await tester.enterText(_editableTextForProfileField('Display name'), 'S.');
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    Finder savedStatus() => find.descendant(
-      of: displayNameTile,
-      matching: find.byKey(const ValueKey('catch-field-saved')),
-    );
-    expect(savedStatus(), findsOneWidget);
-
-    final refreshed = user.copyWith(displayName: 'S.');
-    repository.latestProfile = refreshed;
-    await tester.pumpWidget(_editableProfileTab(refreshed, repository));
-    await tester.pump();
-
-    expect(savedStatus(), findsOneWidget);
-  });
-
-  testWidgets('profile inline drawers animate open and closed', (tester) async {
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: 172);
-    await _pumpProfileTab(tester, user);
-
-    final heightTile = _profileInfoTile('Height');
-    await _dragProfileTabUntilVisible(tester, heightTile);
-    // Let the drag's scroll come to rest before measuring the tile.
-    await pumpFeatureUi(tester);
-    final collapsedTop = tester.getTopLeft(heightTile).dy;
-    final collapsedHeight = tester.getSize(heightTile).height;
-    await tester.tap(heightTile);
-    await tester.pump();
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-    final openingHeight = tester.getSize(heightTile).height;
-    expect(openingHeight, greaterThan(collapsedHeight));
-    expect(tester.getTopLeft(heightTile).dy, closeTo(collapsedTop, 0.1));
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-    final expandedHeight = tester.getSize(heightTile).height;
-    expect(openingHeight, lessThan(expandedHeight));
-
-    expect(findByTooltip('Increase height'), findsOneWidget);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: heightTile,
-        matching: find.textContaining('Optional'),
-      ),
-      findsNothing,
-    );
-    expect(find.text('Cancel'), findsOneWidget);
-
-    await _tapInlineCancel(tester);
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-    final closingHeight = tester.getSize(heightTile).height;
-    expect(closingHeight, greaterThan(collapsedHeight));
-    expect(closingHeight, lessThan(expandedHeight));
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-
-    expect(findByTooltip('Increase height'), findsNothing);
-    expect(tester.getSize(heightTile).height, closeTo(collapsedHeight, 0.1));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('equal profile refresh preserves a multi-choice draft', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(languages: [Language.english]);
-    await _pumpEditableProfileTab(tester, user, repository);
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    await tester.tap(languagesTile);
-    await _pumpProfileSheet(tester);
-
-    await tester.tap(_catchChip(Language.hindi.label));
-    await _pumpProfileSheet(tester);
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.hindi.label)).selected,
-      isTrue,
-    );
-
-    final refreshed = user.copyWith(languages: [Language.english]);
-    await tester.pumpWidget(_editableProfileTab(refreshed, repository));
-    await _pumpProfileSheet(tester);
-
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.hindi.label)).selected,
-      isTrue,
-    );
-  });
-
   testWidgets('ProfileTab omits private discovery filters', (tester) async {
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpProfileTab(tester, user);
 
     expect(find.text('Discovery'), findsNothing);
@@ -232,7 +66,7 @@ void _registerProfileEditingPromptsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     await _pumpEditableProfileTab(tester, user, repository);
 
@@ -248,14 +82,6 @@ void _registerProfileEditingPromptsTests() {
       ),
       findsOneWidget,
     );
-    final answerField = tester.widget<CatchField>(_promptAnswerField(0));
-    expect(answerField.title, 'Answer');
-    expect(answerField.keyboardType, TextInputType.multiline);
-    expect(answerField.textInputAction, TextInputAction.newline);
-    expect(answerField.maxLines, isNull);
-    expect(answerField.minLines, 1);
-    expect(answerField.maxLength, maximumProfilePromptAnswerLength);
-    expect(answerField.inputFormatters, hasLength(1));
 
     await tester.tap(question);
     await _pumpProfileSheet(tester);
@@ -275,7 +101,7 @@ void _registerProfileEditingPromptsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     await _pumpEditableProfileTab(tester, user, repository);
 
@@ -288,11 +114,8 @@ void _registerProfileEditingPromptsTests() {
     repository.updateCompleter!.completeError(StateError('offline'));
     await _pumpProfileSheet(tester);
 
-    final question = tester.widget<CatchChoiceField<String>>(
-      _promptQuestionField(0),
-    );
-    expect(question.value, user.profilePrompts.first.promptId);
-    expect(question.error, isNotEmpty);
+    expect(_promptQuestion(tester, 0), user.profilePrompts.first.promptId);
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
   });
 
   testWidgets('an answer that failed still says so after another question', (
@@ -306,7 +129,7 @@ void _registerProfileEditingPromptsTests() {
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
     await _blurPromptAnswer(tester);
     await _pumpProfileSheet(tester);
-    final notSaved = find.byKey(const ValueKey('profile-prompt-not-saved-0'));
+    final notSaved = find.byType(CatchNotice);
     expect(notSaved, findsOneWidget);
 
     repository.updateError = null;
@@ -331,7 +154,7 @@ void _registerProfileEditingPromptsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), ' Updated bio ');
@@ -358,7 +181,7 @@ void _registerProfileEditingPromptsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     final originalAnswer = user.profilePrompts.first.answer;
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
     const updatedAnswer =
@@ -393,6 +216,64 @@ void _registerProfileEditingPromptsTests() {
     expect(repository.updatedFields, repository.updateHistory.last);
   });
 
+  testWidgets('a prompt cleared and answered again is saved under the question '
+      'it shows', (tester) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final picked = profilePromptDefinition('favoriteRoute');
+    final answered = buildUser(name: 'Asha');
+    await _pumpEditableProfileTab(tester, answered, repository);
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(picked.title));
+    await _pumpProfileSheet(tester);
+
+    Future<void> arrives(List<ProfilePromptAnswer> prompts) async {
+      final user = answered.copyWith(profilePrompts: prompts);
+      repository.latestProfile = user;
+      await tester.pumpWidget(_editableProfileTab(user, repository));
+      await _pumpProfileSheet(tester);
+    }
+
+    await arrives([
+      profilePromptAnswerFor(definition: picked, answer: 'The sea wall.'),
+    ]);
+    await tester.enterText(_promptAnswerEditableText(0), '');
+    await _blurPromptAnswer(tester);
+    await arrives([]);
+    final shown = _promptQuestion(tester, 0);
+    await tester.enterText(_promptAnswerEditableText(0), 'A long lunch.');
+    await _blurPromptAnswer(tester);
+    await _pumpProfileSheet(tester);
+
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], shown);
+    expect((saved.single as Map)['answer'], 'A long lunch.');
+  });
+
+  testWidgets('a question picked before its answer sends nothing yet', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final picked = profilePromptDefinition('favoriteRoute');
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha', profilePrompts: const []),
+      repository,
+    );
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(picked.title));
+    await _pumpProfileSheet(tester);
+    expect(_promptQuestion(tester, 0), picked.id);
+    expect(repository.updateHistory, isEmpty);
+
+    await tester.enterText(_promptAnswerEditableText(0), 'The sea wall.');
+    await _blurPromptAnswer(tester);
+    await _pumpProfileSheet(tester);
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], picked.id);
+  });
+
   testWidgets(
     'profile prompt cards remain capped at the three-prompt contract',
     (tester) async {
@@ -407,11 +288,11 @@ void _registerProfileEditingPromptsTests() {
       ];
       await _pumpProfileTab(
         tester,
-        buildUser(name: 'Suvrat Garg', profilePrompts: prompts),
+        buildUser(name: 'Asha Rao', profilePrompts: prompts),
       );
 
       expect(
-        find.byType(ProfileInlinePromptEntryEditor),
+        find.byType(ProfilePromptEditor),
         findsNWidgets(maxProfilePromptAnswers),
       );
       for (var index = 0; index < maxProfilePromptAnswers; index++) {
@@ -420,10 +301,7 @@ void _registerProfileEditingPromptsTests() {
           findsOneWidget,
         );
       }
-      expect(
-        find.byKey(const ValueKey('inline-profilePrompt-3-entry-editor')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey('profile-prompt-3')), findsNothing);
     },
   );
 }

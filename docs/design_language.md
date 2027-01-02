@@ -286,7 +286,7 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page and of the strip |
+| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
@@ -338,18 +338,15 @@ There is no independent Theme-based selector or redundant platform build flag.
 macOS uses Apple metrics; other desktop targets use the Android baseline.
 
 Rows use a 40-unit marker/avatar, a 12-unit leading gap, 8-unit vertical padding,
-a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These belong to
-`CatchRecordTokens`, backed by canonical layout tokens. Sections retain outer
+a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
+layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
-Field caption and value extents derive from typography, so a scale change also
-updates disclosure and save-status alignment.
 
-Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
-records and conversations alike. A row a person types in or switches is a
-`CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
-rounded rectangle with selected semantics; `CatchButton.command` owns the paired
-sort/filter action treatment. Color communicates positive, attention, or affinity
+Ordinary rows are the rows by job (R6 in `docs/ui_rules.md`) in a
+`CatchSection`: people, events, records and conversations alike. What a person
+types stands in a field with its own box. Record text has natural height. Status moves below content at
+enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
+communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
 feature-local Audience preview typography and palette.
 
@@ -414,7 +411,7 @@ large-text reflow, reduced motion and pinned rail ancestors in both apps'
 shared component system.
 
 Events is the activity-led inventory adopter: Upcoming groups by day; Past groups
-by month/year. Both use `CatchIndexRow` with whole-row navigation. The
+by month/year. Both use `CatchEventRow` with whole-row navigation. The
 canonical root owns its pinned rail, body gutters and navigation obstruction;
 the feature supplies grouping and meaningful copy, not another geometry recipe.
 
@@ -504,21 +501,19 @@ other stack (R7 in `docs/ui_rules.md`).
 
 A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
 first, then the words and at most two buttons, which the notice draws itself.
+In a grey box it has no tint: its icon alone carries the tone there.
 Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
-is white with a shadow, its tone in a round icon. The strip under a top bar
-(§7.2) is the notice from edge to edge. All three take their colors, icon and
-buttons from `CatchNoticeTone`.
-For inline empty content, an icon accompanies the heading and never reserves a
-column beside the whole paragraph. Message-only empty states omit decorative icons.
+is white with a shadow, its tone in a round icon. What holds for the whole app
+is a line of text in the top bar (§7.2). All three take their color and icon
+from `CatchNoticeTone`.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
 
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against the rulebook before updating baselines. Regression tests verify full-width
-copy, matching geometry across semantic tones, action state and report spacing
-in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
-`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
+copy, matching geometry across semantic tones, and action state
+in `packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 
@@ -539,7 +534,8 @@ pair a color and width independently.
 Hover and press use fill feedback while retaining the resting border's color
 and width, so pointer interaction never shifts layout. Keyboard focus always
 uses the 2 px focus role and may add the shared focus halo. Disabled controls
-fall back to the passive boundary role plus disabled opacity.
+fall back to the passive boundary role plus disabled opacity; a locked field
+keeps its box and draws its label and value in the disabled ink instead.
 
 `CatchSurface` draws no outline. Inside the kit, `CatchPaintSurface.borderRole`
 is the normal low-level adapter; `borderSpec` is reserved for a role with a
@@ -554,13 +550,14 @@ still uses named `CatchStroke` roles instead of feature-local literals.
 ### 7.2 Geometry is owned by the primitive
 
 What holds for the whole app, such as being offline, uses `CatchBanner.statuses`:
-full-width, square-edged strips in the pale tint of their tone, with an icon,
-a title over one line of detail, and the button a row ends in. The screen owner places them **below the complete primary tab rail**,
-or below the title when there are no tabs; they never split title from tabs.
-Tabs and strips stay pinned together as the title scrolls away. Regular body
-content begins 16 pt after the last strip. Strips share 20 pt side gutters,
-a 64 pt minimum height and 44 pt action targets; wrapping content may grow
-the strip. At large text or narrow widths, actions reflow below the text.
+a line of 14 pt text with an icon and a word or two in the color of its tone,
+then a few words or one link. `CatchTopBar` draws it as its last line, **below
+the complete primary tab rail**, or below the title when there are no tabs, on
+the bar's own ground and side margin. It stays as the title scrolls away, and
+page content begins 16 pt after it. Over a hero the bar takes its ground from
+the start and the hero's words start below the line. A link has a 44 pt target;
+what does not fit beside the rest goes under it. A screen with no bar starts
+with the line.
 These are durable context, not floating `CatchNotice` notifications or local
 mutation errors. Neither fixture sync timestamps nor unimplemented global
 Retry actions ship.
@@ -611,12 +608,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
-  destination, as words with a line under the open one. Two to four groups of a
-  list with a count each are its `CatchMetricPicker`; without counts they are
-  chips. Longer, numerous, or dynamic mutually-exclusive filters open
-  `CatchMenu.anchored` or a selection sheet so options do not disappear beyond
-  the viewport. `CatchPageTabBar.segmented` sets one short value, such as a
-  period, and filters nothing. A list's search is one fixed `CatchSearchField`, the list's first
+  destination, as words with a line under the open one. Which control filters a
+  list, picks one or several, or sets a value is R7's table in
+  `docs/ui_rules.md`. A list's search is one fixed `CatchSearchField`, the list's first
   row, and its filters open from the Filter button inside that field. On a
   wide window Explore still puts the same field in its top bar through
   `CatchTopBarSearch`.
@@ -700,7 +694,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   the edge their page body or sheet sets. A section never adds a side margin, and no caller
   wraps one in side padding (`catch_section_adds_no_side_margin` reports it).
   Hover, press, selected and focus paint reach both screen or pane edges.
-- `CatchSection` and `CatchIndexRow` draw the grey box (R5 in `docs/ui_rules.md`),
+- `CatchSection` and the rows draw the grey box (R5 in `docs/ui_rules.md`),
   so a screen never asks for one.
 - The section owns the lines between its rows. It draws none beside an outlined
   field box, which has its own edge, and none under an introductory paragraph.
@@ -714,9 +708,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
   only on the organizer share card and the Explore photo card (`CatchPolaroid`).
-- `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  A value with one action of its own, such as copying a reference, is a
-  `CatchFactRow`. `CatchFieldLanes` remains for headerless editors. A native text or choice control, message bubble, map canvas, media,
+- `CatchIndexRow` owns what a row does, its states and what a screen reader
+  hears. A value with one action of its own, such as copying a reference, is a
+  `CatchFactRow`. A native text or choice control, message bubble, map canvas, media,
   chart or global navigation rail is not an ordinary row; those keep their own
   primitive and can still be a section's child.
 - Loading keeps the loaded section and wraps its real rows in
@@ -726,19 +720,10 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
-- A typed form section owns one text-commit model for all of its sibling rows.
-  Explicit confirmation with Cancel and Done is the default for new
-  `CatchFormList` sections. An existing surface may opt the complete section
-  into on-blur commit while it awaits a reviewed product migration; individual
-  row descriptors cannot mix policies or choose their own commit chrome.
-  Consumer profile text rows now use this explicit default. Text editors keep
-  the outlined Cancel and existing field chrome; their character count occupies
-  the leading side of the commit row. Short errors replace the caption while
-  retaining the input's accessible name; longer errors wrap naturally. Generated
-  value constraints supply the localized Optional label. An emptied optional
-  value uses Clear as its commit action, while its domain adapter owns whether
-  absence is encoded as null or an empty string. Hints share value typography
-  and use the shared secondary text color.
+- Fields that save by themselves do it one way: what is typed when its box is
+  left, what is picked at once. No field has a Done or Cancel of its own. The
+  label stays over the box, and an error takes the help's place under it. An
+  example in an empty box shares the value's type in the secondary ink.
 
 
 The API boundary is the first enforcement layer: duplicate placement variants
@@ -782,39 +767,34 @@ API changes, and update the relevant geometry matrix when the relationship
 between families changes. Do not copy exhaustive component states into the
 matrix or create a second geometry registry.
 
-### 7.3 CatchField doctrine
+### 7.3 Field doctrine
 
-`CatchField`/`CatchSection` own ordinary list rows as well as editable values:
-people, event inventory, records, conversation summaries, settings and forms.
-Sections carry grouping and
-geometry. Expressive media, celebration, hero, charts and message bubbles retain their
-specialized primitives, and can be a section's children.
-A screen can combine both families without making content widgets own row state.
+Each kind of value has a field of its own: `CatchTextField`, `CatchNumberField`,
+`CatchMoneyField`, `CatchStepperField`, `CatchDateField`, `CatchTimeField`,
+`CatchDurationField`, `CatchChoiceField`, `CatchMultiChoiceField`,
+`CatchPhoneField`, and `CatchPickerField` or `CatchControlField` around
+anything else. All draw a label over one box, with help or an error under it.
+Nothing opens in place: a value with more to it opens a sheet.
 
-New `CatchField` modes or slots require a `docs/widget_catalog.md` entry, a
-Widgetbook contract story, and a behavior-contract test beside the other field
-tests (`packages/catch_ui/test/components/`, or
+A list row is a `CatchIndexRow` or one of its named rows, never a field.
+Expressive media, celebration, hero, charts and message bubbles keep their
+specialized primitives and can be a section's children.
+
+A new kind of field, or a new option on one, comes with its Widgetbook contract
+story and a behavior test beside the other field tests
+(`packages/catch_ui/test/components/`, or
 `packages/platform/test/catch_ui/components/` when it needs Catch's copy or
 theme) in the same PR.
 
-The cross-stack vocabulary is machine-readable at
-`design/components/catch.components.json#interactionContracts`. Flutter owns
-the exact mode, slot, save-state, and section-variant names; React surfaces map
-native components onto those semantics rather than sharing implementation.
-The optional `build/reports/field_facade_inventory.json` report is generated
-from the live Flutter API and carries this doctrine's forbidden storytelling
-surfaces for review. Run `npm run design:fields:facades:check` after changing
-the field or section API.
+The website draws every kind through one React component, `CatchField`.
 
-Field-local terse binary and multi-select labels use `CatchField.choices` and
-selectable chips. Page-level scalar filters follow the option-group/adaptive
+One of several terse labels is a `CatchChoiceField`, several of them a
+`CatchMultiChoiceField`. Page-level scalar filters follow the option-group/adaptive
 selection rule above.
-Mutually exclusive options with per-option guidance use
-`CatchField.optionCards`: the selected title owns the collapsed value, and
-each expanded title plus description stays inside one clickable
-`CatchChoiceRow`. Standalone groups use `CatchChoiceInput.described` so they
-share selection and spacing with the field recipe. Do not put only the selected description in the field body;
-that detaches the explanation from the options it describes.
+Mutually exclusive options with per-option guidance stand in view: one
+`CatchChoiceRow` per option with its sentence as `support`, in a `CatchSection`
+whose title is the question. Do not put only the selected description beside
+the choice; that detaches the explanation from the options it describes.
 
 - **Sizing:** constraints over constant heights/widths; min/max constraints, intrinsics,
   `Flexible`/`Expanded`, `AspectRatio`, content max-width clamp. Resilient to **Dynamic
@@ -830,10 +810,10 @@ that detaches the explanation from the options it describes.
   `catchSelectionHaptic()` themselves when a finger changes a choice that
   stays on screen ([ui_rules.md, R13](ui_rules.md#r13-motion)); a screen calls
   it only for a choice the kit does not draw, such as a map pin. Use
-  `catchTransitionHaptic()` for map/sheet state changes,
-  `CatchRevealViewport` for calm card-to-detail routes, and
-  `CatchHeroViewport` for hero flights. Avoid
-  raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI
+  `catchTransitionHaptic()` for map/sheet state changes and
+  `CatchRevealViewport` for content that comes in on a clock of its own. A page
+  opens as the phone's own do, never with a transition of ours, and no picture
+  flies from one page to the next. Avoid raw `Duration(...)`, `Hero` and direct `HapticFeedback` in product UI
   unless a new named motion primitive is being introduced.
 
 ---
@@ -976,16 +956,12 @@ document the map-pin palette as a sanctioned expressive-art exception here.
 R2 in `docs/ui_rules.md` owns how a sheet is laid out, and `CatchSheet.sections`
 draws it. Choices align with the heading through `CatchMenuRow.sheet`, wrap
 their labels, and show a trailing selection mark.
-Single-choice sort and membership menus use those rows. People and Forms filters
-use wrapping `CatchChoiceInput` chips in multiple mode inside titled sections.
-Selected chips include a checkmark. Choices within a category are OR; nonempty
-categories combine with AND. Empty categories do not restrict the result.
-Responses also presents its form context and promoted question filters as inline
-wrapped chips, without nested picker sheets. Form context is single-choice because
-the response API scopes question definitions to one form; answers are multi-select
-with OR within a question and AND across questions. Changing form clears answer
-conditions. Reset all clears the editable form scope and answers. Supported answer
-and active-question limits come from the request contract.
+Single-choice sort and membership menus use those rows. Filters that pick
+several are `CatchChip.selectable` chips that wrap, in titled sections (R7).
+Within a category they are OR, and categories combine with AND; an empty one
+restricts nothing. In Responses, answers need the form they belong to, because
+the response API scopes questions to one form: another form clears them. The
+request contract limits how many answers and questions count at once.
 
 Selections apply immediately and remain visible when the sheet reopens. These
 filters have Reset all beside the title and one outlined Done, which stays in
@@ -998,10 +974,6 @@ sets the side margin and the gap between sections; never add a card because the
 content is in a sheet. Keep different interaction contracts visible: choices
 apply on tap, Done dismisses immediate filters, and Save or Send confirms an
 editor.
-
-Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
-section owns the space between its title and the first chip. Do not build a
-separate filter heading style.
 
 The button of a sheet follows its purpose. `primary` is what the sheet is for:
 Save, Apply, Publish. `secondary` is the other way out: Cancel, Remove, Start a
@@ -1018,7 +990,7 @@ the steps that are done. Back from a step returns there. The expanded editor
 lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
-Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
+Draft rows are ordinary `CatchEventRow`s: the name is the title, the date tile
 shows the day, or a pencil until there is one, and the line under it says what
 is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover

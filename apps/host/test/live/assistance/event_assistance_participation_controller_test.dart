@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_participation_repository.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -150,7 +151,7 @@ void main() {
       Future<EventAssistanceParticipationResult>? reentrant;
       container.listen(commandProvider, (_, next) {
         if (next is EventParticipationForm &&
-            next.phase == EventParticipationEditorPhase.submitting) {
+            next.phase == EventAssistancePhase.submitting) {
           reentrant = actions.submit();
         }
       });
@@ -168,7 +169,7 @@ void main() {
       confirm(0);
       final result = await pending;
       await container.pump();
-      expect(form().phase, EventParticipationEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(await actions.submit(), same(result));
       expect(repository.writes.length, 1);
       expect(repository.reads.length, 2);
@@ -204,7 +205,7 @@ void main() {
       expect(repository.writes.last.change.command, payload);
       confirm(1);
       await retry;
-      expect(form().phase, EventParticipationEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
 
@@ -221,7 +222,7 @@ void main() {
     expect(repository.writes.length, 2);
     confirm(1);
     await retry!;
-    expect(form().phase, EventParticipationEditorPhase.saved);
+    expect(form().phase, EventAssistancePhase.saved);
   });
 
   test(
@@ -237,7 +238,7 @@ void main() {
         ),
       );
       await check;
-      expect(form().phase, EventParticipationEditorPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final retry = actions.retry();
       expect(
         repository.writes.last.change,
@@ -266,7 +267,7 @@ void main() {
           ),
         ),
       );
-      expect(form().phase, EventParticipationEditorPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await completeRead(1);
       actions.open(container.read(query).requireValue);
@@ -336,7 +337,7 @@ void main() {
         ..select(EventParticipationChoice.departed);
       container.listen(commandProvider, (_, next) {
         if (next is EventParticipationForm &&
-            next.phase == EventParticipationEditorPhase.submitting) {
+            next.phase == EventAssistancePhase.submitting) {
           container.invalidate(uidProvider);
         }
       });

@@ -136,7 +136,7 @@ void main() {
       filter: HostReviewsFilter.all,
       onReview: (_) {},
     );
-    expect(find.text('Your reply'), findsNWidgets(2));
+    expect(find.textContaining('Your reply: '), findsNWidgets(2));
     expect(find.textContaining('Thank you.'), findsNWidgets(2));
     expect(find.text('On your page'), findsOneWidget);
   });
@@ -162,7 +162,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('All answered'), findsOneWidget);
+    expect(find.textContaining('All answered'), findsOneWidget);
     expect(find.bySemanticsLabel('To answer 0'), findsOneWidget);
 
     await _pump(

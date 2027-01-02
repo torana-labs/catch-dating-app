@@ -124,6 +124,34 @@ void main() {
     await pumpFeatureUi(tester);
   });
 
+  testWidgets('a move that failed says so over its row until the next one', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'host-sort-application-tara-letIn');
+    applications.fail();
+    await pumpFeatureUi(tester);
+    final failure = find.byKey(const ValueKey('host-sort-failed'));
+    expect(failure, findsOneWidget);
+    expect(
+      tester.getTopLeft(failure).dy,
+      lessThan(tester.getTopLeft(find.text('Tara Menon')).dy),
+    );
+    expect(
+      tester.getTopLeft(failure).dy,
+      greaterThan(tester.getTopLeft(find.text('Ishaan Bose')).dy),
+    );
+    // Nothing moved, so nothing offers to undo it.
+    expect(notice(tester), isNull);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(failure, findsOneWidget);
+
+    await tap(tester, 'host-sort-application-ishaan-maybe');
+    expect(failure, findsNothing);
+    applications.answer();
+    await pumpFeatureUi(tester);
+  });
+
   testWidgets('a name is asked for once the typing rests', (tester) async {
     await open(tester, purpose: HostFormPurpose.survey);
     forms.queries.clear();
@@ -220,7 +248,8 @@ void main() {
       'application-tara': HostApplicationSortOutcome.changed,
     });
     await pumpFeatureUi(tester);
-    expect(notice(tester)!.title, contains('changed this note'));
+    expect(notice(tester), isNull);
+    expect(find.textContaining('changed this note'), findsOneWidget);
     expect(find.text('3 left to sort'), findsOneWidget);
     expect(tester.widget<EditableText>(input).controller.text, 'Mine');
   });
@@ -248,19 +277,28 @@ void main() {
     );
     expect(find.text('1 of 24 places'), findsOneWidget);
     expect(find.text('Women'), findsNothing);
-    await tap(tester, 'host-balance-choose');
-    await tap(tester, 'host-balance-question-side');
-    await tester.tap(find.bySemanticsLabel('More Women'));
+    await tester.tap(find.text('Count by an answer'));
+    await pumpFeatureUi(tester);
+    await tap(tester, 'host-balance-question');
+    await tester.tap(find.text('Which side will you join?'));
     await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));
     await pumpFeatureUi(tester);
+    await tester.tap(find.bySemanticsLabel('More Women'));
+    await pumpFeatureUi(tester);
+    // A save that fails keeps the sheet, with what was chosen.
+    final read = applications.balance;
+    applications.balance = null;
+    await tap(tester, 'host-balance-save');
+    expect(find.bySemanticsLabel('More Women'), findsOneWidget);
+    applications.balance = read;
     await tap(tester, 'host-balance-save');
     expect(applications.balance!.balance!.goals, {'women': 2});
-    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('Women · 1 of 2'), findsOneWidget);
     await tap(tester, 'host-sort-application-tara-letIn');
     // Before the server has it.
     expect(find.text('2 of 24 places'), findsOneWidget);
-    expect(find.text('2 of 2'), findsOneWidget);
+    expect(find.text('Women · 2 of 2'), findsOneWidget);
     applications.answer();
     await pumpFeatureUi(tester);
   });

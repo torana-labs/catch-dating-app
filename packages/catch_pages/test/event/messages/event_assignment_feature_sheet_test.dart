@@ -135,12 +135,55 @@ void main() {
     store.writes.single.completeError(StateError('write failed'));
     await tester.pump();
     expect(store.reads, hasLength(2));
+    // The answers stay in view while they are read again.
+    expect(find.textContaining('Easy pace'), findsOneWidget);
     store.reads.last.complete(
       const EventAssignmentFeatureChoices('event-1', [_choice]),
     );
     await tester.pump();
     expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(find.text('We couldn’t confirm your choice'), findsOneWidget);
+    // The choice itself is the way to try again.
+    expect(find.text('Try again'), findsNothing);
     expect(find.textContaining('Easy pace'), findsOneWidget);
     expect(find.text('Your choice is saved for this event.'), findsNothing);
+  });
+
+  testWidgets('two answers allowed in a row are both saved, then read again', (
+    tester,
+  ) async {
+    final store = _ChoiceStore();
+    await _pump(tester, store, Stream.value('runner-1'));
+    store.reads.single.complete(
+      const EventAssignmentFeatureChoices('event-1', [
+        _choice,
+        EventAssignmentFeatureChoice(
+          featureId: 'evening',
+          responseId: 'response-1',
+          questionLabel: 'A good evening?',
+          answerLabel: 'A long table',
+          status: EventAssignmentFeatureChoiceStatus.granted,
+          revision: 1,
+          canGrant: true,
+        ),
+      ]),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Allow for this event'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Stop using this answer'));
+    await tester.tap(find.text('Stop using this answer'));
+    await tester.pump();
+    expect(store.writes, hasLength(1));
+
+    store.writes.first.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(store.writes, hasLength(2));
+    expect(store.reads, hasLength(1));
+    store.writes.last.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(store.reads, hasLength(2));
   });
 }

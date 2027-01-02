@@ -41,7 +41,10 @@ class AppErrorDescriptor {
 
   /// A whole sentence, for a place that shows nothing else.
   final String message;
-  final IconData icon;
+
+  /// The cause in a picture; null when it isn't known, so the phone being
+  /// offline may explain it.
+  final IconData? icon;
   final String retryLabel;
   final bool retryable;
   final AppErrorSeverity severity;
@@ -67,10 +70,16 @@ AppErrorDescriptor appErrorDescriptor(
     _explained[error] = true;
   }
   final appException = appExceptionFor(error);
+  final message = _messageFor(l10n, error, appException, context);
   return AppErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),
-    message: _messageFor(l10n, error, appException, context),
-    icon: _iconFor(error, appException),
+    message: message,
+    icon:
+        _iconFor(error, appException) ??
+        // Words of its own are a cause, such as a change nobody confirmed.
+        (message == l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease
+            ? null
+            : CatchIcons.error),
     retryLabel: _retryLabelFor(l10n, appException),
     retryable: _isRetryable(error, appException),
     severity: appException?.severity ?? AppErrorSeverity.error,
@@ -174,6 +183,8 @@ String _localizedExceptionMessage(
     'arrival-observation-needs-review' => l10n.programsOperationsNeedsReview,
     'program-manifest-reload-required' ||
     'dispatch-manifest-needs-review' => l10n.programsOperationsReloadManifest,
+    'door-check-in-closed' => l10n.programsOperationsDoorClosed,
+    'door-not-saved' => l10n.programsOperationsDoorNotSaved,
     'dispatch-passengers-not-ready' =>
       l10n.programsOperationsPassengersNotReady,
     'invalid-phone-number' =>
@@ -332,7 +343,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
     AppErrorContext.customers => l10n.hostCustomersUnavailable,
     AppErrorContext.customer => l10n.hostCustomersDetailUnavailable,
     AppErrorContext.applications => l10n.hostApplicationsUnavailable,
-    AppErrorContext.forms => l10n.hostFormsUnavailableTitle,
+    AppErrorContext.forms => l10n.hostFormsLoadFailed,
     AppErrorContext.formResponses => l10n.hostFormResponsesUnavailableTitle,
     AppErrorContext.chat =>
       l10n.coreAppErrorMessageVisiblecopyMessagesUnavailable,
@@ -346,7 +357,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
   };
 }
 
-IconData _iconFor(Object error, AppException? appException) {
+IconData? _iconFor(Object error, AppException? appException) {
   if (refusalReason(error) != null) return CatchIcons.note;
   if (_isNetworkError(error, appException)) return CatchIcons.offline;
   if (_isAuthError(error, appException)) return CatchIcons.locked;
@@ -377,10 +388,10 @@ IconData _iconFor(Object error, AppException? appException) {
       BackendService.messaging => CatchIcons.notificationsOff,
       BackendService.payments => CatchIcons.paymentUnavailable,
       BackendService.external => CatchIcons.openExternal,
-      _ => CatchIcons.error,
+      _ => null,
     };
   }
-  return CatchIcons.error;
+  return null;
 }
 
 String _retryLabelFor(AppLocalizations l10n, AppException? appException) {

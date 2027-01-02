@@ -11,7 +11,7 @@ export const claimFlowCopy = {
     kicker: "For organizers",
     title: "Claim your page.",
     body: `If you run events, ${brand.name} may already have a page for your club or venue, made from its public events. Find it, sign in with your phone and prove it’s yours. It’s free.`,
-    search: {label: "Search for your page", placeholder: "Name, activity or city", clear: "Clear {query}", close: "Close search"},
+    search: {label: "Search for your page", placeholder: "Name, activity or city", clear: "Clear {query}"},
     resultsTitle: "Pages you can claim",
     matchesTitle: "Matches for “{query}”",
     row: "{category} · {city}",
@@ -30,6 +30,8 @@ export const claimFlowCopy = {
     sendCode: "Text me a code",
   },
   choose: {title: "Prove it’s yours"},
+  /** Somebody has asked for this page, and our team is still checking. */
+  pending: {body: "We’re checking that this page belongs to the person who asked for it. The host tools, reviews and events open once that’s done."},
   instagramCode: {
     title: "Send us this code",
     body: "From @{handle} on Instagram. When it arrives, the page is yours. No review, no waiting.",

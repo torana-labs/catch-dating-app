@@ -276,32 +276,3 @@ Widget catchStatBoardStates(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Board states',
-  type: CatchAvatar,
-  path: '[Core primitives]/Avatars',
-)
-Widget catchAvatarBoardStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchAvatar',
-    contractId: 'catch.person_avatar',
-    states: const ['status-checked-in'],
-    children: [
-      _state(
-        context,
-        label: 'status-checked-in',
-        description: 'A guest already in, at the door.',
-        night: true,
-        child: const Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: CatchAvatar(
-            size: GeneratedCatchSizeTokens.avatarLg,
-            name: 'Aanya Sharma',
-            status: CatchAvatarStatus.checkedIn,
-          ),
-        ),
-      ),
-    ],
-  );
-}

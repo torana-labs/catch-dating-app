@@ -1,10 +1,13 @@
 import {
   CatchButton,
+  CatchDateField,
   CatchField,
   CatchFilePickerButton,
   CatchForm,
   CatchIndexRow,
   CatchMetricTile,
+  CatchMoneyField,
+  CatchNumberField,
   CatchSection,
   CatchStack,
   CatchText,
@@ -12,6 +15,7 @@ import {
 import {useId, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {activeMarket} from "@content/markets";
+import {marketCurrency} from "@content/markets/money";
 import {pastSalesTryItCopy as copy} from "@content/pastSalesTryIt";
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract";
@@ -29,6 +33,7 @@ import {
   pastSalesMappingFields,
   pastSalesToday,
   type PastSalesDetailField,
+  type PastSalesDetails,
   type PastSalesReport,
 } from "../model/pastSalesModel";
 import {usePastSalesToolController, type PastSalesToolController} from "../controllers/usePastSalesToolController";
@@ -43,28 +48,24 @@ interface PastSalesToolProps {
 
 /** The most each amount field takes, as its error line states it. */
 const fieldMaxima: Partial<Record<PastSalesDetailField, string>> = {
-  ticketPrice: formatPastSalesMoney(pastSalesInputLimits.ticketPrice * 100, activeMarket.currencyCode),
+  ticketPrice: formatPastSalesMoney(pastSalesInputLimits.ticketPrice, activeMarket.currencyCode),
   feePercent: `${pastSalesInputLimits.feePercent}%`,
-  feePerTicket: formatPastSalesMoney(pastSalesInputLimits.feePerTicket * 100, activeMarket.currencyCode),
+  feePerTicket: formatPastSalesMoney(pastSalesInputLimits.feePerTicket, activeMarket.currencyCode),
 };
 
 function detailError(state: PastSalesFlowState, field: PastSalesDetailField): string | null {
   const problem = state.detailProblems[field];
   if (!problem) return null;
-  if (problem === "dateInFuture") return copy.dateInFuture;
-  if (problem === "tooLarge") return fill(copy.errorTooLarge, {max: fieldMaxima[field] ?? ""});
-  return problem === "notWhole" ? copy.errorNotWhole : copy.errorNotNumber;
+  return problem === "dateInFuture" ? copy.dateInFuture : fill(copy.errorTooLarge, {max: fieldMaxima[field] ?? ""});
 }
 
 function StartStep({controller, form}: {controller: PastSalesToolController; form: PlaybookLeadForm}) {
   const {state, flow} = controller;
   const fileLabelId = useId();
-  const inputMode = state.busy ? "inactive" : "editable";
   const fileError = state.fields.file ? copy[state.fields.file] : null;
-  const detail = (field: PastSalesDetailField) => ({
-    errorText: detailError(state, field), inputMode, labelMode: "visible", onChanged: (value: string) => flow.setDetail(field, value),
-    recipe: "input", value: state.details[field],
-  }) as const;
+  const {details} = state;
+  const detail = (field: PastSalesDetailField) => ({error: detailError(state, field), label: copy[field], labelMode: "visible"}) as const;
+  const setDetail = <K extends PastSalesDetailField>(field: K) => state.busy ? null : (value: PastSalesDetails[K]) => flow.setDetail(field, value);
   return (
     <CatchStack gap={12}>
       <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
@@ -73,7 +74,7 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
             <CatchText as="p" id={fileLabelId} variant="title-row">{form.label}</CatchText>
             <CatchStack align="start">
               <CatchFilePickerButton accept={pastSalesAccept} label={state.file ? copy.changeFile : copy.chooseFile}
-                onChanged={state.busy ? null : flow.chooseFile} size="md" />
+                onChanged={state.busy ? null : flow.chooseFile} />
             </CatchStack>
             {state.file ? <CatchText as="p" variant="body">{fill(copy.chosenFile, {name: state.file.name})}</CatchText> : null}
             {fileError ? (
@@ -81,12 +82,15 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
             ) : <CatchText as="p" tone="secondary" variant="body-small">{copy.fileHelp}</CatchText>}
           </CatchStack>
           <CatchText as="p" variant="title-row">{copy.eventTitle}</CatchText>
-          <CatchField {...detail("eventName")} inputHint={copy.eventNameHint} maxLength={120} title={copy.eventName} />
-          <CatchField {...detail("eventDate")} helperText={copy.eventDateHelp} keyboardType="date" max={pastSalesToday()} title={copy.eventDate} />
-          <CatchField {...detail("ticketPrice")} helperText={copy.ticketPriceHelp} keyboardType="decimal" maxLength={11} prefixText={activeMarket.currencySymbol} title={copy.ticketPrice} />
+          <CatchField inputHint={copy.eventNameHint} inputMode={state.busy ? "inactive" : "editable"} labelMode="visible" maxLength={120}
+            onChanged={(value) => flow.setDetail("eventName", value)} recipe="input" title={copy.eventName} value={details.eventName} />
+          <CatchDateField {...detail("eventDate")} help={copy.eventDateHelp} last={pastSalesToday()} onChanged={setDetail("eventDate")} value={details.eventDate} />
+          <CatchMoneyField {...detail("ticketPrice")} amount={details.ticketPrice} currency={marketCurrency} help={copy.ticketPriceHelp}
+            onChanged={setDetail("ticketPrice")} />
           <CatchText as="p" variant="title-row">{copy.feeTitle}</CatchText>
-          <CatchField {...detail("feePercent")} helperText={copy.feePercentHelp} keyboardType="decimal" maxLength={6} suffixText="%" title={copy.feePercent} />
-          <CatchField {...detail("feePerTicket")} helperText={copy.feePerTicketHelp} keyboardType="decimal" maxLength={9} prefixText={activeMarket.currencySymbol} title={copy.feePerTicket} />
+          <CatchNumberField {...detail("feePercent")} decimals={2} help={copy.feePercentHelp} onChanged={setDetail("feePercent")} unit="%" value={details.feePercent} />
+          <CatchMoneyField {...detail("feePerTicket")} amount={details.feePerTicket} currency={marketCurrency} help={copy.feePerTicketHelp}
+            onChanged={setDetail("feePerTicket")} />
           <CatchStack align="start">
             <CatchButton label={form.submitLabel} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
           </CatchStack>

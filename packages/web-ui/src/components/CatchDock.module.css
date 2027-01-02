@@ -1,112 +1,25 @@
 /*
  * Flutter CatchDock, anchored chrome. Utility: the surface above a line
- * hairline with 12px by 16px padding and the safe area below. Primary: the
- * surface under a divider, the action 12px from the top and 16px from the
- * sides, its bottom 12px plus the safe area; pageAction uses the page gutter
- * on the page background; primaryContent draws only the body. A catch line
- * sits 8px from the top in the mono label role, uppercase, with a 12px glyph;
- * a footnote sits 8px under the action in monoLabelS, in ink2 because
- * Flutter's ink3 is under 4.5:1 on the surface. Leading content
- * keeps 14px from the button.
+ * hairline with 12px by 16px padding and the safe area below.
  */
 .dock {
-  --catch-dock-bg: var(--catch-theme-surface);
-  --catch-dock-divider: var(--catch-theme-line);
-  --catch-dock-bottom: var(--catch-space-s3);
-  --catch-dock-line-accent: var(--catch-theme-ink2);
-
   box-sizing: border-box;
-  background: var(--catch-dock-bg);
+  background: var(--catch-theme-surface);
   color: var(--catch-theme-ink);
 }
 
 .dock[data-recipe="utility"] {
-  padding: var(--catch-space-s3) var(--catch-space-s4);
+  padding: var(--catch-space-s3) var(--catch-space-s4) calc(var(--catch-space-s3) + env(safe-area-inset-bottom));
   border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line);
-}
-
-.dock[data-recipe="utility"][data-safe-area] {
-  padding-bottom: calc(var(--catch-space-s3) + env(safe-area-inset-bottom));
-}
-
-.dock[data-recipe="primary"] { border-top: var(--catch-stroke-hairline) solid var(--catch-dock-divider); }
-.dock[data-recipe="pageAction"] { background: var(--catch-theme-bg); }
-.dock[data-recipe="primaryContent"] { background: none; }
-
-.line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--catch-space-micro6);
-  margin: 0;
-  padding: var(--catch-space-s2) var(--catch-space-s4) 0;
-  color: var(--catch-theme-ink2);
-  font-family: var(--catch-font-mono), ui-monospace, monospace;
-  font-size: var(--catch-typography-web-status-size);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.line > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sparkle {
-  display: inline-flex;
-  flex: none;
-  width: 12px;
-  height: 12px;
-  color: var(--catch-dock-line-accent);
-}
-
-.sparkle > svg {
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
-}
-
-.action {
-  padding: var(--catch-space-s3) var(--catch-space-s4) var(--catch-dock-bottom);
-}
-
-.dock[data-recipe="primary"] .action,
-.dock[data-recipe="pageAction"] .action {
-  padding-bottom: calc(var(--catch-space-s3) + env(safe-area-inset-bottom));
-}
-
-.dock[data-recipe="pageAction"] .action { padding-inline: var(--catch-layout-page-gutter); }
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--catch-space-micro14);
-}
-
-.row > :last-child { flex: 1; }
-
-.leading {
-  display: inline-flex;
-  flex: none;
-}
-
-.footnote {
-  margin: var(--catch-space-s2) 0 0;
-  color: var(--catch-theme-ink2);
-  font-family: var(--catch-font-mono), ui-monospace, monospace;
-  font-size: var(--catch-typography-web-status-size);
-  text-align: center;
 }
 
 /*
  * The pane recipe: the decision bar at the foot of a detail pane, sticky at
  * the bottom over the surface with a hairline above. An optional note field
  * (13px label over a 40px input), the next line in 14px ink2 on its own
- * line, then one row: an optional summary, and quiet danger, secondary and
- * primary actions at the end. On a narrow pane the actions wrap onto more
- * lines, ending on the right, rather than overflowing the pane.
+ * line, then one row of quiet danger, secondary and primary actions at the
+ * end. On a narrow pane the actions wrap onto more lines, ending on the
+ * right, rather than overflowing the pane.
  */
 .dock[data-recipe="pane"] {
   position: sticky;
@@ -139,5 +52,4 @@
 .noteInput:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: 1px; }
 .paneRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--catch-space-s3); }
 .next { margin: 0; color: var(--catch-theme-ink2); font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.summary { min-width: 0; flex: 1 1 12rem; }
 .paneActions { display: flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--catch-space-s2); min-width: 0; margin-inline-start: auto; }

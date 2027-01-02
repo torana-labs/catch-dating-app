@@ -1,3 +1,4 @@
+import {dayKey, shortWeekday, timeSpan} from "@catch/web-data/dates";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
 import type {EventPlanInput, EventRunPlan} from "../../../shared/firebase/firebase";
@@ -79,12 +80,10 @@ function scheduleRows({schedule}: EventRunPlan, event: EventTimes): DetailRow[] 
 
 type EventTimes = Pick<ReviewedEvent, "startTimeMillis" | "timezone">;
 
-/** Both ends where the event is, with the day when it isn't the event's first. */
+/** The span where the event is, after its day when that isn't the event's first. */
 function timeRange(from: number, to: number, {startTimeMillis, timezone}: EventTimes): string {
-  const day = new Intl.DateTimeFormat("en-CA", {dateStyle: "short", timeZone: timezone});
-  const later = day.format(to) !== day.format(startTimeMillis);
-  return new Intl.DateTimeFormat("en-US", {...(later ? {weekday: "short"} : {}), hour: "numeric", minute: "2-digit", timeZone: timezone})
-    .formatRange(new Date(from), new Date(to));
+  const day = dayKey(from, timezone) === dayKey(startTimeMillis, timezone) ? "" : `${shortWeekday(from, timezone)} `;
+  return day + timeSpan(from, to, timezone);
 }
 
 export function questionRow({label, options, allowsOther}: Question): DetailRow {

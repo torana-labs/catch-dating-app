@@ -24,19 +24,17 @@ class StaffInvitesSection extends StatelessWidget {
       title: l10n.hostStaffInvitesTitle,
       children: [
         for (final invite in invites)
-          CatchIndexRow(
+          CatchTaskRow.action(
             key: ValueKey<String>('staff-invite-${invite.id}'),
-            icon: CatchIcons.celebrate,
             title: invite.programTitle ?? l10n.hostStaffInvitesProgram,
-            subtitle: [
+            support: [
               for (final duty in invite.duties) programDutyLabel(l10n, duty),
               ?invite.organizerName,
             ].join(' · '),
-            end: CatchRowEnd.action(
+            action: CatchRowEndAction(
               label: l10n.hostStaffInvitesJoin,
               onPressed: () => onJoin(invite),
             ),
-            onTap: null,
           ),
       ],
     );

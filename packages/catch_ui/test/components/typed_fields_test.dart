@@ -139,14 +139,13 @@ void main() {
         ),
       );
       final name = tester.getRect(find.text('Where they park'));
-      final suffix = tester.getRect(find.text(' · Optional'));
+      final qualifier = find.text(' · Optional');
+      final suffix = tester.getRect(qualifier);
       if (dropped) {
         expect(suffix.top, greaterThanOrEqualTo(name.bottom));
-        final word = tester.renderObject<RenderParagraph>(
-          find.text(' · Optional'),
-        );
+        final word = tester.renderObject<RenderParagraph>(qualifier);
         final start = word.getOffsetForCaret(
-          const TextPosition(offset: 3),
+          TextPosition(offset: 3),
           Rect.zero,
         );
         expect(suffix.left + start.dx, moreOrLessEquals(name.left));
@@ -173,13 +172,13 @@ void main() {
             ),
             home: Scaffold(
               body: SingleChildScrollView(
-                child: CatchField.input(
+                child: CatchTextField.paragraph(
                   key: ValueKey(value),
-                  title: 'Note',
-                  initialValue: value,
-                  inputHint: words,
-                  maxLines: 2,
-                  contractExemption: 'A test.',
+                  label: 'Note',
+                  value: value,
+                  example: words,
+                  lines: 2,
+                  onChanged: (_) {},
                 ),
               ),
             ),
@@ -360,6 +359,21 @@ void main() {
       expect(_box(tester).autocorrect, isFalse);
     });
 
+    testWidgets('a secret is hidden and never corrected', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          CatchTextField(
+            label: 'Access key',
+            value: 'key-123',
+            mode: CatchTextFieldMode.secret,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(_box(tester).obscureText, isTrue);
+      expect(_box(tester).autocorrect, isFalse);
+    });
+
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {
@@ -391,6 +405,12 @@ void main() {
         (
           CatchTextFieldMode.web,
           TextInputType.url,
+          TextCapitalization.none,
+          null,
+        ),
+        (
+          CatchTextFieldMode.dial,
+          TextInputType.phone,
           TextCapitalization.none,
           null,
         ),

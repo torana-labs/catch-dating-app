@@ -1,14 +1,17 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
-  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
+  CatchMomentField,
+  CatchMoneyField,
   CatchSection,
   CatchSheet,
+  CatchStack,
   CatchText,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
@@ -23,8 +26,6 @@ import type {SalesEvidence, SalesOpportunity} from "../model/salesTypes";
 import {
   billingCadenceLabels,
   evidenceClaimLabels,
-  isoFrom,
-  localInput,
   moneyLabel,
   pilotStatusLabels,
   quoteStatusLabels,
@@ -32,7 +33,7 @@ import {
   stageLabel,
 } from "../model/salesLabels";
 import type {SalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
-import {currencyExponent, homeCurrency} from "../../../shared/config/money";
+import {fieldCurrency, homeCurrency} from "../../../shared/config/money";
 
 export type SalesHostCommercialModel = Omit<SalesHostCommercialController, "dealId" | "reportLoading"> & {dealId: string | null; reportLoading?: boolean};
 interface Shared {
@@ -47,9 +48,7 @@ interface Shared {
 }
 
 const keysOf = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
-const day = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
-const inputDate = (value: string | null | undefined) => value ? localInput(new Date(value)) : "";
-const validDate = (value: string) => !value || isoFrom(value) !== null;
+const day = (value: string) => monthDayYear(value, readerTimeZone);
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
 const LEDGER_TEXT = /^[A-Za-z0-9][A-Za-z0-9 ./_-]*$/u;
 
@@ -104,8 +103,8 @@ function BoundSheet({title, changed, changedText, onUseLatest, saveLabel, onSave
 function pilotDraft(pilot: CommercialDetail["pilotPlan"]) {
   return {
     revision: pilot?.revision ?? 0, status: pilot?.status ?? "draft" as CommercialStatus, workflowId: pilot?.workflowId ?? "",
-    objective: pilot?.objective ?? "", measures: pilot?.successMeasures.join("\n") ?? "", startsAt: inputDate(pilot?.startsAt),
-    endsAt: inputDate(pilot?.endsAt), reviewEvidence: pilot?.reviewEvidence?.evidenceId ?? "", outcomeEvidence: pilot?.outcomeEvidence?.evidenceId ?? "",
+    objective: pilot?.objective ?? "", measures: pilot?.successMeasures.join("\n") ?? "", startsAt: pilot?.startsAt ?? null,
+    endsAt: pilot?.endsAt ?? null, reviewEvidence: pilot?.reviewEvidence?.evidenceId ?? "", outcomeEvidence: pilot?.outcomeEvidence?.evidenceId ?? "",
   };
 }
 
@@ -114,11 +113,10 @@ function PilotSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
   const set = (patch: Partial<typeof draft>) => setDraft((current) => ({...current, ...patch}));
   const changed = (record.pilotPlan?.revision ?? 0) !== draft.revision;
   const successMeasures = draft.measures.split("\n").map((line) => line.trim()).filter(Boolean);
-  const ready = KEY.test(draft.workflowId.trim()) && draft.objective.trim() && successMeasures.length >= 1 && successMeasures.length <= 8 &&
-    validDate(draft.startsAt) && validDate(draft.endsAt);
+  const ready = KEY.test(draft.workflowId.trim()) && draft.objective.trim() && successMeasures.length >= 1 && successMeasures.length <= 8;
   const submit = async () => {
     const done = await model.savePilot({expectedRevision: draft.revision, plan: {status: draft.status, workflowId: draft.workflowId.trim(),
-      objective: draft.objective.trim(), successMeasures, startsAt: isoFrom(draft.startsAt), endsAt: isoFrom(draft.endsAt),
+      objective: draft.objective.trim(), successMeasures, startsAt: draft.startsAt, endsAt: draft.endsAt,
       reviewEvidence: draft.reviewEvidence ? {evidenceId: draft.reviewEvidence} : null,
       outcomeEvidence: draft.outcomeEvidence ? {evidenceId: draft.outcomeEvidence} : null}});
     if (done) onClose();
@@ -137,8 +135,8 @@ function PilotSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
       <CatchField recipe="input" title="What it should show" maxLines={2} maxLength={1000} value={draft.objective} onChanged={(objective) => set({objective})} />
       <CatchField recipe="input" title="How we'll know, one per line" maxLines={3} value={draft.measures} onChanged={(measures) => set({measures})}
         helperText="Up to eight." />
-      <CatchField recipe="input" title="Starts" keyboardType="datetime" value={draft.startsAt} onChanged={(startsAt) => set({startsAt})} />
-      <CatchField recipe="input" title="Ends" keyboardType="datetime" value={draft.endsAt} onChanged={(endsAt) => set({endsAt})} />
+      <CatchMomentField label="Starts" value={draft.startsAt} onChanged={(startsAt) => set({startsAt})} />
+      <CatchMomentField label="Ends" value={draft.endsAt} onChanged={(endsAt) => set({endsAt})} />
       <EvidenceSelect title="Evidence the plan was reviewed" value={draft.reviewEvidence} onChanged={(reviewEvidence) => set({reviewEvidence})}
         evidence={evidence} evidenceProblem={evidenceProblem} hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence} />
       {draft.status === "completed" ? <EvidenceSelect title="Evidence of the outcome" value={draft.outcomeEvidence}
@@ -152,15 +150,14 @@ function PilotSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
  * hosts in, then USD. A quote already in another currency keeps its own.
  */
 const quoteCurrencies = [...new Set([homeCurrency, "USD"])];
-const minorPerMajor = (currency: string) => 10 ** currencyExponent(currency);
 
 function quoteDraft(record: CommercialDetail) {
   const terms = record.quoteVersion?.terms;
   return {
     revision: record.quote?.revision ?? 0, currency: terms?.currency ?? homeCurrency,
-    amount: terms ? String(terms.amountMinor / minorPerMajor(terms.currency)) : "",
+    amountMinor: terms?.amountMinor ?? null,
     cadence: terms?.billingCadence ?? "one_time" as CommercialTerms["billingCadence"], scope: terms?.scope ?? "",
-    validUntil: inputDate(terms?.validUntil), facts: terms?.sourceFactRefs ?? [] as string[],
+    validUntil: terms?.validUntil ?? null, facts: terms?.sourceFactRefs ?? [] as string[],
   };
 }
 
@@ -168,12 +165,11 @@ function QuoteSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
   const [draft, setDraft] = useState(() => quoteDraft(record));
   const set = (patch: Partial<typeof draft>) => setDraft((current) => ({...current, ...patch}));
   const changed = (record.quote?.revision ?? 0) !== draft.revision;
-  const amountMinor = Math.round(Number(draft.amount) * minorPerMajor(draft.currency));
-  const validUntil = isoFrom(draft.validUntil);
-  const ready = draft.amount.trim() && Number.isSafeInteger(amountMinor) && amountMinor >= 0 && draft.scope.trim() && validUntil &&
+  const {amountMinor, validUntil} = draft;
+  const ready = amountMinor !== null && draft.scope.trim() && validUntil &&
     draft.facts.length >= 1 && draft.facts.length <= 20;
   const submit = async () => {
-    if (!validUntil) return;
+    if (amountMinor === null || !validUntil) return;
     const done = await model.reviseQuote({expectedRevision: draft.revision, terms: {currency: draft.currency, amountMinor,
       billingCadence: draft.cadence, scope: draft.scope.trim(), validUntil, sourceFactRefs: draft.facts}});
     if (done) onClose();
@@ -184,12 +180,12 @@ function QuoteSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
       onUseLatest={() => setDraft(quoteDraft(record))} saveLabel={model.isSaving ? "Saving" : "Save version"}
       onSave={ready && !model.isSaving ? () => void submit() : null}>
       <CatchField recipe="select" title="Currency" value={draft.currency} values={quoteCurrencies.includes(draft.currency) ? quoteCurrencies : [draft.currency, ...quoteCurrencies]} itemLabelBuilder={(value) => value} onChanged={(value) => set({currency: value ?? draft.currency})} />
-      <CatchField recipe="input" title="Amount" keyboardType="number" value={draft.amount} onChanged={(amount) => set({amount})} />
+      <CatchMoneyField label="Amount" currency={fieldCurrency(draft.currency)} amount={draft.amountMinor} onChanged={(amount) => set({amountMinor: amount})} />
       <CatchField recipe="select" title="Billed" value={draft.cadence} values={keysOf(billingCadenceLabels)}
         itemLabelBuilder={(value) => billingCadenceLabels[value as CommercialTerms["billingCadence"]]}
         onChanged={(value) => set({cadence: (value ?? draft.cadence) as CommercialTerms["billingCadence"]})} />
       <CatchField recipe="input" title="Exactly what's included" maxLines={3} maxLength={2000} value={draft.scope} onChanged={(scope) => set({scope})} />
-      <CatchField recipe="input" title="Valid until" keyboardType="datetime" value={draft.validUntil} onChanged={(next) => set({validUntil: next})} />
+      <CatchMomentField label="Valid until" value={draft.validUntil} onChanged={(next) => set({validUntil: next})} />
       <CatchSection title="What it's based on" dividers="none" note="Choose recorded evidence about this host."
         empty={evidenceProblem ?? <CatchEmptyState title="No evidence yet" message="Add evidence on Overview first." />}>
         {evidence.map((item) => <CatchCheckboxInput key={item.evidenceId} label={`${evidenceClaimLabels[item.claimKey]}: ${item.sourceRef}`}
@@ -236,27 +232,24 @@ function CollectionSheet({model, record, evidence, evidenceProblem, hasMoreEvide
   const quote = record.quote;
   const terms = record.quoteVersion?.terms;
   const [revision, setRevision] = useState(quote?.revision ?? 0);
-  const [receivedAt, setReceivedAt] = useState("");
+  const [receivedAt, setReceivedAt] = useState<string | null>(null);
   const [method, setMethod] = useState<CommercialSettlementInput["settlementMethod"]>("bank_transfer");
   const [reference, setReference] = useState("");
   const [ledger, setLedger] = useState("");
-  const [periodStart, setPeriodStart] = useState("");
-  const [periodEnd, setPeriodEnd] = useState("");
+  const [periodStart, setPeriodStart] = useState<string | null>(null);
+  const [periodEnd, setPeriodEnd] = useState<string | null>(null);
   const [proofId, setProofId] = useState("");
   if (!quote || !terms) return null;
   const changed = quote.revision !== revision;
   const recurring = terms.billingCadence === "monthly" || terms.billingCadence === "annual";
   const eligible = evidence.filter((item) => item.sourceType === "first_party" || item.sourceType === "import_artifact");
-  const received = isoFrom(receivedAt);
-  const startsAt = isoFrom(periodStart);
-  const endsAt = isoFrom(periodEnd);
-  const ready = received && proofId && reference.trim().length >= 6 && LEDGER_TEXT.test(reference.trim()) &&
-    ledger.trim().length >= 3 && LEDGER_TEXT.test(ledger.trim()) && (!recurring || (startsAt && endsAt));
+  const ready = receivedAt && proofId && reference.trim().length >= 6 && LEDGER_TEXT.test(reference.trim()) &&
+    ledger.trim().length >= 3 && LEDGER_TEXT.test(ledger.trim()) && (!recurring || (periodStart && periodEnd));
   const submit = async () => {
-    if (!received) return;
+    if (!receivedAt) return;
     const done = await model.attestCollection({expectedQuoteRevision: revision, termVersion: quote.termVersion, amountMinor: terms.amountMinor,
-      currency: terms.currency, purpose: "host_subscription", receivedAt: received, settlementMethod: method, settlementReference: reference.trim(),
-      recipientAccountScope: ledger.trim(), servicePeriod: recurring && startsAt && endsAt ? {startsAt, endsAt} : null, evidence: {evidenceId: proofId}});
+      currency: terms.currency, purpose: "host_subscription", receivedAt, settlementMethod: method, settlementReference: reference.trim(),
+      recipientAccountScope: ledger.trim(), servicePeriod: recurring && periodStart && periodEnd ? {startsAt: periodStart, endsAt: periodEnd} : null, evidence: {evidenceId: proofId}});
     if (done) onClose();
   };
   return (
@@ -267,7 +260,7 @@ function CollectionSheet({model, record, evidence, evidenceProblem, hasMoreEvide
       <CatchText as="p" variant="body-small">
         Exactly {moneyLabel(terms.amountMinor, terms.currency)}, received outside {brand.name}. This doesn't charge anything, confirm it with a provider or count guest bookings.
       </CatchText>
-      <CatchField recipe="input" title="Received on" keyboardType="datetime" value={receivedAt} onChanged={setReceivedAt} />
+      <CatchMomentField label="Received on" value={receivedAt} onChanged={setReceivedAt} />
       <CatchField recipe="select" title="How" value={method} values={keysOf(settlementMethodLabels)}
         itemLabelBuilder={(value) => settlementMethodLabels[value as CommercialSettlementInput["settlementMethod"]]}
         onChanged={(value) => setMethod((value ?? method) as CommercialSettlementInput["settlementMethod"])} />
@@ -275,8 +268,8 @@ function CollectionSheet({model, record, evidence, evidenceProblem, hasMoreEvide
         helperText="At least six letters or numbers, as it appears on the statement." />
       <CatchField recipe="input" title="Account it reached" maxLength={96} value={ledger} onChanged={setLedger} />
       {recurring ? <>
-        <CatchField recipe="input" title="Period starts" keyboardType="datetime" value={periodStart} onChanged={setPeriodStart} />
-        <CatchField recipe="input" title="Period ends" keyboardType="datetime" value={periodEnd} onChanged={setPeriodEnd} />
+        <CatchMomentField label="Period starts" value={periodStart} onChanged={setPeriodStart} />
+        <CatchMomentField label="Period ends" value={periodEnd} onChanged={setPeriodEnd} />
       </> : null}
       <EvidenceSelect title="Proof of payment" value={proofId} onChanged={setProofId} evidence={eligible} evidenceProblem={evidenceProblem}
         hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence} helperText="From the host or an import. A staff note alone isn't proof." />
@@ -349,7 +342,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
         itemLabelBuilder={(id) => stageLabel(options.find((option) => option.id === id)?.stage ?? id)}
         onChanged={(value) => model.selectDeal(value)} /> : null}
       {model.recordFailed ? <CatchEmptyState title="This deal's terms could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryRecord} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryRecord} />} /> : null}
       {record ? <>
         <CatchSection title="Pilot" dividers="none" action={{label: pilot ? "Edit" : "Plan a pilot", onPressed: () => setSheet("pilot")}}>
           {pilot ? <CatchMetaRow columns={2} entries={[
@@ -375,7 +368,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
           ]} /> : <CatchEmptyState title="No quote yet" />}
         </CatchSection>
         {quote && quote.status !== "accepted_reviewed" ? <CatchButton label={quote.status === "draft" ? "Approve this quote" : "Record acceptance"}
-          variant="secondary" size="sm" onPressed={() => setSheet("decision")} /> : null}
+          variant="secondary" onPressed={() => setSheet("decision")} /> : null}
         <CatchSection title="Payment and close" dividers="none">
           {paid ? <CatchMetaRow columns={2} entries={[
             {label: "Paid", value: moneyLabel(paid.amountMinor, paid.currency)},
@@ -387,9 +380,9 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
             ...(won ? [{label: "Deal", value: "Closed as won", tone: "success" as const}] : []),
           ]} /> : <CatchEmptyState title="No payment recorded" message="Payment stays unknown until the owner records it." />}
         </CatchSection>
-        {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary" size="sm"
+        {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary"
           onPressed={() => setSheet("collection")} /> : null}
-        {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" size="sm" onPressed={() => setSheet("close")} /> : null}
+        {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" onPressed={() => setSheet("close")} /> : null}
         <CatchSection title="Stage history" dividers="none" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
           empty={<CatchEmptyState title="No stage changes yet" />}>
           {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="body-small"
@@ -399,11 +392,11 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
       </> : null}
       <CatchSection title="Every deal with this host" dividers="none" note="Booked revenue stays unset until finance reconciles it."
         empty={model.reportFailed ? <CatchEmptyState title="These could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryReport} />} /> :
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryReport} />} /> :
           <CatchEmptyState title={model.reportLoading ? "Loading deals…" : "No deals yet"} />}>
         {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="body-small" subtitle={reportSubtitle(row)} />)}
       </CatchSection>
-      {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" size="sm" onPressed={model.moreReport} /> : null}
+      {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" onPressed={model.moreReport} /> : null}
       {shared && sheet === "pilot" ? <PilotSheet {...shared} /> : null}
       {shared && sheet === "quote" ? <QuoteSheet {...shared} /> : null}
       {shared && sheet === "decision" ? <QuoteDecisionSheet {...shared} /> : null}
