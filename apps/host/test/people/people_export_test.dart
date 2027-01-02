@@ -101,7 +101,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(
       probe.shared.single.text,
-      'This file stops at 2,500 people, the most it can hold.',
+      'This file stops at 2,500 people, the most it can hold. '
+      'The rest aren’t in it.',
     );
   });
 

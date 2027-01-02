@@ -29,10 +29,10 @@ const arbPath = "packages/l10n/lib/app_en.arb";
 /** The same letters, two meanings: a verb and a noun, or a place and a state. */
 export const apart = new Set([
   "A guest", "Activity", "Add group", "Answer", "Answers", "Arrivals", "Arrived", "Ask",
-  "Check-in", "Done", "Door", "Easy", "Event question", "Failed", "Finish", "First event",
+  "Check-in", "Done", "Door", "Easy", "Event question", "Failed", "Finish", "First event", "Free",
   "Group", "Help", "Home", "In", "Invite", "Keep together", "Later", "Leave", "Left",
   "Left out", "Live", "Message", "New", "Next", "No answer", "None", "Now", "Offer", "On",
-  "Open", "Outmore", "Pending", "Pick", "Place", "Preview", "Program", "Ready", "Read",
+  "Open", "Outmore", "Pending", "Pick", "Pinned", "Place", "Preview", "Program", "Ready", "Read",
   "Reply", "Report", "Review", "Room", "Running", "Saved", "Saved.", "Schedule", "Send it",
   "Set up", "Show", "Show guests", "Somewhere else", "Stop", "Then", "Tickets", "To",
   "Update now", "Value", "Venue", "Waiting", "What guests see", "What’s included", "When",
@@ -47,6 +47,8 @@ export const keep = new Set([
 
 const promise = /\b(refund|pay|paid|paying|payment|charge|price|money|fee|consent|agree|privacy|terms|policy|whatsapp|delete|gender|upi|card)/iu;
 const heading = /(Title|Heading|Kicker|Eyebrow|TopBar|Header)(?![a-z])/u;
+/** What the words are read from. A name after anything else is somebody else's. */
+const readFromWords = /(?:^|[^\w$.'"])(?:[\w$]+[?!]?\s*\.\s*)*(?:_?l10n|l|_?words|AppLocalizations\w*\(\))[!?]?\s*\.{1,2}\s*$/u;
 const identifier = /[A-Za-z_$][\w$]*/gu;
 const generated = /(^|\/)(generated|build|\.dart_tool)\/|\.(g|freezed|gr|mocks|directories\.g)\.dart$/u;
 
@@ -129,6 +131,15 @@ export function near(arb) {
   return [...groups.values()].filter((texts) => texts.size > 1);
 }
 
+/** Whether the name at [index] is read from the words, as in `l10n.name`. */
+const isUse = (source, index) => readFromWords.test(source.slice(Math.max(0, index - 80), index));
+
+/** [source] with the names read from the words changed, and nothing else. */
+export function renameUses(source, renames) {
+  return source.replace(identifier, (name, index) =>
+    renames.has(name) && isUse(source, index) ? renames.get(name) : name);
+}
+
 function joinedNote(arb, {to, from, isNew}) {
   const all = isNew ? from : [to, ...from];
   const note = {...arb[`@${all[0]}`]};
@@ -193,8 +204,7 @@ function main(args) {
     const text = fs.readFileSync(file, "utf8");
     for (const match of text.matchAll(identifier)) {
       if (!names.has(match[0])) continue;
-      // `l10n.name` is a use; the name on its own is somebody else's.
-      if (isDart && /\.\s*$/u.test(text.slice(Math.max(0, match.index - 40), match.index))) {
+      if (isDart && isUse(text, match.index)) {
         users.set(file, text);
       } else if (!/^[a-z]+$/u.test(match[0])) {
         held.add(match[0]);
@@ -216,8 +226,7 @@ function main(args) {
   const renames = new Map(joins.flatMap(({to, from}) => from.map((key) => [key, to])));
   const changed = [];
   for (const [file, text] of users) {
-    const next = text.replace(/(\.\s*)([A-Za-z_$][\w$]*)/gu, (all, dot, name) =>
-      renames.has(name) ? `${dot}${renames.get(name)}` : all);
+    const next = renameUses(text, renames);
     if (next === text) continue;
     fs.writeFileSync(file, next);
     changed.push(file);

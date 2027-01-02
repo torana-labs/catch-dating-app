@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {isPromise, joinArb, near, plan, sharedName} from "./join_same_words.mjs";
+import {isPromise, joinArb, near, plan, renameUses, sharedName} from "./join_same_words.mjs";
 
 const note = (surface, audience = "host") => ({description: "Where.", "x-audience": audience, "x-owner": "product", "x-surface": surface});
 const arbOf = (rows) => Object.fromEntries(rows.flatMap(([key, text, surface, audience]) =>
@@ -51,6 +51,18 @@ test("the .arb keeps one entry with its note, and every other stays as written",
   ]);
   assert.equal(joined["@sharedSkipIt"]["x-audience"], "shared");
   assert.deepEqual(plan(joined).joins, []);
+});
+
+test("only a name read from the words changes", () => {
+  const renames = new Map([["exploreMap", "sharedMap"]]);
+  const rename = (source) => renameUses(source, renames);
+  for (const receiver of ["l10n", "context.l10n", "widget.l10n", "_l10n", "l", "AppLocalizationsEn()", "context\n        .l10n\n        "]) {
+    assert.equal(rename(`x(${receiver}.exploreMap)`), `x(${receiver}.sharedMap)`);
+  }
+  assert.equal(rename("'${l10n.exploreMap}'"), "'${l10n.sharedMap}'");
+  for (const other of ["case 'app.exploreMap':", "Kind.exploreMap", "exploreMap: 1", "label.exploreMap"]) {
+    assert.equal(rename(other), other);
+  }
 });
 
 test("names come from what is said, and near twins are listed", () => {

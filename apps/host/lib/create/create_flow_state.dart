@@ -9,7 +9,6 @@ import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 
@@ -324,16 +323,14 @@ class CreateFlowState {
   final bool flatFee;
 
   /// The event ends on a later date than it starts. Without an answer from
-  /// the host, an event past its own night does.
+  /// the host, one that goes on past noon the next day does: an end picked by
+  /// mistake must not add a day to the one picked after it.
   bool get multiDay {
     if (draft.durationMinutes >= Duration.minutesPerDay) return true;
     final start = createMinutesOf(draft.eventLocalStartTime);
     return multiDayChoice ??
         (start != null &&
-            AppTimeFormatters.endsAnotherDay(
-              DateTime(2000, 1, 1, 0, start),
-              DateTime(2000, 1, 1, 0, start + draft.durationMinutes),
-            ));
+            start + draft.durationMinutes >= Duration.minutesPerDay * 3 ~/ 2);
   }
 
   /// A cancelled event shows its fields and takes no change.
