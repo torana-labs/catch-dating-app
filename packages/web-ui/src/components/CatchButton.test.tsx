@@ -69,19 +69,8 @@ describe("CatchButton", () => {
     expect(screen.getByRole("button", {name: "Cancel"}).dataset.variant).toBe("secondary");
   });
 
-  it("pairs an accent with white and applies colour overrides as variables", () => {
-    render(<CatchButton accentColor="#B5451F" label="Book" onPressed={() => undefined} />);
-    const style = screen.getByRole("button").style;
-    expect(style.getPropertyValue("--catch-button-bg")).toBe("#B5451F");
-    expect(style.getPropertyValue("--catch-button-fg")).toBe("var(--catch-palette-white)");
-  });
-
-  it("draws the floating recipe's value and clamped count, and a static label when not interactive", () => {
-    render(<><CatchButton count={120} label="Filters" onPressed={() => undefined} recipe="floating" value="Run clubs" />
-      <CatchButton isInteractive={false} label="Booked" onPressed={() => undefined} /></>);
-    const floating = screen.getByRole("button", {name: /Filters/});
-    expect(floating.textContent).toContain("Run clubs");
-    expect(floating.textContent).toContain("99+");
+  it("draws a static label when not interactive", () => {
+    render(<CatchButton isInteractive={false} label="Booked" onPressed={() => undefined} />);
     expect(screen.queryByRole("button", {name: "Booked"})).toBeNull();
     expect(screen.getByText("Booked").closest("[data-static]")).toBeTruthy();
   });

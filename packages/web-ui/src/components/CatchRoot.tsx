@@ -1,10 +1,9 @@
 "use client";
 
-import {startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react";
+import {startTransition, useEffect, useMemo, useRef, useState, type ReactNode} from "react";
 import {
   catchSizeClassForWidth,
   type CatchFormat,
-  type CatchRegister,
   type CatchSizeClass,
   type CatchThemeMode,
 } from "./catchCoreVocabulary";
@@ -26,25 +25,22 @@ export interface CatchRootProps {
    * server render and the first client render cannot, so they say
    * data-size="auto" and the stylesheet picks the layout from the window's
    * width: a page is drawn in its own layout from the first paint, and
-   * measuring moves nothing. Pages that know their width pass it.
+   * measuring moves nothing. No page sets a size; stories and tests do, since
+   * they have no width of their own to measure.
    */
   size?: CatchSizeClass | "auto";
   /** The event this screen is about: accent buttons, markers and badges pick up its color. */
   format?: CatchFormat;
-  /** quiet for Admin. Parts read it from CSS (data-register), so screens never restyle them. Defaults to app. */
-  register?: CatchRegister;
   children?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
 }
 
 /**
- * catch.root: sets the theme, size class, format, register and motion
+ * catch.root: sets the theme, size class, format and motion
  * preference for everything inside it. Wrap each screen (or the whole app)
  * once. It paints the theme's ground and ink in the body role. A Surface (or
  * CatchGroundProvider) re-provides the ground beneath it.
  */
-export function CatchRoot({theme: themeProp = "auto", size = "auto", format, register = "app", children, className, style}: CatchRootProps) {
+export function CatchRoot({theme: themeProp = "auto", size = "auto", format, children}: CatchRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<CatchSizeClass | null>(null);
   const [preferred, setPreferred] = useState<CatchThemeMode>("day");
@@ -79,19 +75,18 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
   const sizeClass = known ?? "compact";
   const sizeMeasured = known !== null;
   const value = useMemo<CatchContextValue>(
-    () => ({theme, register, sizeClass, sizeMeasured, ground: theme === "night" ? "night" : "ground", inBox: false, format, reducedMotion}),
-    [theme, register, sizeClass, sizeMeasured, format, reducedMotion],
+    () => ({theme, register: "app", sizeClass, sizeMeasured, ground: theme === "night" ? "night" : "ground", inBox: false, format, reducedMotion}),
+    [theme, sizeClass, sizeMeasured, format, reducedMotion],
   );
   return (
     <CatchContext.Provider value={value}>
       <div
-        className={className ? `${styles.root} ${className}` : styles.root}
+        className={styles.root}
         data-catch-theme={catchThemeAttribute(theme)}
         data-format={format}
-        data-register={register}
+        data-register="app"
         data-size={known ?? "auto"}
         ref={ref}
-        style={style}
       >
         {children}
       </div>

@@ -45,6 +45,13 @@ describe("CatchMenu parity", () => {
   it("draws Flutter's floating panel inside the viewport inset", () => {
     expect(menu).toContain("radius: CatchRadius.xl,");
     expect(css).toContain("border-radius: var(--catch-radius-xl);");
+    // A shadow lifts it, not an outline; at night it is lighter than the page.
+    expect(menu).toContain("emphasis: CatchSurfaceEmphasis.floating,");
+    expect(menu).toContain("backgroundColor: CatchTokens.of(context).raised,");
+    const panel = css.match(/^\.panel \{([^}]*)\}/m)?.[1] ?? "";
+    expect(panel).toContain("background: var(--catch-theme-raised);");
+    expect(panel).toContain("box-shadow: var(--catch-elevation-overlay);");
+    expect(panel).not.toContain("border:");
     expect(layout).toContain("menuViewportInset = CatchSpacing.s4");
     expect(placement).toContain("export const catchAnchoredViewportInset = 16;");
     expect(ts).toContain("catchAnchoredPlacement(rect,");

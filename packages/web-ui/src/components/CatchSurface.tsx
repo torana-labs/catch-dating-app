@@ -1,6 +1,6 @@
 "use client";
 
-import type {AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes} from "react";
+import type {AnchorHTMLAttributes, HTMLAttributes} from "react";
 import {
   catchGroundIsNight,
   type CatchFormat,
@@ -54,13 +54,9 @@ export interface CatchSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, "co
   padding?: CatchSurfacePadding | CatchWebBandPadding;
   /** Band only (web): how wide its content runs. Defaults to content. */
   bandWidth?: CatchSurfaceBandWidth;
-  /** Makes the whole block a button (type button) with press feedback. */
-  onPress?: () => void;
   /** Makes the whole block a link with press feedback. */
   href?: string;
   as?: CatchSurfaceElement;
-  /** Width over height: the block holds a fixed shape and its content sits at the bottom. */
-  aspect?: number;
 }
 
 interface Resolved {
@@ -129,24 +125,19 @@ export function CatchSurface({
   color,
   padding,
   bandWidth,
-  onPress,
   href,
   as = "div",
-  aspect,
   className,
   children,
-  style,
   ...rest
 }: CatchSurfaceProps) {
   const {ground, inBox} = useCatch();
   const inside = insideBox(inBox, ground);
   const resolved = catchSurfaceChildGround(block, color, ground);
-  const pressable = onPress !== undefined || href !== undefined;
-  const classes = [styles.surface, pressable && styles.pressable, className].filter(Boolean).join(" ");
+  const classes = [styles.surface, href !== undefined && styles.pressable, className].filter(Boolean).join(" ");
   const attributes = {
     ...rest,
     className: classes,
-    "data-aspect": aspect ? "" : undefined,
     "data-band": block === "band" ? color ?? "ground" : undefined,
     "data-band-width": block === "band" ? bandWidth : undefined,
     "data-block": block,
@@ -157,7 +148,6 @@ export function CatchSurface({
     // The canvas draws every colored or ink section as an inset panel; a plain band stays flush.
     "data-panel": block === "band" && color !== undefined ? "" : undefined,
     "data-pad": padding ?? defaultPadding(block, inside),
-    style: aspect ? {...style, aspectRatio: String(aspect)} : style,
   };
   const body = (
     <CatchGroundProvider format={resolved.format} ground={resolved.childGround} inBox={childInBox[block]} theme={resolved.theme}>
@@ -166,9 +156,6 @@ export function CatchSurface({
   );
   if (href !== undefined) {
     return <a {...(attributes as AnchorHTMLAttributes<HTMLAnchorElement>)} href={href}>{body}</a>;
-  }
-  if (onPress !== undefined) {
-    return <button {...(attributes as ButtonHTMLAttributes<HTMLButtonElement>)} onClick={onPress} type="button">{body}</button>;
   }
   const Element = as;
   return <Element {...attributes}>{body}</Element>;
