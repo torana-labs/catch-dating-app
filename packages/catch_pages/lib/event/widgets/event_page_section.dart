@@ -404,7 +404,7 @@ class EventYourBookingSection extends StatelessWidget {
             title: l10n.eventChatTitle,
             body: l10n.eventPageChatFailed,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.eventPageChatRetry,
                 onPressed: onRetryChat,
               ),

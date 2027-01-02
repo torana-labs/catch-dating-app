@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/programs/staff_captures.dart';
 
-/// Taps [what] on the page, over the wedding-weekend fixture.
+/// Taps [what] on the page, over the wedding-weekend fixture. It is on screen
+/// already: scrolled to, a section would be measured under the top bar.
 Future<void> Function(WidgetTester tester) _press(Finder what) =>
     (tester) async {
-      await tester.ensureVisible(what);
       await tester.tap(what);
       await pumpFeatureUi(tester);
     };
