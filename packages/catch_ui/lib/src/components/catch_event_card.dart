@@ -304,7 +304,7 @@ class CatchEventCard extends StatelessWidget {
                     price,
                     variant: CatchTextVariant.labelAction,
                     tone: textTone,
-                    maxLines: 1,
+                    maxLines: largeText ? null : 1,
                   ),
                 ),
             ],

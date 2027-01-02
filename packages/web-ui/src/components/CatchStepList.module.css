@@ -25,7 +25,7 @@
   color: var(--catch-step-accent);
   font-family: var(--catch-font-mono), ui-monospace, monospace;
   font-size: var(--catch-typography-web-context-size);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
 }

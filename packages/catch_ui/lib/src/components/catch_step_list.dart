@@ -23,7 +23,7 @@ class CatchStepList extends StatelessWidget {
     final indexStyle = CatchTextStyles.mono(
       context,
       color: t.primary,
-    ).copyWith(fontWeight: FontWeight.w700);
+    ).copyWith(fontWeight: FontWeight.w600);
     final labels = [
       for (var i = 0; i < steps.length; i++) (i + 1).toString().padLeft(2, '0'),
     ];
