@@ -86,8 +86,6 @@
   text-align: start;
 }
 
-.duration { font-variant-numeric: tabular-nums; }
-
 .player {
   position: absolute;
   inset: 0;

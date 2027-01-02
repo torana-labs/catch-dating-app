@@ -118,6 +118,40 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('on a wide page the track stops at the reading lane', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final picked = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CatchPageTabBar<int>.segmented(
+                selected: 0,
+                options: const [
+                  CatchOption(value: 0, label: 'To check'),
+                  CatchOption(value: 1, label: 'Different'),
+                ],
+                onChanged: picked.add,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // Over the whole 1024 the second word would start past 600.
+    expect(tester.getTopRight(find.text('Different')).dx, lessThan(600));
+    await tester.tap(find.text('Different'));
+    expect(picked, [1]);
+  });
+
   testWidgets('a label that does not fit takes a second line', (tester) async {
     await _pumpWords(
       tester,

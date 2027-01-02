@@ -6,7 +6,7 @@ A single value or a range on a track.
 Show the value as text next to the slider; the thumbs alone are not enough.
 
 ## What you provide
-`min`, `max`, `step`, `value` or `defaultValue` (a number, or [low, high]), `onChange`, `label`.
+`min`, `max`, `step`, `value` (a number, or [low, high]), `onChange`, `label`.
 
 ## How it adapts
 White track on a tile.

@@ -210,22 +210,6 @@ void main() {
 
       expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
     });
-
-    testWidgets('a browse pane layout', (tester) async {
-      await _pump(
-        tester,
-        CatchScreen.fixed(
-          topBar: _topBar,
-          body: CatchPaneLayout(
-            pattern: CatchPaneLayoutMode.browse,
-            children: _rowsList(),
-          ),
-        ),
-      );
-      await _scrollToEnd(tester);
-
-      expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
-    });
   });
 
   group('under a dock the body clears the dock and its fade once', () {

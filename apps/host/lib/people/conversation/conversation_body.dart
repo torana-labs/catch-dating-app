@@ -2,6 +2,8 @@ import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +30,10 @@ class HostConversationBody extends StatelessWidget {
     required this.onRetry,
     this.presentation = HostConversationPresentation.screen,
     this.replyRoute,
-    this.sending = HostConversationSending.idle,
-    this.trailing,
+    this.sending = false,
+    this.sendingPhoto = false,
+    this.failures = const [],
+    this.menu,
   });
 
   final HostConversationState state;
@@ -43,15 +47,23 @@ class HostConversationBody extends StatelessWidget {
 
   /// Where a reply goes; null while no route can take one.
   final HostConversationRoute? replyRoute;
-  final HostConversationSending sending;
+
+  /// A reply is on its way.
+  final bool sending;
+
+  /// A photo is on its way.
+  final bool sendingPhoto;
+
+  /// What did not go through, each until its next try.
+  final List<Object> failures;
   final VoidCallback onBack;
   final ValueChanged<String> onSend;
   final VoidCallback onSendPhoto;
-  final ValueChanged<String> onLoadOlder;
+  final VoidCallback onLoadOlder;
   final VoidCallback onRetry;
 
   /// The person actions, in the pane header.
-  final Widget? trailing;
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -65,58 +77,64 @@ class HostConversationBody extends StatelessWidget {
               label: l10n.hostPeopleBack,
               onPressed: onBack,
             ),
-            trailing: trailing,
+            actions: [?menu],
           )
         : null;
-    final Widget content = switch (state.status) {
-      HostConversationStatus.loading => const ChatLoadingBody(),
-      HostConversationStatus.error => CatchErrorState(
-        title: l10n.hostPeopleMessagesErrorTitle,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      ),
-      HostConversationStatus.program => CatchEmptyState(
-        icon: CatchIcons.chat,
-        title: l10n.hostInboxProgramPurposeUnresolvedTitle,
-        message: l10n.hostInboxProgramPurposeUnresolvedBody,
-      ),
-      HostConversationStatus.unavailable => CatchEmptyState(
-        icon: CatchIcons.chat,
-        title: l10n.hostInboxSelectionUnavailable,
-      ),
-      HostConversationStatus.ready => HostConversationThreadSection(
-        state: state,
-        composer: composer,
-        scroll: scroll,
-        replyRoute: replyRoute,
-        sending: sending,
-        onSend: onSend,
-        onSendPhoto: onSendPhoto,
-        onLoadOlder: onLoadOlder,
-        onRetry: onRetry,
-      ),
-    };
-    final chat =
-        state.status == HostConversationStatus.ready ||
-        state.status == HostConversationStatus.loading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header != null) CatchPageBody(child: header),
         Expanded(
-          child: chat
-              ? content
-              : CatchPane(child: CatchPageBody(child: content)),
+          child: switch (state.status) {
+            HostConversationStatus.loading => const ChatLoadingBody(),
+            HostConversationStatus.ready => HostConversationThreadSection(
+              state: state,
+              composer: composer,
+              scroll: scroll,
+              replyRoute: replyRoute,
+              sending: sending,
+              sendingPhoto: sendingPhoto,
+              failures: failures,
+              onSend: onSend,
+              onSendPhoto: onSendPhoto,
+              onLoadOlder: onLoadOlder,
+              onRetry: onRetry,
+            ),
+            _ => CatchPane(
+              child: CatchDataBody<void>(
+                data: switch (state.status) {
+                  HostConversationStatus.error => CatchData.failed(
+                    CatchErrorState(
+                      title: l10n.hostPeopleMessagesErrorTitle,
+                      message: l10n.hostPeopleMessagesErrorBody,
+                      retryLabel: l10n.hostPeopleRetry,
+                      onRetry: onRetry,
+                    ),
+                  ),
+                  HostConversationStatus.program => CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.chat,
+                      title: l10n.hostInboxProgramPurposeUnresolvedTitle,
+                      message: l10n.hostInboxProgramPurposeUnresolvedBody,
+                    ),
+                  ),
+                  _ => CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.chat,
+                      title: l10n.hostInboxSelectionUnavailable,
+                    ),
+                  ),
+                },
+                sample: null,
+                sectionsBuilder: (_) => const [],
+              ),
+            ),
+          },
         ),
       ],
     );
   }
 }
-
-/// What a reply is doing: nothing, sending text, or sending a photo.
-enum HostConversationSending { idle, text, photo }
 
 /// The person's name, or the screen's title before there is a person: a
 /// program's title (or why it has none), else New message.
@@ -157,8 +175,8 @@ String hostConversationRouteLabel(
 }
 
 /// The ready conversation: the transcript (newest at the bottom, with the
-/// coverage notes and older-message buttons above the oldest message), where
-/// a reply goes and the composer.
+/// coverage notes and the row for older messages above the oldest one), where
+/// a reply goes, what did not go through and the composer.
 class HostConversationThreadSection extends StatelessWidget {
   const HostConversationThreadSection({
     super.key,
@@ -166,7 +184,9 @@ class HostConversationThreadSection extends StatelessWidget {
     required this.composer,
     required this.scroll,
     required this.replyRoute,
-    required this.sending,
+    this.sending = false,
+    this.sendingPhoto = false,
+    this.failures = const [],
     required this.onSend,
     required this.onSendPhoto,
     required this.onLoadOlder,
@@ -177,10 +197,12 @@ class HostConversationThreadSection extends StatelessWidget {
   final TextEditingController composer;
   final CatchMessageListController scroll;
   final HostConversationRoute? replyRoute;
-  final HostConversationSending sending;
+  final bool sending;
+  final bool sendingPhoto;
+  final List<Object> failures;
   final ValueChanged<String> onSend;
   final VoidCallback onSendPhoto;
-  final ValueChanged<String> onLoadOlder;
+  final VoidCallback onLoadOlder;
   final VoidCallback onRetry;
 
   @override
@@ -188,10 +210,9 @@ class HostConversationThreadSection extends StatelessWidget {
     final l10n = context.l10n;
     final messages = state.messages;
     final route = replyRoute;
-    final busy = sending != HostConversationSending.idle;
+    final olderFailed = state.older.any((older) => older.failed);
     final notes = CatchStack(
       key: const ValueKey<String>('host-conversation-notes'),
-      gap: CatchStackGap.g8,
       children: [
         CatchText(
           l10n.hostInboxHistoryCoverage,
@@ -217,22 +238,20 @@ class HostConversationThreadSection extends StatelessWidget {
               ),
             ],
           ),
-        for (final older in state.older)
-          CatchButton(
-            key: ValueKey<String>(
-              'host-conversation-older-${older.conversationId}',
+        if (state.older.isNotEmpty)
+          CatchSection(
+            more: CatchSectionMore(
+              key: const ValueKey<String>('host-conversation-older'),
+              label: olderFailed
+                  ? l10n.sharedActionTryAgain
+                  : l10n.hostInboxOlderMessages,
+              error: olderFailed ? l10n.hostInboxOlderError : null,
+              status: state.older.any((older) => older.loading)
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: onLoadOlder,
             ),
-            label: older.failed
-                ? l10n.sharedActionTryAgain
-                : l10n.hostInboxOlderMessages,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-            status: older.loading
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: older.loading
-                ? null
-                : () => onLoadOlder(older.conversationId),
+            children: const [],
           ),
       ],
     );
@@ -269,43 +288,50 @@ class HostConversationThreadSection extends StatelessWidget {
         ),
         CatchPageBody(
           padding: CatchInsets.pageHorizontal,
-          child: route == null
-              ? CatchText(
-                  l10n.hostInboxRouteUnavailable,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                )
-              : CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    CatchText(
-                      l10n.hostInboxReplyVia,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    CatchText(
-                      hostConversationRouteLabel(context, route),
-                      key: const ValueKey<String>('host-conversation-route'),
-                      variant: CatchTextVariant.bodyMeta,
-                    ),
-                  ],
+          child: CatchStack(
+            children: [
+              CatchText(
+                route == null
+                    ? l10n.hostInboxRouteUnavailable
+                    : l10n.hostInboxReplyVia(
+                        channel: hostConversationRouteLabel(context, route),
+                      ),
+                key: const ValueKey<String>('host-conversation-route'),
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
+              // A reply and a photo that failed alike are said once.
+              for (final failure in {
+                for (final failure in failures)
+                  appErrorMessage(
+                    failure,
+                    l10n: l10n,
+                    context: AppErrorContext.chat,
+                  ): failure,
+              }.values)
+                CatchLocalizedErrorBanner(
+                  failure,
+                  context: AppErrorContext.chat,
                 ),
+            ],
+          ),
         ),
         CatchComposerInput(
           key: const ValueKey<String>('host-conversation-composer'),
           controller: composer,
           placeholder: l10n.chatsChatInputBarPlaceholderMessage,
           sendLabel: l10n.chatsChatInputBarMessageSendMessage,
-          onSend: route != null && !busy ? onSend : null,
+          onSend: route == null ? null : onSend,
+          status: sending
+              ? CatchComposerInputStatus.sending
+              : CatchComposerInputStatus.ready,
           leading: state.photoRoute != null
               ? CatchIconAction(
                   key: const ValueKey<String>('host-conversation-photo'),
                   tooltip: l10n.chatsChatInputBarMessageSendAnImage,
                   variant: CatchIconActionVariant.plain,
-                  onPressed: busy ? null : onSendPhoto,
-                  child: sending == HostConversationSending.photo
+                  onPressed: onSendPhoto,
+                  child: sendingPhoto
                       ? const CatchLoadingIndicator()
                       : CatchIcon(CatchIcons.addPhoto),
                 )

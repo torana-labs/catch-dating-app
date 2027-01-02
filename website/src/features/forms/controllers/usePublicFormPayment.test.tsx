@@ -168,6 +168,22 @@ describe("form payment recovery", () => {
     expect(second.result.current.payment?.checkout?.orderId).toBe("order_one");
   });
 
+  it("asks with the newest answers after a refusal, and lets a refused request go", async () => {
+    const refused = Object.assign(new Error("Closed"), {code: "functions/failed-precondition"});
+    api.prepare.mockRejectedValueOnce(refused).mockRejectedValueOnce(refused).mockResolvedValue(ready);
+    const first = renderHook(() => usePublicFormPayment("public", vi.fn(), vi.fn()), {wrapper});
+    await act(async () => {await expect(first.result.current.prepare(request, "person")).rejects.toThrow("Closed");});
+    first.unmount();
+    // After a reload the same refusal leads back to the form, not to a payment that isn't there.
+    api.find.mockResolvedValue({payment: null});
+    const second = renderHook(() => usePublicFormPayment("public", vi.fn(), vi.fn()), {wrapper});
+    await act(async () => {expect(await second.result.current.resume("person")).toBe(false);});
+    expect(window.localStorage.getItem("catch:form:public:payment")).toBeNull();
+    const newer = {...request, expectedRevision: request.expectedRevision + 1};
+    await act(async () => {await second.result.current.prepare(newer, "person");});
+    expect(api.prepare).toHaveBeenLastCalledWith(newer);
+  });
+
   it("validates callback on the server and completes only with a receipt", async () => {
     const onReceipt = vi.fn();
     api.prepare.mockResolvedValue(ready);

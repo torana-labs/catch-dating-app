@@ -56,7 +56,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'bf42d473dcb94b9badd8652e6683833bfa0af7ee';
+String _$chatControllerHash() => r'b7e67a8de22c11729148a1ff6debb3f1891e95f4';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

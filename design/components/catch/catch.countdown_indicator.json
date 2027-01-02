@@ -8,7 +8,7 @@
   "status": "active",
   "kind": "composite",
   "tier": "T3",
-  "summary": "Whole seconds counting down to a moment on the guest phone, as big figures or inside a ring that empties in the event colour, with a label and a callback at zero.",
+  "summary": "Whole seconds counting down to a moment on the guest phone, as big figures over a label.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -40,41 +40,18 @@
         "required": false,
         "dartType": "String?",
         "notes": "Under the figures and read with them: Tables in."
-      },
-      {
-        "name": "onDone",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?",
-        "notes": "Called once at zero."
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchCountdownIndicatorVariant",
-        "values": [
-          "text",
-          "ring"
-        ],
-        "default": "text",
-        "notes": "Figures alone, or inside the emptying ring."
       }
     ],
     "states": [
-      "text",
-      "ring",
-      "done"
+      "text"
     ],
     "slots": [],
     "tokens": [
-      "theme.light.color.line2",
-      "format.games.accent",
-      "stroke.meterMd"
+      "space.s2"
     ],
     "dartRoles": [
-      "CatchCountdownIndicatorVariant",
-      "CatchFormat"
+      "CatchText",
+      "CatchTextVariant.displayHero"
     ],
     "goldens": [
       "wave3_board_family"
@@ -96,7 +73,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Starts when it builds. The ring takes the format of the nearest CatchRoot. Under a disabled TickerMode it holds still, as goldens need."
+      "Starts when it builds. Under a disabled TickerMode it holds still, as goldens need."
     ]
   },
   "governance": {
@@ -106,7 +83,7 @@
     "stateOwnership": "local-ui-only",
     "asyncOwnership": "none",
     "layoutOwnership": "internal-only",
-    "actionOwnership": "callbacks-only",
+    "actionOwnership": "none",
     "allowedDependencyLevel": "primitives-and-slots",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
@@ -126,6 +103,6 @@
     "comparedWith": [
       "catch.loading_indicator"
     ],
-    "reason": "Counts seconds to a reveal and calls back at zero. CatchLoadingIndicator spins for work of unknown length."
+    "reason": "Counts seconds to a reveal. CatchLoadingIndicator spins for work of unknown length."
   }
 }

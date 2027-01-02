@@ -20,10 +20,7 @@
     "symbol": "CatchSkeleton",
     "file": "packages/catch_ui/lib/src/patterns/catch_skeleton.dart",
     "constructors": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ]
   },
@@ -36,15 +33,21 @@
       "story": "packages/web-ui/src/components/CatchSkeleton.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "card",
         "box",
         "text",
-        "text-block",
-        "derived-content",
-        "dark"
+        "dark",
+        "rows"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "derived-content"
+          ],
+          "reason": "No web page paints a skeleton from its own content; it draws shapes or rows."
+        }
       ]
     },
-    "notes": "Each named constructor is shape=\"...\" on the one component, and CatchSkeleton.content is shape=\"content\". Skeletonizer's derived paint is approximated in CSS: inside content, text and media keep their boxes and take the shimmer while the subtree is inert and hidden from assistive technology."
+    "notes": "Each named constructor is shape=\"...\" on the one component. rows is the web's own: a named progressbar whose every row is a title over a shorter line. Skeletonizer's paint is approximated in CSS."
   },
   "design": {
     "figma": {
@@ -67,16 +70,15 @@
       {
         "name": "shape",
         "type": "enum",
-        "required": false,
-        "default": "card",
+        "required": true,
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\"",
+        "tsType": "\"box\" | \"text\" | \"rows\"",
         "values": [
-          "card",
           "box",
           "text",
-          "textBlock"
-        ]
+          "rows"
+        ],
+        "notes": "Web only: rows, a list of titles over shorter lines. Apps only: CatchSkeleton.content."
       },
       {
         "name": "width",
@@ -94,10 +96,7 @@
       }
     ],
     "states": [
-      "card",
       "box",
-      "text",
-      "text-block",
       "derived-content"
     ],
     "slots": [
@@ -117,10 +116,7 @@
       "theme.light.color.surface"
     ],
     "dartRoles": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ],
     "goldens": [],
@@ -141,8 +137,7 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.screen_body",
-      "catch.section_stack"
+      "catch.screen_body"
     ],
     "notes": [
       "Prefer content-shaped skeletons when the eventual layout is known.",

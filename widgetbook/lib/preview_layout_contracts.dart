@@ -46,8 +46,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double catalogRailWidth = 320;
   static const double eventDetailPreviewWidth = 320;
   static const double catalogExpandedRailWidth = 340;
-  static const double catalogSheetGrabberWidth = CatchSpacing.s16;
-  static const double catalogSheetGrabberHeight = 5;
 
   static const double stateViewportHeight = 220;
   static const double insetPreviewHeight = 160;
@@ -143,9 +141,7 @@ abstract final class WidgetbookPreviewLayout {
   static const double organizerExpandedPreviewHeight = 500;
   static const double organizerAvatarPreviewExtent = 120;
 
-  static const double skeletonCardHeight = 84;
   static const double skeletonBoxWidth = 96;
-  static const double skeletonTextWidth = 180;
   static const double skeletonListItemHeight = 72;
 
   static const double loadingIndicatorExtent = CatchSpacing.s12;
@@ -166,7 +162,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double networkLandscapeHeight = 124;
   static const double networkFallbackExtent = 96;
 
-  static const double distanceRingLongLabelWidth = 150;
   static const double codeInputWidth = 320;
   static const double codeInputShortWidth = 240;
   static const double codeInputCellWidth = CatchSpacing.s16;
@@ -201,5 +196,4 @@ abstract final class WidgetbookPreviewLayout {
   static const double ticketDividerPreviewHeight = 32;
   static const double perforationSampleWidth = 320;
   static const double perforationSampleHeight = 20;
-  static const double displayAvatarBorderWidth = 4;
 }

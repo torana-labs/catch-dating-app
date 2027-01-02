@@ -3,28 +3,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter/foundation.dart';
 
-enum EventDetailCompanionStatus { hidden, loading, available, error }
-
-@immutable
-class EventDetailCompanionState {
-  const EventDetailCompanionState._({required this.status, this.error});
-
-  const EventDetailCompanionState.hidden()
-    : this._(status: EventDetailCompanionStatus.hidden);
-
-  const EventDetailCompanionState.loading()
-    : this._(status: EventDetailCompanionStatus.loading);
-
-  const EventDetailCompanionState.available()
-    : this._(status: EventDetailCompanionStatus.available);
-
-  const EventDetailCompanionState.error(Object error)
-    : this._(status: EventDetailCompanionStatus.error, error: error);
-
-  final EventDetailCompanionStatus status;
-  final Object? error;
-}
-
 enum EventDetailHostStatus { hidden, loading, content, error }
 
 /// Whom a guest can message about the event. What the page says about the

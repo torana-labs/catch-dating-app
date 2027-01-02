@@ -15,7 +15,7 @@ import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_cases_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

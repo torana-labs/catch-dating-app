@@ -41,9 +41,4 @@ describe("CatchAccordion as the system Accordion", () => {
     expect(details[0].getAttribute("name")).toBe("catch-accordion");
     expect(screen.getByText("Second")).toBeTruthy();
   });
-
-  it("lets several open with multiple", () => {
-    const {container} = render(<CatchAccordion items={[{title: "One", body: "First"}]} multiple size="md" />);
-    expect(container.querySelector("details")?.hasAttribute("name")).toBe(false);
-  });
 });

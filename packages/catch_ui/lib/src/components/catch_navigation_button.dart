@@ -69,7 +69,7 @@ class CatchNavigationButton<T> extends StatelessWidget {
     final t = CatchTokens.of(context);
     final color = selected ? t.ink : t.ink3;
     final icon = CatchCountBadge.navigationIcon(
-      icon: selected ? item.activeIcon ?? item.icon : item.icon,
+      icon: item.icon,
       color: color,
       count: item.badgeCount,
       child: switch (item.avatar) {
@@ -79,7 +79,6 @@ class CatchNavigationButton<T> extends StatelessWidget {
               (selected ? CatchTabBarTokens.avatarRing * 2 : 0),
           name: avatar.name,
           imageUrl: avatar.photoUrl,
-          initials: avatar.initials,
           borderWidth: selected ? CatchTabBarTokens.avatarRing : 0,
           borderColor: t.ink,
         ),

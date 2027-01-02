@@ -146,6 +146,37 @@ void main() {
     expect(add.onPressed, isNull);
   });
 
+  testWidgets('a change that did not go through is said over its note', (
+    tester,
+  ) async {
+    final pages = _Pages()..refuse = _offline;
+    final container = await _pump(
+      tester,
+      pages,
+      notes: [
+        _note('new', 'We meet at the north gate.', DateTime(2026, 11, 2)),
+        _note('old', 'Bring a light.', DateTime(2026, 10, 2)),
+      ],
+    );
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    final said = find.byType(CatchNotice);
+    expect(said, findsOneWidget);
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(
+      top(said),
+      greaterThan(top(find.text('We meet at the north gate.'))),
+    );
+    expect(top(said), lessThan(top(find.text('Bring a light.'))));
+    expect(container.read(catchNoticeControllerProvider).current, isNull);
+
+    pages.refuse = null;
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    expect(pages.calls, hasLength(2));
+    expect(said, findsNothing);
+  });
+
   testWidgets('keeps a note first, and removes one', (tester) async {
     final pages = _Pages();
     await _pump(tester, pages);

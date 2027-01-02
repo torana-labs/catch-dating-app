@@ -2,7 +2,7 @@
   "id": "catch.ticket",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "A valid ticket, one without its code yet, used, refunded and night render in the generated Widgetbook contract; catch_ticket_test pins the code, the fade and the badge."
+    "reason": "A ticket with its code, one without its code yet and night render in the generated Widgetbook contract; catch_ticket_test pins the code and the facts."
   },
   "name": "CatchTicket",
   "status": "active",
@@ -16,7 +16,7 @@
     "TicketFrame",
     "TicketShape"
   ],
-  "summary": "The guest's own ticket: the event in its format colour, its facts, a perforation and the QR code to show at the door beside the guest and the code text. A used or refunded ticket fades its code and carries a badge.",
+  "summary": "The guest's own ticket: the event in its format colour, its facts, a perforation and the QR code to show at the door beside the guest and the code text.",
   "dart": {
     "symbol": "CatchTicket",
     "file": "packages/catch_ui/lib/src/components/catch_ticket.dart",
@@ -122,41 +122,17 @@
         "dartType": "String?",
         "tsType": "string",
         "notes": "What a screen reader calls the QR code. Required with a code."
-      },
-      {
-        "name": "status",
-        "type": "enum",
-        "required": false,
-        "default": "valid",
-        "dartType": "CatchTicketStatus",
-        "tsType": "CatchTicketStatus",
-        "values": [
-          "valid",
-          "used",
-          "refunded"
-        ]
-      },
-      {
-        "name": "statusLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "The badge for a used or refunded ticket."
       }
     ],
     "states": [
-      "valid",
+      "with-code",
       "no-code",
-      "used",
-      "refunded",
       "night"
     ],
     "slots": [],
     "tokens": [
       "space.s4",
       "layout.guestTicketQrExtent",
-      "opacity.guestTicketSpentCode",
       "theme.light.color.ink",
       "theme.light.color.surface",
       "theme.dark.color.ink",
@@ -164,10 +140,8 @@
     ],
     "dartRoles": [
       "CatchTicketFact",
-      "CatchTicketStatus",
       "CatchTicketDivider",
-      "CatchSurface",
-      "CatchBadge"
+      "CatchSurface"
     ],
     "goldens": [],
     "members": [],

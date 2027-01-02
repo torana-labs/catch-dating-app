@@ -50,7 +50,7 @@ Map<String, EventSuccessRecommendationLevel> _levelsForFormat(
   EventFormatSnapshot format,
   EventInteractionModel interactionModel,
   EventSuccessCompatibilityPolicy compatibilityPolicy,
-  EventSuccessAssignmentResolution assignmentResolution,
+  bool assignmentSupported,
   EventSuccessUnitOutcome unitOutcome,
 ) {
   final base = <String, EventSuccessRecommendationLevel>{
@@ -170,7 +170,7 @@ Map<String, EventSuccessRecommendationLevel> _levelsForFormat(
           EventSuccessRecommendationLevel.optional;
   }
 
-  if (!assignmentResolution.supported) {
+  if (!assignmentSupported) {
     base[EventSuccessModuleCatalog.microPods.id] =
         EventSuccessRecommendationLevel.unsupported;
     base[EventSuccessModuleCatalog.guidedRotations.id] =
@@ -371,35 +371,6 @@ EventSuccessAccountability _accountabilityFor(
   };
 }
 
-EventSuccessAssignmentResolution _assignmentResolutionFor(
-  EventSuccessAssignmentAlgorithm assignmentAlgorithm,
-) {
-  return switch (assignmentAlgorithm) {
-    EventSuccessAssignmentAlgorithm.pacePods ||
-    EventSuccessAssignmentAlgorithm.socialPods ||
-    EventSuccessAssignmentAlgorithm.pairRotations =>
-      const EventSuccessAssignmentResolution(
-        support: EventSuccessAssignmentSupport.supported,
-        reason: 'This assignment algorithm is implemented.',
-      ),
-    EventSuccessAssignmentAlgorithm.teamBalancer =>
-      const EventSuccessAssignmentResolution(
-        support: EventSuccessAssignmentSupport.supported,
-        reason: 'Teams are balanced and solo arrivals are spread.',
-      ),
-    EventSuccessAssignmentAlgorithm.tableSeating =>
-      const EventSuccessAssignmentResolution(
-        support: EventSuccessAssignmentSupport.supported,
-        reason: 'Tables are seated by the shared assignment engine.',
-      ),
-    EventSuccessAssignmentAlgorithm.none =>
-      const EventSuccessAssignmentResolution(
-        support: EventSuccessAssignmentSupport.unsupported,
-        reason: 'This format does not select an assignment algorithm.',
-      ),
-  };
-}
-
 EventInteractionModel _effectiveInteractionModel(
   EventInteractionModel interactionModel,
   EventSuccessAssignmentAlgorithm assignmentAlgorithm,
@@ -433,151 +404,47 @@ T? _primitiveOverride<T extends Enum>(
   return null;
 }
 
-Map<String, String> _reasonsFor(EventInteractionModel interactionModel) {
-  final common = <String, String>{
-    EventSuccessModuleCatalog.crowdBalance.id:
-        'Useful before publishing, but it belongs beside booking and roster decisions.',
-    EventSuccessModuleCatalog.checkIn.id:
-        'Arrival state is the source of truth for assignments, host help, feedback, and post-event matching.',
-    EventSuccessModuleCatalog.firstHelloCheckIn.id:
-        'A location-verified first hello turns arrival into permission to start one conversation.',
-    EventSuccessModuleCatalog.hostScript.id:
-        'A short host script gives attendees permission to talk without making the host improvise.',
-    EventSuccessModuleCatalog.socialMissions.id:
-        'Prompts create one easy next conversation without adding another feature surface.',
-    EventSuccessModuleCatalog.wingmanRequests.id:
-        'Explicit host-help requests let shy attendees ask for a natural introduction while the room is live.',
-    EventSuccessModuleCatalog.contextualOpeners.id:
-        'First-message openers use event context without exposing private answers.',
-    EventSuccessModuleCatalog.decomposedFeedback.id:
-        'Feedback should be specific enough to improve the next event without becoming a public score.',
-    EventSuccessModuleCatalog.hostAnalytics.id:
-        'Hosts need a short coaching summary, not a wall of metrics.',
-    EventSuccessModuleCatalog.safetyControls.id:
-        'Blocks, reports, visibility, and opt-outs have to apply across every live guide surface.',
-  };
-
-  switch (interactionModel) {
-    case EventInteractionModel.pacePods:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.microPods.id:
-            'For runs and walks this behaves as pace or arrival grouping, not a ranking of people.',
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Timed pair rotations interrupt a moving group and should not be shown for this format.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Reveal ceremonies are usually too phone-heavy during movement, but can be used at a planned stop.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Answers can support clues or follow-up, but should not dominate the event.',
-      };
-    case EventInteractionModel.pairedRotations:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Racket formats naturally break into pairs, courts, and timed rounds.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Countdowns and reveals turn the next court or partner into a shared moment.',
-        EventSuccessModuleCatalog.microPods.id:
-            'A separate pod layer competes with the court-pair structure.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Optional answers can add clues or softly guide partner suggestions after safety and interest checks.',
-      };
-    case EventInteractionModel.teamRotations:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.microPods.id:
-            'For quiz formats this is the team setup.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Team reveals give the host a clear start moment without showing every future move.',
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Pair rotations are not the main quiz structure; keep this advanced until team reshuffles need it.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Answers can help balance teams or generate clues when the host wants more mixing.',
-      };
-    case EventInteractionModel.seatedTable:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Table or course changes can work, but only when the host intentionally designs the cadence.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Table reveals are useful for anticipation, but should follow the seating plan.',
-        EventSuccessModuleCatalog.microPods.id:
-            'Tables already define the room structure; a separate pod toggle adds confusion.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Answers are useful for seating clues and soft table placement.',
-        EventSuccessModuleCatalog.socialMissions.id:
-            'Off by default so phones stay away at the table. Turn it on for optional conversation cards.',
-      };
-    case EventInteractionModel.routeStops:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.firstHelloCheckIn.id:
-            'Guests meet one person and check each other in, so the first group mixes before the first stop.',
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Timed partner rotations fight a group that is moving between venues.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'A route has no pods or rotations to reveal, so the ceremony stays off by default.',
-        EventSuccessModuleCatalog.microPods.id:
-            'The group moves together; a pod layer adds logistics at every stop.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Optional answers can add clues for follow-up without changing the route.',
-      };
-    case EventInteractionModel.freeFormMixer:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'A mixer benefits from planned rounds when the host wants momentum.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'The countdown and reveal are the memorable ceremony for this format.',
-        EventSuccessModuleCatalog.microPods.id:
-            'Pods can help arrival, but should not replace the main reveal or rotation flow.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'This is the right format for clue questions and suggested pairings.',
-      };
-    case EventInteractionModel.hostLedProgram:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.microPods.id:
-            'Small groups can help after class, but the activity itself is host-led.',
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Timed pair rotations do not fit the core class structure.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Reveal ceremonies need a pod or rotation plan and are not part of the default class flow.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Optional answers can support post-event context without changing the class.',
-      };
-    case EventInteractionModel.openFormat:
-      return {
-        ...common,
-        EventSuccessModuleCatalog.microPods.id:
-            'Use only when the host wants small arrival groups.',
-        EventSuccessModuleCatalog.guidedRotations.id:
-            'Use only when the host turns the open event into a structured assignment flow.',
-        EventSuccessModuleCatalog.liveReveal.id:
-            'Use only with selected pods or rotations.',
-        EventSuccessModuleCatalog.compatibilityQuestionnaire.id:
-            'Use when the host wants clues or compatibility context.',
-      };
-  }
-}
-
-String _summaryFor(EventInteractionModel interactionModel) {
-  return switch (interactionModel) {
-    EventInteractionModel.pacePods =>
-      'Keep the moving event primary. Use check-in, light grouping, prompts, and follow-up without turning it into a rotation event.',
-    EventInteractionModel.pairedRotations =>
-      'Use the natural court/pair structure: timed rounds, partner reveals, and optional compatibility clues.',
-    EventInteractionModel.teamRotations =>
-      'Plan around teams. Balance arrivals, reveal teams, and use prompts between rounds.',
-    EventInteractionModel.seatedTable =>
-      'Plan around tables and keep phones away: guests check in and see their seat once, then nothing needs a phone. Add rotations only when the host has a clear course or seat-change cadence.',
-    EventInteractionModel.routeStops =>
-      'Plan around the route. A first hello mixes the group, phones come out only between stops, and the host marks who returned or departed at each departure and in an end-of-event sweep.',
-    EventInteractionModel.freeFormMixer =>
-      'Create kinetic reveal moments with countdowns, clues, and structured rounds while keeping interest private.',
-    EventInteractionModel.hostLedProgram =>
-      'Keep the class or program intact. Add arrival, light prompts, follow-up, and feedback around the edges.',
-    EventInteractionModel.openFormat =>
-      'Start with basic safety, attendance, prompt, and follow-up tools; let the host opt into structure.',
-  };
-}
+/// What a tool a host can switch on does for guests, in one sentence. The
+/// tools no host switches have none.
+Map<String, String> _reasonsFor(EventInteractionModel interactionModel) => {
+  EventSuccessModuleCatalog.firstHelloCheckIn.id:
+      'Each guest meets one person as they check in.',
+  EventSuccessModuleCatalog.hostScript.id:
+      'A few lines to read out once everyone is there.',
+  EventSuccessModuleCatalog.socialMissions.id:
+      'Small ideas for starting a conversation.',
+  EventSuccessModuleCatalog.microPods.id: 'Guests start in small groups.',
+  EventSuccessModuleCatalog.guidedRotations.id:
+      'Guests change partners at set times.',
+  EventSuccessModuleCatalog.liveReveal.id:
+      'A countdown, then everyone sees their partner or group at once.',
+  ...switch (interactionModel) {
+    EventInteractionModel.pacePods => {
+      EventSuccessModuleCatalog.microPods.id: 'Guests start in groups by pace.',
+    },
+    EventInteractionModel.pairedRotations => {
+      EventSuccessModuleCatalog.guidedRotations.id:
+          'Guests change courts and partners each round.',
+    },
+    EventInteractionModel.teamRotations => {
+      EventSuccessModuleCatalog.microPods.id: 'Guests are put into teams.',
+      EventSuccessModuleCatalog.liveReveal.id:
+          'A countdown, then everyone sees their team at once.',
+    },
+    EventInteractionModel.seatedTable => {
+      EventSuccessModuleCatalog.microPods.id:
+          'Guests are seated at tables, and can change between courses.',
+      EventSuccessModuleCatalog.liveReveal.id:
+          'A countdown, then everyone sees their table at once.',
+      EventSuccessModuleCatalog.socialMissions.id:
+          'Cards with things to talk about. Off at first, so phones stay away at the table.',
+    },
+    EventInteractionModel.routeStops => {
+      EventSuccessModuleCatalog.firstHelloCheckIn.id:
+          'Guests meet one person and check each other in, so the group mixes before the first stop.',
+    },
+    EventInteractionModel.freeFormMixer ||
+    EventInteractionModel.hostLedProgram ||
+    EventInteractionModel.openFormat => const <String, String>{},
+  },
+};

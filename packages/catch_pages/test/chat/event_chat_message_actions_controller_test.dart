@@ -145,10 +145,11 @@ void main() {
         reason: EventChatReportReason.spam,
       );
       final first = report();
-      expect(await report(), false);
+      final again = report();
       expect(repository.actions, hasLength(1));
       repository.actions.single.pending.completeError(StateError('lost ack'));
       expect(await first, false);
+      expect(await again, false);
       await controller.refresh();
       final retry = report();
       expect(

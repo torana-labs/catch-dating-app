@@ -14,7 +14,6 @@ Future<void> _pump(
   required int count,
   required double width,
   double textScale = 1,
-  List<CatchPersonAvatarItem> people = const [],
 }) => tester.pumpWidget(
   MaterialApp(
     home: MediaQuery(
@@ -31,7 +30,6 @@ Future<void> _pump(
                   when: 'Tonight 6:30 PM',
                   title: 'Tuesday Sunset Run',
                   counts: _counts.take(count).toList(),
-                  people: people,
                 ),
               ),
             ),
@@ -95,23 +93,5 @@ void main() {
     final [booked, waitlist, _] = _boxes(tester);
     expect(waitlist.top, greaterThan(booked.bottom));
     expect(waitlist.width, booked.width);
-  });
-
-  testWidgets('people sit on a line of their own under the numbers', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      count: 2,
-      width: 320,
-      people: const [
-        CatchPersonAvatarItem(name: 'Ishaan Rao'),
-        CatchPersonAvatarItem(name: 'Zoya Khan'),
-      ],
-    );
-    final faces = tester.getRect(find.byType(CatchAvatarRow));
-    for (final box in _boxes(tester)) {
-      expect(faces.top, greaterThan(box.bottom));
-    }
   });
 }

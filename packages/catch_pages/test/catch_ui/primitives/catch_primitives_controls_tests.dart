@@ -1,45 +1,6 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesControlsTests() {
-  testWidgets('Catch map reveal opens a veil and respects reduced motion', (
-    tester,
-  ) async {
-    final animation = AnimationController(
-      vsync: tester,
-      duration: CatchMotion.slow,
-      value: 0.5,
-    );
-    addTearDown(animation.dispose);
-
-    Widget transition({required bool reduceMotion}) {
-      return _wrap(
-        MediaQuery(
-          data: MediaQueryData(disableAnimations: reduceMotion),
-          child: Builder(
-            builder: (context) => CatchRevealViewport.stationary(
-              animation: animation,
-              child: const Text('Map surface'),
-            ),
-          ),
-        ),
-      );
-    }
-
-    await tester.pumpWidget(transition(reduceMotion: false));
-    expect(find.byKey(const ValueKey('catch_map_reveal.veil')), findsOneWidget);
-    final mapRect = tester.getRect(find.text('Map surface'));
-    animation.value = 0.8;
-    await tester.pump();
-    expect(tester.getRect(find.text('Map surface')), mapRect);
-
-    await tester.pumpWidget(transition(reduceMotion: true));
-    expect(
-      find.byKey(const ValueKey('catch_map_reveal.reduced')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('catch_map_reveal.veil')), findsNothing);
-  });
-
   testWidgets('Catch typography does not inherit underline decoration', (
     tester,
   ) async {
@@ -56,7 +17,6 @@ void _registerCatchPrimitivesControlsTests() {
               displays = [CatchTextStyles.displaySm(context)];
               styles = [
                 CatchTextStyles.cardTitle(context),
-                CatchTextStyles.bodyL(context),
                 CatchTextStyles.bodyS(context),
                 CatchTextStyles.titleS(
                   context,
@@ -215,7 +175,6 @@ void _registerCatchPrimitivesControlsTests() {
               key: const ValueKey('active-icon-button'),
               icon: CatchIcons.like,
               active: true,
-              accent: CatchTokens.editorialLight.danger,
               onPressed: () {},
             ),
             CatchIconAction.icon(
@@ -228,7 +187,6 @@ void _registerCatchPrimitivesControlsTests() {
               key: const ValueKey('plain-icon-button'),
               icon: CatchIcons.more,
               variant: CatchIconActionVariant.plain,
-              borderColor: CatchTokens.editorialLight.line2,
               status: CatchIconActionStatus.disabled,
               onPressed: () => taps++,
             ),
@@ -288,15 +246,12 @@ void _registerCatchPrimitivesControlsTests() {
     );
     expect(borderedSurface.borderSpec?.color, restingBorder.color);
     expect(borderedSurface.borderSpec?.width, restingBorder.width);
-    expect(activeIconTheme.data.color, CatchTokens.editorialLight.danger);
+    expect(activeIconTheme.data.color, tokens.ink);
+    expect(activeIconTheme.data.fill, 1);
     expect(floatSurface.backgroundColor, isNot(tokens.surface));
     expect(floatSurface.boxShadow, CatchElevation.iconButtonFloat);
     expect(plainSurface.backgroundColor, Colors.transparent);
-    expect(plainSurface.borderSpec?.color, tokens.line2);
-    expect(
-      plainSurface.borderSpec?.width,
-      CatchBorder.resolve(tokens, CatchBorderRole.boundary).width,
-    );
+    expect(plainSurface.borderSpec, isNull);
     expect(findByTooltip('Search events'), findsOneWidget);
 
     await tester.tap(find.byIcon(CatchIcons.search));
@@ -337,11 +292,6 @@ void _registerCatchPrimitivesControlsTests() {
       );
       expect(
         () => CatchButton.floating(label: '   ', onPressed: () {}),
-        throwsAssertionError,
-      );
-      expect(
-        () =>
-            CatchButton.floating(label: 'Filters', count: -1, onPressed: () {}),
         throwsAssertionError,
       );
     },
@@ -417,10 +367,9 @@ void _registerCatchPrimitivesControlsTests() {
     await tester.pumpWidget(
       _wrap(
         CatchButton.floating(
-          key: const ValueKey('labelled-count-pill'),
+          key: const ValueKey('labelled-pill'),
           icon: CatchIcons.filters,
           label: 'Filters',
-          count: 3,
           semanticsLabel: 'Filters, 3 active',
           onPressed: () => taps++,
         ),
@@ -428,7 +377,7 @@ void _registerCatchPrimitivesControlsTests() {
       ),
     );
 
-    final pill = find.byKey(const ValueKey('labelled-count-pill'));
+    final pill = find.byKey(const ValueKey('labelled-pill'));
     final semantics = tester.widget<Semantics>(
       find.byWidgetPredicate(
         (widget) =>
@@ -438,14 +387,7 @@ void _registerCatchPrimitivesControlsTests() {
     );
 
     expect(find.text('Filters'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
     expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
-    expect(
-      tester
-          .getRect(find.text('Filters'))
-          .overlaps(tester.getRect(find.text('3'))),
-      isFalse,
-    );
     expect(semantics.properties.button, isTrue);
     expect(semantics.properties.enabled, isTrue);
 
@@ -479,7 +421,6 @@ void _registerCatchPrimitivesControlsTests() {
               label: 'Light',
               onPressed: null,
               variant: CatchButtonVariant.light,
-              isInteractive: false,
             ),
           ],
         ),
@@ -545,11 +486,10 @@ void _registerCatchPrimitivesControlsTests() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        const CatchButton(
+        CatchButton(
           label: 'Light action',
-          onPressed: null,
+          onPressed: () {},
           variant: CatchButtonVariant.light,
-          isInteractive: false,
         ),
         theme: AppTheme.dark,
       ),
@@ -617,7 +557,7 @@ void _registerCatchPrimitivesControlsTests() {
               child: CatchButton.text(
                 label: leadingLabel,
                 onPressed: null,
-                leading: SizedBox.square(dimension: 12),
+                trailing: SizedBox.square(dimension: 12),
               ),
             ),
           ],

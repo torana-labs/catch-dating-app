@@ -1,3 +1,4 @@
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the court board is: still reading, no saved plan, no rotations
@@ -77,6 +78,23 @@ class HostFormatsCourtsState {
 
   const HostFormatsCourtsState.loading()
     : this(status: HostFormatsCourtsStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsCourtsState(
+    status: HostFormatsCourtsStatus.running,
+    roundIndex: 0,
+    rounds: 2,
+    courts: [
+      for (var index = 0; index < 4; index++)
+        HostFormatsCourt(
+          index: index,
+          players: const [
+            CatchSkeleton.samplePersonName,
+            CatchSkeleton.samplePersonName,
+          ],
+        ),
+    ],
+  );
 
   final HostFormatsCourtsStatus status;
 

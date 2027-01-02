@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter/widgets.dart';
@@ -25,4 +26,20 @@ bool finishProfileFirst(
     context.push(profileCompletionLocation(from: from, reason: reason)),
   );
   return true;
+}
+
+/// Opens what an event's chat still asks of a guest. Who came through a form
+/// ([hasForm]) only has to check it, in Your forms; everybody else sets their
+/// profile up and then returns to [from].
+Future<void> openProfileToFinish(
+  BuildContext context, {
+  required Future<bool> hasForm,
+  required String from,
+}) async {
+  final target = await hasForm
+      ? Routes.formProfilesScreen.path
+      : profileCompletionLocation(from: from);
+  // Left meanwhile, or pressed twice and already open.
+  if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) return;
+  unawaited(context.push(target));
 }

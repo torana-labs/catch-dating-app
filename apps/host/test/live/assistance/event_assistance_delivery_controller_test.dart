@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_deliveries.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_assistance_delivery_change.dart';
@@ -115,7 +116,7 @@ void main() {
       final b = controller().takeOver();
       expect(a, same(b));
       expect(repository.writes, hasLength(1));
-      expect(form().phase, AssistanceDeliveryPhase.submitting);
+      expect(form().phase, EventAssistancePhase.submitting);
       expect(form().canDismiss, isFalse);
       expect(form().canTakeOver, isFalse);
       expect(form().canReload, isFalse);
@@ -133,7 +134,7 @@ void main() {
       final result = await a;
       await b;
       await container.pump();
-      expect(form().phase, AssistanceDeliveryPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(form().result, same(result));
       expect(repository.reads, hasLength(1));
       await finishRead(
@@ -178,7 +179,7 @@ void main() {
       await failure;
       await container.pump();
       subscription = container.listen(provider, (_, _) {});
-      expect(form().phase, AssistanceDeliveryPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       expect(form().canDismiss, isTrue);
       expect(form().canReload, isFalse);
       controller().open(currentReview());
@@ -249,7 +250,7 @@ void main() {
         ),
       );
       await failure;
-      expect(form().phase, AssistanceDeliveryPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       expect(form().canRetry, isFalse);
       expect(form().canReload, isTrue);
       await expectLater(
@@ -402,7 +403,7 @@ void main() {
     expect(form().canRetry, isTrue);
     expect(
       (container.read(secondProvider) as AssistanceDeliveryForm).phase,
-      AssistanceDeliveryPhase.saved,
+      EventAssistancePhase.saved,
     );
   });
 

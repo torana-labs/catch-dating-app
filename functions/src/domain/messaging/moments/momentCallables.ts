@@ -67,6 +67,7 @@ import {
   type MomentScope,
 } from "./momentModel";
 import {
+  earlierManualRun,
   replanMoment,
   runManualMoment,
   type MomentRunnerDeps,
@@ -391,6 +392,11 @@ export async function runOrganizerMomentHandler(
     throw new HttpsError("not-found",
       "We couldn't find that message. It may have been removed.");
   }
+  // A tap whose answer got lost may be sent again after somebody paused the
+  // moment. Refusing it would make the app start a new send of its own.
+  const earlier = await earlierManualRun(
+    db, params.momentId, params.requestKey);
+  if (earlier !== null) return earlier;
   if (current.status !== "armed") {
     throw new HttpsError(
       "failed-precondition", "Only armed moments can be run manually.");

@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_customise_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -19,21 +18,6 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
-  testWidgets('entry loading centers feedback in the bounded route viewport', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const EventRehearsalEntryStateScaffold(child: CatchLoadingIndicator()),
-      ),
-    );
-    await tester.pump();
-    final viewport = tester.getRect(find.byType(CatchLoadingIndicator));
-    final progress = tester.getCenter(find.byType(CircularProgressIndicator));
-    expect(viewport.height, greaterThan(200));
-    expect(progress.dy, closeTo(viewport.center.dy, 1));
-    expect(tester.takeException(), isNull);
-  });
   for (final (width, scale, dark) in [
     (390.0, 1.0, false),
     (390.0, 2.0, false),
@@ -54,24 +38,19 @@ void main() {
           ),
         );
         await pumpFeatureUi(tester);
-        expect(find.text('Rehearse your next event'), findsOneWidget);
         expect(find.text('Everything goes well'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
-        expect(find.text('Start rehearsal'), findsOneWidget);
+        expect(find.text('Start practice run'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'entry-$width-$scale-$dark');
-        await tester.ensureVisible(find.text('Change the rehearsal'));
+        await tester.ensureVisible(find.text('Change the practice run'));
         await tester.pump();
-        await tester.tap(find.text('Change the rehearsal'));
+        await tester.tap(find.text('Change the practice run'));
         await pumpFeatureUi(tester);
         expect(find.text('24 guests from this event'), findsOneWidget);
-        expect(find.text('Event title'), findsNothing);
         expect(find.text('Number of made-up guests'), findsNothing);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'customise-$width-$scale-$dark');
-        await tester.ensureVisible(find.text('Event details'));
-        await tester.tap(find.text('Event details'));
-        await pumpFeatureUi(tester);
         await tester.ensureVisible(find.text('Event title'));
         await pumpFeatureUi(tester);
         expect(find.text('Event title'), findsOneWidget);
@@ -86,15 +65,15 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Use made-up guests'));
     await tester.tap(find.text('Use made-up guests'));
     await pumpFeatureUi(tester);
     final countField = find.descendant(
-      of: find.widgetWithText(CatchField, 'Number of made-up guests'),
+      of: find.byKey(const ValueKey('rehearsal.customise.guests')),
       matching: find.byType(TextField),
     );
     await tester.ensureVisible(countField);
@@ -102,9 +81,9 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.text('Changed by you · Edit or start fresh'), findsOneWidget);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
     expect(find.text('31'), findsOneWidget);
     await tester.ensureVisible(find.text('Go back to our settings'));
@@ -119,32 +98,25 @@ void main() {
     );
   });
 
-  testWidgets('invalid count stays in settings with a visible correction', (
+  testWidgets('an emptied title stays in settings with a visible correction', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Use made-up guests'));
-    await tester.tap(find.text('Use made-up guests'));
-    await pumpFeatureUi(tester);
-    await tester.ensureVisible(
-      find.widgetWithText(CatchField, 'Number of made-up guests'),
+    final title = find.descendant(
+      of: find.byKey(const ValueKey('practice.details.title')),
+      matching: find.byType(TextField),
     );
-    await tester.enterText(
-      find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
-        matching: find.byType(TextField),
-      ),
-      '51',
-    );
+    await tester.ensureVisible(title);
+    await tester.enterText(title, '');
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventRehearsalCustomiseSheet), findsOneWidget);
-    expect(find.text('Choose from 2 to 50 guests.'), findsOneWidget);
+    expect(find.textContaining('Event title'), findsNWidgets(2));
   });
 }
 

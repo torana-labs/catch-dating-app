@@ -4,7 +4,6 @@ import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
-import 'package:catch_ui/catch_ui.dart';
 
 /// A membership amount in [currency], the plan's or membership's own: its
 /// minor units formatted by the market catalog, so INR reads as before.
@@ -70,16 +69,6 @@ String hostMembershipStatusLabelFor(
   HostMembershipStatus.canceling => l10n.membershipsStatusCanceling,
   HostMembershipStatus.expired => l10n.membershipsStatusExpired,
 };
-
-CatchBadgeTone hostMembershipStatusTone(HostMembershipStatus status) =>
-    switch (status) {
-      HostMembershipStatus.trialing ||
-      HostMembershipStatus.active => CatchBadgeTone.success,
-      HostMembershipStatus.pastDue => CatchBadgeTone.warning,
-      HostMembershipStatus.paused ||
-      HostMembershipStatus.canceling => CatchBadgeTone.neutral,
-      HostMembershipStatus.expired => CatchBadgeTone.neutral,
-    };
 
 String hostMembershipBenefitLabel(
   AppLocalizations l10n,

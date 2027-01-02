@@ -1,6 +1,11 @@
 {
   "routeId": "eventTeamLinkScreen",
-  "status": "excluded",
+  "status": "captured",
   "priority": "P3",
-  "reason": "Link coordinator: it reads the event an invite names, then opens the event's page. It draws only the shared loading and not-found states."
+  "captureIds": [
+    "event_team_link_loading",
+    "event_team_link_error",
+    "event_team_link_not_found"
+  ],
+  "reason": "Reading the event an invite names, not read, and gone. Once read, the link opens the event's page."
 }

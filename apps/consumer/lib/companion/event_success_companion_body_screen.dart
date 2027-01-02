@@ -9,6 +9,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     required this.userProfile,
     required this.participation,
     required this.wingmanRequestCandidates,
+    this.wingmanCandidatesLoading = false,
     this.wingmanRequest,
     this.compatibilityResponse,
     this.existingFeedback,
@@ -54,6 +55,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final UserProfile userProfile;
   final EventParticipation participation;
   final List<PublicProfile> wingmanRequestCandidates;
+  final bool wingmanCandidatesLoading;
   final EventSuccessWingmanRequest? wingmanRequest;
   final EventSuccessCompatibilityResponse? compatibilityResponse;
   final EventSuccessFeedback? existingFeedback;
@@ -338,6 +340,8 @@ class _EventSuccessCompanionScreenState
       addMomentContent(
         WingmanRequestSection(
           candidates: screenState.wingmanCandidates,
+          loading: widget.wingmanCandidatesLoading,
+          othersHere: widget.wingmanRequestCandidates.isNotEmpty,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
@@ -478,7 +482,6 @@ class _EventSuccessCompanionScreenState
         return CompanionMomentLead(
           title: screenState.presentation.headline,
           child: CatchStack(
-            gap: CatchStackGap.g16,
             children: [for (final cue in cues.take(3)) StageCueCard(cue: cue)],
           ),
         );

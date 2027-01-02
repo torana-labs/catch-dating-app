@@ -54,33 +54,27 @@ class _Choices extends StatelessWidget {
             runSpacing: CatchSpacing.s2,
             children: [
               for (final (label, format) in _formats)
-                CatchChip.choice(
+                CatchChip.selectable(
                   label: label,
                   selected: format == selectedFormat,
-                  mode: CatchChipMode.single,
-                  onPressed: _noop,
+                  onChanged: (_) => _noop(),
                   dot: format,
-                  colourWhenSelected: true,
                 ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             children: [
-              CatchChip.choice(
+              CatchChip.selectable(
                 label: 'Trivia night',
                 selected: true,
-                mode: CatchChipMode.single,
-                onPressed: _noop,
-                size: CatchChipSize.sm,
+                onChanged: (_) => _noop(),
               ),
-              CatchChip.choice(
+              CatchChip.selectable(
                 label: 'Blank',
                 selected: false,
-                mode: CatchChipMode.single,
-                onPressed: _noop,
-                size: CatchChipSize.sm,
+                onChanged: (_) => _noop(),
               ),
             ],
           ),
@@ -106,19 +100,17 @@ class _Choices extends StatelessWidget {
                 title: 'Anyone can book',
                 support: 'Paid places are confirmed straight away',
                 selected: true,
-                contractExemption: 'A kit picture.',
                 onTap: _noop,
               ),
               CatchChoiceRow(
                 title: 'You approve each request',
                 support: 'They pay once you let them in',
                 selected: false,
-                contractExemption: 'A kit picture.',
                 onTap: _noop,
               ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             equal: true,

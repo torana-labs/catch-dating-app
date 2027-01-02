@@ -26,13 +26,6 @@ export interface CatchTabBarIdentity {
   href?: string;
 }
 
-export interface CatchTabBarAction {
-  label: string;
-  icon?: CatchIconName;
-  href?: string;
-  onPressed?: () => void;
-}
-
 export interface CatchTabBarMore {
   label?: string;
   href?: string;
@@ -40,20 +33,14 @@ export interface CatchTabBarMore {
   badge?: number;
 }
 
-export type CatchTabBarLayout = "auto" | "bottom" | "rail" | "sidebar";
-
 export interface CatchTabBarProps {
   items: readonly CatchTabBarItem[];
   /** The current destination's value. */
   active: string;
   /** Called with an item's value. With an href too, a plain click calls this instead of following the link. */
   onChanged?: (value: string) => void;
-  /** auto follows the viewport: a bottom bar on phones, a rail on tablets, a sidebar on desktops. */
-  layout?: CatchTabBarLayout;
   /** Sidebar and rail: the app's mark or who the app is acting as, in the shared 56px header row. */
   header?: ReactNode | CatchTabBarIdentity;
-  /** Sidebar and rail: the one primary action ("New event"). */
-  primaryAction?: CatchTabBarAction;
   /** Sidebar: who is signed in. */
   footer?: ReactNode | CatchTabBarIdentity;
   /** The navigation landmark's name. */
@@ -92,24 +79,22 @@ function followsPlainClick(event: MouseEvent) {
 }
 
 /**
- * Flutter's CatchTabBar on the web: the app's destinations as a bottom bar, a 96px rail or a
- * 240px sidebar, from one list of items. The sidebar groups items under section headings with
- * counts on the right; the rail draws a rule between sections; the phone bar shows the pinned
- * items followed by More.
+ * Flutter's CatchTabBar on the web: the app's destinations from one list of items, as the
+ * viewport's size class asks: a bottom bar on phones, a 96px rail on tablets and a 240px sidebar
+ * on desktops. The sidebar groups items under section headings with counts on the right; the rail
+ * draws a rule between sections; the phone bar shows the pinned items followed by More.
  */
 export function CatchTabBar({
   items: allItems,
   active,
   onChanged,
-  layout = "auto",
   header,
-  primaryAction,
   footer,
   label = "Main",
   more,
 }: CatchTabBarProps) {
   const {sizeClass} = useCatchViewport();
-  const placed = layout !== "auto" ? layout : sizeClass === "compact" ? "bottom" : sizeClass === "medium" ? "rail" : "sidebar";
+  const placed = sizeClass === "compact" ? "bottom" : sizeClass === "medium" ? "rail" : "sidebar";
   const pinning = placed === "bottom" && allItems.some((item) => item.pinned);
   const items = pinning ? allItems.filter((item) => item.pinned) : allItems;
   const moreCurrent = pinning && !items.some((item) => item.value === active);
@@ -120,9 +105,8 @@ export function CatchTabBar({
     current: boolean,
     href: string | undefined,
     onSelect: (() => void) | undefined,
-    className = styles.item,
   ) => {
-    const common = {"aria-current": current ? ("page" as const) : undefined, className};
+    const common = {"aria-current": current ? ("page" as const) : undefined, className: styles.item};
     if (href) {
       return (
         <a key={key} {...common} href={href} onClick={onSelect ? (event) => {
@@ -149,19 +133,6 @@ export function CatchTabBar({
     <nav aria-label={label} className={styles.bar} data-layout={placed}>
       {placed !== "bottom" && header != null ? (
         <div className={styles.header}>{isIdentity(header) ? <Identity compact={placed === "rail"} identity={header} /> : header}</div>
-      ) : null}
-      {placed !== "bottom" && primaryAction ? (
-        destination(
-          "primary",
-          <>
-            <CatchIcon name={primaryAction.icon ?? "add"} size={20} />
-            <span className={placed === "rail" ? styles.hiddenLabel : undefined}>{primaryAction.label}</span>
-          </>,
-          false,
-          primaryAction.href,
-          primaryAction.onPressed,
-          styles.primary,
-        )
       ) : null}
       <div className={styles.items}>
         {items.map((item, index) => {

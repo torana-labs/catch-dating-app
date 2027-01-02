@@ -111,8 +111,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Find events'), findsOneWidget);
     expect(find.byType(CatchEmptyState), findsOneWidget);
-    expect(find.text('No event groups yet'), findsOneWidget);
-    expect(find.textContaining('its group chat appears here'), findsOneWidget);
+    expect(find.text('No event chats yet'), findsOneWidget);
+    expect(find.textContaining('its chat appears here'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

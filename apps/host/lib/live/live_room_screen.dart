@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,15 +24,8 @@ class HostLiveRoomSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostLiveControllerProvider(event));
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventSuccessController.spatialControlMutation],
-      errorContext: AppErrorContext.event,
-    );
-
     // One seat move through the existing spatial control, fenced on the
-    // plan's live-control revision.
+    // plan's live-control revision. The map says why one did not go through.
     Future<EventSuccessSpatialActionResult> move(
       HostLiveRoomMap map,
       EventSuccessSpatialAction action,
@@ -56,8 +48,14 @@ class HostLiveRoomSection extends ConsumerWidget {
     );
 
     final roomMap = ref.watch(hostLiveRoomMapProvider(event));
+    final seats = roomMap.hasError
+        ? const <EventSuccessAssignment>[]
+        : roomMap.value?.assignments ?? const <EventSuccessAssignment>[];
     return HostLiveRoomBody(
       state: state,
+      placedOnMap: seats.isEmpty
+          ? null
+          : seats.where((seat) => seat.layoutUnitId != null).length,
       seatMap: switch (roomMap.value) {
         _ when roomMap.hasError => CatchLocalizedErrorBanner(
           roomMap.error!,

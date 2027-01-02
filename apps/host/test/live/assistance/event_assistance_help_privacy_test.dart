@@ -1,7 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/domain/event_assistance_case_managers.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -76,7 +77,7 @@ void main() {
       repository.readError = const PermissionException('Access removed.');
       repository.deliverToListeners();
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceHelpDecisionSection), findsNothing);
+      expect(find.byType(EventAssistanceHelpForm), findsNothing);
       expect(find.text('Alex Morgan'), findsNothing);
       expect(repository.writes.length, 1);
       expect(tester.takeException(), isNull);
@@ -100,13 +101,13 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: CatchSheet.standard(
-            child: EventAssistanceHelpDecisionSection(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: EventAssistanceHelpForm(
               item: liveHelpItem(page.cases.single),
-              reviewIdentity: page,
               actorUid: 'host-1',
               options: options,
-              phase: EventAssistanceHelpPhase.ready,
+              phase: EventAssistancePhase.ready,
               onDecide: (_) => fail('No unambiguous host was selected.'),
               onDone: () {},
             ),

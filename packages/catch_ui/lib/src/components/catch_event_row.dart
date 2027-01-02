@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 /// One event in a list: its date tile, its name, a line about it, and how full
 /// it is.
 ///
-/// It ends in one status word, such as "Full", and a chevron when it opens.
+/// It ends in one status word, such as "Full", and a chevron when it opens, or
+/// in one small button, such as Restore.
 class CatchEventRow extends StatelessWidget {
   const CatchEventRow({
     super.key,
@@ -16,9 +17,12 @@ class CatchEventRow extends StatelessWidget {
     this.support,
     this.meter,
     this.status,
+    this.statusTone = CatchIndexRowTone.neutral,
+    this.action,
     this.selected = false,
-  });
+  }) : assert(action == null || status == null, 'A row has one end.');
 
+  /// The event's name, on two lines where one is too short for it.
   final String title;
 
   /// The day, tinted by the event's format.
@@ -36,21 +40,31 @@ class CatchEventRow extends StatelessWidget {
   /// One word on where it stands: "Full", "Draft", or what it costs.
   final String? status;
 
-  /// The event is open in the pane beside the list.
+  /// Red for an event that is off, green for one that filled up where that is
+  /// the host's good news.
+  final CatchIndexRowTone statusTone;
+
+  /// One small button in place of the status and the chevron.
+  final CatchRowEndAction? action;
+
+  /// The event picked in this list, or open in the pane beside it.
   final bool selected;
 
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
+    titleMaxLines: 2,
     date: date,
     meta: support,
     progress: meter,
     selected: selected,
     onTap: onTap,
-    end: status != null
-        ? CatchRowEnd.value(status)
-        : onTap == null
-        ? const CatchRowEnd.none()
-        : const CatchRowEnd.opens(),
+    end:
+        action ??
+        (status != null
+            ? CatchRowEnd.value(status, tone: statusTone)
+            : onTap == null
+            ? const CatchRowEnd.none()
+            : const CatchRowEnd.opens()),
   );
 }

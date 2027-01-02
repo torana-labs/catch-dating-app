@@ -41,6 +41,7 @@ class PhoneImportController extends ChangeNotifier {
   final Map<String, String> _localIds = {};
   List<PhoneImportEntry> _entries = [];
   Set<String> _added = {};
+  Set<String> _sending = {};
   bool _picking = false;
   bool _submissionLocked = false;
   bool _sharingAgreed = false;
@@ -50,7 +51,9 @@ class PhoneImportController extends ChangeNotifier {
   PhoneImportNotice? _notice;
   List<PhoneImportEntry> get entries => List.unmodifiable(_entries);
   bool get picking => _picking;
-  bool get interactionLocked => _picking || _submissionLocked;
+
+  /// True until it is known whether a saved lot has to be settled first.
+  bool get interactionLocked => _submissionLocked;
   void setSubmissionLocked(bool value) {
     if (_disposed || value == _submissionLocked) return;
     _submissionLocked = value;
@@ -58,6 +61,27 @@ class PhoneImportController extends ChangeNotifier {
   }
 
   PhoneImportNotice? get notice => _notice;
+
+  /// Whether [entry] is on the way to the guest list, or waits for the people
+  /// before them. They stay as they are until that is done.
+  bool sending(PhoneImportEntry entry) => _sending.contains(entry.id);
+  void startSending(Iterable<String> ids) {
+    if (_disposed) return;
+    _sending = {..._sending, ...ids};
+    _changed();
+  }
+
+  void stopSending(Iterable<String> ids) {
+    if (_disposed) return;
+    _sending = _sending.difference(ids.toSet());
+    _changed();
+  }
+
+  /// Who can still be changed or taken out.
+  List<PhoneImportEntry> get here => [
+    for (final entry in _entries)
+      if (!sending(entry)) entry,
+  ];
 
   /// The host said yes to sharing what they add with the wedding's team. It
   /// is asked once for a wedding.
@@ -117,7 +141,7 @@ class PhoneImportController extends ChangeNotifier {
   }
 
   Future<void> pickContacts() async {
-    if (interactionLocked || _disposed) return;
+    if (_picking || interactionLocked || _disposed) return;
     final generation = _generation;
     _picking = true;
     _notice = null;
@@ -243,7 +267,7 @@ class PhoneImportController extends ChangeNotifier {
 
   /// Takes someone out of the pile without adding them.
   void remove(String id) {
-    if (interactionLocked || _disposed) return;
+    if (interactionLocked || _sending.contains(id) || _disposed) return;
     _entries.removeWhere((entry) => entry.id == id);
     _changed();
   }
@@ -283,6 +307,7 @@ class PhoneImportController extends ChangeNotifier {
   /// The guest list refused these people, each with why.
   void markIssues(Map<String, String> issues) {
     if (_disposed) return;
+    _sending = _sending.difference(issues.keys.toSet());
     _entries = [
       for (final entry in _entries)
         issues.containsKey(entry.id)
@@ -296,18 +321,22 @@ class PhoneImportController extends ChangeNotifier {
   static PhoneImportReview review(List<PhoneImportEntry> entries) =>
       PhoneImportReview(reviewId: _id(), entries: entries);
 
-  /// Empties the pile. Who is on the guest list stays there.
-  void discard() {
-    if (_submissionLocked || _disposed) return;
+  /// Takes [ids] out of the pile, but for who is on the way. Who is on the
+  /// guest list stays there.
+  void discard(Set<String> ids) {
+    if (interactionLocked || _disposed) return;
     _generation++;
     _picking = false;
-    _entries = [];
+    _entries = [
+      for (final entry in _entries)
+        if (sending(entry) || !ids.contains(entry.id)) entry,
+    ];
     _notice = null;
     _changed();
   }
 
   void _update(String id, PhoneImportEntry Function(PhoneImportEntry) update) {
-    if (interactionLocked || _disposed) return;
+    if (interactionLocked || _sending.contains(id) || _disposed) return;
     final index = _entries.indexWhere((entry) => entry.id == id);
     if (index < 0) return;
     _entries[index] = update(_entries[index]);

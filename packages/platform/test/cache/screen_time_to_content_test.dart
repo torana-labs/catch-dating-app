@@ -122,6 +122,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncData('data'),
           builder: (_, value) => Text(value),
         ),

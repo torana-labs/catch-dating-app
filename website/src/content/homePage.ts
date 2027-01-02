@@ -17,7 +17,7 @@ export const homePageCopy = {
     /** A country with no city open yet, shown once instead of every city's "soon". */
     countrySoon: "Launching soon in {country}",
     /** The picker's search, shown once there are more than eight cities. */
-    citySearch: {label: "Search cities", placeholder: "Search cities", clear: "Clear “{query}”", close: "Close search",
+    citySearch: {label: "Search cities", placeholder: "Search cities", clear: "Clear “{query}”",
       none: "No cities found for “{query}”."},
     /** "Use my location": the browser asks for location only when this is tapped. */
     locate: {action: "Use my location", finding: "Finding your city…", region: "Your city", close: "Close",

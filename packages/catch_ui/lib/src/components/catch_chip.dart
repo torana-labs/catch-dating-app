@@ -1,28 +1,20 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_chip_mode.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _CatchChipVariant { selectable, choice, removable, filter }
+enum _CatchChipVariant { selectable, removable, filter }
 
-/// A choice chip's height: md 38 by default, sm 32 with 13 px type.
-enum CatchChipSize { md, sm }
-
-/// Canonical compact-label primitive for choices and removable values. Words that
-/// only say something are text, or a badge for a status.
+/// A small round label you tap. It filters a list or picks several things, and
+/// does nothing else: R7 in `docs/ui_rules.md` says which control does the
+/// rest. Words that only say something are text, or a badge for a status.
 ///
-/// Choose the constructor that matches the chip's interaction contract:
-///
-/// - [CatchChip.filter] is a plain action chip with no selected state, such
-///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
-///   with [CatchChipMode.multiple].
-/// - [CatchChip.selectable] filters a list, or is one of several things that can
-///   be picked. A count says how many it leaves.
-/// - [CatchChip.choice] is a checked member of a form or disclosure input.
-/// - [CatchChip.removable] exposes one removal action across the whole chip.
+/// - [CatchChip.selectable] is on or off.
+/// - [CatchChip.removable] takes away what it names, with a tap anywhere on it.
+/// - [CatchChip.filter] has no on or off and does one thing, such as "Add a
+///   tag".
 class CatchChip extends StatefulWidget {
   /// A plain action chip with no selected state: "Add a tag", "Short answer".
   const CatchChip.filter({
@@ -30,8 +22,6 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback? onPressed,
     Widget? leading,
-    CatchChipSize size = CatchChipSize.md,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.filter,
@@ -39,92 +29,40 @@ class CatchChip extends StatefulWidget {
          leading: leading,
          onTap: onPressed,
          enabled: onPressed != null,
-         size: size,
-         semanticsLabel: semanticsLabel,
        );
 
+  /// On or off. A [count] says how many things it leaves. A [dot] puts an event
+  /// format's color before the label; picked, the chip fills with that color
+  /// instead of ink, with a check where the dot was. A null [onChanged] locks
+  /// the chip as it is.
   const CatchChip.selectable({
     Key? key,
     required String label,
     required bool selected,
-    required ValueChanged<bool> onChanged,
-    CatchContractFieldConstraints? contract,
-    String? contractValue,
-    // Why the choice has no contract. The form inventory reads it where the
-    // chip is written; nothing draws it.
-    String? contractExemption,
-    bool enabled = true,
-    Widget? leading,
-    Color? accent,
+    required ValueChanged<bool>? onChanged,
+    CatchFormat? dot,
     int? count,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.selectable,
          label: label,
          count: count,
-         leading: leading,
          selected: selected,
          onChanged: onChanged,
-         contract: contract,
-         contractValue: contractValue,
-         enabled: enabled,
-         accent: accent,
-         semanticsLabel: semanticsLabel,
-       );
-
-  /// One checked choice in a caller-owned single or multiple selection input.
-  /// A null action disables the choice without losing its checked semantics.
-  ///
-  /// The system Chip with `kind="choice"`: a [dot] puts an event format's
-  /// colour before the label, and [colourWhenSelected] fills a selected chip
-  /// with that colour instead of ink, with a check where the dot was. [size] sm is the 32 px chip. A [count]
-  /// follows the label, muted; [leading] goes before it when there is no dot.
-  const CatchChip.choice({
-    Key? key,
-    required String label,
-    required bool selected,
-    required CatchChipMode mode,
-    required VoidCallback? onPressed,
-    Color? accent,
-    String? semanticsLabel,
-    CatchFormat? dot,
-    bool colourWhenSelected = false,
-    CatchChipSize size = CatchChipSize.md,
-    int? count,
-    Widget? leading,
-  }) : this._(
-         key: key,
-         variant: _CatchChipVariant.choice,
-         count: count,
-         leading: leading,
-         label: label,
-         selected: selected,
-         mode: mode,
-         onTap: onPressed,
-         enabled: onPressed != null,
-         accent: accent,
-         semanticsLabel: semanticsLabel,
+         enabled: onChanged != null,
          dot: dot,
-         colourWhenSelected: colourWhenSelected,
-         size: size,
        );
 
   const CatchChip.removable({
     Key? key,
     required String label,
-    required VoidCallback onRemove,
-    bool enabled = true,
-    Widget? leading,
-    String? semanticsLabel,
+    required VoidCallback? onRemove,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.removable,
          label: label,
-         leading: leading,
          onRemove: onRemove,
-         enabled: enabled,
-         semanticsLabel: semanticsLabel,
+         enabled: onRemove != null,
        );
 
   const CatchChip._({
@@ -134,43 +72,32 @@ class CatchChip extends StatefulWidget {
     this.leading,
     this.selected = false,
     this.enabled = true,
-    this.accent,
-    this.mode,
     this._onChanged,
     this.onTap,
     this._onRemove,
-    this._semanticsLabel,
-    this._contract,
-    this._contractValue,
     this._dot,
-    this._colourWhenSelected = false,
-    this._size = CatchChipSize.md,
     this._count,
   });
 
   final _CatchChipVariant _variant;
   final CatchFormat? _dot;
-  final bool _colourWhenSelected;
-  final CatchChipSize _size;
   final int? _count;
-  final CatchChipMode? mode;
   final String label;
   final Widget? leading;
   final bool selected;
   final bool enabled;
-  final Color? accent;
   final ValueChanged<bool>? _onChanged;
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
-  final String? _semanticsLabel;
-  final CatchContractFieldConstraints? _contract;
-  final String? _contractValue;
 
   @override
   State<CatchChip> createState() => _CatchChipState();
 }
 
-class _CatchChipState extends State<CatchChip> {
+class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
+  @override
+  bool chosenIn(CatchChip widget) => widget.selected;
+
   static const double _pressedScale = 0.97;
 
   bool _pressed = false;
@@ -180,10 +107,10 @@ class _CatchChipState extends State<CatchChip> {
   VoidCallback? get _onPressed {
     if (!widget.enabled) return null;
     return switch (widget._variant) {
-      _CatchChipVariant.selectable => () => widget._onChanged!(
-        !widget.selected,
+      _CatchChipVariant.selectable => ticking(
+        () => widget._onChanged!(!widget.selected),
       ),
-      _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
+      _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
     };
   }
@@ -202,24 +129,8 @@ class _CatchChipState extends State<CatchChip> {
     setState(() => _pressed = value);
   }
 
-  Color _inkForFill(CatchTokens tokens, Color fill) {
-    if (fill == tokens.primary) return tokens.primaryInk;
-    return ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-        ? CatchTokens.editorialWhite
-        : CatchTokens.editorialBlack;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final allowedContractValues =
-        widget._contract?.enumValues ?? widget._contract?.itemEnumValues;
-    assert(
-      widget._contract == null ||
-          widget._contractValue == null ||
-          allowedContractValues == null ||
-          allowedContractValues.contains(widget._contractValue),
-      'CatchChip.selectable value must be allowed by its contract.',
-    );
     final t = CatchTokens.of(context);
     final label = widget.label;
     final radius = BorderRadius.circular(CatchRadius.pill);
@@ -231,10 +142,7 @@ class _CatchChipState extends State<CatchChip> {
     late final Color foreground;
     late final Color border;
     late final Widget? leading;
-    late final TextStyle textStyle;
-    late final EdgeInsetsGeometry padding;
 
-    final small = widget._size == CatchChipSize.sm;
     switch (widget._variant) {
       case _CatchChipVariant.removable:
       case _CatchChipVariant.filter:
@@ -242,66 +150,34 @@ class _CatchChipState extends State<CatchChip> {
         foreground = t.ink;
         border = t.line2;
         leading = widget.leading;
-        textStyle = small
-            ? _smallLabel(foreground)
-            : CatchTextStyles.titleS(context, color: foreground);
-        padding = small
-            ? _smallPadding
-            : const EdgeInsets.symmetric(
-                horizontal: CatchSpacing.micro14,
-                vertical: CatchSpacing.s2,
-              );
         break;
       case _CatchChipVariant.selectable:
-      case _CatchChipVariant.choice:
         final dot = widget._dot;
-        final formatFill =
-            widget._colourWhenSelected && dot != null && widget.selected;
-        final accent = formatFill ? dot.accent : widget.accent ?? t.primary;
-        background = widget.selected ? accent : t.surface;
-        foreground = formatFill
-            ? dot.ink
-            : widget.selected
-            ? _inkForFill(t, accent)
-            : t.ink;
+        background = widget.selected ? dot?.accent ?? t.primary : t.surface;
+        foreground = widget.selected ? dot?.ink ?? t.primaryInk : t.ink;
         border = widget.selected ? Colors.transparent : t.line2;
         // A selected chip shows by its fill alone, as the system draws it:
         // no tick and no shadow. A chip filled with its format's colour would
         // hide the dot, so a check takes the dot's place.
-        leading = formatFill
-            ? const _ChipDot.check()
-            : dot != null
-            ? _ChipDot(
-                color: dot.accent,
-                ring: widget.selected ? foreground : null,
-              )
-            : widget.leading;
-        textStyle = small
-            ? _smallLabel(foreground)
-            : CatchTextStyles.titleS(context, color: foreground);
-        padding = small
-            ? _smallPadding
-            : const EdgeInsets.symmetric(
-                horizontal: CatchSpacing.s4,
-                vertical: CatchSpacing.s2,
-              );
+        leading = dot == null
+            ? null
+            : _ChipDot(color: widget.selected ? null : dot.accent);
         break;
     }
 
+    final textStyle = CatchTextVariant.labelAction
+        .style(CatchRootScope.sizeClassOf(context))
+        .copyWith(color: foreground);
     final trailing = widget._variant == _CatchChipVariant.removable
         ? Icon(CatchIcons.close, color: foreground, size: CatchIconSize.sm)
         : null;
     final semanticBorder = _focused
         ? CatchBorder.resolve(t, CatchBorderRole.focus)
-        : (widget._variant == _CatchChipVariant.selectable ||
-                  widget._variant == _CatchChipVariant.choice) &&
-              widget.selected
+        : widget._variant == _CatchChipVariant.selectable && widget.selected
         ? CatchBorder.resolve(
             t,
             CatchBorderRole.selected,
-            color: widget._colourWhenSelected
-                ? widget._dot?.accent ?? widget.accent
-                : widget.accent,
+            color: widget._dot?.accent,
           )
         : border != Colors.transparent
         ? CatchBorder.interactive(
@@ -314,8 +190,15 @@ class _CatchChipState extends State<CatchChip> {
           )
         : CatchBorder.resolve(t, CatchBorderRole.boundary, color: border);
 
-    final content = Padding(
-      padding: padding,
+    // As tall as the buttons of a row of tools, which it stands beside.
+    final content = Container(
+      constraints: const BoxConstraints(
+        minHeight: CatchLayout.chipContentMinHeight,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: CatchButtonTokens.rowPaddingX,
+        vertical: CatchSpacing.s1,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -380,7 +263,8 @@ class _CatchChipState extends State<CatchChip> {
       duration: duration,
       curve: CatchMotion.standardCurve,
       child: AnimatedOpacity(
-        opacity: widget.enabled
+        // What was chosen can be read, also where it can't be changed.
+        opacity: widget.enabled || widget.selected
             ? CatchOpacity.visible
             : CatchOpacity.disabledControl,
         duration: duration,
@@ -400,18 +284,10 @@ class _CatchChipState extends State<CatchChip> {
       selected: widget._variant == _CatchChipVariant.selectable
           ? widget.selected
           : null,
-      checked: widget._variant == _CatchChipVariant.choice
-          ? widget.selected
-          : null,
-      inMutuallyExclusiveGroup: widget._variant == _CatchChipVariant.choice
-          ? widget.mode == CatchChipMode.single
-          : null,
       enabled: widget.enabled,
-      label:
-          widget._semanticsLabel ??
-          (widget._count == null
-              ? defaultSemanticsLabel
-              : '$defaultSemanticsLabel, ${widget._count}'),
+      label: widget._count == null
+          ? defaultSemanticsLabel
+          : '$defaultSemanticsLabel, ${widget._count}',
       onTap: _onPressed,
       child: Material(
         color: Colors.transparent,
@@ -441,49 +317,27 @@ class _CatchChipState extends State<CatchChip> {
   }
 }
 
-const EdgeInsets _smallPadding = EdgeInsets.symmetric(
-  horizontal: CatchSpacing.s3,
-  vertical: CatchSpacing.micro6,
-);
-
-TextStyle _smallLabel(Color color) => CatchTextVariant.labelAction
-    .style(CatchWindowSize.compact)
-    .copyWith(color: color);
-
-/// The 8 px format dot before the label of a chip, ringed in the ink of the
-/// chip when the chip is selected in ink. On a chip filled with the format's
-/// own colour the dot would vanish, so [_ChipDot.check] puts a check in the
-/// chip's ink there. The check keeps the dot's width and draws past it on both
-/// sides, so choosing a chip never moves the ones after it.
+/// The 8 px format dot before the label of a chip. On a chip filled with the
+/// format's own color the dot would vanish, so a check in the chip's ink stands
+/// there. It keeps the dot's width and draws past it on both sides, so choosing
+/// a chip never moves the ones after it.
 class _ChipDot extends StatelessWidget {
-  const _ChipDot({required Color this.color, this.ring});
-
-  const _ChipDot.check() : color = null, ring = null;
+  const _ChipDot({required this.color});
 
   /// Null draws the check.
   final Color? color;
-  final Color? ring;
 
   @override
-  Widget build(BuildContext context) {
-    final ring = this.ring;
-    return SizedBox.square(
-      dimension: CatchSpacing.s2,
-      child: color == null
-          ? OverflowBox(
-              maxWidth: CatchIconSize.sm,
-              maxHeight: CatchIconSize.sm,
-              child: Icon(CatchIcons.check, size: CatchIconSize.sm),
-            )
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                boxShadow: ring == null
-                    ? null
-                    : CatchElevation.ring(ring, CatchStroke.emphasis),
-              ),
-            ),
-    );
-  }
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: CatchSpacing.s2,
+    child: color == null
+        ? OverflowBox(
+            maxWidth: CatchIconSize.sm,
+            maxHeight: CatchIconSize.sm,
+            child: Icon(CatchIcons.check, size: CatchIconSize.sm),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+  );
 }

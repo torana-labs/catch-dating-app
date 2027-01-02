@@ -223,7 +223,7 @@ Widget messagingTestSection(BuildContext context) =>
         note:
             'We’ll send one WhatsApp message to check that your number works.',
         sendLabel: 'Send test',
-        sending: false,
+        dialCode: '+91',
         onSend: (_) {},
       ),
     );
@@ -318,11 +318,11 @@ Widget whatsappCardConnected(BuildContext context) => hostPreview(
 
 @widgetbook.UseCase(
   name: 'Last 30 days',
-  type: OrganizerMessageCountsTile,
+  type: OrganizerMessageCountsSection,
   path: _path,
 )
-Widget messageCountsTile(BuildContext context) => hostPreview(
-  const OrganizerMessageCountsTile(
+Widget messageCountsSection(BuildContext context) => hostPreview(
+  const OrganizerMessageCountsSection(
     HostWhatsappMessageCounts(sent: 286, delivered: 279, read: 251),
   ),
 );

@@ -3,6 +3,7 @@
 // capture draws the route's own screen on one busy night.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -12,6 +13,7 @@ import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
@@ -29,6 +31,7 @@ import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
+import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/widgets/event_guest_options_section.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -117,6 +120,15 @@ List<Object> _publish(HostEventPublishState state) => [
 ];
 
 // ---- The plan -------------------------------------------------------------
+
+/// Fills in the tournament's settings and shows them.
+Future<void> _startFromTournament(WidgetTester tester) async {
+  await _showGuestOptions(tester);
+  final preset = find.byKey(const ValueKey('event-run-preset-tournament'));
+  await tester.ensureVisible(preset);
+  await tester.tap(preset);
+  await pumpFeatureUi(tester);
+}
 
 Future<void> _showGuestOptions(WidgetTester tester) async {
   await tester.scrollUntilVisible(
@@ -250,16 +262,105 @@ final _approvalEvent = _event.copyWith(
   constraints: const EventConstraints(),
 );
 
-/// The page on the day before the event.
-List<Object> _sources(AsyncValue<Event?> event) => [
+/// The page on the day before the event, or [now].
+List<Object> _sources(AsyncValue<Event?> event, {DateTime? now}) => [
   ..._hostOverrides(),
   appClockProvider.overrideWithValue(
-    AppClock.custom(() => _event.startTime.subtract(const Duration(days: 1))),
+    AppClock.custom(
+      () => now ?? _event.startTime.subtract(const Duration(days: 1)),
+    ),
   ),
   watchEventProvider(_request.eventId).overrideWithValue(event),
   watchOrganizerProvider(
     _request.organizerId,
   ).overrideWithValue(AsyncData<Organizer?>(_publicOrganizer)),
+];
+
+const _lumaCapabilities = HostProviderCapabilities(
+  fileImport: true,
+  eventList: true,
+  rosterIdentity: true,
+  registrationStatus: true,
+  providerCheckIn: false,
+  orderAmount: false,
+  refundStatus: false,
+  referralCode: false,
+  webhooks: false,
+  writeBookings: false,
+);
+
+/// Update now fails, as without the internet.
+class _OfflineRoster extends Fake implements HostOperationalRosterController {
+  @override
+  Future<HostProviderSyncResult> syncProvider({
+    required String organizerId,
+    required String eventId,
+    required String clientOperationId,
+  }) => Future.error(const SocketException('offline'));
+}
+
+HostProviderSetup _lumaSetup({required bool connected}) => HostProviderSetup(
+  organizerId: _request.organizerId,
+  eventId: _request.eventId,
+  providers: const [
+    HostProviderCatalogEntry(
+      provider: ExternalBookingProvider.luma,
+      displayName: 'Luma',
+      adapterClass: 'luma',
+      availability: HostProviderAvailability.available,
+      importSupport: HostProviderImportSupport.verified,
+      connectionMethod: 'apiKey',
+      capabilities: _lumaCapabilities,
+      requirement: 'Connect your calendar to sync its guest list.',
+    ),
+  ],
+  connections: [
+    if (connected)
+      const HostProviderConnection(
+        connectionId: 'preview-connection',
+        status: 'active',
+        externalAccountId: 'preview-calendar',
+        externalAccountName: 'Preview calendar',
+        capabilities: _lumaCapabilities,
+        revision: 1,
+        lastHealthSyncAt: null,
+        lastSuccessfulSyncAt: null,
+      ),
+  ],
+  mapping: connected
+      ? const HostProviderEventMapping(
+          mappingId: 'preview-mapping',
+          connectionId: 'preview-connection',
+          externalEventId: 'preview-external-event',
+          status: 'active',
+          revision: 1,
+          lastSyncAt: null,
+          lastSuccessfulSyncAt: null,
+          lastSyncStatus: 'pending',
+          lastSyncRunId: null,
+        )
+      : null,
+);
+
+/// Booked on another site, whose guest list can be connected or is.
+List<Object> _lumaSources({required bool connected}) => [
+  ..._sources(
+    AsyncData<Event?>(
+      _event.copyWith(
+        eventOrigin: const EventOrigin(
+          mode: EventOriginMode.externalCompanion,
+          bookingAuthority: EventBookingAuthority.external,
+          rosterAuthority: EventRosterAuthority.hostImport,
+          provider: ExternalBookingProvider.luma,
+        ),
+      ),
+    ),
+  ),
+  hostProviderSetupProvider(
+    _request.organizerId,
+    _request.eventId,
+  ).overrideWith((ref) => Stream.value(_lumaSetup(connected: connected))),
+  hostOperationalRosterControllerProvider.overrideWithValue(_OfflineRoster()),
 ];
 
 /// Run outside the app, with the page guests check in on.
@@ -279,7 +380,7 @@ final _checkInEvent = _event.copyWith(
 );
 
 List<Object> _checkInSources() => [
-  ..._sources(AsyncData<Event?>(_checkInEvent)),
+  ..._sources(AsyncData<Event?>(_checkInEvent), now: _checkInEvent.startTime),
   hostProviderSetupProvider(
     _checkInEvent.organizerId,
     _checkInEvent.id,
@@ -306,8 +407,22 @@ List<Object> _checkInSources() => [
   ),
 ];
 
+Future<void> _updateGuests(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Update now'));
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text('Update now'));
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _showCheckInCode(WidgetTester tester) async {
-  await tester.tap(find.text('Check-in QR'));
+  // At large text it starts below the screen.
+  final row = find.byKey(
+    const ValueKey('host-event-check-in-qr'),
+    skipOffstage: false,
+  );
+  await tester.ensureVisible(row);
+  await pumpFeatureUi(tester);
+  await tester.tap(row);
   await pumpFeatureUi(tester);
 }
 
@@ -349,6 +464,9 @@ List<Object> _door(
   watchEventProvider(
     _request.eventId,
   ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
+  watchOrganizerProvider(
+    _request.organizerId,
+  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -603,6 +721,15 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventPlanScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_plan_tournament',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(_planState()),
+    drive: _startFromTournament,
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_plan_running',
     routeIds: const <String>['hostEventPlanScreen'],
     device: CaptureDevice.claudePhone390,
@@ -665,6 +792,24 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventShareScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_share_link_sheet',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _share(
+      AsyncData<Event?>(_invitedEvent),
+      links: _inviteLinks,
+    ),
+    builder: (context) => const HostEventShareScreen(request: _request),
+    drive: (tester) => _press(
+      tester,
+      find.byKey(
+        ValueKey<String>('host-event-invite-${_inviteLinks.first.id}'),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_share_copy_failed',
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,
@@ -674,12 +819,18 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       hostEventManageActionsProvider.overrideWithValue(_Uncopied()),
     ],
     builder: (context) => const HostEventShareScreen(request: _request),
-    drive: (tester) => _press(
-      tester,
-      find.byKey(
-        ValueKey<String>('host-event-invite-copy-${_inviteLinks.first.id}'),
-      ),
-    ),
+    drive: (tester) async {
+      await _press(
+        tester,
+        find.byKey(
+          ValueKey<String>('host-event-invite-${_inviteLinks.first.id}'),
+        ),
+      );
+      await _press(
+        tester,
+        find.byKey(const ValueKey<String>('host-event-invite-copy')),
+      );
+    },
   ),
   ScreenCaptureEntry(
     id: 'host_event_share_invite_only_empty',
@@ -714,12 +865,31 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_guest_sources_to_connect',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _lumaSources(connected: false),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_update_failed',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _lumaSources(connected: true),
+    drive: _updateGuests,
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_guest_sources_check_in_qr',
     routeIds: const <String>['hostEventGuestSourcesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _showCheckInCode,
+    cleanup: _closeSheetOf<HostEventCheckInQrSheet>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -887,17 +1057,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_rehearsal',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _rehearsal(events_fixtures.rehearsalReady()),
-    builder: (context) => const HostRehearsalScreen(
-      organizerId: events_fixtures.eventsOrganizerId,
-      sessionId: 'capture-rehearsal',
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'host_event_rehearsal_end_failed',
     routeIds: const <String>['hostEventRehearsalScreen'],
     device: CaptureDevice.claudePhone390,
@@ -910,7 +1069,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       organizerId: events_fixtures.eventsOrganizerId,
       sessionId: 'capture-rehearsal',
     ),
-    drive: (tester) => _press(tester, find.text('End rehearsal')),
+    drive: (tester) => _press(tester, find.text('End practice run')),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_ended',

@@ -165,7 +165,6 @@ void main() {
     await _pump(tester, size: const Size(1194, 834));
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Arjun Kulkarni').hitTestable(), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('door-scan')).hitTestable(),

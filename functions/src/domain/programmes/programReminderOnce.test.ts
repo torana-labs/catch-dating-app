@@ -173,6 +173,25 @@ test("cars that never left can still go at the new time", async () => {
   assert.deepEqual(sent, [moved.runId]);
 });
 
+test("a message held back before a pause goes out after it, once",
+  async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    const connection = db.docs.get("organizerSenderConnections/conn1")!;
+    db.setDoc("organizerSenderConnections/conn1",
+      {...connection, status: "disconnected"});
+    const {sent, send} = sender(db);
+    assert.notEqual((await send(runAt(NOW))).kind, "sent");
+    db.setDoc("organizerSenderConnections/conn1", connection);
+    // Pausing and resuming keeps the run and raises the moment's revision.
+    const resumed = {...cars, revision: cars.revision + 2};
+    assert.equal((await send(runAt(NOW), resumed)).kind, "sent");
+    assert.deepEqual(await send(runAt(NOW),
+      {...resumed, revision: resumed.revision + 2}),
+    {kind: "suppressed", reason: "superseded"});
+    assert.deepEqual(sent, [runAt(NOW).runId]);
+  });
+
 test("other messages repeat for a new time, not for an edit", async () => {
   const db = new FakeFirestore({});
   seedProgram(db);

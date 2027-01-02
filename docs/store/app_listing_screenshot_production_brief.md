@@ -283,7 +283,7 @@ measure the result.
 | Headline | **Know where every payment stands** |
 | Support | Keep payout readiness and guest payment status together. |
 | Route | `hostOrganizersScreen` / `/host/organizers/payments` |
-| Source capture | Promote `host_clubs_payout_ready`; compare with the payment column in `host_post_event_report`. |
+| Source capture | Promote `host_organizer_payments_phone`; compare with the payment column in `host_post_event_report`. |
 | Source status | Deterministic capture exists; select a state that proves both readiness and money movement without exposing account data. |
 | Required state | Payout account ready plus a compact paid/pending/refunded summary or linked event payment status. |
 | Fixture requirements | INR values; no bank details, account numbers, test-mode banners, or impossible payout totals. |

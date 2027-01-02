@@ -1,6 +1,6 @@
 /*
- * Flutter CatchMenu and CatchMenuRow: a floating surface at radius xl with a
- * boundary hairline, at most the viewport less 16px each side, scrolling
+ * Flutter CatchMenu and CatchMenuRow: a floating surface at radius xl, lifted
+ * by its shadow and not by an outline, at most the viewport less 16px each side, scrolling
  * inside. Rows are at least 56px with 10px by 14px padding; a 20px ink2 icon
  * (danger in danger) sits 12px before the copy; the label is titleS and the
  * sublabel bodyS 2px under it, in ink2 because Flutter's ink3 misses 4.5:1;
@@ -17,9 +17,9 @@
   box-sizing: border-box;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
   border-radius: var(--catch-radius-xl);
-  background: var(--catch-theme-surface);
+  /* At night a shadow says little, so what floats is lighter than the page. */
+  background: var(--catch-theme-raised);
   box-shadow: var(--catch-elevation-overlay);
   color: var(--catch-theme-ink);
 }

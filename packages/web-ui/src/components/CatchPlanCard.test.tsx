@@ -1,23 +1,20 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, describe, expect, it} from "vitest";
 import {CatchPlanCard} from "./CatchPlanCard";
 
 afterEach(cleanup);
 
 describe("CatchPlanCard", () => {
   it("is one link reading the label, title, host, price and places left, with a hidden poster", () => {
-    const click = vi.fn();
     const {container} = render(
       <CatchPlanCard availability="6 left" detail="The Harbour Line Quizzers · Lantern Lane Tavern" format="games" href="/events/quiz/"
-        label="Games and quizzes · Thu 7:30 PM" onClick={click} posterLabel="Quiz night" price="Free" title="Thursday Evening Pub Quiz" />,
+        label="Games and quizzes · Thu 7:30 PM" posterLabel="Quiz night" price="Free" title="Thursday Evening Pub Quiz" />,
     );
     const link = screen.getByRole("link", {name: "Games and quizzes · Thu 7:30 PM Thursday Evening Pub Quiz The Harbour Line Quizzers · Lantern Lane Tavern Free 6 left"});
     expect(link.getAttribute("href")).toBe("/events/quiz/");
     const poster = container.querySelector("[aria-hidden='true']") as HTMLElement;
     expect(poster.textContent).toBe("Quiz night");
     expect(poster.dataset.ground).toBe("yellow");
-    fireEvent.click(link);
-    expect(click).toHaveBeenCalledOnce();
   });
 
   it("shows the plan's photo instead, and falls back to the poster when it fails", () => {

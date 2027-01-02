@@ -6,12 +6,12 @@ An event as a card: a poster in its format colour, a photo-led cover, a compact 
 Use **poster** for the one event a screen is about (Today, a host's next night). **cover** in feeds and grids. **compact** in rails. **external** for events hosted elsewhere: they never open an event page.
 
 ## What you provide
-`variant`, `title`, `format`, `formatLabel`, `when`, `place`, `flag`, `counts`, `people` + `peopleTotal`, `price`, `imageUrl`, `source`, `status`, `href` or `onPress`, `transitionName`.
+`variant`, `title`, `format`, `formatLabel`, `when`, `place`, `flag`, `counts`, `price`, `imageUrl`, `source`, `status`, `href` or `onPress`, `transitionName`.
 
 ## How it adapts
-Poster `counts` are one to three equal boxes across the card, label over number; they stack at large text. `people` go on their own line under them.
+Poster `counts` are one to three equal boxes across the card, label over number; they stack at large text.
 
-Posters set the format scope, so badges, avatar rings and markers inside take the event colour. Without a photo, covers show the title on the format colour.
+Posters set the format scope, so badges and markers inside take the event colour. Without a photo, covers show the title on the format colour.
 
 ## States and motion
 Pressed scale; with `transitionName` the card grows into the event page hero (Flutter: Hero with the same tag).

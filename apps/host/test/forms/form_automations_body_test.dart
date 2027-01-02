@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,16 +20,13 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: HostFormAutomationsState(
-          rules: [_rule],
-          runs: [_run],
-          hasMore: true,
+        data: CatchData.ready(
+          HostFormAutomationsState(rules: [_rule], runs: [_run], hasMore: true),
         ),
         sources: null,
         onEdit: (rule) => edited.add(rule.ruleId),
-        onPreset: (_, kind) => presets.add(kind),
+        onPreset: presets.add,
         onLoadMore: () => more++,
-        onRetry: () {},
       ),
     );
 
@@ -65,24 +63,32 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: const HostFormAutomationsState(
-          rules: [],
-          runs: [],
-          hasMore: false,
-          mutatingRuleIds: {'new'},
+        data: const CatchData.ready(
+          HostFormAutomationsState(
+            rules: [],
+            runs: [],
+            hasMore: false,
+            adding: HostFormAutomationActionKind.createCrmContact,
+            presetFailure: (
+              'offline',
+              kind: HostFormAutomationActionKind.notifyTeam,
+            ),
+          ),
         ),
         sources: null,
         onEdit: (_) {},
-        onPreset: (_, _) {},
+        onPreset: (_) {},
         onLoadMore: () {},
-        onRetry: () {},
       ),
     );
-    expect(find.text('No automations yet'), findsOneWidget);
-    final preset = tester.widget<CatchButton>(
-      find.byKey(const ValueKey('automation-preset-createCrmContact')),
-    );
-    expect(preset.onPressed, isNull);
+    expect(find.textContaining('No automations yet'), findsOneWidget);
+    CatchButton preset(String kind) =>
+        tester.widget(find.byKey(ValueKey('automation-preset-$kind')));
+    expect(preset('createCrmContact').status, CatchButtonStatus.loading);
+    expect(preset('notifyTeam').onPressed, isNull, reason: 'one at a time');
+    final failure = tester.getRect(find.byType(CatchLocalizedErrorBanner));
+    final failed = find.byKey(const ValueKey('automation-preset-notifyTeam'));
+    expect(failure.bottom, lessThanOrEqualTo(tester.getRect(failed).top));
   });
 }
 

@@ -64,6 +64,7 @@ Widget formProfilesBodyStates(BuildContext context) =>
                     back: CatchTopBarBack(label: 'Back'),
                   ),
                   body: FormProfilesBody(
+                    onFindEvents: () {},
                     forms: entry.value,
                     onOpen: (_) {},
                     onLoadMore: () {},
@@ -105,18 +106,6 @@ Widget formProfileRowStates(BuildContext context) => WidgetbookPageCatalogFrame(
       ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Loading placeholders',
-  type: FormProfilesSkeleton,
-  path: '[P3 utility surfaces]/Form profiles',
-)
-Widget formProfilesSkeletonPreview(BuildContext context) =>
-    const WidgetbookUtilityDeviceFrame(
-      child: CatchRoot(
-        child: CatchPageBody.screen(children: [FormProfilesSkeleton()]),
-      ),
-    );
 
 class _Forms extends FormProfilesController {
   @override

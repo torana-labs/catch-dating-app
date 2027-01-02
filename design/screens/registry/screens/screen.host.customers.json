@@ -156,28 +156,28 @@
       "id": "customers_loading",
       "kind": "loading",
       "status": "implemented",
-      "source": "hostPeopleDirectoryProvider loading in HostPeopleList",
+      "source": "hostPeopleDirectoryProvider loading in HostPeopleListBody",
       "nextAction": "Add deterministic directory loading capture."
     },
     {
       "id": "customers_error",
       "kind": "error",
       "status": "implemented",
-      "source": "CatchErrorState in HostPeopleList",
+      "source": "CatchErrorState in HostPeopleListBody",
       "nextAction": "Add retry interaction test."
     },
     {
       "id": "customers_empty",
       "kind": "empty",
       "status": "implemented",
-      "source": "HostPeopleList empty branch",
+      "source": "HostPeopleListBody empty branch",
       "nextAction": "Capture the first-customer path."
     },
     {
       "id": "customers_filtered_empty",
       "kind": "empty",
       "status": "implemented",
-      "source": "HostPeopleList filtered branch",
+      "source": "HostPeopleListBody filtered branch",
       "tests": [
         "apps/host/test/people/people_tags_and_filters_test.dart"
       ],
@@ -348,7 +348,7 @@
       "id": "customer_merge_review",
       "kind": "populated",
       "status": "tested",
-      "source": "HostPeopleDuplicatesScreen + HostDuplicatePairCard",
+      "source": "HostPeopleDuplicatesScreen + HostPeopleDuplicatesBody",
       "tests": [
         "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
@@ -358,7 +358,7 @@
       "id": "customer_merge_dismissed",
       "kind": "populated",
       "status": "tested",
-      "source": "HostDuplicatePairCard in the Marked different view",
+      "source": "HostPeopleDuplicatesBody in the Marked different view",
       "tests": [
         "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],

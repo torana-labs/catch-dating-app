@@ -84,7 +84,7 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
       {c.page.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading reviewed fit…</CatchText> : null}
       {c.page.isError ? <CatchEmptyState title={c.view === "outreach_review_candidate" ?
         "The current qualification policy or fit queue could not be checked." : "Current fit could not be loaded."}
-        actions={<CatchButton {...small} label="Try again" onPressed={() => void c.page.refetch()} />} /> : null}
+        actions={<CatchButton variant="secondary" label="Try again" onPressed={() => void c.page.refetch()} />} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.page.data?.omittedExpiredInPage ? <CatchText tone="secondary" as="p" variant="body-small" role="status">

@@ -57,6 +57,21 @@ describe("computeStakeholderCounts", () => {
     assert.equal(row.expectedHeads, 1);
   });
 
+  it("counts a walk-in as present, not as one more invited guest", () => {
+    for (const mode of ["allGuests", "selectedGuests"] as const) {
+      const row = computeStakeholderCounts({
+        guests: [guest("g-1"), guest("walkin_1")], households: [],
+        functions: [fn("fn-1", mode)],
+        functionGuests: [fg("fn-1", "g-1"), fg("fn-1", "walkin_1",
+          {invited: false, attendanceStatus: "checkedIn", partySize: 4})],
+        legs: [],
+      }).functions[0];
+      assert.equal(row.invitedCount, 1);
+      assert.equal(row.rsvpPending, 1);
+      assert.equal(row.checkedInHeads, 4);
+    }
+  });
+
   it("counts selectedGuests functions only against invited rows", () => {
     const counts = computeStakeholderCounts({
       guests: [guest("g-1"), guest("g-2"), guest("g-3")],

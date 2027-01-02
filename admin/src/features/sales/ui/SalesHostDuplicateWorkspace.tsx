@@ -42,7 +42,7 @@ function DuplicateNotice({host, model, onMerge}: {
     <CatchIndexRow title={other.name} titleVariant="body-small" wrap subtitle={`${name} may be a second record of this host.`}
       trailing={<CatchButton label="Open" semanticsLabel={`Open ${other.name}`} variant="secondary" size="sm" href={hostPath(other.organizerId)} newTab onPressed={() => undefined} />}
       footer={<CatchStack gap={8} direction="row">
-        <CatchButton label="Merge" size="sm" onPressed={model.isSaving ? null : onMerge} />
+        <CatchButton label="Merge" size="sm" variant="secondary" onPressed={model.isSaving ? null : onMerge} />
         <CatchButton label="Not the same" variant="secondary" size="sm" onPressed={model.isSaving ? null :
           () => void model.settleDuplicate(account.revision, other.organizerId, "different", "Compared, and they are different organizers.")} />
       </CatchStack>} />

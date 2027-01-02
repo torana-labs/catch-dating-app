@@ -1,4 +1,5 @@
 import 'package:catch_live/domain/event_success_assignment_features.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where grouping is: still reading, ready, or unable to read the rules.
@@ -39,6 +40,27 @@ class HostFormatsRulesState {
 
   const HostFormatsRulesState.loading()
     : this(status: HostFormatsRulesStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsRulesState(
+    status: HostFormatsRulesStatus.ready,
+    rules: [
+      for (var index = 1; index <= 3; index++)
+        HostFormatsRule(
+          rule: EventSuccessAssignmentFeatureRule(
+            featureId: 'loading-$index',
+            formId: '',
+            versionId: '',
+            questionId: '',
+            kind: 'singleChoice',
+            mode: 'spread',
+            weight: 1,
+          ),
+          question: CatchSkeleton.sampleRecordTitle,
+          formTitle: CatchSkeleton.sampleMetadataText,
+        ),
+    ],
+  );
 
   final HostFormatsRulesStatus status;
   final List<HostFormatsRule> rules;

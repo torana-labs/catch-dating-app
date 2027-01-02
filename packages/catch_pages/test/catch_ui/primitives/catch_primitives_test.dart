@@ -1,7 +1,6 @@
 import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -62,20 +61,3 @@ Widget _feedbackWrap(Widget child, {ThemeData? theme}) => ProviderScope(
     home: CatchNoticeOverlay(child: Scaffold(body: child)),
   ),
 );
-
-bool _chipSelected(WidgetTester tester, Finder chip) {
-  final semantics = tester.widget<Semantics>(
-    find
-        .descendant(
-          of: chip,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics &&
-                (widget.properties.selected != null ||
-                    widget.properties.checked != null),
-          ),
-        )
-        .first,
-  );
-  return semantics.properties.checked ?? semantics.properties.selected!;
-}

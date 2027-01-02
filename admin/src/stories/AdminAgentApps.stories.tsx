@@ -5,7 +5,7 @@ import {AgentAppsWorkspace} from "../features/settings/ui/AgentAppsWorkspace";
 
 const meta = {
   title: "Admin Dashboard/Agent apps",
-  parameters: {catchComponentRegistry: {path: "design/admin/components.json"}},
+  parameters: {adminFrame: "pane", catchComponentRegistry: {path: "design/admin/components.json"}},
 } satisfies Meta;
 
 export default meta;

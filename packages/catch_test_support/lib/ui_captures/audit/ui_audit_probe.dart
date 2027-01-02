@@ -474,8 +474,8 @@ double? _radius(BorderRadiusGeometry? g) {
 }
 
 /// Every text run, painted box and Catch kit piece in the tree, with rects in
-/// page points. The same shape as the design review's rule probe. A text run
-/// nothing paints carries `hid`.
+/// page points. The same shape as the design review's rule probe. What nothing
+/// paints carries `hid`.
 void _collect(WidgetTester tester, Map<String, Object?> row) {
   final texts = <Object?>[];
   final boxes = <Object?>[];
@@ -483,6 +483,9 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
   final chainIds = <int>[];
   var nextId = 0;
   var hidden = 0;
+
+  void add(List<Object?> to, Map<String, Object?> what) =>
+      to.add(hidden > 0 ? {...what, 'hid': true} : what);
 
   void visit(Element el) {
     final w = el.widget;
@@ -504,7 +507,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
         final v = _prop(w, k);
         if (v != null) p[k] = v;
       }
-      pieces.add(p);
+      add(pieces, p);
       chainIds.add(id);
       pushed = true;
     }
@@ -532,7 +535,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
             if (fv.axis == 'wght') wght = fv.value.round();
           }
           if (!icon) {
-            texts.add({
+            add(texts, {
               'o': owner,
               'r': rect,
               's': st.fontSize,
@@ -543,7 +546,6 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
               'ls': st.letterSpacing,
               'lines': ro.maxLines,
               't': text.length > 60 ? '${text.substring(0, 60)}…' : text,
-              if (hidden > 0) 'hid': true,
             });
           }
         }
@@ -572,7 +574,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
                 (dec.boxShadow?.isNotEmpty ?? false) ||
                 dec.image != null;
             if (has) {
-              boxes.add({
+              add(boxes, {
                 'o': owner,
                 'r': rect,
                 'k': ro.position == DecorationPosition.foreground ? 'fg' : 'bg',
@@ -604,7 +606,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
             } else if (sh is CircleBorder) {
               rad = -1;
             }
-            boxes.add({
+            add(boxes, {
               'o': owner,
               'r': rect,
               'k': 'shape:${sh.runtimeType}',
@@ -621,7 +623,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
       } else if (ro is RenderPhysicalModel) {
         final rect = _rect(ro);
         if (rect != null && (ro.color.a > 0 || ro.elevation > 0)) {
-          boxes.add({
+          add(boxes, {
             'o': owner,
             'r': rect,
             'k': 'physical',
@@ -651,7 +653,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
               rad = -1;
             }
           }
-          boxes.add({
+          add(boxes, {
             'o': owner,
             'r': rect,
             'k': 'physicalShape',
@@ -666,7 +668,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
       } else if (ro is RenderClipRRect) {
         final rect = _rect(ro);
         if (rect != null) {
-          boxes.add({
+          add(boxes, {
             'o': owner,
             'r': rect,
             'k': 'clip',

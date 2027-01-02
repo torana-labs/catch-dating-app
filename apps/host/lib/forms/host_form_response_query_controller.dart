@@ -48,6 +48,8 @@ class HostResponseQueryView {
   final Set<String> availableIds;
   final Set<String> selectedIds;
   final bool loadingMore;
+
+  /// Why the query failed, or, on a ready query, why the next page did.
   final Object? error;
 
   bool get canLoadMore =>
@@ -180,11 +182,18 @@ class HostResponseQueryController extends ChangeNotifier {
         return;
       }
       final failure = _normalizeError(error);
+      final status = _errorStatus(failure);
+      if (status == HostResponseQueryStatus.failure ||
+          status == HostResponseQueryStatus.budgetExceeded) {
+        // What was read still holds; only the next page is missing.
+        _publish(_copy(current, loadingMore: false, error: failure));
+        return;
+      }
       _selection = null;
       _publish(
         _copy(
           current,
-          status: _errorStatus(failure),
+          status: status,
           selectedIds: const {},
           loadingMore: false,
           error: failure,
@@ -212,7 +221,9 @@ class HostResponseQueryController extends ChangeNotifier {
       fieldCatalog: current.catalog,
     );
     _selection = selection.toggle(responseId, page);
-    _publish(_copy(current, selectedIds: _selection!.ids));
+    _publish(
+      _copy(current, selectedIds: _selection!.ids, error: current.error),
+    );
   }
 
   void clearSelection() {
@@ -224,7 +235,7 @@ class HostResponseQueryController extends ChangeNotifier {
       queryHash: current.queryHash!,
       resultHash: current.resultHash!,
     );
-    _publish(_copy(current, selectedIds: const {}));
+    _publish(_copy(current, selectedIds: const {}, error: current.error));
   }
 
   /// IDs and hash are only a review intent. The write callable must recheck

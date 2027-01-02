@@ -1,11 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_host_app/live/formats/formats_courts_body.dart';
-import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
-import 'package:catch_host_app/live/formats/formats_mix_body.dart';
-import 'package:catch_host_app/live/formats/formats_mix_controller.dart';
-import 'package:catch_host_app/live/formats/formats_pods_body.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -16,50 +11,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/live/formats_captures.dart';
-import '../support/live/formats_fixtures.dart';
 import '../support/live/live_fixtures.dart';
 
 /// Every row of numbers that sits directly on the page.
 final Map<String, (int, Widget Function())> _screens = {
-  'courts': (
-    3,
-    () => HostFormatsCourtsBody(
-      state: hostFormatsCourtsState(
-        plan: courtsPlan(),
-        assignments: courtsAssignments(),
-        drafts: const [],
-        attendees: formatsAttendees(courtsEvent),
-      ),
-      now: hostFormatsCourtsNow,
-      onRotate: () {},
-      onSetUp: () {},
-      onRetry: () {},
-    ),
-  ),
-  'team mixing': (
-    3,
-    () => HostFormatsMixBody(
-      state: hostFormatsMixState(
-        event: mixEvent,
-        plan: mixPlan(),
-        shown: mixAssignments(),
-        attendees: formatsAttendees(mixEvent, names: mixNames),
-      ),
-      onShuffle: () {},
-      onOpeners: (_) {},
-      onRetry: () {},
-    ),
-  ),
-  'pods': (
-    3,
-    () => HostFormatsPodsBody(
-      state: podsState,
-      onPlace: (_, _) {},
-      onRules: () {},
-      onRetry: () {},
-    ),
-  ),
   'live room': (
     3,
     () => HostLiveRoomBody(

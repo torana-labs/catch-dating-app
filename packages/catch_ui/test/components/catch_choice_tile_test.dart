@@ -161,7 +161,6 @@ void main() {
       _app(
         CatchChoiceTile(
           variant: CatchChoiceTileVariant.tile,
-          contractExemption: 'Nothing is stored here.',
           title: 'Long table dinner',
           selected: true,
           onTap: () {},

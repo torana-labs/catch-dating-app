@@ -18,11 +18,11 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_test_support/event_success/event_assistance_accountability_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
 import 'package:catch_test_support/event_success/event_group_duty_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -197,6 +197,8 @@ void main() {
 
     disposition = 'returned';
     await tester.tap(find.text('They’re back'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('visit.save')));
     await pumpFeatureUi(tester);
     expect(visits.saved.single.snapshot.scope.group, groupDutyScope());
     expect(board.reads, 2);
@@ -217,7 +219,7 @@ void main() {
     );
 
     expect(find.text('Steady pace'), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
   });
 
   testWidgets('an expired duty never asks for the groups', (tester) async {
@@ -229,7 +231,7 @@ void main() {
     );
 
     expect(find.byType(StaffGroupsScreen), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
     expect(board.reads, 0);
   });
 
@@ -242,7 +244,7 @@ void main() {
       account: account.stream,
       loading: true,
     );
-    expect(find.byType(CatchLocalizedErrorState), findsNothing);
+    expect(find.byType(CatchErrorState), findsNothing);
 
     account.add(groupDutyStaff);
     await pumpFeatureUi(tester);
@@ -265,7 +267,7 @@ void main() {
         hasDoor: false,
       ),
     );
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
     expect(board.reads, 0);
   });
 }

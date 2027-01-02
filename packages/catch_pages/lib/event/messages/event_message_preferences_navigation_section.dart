@@ -1,7 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/messages/event_assignment_feature_sheet.dart';
 import 'package:catch_pages/event/messages/event_message_preferences_sheet.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,23 +14,19 @@ class EventMessagePreferencesNavigationSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     children: [
-      CatchField.nav(
+      CatchLinkRow(
         key: const ValueKey('event.messages.open'),
-        copy: catchFieldCopy(context.l10n),
         title: context.l10n.eventMessagesTitle,
-        emphasis: CatchFieldEmphasis.title,
-        body: context.l10n.eventMessagesEntryBody,
+        support: context.l10n.eventMessagesEntryBody,
         onTap: () => showCatchBottomSheet<void>(
           context: context,
           builder: (_) => EventMessagePreferencesSheet(eventId: eventId),
         ),
       ),
-      CatchField.nav(
+      CatchLinkRow(
         key: const ValueKey('event.matching.open'),
-        copy: catchFieldCopy(context.l10n),
         title: context.l10n.eventMatchingTitle,
-        emphasis: CatchFieldEmphasis.title,
-        body: context.l10n.eventMatchingDisclosure,
+        support: context.l10n.eventMatchingDisclosure,
         onTap: () => showCatchBottomSheet<void>(
           context: context,
           builder: (_) => EventAssignmentFeatureSheet(eventId: eventId),

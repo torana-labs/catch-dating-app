@@ -1,9 +1,9 @@
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_settings.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,8 +26,8 @@ class EventRehearsalSettingsSection extends ConsumerWidget {
     final pending =
         state is RehearsalSettingsForm &&
         {
-          RehearsalSettingsPhase.submitting,
-          RehearsalSettingsPhase.retryRequired,
+          EventAssistancePhase.submitting,
+          EventAssistancePhase.retryRequired,
         }.contains(state.phase);
     void open(String? groupId) {
       final query = eventRehearsalAssistanceProvider(sessionId);
@@ -48,51 +48,31 @@ class EventRehearsalSettingsSection extends ConsumerWidget {
       title: l.eventAssistanceLateJoinSettings,
       children: [
         if (pending)
-          CatchField.nav(
-            copy: catchFieldCopy(l),
+          CatchLinkRow(
             key: const ValueKey('practice.pendingSettings'),
             title: l.eventAssistanceRuntimePending,
             onTap: () => open(null),
           ),
-        CatchField.nav(
-          copy: catchFieldCopy(l),
+        CatchLinkRow(
           key: const ValueKey('practice.openRuntime'),
           title: l.eventAssistanceRuntimeTitle,
-          body: l.eventAssistanceRuntimeCustomize,
+          support: l.eventAssistanceRuntimeCustomize,
           onTap: () => open(null),
         ),
-        CatchField.nav(
-          copy: catchFieldCopy(l),
+        CatchLinkRow(
           key: const ValueKey('practice.openRule'),
           title: l.eventAssistanceLateJoinTitle,
-          body: l.eventAssistanceLateJoinEntryBody,
+          support: l.eventAssistanceLateJoinEntryBody,
           onTap: () => open('event:whole'),
         ),
-        if (review.groups.length > 1)
-          CatchField.control(
-            copy: catchFieldCopy(l),
-            title: l.eventAssistanceLateJoinGroupOverrides,
-            contractExemption:
-                'Navigation to a group from the current practice projection; a separate account-bound review authorizes any save.',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchText(
-                  l.eventAssistanceLateJoinChooseScope,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                for (final group in review.groups.values.where(
-                  (g) => g.id != 'event:whole',
-                ))
-                  CatchField.nav(
-                    copy: catchFieldCopy(l),
-                    title: group.label,
-                    onTap: () => open(group.id),
-                  ),
-              ],
+        for (final group in review.groups.values)
+          if (group.id != 'event:whole')
+            CatchLinkRow(
+              key: ValueKey('practice.group.${group.id}'),
+              title: group.label,
+              support: l.eventAssistanceLateJoinGroupOverrides,
+              onTap: () => open(group.id),
             ),
-          ),
       ],
     );
   }

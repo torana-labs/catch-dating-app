@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Keeps our own words out of what people read (docs/ui_rules.md, R12). The list
 // is plain_words.json beside this file. Each word has the number of messages
-// that still use it. More fails; fewer is fine and only prints a line, so a
+// that still use it, in app_en.arb and in what people see of
+// copy/structured_domain_copy_en.json. More fails; fewer is fine and only prints a line, so a
 // change that removes one stays free to land.
 //   node tool/copy/check_plain_words.mjs           check
 //   node tool/copy/check_plain_words.mjs --list    also show every message left
@@ -13,7 +14,19 @@ import {pathToFileURL} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 
 const arbRelativePath = "packages/l10n/lib/app_en.arb";
+const structuredRelativePath = "copy/structured_domain_copy_en.json";
 const listRelativePath = "tool/copy/plain_words.json";
+
+/** Notes in the structured copy for whoever builds an event's format. No screen shows them. */
+const neverShown =
+  /\.(?:attendeePromise|antiPatterns|iterationQuestions|wiringNotes|setupSteps|riskControls|rationale|label|description|target)\.\d+$|^eventSuccess(?:Layer|SocialIntensity|Stage)/u;
+
+/** The structured copy that people see, by its key. */
+export function structuredMessages({constants, messages}) {
+  return Object.fromEntries(Object.entries({...constants, ...messages})
+    .filter(([key]) => key.startsWith("coach.") || key.startsWith("eventPolicy") || !neverShown.test(key))
+    .map(([key, {value}]) => [key, value]));
+}
 
 /** The words of a message, without its {placeholders} and the names of its plural and select cases. */
 export function readableText(message) {
@@ -74,7 +87,8 @@ function main(args) {
   if (unknown.length > 0) throw new Error(`Unknown option: ${unknown.join(", ")}`);
   const listPath = fromRepo(listRelativePath);
   const list = JSON.parse(fs.readFileSync(listPath, "utf8"));
-  const messages = JSON.parse(fs.readFileSync(fromRepo(arbRelativePath), "utf8"));
+  const read = (file) => JSON.parse(fs.readFileSync(fromRepo(file), "utf8"));
+  const messages = {...read(arbRelativePath), ...structuredMessages(read(structuredRelativePath))};
   const found = findPlainWords({messages, words: list.words});
   if (args.includes("--list")) {
     for (const {word, keys} of found) {
