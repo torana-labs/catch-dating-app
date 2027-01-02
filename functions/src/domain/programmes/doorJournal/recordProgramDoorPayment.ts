@@ -35,8 +35,9 @@ const defaultDeps: ProgramDoorPaymentDeps = {
  * Records cash or a transfer taken from a guest at a program function's
  * door. Anyone who may check guests in at that function may record it, for
  * a guest on that function's list, which is every guest of the programme where
- * everyone is invited; a walk-in joins the list when they are checked in. A function cancelled before an offline device sent the entry
- * still takes it: the money changed hands either way.
+ * everyone is invited; a walk-in joins the list when they are checked in. A
+ * function cancelled before an offline device sent the entry still takes it:
+ * the money changed hands either way.
  */
 export function programDoorPaymentSpec(
   deps: ProgramDoorPaymentDeps = defaultDeps,
