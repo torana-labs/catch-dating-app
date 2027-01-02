@@ -233,11 +233,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                       ),
                       secondary: CatchDockAction(
                         label: l10n.hostOrganizerPageDiscard,
-                        onPressed: dirty
-                            ? () {
-                                if (!saving) _discard();
-                              }
-                            : null,
+                        onPressed: dirty ? _discard : null,
                       ),
                     ),
             ),
