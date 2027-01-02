@@ -481,7 +481,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Creating an offer does not reserve a place.'),
+      find.text(
+        'Creating an offer does not reserve a place. '
+        'Write at least 3 characters.',
+      ),
       findsOneWidget,
     );
     expect(find.text('This event is full.'), findsOneWidget);
