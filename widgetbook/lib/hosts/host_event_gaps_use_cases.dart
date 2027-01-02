@@ -95,7 +95,6 @@ Widget hostEventShareBodyUseCase(BuildContext context) => HostEventShareBody(
   link: 'https://example.test/e/preview?invite=SEAFACE',
   inviteOnly: true,
   onCopy: widgetbookNoop,
-  onShare: widgetbookNoop,
   inviteLinks: _inviteLinks,
   newLabel: 'Book club',
   onNewLabel: (_) {},
