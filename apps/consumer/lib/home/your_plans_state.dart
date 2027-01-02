@@ -108,13 +108,6 @@ class YourPlansState {
   /// Null until the guest has been to something, or while that read fails.
   final YourPlansNightsOut? nightsOut;
 
-  /// The organizers behind the plans, for their names.
-  Set<String> get organizerIds => {
-    for (final event in booked) event.organizerId,
-    for (final event in saved) event.organizerId,
-    for (final event in history) event.organizerId,
-  };
-
   /// Nothing booked, saved or gone to.
   bool get isEmpty => booked.isEmpty && saved.isEmpty && history.isEmpty;
 
@@ -190,15 +183,18 @@ YourPlansState buildYourPlansState({
   final booked = _soonestFirst(
     [...signedUp, ...?attended].where((event) => !_over(event, now)),
   );
-  final bookedIds = {for (final event in signedUp) event.eventId};
+  final bookedIds = {
+    for (final event in [...signedUp, ...?attended]) event.eventId,
+  };
   final saved = _soonestFirst(
     savedCards.where(
       (event) =>
           event.startTime.isAfter(now) && !bookedIds.contains(event.eventId),
     ),
   );
-  final history = signedUp.where((event) => _over(event, now)).toList()
-    ..sort((a, b) => b.startTime.compareTo(a.startTime));
+  final history =
+      [...signedUp, ...?attended].where((event) => _over(event, now)).toList()
+        ..sort((a, b) => b.startTime.compareTo(a.startTime));
   final today = _day(now);
   final monday = today.subtract(Duration(days: today.weekday - 1));
   final plans = YourPlansState.ready(

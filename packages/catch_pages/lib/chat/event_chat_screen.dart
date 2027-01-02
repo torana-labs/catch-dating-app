@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
+import 'package:catch_pages/chat/clear_sent_text.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
@@ -126,14 +127,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     if (!mounted || ref.read(uidProvider).asData?.value != uid || !sent) {
       return;
     }
-    // What was sent leaves the box, or Send would post it again; what was
-    // written or chosen since stays.
-    final now = _draft.text.trim();
-    if (now == text) {
-      _draft.clear();
-    } else if (now.startsWith('$text ') || now.startsWith('$text\n')) {
-      _draft.text = now.substring(text.length).trimLeft();
-    }
+    clearSentText(_draft, text);
     setState(() {
       if (_replyId == reply) _replyId = null;
       // An announcement notifies everyone, so it is chosen for one message.

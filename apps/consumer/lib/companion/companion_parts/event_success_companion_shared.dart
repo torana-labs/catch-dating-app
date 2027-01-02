@@ -13,34 +13,23 @@ List<String> _paperExpectationItems({
   required AppLocalizations l10n,
   required Event event,
   required EventSuccessPlan plan,
-  required bool showSelfCheckIn,
-  required bool eventEnded,
+  required bool checkInClosed,
 }) {
-  if (eventEnded) {
-    return [
-      l10n.eventSuccessEventSuccessCompanionSharedLabelPostEventFollowUp,
-      l10n.eventSuccessEventSuccessCompanionSharedLabelConversationStartersStayPrivate,
-    ];
-  }
   return [
-    showSelfCheckIn
-        ? l10n.eventCompanionCheckInOnArrival
-        : l10n.eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup,
+    checkInClosed
+        ? l10n.companionCheckInClosedBody
+        : l10n.eventCompanionCheckInOnArrival,
+    if (plan.hasModule(EventSuccessModuleCatalog.microPods.id))
+      l10n.eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup,
     if (plan.hasModule(EventSuccessModuleCatalog.guidedRotations.id))
       l10n.eventSuccessEventSuccessCompanionSharedLabelTimedPartnerRotationsAs
-    else
+    else if (plan.hasModule(EventSuccessModuleCatalog.contextualOpeners.id) ||
+        plan.hasModule(EventSuccessModuleCatalog.socialMissions.id))
       l10n.eventSuccessEventSuccessCompanionSharedLabelConversationCuesAppearWhen,
-    if (plan.hasModule(EventSuccessModuleCatalog.liveReveal.id))
-      l10n.eventSuccessEventSuccessCompanionSharedLabelOneSynchronizedRevealEvery
-    else
-      l10n.eventSuccessEventSuccessCompanionSharedLabelYourGuideStaysPrivate,
+    plan.hasModule(EventSuccessModuleCatalog.liveReveal.id)
+        ? l10n.eventSuccessEventSuccessCompanionSharedLabelOneSynchronizedRevealEvery
+        : l10n.eventSuccessEventSuccessCompanionSharedLabelYourGuideStaysPrivate,
   ];
-}
-
-String _paperTicketTime(Event event) {
-  final day = AppTimeFormatters.shortWeekday(event.localStartTime);
-  final time = AppTimeFormatters.time(event.localStartTime);
-  return '$day, $time';
 }
 
 /// The spotlight colour for the event's format.

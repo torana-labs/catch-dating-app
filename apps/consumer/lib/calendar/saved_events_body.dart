@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -19,15 +20,11 @@ class SavedEventsBody extends StatelessWidget {
     required this.data,
     required this.onOpenEvent,
     required this.onFindEvents,
-    this.organizerNames = const <String, String>{},
   });
 
   final CatchData<SavedEventsListState> data;
   final ValueChanged<GuestEventCard> onOpenEvent;
   final VoidCallback onFindEvents;
-
-  /// Organizer names by id; a missing name leaves the card on its place.
-  final Map<String, String> organizerNames;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +51,7 @@ class SavedEventsBody extends StatelessWidget {
       },
       sample: SavedEventsListState.sample,
       sectionsBuilder: (saves) {
-        // Every save as a card: when, what, who and where, and the price. On a
+        // Every save as a card: when, what and where, and the price. On a
         // phone the next save is a cover; everything else is compact.
         final next = saves.next;
         final cards = <String, CatchEventCard>{
@@ -67,15 +64,8 @@ class SavedEventsBody extends StatelessWidget {
               title: event.title,
               format: catchFormatForActivity(event.activityKind),
               formatLabel: event.eventFormat.label,
-              when:
-                  '${EventFormatters.shortWeekday(event.localStartTime)} '
-                  '${event.localStartTime.day} '
-                  '${EventFormatters.shortMonth(event.localStartTime)} · '
-                  '${EventFormatters.time(event.localStartTime)}',
-              place: [
-                ?organizerNames[event.organizerId],
-                if (event.locationName.isNotEmpty) event.locationName,
-              ].join(' · '),
+              when: AppTimeFormatters.weekdayDayMonthTime(event.localStartTime),
+              place: event.locationName,
               // What a night that is over cost no longer helps anyone.
               price: event.startTime.isBefore(saves.now)
                   ? null

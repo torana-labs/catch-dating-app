@@ -253,7 +253,6 @@ void main() {
         tester,
         viewModel: _viewModel(signedUp: [second, first]),
         actions: actions,
-        organizerNames: const {'club-1': 'Lantern Lane Social'},
       );
 
       final row = find.byKey(
@@ -261,7 +260,10 @@ void main() {
       );
       final indexRow = tester.widget<CatchEventRow>(row);
       expect(indexRow.title, 'Courtyard board games');
-      expect(indexRow.support, contains('Lantern Lane Social'));
+      expect(
+        indexRow.support,
+        '6:30 PM · ${guestEventCardOf(second).locationName}',
+      );
       expect(indexRow.date.date, '15');
 
       await tester.tap(row);
@@ -293,7 +295,7 @@ void main() {
         const ValueKey<String>('dashboard-home-review-attended'),
       );
       expect(
-        find.text('Stay in touch from Harbour supper club?'),
+        find.text('Stay in touch after Harbour supper club?'),
         findsOneWidget,
       );
       expect(find.textContaining('22 hours left'), findsOneWidget);
@@ -426,7 +428,7 @@ void main() {
       expect(find.byKey(DashboardHomeBody.actionKey('explore')), findsNothing);
     });
 
-    testWidgets('lists followed organisers events with how full they are', (
+    testWidgets('lists followed organisers events with their time and price', (
       tester,
     ) async {
       final actions = _RecordingActions();
@@ -448,18 +450,12 @@ void main() {
 
       final open = tester.widget<CatchEventRow>(openRow);
       expect(open.title, 'Rooftop sketch walk');
+      expect(open.status, 'Free');
       expect(
-        tester
-            .widget<Text>(
-              find.descendant(of: openRow, matching: find.text('8 left')),
-            )
-            .style
-            ?.color,
-        CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
+        open.support,
+        startsWith(EventFormatters.time(nearEvent.startTime)),
       );
-      expect(open.support, contains('Free'));
-      expect(open.meter?.value, 4);
-      expect(open.meter?.max, 12);
+      expect(open.meter, isNull);
 
       final full = tester.widget<CatchEventRow>(fullRow);
       expect(

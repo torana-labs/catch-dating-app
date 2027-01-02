@@ -8,7 +8,6 @@ import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -87,6 +86,18 @@ void main() {
       );
       expect(plans.booked.map((event) => event.eventId), ['there', 'late']);
       expect(plans.history, isEmpty);
+    });
+
+    test('an event the guest was checked in to is theirs, not a save', () {
+      final plans = buildYourPlansState(
+        signedUp: const [],
+        savedCards: guestEventCardsOf([run]),
+        attended: guestEventCardsOf([run, gone]),
+        now: _now,
+      );
+      expect(plans.booked.map((event) => event.eventId), ['run']);
+      expect(plans.saved, isEmpty);
+      expect(plans.history.map((event) => event.eventId), ['gone']);
     });
 
     test('lets a day gone by be picked only when it holds a booking', () {
@@ -419,11 +430,6 @@ Future<void> _pumpCalendar(
         watchAttendedEventCardsProvider(
           'runner-1',
         ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-        organizerNameLookupProvider(
-          OrganizerNameLookupQuery([
-            for (final event in [...signedUp, ...saved]) event.organizerId,
-          ]),
-        ).overrideWithValue(const AsyncData(<String, String>{})),
       ],
       child: screen is MaterialApp
           ? screen

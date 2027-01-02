@@ -2287,7 +2287,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
-  "dashboardHomeStayInTouchTitle": "Stay in touch from {eventName}?",
+  "dashboardHomeStayInTouchTitle": "Stay in touch after {eventName}?",
   "@dashboardHomeStayInTouchTitle": {
     "description": "Home prompt after an event while the guest can still pick people to see again.",
     "placeholders": {
@@ -2373,25 +2373,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
-  "dashboardHomePlacesLeft": "{count, plural, =1{1 left} other{{count} left}}",
-  "@dashboardHomePlacesLeft": {
-    "description": "Status of an event with places left on Home.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.home"
-  },
-  "dashboardHomeBooked": "Booked",
-  "@dashboardHomeBooked": {
-    "description": "Label of the booked meter and figure on Home events.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.home"
-  },
   "dashboardHomeNothingBookedTitle": "Nothing booked yet",
   "@dashboardHomeNothingBookedTitle": {
     "description": "Home empty state title before the guest's first booking.",
@@ -2402,13 +2383,6 @@
   "dashboardHomeNothingBookedBody": "Book something and it shows up here, with the rest of your week.",
   "@dashboardHomeNothingBookedBody": {
     "description": "Home empty state message before the guest's first booking.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.home"
-  },
-  "dashboardHomeFindSomething": "Find something to do",
-  "@dashboardHomeFindSomething": {
-    "description": "Home empty state button that opens Explore.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
@@ -2553,13 +2527,15 @@
     "x-owner": "product",
     "x-surface": "dashboard.activity"
   },
-  "dashboardActivitySectionMessageSignInAndBook": "Sign in to see your bookings and reminders here.",
+  "dashboardActivitySectionMessageSignInAndBook": "Your bookings and reminders show up here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.activity"
   },
+  "dashboardActivitySignInTitle": "Sign in to see your notifications",
+  "@dashboardActivitySignInTitle": {"description": "Notifications, signed out: title above the Sign in button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
@@ -3262,7 +3238,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageOfferBody": "It’s yours until {time}. After that it goes to the next person.",
+  "eventPageOfferBody": "It’s yours until {time}.",
   "@eventPageOfferBody": {
     "description": "Event page status line: how long an offered place is held.",
     "placeholders": {
@@ -3295,7 +3271,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageWaitlistedInOrder": "Places open in order. We’ll message you when one is yours.",
+  "eventPageWaitlistedInOrder": "If a place opens, you may get it. We’ll message you.",
   "@eventPageWaitlistedInOrder": {
     "description": "Event page status line for a waitlist that offers places in order.",
     "x-audience": "shared",
@@ -3518,7 +3494,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventTicketCodeLabel": "Ticket code",
+  "eventTicketCodeLabel": "Your ticket code",
   "@eventTicketCodeLabel": {
     "description": "Ticket screen: what a screen reader calls the ticket's QR code.",
     "x-audience": "consumer",
@@ -3683,7 +3659,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageGoingNote": "After the event, stay in touch with anyone who went.",
+  "eventPageGoingNote": "For a day after the event, you can pick people you’d like to see again.",
   "@eventPageGoingNote": {
     "description": "Event page line under how many are going.",
     "x-audience": "shared",
@@ -6957,6 +6933,14 @@
   "@companionCheckInBody": {"description": "Event guide of an event without one, while check-in is open: how to check in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "companionCheckedInBody": "There’s no guide for this event.",
   "@companionCheckedInBody": {"description": "Event guide of an event without one, once the guest is checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionCheckInClosed": "Check-in on your phone has closed",
+  "@companionCheckInClosed": {"description": "Guide: title when the event is on and the guest was not checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionCheckInClosedBody": "Ask the host to check you in when you get there.",
+  "@companionCheckInClosedBody": {"description": "Guide: what to do once check-in on the phone has closed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionCanceledBody": "See the event for what happens to your booking.",
+  "@companionCanceledBody": {"description": "Guide: under This event is canceled, above a button that opens the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionOverBody": "You weren’t checked in. If you were there, tell the host.",
+  "@companionOverBody": {"description": "Guide: under This event has ended, for a booked guest who was never checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "companionGuideFailed": "Your event guide didn’t load",
   "@companionGuideFailed": {"description": "Title when the event guide failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionTicketCodeFailed": "We couldn’t load your entry code",
@@ -7115,7 +7099,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish": "The host shares the groups once everyone is checked in.",
+  "eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish": "The host shares the groups once people have arrived.",
   "@eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
     "x-audience": "consumer",
@@ -7161,8 +7145,6 @@
   "@eventSuccessCompanionDoublesOpponent": {"description": "Fallback name for a doubles opponent whose profile is not loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation.companion_parts"},
   "eventSuccessCompanionPromptSkip": "Skip",
   "@eventSuccessCompanionPromptSkip": {"description": "Button that puts a live prompt away for this step.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation.companion_parts"},
-  "eventSuccessCompanionPromptSkipNote": "You can skip any prompt.",
-  "@eventSuccessCompanionPromptSkipNote": {"description": "Note beside the Skip button on every live prompt.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation.companion_parts"},
   "eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr": "Scan the host’s code",
   "@eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
@@ -7233,34 +7215,6 @@
       "padLeft": {},
       "totalSteps": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedTextYourTicketToday": "Your ticket",
-  "@eventSuccessEventSuccessCompanionSharedTextYourTicketToday": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelWhen": "When",
-  "@eventSuccessEventSuccessCompanionSharedLabelWhen": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelWhere": "Where",
-  "@eventSuccessEventSuccessCompanionSharedLabelWhere": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelEntry": "Entry",
-  "@eventSuccessEventSuccessCompanionSharedLabelEntry": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
@@ -7980,17 +7934,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_framework_error_view"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft": "Admit one · {padLeft} of {capacity} booked",
-  "@eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "placeholders": {
-      "padLeft": {},
-      "capacity": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
   "eventSuccessEventSuccessCompanionWingmanTextThisAttendee": "this guest",
   "@eventSuccessEventSuccessCompanionWingmanTextThisAttendee": {
@@ -8977,7 +8920,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway": "Put your phone away for this part. We’ll stay quiet until the next stop or the end.",
+  "eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway": "Put your phone away for this part. The guide waits until it’s over.",
   "@eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (body) while the event keeps guest phones away.",
     "x-audience": "consumer",
@@ -9166,7 +9109,7 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event who matches your filters.",
+  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "There’s nobody else from this event who matches your filters.",
   "@swipesSwipeEmptyContentMessageJoinMoreEventsTo": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
@@ -9331,7 +9274,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "When a place opens, it goes to the next person in line who can take it.",
+  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "If a place opens, you may get it. We’ll message you.",
   "@eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (detail).",
     "x-audience": "consumer",
@@ -9392,20 +9335,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.organizer.team_screen"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelPostEventFollowUp": "You can pick people to stay in touch with once it’s confirmed that you came.",
-  "@eventSuccessEventSuccessCompanionSharedLabelPostEventFollowUp": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedLabelConversationStartersStayPrivate": "Only you see the conversation ideas.",
-  "@eventSuccessEventSuccessCompanionSharedLabelConversationStartersStayPrivate": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
   "eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup": "The host may put you in a small group to start.",
   "@eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup": {
@@ -10114,13 +10043,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionSharedVisiblecopyFree": "Free",
-  "@eventSuccessEventSuccessCompanionSharedVisiblecopyFree": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
   "eventSuccessEventSuccessCompanionSharedVisiblecopyPersonHereSoFar": "person here so far",
   "@eventSuccessEventSuccessCompanionSharedVisiblecopyPersonHereSoFar": {
@@ -21163,8 +21085,6 @@
   "@hostsOperationalRosterPlacesFewer": {"description": "Screen-reader label for the walk-in places stepper decrease button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "hostsOperationalRosterPlacesMore": "One more place",
   "@hostsOperationalRosterPlacesMore": {"description": "Screen-reader label for the walk-in places stepper increase button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
-  "eventTicketCodeQrLabel": "Your ticket code",
-  "@eventTicketCodeQrLabel": {"description": "Screen-reader label for the guest ticket QR.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "hostEventsRowMetaCame": "{time} · {came} of {booked} came",
   "@hostEventsRowMetaCame": {"description": "Events past row meta: how many of the booked checked in.", "placeholders": {"time": {}, "came": {"type": "int"}, "booked": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRowMetaCameAll": "{time} · {came} came",
@@ -25699,7 +25619,7 @@
   "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "chatsProfileAction": "Profile",
   "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
-  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{Both played pickleball} padel{Both played padel} tennis{Both played tennis} badminton{Both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met through yoga} strengthTraining{Met through strength} pubQuiz{Met at pub quiz} barCrawl{Met on bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
+  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{Both played pickleball} padel{Both played padel} tennis{Both played tennis} badminton{Both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met at yoga} strengthTraining{Met at strength training} pubQuiz{Met at a pub quiz} barCrawl{Met on a bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
   "@chatContextMet": {
     "description": "First line of a one-to-one chat and the shared chat picture: how the two people know each other. The event itself is named in the top bar.",
     "placeholders": {

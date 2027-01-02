@@ -4,14 +4,10 @@ import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
-import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
-import 'package:catch_test_support/organizers_test_helpers.dart'
-    as organizer_test;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,12 +60,6 @@ void main() {
       ]);
       expect(state.next?.eventId, 'next-upcoming');
       expect(state.later.map((event) => event.eventId), ['later-upcoming']);
-      expect(state.organizerIds, [
-        nextUpcoming.organizerId,
-        laterUpcoming.organizerId,
-        recentPast.organizerId,
-        olderPast.organizerId,
-      ]);
     });
   });
 
@@ -142,7 +132,6 @@ void main() {
       expect(find.text('1 event'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       expect(find.text('Gone by'), findsAtLeastNWidgets(1));
-      expect(find.textContaining('Stride Social'), findsNWidgets(2));
       expect(find.text('Nobody sees what you save.'), findsOneWidget);
       expect(
         tester.getTopLeft(find.textContaining('Future Park')).dy,
@@ -239,23 +228,9 @@ Future<void> _pumpSavedEvents(
     ProviderScope(
       overrides: [
         uidProvider.overrideWithValue(uid),
-        organizersRepositoryProvider.overrideWith(
-          (ref) =>
-              organizer_test.FakeOrganizersRepository()
-                ..organizersById['club-1'] = buildOrganizer(),
-        ),
         watchSavedEventCardsProvider(
           'runner-1',
         ).overrideWithValue(AsyncData(guestEventCardsOf(savedEvents))),
-        organizerNameLookupProvider(
-          OrganizerNameLookupQuery(
-            savedEvents.map((event) => event.organizerId),
-          ),
-        ).overrideWithValue(
-          AsyncData({
-            for (final event in savedEvents) event.organizerId: 'Stride Social',
-          }),
-        ),
       ],
       child: wrapped,
     ),

@@ -270,7 +270,7 @@ void main() {
         find.byKey(DashboardHomeBody.actionKey('findEvent')),
         findsOneWidget,
       );
-      expect(find.text('Find something to do'), findsOneWidget);
+      expect(find.text('Find events'), findsOneWidget);
       // With nothing booked there are no plans to open.
       expect(find.text('Your plans'), findsNothing);
     });
@@ -295,7 +295,7 @@ void main() {
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
       expect(find.text('Let’s find your first event'), findsWidgets);
-      expect(find.text('Find something to do'), findsOneWidget);
+      expect(find.text('Find events'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('dashboard-home-activity')),
         findsNothing,

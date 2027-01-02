@@ -5,7 +5,6 @@ import 'package:catch_consumer_app/home/your_plans_controller.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -58,7 +57,6 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
     final uid = uidState.value;
 
     final CatchData<YourPlansState> data;
-    var organizerNames = const <String, String>{};
     if (uidState.hasError) {
       data = catchDataFailed(
         context,
@@ -84,18 +82,6 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
       final state = ref.watch(
         yourPlansStateProvider(uid: uid, now: widget.now),
       );
-      final organizerIds = state.organizerIds;
-      if (organizerIds.isNotEmpty) {
-        organizerNames =
-            catchAsyncStateFromAsyncValue(
-              ref.watch(
-                organizerNameLookupProvider(
-                  OrganizerNameLookupQuery(organizerIds),
-                ),
-              ),
-            ).value ??
-            organizerNames;
-      }
       data = switch (state.status) {
         YourPlansStatus.loading => const CatchData.loading(),
         YourPlansStatus.error => catchDataFailed(
@@ -141,7 +127,6 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
           onMonthViewChanged: (month) => setState(() => _monthView = month),
           month: _month,
           onMonthChanged: (month) => setState(() => _month = month),
-          organizerNames: organizerNames,
           onSelectDay: (day) => setState(() {
             _selectedDay = _selectedDay == day ? null : day;
             _month = null;

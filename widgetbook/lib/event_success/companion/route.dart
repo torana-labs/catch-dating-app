@@ -8,6 +8,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_live/data/event_success_companion_clock.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -170,6 +171,9 @@ class _CompanionRouteScope extends StatelessWidget {
         ),
         watchEventSuccessPlanProvider(event.id).overrideWith(
           (ref) => planStream ?? Stream<EventSuccessPlan?>.value(plan),
+        ),
+        appClockProvider.overrideWithValue(
+          AppClock.custom(() => EventSuccessCompanionFixtures.now),
         ),
         eventSuccessCompanionClockProvider.overrideWith(
           (ref) => Stream<DateTime>.value(EventSuccessCompanionFixtures.now),

@@ -44,7 +44,9 @@ class CompanionUnavailableState extends StatelessWidget {
                 EventSuccessCompanionRouteReason.eventNotFound =>
                   CatchIcons.noResults,
                 EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
-                EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
+                EventSuccessCompanionRouteReason.noBooking ||
+                EventSuccessCompanionRouteReason.canceled => CatchIcons.ticket,
+                EventSuccessCompanionRouteReason.over ||
                 EventSuccessCompanionRouteReason.notReady => CatchIcons.time,
                 EventSuccessCompanionRouteReason.checkIn => CatchIcons.scanQr,
               },
@@ -77,6 +79,8 @@ class CompanionUnavailableState extends StatelessWidget {
                     EventSuccessCompanionRouteReason.signedOut =>
                       l10n.coreAppErrorMessageVisiblecopySignIn,
                     EventSuccessCompanionRouteReason.noBooking ||
+                    EventSuccessCompanionRouteReason.canceled ||
+                    EventSuccessCompanionRouteReason.over ||
                     EventSuccessCompanionRouteReason.notReady ||
                     EventSuccessCompanionRouteReason.checkIn =>
                       l10n.companionSeeEvent,

@@ -26,7 +26,6 @@ class YourPlansBody extends StatelessWidget {
     required this.onAllSaved,
     this.onExplore,
     this.selectedDay,
-    this.organizerNames = const <String, String>{},
     this.monthView = false,
     this.onMonthViewChanged,
     this.month,
@@ -44,7 +43,6 @@ class YourPlansBody extends StatelessWidget {
   /// Opens Explore from the empty plans; null leaves the empty state without
   /// a button.
   final VoidCallback? onExplore;
-  final Map<String, String> organizerNames;
 
   /// Whether the whole month shows in place of the two-week strip.
   final bool monthView;
@@ -77,7 +75,7 @@ class YourPlansBody extends StatelessWidget {
               if (onExplore case final onExplore?)
                 CatchButton(
                   key: const ValueKey<String>('your-plans-explore'),
-                  label: l10n.dashboardHomeFindSomething,
+                  label: l10n.sharedActionFindEvents,
                   onPressed: onExplore,
                 ),
             ],
@@ -203,7 +201,7 @@ class YourPlansBody extends StatelessWidget {
         );
 
         // A booked or saved event: the date tile, the title, then the time and
-        // the organizer.
+        // the place.
         final rows = <List<Widget>>[
           for (final events in [booked, saved])
             [
@@ -218,9 +216,12 @@ class YourPlansBody extends StatelessWidget {
                   title: event.title,
                   support: [
                     EventFormatters.time(event.localStartTime),
-                    ?organizerNames[event.organizerId],
-                    if (event.isCancelled) l10n.dashboardPlansCancelled,
+                    if (event.locationName.isNotEmpty) event.locationName,
                   ].join(' · '),
+                  status: event.isCancelled
+                      ? l10n.dashboardPlansCancelled
+                      : null,
+                  statusTone: CatchIndexRowTone.danger,
                   onTap: () => onOpenEvent(event),
                 ),
             ],

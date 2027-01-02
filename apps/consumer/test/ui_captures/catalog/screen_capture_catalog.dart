@@ -88,7 +88,6 @@ import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -2001,18 +2000,11 @@ final _captureOrganizersRepository = organizer_test.FakeOrganizersRepository()
 List<Object> _calendarProviderOverrides({
   AsyncValue<List<Event>>? signedUpEvents,
   AsyncValue<List<Event>>? savedEvents,
-  AsyncValue<Map<String, String>>? organizerNames,
 }) {
   final effectiveSignedUpEvents =
       signedUpEvents ?? AsyncData<List<Event>>(_dashboardSignedUpEvents);
   final effectiveSavedEvents =
       savedEvents ?? AsyncData<List<Event>>(_dashboardSavedEvents);
-  final organizerNameQuery = OrganizerNameLookupQuery([
-    for (final event in _asyncDataList(effectiveSignedUpEvents))
-      event.organizerId,
-    for (final event in _asyncDataList(effectiveSavedEvents)) event.organizerId,
-  ]);
-
   return <Object>[
     uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
     watchSignedUpEventCardsProvider(
@@ -2021,59 +2013,20 @@ List<Object> _calendarProviderOverrides({
     watchSavedEventCardsProvider(
       captureViewerUid,
     ).overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
-    organizersRepositoryProvider.overrideWith(
-      (ref) => _captureOrganizersRepository,
-    ),
-    if (organizerNames != null)
-      organizerNameLookupProvider(
-        organizerNameQuery,
-      ).overrideWithValue(organizerNames),
   ];
-}
-
-List<T> _asyncDataList<T>(AsyncValue<List<T>> value) {
-  return switch (value) {
-    AsyncData<List<T>>(:final value) => value,
-    _ => <T>[],
-  };
 }
 
 List<Object> _savedEventsProviderOverrides({
   AsyncValue<List<Event>>? savedEvents,
-  AsyncValue<Map<String, String>>? organizerNames,
 }) {
   final effectiveSavedEvents =
       savedEvents ?? AsyncData<List<Event>>(_dashboardSavedEvents);
-  final events = _asyncDataList(effectiveSavedEvents);
-  final organizerNameQuery = OrganizerNameLookupQuery(
-    events.map((event) => event.organizerId),
-  );
-
   return <Object>[
     uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
     watchSavedEventCardsProvider(
       captureViewerUid,
     ).overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
-    organizersRepositoryProvider.overrideWith(
-      (ref) => _captureOrganizersRepository,
-    ),
-    if (events.isNotEmpty)
-      organizerNameLookupProvider(organizerNameQuery).overrideWithValue(
-        organizerNames ??
-            AsyncData<Map<String, String>>(_organizerNamesForEvents(events)),
-      ),
   ];
-}
-
-Map<String, String> _organizerNamesForEvents(List<Event> events) {
-  return <String, String>{
-    for (final event in events)
-      event.organizerId:
-          _captureOrganizersRepository
-              .organizersById[event.organizerId]
-              ?.name ??
-          event.organizerId,
-  };
 }
 
 final _organizerDetailOrganizer = captureFixtures.captureOrganizer(
@@ -3478,6 +3431,7 @@ List<Object> _eventSuccessCompanionRouteProviderOverrides({
     ).overrideWithValue(
       planValue ?? AsyncData<EventSuccessPlan?>(_eventSuccessCompanionPlan),
     ),
+    appClockProvider.overrideWithValue(AppClock.custom(() => _captureNow)),
     eventSuccessCompanionClockProvider.overrideWithValue(
       AsyncData<DateTime>(_captureNow),
     ),
@@ -5813,7 +5767,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => EventJoinedCelebrationScreen(
       event: _eventDetailEvent,
       organizerName: 'Bandra Dawn Club',
-      guestName: 'Rohan',
       onViewEvent: () {},
       onBackHome: () {},
       onAddToCalendar: () {},
@@ -6612,27 +6565,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => CalendarScreen(referenceNow: _captureNow),
   ),
   ScreenCaptureEntry(
-    id: 'calendar_club_names_loading',
-    routeIds: const <String>['calendarScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _calendarProviderOverrides(
-      organizerNames: const AsyncLoading<Map<String, String>>(),
-    ),
-    builder: (context) => CalendarScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
-    id: 'calendar_club_names_error',
-    routeIds: const <String>['calendarScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _calendarProviderOverrides(
-      organizerNames: AsyncError<Map<String, String>>(
-        StateError('Capture Calendar club names failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => CalendarScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
     id: 'calendar_expanded_month',
     routeIds: const <String>['calendarScreen'],
     device: CaptureDevice.reviewTall,
@@ -6707,27 +6639,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _savedEventsProviderOverrides(
       savedEvents: const AsyncData<List<Event>>([]),
-    ),
-    builder: (context) => SavedEventsScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
-    id: 'saved_events_club_names_loading',
-    routeIds: const <String>['savedEventsScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _savedEventsProviderOverrides(
-      organizerNames: const AsyncLoading<Map<String, String>>(),
-    ),
-    builder: (context) => SavedEventsScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
-    id: 'saved_events_club_names_error',
-    routeIds: const <String>['savedEventsScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _savedEventsProviderOverrides(
-      organizerNames: AsyncError<Map<String, String>>(
-        StateError('Capture Saved Events club names failed'),
-        StackTrace.empty,
-      ),
     ),
     builder: (context) => SavedEventsScreen(referenceNow: _captureNow),
   ),

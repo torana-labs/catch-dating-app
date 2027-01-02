@@ -215,6 +215,11 @@ void main() {
       await tester.pump();
 
       expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+
+      // The next try says nothing about the last one.
+      await tester.tap(find.text('Join event'));
+      await tester.pump();
+      expect(find.text('Something went wrong. Try again.'), findsNothing);
     });
 
     testWidgets('disables paid bookings when the platform is unsupported', (

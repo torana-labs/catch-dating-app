@@ -39,6 +39,7 @@ class EventSuccessMomentPresentation {
     required bool attended,
     required bool showSelfCheckIn,
     required bool eventEnded,
+    bool checkInClosed = false,
   }) {
     final step = moment.activeStep;
     final choreography = eventSuccessMomentPresentationFor(moment.kind.name);
@@ -163,13 +164,16 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.guideComplete,
       ),
       EventSuccessAttendeeMomentKind.none => EventSuccessMomentPresentation(
-        headline: _heroOrientationLine(
-          attended: attended,
-          showSelfCheckIn: showSelfCheckIn,
-          eventEnded: eventEnded,
-        ),
-        body: l10n
-            .eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsRunning,
+        headline: checkInClosed
+            ? l10n.companionCheckInClosed
+            : _heroOrientationLine(
+                attended: attended,
+                showSelfCheckIn: showSelfCheckIn,
+                eventEnded: eventEnded,
+              ),
+        body: checkInClosed
+            ? l10n.companionCheckInClosedBody
+            : l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsRunning,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCatchOnlyShowsThe,
         choreography: choreography,

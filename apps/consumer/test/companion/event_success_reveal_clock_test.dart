@@ -10,7 +10,7 @@ void main() {
   ) async {
     var builds = 0;
     Future<void> mount(bool enabled) => tester.pumpWidget(
-      _ClockHarness(enabled: enabled, onBuild: (_) => builds++),
+      _ClockHarness(enabled: enabled, onBuild: () => builds++),
     );
 
     await mount(false);
@@ -45,7 +45,7 @@ void main() {
     (tester) async {
       var builds = 0;
       Future<void> mount() => tester.pumpWidget(
-        _ClockHarness(enabled: true, onBuild: (_) => builds++),
+        _ClockHarness(enabled: true, onBuild: () => builds++),
       );
       final halfTick = CatchMotion.liveRevealClockTick ~/ 2;
       await mount();
@@ -67,7 +67,7 @@ class _ClockHarness extends StatefulWidget {
   const _ClockHarness({required this.enabled, required this.onBuild});
 
   final bool enabled;
-  final ValueChanged<DateTime> onBuild;
+  final VoidCallback onBuild;
 
   @override
   State<_ClockHarness> createState() => _ClockHarnessState();
@@ -80,7 +80,7 @@ class _ClockHarnessState extends State<_ClockHarness>
 
   @override
   Widget build(BuildContext context) {
-    widget.onBuild(revealClockNow);
+    widget.onBuild();
     return const SizedBox.shrink();
   }
 }

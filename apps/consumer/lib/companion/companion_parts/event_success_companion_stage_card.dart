@@ -1,39 +1,8 @@
 part of '../event_success_companion_screen.dart';
 
-// The live step's prompt, conversation cue and cue cards, with the skip
-// every prompt offers and the section header above them.
+// The conversation cues and the first messages a guest can copy.
 
-/// Every prompt can be skipped. Skipping records nothing: it only puts the
-/// prompt away for this step.
-class CompanionPromptSkipRow extends StatelessWidget {
-  const CompanionPromptSkipRow({super.key, required this.onSkip});
-
-  final VoidCallback onSkip;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      align: CatchStackAlign.center,
-      children: [
-        Expanded(
-          child: CatchText(
-            context.l10n.eventSuccessCompanionPromptSkipNote,
-            tone: CatchTextTone.secondary,
-          ),
-        ),
-        CatchButton(
-          key: const ValueKey('companionPromptSkip'),
-          label: context.l10n.eventSuccessCompanionPromptSkip,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onSkip,
-        ),
-      ],
-    );
-  }
-}
-
-class StageConversationCueCard extends StatefulWidget {
+class StageConversationCueCard extends StatelessWidget {
   const StageConversationCueCard({
     super.key,
     required this.title,
@@ -46,37 +15,16 @@ class StageConversationCueCard extends StatefulWidget {
   final List<EventSuccessConversationCue> cues;
 
   @override
-  State<StageConversationCueCard> createState() =>
-      _StageConversationCueCardState();
-}
-
-class _StageConversationCueCardState extends State<StageConversationCueCard> {
-  bool _skipped = false;
-
-  @override
-  void didUpdateWidget(covariant StageConversationCueCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.title != widget.title ||
-        oldWidget.cues.firstOrNull?.moment != widget.cues.firstOrNull?.moment) {
-      _skipped = false;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final cues = widget.cues;
-    final title = widget.title;
-    final subtitle = widget.subtitle;
-    if (cues.isEmpty || _skipped) return const SizedBox.shrink();
+    if (cues.isEmpty) return const SizedBox.shrink();
 
     return CompanionStageSurface(
       child: CatchStack(
         children: [
           CatchText(title, variant: CatchTextVariant.displaySm),
-          if (subtitle != null)
+          if (subtitle case final subtitle?)
             CatchText(subtitle, tone: CatchTextTone.secondary),
           for (final cue in cues.take(3)) StageCueCard(cue: cue),
-          CompanionPromptSkipRow(onSkip: () => setState(() => _skipped = true)),
         ],
       ),
     );

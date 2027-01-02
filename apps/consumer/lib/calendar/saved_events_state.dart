@@ -56,7 +56,4 @@ class SavedEventsListState {
 
   /// Every save, upcoming then past.
   List<GuestEventCard> get orderedEvents => [...upcoming, ...past];
-
-  Iterable<String> get organizerIds =>
-      orderedEvents.map((event) => event.organizerId);
 }

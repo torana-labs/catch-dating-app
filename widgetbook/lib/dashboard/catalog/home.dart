@@ -114,7 +114,6 @@ Widget yourPlansBodyReview(BuildContext context) {
               onSelectDay: _ignore,
               onOpenEvent: _ignore,
               onAllSaved: () {},
-              organizerNames: _organizerNames,
             ),
           ),
         ),

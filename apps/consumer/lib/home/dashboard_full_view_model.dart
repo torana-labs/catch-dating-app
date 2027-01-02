@@ -30,10 +30,16 @@ const dashboardHomeWeekDays = 7;
 const dashboardHomeNearYouLimit = 6;
 const dashboardHomeFollowingLimit = 3;
 
-/// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
-/// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+/// The time for the pages that sort a guest's events by it: Home, You, Your
+/// plans and Saved. It moves on while they are open, so a day that passes and
+/// an event that ends are not left standing.
 @riverpod
-DateTime dashboardNow(Ref ref) => ref.watch(appClockProvider).now();
+DateTime dashboardNow(Ref ref) {
+  final clock = ref.watch(appClockProvider);
+  final tick = clock.timer(dashboardHomeClockTick, ref.invalidateSelf);
+  ref.onDispose(tick.cancel);
+  return clock.now();
+}
 
 enum DashboardSectionStatus { loading, error, data }
 
@@ -425,12 +431,16 @@ DashboardFullViewModel buildDashboardFullViewModel({
       : _latestUnreviewedAttendedEvent(
           attendedEventsSection.data!,
           reviewedEventIds: reviewedEventIds,
+          now: effectiveNow,
         );
   final arrivalAction = uid == null
       ? null
       : selectEventArrivalAction(signedUpEvents: going, now: effectiveNow);
 
-  final bookedEventIds = {for (final event in signedUpEvents) event.eventId};
+  final bookedEventIds = {
+    for (final event in [...signedUpEvents, ...?attendedEventsSection.data])
+      event.eventId,
+  };
   final following = DashboardSectionModel<List<Event>>.from(followingAsync);
   final followingEvents = following.data == null
       ? null
@@ -474,10 +484,17 @@ DashboardFullViewModel buildDashboardFullViewModel({
 GuestEventCard? _latestUnreviewedAttendedEvent(
   List<GuestEventCard> attendedEvents, {
   required Set<String> reviewedEventIds,
+  required DateTime now,
 }) {
   final unreviewedEvents =
       attendedEvents
-          .where((event) => !reviewedEventIds.contains(event.eventId))
+          // Checked in is not over: nobody rates a night they are still at.
+          .where(
+            (event) =>
+                !event.isCancelled &&
+                !(event.endTime ?? event.startTime).isAfter(now) &&
+                !reviewedEventIds.contains(event.eventId),
+          )
           .toList()
         ..sort(
           (a, b) =>

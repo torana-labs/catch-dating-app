@@ -19,6 +19,56 @@ import 'package:flutter_test/flutter_test.dart';
 final _l10n = AppLocalizationsEn();
 
 void main() {
+  group('a guest with no guide to follow is told so', () {
+    final event = buildEvent(id: 'event-companion-changes');
+    EventSuccessCompanionRouteReason? reason({
+      Event? changed,
+      EventParticipationStatus status = EventParticipationStatus.signedUp,
+      DateTime? now,
+    }) => EventSuccessCompanionRouteState.resolveCore(
+      l10n: _l10n,
+      eventState: CatchAsyncState<Event?>.data(changed ?? event),
+      initialEvent: null,
+      uidState: const CatchAsyncState<String?>.data('runner-1'),
+      profileState: CatchAsyncState<UserProfile?>.data(buildUser()),
+      participationState: CatchAsyncState<EventParticipation?>.data(
+        buildEventParticipation(event: event, uid: 'runner-1', status: status),
+      ),
+      planState: CatchAsyncState<EventSuccessPlan?>.data(
+        EventSuccessPlan.defaultForEvent(event, now: event.startTime),
+      ),
+      referenceNow: now ?? event.startTime,
+    ).message?.reason;
+
+    test('the host cancels the event', () {
+      expect(reason(), isNull);
+      expect(
+        reason(changed: event.copyWith(status: EventLifecycleStatus.cancelled)),
+        EventSuccessCompanionRouteReason.canceled,
+      );
+    });
+
+    test('the place is given up, or never was one', () {
+      for (final status in [
+        EventParticipationStatus.cancelled,
+        EventParticipationStatus.waitlisted,
+      ]) {
+        expect(
+          reason(status: status),
+          EventSuccessCompanionRouteReason.noBooking,
+        );
+      }
+    });
+
+    test('the event ends without them, not for one who came', () {
+      expect(reason(now: event.endTime), EventSuccessCompanionRouteReason.over);
+      expect(
+        reason(now: event.endTime, status: EventParticipationStatus.attended),
+        isNull,
+      );
+    });
+  });
+
   test('companion route state maps moment loading and retry intent', () {
     final event = buildEvent(id: 'event-companion-moment-state');
     final plan = EventSuccessPlan.defaultForEvent(event, now: event.startTime);

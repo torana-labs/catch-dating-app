@@ -17,6 +17,7 @@ import 'package:catch_live/data/event_success_companion_clock.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -102,6 +103,7 @@ void main() {
     EventProgression? progression,
     bool online = true,
     bool inTwo = false,
+    Stream<int>? steps,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 2400)
@@ -131,11 +133,16 @@ void main() {
               ),
             ),
           ),
-          watchEventSuccessPlanProvider(
-            event.id,
-          ).overrideWith((ref) => Stream.value(plan)),
+          watchEventSuccessPlanProvider(event.id).overrideWith((ref) async* {
+            yield plan;
+            if (steps == null) return;
+            yield* steps.map((step) => plan.copyWith(activeStepIndex: step));
+          }),
           eventSuccessRepositoryProvider.overrideWithValue(
             EventSuccessRepository(FakeFirebaseFirestore()),
+          ),
+          appClockProvider.overrideWithValue(
+            AppClock.custom(() => contestFixtureNow),
           ),
           eventSuccessCompanionClockProvider.overrideWith(
             (ref) => Stream.value(contestFixtureNow),
@@ -187,6 +194,20 @@ void main() {
     expect(contests.reported, [
       [11, 6],
     ]);
+  });
+
+  testWidgets('the host’s next step keeps a score that is half typed', (
+    tester,
+  ) async {
+    final steps = StreamController<int>();
+    addTearDown(steps.close);
+    await pump(tester, progression: pools, steps: steps.stream);
+    await tester.enterText(_score(0), '11');
+    for (final step in [1, 2, 3]) {
+      steps.add(step);
+      await pumpFeatureUi(tester);
+      expect(tester.widget<EditableText>(_score(0)).controller.text, '11');
+    }
   });
 
   testWidgets('a second match takes its score while the first is sent', (

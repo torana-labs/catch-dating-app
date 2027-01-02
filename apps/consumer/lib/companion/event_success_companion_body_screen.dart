@@ -25,6 +25,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.lateArrivalResolution,
     this.arrivalMission,
     this.now,
+    this.clock,
     this.compatibilityActionState =
         const CompatibilityQuestionnaireActionState(),
     this.firstHelloActionState = const FirstHelloActionState(),
@@ -71,6 +72,10 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final EventSuccessLateArrivalResolution? lateArrivalResolution;
   final EventSuccessArrivalMission? arrivalMission;
   final DateTime? now;
+
+  /// Reads the time between two builds, for the reveal's countdown. Without it
+  /// the countdown stands at [now].
+  final DateTime Function()? clock;
   final CompatibilityQuestionnaireActionState compatibilityActionState;
   final FirstHelloActionState firstHelloActionState;
   final SelfCheckInActionState selfCheckInActionState;
@@ -205,11 +210,7 @@ class _EventSuccessCompanionScreenState
           actionState: compatibilityActionState,
           onSaveAnswers: widget.onSaveCompatibilityAnswers,
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyQuestionnaire,
-        ),
+        momentKey: 'questionnaire',
       );
     }
     final skippable =
@@ -217,11 +218,13 @@ class _EventSuccessCompanionScreenState
         attendeeMoment.kind == EventSuccessAttendeeMomentKind.conversationCues;
     if (skippable && _skippedMomentKey != screenState.effectKey) {
       addMomentContent(
-        CompanionStageSurface(
-          child: CompanionPromptSkipRow(
-            onSkip: () =>
-                setState(() => _skippedMomentKey = screenState.effectKey),
-          ),
+        // Skipping records nothing: it only puts the prompt away for this step.
+        CatchButton(
+          key: const ValueKey('companionPromptSkip'),
+          label: context.l10n.eventSuccessCompanionPromptSkip,
+          variant: CatchButtonVariant.quiet,
+          onPressed: () =>
+              setState(() => _skippedMomentKey = screenState.effectKey),
         ),
         momentKey: screenState.transitionKey(
           context
@@ -325,7 +328,8 @@ class _EventSuccessCompanionScreenState
           optedOut: rotations
               ? widget.guidedRotationsOptedOut
               : !standings && widget.microPodsOptedOut,
-          now: widget.now,
+          now: referenceNow,
+          clock: widget.clock,
         ),
         momentKey: screenState.transitionKey(
           context
@@ -347,11 +351,7 @@ class _EventSuccessCompanionScreenState
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
           onWithdrawRequest: widget.onWithdrawWingmanRequest ?? _noopFuture,
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyWingman,
-        ),
+        momentKey: 'wingman',
       );
     }
     if (attendeeMoment.showFeedback) {
@@ -363,11 +363,7 @@ class _EventSuccessCompanionScreenState
           actionState: feedbackActionState,
           onSubmitFeedback: widget.onSubmitFeedback ?? _noopSubmitFeedback,
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyFeedback,
-        ),
+        momentKey: 'feedback',
       );
     }
     if (attendeeMoment.showPostEventOpeners) {
@@ -403,25 +399,17 @@ class _EventSuccessCompanionScreenState
       _ => null,
     };
     final matchesLead = matches != null && attendeeMoment.leavesRoomForMatches;
-    if (matches != null) {
-      if (matchesLead) {
-        momentContents.insert(0, matches);
-      } else {
-        momentContents.add(matches);
-      }
-    }
     // Photos the guests here add, for the ones who checked in.
     final photos = plan.guestPhotos && screenState.attended
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
-    if (photos != null) momentContents.add(photos);
     if (screenState.usePaperShell) {
       return CompanionPaperScaffold(
         event: event,
         plan: plan,
         presentation: momentPresentation,
         showSelfCheckIn: attendeeMoment.showSelfCheckIn,
-        eventEnded: screenState.eventEnded,
+        checkInClosed: screenState.checkInClosed,
         selfCheckInActionState: selfCheckInActionState,
         onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
         matches: matches,
@@ -441,11 +429,10 @@ class _EventSuccessCompanionScreenState
           !matchesLead &&
           !attendeeMoment.showLiveReveal &&
           !attendeeMoment.showCompatibilityQuestionnaire,
-      momentKey: screenState.transitionKey(
-        context
-            .l10n
-            .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyStage,
-      ),
+      stepKey: screenState.transitionKey('stage'),
+      matches: matches,
+      matchesLead: matchesLead,
+      photos: photos,
       momentKind: attendeeMoment.kind,
       referenceNow: referenceNow,
       content: CompanionMomentPageBody(children: momentContents),
@@ -528,7 +515,9 @@ class _EventSuccessCompanionScreenState
           asksFeedback: moment.showFeedback,
         );
       case EventSuccessAttendeeMomentKind.none
-          when widget.compatibilityResponse != null && !screenState.attended:
+          when widget.compatibilityResponse != null &&
+              !screenState.attended &&
+              !screenState.checkInClosed:
         return CompanionMomentLead(
           title: l10n.companionAnswersSaved,
           body: l10n.companionAnswersSavedBody,

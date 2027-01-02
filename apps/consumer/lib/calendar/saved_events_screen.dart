@@ -2,9 +2,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/bookings.dart';
 import 'package:catch_consumer_app/calendar/saved_events_body.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -16,10 +16,8 @@ import 'package:go_router/go_router.dart';
 
 /// Saved, opened from You and from Your plans: every event the guest saved.
 ///
-/// It resolves who is signed in, watches their saves and the organizer
-/// names behind them, and turns a tapped card into the event's page. A
-/// failed name lookup leaves the cards on their places rather than
-/// blocking the list.
+/// It resolves who is signed in, watches their saves and turns a tapped card
+/// into the event's page.
 class SavedEventsScreen extends ConsumerWidget {
   const SavedEventsScreen({super.key, this.referenceNow});
 
@@ -39,18 +37,10 @@ class SavedEventsScreen extends ConsumerWidget {
     final cards = uidState.isLoading ? null : savesState.value;
     final saves = cards == null
         ? null
-        : SavedEventsListState.from(cards, now: referenceNow ?? DateTime.now());
-    final organizerIds = saves?.organizerIds.toSet() ?? const <String>{};
-    final organizerNames = organizerIds.isEmpty
-        ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(
-              organizerNameLookupProvider(
-                OrganizerNameLookupQuery(organizerIds),
-              ),
-            ),
-          ).value;
-
+        : SavedEventsListState.from(
+            cards,
+            now: referenceNow ?? ref.watch(dashboardNowProvider),
+          );
     final CatchData<SavedEventsListState> data;
     if (uidState.hasError) {
       data = catchDataFailed(
@@ -85,7 +75,6 @@ class SavedEventsScreen extends ConsumerWidget {
         body: SavedEventsBody(
           data: data,
           onFindEvents: () => context.go(Routes.exploreScreen.path),
-          organizerNames: organizerNames ?? const <String, String>{},
           onOpenEvent: (event) => context.pushNamed(
             Routes.savedEventDetailScreen.name,
             pathParameters: {

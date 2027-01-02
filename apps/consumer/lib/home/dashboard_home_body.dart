@@ -7,6 +7,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -105,7 +106,7 @@ class DashboardHomeBody extends StatelessWidget {
             actions: [
               CatchButton(
                 key: actionKey('findEvent'),
-                label: l10n.dashboardHomeFindSomething,
+                label: l10n.sharedActionFindEvents,
                 onPressed: actions.onExplore,
               ),
             ],
@@ -239,7 +240,7 @@ class DashboardHomeBody extends StatelessWidget {
                       title: event.title,
                       support: [
                         EventFormatters.time(event.localStartTime),
-                        ?organizerNames[event.organizerId],
+                        if (event.locationName.isNotEmpty) event.locationName,
                       ].join(' · '),
                       onTap: () => actions.onOpenBooking(event),
                     ),
@@ -301,7 +302,9 @@ class DashboardHomeBody extends StatelessWidget {
                                     ),
                                     variant: CatchEventCardVariant.compact,
                                     formatLabel: event.eventFormat.label,
-                                    when: _dayAndTime(event.localStartTime),
+                                    when: AppTimeFormatters.weekdayTime(
+                                      event.localStartTime,
+                                    ),
                                     flag: event.isFull
                                         ? l10n.dashboardHomeFull
                                         : null,
@@ -330,8 +333,7 @@ class DashboardHomeBody extends StatelessWidget {
               )
             : null;
 
-        // Coming events from organisers the guest follows, with how full each
-        // is.
+        // Coming events from organisers the guest follows.
         final following = viewModel.following;
         final followingEvents = following.data;
         final Widget? followingSection = (followingEvents?.isNotEmpty ?? true)
@@ -368,22 +370,13 @@ class DashboardHomeBody extends StatelessWidget {
                         ),
                         title: event.title,
                         support: [
+                          EventFormatters.time(event.localStartTime),
                           ?event.organizerSummary?.name,
-                          _price(l10n, event),
                         ].join(' · '),
-                        meter: CatchIndexRowProgress(
-                          value: event.signedUpCount,
-                          max: event.capacityLimit > 0
-                              ? event.capacityLimit
-                              : 1,
-                          label: l10n.dashboardHomeBooked,
-                        ),
                         onTap: () => actions.onOpenEvent(event),
                         status: event.isFull
                             ? l10n.dashboardHomeFull
-                            : l10n.dashboardHomePlacesLeft(
-                                count: event.spotsRemaining,
-                              ),
+                            : _price(l10n, event),
                       ),
                 ],
               )
@@ -394,9 +387,6 @@ class DashboardHomeBody extends StatelessWidget {
     );
   }
 }
-
-String _dayAndTime(DateTime start) =>
-    '${EventFormatters.shortWeekday(start)} ${EventFormatters.time(start)}';
 
 String _price(AppLocalizations l10n, Event event) => event.isFree
     ? l10n.dashboardHomeFree

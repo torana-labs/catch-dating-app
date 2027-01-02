@@ -19,20 +19,6 @@ Widget eventSuccessStrictCompanionPaperNavigationRow(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "CompanionPaperTicket",
-  type: CompanionPaperTicket,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicket(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicket",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionExpectationSection",
   type: CompanionExpectationSection,
   path:

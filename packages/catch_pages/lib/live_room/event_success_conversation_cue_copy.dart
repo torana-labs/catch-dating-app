@@ -53,7 +53,7 @@ abstract final class EventSuccessConversationCueLibrary {
       EventSuccessConversationCue(
         title: l10n.eventSuccessEventSuccessConversationCueCopyTitleSharedRoom,
         body: l10n.eventSuccessEventSuccessConversationCueCopyBodyIAmGladWe(
-          label: event.eventFormat.label,
+          label: event.title,
         ),
         contextLabel: event.eventFormat.label,
         moment: EventSuccessConversationCueMoment.postEvent,

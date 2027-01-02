@@ -75,23 +75,6 @@ Widget savedEventsScreenStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'club names loading',
-        child: _SavedEventsRouteFrame(
-          savedEvents: AsyncData<List<Event>>(savedEvents),
-          organizerNames: const AsyncLoading<Map<String, String>>(),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'club names error',
-        child: _SavedEventsRouteFrame(
-          savedEvents: AsyncData<List<Event>>(savedEvents),
-          organizerNames: AsyncError<Map<String, String>>(
-            StateError('Club names failed'),
-            StackTrace.empty,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
         label: 'past only',
         child: _SavedEventsRouteFrame(
           savedEvents: AsyncData<List<Event>>(pastOnlyEvents),
@@ -128,10 +111,6 @@ Widget savedEventsScreenStates(BuildContext context) {
 )
 Widget savedEventsBodyStates(BuildContext context) {
   final events = widgetbookEventsAgendaEvents();
-  final names = {
-    for (final event in events)
-      event.organizerId: widgetbookEventsOrganizer.name,
-  };
   SavedEventsListState state(List<Event> saves) => SavedEventsListState.from(
     guestEventCardsOf(saves),
     now: widgetbookEventsNow,
@@ -143,7 +122,6 @@ Widget savedEventsBodyStates(BuildContext context) {
           data: saves == null
               ? const CatchData.loading()
               : CatchData.ready(saves),
-          organizerNames: names,
           onOpenEvent: (_) {},
           onFindEvents: () {},
         ),
@@ -172,22 +150,15 @@ class _SavedEventsRouteFrame extends StatelessWidget {
   const _SavedEventsRouteFrame({
     this.uid = widgetbookEventsViewerUid,
     this.savedEvents,
-    this.organizerNames,
   });
 
   final String? uid;
   final AsyncValue<List<Event>>? savedEvents;
-  final AsyncValue<Map<String, String>>? organizerNames;
 
   @override
   Widget build(BuildContext context) {
     final effectiveSavedEvents =
         savedEvents ?? AsyncData<List<Event>>(widgetbookEventsAgendaEvents());
-    final events = _asyncDataList(effectiveSavedEvents);
-    final query = OrganizerNameLookupQuery(
-      events.map((event) => event.organizerId),
-    );
-
     return WidgetbookEventDeviceFrame(
       child: WidgetbookFixtureScope(
         overrides: [
@@ -196,26 +167,11 @@ class _SavedEventsRouteFrame extends StatelessWidget {
             watchSavedEventCardsProvider(
               uid!,
             ).overrideWithValue(_cardsAsync(effectiveSavedEvents)),
-          if (events.isNotEmpty)
-            organizerNameLookupProvider(query).overrideWithValue(
-              organizerNames ??
-                  AsyncData<Map<String, String>>({
-                    for (final event in events)
-                      event.organizerId: widgetbookEventsOrganizer.name,
-                  }),
-            ),
         ],
         child: SavedEventsScreen(referenceNow: widgetbookEventsNow),
       ),
     );
   }
-}
-
-List<T> _asyncDataList<T>(AsyncValue<List<T>> value) {
-  return switch (value) {
-    AsyncData<List<T>>(:final value) => value,
-    _ => <T>[],
-  };
 }
 
 /// The guest event cards a fixture's events would carry.

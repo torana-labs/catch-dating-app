@@ -318,6 +318,25 @@ void main() {
       expect(viewModel.pendingReviewEvent?.eventId, 'pending-event');
     });
 
+    test('asks for no review while the guest is still there', () {
+      final now = DateTime(2026, 4, 23, 20);
+      final viewModel = buildDashboardFullViewModel(
+        signedUpEvents: const [],
+        attendedEventsAsync: AsyncData(
+          guestEventCardsOf([
+            buildEvent(
+              id: 'on',
+              startTime: now.subtract(const Duration(hours: 1)),
+              endTime: now.add(const Duration(hours: 1)),
+            ),
+          ]),
+        ),
+        now: now,
+      );
+
+      expect(viewModel.pendingReviewEvent, isNull);
+    });
+
     test(
       'a booking stays next until its event ends, and can be checked in',
       () {

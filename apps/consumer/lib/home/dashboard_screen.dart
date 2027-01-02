@@ -46,24 +46,9 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  Timer? _homeClock;
   String? _lastLoggedHomeState;
   final Set<String> _loggedModuleImpressions = <String>{};
   final Set<String> _loggedWindowImpressions = <String>{};
-
-  @override
-  void initState() {
-    super.initState();
-    _homeClock = Timer.periodic(dashboardHomeClockTick, (_) {
-      if (mounted) ref.invalidate(dashboardNowProvider);
-    });
-  }
-
-  @override
-  void dispose() {
-    _homeClock?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +98,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             message: l10n.dashboardHomeNothingBookedBody,
             actions: [
               CatchButton(
-                label: l10n.dashboardHomeFindSomething,
+                label: l10n.sharedActionFindEvents,
                 onPressed: _openExplore,
               ),
             ],

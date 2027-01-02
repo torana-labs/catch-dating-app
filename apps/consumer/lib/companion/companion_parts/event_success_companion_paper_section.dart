@@ -9,7 +9,7 @@ class CompanionPaperScaffold extends StatelessWidget {
     required this.plan,
     required this.presentation,
     required this.showSelfCheckIn,
-    required this.eventEnded,
+    required this.checkInClosed,
     required this.selfCheckInActionState,
     required this.onSelfCheckIn,
     this.matches,
@@ -20,7 +20,7 @@ class CompanionPaperScaffold extends StatelessWidget {
   final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final bool showSelfCheckIn;
-  final bool eventEnded;
+  final bool checkInClosed;
   final SelfCheckInActionState selfCheckInActionState;
   final Future<void> Function(String venueSessionToken) onSelfCheckIn;
 
@@ -57,13 +57,12 @@ class CompanionPaperScaffold extends StatelessWidget {
         children: [
           // Matches keep their own time; no step of the run of show counts.
           if (matches == null) CompanionPaperNavigationRow(plan: plan),
-          CompanionPaperTicket(event: event),
+          EventGuestTicket(event: event, codeSize: CatchQrImageSize.lg),
           ?matches,
           CompanionExpectationSection(
             event: event,
             plan: plan,
-            showSelfCheckIn: showSelfCheckIn,
-            eventEnded: eventEnded,
+            checkInClosed: checkInClosed,
           ),
           ?photos,
           if (!showSelfCheckIn)
@@ -138,83 +137,18 @@ class CompanionPaperProgressIndicator extends StatelessWidget {
   }
 }
 
-/// The guest's ticket, as their booking shows it, with the code for the door
-/// once the server signs it: none when they hold no place or codes are off. A
-/// failed fetch says so with Try again rather than hiding the code.
-class CompanionPaperTicket extends ConsumerWidget {
-  const CompanionPaperTicket({super.key, required this.event});
-
-  final Event event;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final code = catchAsyncStateFromAsyncValue(
-      ref.watch(eventTicketCodeProvider(event.id)),
-    );
-    final ticket = code.value;
-    return CatchStack(
-      children: [
-        CatchTicket(
-          title: event.title,
-          format: catchFormatForActivity(event.activityKind),
-          organiser:
-              l10n.eventSuccessEventSuccessCompanionSharedTextYourTicketToday,
-          facts: [
-            CatchTicketFact(
-              label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhen,
-              value: _paperTicketTime(event),
-            ),
-            CatchTicketFact(
-              label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhere,
-              value: event.locationName,
-            ),
-            CatchTicketFact(
-              label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
-              value: event.isFree
-                  ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
-                  : EventFormatters.priceInPaise(
-                      event.priceInPaise,
-                      currencyCode: event.currency,
-                    ),
-            ),
-          ],
-          code: ticket?.encode(),
-          guest: l10n
-              .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
-                padLeft: event.bookedCount ?? 0,
-                capacity: event.capacityLimit,
-              ),
-          codeHint: l10n.eventTicketCodeHint,
-          codeLabel: l10n.eventTicketCodeQrLabel,
-          codeSize: CatchQrImageSize.lg,
-        ),
-        if (code.error case final error? when code.hasError)
-          CatchLocalizedErrorBanner(
-            error,
-            title: l10n.companionTicketCodeFailed,
-            context: AppErrorContext.event,
-            onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
-          ),
-      ],
-    );
-  }
-}
-
 /// What to expect tonight, one row each.
 class CompanionExpectationSection extends StatelessWidget {
   const CompanionExpectationSection({
     super.key,
     required this.event,
     required this.plan,
-    required this.showSelfCheckIn,
-    required this.eventEnded,
+    required this.checkInClosed,
   });
 
   final Event event;
   final EventSuccessPlan plan;
-  final bool showSelfCheckIn;
-  final bool eventEnded;
+  final bool checkInClosed;
 
   @override
   Widget build(BuildContext context) {
@@ -222,8 +156,7 @@ class CompanionExpectationSection extends StatelessWidget {
       l10n: context.l10n,
       event: event,
       plan: plan,
-      showSelfCheckIn: showSelfCheckIn,
-      eventEnded: eventEnded,
+      checkInClosed: checkInClosed,
     );
     return CatchSection(
       title:

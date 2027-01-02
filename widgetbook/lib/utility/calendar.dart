@@ -130,27 +130,6 @@ Widget calendarScreenStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'club names loading',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _CalendarScope(
-            organizerNamesValue: const AsyncLoading<Map<String, String>>(),
-            child: CalendarScreen(referenceNow: widgetbookUtilityCalendarNow),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'club names error',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _CalendarScope(
-            organizerNamesValue: AsyncError<Map<String, String>>(
-              StateError('Club names failed'),
-              StackTrace.empty,
-            ),
-            child: CalendarScreen(referenceNow: widgetbookUtilityCalendarNow),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
         label: 'joined saved cancelled',
         child: WidgetbookUtilityDeviceFrame(
           child: _CalendarScope(
@@ -229,14 +208,12 @@ class _CalendarScope extends StatelessWidget {
     this.uidValue,
     this.signedUpEventsValue,
     this.savedEventsValue,
-    this.organizerNamesValue,
   });
 
   final Widget child;
   final AsyncValue<String?>? uidValue;
   final AsyncValue<List<Event>>? signedUpEventsValue;
   final AsyncValue<List<Event>>? savedEventsValue;
-  final AsyncValue<Map<String, String>>? organizerNamesValue;
 
   @override
   Widget build(BuildContext context) {
@@ -244,14 +221,6 @@ class _CalendarScope extends StatelessWidget {
         signedUpEventsValue ?? AsyncData<List<Event>>(_calendarJoinedEvents);
     final savedEvents =
         savedEventsValue ?? AsyncData<List<Event>>(_calendarSavedEvents);
-    final lookupEvents = [
-      ...?signedUpEvents.asData?.value,
-      ...?savedEvents.asData?.value,
-    ];
-    final organizerQuery = OrganizerNameLookupQuery(
-      lookupEvents.map((event) => event.organizerId),
-    );
-
     return WidgetbookFixtureScope(
       overrides: [
         uidProvider.overrideWithValue(
@@ -266,11 +235,6 @@ class _CalendarScope extends StatelessWidget {
         watchAttendedEventCardsProvider(
           widgetbookUtilityViewerUid,
         ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-        if (organizerQuery.organizerIds.isNotEmpty)
-          organizerNameLookupProvider(organizerQuery).overrideWithValue(
-            organizerNamesValue ??
-                const AsyncData<Map<String, String>>(_calendarOrganizerNames),
-          ),
       ],
       child: child,
     );

@@ -31,6 +31,15 @@ abstract final class AppTimeFormatters {
   static String weekdayDayMonth(DateTime dateTime) =>
       _weekdayDayMonth.format(dateTime);
 
+  /// Sat 12 Dec, 6:30 PM, for an event that may be weeks away.
+  static String weekdayDayMonthTime(DateTime dateTime) =>
+      '${weekdayDayMonth(dateTime)}, ${time(dateTime)}';
+
+  /// Sat 6:30 PM, where the day of the month stands beside it or the week is
+  /// meant.
+  static String weekdayTime(DateTime dateTime) =>
+      '${shortWeekday(dateTime)} ${time(dateTime)}';
+
   /// Saturday 12 Dec
   static String longDate(DateTime dateTime) => _longDate.format(dateTime);
 

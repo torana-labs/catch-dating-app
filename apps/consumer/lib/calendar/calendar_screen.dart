@@ -1,9 +1,11 @@
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The calendar route: Your plans, the same screen Home opens, with plans
 /// opening their event page under the calendar route.
-class CalendarScreen extends StatelessWidget {
+class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({
     super.key,
     this.referenceNow,
@@ -21,8 +23,8 @@ class CalendarScreen extends StatelessWidget {
   final bool initialExpanded;
 
   @override
-  Widget build(BuildContext context) => YourPlansScreen(
-    now: referenceNow ?? DateTime.now(),
+  Widget build(BuildContext context, WidgetRef ref) => YourPlansScreen(
+    now: referenceNow ?? ref.watch(dashboardNowProvider),
     initialDay: initialSelectedDate,
     initialMonthView: initialExpanded,
   );

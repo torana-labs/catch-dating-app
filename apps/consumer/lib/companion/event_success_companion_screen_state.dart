@@ -43,6 +43,12 @@ enum EventSuccessCompanionRouteReason {
   eventNotFound,
   signedOut,
   noBooking,
+
+  /// The host canceled the event.
+  canceled,
+
+  /// The event is over and the guest was never checked in.
+  over,
   notReady,
 
   /// The host made no guide, and check-in is open.
@@ -128,6 +134,15 @@ class EventSuccessCompanionRouteState {
       );
     }
 
+    if (event.isCancelled) {
+      return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.canceled,
+        title: l10n.eventsEventDetailScreenStateLabelEventCancelled,
+        message: l10n.companionCanceledBody,
+        event: event,
+      );
+    }
+
     if (uidState.status == CatchAsyncStatus.loading) {
       return EventSuccessCompanionRouteState.loading(event: event);
     }
@@ -187,13 +202,31 @@ class EventSuccessCompanionRouteState {
 
     final userProfile = profile.value;
     final eventParticipation = participation.value;
-    if (userProfile == null || eventParticipation == null) {
+    final holdsPlace = switch (eventParticipation?.status) {
+      EventParticipationStatus.signedUp ||
+      EventParticipationStatus.attended => true,
+      _ => false,
+    };
+    if (userProfile == null || eventParticipation == null || !holdsPlace) {
       return EventSuccessCompanionRouteState.message(
         reason: EventSuccessCompanionRouteReason.noBooking,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleNoBookingFound,
         message: l10n
             .eventSuccessEventSuccessCompanionScreenStateMessageBookThisEventBefore,
+        event: event,
+        uid: uid,
+      );
+    }
+
+    final eventEnded = !event.endTime.isAfter(referenceNow);
+    final attended =
+        eventParticipation.status == EventParticipationStatus.attended;
+    if (eventEnded && !attended) {
+      return EventSuccessCompanionRouteState.message(
+        reason: EventSuccessCompanionRouteReason.over,
+        title: l10n.eventsEventDetailScreenStateLabelThisEventHasEnded,
+        message: l10n.companionOverBody,
         event: event,
         uid: uid,
       );
@@ -207,20 +240,18 @@ class EventSuccessCompanionRouteState {
         status: eventParticipation.status,
         now: referenceNow,
       );
-      final checkedIn =
-          eventParticipation.status == EventParticipationStatus.attended;
       return EventSuccessCompanionRouteState.message(
         reason: checkInOpen
             ? EventSuccessCompanionRouteReason.checkIn
             : EventSuccessCompanionRouteReason.notReady,
         title: checkInOpen
             ? l10n.companionCheckInTitle
-            : checkedIn
+            : attended
             ? l10n.eventPageCheckedInTitle
             : l10n.eventSuccessEventSuccessCompanionScreenStateTitleCompanionNotAvailable,
         message: checkInOpen
             ? l10n.companionCheckInBody
-            : checkedIn
+            : attended
             ? l10n.companionCheckedInBody
             : l10n.eventSuccessEventSuccessCompanionScreenStateMessageTheHostHasNot,
         event: event,
@@ -235,7 +266,6 @@ class EventSuccessCompanionRouteState {
       event: event,
       now: referenceNow,
     );
-    final eventEnded = !event.endTime.isAfter(referenceNow);
     final checkInOpen = isSelfCheckInOpenForParticipationStatus(
       event: event,
       status: eventParticipation.status,
@@ -648,6 +678,7 @@ class EventSuccessCompanionScreenState {
     required this.attended,
     required this.eventEnded,
     required this.checkInOpen,
+    required this.checkInClosed,
     required this.wingmanCandidates,
     required this.revealKind,
     required this.effectKey,
@@ -674,6 +705,8 @@ class EventSuccessCompanionScreenState {
       status: participation.status,
       now: now,
     );
+    final checkInClosed =
+        !attended && !checkInOpen && !event.startTime.isAfter(now);
     final attendeeMoment = runtime.attendeeMoment(
       participationStatus: participation.status,
       checkInOpen: checkInOpen,
@@ -689,6 +722,7 @@ class EventSuccessCompanionScreenState {
       moment: attendeeMoment,
       attended: attended,
       showSelfCheckIn: attendeeMoment.showSelfCheckIn,
+      checkInClosed: checkInClosed,
       eventEnded: eventEnded,
     );
     final effectKey = [
@@ -710,6 +744,7 @@ class EventSuccessCompanionScreenState {
       attended: attended,
       eventEnded: eventEnded,
       checkInOpen: checkInOpen,
+      checkInClosed: checkInClosed,
       wingmanCandidates: _wingmanCandidatesForViewer(
         viewer: userProfile,
         candidates: wingmanRequestCandidates,
@@ -729,6 +764,9 @@ class EventSuccessCompanionScreenState {
   final bool attended;
   final bool eventEnded;
   final bool checkInOpen;
+
+  /// The event is on, and the guest can no longer check in on their phone.
+  final bool checkInClosed;
   final List<PublicProfile> wingmanCandidates;
   final EventSuccessRevealAssignmentKind? revealKind;
   final String effectKey;

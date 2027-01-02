@@ -128,7 +128,7 @@ void _dashboardFullHomeShellTests() {
       expect(find.text('Tonight'), findsOneWidget);
       expect(window, findsOneWidget);
       expect(
-        find.text('Stay in touch from Harbour supper club?'),
+        find.text('Stay in touch after Harbour supper club?'),
         findsOneWidget,
       );
       expect(find.textContaining('22 hours left'), findsOneWidget);
@@ -197,8 +197,8 @@ void _dashboardFullHomeShellTests() {
 
       await _pumpDashboardUi(tester);
 
-      final first = find.text('Stay in touch from Closing first?');
-      final second = find.text('Stay in touch from Closing later?');
+      final first = find.text('Stay in touch after Closing first?');
+      final second = find.text('Stay in touch after Closing later?');
       expect(first, findsOneWidget);
       expect(second, findsOneWidget);
       expect(
@@ -647,7 +647,7 @@ void _dashboardFullHomeShellTests() {
       expect(
         find.descendant(
           of: prompts,
-          matching: find.text('Stay in touch from Harbour supper club?'),
+          matching: find.text('Stay in touch after Harbour supper club?'),
         ),
         findsOneWidget,
       );

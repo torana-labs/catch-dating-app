@@ -10,11 +10,14 @@ class CompanionStageScaffold extends StatelessWidget {
     required this.plan,
     required this.presentation,
     required this._stageTheme,
-    required this.momentKey,
+    required this.stepKey,
     required this.momentKind,
     required this.referenceNow,
     required this.content,
     required this.showHero,
+    this.matches,
+    this.matchesLead = false,
+    this.photos,
     this.lead,
   });
 
@@ -22,13 +25,19 @@ class CompanionStageScaffold extends StatelessWidget {
   final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
-  final String momentKey;
+  final String stepKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final DateTime referenceNow;
   final Widget content;
 
   /// False once the guest's matches say what comes next themselves.
   final bool showHero;
+
+  /// The guest's matches, above the moment once they [matchesLead] it and
+  /// under it before that.
+  final Widget? matches;
+  final bool matchesLead;
+  final Widget? photos;
   final CompanionMomentLead? lead;
 
   @override
@@ -60,15 +69,31 @@ class CompanionStageScaffold extends StatelessWidget {
             child: CatchPane(
               child: CatchPageBody.screen(
                 lane: CatchPageBodySize.reading,
-                child: CompanionMomentViewport._(
-                  event: event,
-                  presentation: presentation,
-                  momentKey: momentKey,
-                  momentKind: momentKind,
-                  content: content,
-                  showHero: showHero,
-                  lead: lead,
-                ),
+                children: [
+                  // These hold what the guest is typing or adding, so the
+                  // host's next step must not draw them anew.
+                  if (matches case final matches? when matchesLead)
+                    KeyedSubtree(
+                      key: const ValueKey('companion-matches'),
+                      child: matches,
+                    ),
+                  CompanionMomentViewport._(
+                    key: const ValueKey('companion-moment'),
+                    event: event,
+                    presentation: presentation,
+                    stepKey: stepKey,
+                    momentKind: momentKind,
+                    content: content,
+                    showHero: showHero,
+                    lead: lead,
+                  ),
+                  if (matches case final matches? when !matchesLead)
+                    KeyedSubtree(
+                      key: const ValueKey('companion-matches'),
+                      child: matches,
+                    ),
+                  ?photos,
+                ],
               ),
             ),
           ),
@@ -82,9 +107,10 @@ class CompanionStageScaffold extends StatelessWidget {
 /// and the cards change together when the moment changes.
 class CompanionMomentViewport extends StatelessWidget {
   const CompanionMomentViewport._({
+    super.key,
     required this.event,
     required this.presentation,
-    required this.momentKey,
+    required this.stepKey,
     required this.momentKind,
     required this.content,
     required this.showHero,
@@ -93,7 +119,10 @@ class CompanionMomentViewport extends StatelessWidget {
 
   final Event event;
   final EventSuccessMomentPresentation presentation;
-  final String momentKey;
+
+  /// The host's step; a new one brings the spotlight's new words in. The cards
+  /// stay while the kind of moment does, with what the guest has typed.
+  final String stepKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final Widget content;
 
@@ -133,15 +162,18 @@ class CompanionMomentViewport extends StatelessWidget {
         );
       },
       child: KeyedSubtree(
-        key: ValueKey(momentKey),
+        key: ValueKey(momentKind),
         child: CatchStack(
           children: [
             if (showHero)
-              CompanionHeroSection._(
-                event: event,
-                presentation: presentation,
-                showArrivalCount: _showArrivalCount && lead == null,
-                lead: lead,
+              CompanionStageTransitionViewport(
+                momentKey: stepKey,
+                child: CompanionHeroSection._(
+                  event: event,
+                  presentation: presentation,
+                  showArrivalCount: _showArrivalCount && lead == null,
+                  lead: lead,
+                ),
               ),
             content,
           ],

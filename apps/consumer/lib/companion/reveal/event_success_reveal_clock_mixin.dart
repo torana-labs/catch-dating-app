@@ -8,12 +8,9 @@ import 'package:flutter/widgets.dart';
 /// Host and attendee surfaces keep their distinct reveal and consent contracts.
 mixin EventSuccessRevealClockMixin<W extends StatefulWidget> on State<W> {
   Timer? _timer;
-  DateTime _now = DateTime.now();
   bool _enabled = false;
 
   bool get revealClockEnabled;
-
-  DateTime get revealClockNow => _now;
 
   @override
   void initState() {
@@ -41,10 +38,13 @@ mixin EventSuccessRevealClockMixin<W extends StatefulWidget> on State<W> {
   void _syncTimer() {
     _timer?.cancel();
     _timer = null;
-    _now = DateTime.now();
     if (!_enabled) return;
     _timer = Timer.periodic(CatchMotion.liveRevealClockTick, (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (!mounted) return;
+      // The last tick shows what the countdown was for, then it stops.
+      _enabled = revealClockEnabled;
+      if (!_enabled) _timer?.cancel();
+      setState(() {});
     });
   }
 }

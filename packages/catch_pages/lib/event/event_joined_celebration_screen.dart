@@ -1,15 +1,11 @@
-import 'package:catch_bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/event/event_guest_ticket.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keys the ticket screen exposes to tests.
@@ -24,14 +20,13 @@ abstract final class EventTicketScreenKeys {
 /// The ticket screen after a booking: "You're in", the guest's ticket with
 /// the code the door scans, then the next things to do. A paid booking
 /// also shows what was paid and the payment's reference.
-class EventJoinedCelebrationScreen extends ConsumerWidget {
+class EventJoinedCelebrationScreen extends StatelessWidget {
   const EventJoinedCelebrationScreen({
     super.key,
     required this.event,
     required this.onViewEvent,
     required this.onBackHome,
     this.organizerName,
-    this.guestName,
     this.paymentData,
     this.onAddToCalendar,
     this.onOpenDirections,
@@ -42,7 +37,6 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
 
   final Event event;
   final String? organizerName;
-  final String? guestName;
   final PaymentConfirmationData? paymentData;
   final VoidCallback onViewEvent;
   final VoidCallback onBackHome;
@@ -53,15 +47,8 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
   final Key? backHomeKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // The code fills in when the server signs it. No place or codes off is
-    // an answer and shows the ticket without one; a failed fetch says so
-    // under the ticket and offers Try again.
-    final code = catchAsyncStateFromAsyncValue(
-      ref.watch(eventTicketCodeProvider(event.id)),
-    );
-    final ticket = code.value;
     final paymentData = this.paymentData;
     final paid = paymentData == null
         ? null
@@ -105,40 +92,11 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                 ),
             ],
           ),
-          CatchTicket(
-            title: event.title,
-            format: format,
-            organiser: organizerName,
-            formatLabel: event.eventFormat.label,
-            facts: [
-              CatchTicketFact(
-                label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-                value:
-                    '${event.shortDateLabel}, '
-                    '${EventFormatters.time(event.localStartTime)}',
-              ),
-              CatchTicketFact(
-                label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-                value: event.locationName,
-              ),
-              if (paid != null)
-                CatchTicketFact(
-                  label: l10n.eventsEventJoinedCelebrationScreenLabelPaid,
-                  value: paid,
-                ),
-            ],
-            code: ticket?.encode(),
-            guest: guestName,
-            codeHint: l10n.eventTicketCodeHint,
-            codeLabel: l10n.eventTicketCodeLabel,
+          EventGuestTicket(
+            event: event,
+            organizerName: organizerName,
+            paid: paid,
           ),
-          if (code.error case final error? when code.hasError)
-            CatchLocalizedErrorBanner(
-              error,
-              title: l10n.companionTicketCodeFailed,
-              context: AppErrorContext.event,
-              onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
-            ),
           if (onAddToCalendar != null || onOpenDirections != null)
             CatchActionRow.equal([
               if (onAddToCalendar != null)

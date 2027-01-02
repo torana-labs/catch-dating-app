@@ -215,7 +215,7 @@ EventPageStatus? eventPageStatusFrom({
       title: l10n.eventPageOfferTitle,
       body: switch (participation.waitlistOfferExpiresAt) {
         final until? => l10n.eventPageOfferBody(
-          time: EventFormatters.time(until),
+          time: AppTimeFormatters.weekdayTime(until),
         ),
         null => null,
       },
@@ -551,8 +551,7 @@ EventPageState eventPageStateFrom({
           EventPageMoreEvent(
             event: other,
             detail:
-                '${EventFormatters.shortWeekday(other.localStartTime)}, '
-                '${EventFormatters.time(other.localStartTime)} · '
+                '${AppTimeFormatters.weekdayTime(other.localStartTime)} · '
                 '${other.place}',
             format: catchFormatForActivity(other.activityKind),
           ),

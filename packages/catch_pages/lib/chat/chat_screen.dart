@@ -14,6 +14,7 @@ import 'package:catch_pages/chat/chat_retry_controller.dart';
 import 'package:catch_pages/chat/chat_route_state.dart';
 import 'package:catch_pages/chat/chat_route_view_model.dart';
 import 'package:catch_pages/chat/chat_thread_action_controller.dart';
+import 'package:catch_pages/chat/clear_sent_text.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_pages/chat/suvbot_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
@@ -138,10 +139,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
 
-    if (mounted && _textController.text.trim() == text) {
-      _textController.clear();
-    }
-
+    if (!mounted) return;
+    clearSentText(_textController, text);
     unawaited(_scroll.showNewest());
   }
 

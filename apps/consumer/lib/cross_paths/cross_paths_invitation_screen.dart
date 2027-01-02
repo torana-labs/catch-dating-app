@@ -20,6 +20,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -183,8 +184,7 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
                       format: catchFormatForActivity(shown.event.activityKind),
                     ),
                     support:
-                        '${EventFormatters.shortWeekday(shown.event.localStartTime)}, '
-                        '${EventFormatters.time(shown.event.localStartTime)} · '
+                        '${AppTimeFormatters.weekdayTime(shown.event.localStartTime)} · '
                         '${shown.event.meetingPoint}',
                     onTap: () => context.pushNamed(
                       Routes.eventDetailScreen.name,

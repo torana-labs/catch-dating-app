@@ -315,14 +315,56 @@ void _registerEventSuccessCompanionFlowTests() {
 
     final prompt = plan.attendeePromptFor(event);
     expect(find.text(prompt), findsOneWidget);
-    expect(find.text('You can skip any prompt.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('companionPromptSkip')));
     await pumpFeatureUi(tester);
 
     expect(find.text(prompt), findsNothing);
-    expect(find.text('You can skip any prompt.'), findsNothing);
     expect(find.text('The host is leading this part'), findsOneWidget);
+  });
+
+  testWidgets('the reveal counts down by the clock and then shows', (
+    tester,
+  ) async {
+    final event = EventSuccessCompanionFixtures.racketEvent;
+    final plan = EventSuccessCompanionFixtures.revealCountingDownPlan;
+    var now = plan.revealStartedAt!.add(const Duration(seconds: 2));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
+            event: event,
+            plan: plan,
+            userProfile: EventSuccessCompanionFixtures.viewer,
+            participation: EventSuccessCompanionFixtures.attendedParticipation(
+              event: event,
+            ),
+            standings: EventSuccessCompanionFixtures.racketStandings,
+            wingmanRequestCandidates: const [],
+            now: now,
+            clock: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    int seconds() => tester
+        .widget<EventSuccessCountdownIndicator>(
+          find.byType(EventSuccessCountdownIndicator),
+        )
+        .seconds;
+    final first = seconds();
+
+    now = now.add(const Duration(seconds: 3));
+    await tester.pump(CatchMotion.liveRevealClockTick);
+    expect(seconds(), first - 3);
+
+    now = plan.revealEndsAt!;
+    await tester.pump(CatchMotion.liveRevealClockTick);
+    expect(find.byType(EventSuccessCountdownIndicator), findsNothing);
+    expect(find.byType(EventSuccessAttendeeRevealSurface), findsOneWidget);
   });
 
   testWidgets('companion screen shows assigned First Hello mission', (
@@ -729,6 +771,8 @@ void _registerEventSuccessCompanionFlowTests() {
     final clock = StreamController<DateTime>();
     addTearDown(clock.close);
     final start = DateTime(2026, 5, 18, 7);
+    var now = start;
+    void tick(Duration sinceStart) => clock.add(now = start.add(sinceStart));
     final event = buildEvent(
       startTime: start,
       endTime: start.add(const Duration(hours: 1)),
@@ -757,6 +801,7 @@ void _registerEventSuccessCompanionFlowTests() {
           watchEventSuccessPlanProvider(
             event.id,
           ).overrideWith((ref) => Stream.value(plan)),
+          appClockProvider.overrideWithValue(AppClock.custom(() => now)),
           eventSuccessCompanionClockProvider.overrideWith(
             (ref) => clock.stream,
           ),
@@ -774,12 +819,12 @@ void _registerEventSuccessCompanionFlowTests() {
       ),
     );
 
-    clock.add(start.add(const Duration(minutes: 30)));
+    tick(const Duration(minutes: 30));
     await tester.pump();
     await tester.pump();
     expect(find.text('First messages you could send'), findsNothing);
 
-    clock.add(start.add(const Duration(hours: 2)));
+    tick(const Duration(hours: 2));
     await tester.pump();
     await tester.pump();
     expect(find.text('First messages you could send'), findsOneWidget);

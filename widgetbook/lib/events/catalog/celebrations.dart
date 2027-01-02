@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/home/event_check_in_celebration_screen.dart';
+import 'package:catch_pages/event/event_guest_ticket.dart';
 import 'package:catch_pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,3 +46,16 @@ Widget eventCheckInCelebrationScreenState(BuildContext context) {
     ),
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Ticket',
+  type: EventGuestTicket,
+  path: '[Event Detail]/Sections',
+)
+Widget eventGuestTicketState(BuildContext context) =>
+    WidgetbookEventDeviceFrame(
+      child: EventGuestTicket(
+        event: widgetbookEvent,
+        organizerName: widgetbookEventsOrganizer.name,
+      ),
+    );

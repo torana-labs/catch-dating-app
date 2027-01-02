@@ -3,6 +3,7 @@ import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -184,18 +185,14 @@ String organizerPageCountdown(
 /// "Tue 3 Nov, 7:30 PM · Harbour Room": the next event's when and where.
 String organizerPageEventWhen(PageEvent event) {
   final start = event.localStartTime;
-  final when =
-      '${EventFormatters.shortWeekday(start)} ${start.day} '
-      '${EventFormatters.shortMonth(start)}, ${EventFormatters.time(start)}';
+  final when = AppTimeFormatters.weekdayDayMonthTime(start);
   return [when, if (event.place.isNotEmpty) event.place].join(' · ');
 }
 
-/// "Sun, 8:00 AM · Harbour Room · on Luma": a row's line beside its date tile.
+/// "Sun 8:00 AM · Harbour Room · on Luma": a row's line beside its date tile.
 String organizerPageEventDetail(PageEvent event, AppLocalizations l10n) {
-  final day = EventFormatters.shortWeekday(event.localStartTime);
-  final time = EventFormatters.time(event.localStartTime);
   return [
-    '$day, $time',
+    AppTimeFormatters.weekdayTime(event.localStartTime),
     if (event.place.isNotEmpty) event.place,
     if (event.soldBy case final seller?)
       l10n.organizerPageSoldOn(seller: seller.label),

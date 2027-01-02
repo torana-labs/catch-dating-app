@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
-import 'package:catch_bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/companion_people_row.dart';
@@ -41,9 +40,11 @@ import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
+import 'package:catch_pages/event/event_guest_ticket.dart';
 import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/persistence/writes_in_turn.dart';
@@ -55,7 +56,6 @@ import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -208,10 +208,11 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     final watchedUid = uidState.value;
     final eventAsync = ref.watch(watchEventProvider(eventId));
     final planAsync = ref.watch(watchEventSuccessPlanProvider(eventId));
-    final referenceNowAsync = ref.watch(eventSuccessCompanionClockProvider);
-    final referenceNow =
-        catchAsyncStateFromAsyncValue(referenceNowAsync).value ??
-        DateTime.now();
+    // The tick only asks for a fresh look; the time is the clock's own, so a
+    // change that arrives between two ticks is judged as of now.
+    ref.watch(eventSuccessCompanionClockProvider);
+    final clock = ref.watch(appClockProvider);
+    final referenceNow = clock.now();
 
     final profileAsync = watchedUid == null
         ? null
@@ -616,6 +617,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       lateArrivalResolution: lateArrivalResolutionState.value,
       arrivalMission: routeState.activeArrivalMission,
       now: routeState.referenceNow!,
+      clock: clock.now,
       compatibilityActionState: CompatibilityQuestionnaireActionState(
         isSaving: compatibilityMutation.isPending,
         error: failedMutationError(compatibilityMutation),

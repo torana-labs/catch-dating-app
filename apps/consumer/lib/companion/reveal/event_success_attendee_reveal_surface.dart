@@ -29,7 +29,8 @@ class EventSuccessAttendeeRevealSurface extends StatefulWidget {
     required this.peerProfiles,
     required this.peersLoading,
     required this.optedOut,
-    this.now,
+    required this.now,
+    this.clock,
   });
 
   final Event event;
@@ -41,7 +42,11 @@ class EventSuccessAttendeeRevealSurface extends StatefulWidget {
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;
   final bool optedOut;
-  final DateTime? now;
+  final DateTime now;
+
+  /// Reads the time while the countdown runs; without it the surface stands at
+  /// [now].
+  final DateTime Function()? clock;
 
   @override
   State<EventSuccessAttendeeRevealSurface> createState() =>
@@ -51,14 +56,16 @@ class EventSuccessAttendeeRevealSurface extends StatefulWidget {
 class _EventSuccessAttendeeRevealSurfaceState
     extends State<EventSuccessAttendeeRevealSurface>
     with EventSuccessRevealClockMixin<EventSuccessAttendeeRevealSurface> {
+  DateTime _readClock() => widget.clock?.call() ?? widget.now;
+
   @override
   bool get revealClockEnabled =>
-      widget.now == null &&
-      widget.plan.isRevealCountdownRunning(DateTime.now());
+      widget.clock != null &&
+      widget.plan.isRevealCountdownRunning(_readClock());
 
   @override
   Widget build(BuildContext context) {
-    final now = widget.now ?? revealClockNow;
+    final now = _readClock();
     final l10n = context.l10n;
     final plan = widget.plan;
     final assigned = widget.assignment;

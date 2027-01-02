@@ -478,6 +478,17 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       BuildContext context,
       EventDetailBookingDockAction action,
     ) {
+      // What failed before says nothing about what the guest does now.
+      for (final mutation in [
+        EventBookingController.bookMutation(event.id),
+        EventBookingController.cancelMutation(event.id),
+        EventBookingController.joinWaitlistMutation(event.id),
+        EventBookingController.leaveWaitlistMutation(event.id),
+        EventBookingController.acceptWaitlistOfferMutation(event.id),
+        EventBookingController.declineWaitlistOfferMutation(event.id),
+      ]) {
+        if (ref.read(mutation).hasError) mutation.reset(ref);
+      }
       switch (action) {
         case EventDetailBookingDockAction.none:
           return;
