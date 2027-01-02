@@ -13,7 +13,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
-import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -560,23 +559,6 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
-}
-
-/// What did not go through on Explore, each shown where it happened until the
-/// viewer tries again.
-@immutable
-class ExploreFailures {
-  const ExploreFailures({this.refresh, this.more, this.follow, this.location});
-
-  /// Pulling down kept the events that were there.
-  final Object? refresh;
-
-  /// "Show more" added nothing.
-  final Object? more;
-  final ({String organizerId, Object error})? follow;
-
-  /// A distance chosen in the Filters sheet, which closed before it was set.
-  final DeviceLocationFailure? location;
 }
 
 String _sectionTitle(
