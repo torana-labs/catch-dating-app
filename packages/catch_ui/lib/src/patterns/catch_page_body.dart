@@ -178,7 +178,11 @@ class CatchPageBody extends StatelessWidget {
     }
     final inset = _inset!;
     final padding = inset.padding == CatchInsets.pageBody
-        ? CatchInsets.pageBody.copyWith(top: topOf(context))
+        ? CatchInsets.pageBody.copyWith(
+            left: CatchRootScope.gutterOf(context),
+            top: topOf(context),
+            right: CatchRootScope.gutterOf(context),
+          )
         : inset.padding;
     return Padding(
       padding: padding,
