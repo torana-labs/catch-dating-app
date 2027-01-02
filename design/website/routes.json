@@ -3154,6 +3154,37 @@
       }
     },
     {
+      "id": "host_fit",
+      "kind": "contentFamily",
+      "path": "/host/is-it-right-for-you/",
+      "pageKey": "playbook",
+      "source": "website/src/features/playbook/model/playbookRoutes.ts",
+      "content": {
+        "group": "host"
+      },
+      "renderedBy": "public-page",
+      "indexing": "owner-approval",
+      "sitemap": "owner-approval",
+      "notes": "Is it right for you: fees, limits, who it suits and who it does not, for hosts and their AI assistants.",
+      "review": {
+        "priority": "p1",
+        "status": "planned",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "page"
+        ],
+        "stateCoverage": {
+          "storybook": [],
+          "manual": [
+            "page"
+          ]
+        }
+      }
+    },
+    {
       "id": "programmes",
       "kind": "contentFamily",
       "path": "/programmes/",
