@@ -158,7 +158,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.answer(
+        CatchRowEndAnswer(
           options: const [
             CatchOption(
               value: 'Came',

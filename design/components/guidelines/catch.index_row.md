@@ -25,14 +25,14 @@ R6 in `docs/ui_rules.md` names nine rows. Reach for the one that says what the r
 
 | Row | For | Give it |
 |---|---|---|
-| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `badge`, `busy`, `destructive` |
-| `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `secondAction`, `selected` |
+| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `iconTone`, `value`, `badge`, `unread`, `busy`, `destructive` |
+| `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `square`, `support` or `preview`, `badge`, `unread`, `onTap`, `value`, `action` (one button or a `CatchRowEndAnswer`), `secondAction`, `selected` |
 | `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status` or `action`, `selected` |
-| `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
+| `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support`, `busy` |
 | `CatchCountRow` | One number to set | `title`, `value`, `onChanged`; `support`, `min`, `max`, `step` |
 | `CatchChoiceRow` | One answer to a question that takes one answer, under the others | `title`, `selected`, `onTap`; `support`, `icon` |
 | `CatchTaskRow` | One thing that waits for someone | `title`, `onTap`; `support`, `tone`. `CatchTaskRow.action` takes one button in place of the tap |
-| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `support`, `icon`, `action` for Copy, Export or Open file |
+| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `support`, `icon`, `rank`, `badge`, `meter`, `selected`, `action` for Copy, Export or Open file |
 
 - A question of its own on a page is a section: its title is the question and each answer a `CatchChoiceRow`. In a list of settings it is a link row whose `value` is the chosen answer.
 - A question that cannot change keeps its chosen answer at full strength and says why in the section's `footer`, in one line.

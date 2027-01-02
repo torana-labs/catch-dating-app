@@ -64,9 +64,7 @@ void main() {
         onAddStep: () => opened.add('add'),
       ),
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-step-1')),
-    );
+    await tester.tap(find.text(state.steps[1].step.title));
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-plan-add-step')),
     );

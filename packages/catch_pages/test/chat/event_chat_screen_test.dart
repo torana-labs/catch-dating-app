@@ -268,10 +268,7 @@ void main() {
     expect(find.text('Doors open at eight'), findsOneWidget);
 
     await tester.tap(
-      find.descendant(
-        of: _announcing,
-        matching: findByTooltip('Send as a message instead'),
-      ),
+      find.descendant(of: _announcing, matching: find.text('Cancel')),
     );
     await pumpFeatureUi(tester);
     expect(_announcing, findsNothing);

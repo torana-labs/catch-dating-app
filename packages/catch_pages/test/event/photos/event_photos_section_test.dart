@@ -168,7 +168,7 @@ void main() {
     expect(find.text('Didn’t upload'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(calls.retried, ['up-3']);
-    await tester.tap(find.text('Didn’t upload'));
+    await tester.tap(find.text('Dismiss'));
     expect(calls.dismissed, ['up-3']);
   });
 

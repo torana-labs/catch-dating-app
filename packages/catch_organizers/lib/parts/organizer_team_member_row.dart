@@ -22,18 +22,13 @@ class OrganizerTeamMemberRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: host.displayName,
-    subtitle: detail,
-    leading: CatchAvatar.system(
-      size: CatchAvatarSize.md,
-      name: host.displayName,
-      imageUrl: host.avatarUrl,
-    ),
+  Widget build(BuildContext context) => CatchPersonRow(
+    name: host.displayName,
+    imageUrl: host.avatarUrl,
+    support: detail,
     badge: isOwner
         ? CatchIndexRowBadge(label: context.l10n.hostOrganizerTeamRoleOwner)
         : null,
     onTap: onTap,
-    end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
   );
 }

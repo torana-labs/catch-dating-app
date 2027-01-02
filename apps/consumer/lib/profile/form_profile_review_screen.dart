@@ -326,10 +326,8 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                 title: l10n.formProfileConfirmation,
                 support: l10n.formProfileConfirmationBody,
                 value: _draft.confirmed,
-                onChanged: (value) {
-                  if (widget.busy) return;
-                  setState(() => _draft.confirmed = value);
-                },
+                busy: widget.busy,
+                onChanged: (value) => setState(() => _draft.confirmed = value),
               ),
             ],
           ),

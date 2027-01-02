@@ -1,4 +1,5 @@
 import 'package:catch_ui/src/components/catch_avatar.dart';
+import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
@@ -21,13 +22,17 @@ class CatchPersonRow extends StatelessWidget {
     super.key,
     required this.name,
     this.imageUrl,
+    this.square = false,
     this.support,
+    this.preview,
     this.badge,
+    this.unread = false,
     this.onTap,
     this.value,
     this.action,
     this.secondAction,
     this.selected = false,
+    this.semanticLabel,
   }) : _picks = false,
        assert(
          secondAction == null || action != null,
@@ -49,6 +54,10 @@ class CatchPersonRow extends StatelessWidget {
     this.support,
     this.badge,
   }) : imageUrl = null,
+       square = false,
+       preview = null,
+       unread = false,
+       semanticLabel = null,
        onTap = null,
        value = null,
        action = null,
@@ -62,9 +71,20 @@ class CatchPersonRow extends StatelessWidget {
   /// Their photo; null draws their initials.
   final String? imageUrl;
 
+  /// A group or an organizer, whose picture is a square.
+  final bool square;
+
   /// A line about them. It wraps and is never cut.
   final String? support;
+
+  /// What they wrote, on two lines at most, over the [support]: the rest is
+  /// behind the row.
+  final String? preview;
   final CatchIndexRowBadge? badge;
+
+  /// They wrote something nobody has read: the name is bold, with a dot at the
+  /// end.
+  final bool unread;
 
   /// Opens the person.
   final VoidCallback? onTap;
@@ -72,8 +92,8 @@ class CatchPersonRow extends StatelessWidget {
   /// A time or an amount: when they last wrote, what they paid.
   final String? value;
 
-  /// One small button in place of the chevron.
-  final CatchRowEndAction? action;
+  /// One small button in place of the chevron, or the answers about them.
+  final CatchRowEndButtons? action;
 
   /// The other thing there is to do about this one person, such as Call beside
   /// Back. It stands under their line as a quiet button.
@@ -81,6 +101,9 @@ class CatchPersonRow extends StatelessWidget {
 
   /// The person is picked, or open in the pane beside the list.
   final bool selected;
+
+  /// The full words for a screen reader, where the row shows less.
+  final String? semanticLabel;
 
   /// Picks or leaves the person; null while that can't change.
   final ValueChanged<bool>? onChanged;
@@ -107,11 +130,19 @@ class CatchPersonRow extends StatelessWidget {
               size: CatchAvatarSize.md,
               name: name,
               imageUrl: imageUrl,
+              variant: square
+                  ? CatchAvatarVariant.square
+                  : CatchAvatarVariant.circle,
             )
           : null,
       icon: pictured ? null : CatchIcons.person,
+      subtitle: preview,
       meta: support,
       badge: badge,
+      semanticLabel: semanticLabel,
+      emphasis: unread
+          ? CatchIndexRowEmphasis.unread
+          : CatchIndexRowEmphasis.regular,
       // The checkbox says it is picked, so the row needs no fill of its own.
       selected: selected && !_picks,
       onTap: _picks ? pick : onTap,

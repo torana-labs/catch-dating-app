@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/catch_field/test_support.dart';
+import '../test_support.dart';
 
 part 'control_interaction_tests.dart';
 

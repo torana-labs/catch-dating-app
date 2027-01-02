@@ -801,7 +801,7 @@ void main() {
       );
     });
 
-    testWidgets('notification rows are CatchIndexRow rows', (tester) async {
+    testWidgets('a new notification is unread and opens', (tester) async {
       var tapped = false;
 
       await tester.pumpWidget(
@@ -819,15 +819,11 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.title, 'Event starts tomorrow');
-      expect(row.body, 'Sundowner 5K meets at the harbour steps.');
+      final row = tester.widget<CatchLinkRow>(find.byType(CatchLinkRow));
       expect(find.text('2h'), findsOneWidget);
       expect(row.icon, CatchIcons.event);
       expect(row.iconTone, CatchIndexRowTone.neutral);
-      expect(row.emphasis, CatchIndexRowEmphasis.unread);
-      expect(row.onTap, isNotNull);
-      expect(find.byType(CatchField), findsNothing);
+      expect(row.unread, isTrue);
       expect(find.text('Event starts tomorrow'), findsOneWidget);
       expect(
         find.text('Sundowner 5K meets at the harbour steps.'),
@@ -856,16 +852,13 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.body, isNull);
+      // Nothing is behind it, so it is no link.
+      expect(find.byType(CatchLinkRow), findsNothing);
       // Only the title: no body and no time.
       expect(
         tester.widgetList<Text>(find.byType(Text)).map((text) => text.data),
         ['Event cancelled'],
       );
-      expect(row.emphasis, CatchIndexRowEmphasis.regular);
-      expect(row.iconTone, CatchIndexRowTone.danger);
-      expect(row.onTap, isNull);
     });
 
     testWidgets('notifications screen renders grouped notification rows', (

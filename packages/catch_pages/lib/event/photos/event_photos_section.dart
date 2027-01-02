@@ -243,34 +243,28 @@ class EventPhotoUploadRow extends StatelessWidget {
       EventPhotoUploadStage.failed => l10n.eventPhotosFailed,
       EventPhotoUploadStage.refused => l10n.eventPhotosRefused,
     };
-    return CatchIndexRow(
-      icon: upload.isFailed ? CatchIcons.warning : CatchIcons.addPhoto,
-      iconTone: upload.isFailed
-          ? CatchIndexRowTone.danger
-          : CatchIndexRowTone.neutral,
-      title: title,
-      titleMaxLines: 3,
-      progress: upload.isFailed
-          ? null
-          : CatchIndexRowProgress(
-              value: percent,
-              label: l10n.eventPhotosUploadProgress,
-            ),
-      end: switch (upload.stage) {
-        EventPhotoUploadStage.failed => CatchRowEnd.action(
-          label: l10n.eventPhotosRetry,
-          onPressed: onRetry,
-        ),
-        EventPhotoUploadStage.refused => CatchRowEnd.action(
-          label: l10n.eventPhotosDismiss,
-          onPressed: onDismiss,
-        ),
-        _ => const CatchRowEnd.none(),
-      },
-      onTap: upload.canRetry ? onDismiss : null,
-      semanticLabel: upload.canRetry
-          ? '$title. ${l10n.eventPhotosDismiss}'
-          : null,
+    if (upload.isFailed) {
+      return CatchNotice.inline(
+        tone: CatchNoticeTone.danger,
+        body: title,
+        actions: [
+          if (upload.canRetry)
+            CatchNoticeAction(label: l10n.eventPhotosRetry, onPressed: onRetry),
+          CatchNoticeAction(
+            label: l10n.eventPhotosDismiss,
+            onPressed: onDismiss,
+          ),
+        ],
+      );
+    }
+    return CatchFactRow(
+      icon: CatchIcons.addPhoto,
+      label: title,
+      value: null,
+      meter: CatchIndexRowProgress(
+        value: percent,
+        label: l10n.eventPhotosUploadProgress,
+      ),
     );
   }
 }

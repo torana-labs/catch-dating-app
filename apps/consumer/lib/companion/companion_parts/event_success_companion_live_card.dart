@@ -32,9 +32,8 @@ class IncludeMeField extends StatelessWidget {
         CatchSettingRow(
           title: label,
           value: included,
-          onChanged: (included) {
-            if (!busy) onChanged(included);
-          },
+          busy: busy,
+          onChanged: onChanged,
         ),
       ],
     );

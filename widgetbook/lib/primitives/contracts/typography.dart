@@ -153,7 +153,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           subtitle: 'Booked, not checked in',
           density: CatchIndexRowSize.compact,
           onTap: null,
-          end: CatchRowEnd.answer(
+          end: CatchRowEndAnswer(
             options: const [
               CatchOption(value: true, label: 'Came'),
               CatchOption(value: false, label: 'Didn’t come'),
