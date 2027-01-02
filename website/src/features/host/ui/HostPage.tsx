@@ -107,6 +107,7 @@ function Hero({captures}: {captures: CaptureSlots}) {
       link={{label: hero.walkthrough, href: hostWalkthroughHref}}
       linkLead={hero.walkthroughLead}
       media={today ? <CatchAppCaptureImage {...today} bleed caption={undefined} size="hero" tilt="left" /> : undefined}
+      mediaInset
       note={hero.terms}
       notice={{
         title: hero.tryIt.title,

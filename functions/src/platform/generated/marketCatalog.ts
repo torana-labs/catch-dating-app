@@ -236,12 +236,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "chennai",
       "madras"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -263,12 +263,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "kolkata",
       "calcutta"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -313,14 +313,15 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     "latitude": 23.0225,
     "longitude": 72.5714,
     "aliases": [
-      "ahmedabad"
+      "ahmedabad",
+      "gandhinagar"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -343,12 +344,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "panaji",
       "panjim"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -709,32 +710,6 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "durg-bhilai",
       "durg",
       "bhilai"
-    ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
-    "hostCreatable": true,
-    "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "hidden",
-    "websiteListed": false
-  },
-  {
-    "marketId": "in-gj-gandhinagar",
-    "cityId": "in-gj-gandhinagar",
-    "slug": "gandhinagar",
-    "label": "Gandhinagar",
-    "cityLabel": "Gandhinagar",
-    "regionCode": "GJ",
-    "regionName": "Gujarat",
-    "countryIsoCode": "IN",
-    "countryName": "India",
-    "currencyCode": "INR",
-    "dialCode": "+91",
-    "timeZone": "Asia/Kolkata",
-    "latitude": 23.2156,
-    "longitude": 72.6369,
-    "aliases": [
-      "gandhinagar"
     ],
     "launchStatus": "planned",
     "profileSelectable": false,

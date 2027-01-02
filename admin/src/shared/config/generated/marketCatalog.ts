@@ -21,6 +21,42 @@ export const generatedLaunchMarkets = [
     "countryCode": "IN",
     "countryName": "India",
     "publicPageCitySlug": "indore"
+  },
+  {
+    "id": "in-tn-chennai",
+    "label": "Chennai · Tamil Nadu",
+    "cityName": "Chennai",
+    "regionName": "Tamil Nadu",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "chennai"
+  },
+  {
+    "id": "in-wb-kolkata",
+    "label": "Kolkata · West Bengal",
+    "cityName": "Kolkata",
+    "regionName": "West Bengal",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "kolkata"
+  },
+  {
+    "id": "in-gj-ahmedabad",
+    "label": "Ahmedabad · Gujarat",
+    "cityName": "Ahmedabad",
+    "regionName": "Gujarat",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "ahmedabad"
+  },
+  {
+    "id": "in-ga-goa",
+    "label": "Goa · Goa",
+    "cityName": "Goa",
+    "regionName": "Goa",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "goa"
   }
 ] as const;
 
@@ -118,7 +154,7 @@ export const generatedMarketCities = [
     "label": "Chennai",
     "regionName": "Tamil Nadu",
     "countryIsoCode": "IN",
-    "lifecycle": "waitlist",
+    "lifecycle": "live",
     "websiteListed": true,
     "aliases": [
       "chennai",
@@ -133,7 +169,7 @@ export const generatedMarketCities = [
     "label": "Kolkata",
     "regionName": "West Bengal",
     "countryIsoCode": "IN",
-    "lifecycle": "waitlist",
+    "lifecycle": "live",
     "websiteListed": true,
     "aliases": [
       "kolkata",
@@ -164,10 +200,11 @@ export const generatedMarketCities = [
     "label": "Ahmedabad",
     "regionName": "Gujarat",
     "countryIsoCode": "IN",
-    "lifecycle": "waitlist",
+    "lifecycle": "live",
     "websiteListed": true,
     "aliases": [
-      "ahmedabad"
+      "ahmedabad",
+      "gandhinagar"
     ],
     "legacyIds": []
   },
@@ -178,7 +215,7 @@ export const generatedMarketCities = [
     "label": "Goa",
     "regionName": "Goa",
     "countryIsoCode": "IN",
-    "lifecycle": "waitlist",
+    "lifecycle": "live",
     "websiteListed": true,
     "aliases": [
       "goa",
@@ -383,20 +420,6 @@ export const generatedMarketCities = [
       "durg-bhilai",
       "durg",
       "bhilai"
-    ],
-    "legacyIds": []
-  },
-  {
-    "marketId": "in-gj-gandhinagar",
-    "cityId": "in-gj-gandhinagar",
-    "slug": "gandhinagar",
-    "label": "Gandhinagar",
-    "regionName": "Gujarat",
-    "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
-    "aliases": [
-      "gandhinagar"
     ],
     "legacyIds": []
   },

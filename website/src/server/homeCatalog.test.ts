@@ -44,8 +44,8 @@ describe("homepage catalog", () => {
     const catalog = await assembleHomeCatalog(reader({"cityPlans/indore": indore}), "indore", readAt);
     expect(catalog.cities.map((city) => [city.slug, city.status])).toEqual([
       ["mumbai", "live"], ["indore", "live"], ["delhi-ncr", "launchingSoon"], ["bengaluru", "launchingSoon"],
-      ["hyderabad", "launchingSoon"], ["chennai", "launchingSoon"], ["kolkata", "launchingSoon"],
-      ["pune", "launchingSoon"], ["ahmedabad", "launchingSoon"], ["goa", "launchingSoon"],
+      ["hyderabad", "launchingSoon"], ["chennai", "live"], ["kolkata", "live"],
+      ["pune", "launchingSoon"], ["ahmedabad", "live"], ["goa", "live"],
     ]);
     expect(catalog.selected.slug).toBe("indore");
     expect(catalog.plans.plans.map((plan) => plan.eventId)).toEqual(["indore-run-1", "indore-quiz-1", "indore-dinner-1", "indore-crawl-1"]);
