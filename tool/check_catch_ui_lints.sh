@@ -1259,9 +1259,7 @@ Widget wrapped(bool on) => CatchStack(
   ],
 );
 
-Widget rail() => CatchStack(
-  direction: CatchStackDirection.row,
-  railWidth: CatchStackSize.fit,
+Widget rail() => CatchStack.rail(
   children: [
     CatchButton(label: 'Next guest', onPressed: () {}),
     CatchButton(label: 'Undo', onPressed: () {}),

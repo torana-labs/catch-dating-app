@@ -23,7 +23,7 @@ Widget localizedErrorStateCases(BuildContext context) => WidgetbookCatalogFrame(
     ),
     CatchLocalizedErrorState(
       const ValidationException('Invalid details.'),
-      mode: CatchErrorStateMode.compact,
+      mode: CatchErrorStateMode.inline,
       onRetry: () {},
     ),
   ],
@@ -46,27 +46,6 @@ Widget localizedErrorScaffoldCases(BuildContext context) =>
             actions: [CatchErrorBackButton(onPressed: () {})],
           ),
         ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Mapped inline and compact failures',
-  type: CatchLocalizedErrorState,
-  path: '[Core adapters]/Feedback',
-)
-Widget localizedInlineErrorStateCases(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Localized inline error',
-      catalogId: 'catch.error_state.localized_error_state.modes',
-      children: [
-        for (final compact in [false, true])
-          CatchLocalizedErrorState(
-            const ValidationException('Invalid details.'),
-            mode: (compact)
-                ? CatchErrorStateMode.compact
-                : CatchErrorStateMode.inline,
-            onRetry: () {},
-          ),
       ],
     );
 

@@ -23,7 +23,7 @@
         "packages/catch_pages/lib/event_map/widgets/event_map_loading_body.dart": "So has a map.",
         "packages/catch_pages/lib/startup/splash_screen.dart": "The app itself is starting; there is no page yet."
       },
-      "most": 13, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
+      "most": 8, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
     {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.contained"], "new": ["CatchSheet.sections"],
       "most": 2, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {
@@ -34,7 +34,7 @@
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
-      "most": 6, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+      "most": 4, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
@@ -45,7 +45,7 @@
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",
       "old": [], "new": [], "drops": true,
-      "most": 13, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
+      "most": 12, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
     }
   ]
 }

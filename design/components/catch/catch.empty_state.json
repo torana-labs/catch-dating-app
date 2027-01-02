@@ -17,7 +17,7 @@
   "absorbs": [
     "CatchErrorState"
   ],
-  "summary": "Successful empty content uses stacked page or inline section anatomy. Inline title icons occupy the heading only; message-only states omit the decorative icon and paragraphs keep the full width.",
+  "summary": "Successful empty content: an icon, a title, a sentence and an action, centered, for a page or a section.",
   "dart": {
     "symbol": "CatchEmptyState",
     "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
@@ -99,7 +99,8 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Web only."
       },
       {
         "name": "variant",
@@ -111,7 +112,8 @@
         "values": [
           "stacked",
           "inline"
-        ]
+        ],
+        "notes": "Web only."
       },
       {
         "name": "kind",
@@ -129,8 +131,6 @@
     ],
     "states": [
       "stacked",
-      "inline",
-      "surface",
       "with-action",
       "title-only",
       "message-only"
@@ -156,9 +156,7 @@
       "theme.light.color.line"
     ],
     "dartRoles": [
-      "CatchStateLayout",
-      "CatchEmptyStateVariant",
-      "CatchSurface"
+      "CatchStateLayout"
     ],
     "goldens": [],
     "members": [],

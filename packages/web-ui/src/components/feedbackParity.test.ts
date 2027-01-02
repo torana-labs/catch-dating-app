@@ -35,15 +35,15 @@ describe("CatchSkeleton parity", () => {
     // One line is the web's own; the apps no longer have it.
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);
     expect(skeletonCss).toContain("gap: var(--catch-space-s2);");
-    expect(skeleton).toContain("double radius = CatchRadius.xs");
+    expect(skeleton).toContain("Radius.circular(CatchRadius.xs)");
     const shimmer = Number(motion.match(/skeletonShimmer = Duration\(milliseconds: (\d+)\)/)?.[1]);
     expect(skeletonCss).toContain(`catch-skeleton-shimmer ${shimmer}ms linear infinite`);
   });
 });
 
 describe("CatchEmptyState parity", () => {
-  it("keeps the stacked and inline spacing, styles and padding", () => {
-    expect(empty).toContain("this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s6)");
+  it("keeps the spacing, styles and padding; inline is the web's own", () => {
+    expect(empty).toContain("padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s6)");
     expect(emptyCss).toContain("padding-inline: var(--catch-space-s6);");
     // Stacked is the layout an error shares.
     expect(stateLayout).toContain("size: CatchLayout.errorIconExtent,");
@@ -59,16 +59,7 @@ describe("CatchEmptyState parity", () => {
     expect(emptyCss).toContain(`max-width: ${width}px;`);
     expect(stateLayout).toContain("variant: CatchTextVariant.titleBar,");
     expect(emptyTs).toContain('variant={stacked ? "title-bar" : "title-row"}');
-    expect(empty).toContain("if (_hasText(titleText)) gapH8,");
-    expect(emptyCss).toContain(".empty[data-variant=\"inline\"] > .title + p { margin-top: var(--catch-space-s2); }");
-    expect(empty).toMatch(/if \(actions\.isNotEmpty\) \.\.\.\[\s+gapH16,/);
-    expect(emptyCss).toContain("margin-top: var(--catch-space-s4);");
-    expect(empty).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
+    expect(stateLayout).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
     expect(emptyCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
-    expect(empty).toContain("Icon(iconData, size: CatchIconSize.md, color: t.ink3)");
-    expect(emptyCss).toContain(`width: ${Number(icon.match(/static const double md = ([\d.]+);/)?.[1])}px;`);
-    expect(empty).toContain("CatchTextStyles.cardTitle(context)");
-    expect(empty).toContain("CatchTextStyles.supporting(context, color: t.ink2)");
-    expect(emptyTs).toContain('variant={stacked ? "body" : "body-small"}');
   });
 });

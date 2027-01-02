@@ -204,7 +204,7 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                 below:
                     lineOver(index + 1) ||
                     lineUnderLast && index == rows.length - 1,
-                // Its padding is inside its tint, so it is no room to a line.
+                // A notice brings no room of its own.
                 child:
                     index > 0 && roles[index] == CatchSectionPartVariant.notice
                     ? Padding(

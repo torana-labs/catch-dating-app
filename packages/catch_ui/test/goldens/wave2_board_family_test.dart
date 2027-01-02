@@ -85,13 +85,11 @@ class _Board extends StatelessWidget {
         CatchAvatar.system(
           size: size,
           name: 'Lantern Lane',
-          initials: 'LL',
           color: CatchAvatarColor.games,
         ),
       CatchAvatar.system(
         size: CatchAvatarSize.lg,
         name: '?',
-        initials: '?',
         color: CatchAvatarColor.indigo,
       ),
     ]),
