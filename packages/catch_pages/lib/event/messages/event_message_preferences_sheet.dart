@@ -104,28 +104,29 @@ class _EventMessagePreferencesSheetState
                   onPressed: reload,
                 )
               else
-                CatchSection(
-                  children: [
-                    if (scope == null)
-                      for (final channel in EventMessageChannel.values)
-                        CatchSkeleton.content(
-                          child: CatchLinkRow(
+                CatchSkeleton.content(
+                  enabled: scope == null,
+                  child: CatchSection(
+                    children: [
+                      if (scope == null)
+                        for (final channel in EventMessageChannel.values)
+                          CatchLinkRow(
                             title: eventMessageChannelLabel(context, channel),
                             support: l.eventMessagesNotSet,
-                            onTap: () {},
+                            onTap: null,
+                          )
+                      else
+                        for (final channel in EventSenderChannel.values)
+                          EventMessageSenderSection(
+                            key: ValueKey('messages.${channel.name}'),
+                            scope: EventSenderPreferenceScope(
+                              channel: channel,
+                              eventId: scope.eventId,
+                              attendeeId: scope.attendeeId,
+                            ),
                           ),
-                        ),
-                    if (scope != null)
-                      for (final channel in EventSenderChannel.values)
-                        EventMessageSenderSection(
-                          key: ValueKey('messages.${channel.name}'),
-                          scope: EventSenderPreferenceScope(
-                            channel: channel,
-                            eventId: scope.eventId,
-                            attendeeId: scope.attendeeId,
-                          ),
-                        ),
-                  ],
+                    ],
+                  ),
                 ),
             ],
           );

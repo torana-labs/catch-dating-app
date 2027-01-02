@@ -364,7 +364,7 @@ export function HouseholdRsvpView({
       <CatchPageBody as={element} gutter={false} pb="s0" pt="s4">
         <CatchPaneLayout
           main={
-            <CatchStack aria-labelledby={titleId} as="section" gap="section">
+            <CatchStack aria-labelledby={titleId} as="section" data-fields="boxed" gap="section">
               {screen.kind === "loading" ? (
                 <>
                   <RsvpHead title={copy.loadingTitle} />
