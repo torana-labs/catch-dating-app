@@ -191,7 +191,7 @@ class HostProgramReconcileBody extends StatelessWidget {
                   for (final line in questions)
                     CatchFactRow(
                       key: ValueKey<String>('host-bill-${line.lineId}'),
-                      label: line.reference,
+                      label: _lineTitle(l10n, line),
                       value: hostProgramBillReason(
                         l10n,
                         line,
@@ -226,7 +226,7 @@ class HostProgramReconcileBody extends StatelessWidget {
                     for (final line in matching)
                       CatchFactRow(
                         key: ValueKey<String>('host-bill-${line.lineId}'),
-                        label: line.reference,
+                        label: _lineTitle(l10n, line),
                         value: money(line.billedMinor),
                       ),
                   ],
@@ -304,6 +304,12 @@ final _sample = ProgramVendorBillView(
     ],
   ),
 );
+
+/// A line whose trip was found is that trip's; any other is what was typed.
+String _lineTitle(AppLocalizations l10n, ProgramBillLine line) =>
+    line.tripId == null
+    ? line.reference
+    : l10n.hostProgramBillTripNumber(number: line.reference);
 
 /// Why a line is questioned, in the vendor's terms.
 String hostProgramBillReason(

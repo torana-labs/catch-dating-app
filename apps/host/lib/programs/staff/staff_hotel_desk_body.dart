@@ -24,8 +24,7 @@ class StaffHotelDeskBody extends StatelessWidget {
     required this.onRooms,
     required this.onMoreCars,
     required this.onMoreExpected,
-    required this.onUpdateGuests,
-    required this.onUpdateCars,
+    required this.onUpdate,
     this.arrived = const {},
     required this.onRetry,
     this.onRoomList,
@@ -43,8 +42,7 @@ class StaffHotelDeskBody extends StatelessWidget {
   final VoidCallback onMoreExpected;
 
   /// Puts the guests, or the cars, of this moment in their list.
-  final VoidCallback onUpdateGuests;
-  final VoidCallback onUpdateCars;
+  final VoidCallback onUpdate;
 
   /// The cars marked Arrived from here.
   final Set<String> arrived;
@@ -71,30 +69,28 @@ class StaffHotelDeskBody extends StatelessWidget {
       },
       sample: StaffHotelDeskState.sample,
       sectionsBuilder: (state) {
-        CatchSectionAction update(int count, VoidCallback? onPressed) =>
-            CatchSectionAction(
-              label: count > 0
-                  ? l10n.hostStaffHotelNew(count: count)
-                  : l10n.hostStaffListUpdate,
-              onPressed: onPressed,
-            );
+        // One for the whole desk, on the first list it has.
+        final news = state.newGuests + state.newCars;
+        final update = CatchSectionAction(
+          label: news > 0
+              ? l10n.hostStaffHotelNew(count: news)
+              : l10n.hostStaffListUpdate,
+          onPressed: state.carsMoved || state.guestsMoved ? onUpdate : null,
+        );
         return [
           // Without the room board nobody knows who is waiting, or how many
           // rooms are free.
           if (state.checkedIn != null) ...[
             CatchSection(
               title: l10n.hostStaffHotelAtDeskTitle,
-              action: update(
-                state.newGuests,
-                state.guestsMoved ? onUpdateGuests : null,
-              ),
+              action: update,
               empty: l10n.hostStaffHotelAtDeskEmpty,
               children: [
                 // As tall as the sentence it replaces.
                 if (state.atDesk.isEmpty && state.newGuests > 0)
                   CatchLinkRow(
                     title: l10n.hostStaffHotelNew(count: state.newGuests),
-                    onTap: onUpdateGuests,
+                    onTap: onUpdate,
                   ),
                 for (final stay in state.atDesk)
                   StaffHotelGuestRow(
@@ -128,10 +124,7 @@ class StaffHotelDeskBody extends StatelessWidget {
             ),
             empty: l10n.hostStaffHotelCarsEmpty,
             dividers: CatchSectionPlacement.spaced,
-            action: update(
-              state.newCars,
-              state.carsMoved ? onUpdateCars : null,
-            ),
+            action: state.checkedIn == null ? update : null,
             more: state.moreCars
                 ? CatchSectionMore(
                     label: l10n.hostStaffHotelMore,

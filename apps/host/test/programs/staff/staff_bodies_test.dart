@@ -139,8 +139,7 @@ void main() {
           onRooms: () {},
           onMoreCars: () {},
           onMoreExpected: () {},
-          onUpdateGuests: () {},
-          onUpdateCars: () {},
+          onUpdate: () {},
           onRetry: () {},
         ),
       ),
@@ -412,11 +411,11 @@ void main() {
           onRooms: () {},
           onMoreCars: () {},
           onMoreExpected: () {},
-          onUpdateGuests: () {},
-          onUpdateCars: () {},
+          onUpdate: () {},
           onRetry: () {},
         ),
       );
+      expect(find.text('Update list'), findsOneWidget);
       expect(find.text('2 cars on the way'), findsOneWidget);
       expect(find.text('38'), findsOneWidget);
       expect(find.text('Room 214'), findsOneWidget);

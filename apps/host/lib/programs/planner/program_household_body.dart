@@ -116,7 +116,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
             CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
           CatchButton(
             key: const ValueKey<String>('host-programme-household-link'),
-            label: l10n.hostProgramHouseholdSendLink,
+            label: l10n.programsGuestsShareRsvpLink,
             variant: CatchButtonVariant.secondary,
             leading: CatchIcon(CatchIcons.link),
             fullWidth: true,

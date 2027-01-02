@@ -181,6 +181,9 @@ void main() {
       expect(_key('host-bill-${line.lineId}'), findsOneWidget);
     }
     expect(find.text('The 3 trips to question'), findsOneWidget);
+    // A trip that was found is called one; a number nobody knows is not.
+    expect(find.text('Trip Jc53pTv8'), findsOneWidget);
+    expect(find.text('Kd94qUw2'), findsOneWidget);
     expect(find.text('Send the 3 questions'), findsOneWidget);
 
     await _tap(tester, _key('host-bill-new'));

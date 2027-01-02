@@ -117,6 +117,7 @@ class HostProgramAssistantBody extends StatelessWidget {
       body: l10n.hostProgramInboxSaveFailed,
     );
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         CatchSection(
           footer: failed.any((change) => change.enabled != null)

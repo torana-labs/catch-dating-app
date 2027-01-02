@@ -460,7 +460,7 @@ void main() {
       ),
     );
     expect(
-      find.text('312 guests · 72% replied · 196 flying in'),
+      find.text('312 guests · 72% replied · 196 traveling in'),
       findsOneWidget,
     );
     expect(find.text('In 45 days'), findsOneWidget);
@@ -497,7 +497,7 @@ void main() {
     );
     expect(
       find.textContaining(
-        '5 functions · 312 guests · 196 flying in · 72% replied',
+        '5 functions · 312 guests · 196 traveling in · 72% replied',
       ),
       findsOneWidget,
     );

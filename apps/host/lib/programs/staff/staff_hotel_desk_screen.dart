@@ -174,8 +174,10 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
           onMoreCars: () => setState(() => _carsShown += _step),
           onMoreExpected: () => setState(() => _expectedShown += _step),
           arrived: _arrivedHere,
-          onUpdateGuests: () => setState(_keptGuests.clear),
-          onUpdateCars: () => setState(_keptCars.clear),
+          onUpdate: () => setState(() {
+            _keptGuests.clear();
+            _keptCars.clear();
+          }),
           onRetry: () => ref.invalidate(_inbound),
         ),
         // Over the page's foot, where it moves nothing as it comes.
