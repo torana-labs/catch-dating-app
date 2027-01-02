@@ -74,6 +74,8 @@ export function announcementSendRow(
     sentAtMillis: announcement.sentAt.toMillis(),
     partialFailure: announcement.partialFailure,
     activityAtMillis: announcement.sentAt.toMillis(),
+    // Announcements sent before their words were kept have none.
+    ...(announcement.body ? {body: announcement.body} : {}),
   };
 }
 

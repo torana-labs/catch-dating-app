@@ -392,6 +392,7 @@ test("sendEventBroadcast sends booked Activity and preference-gated push",
     assert.equal(summary.audience, "booked");
     assert.equal(summary.recipientCount, 2);
     assert.equal(summary.partialFailure, false);
+    assert.equal(summary.body, "Doors open at 7:45. See you tonight.");
     assert.deepEqual(summary.recipientContactIds, ["contact-1", "contact-2"]);
     assert.deepEqual(summary.recipientDeliveryStates, {
       "contact-1": "available",
@@ -456,6 +457,20 @@ test("completed request replays without duplicate Activity or FCM",
     assert.equal(h.pushes.length, 1);
     assert.equal(h.rateLimitCalls.length, 1);
   });
+
+test("a repeated request restores a lost summary with its words", async () => {
+  const h = harness();
+  const first = await sendEventBroadcastHandler(
+    request("host-1", payload()), h.deps);
+  const path = `organizerBroadcastSummaries/${first.broadcastId}`;
+  const saved = h.firestore.get(path);
+  h.firestore.delete(path);
+  const again = await sendEventBroadcastHandler(
+    request("host-1", payload()), h.deps);
+  assert.equal(again.idempotentReplay, true);
+  assert.equal(h.firestore.get(path)?.body, saved?.body);
+  assert.equal(saved?.body, "Doors open at 7:45. See you tonight.");
+});
 
 test("same request id cannot be reused for different content", async () => {
   const h = harness();

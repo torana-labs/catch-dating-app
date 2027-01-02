@@ -108,6 +108,18 @@ test("announcement and follower update rows carry no recipients or leases",
     assert.equal(follower.includes("New route"), false);
   });
 
+test("an announcement row carries the words its host wrote", async () => {
+  const db = seed();
+  const source = {kind: "announcement", broadcastId: "b1"} as const;
+  db.docs["organizerBroadcastSummaries/b1"].body = "Bring water.";
+  await reconcileSendSummary(db.asFirestore(), source);
+  const view = db.docs["hostSendSummaries/announcement_b1"];
+  assert.equal((view.row as Record<string, unknown>).body, "Bring water.");
+  // The trigger runs again: the same view, not written twice.
+  await reconcileSendSummary(db.asFirestore(), source);
+  assert.equal(db.docs["hostSendSummaries/announcement_b1"], view);
+});
+
 test("reconcile writes only on change and removes a deleted Send",
   async () => {
     const db = seed();
