@@ -140,7 +140,7 @@ void main() {
           eventRehearsalRepositoryProvider.overrideWithValue(_Rehearsals()),
         ],
       );
-      final end = find.text('End rehearsal');
+      final end = find.text('End practice run');
       await press(tester, end);
       expect(
         tester.getBottomLeft(failure).dy,
@@ -162,8 +162,8 @@ void main() {
           ),
         ],
       );
-      expect(find.text('This rehearsal is over.'), findsOneWidget);
-      expect(find.text('End rehearsal'), findsNothing);
+      expect(find.text('This practice run is over.'), findsOneWidget);
+      expect(find.text('End practice run'), findsNothing);
       expect(find.text('Open the practice door'), findsNothing);
     },
   );

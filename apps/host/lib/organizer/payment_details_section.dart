@@ -56,17 +56,17 @@ class _OrganizerPaymentDetailsSectionState
   /// The details typed and not saved yet, by their name.
   Map<String, String> _typed = const {};
 
-  /// The names of those on their way, which need no draft: a save that goes
-  /// through after the page has closed must not come back as unsaved.
+  /// The names of those the last save took. Their draft stays until it went
+  /// through, also once the page has closed.
   Set<String> _sending = const {};
 
   /// What the last save leaves the details as, for sending it again.
   Map<_PaymentField, String?> _lastSent = const {};
 
-  /// The page has closed, so the draft is the only place left for them.
   @override
-  void defaultsSaveFailedLater() {
-    _sending = const {};
+  void defaultsSaveEndedLater({required bool saved}) {
+    if (!saved) return;
+    _mine = false;
     keepDraft();
   }
 
@@ -74,7 +74,7 @@ class _OrganizerPaymentDetailsSectionState
   Map<String, Object?>? get draftValues {
     final kept = {
       for (final MapEntry(:key, :value) in _typed.entries)
-        if (!_sending.contains(key)) key: value,
+        if (_mine || !_sending.contains(key)) key: value,
     };
     return kept.isEmpty ? null : kept;
   }
@@ -87,7 +87,27 @@ class _OrganizerPaymentDetailsSectionState
           if (value is String) key: value,
       },
     );
-    showCatchNotice(context, context.l10n.hostDraftBack);
+    _back = true;
+  }
+
+  /// What was typed last time came back and nobody has been told. It waits for
+  /// what is saved: an answer that was lost may have saved it after all.
+  bool _back = false;
+
+  void _tellBack(HostEventDefaultsState state) {
+    if (!_back || state.status != HostEventDefaultsStatus.ready) return;
+    _back = false;
+    if (_PaymentField.values.every(
+      (field) => switch (_typed[field.name]) {
+        null => true,
+        final typed => typed.trim() == _savedDetail(state, field),
+      },
+    )) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showCatchNotice(context, context.l10n.hostDraftBack);
+    });
   }
 
   /// A save of this page's is on its way: others share the mutation.
@@ -128,8 +148,12 @@ class _OrganizerPaymentDetailsSectionState
     watchDraft('payment-details/${widget.organizerId}');
     final save = ref.watch(HostEventCommands.defaultsMutation);
     final retry = retryDefaultsSave;
+    final state = ref.watch(
+      hostEventDefaultsControllerProvider(widget.organizerId),
+    );
+    _tellBack(state);
     return OrganizerPaymentDetailsSectionList(
-      state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
+      state: state,
       marketCurrency: widget.marketCurrency,
       saving: save.isPending,
       failure: save.hasError ? _failure : null,
@@ -165,6 +189,19 @@ class _OrganizerPaymentDetailsSectionState
 }
 
 enum _PaymentField { payee, link, instructions }
+
+/// What is saved for [field] now.
+String _savedDetail(HostEventDefaultsState state, _PaymentField field) {
+  final methods = state.collectionMethods;
+  return switch (field) {
+        _PaymentField.payee =>
+          methods.localTransfer.enabled ? methods.localTransfer.payee : null,
+        _PaymentField.link =>
+          methods.paymentLink.enabled ? methods.paymentLink.url : null,
+        _PaymentField.instructions => state.preferences?.paymentInstructions,
+      } ??
+      '';
+}
 
 /// As long as the save takes them; the address and the link have their own
 /// checks.
@@ -236,23 +273,10 @@ class _OrganizerPaymentDetailsSectionListState
   /// The detail on its way.
   _PaymentField? _sending;
 
-  /// What is saved for [field] now.
-  static String _savedOf(HostEventDefaultsState state, _PaymentField field) {
-    final methods = state.collectionMethods;
-    return switch (field) {
-          _PaymentField.payee =>
-            methods.localTransfer.enabled ? methods.localTransfer.payee : null,
-          _PaymentField.link =>
-            methods.paymentLink.enabled ? methods.paymentLink.url : null,
-          _PaymentField.instructions => state.preferences?.paymentInstructions,
-        } ??
-        '';
-  }
-
   void _type(_PaymentField field, String typed) {
     setState(() {
       _typed = {..._typed, field.name: typed};
-      if (typed.trim() == _savedOf(state, field)) _typed.remove(field.name);
+      if (typed.trim() == _savedDetail(state, field)) _typed.remove(field.name);
     });
     widget.onTyped?.call(_typed);
   }
@@ -264,7 +288,7 @@ class _OrganizerPaymentDetailsSectionListState
     final open = {
       for (final field in _PaymentField.values)
         if (_typed[field.name] case final typed?
-            when typed.trim() != _savedOf(state, field))
+            when typed.trim() != _savedDetail(state, field))
           field.name: typed,
     };
     // Once it is saved, what was typed follows what is saved.

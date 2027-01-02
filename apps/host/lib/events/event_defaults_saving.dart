@@ -46,8 +46,8 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// A save went through, or did not.
   void defaultsSaveEnded({required bool saved}) {}
 
-  /// A save did not go through after the page had closed.
-  void defaultsSaveFailedLater() {}
+  /// The same, once the page has closed.
+  void defaultsSaveEndedLater({required bool saved}) {}
 
   /// The defaults as last known: the page's own copy, or what the last save
   /// left while that copy is still behind it.
@@ -128,8 +128,8 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
           _saveChange(from, next);
         }
         defaultsSaveEnded(saved: saved);
-      } else if (!saved) {
-        defaultsSaveFailedLater();
+      } else {
+        defaultsSaveEndedLater(saved: saved);
       }
     }
   }

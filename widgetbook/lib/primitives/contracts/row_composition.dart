@@ -214,7 +214,7 @@ Widget catchRowEndLayoutContractStates(BuildContext context) =>
                 maxScaleFactor: scale,
                 child: const CatchIndexRow(
                   title: 'Practice the live screens',
-                  subtitle: 'With pretend guests and your real plan',
+                  subtitle: 'With made-up guests and your real plan',
                   onTap: null,
                   end: CatchRowEnd.action(
                     label: 'Practice now',

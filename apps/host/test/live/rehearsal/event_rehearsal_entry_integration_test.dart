@@ -32,7 +32,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.textContaining('18 guests'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await tester.pump();
       expect(controller._calls, 1);
       expect(controller._guestSource, 'event');
@@ -44,7 +44,7 @@ void main() {
       final button = tester.widget<CatchButton>(
         find.byWidgetPredicate(
           (widget) =>
-              widget is CatchButton && widget.label == 'Start rehearsal',
+              widget is CatchButton && widget.label == 'Start practice run',
         ),
       );
       expect(button.status, CatchButtonStatus.loading);
@@ -62,9 +62,9 @@ void main() {
       addTearDown(router.dispose);
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
-      await tester.ensureVisible(find.text('Change the rehearsal'));
+      await tester.ensureVisible(find.text('Change the practice run'));
       await tester.pump();
-      await tester.tap(find.text('Change the rehearsal'));
+      await tester.tap(find.text('Change the practice run'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Use made-up guests'));
       await pumpFeatureUi(tester);
@@ -86,7 +86,7 @@ void main() {
       await tester.ensureVisible(find.text('Done'));
       await tester.tap(find.text('Done'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await pumpFeatureUi(tester);
       expect(controller._guestSource, 'simulated');
       expect(controller._actorCount, 31);
@@ -102,13 +102,13 @@ void main() {
             .widget<CatchButton>(
               find.byWidgetPredicate(
                 (widget) =>
-                    widget is CatchButton && widget.label == 'Start rehearsal',
+                    widget is CatchButton && widget.label == 'Start practice run',
               ),
             )
             .onPressed,
         isNotNull,
       );
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await pumpFeatureUi(tester);
       expect(controller._calls, 2);
       expect(controller._setup?.title, 'Only this practice copy');

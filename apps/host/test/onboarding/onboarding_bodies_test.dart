@@ -215,7 +215,7 @@ void main() {
       );
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Put the link in your Instagram bio'), findsOneWidget);
-      expect(find.text('Rehearse an event'), findsOneWidget);
+      expect(find.text('Start a practice run'), findsOneWidget);
     });
   });
 }

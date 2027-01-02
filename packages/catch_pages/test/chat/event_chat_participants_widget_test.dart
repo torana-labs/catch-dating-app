@@ -533,7 +533,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('View event profile'), findsOneWidget);
     expect(find.text('Ban from chat'), findsOneWidget);
-    expect(find.text('Allow rejoin'), findsNothing);
+    expect(find.text('Let them rejoin'), findsNothing);
 
     await tester.tap(find.text('Remove from chat'));
     await pumpFeatureUi(tester);

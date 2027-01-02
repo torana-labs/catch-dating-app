@@ -194,7 +194,7 @@ void main() {
             : findsNothing,
       );
       if (room == 'paused') {
-        expect(find.textContaining('Posting is paused'), findsOneWidget);
+        expect(find.textContaining('Messages are paused'), findsOneWidget);
       }
       if (room == 'announcementsOnly') {
         expect(find.textContaining('Only hosts can post'), findsOneWidget);

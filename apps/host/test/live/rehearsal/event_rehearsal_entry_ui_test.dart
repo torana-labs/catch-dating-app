@@ -40,12 +40,12 @@ void main() {
         await pumpFeatureUi(tester);
         expect(find.text('Everything goes well'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
-        expect(find.text('Start rehearsal'), findsOneWidget);
+        expect(find.text('Start practice run'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'entry-$width-$scale-$dark');
-        await tester.ensureVisible(find.text('Change the rehearsal'));
+        await tester.ensureVisible(find.text('Change the practice run'));
         await tester.pump();
-        await tester.tap(find.text('Change the rehearsal'));
+        await tester.tap(find.text('Change the practice run'));
         await pumpFeatureUi(tester);
         expect(find.text('24 guests from this event'), findsOneWidget);
         expect(find.text('Number of made-up guests'), findsNothing);
@@ -65,9 +65,9 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Use made-up guests'));
     await tester.tap(find.text('Use made-up guests'));
@@ -81,9 +81,9 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.text('Changed by you · Edit or start fresh'), findsOneWidget);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
     expect(find.text('31'), findsOneWidget);
     await tester.ensureVisible(find.text('Go back to our settings'));
@@ -103,9 +103,9 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Change the rehearsal'));
+    await tester.ensureVisible(find.text('Change the practice run'));
     await tester.pump();
-    await tester.tap(find.text('Change the rehearsal'));
+    await tester.tap(find.text('Change the practice run'));
     await pumpFeatureUi(tester);
     final title = find.descendant(
       of: find.byKey(const ValueKey('practice.details.title')),

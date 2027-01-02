@@ -54,9 +54,9 @@ void main() {
     await tester.pump();
 
     await pumpFeatureUi(tester);
-    expect(find.text('Dress rehearsal'), findsWidgets);
+    expect(find.text('Practice run'), findsWidgets);
     final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
-    expect(topBar.title, 'Dress rehearsal');
+    expect(topBar.title, 'Practice run');
     expect(topBar.variant, CatchTopBarVariant.tool);
     expect(find.byType(CatchPageBody), findsOneWidget);
     expect(
@@ -68,7 +68,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(CatchDock),
-        matching: find.text('Start rehearsal'),
+        matching: find.text('Start practice run'),
       ),
       findsOneWidget,
     );
@@ -99,7 +99,7 @@ void main() {
 
     final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
     expect(topBar.title, 'Courtyard practice');
-    expect(topBar.status, 'Rehearsal');
+    expect(topBar.status, 'Practice run');
     // The tag is the rehearsal's virtual clock, not the phone's.
     expect(topBar.live, isNotNull);
     expect(tester.takeException(), isNull);
@@ -254,7 +254,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Practice event'), findsOneWidget);
+    expect(find.text('Move through the event'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Next moment'), findsOneWidget);
     expect(find.text('+15 min'), findsOneWidget);
@@ -308,7 +308,7 @@ void main() {
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.draft)));
     await tester.pump();
 
-    expect(find.textContaining('Start the practice event'), findsOneWidget);
+    expect(find.textContaining('Start the practice run'), findsOneWidget);
     expect(find.text('Try it'), findsNothing);
 
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.running)));

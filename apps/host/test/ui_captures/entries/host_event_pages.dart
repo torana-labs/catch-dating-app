@@ -1069,7 +1069,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       organizerId: events_fixtures.eventsOrganizerId,
       sessionId: 'capture-rehearsal',
     ),
-    drive: (tester) => _press(tester, find.text('End rehearsal')),
+    drive: (tester) => _press(tester, find.text('End practice run')),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_ended',

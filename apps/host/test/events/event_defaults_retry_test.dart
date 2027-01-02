@@ -381,6 +381,88 @@ void main() {
     expect(find.text('Pay at the door'), findsOneWidget);
   });
 
+  for (final refused in [true, false]) {
+    testWidgets('a payment detail on its way is there when the page opens '
+        'again, and ${refused ? 'stays once refused' : 'goes once saved'}', (
+      tester,
+    ) async {
+      tallWindow(tester);
+      final phone = MemoryCommandJournalStorage();
+      final answer = Completer<ManagerEventSetupDefaultsUpdateReceipt>();
+      final repository = _Repository(onUpdate: (_, _) => answer.future);
+      final defaults = StreamController<ManagerEventSetupDefaults>.broadcast();
+      addTearDown(defaults.close);
+      var saved = snapshot(0);
+      Future<void> openPaid() async {
+        await open(
+          tester,
+          repository,
+          defaults: defaults.stream,
+          phone: phone,
+          screen: const CatchRoot(
+            child: CatchScreen(
+              body: CatchPageBody.screen(
+                child: OrganizerPaymentDetailsSection(organizerId: 'club-1'),
+              ),
+            ),
+          ),
+        );
+        await _settle(tester);
+        defaults.add(saved);
+        await _settle(tester);
+      }
+
+      Future<void> close() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _settle(tester);
+      }
+
+      final instructions = find.byKey(
+        const ValueKey('event-defaults-instructions'),
+      );
+      await openPaid();
+      await press(tester, 'Show other ways to be paid');
+      await tester.enterText(instructions, 'Pay at the door');
+      await tester.pump();
+      await press(tester, 'Save');
+      await close();
+      await openPaid();
+      expect(find.text('Pay at the door'), findsOneWidget);
+
+      if (refused) {
+        answer.completeError(turnedDown);
+      } else {
+        saved = ManagerEventSetupDefaults(
+          organizerId: 'club-1',
+          cityId: null,
+          marketId: null,
+          timezone: null,
+          organizerDefaultsRevision: null,
+          basicsReviewedHash: 'b' * 64,
+          preferencesRevision: 1,
+          preferences: const ManagerEventSetupPreferences(
+            refundPolicy: 'flexible',
+            paymentInstructions: 'Pay at the door',
+          ),
+          preferencesHash: 'b' * 64,
+          reviewedDefaultsHash: 'b' * 64,
+        );
+        answer.complete(receipt(saved));
+        defaults.add(saved);
+      }
+      await _settle(tester);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+      await close();
+      await openPaid();
+      expect(find.text('Pay at the door'), findsOneWidget);
+      expect(
+        find.textContaining('They aren’t saved yet'),
+        refused ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Save'), refused ? findsOneWidget : findsNothing);
+    });
+  }
+
   testWidgets('a second change builds on the first before the page reads it', (
     tester,
   ) async {
