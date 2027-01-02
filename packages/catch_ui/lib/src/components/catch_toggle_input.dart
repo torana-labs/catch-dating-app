@@ -29,7 +29,7 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
   /// The iPhone's switch keeps this much clear space at each side of its
   /// track, which would pull the track in from the end of its row.
   static const double _appleSideSpace = CatchSpacing.s1;
-  static const double _appleTrackWidth = 51;
+  static const double _appleTrackWidth = CatchLayout.appleSwitchTrackWidth;
 
   @override
   Widget build(BuildContext context) {

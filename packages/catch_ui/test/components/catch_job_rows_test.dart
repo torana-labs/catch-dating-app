@@ -170,7 +170,6 @@ void main() {
         tester,
         CatchSettingRow(
           title: 'Reminders',
-          semanticLabel: 'Event reminders by email',
           value: true,
           busy: true,
           onChanged: (_) => fail('a change was still being saved'),
@@ -182,7 +181,7 @@ void main() {
         find.byType(CatchToggleInput),
       );
       expect(toggle.onChanged, isNotNull, reason: 'it does not fade');
-      expect(find.bySemanticsLabel('Event reminders by email'), findsWidgets);
+      expect(find.bySemanticsLabel('Reminders'), findsWidgets);
       handle.dispose();
     }, variant: _iOS);
 

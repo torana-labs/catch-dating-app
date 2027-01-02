@@ -107,7 +107,6 @@ void main() {
         textDirection: TextDirection.ltr,
         child: CatchRoot(
           child: CatchStack.rail(
-            gap: CatchStackGap.g16,
             children: [
               SizedBox(key: _page, height: 80),
               SizedBox(key: _rail, height: 40, width: 120),
@@ -120,7 +119,7 @@ void main() {
     final rail = tester.getRect(find.byKey(_rail));
     final page = tester.getRect(find.byKey(_page));
     expect(rail.width, 120);
-    expect(page.width, 800 - 120 - 16);
+    expect(page.width, 800 - 120 - 12);
     expect(rail.center.dy, page.center.dy);
   });
 }

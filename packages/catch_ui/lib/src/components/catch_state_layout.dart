@@ -29,10 +29,6 @@ class CatchStateLayout extends StatelessWidget {
   final List<Widget> actions;
   final Widget? footer;
 
-  /// The widest a sentence runs before it is hard to read centered.
-  static const double _maxWidth = 420;
-  static const double _glyph = 28;
-
   /// An unhandled error can put a stack trace in the message.
   static const int _messageLines = 8;
 
@@ -43,21 +39,23 @@ class CatchStateLayout extends StatelessWidget {
     final title = this.title ?? '';
     final message = this.message ?? '';
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      constraints: const BoxConstraints(
+        maxWidth: CatchLayout.stateMessageMaxWidth,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: CatchSpacing.s5,
         children: [
           if (icon != null)
             if (failed)
-              CatchIconTile.error(icon: icon, iconSize: _glyph)
+              CatchIconTile.error(icon: icon, iconSize: CatchSpacing.s7)
             else
               CatchIconTile(
                 icon: icon,
                 iconColor: t.ink2,
                 backgroundColor: CatchBoxScope.of(context) ? t.nested : t.tile,
                 size: CatchLayout.errorIconExtent,
-                iconSize: _glyph,
+                iconSize: CatchSpacing.s7,
                 radius: CatchRadius.pill,
               ),
           if (title.isNotEmpty || message.isNotEmpty)

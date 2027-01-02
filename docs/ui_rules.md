@@ -264,7 +264,8 @@ together), `bar20`, `styles`; the raw text style lints.
 - A number has its label over it and sits in a box: a grey tile on the page, an
   inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
   where it is, and `CatchMetricSection` lays several out.
-- Never a box inside a box of the same grey.
+- Never a box inside a box of the same grey, nor one with a tint or a color of
+  its own.
 - In a box only a thing of its own has a box again: a field, figures, a message
   shown word for word, a code to scan, a photo.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.
@@ -275,7 +276,7 @@ together), `bar20`, `styles`; the raw text style lints.
   small piece inside a control or a loading line, 36 tall at most), 10, 16, 20,
   24 or a pill. Nothing else. A photo or a map has a tile's corners.
 
-Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
+Check: audit `corner`, `spot2`, `nest3`, `nestSame`, `nestBox` and `looseRow`; an empty
 tile by eye.
 
 ## R6. Rows

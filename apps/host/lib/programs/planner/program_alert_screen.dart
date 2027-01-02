@@ -128,18 +128,15 @@ class _HostProgramAlertScreenState
                 primary: CatchDockAction(
                   label: on ? l10n.hostProgramSave : l10n.hostProgramAlertOn,
                   loading: _saving,
-                  onPressed: _saving || (on && alert.level == saved?.level)
+                  onPressed: on && alert.level == saved?.level
                       ? null
                       : () => unawaited(_save(alert, name: name, turnOn: true)),
                 ),
                 secondary: on
                     ? CatchDockAction(
                         label: l10n.hostProgramAlertOff,
-                        onPressed: _saving
-                            ? null
-                            : () => unawaited(
-                                _save(alert, name: name, turnOn: false),
-                              ),
+                        onPressed: () =>
+                            unawaited(_save(alert, name: name, turnOn: false)),
                       )
                     : null,
               ),

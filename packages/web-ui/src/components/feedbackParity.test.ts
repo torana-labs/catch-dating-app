@@ -48,14 +48,14 @@ describe("CatchEmptyState parity", () => {
     // Stacked is the layout an error shares.
     expect(stateLayout).toContain("size: CatchLayout.errorIconExtent,");
     expect(layout).toContain("errorIconExtent = CatchSpacing.s16");
-    const glyph = Number(stateLayout.match(/_glyph = (\d+);/)?.[1]);
-    expect(emptyCss).toContain(`--catch-icon-tile-box: ${spacing("s16")}px;\n  --catch-icon-tile-glyph: ${glyph}px;\n  color: var(--catch-theme-ink2);`);
+    expect(stateLayout).toContain("iconSize: CatchSpacing.s7,");
+    expect(emptyCss).toContain(`--catch-icon-tile-box: ${spacing("s16")}px;\n  --catch-icon-tile-glyph: ${spacing("s7")}px;\n  color: var(--catch-theme-ink2);`);
     expect(stateLayout).toContain("iconColor: t.ink2,");
     expect(stateLayout).toContain("spacing: CatchSpacing.s5,");
     expect(emptyCss).toContain('.empty[data-variant="stacked"] > * + * { margin-top: var(--catch-space-s5); }');
     expect(stateLayout).toContain("spacing: CatchSpacing.s1,");
     expect(emptyCss).toContain('.empty[data-variant="stacked"] > .title + p { margin-top: var(--catch-space-s1); }');
-    const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
+    const width = Number(layout.match(/stateMessageMaxWidth = ([\d.]+);/)?.[1]);
     expect(emptyCss).toContain(`max-width: ${width}px;`);
     expect(stateLayout).toContain("variant: CatchTextVariant.titleBar,");
     expect(emptyTs).toContain('variant={stacked ? "title-bar" : "title-row"}');

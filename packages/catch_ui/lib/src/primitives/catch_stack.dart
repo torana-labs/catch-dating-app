@@ -89,9 +89,9 @@ class CatchStack extends StatelessWidget {
   const CatchStack.rail({
     super.key,
     CatchStackPlacement side = CatchStackPlacement.end,
-    this.gap = CatchStackGap.g12,
     required this.children,
   }) : direction = CatchStackDirection.row,
+       gap = CatchStackGap.g12,
        align = null,
        justify = null,
        wrap = false,

@@ -141,7 +141,7 @@ class CatchIndexRow extends StatelessWidget {
 
   /// The date tile's width; its height is [CatchSpacing.s16]. In Android's
   /// lists it is a step smaller.
-  static const double dateTileWidth = 56;
+  static const double dateTileWidth = CatchLayout.dateTileWidth;
   static Size _dateTileSize(BuildContext context) => usesAndroidLists(context)
       ? const Size(dateTileWidth - CatchSpacing.s1, dateTileWidth)
       : const Size(dateTileWidth, CatchSpacing.s16);

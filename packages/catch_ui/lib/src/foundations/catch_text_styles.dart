@@ -239,7 +239,7 @@ abstract final class CatchTextStyles {
   /// Default mono run — pace, distance, codes, inline data.
   static TextStyle mono(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: 13,
+        fontSize: GeneratedCatchTypeRoleTokens.bodyMeta.fontSize!,
         height: 1.40,
         color: color ?? CatchTokens.of(context).ink,
       );
@@ -247,7 +247,7 @@ abstract final class CatchTextStyles {
   /// Smaller tabular figure for inline meta (`7 km · 4 min walk`).
   static TextStyle numericMeta(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: 12,
+        fontSize: GeneratedCatchTypeRoleTokens.labelBadge.fontSize!,
         fontWeight: FontWeight.w600,
         height: 1.3,
         color: color ?? CatchTokens.of(context).ink2,
@@ -267,7 +267,7 @@ abstract final class CatchTextStyles {
 
   static TextStyle debugDetails(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: 12,
+        fontSize: GeneratedCatchTypeRoleTokens.labelBadge.fontSize!,
         height: 1.35,
         color: color ?? CatchTokens.of(context).ink2,
       );
@@ -332,7 +332,8 @@ abstract final class CatchTextStyles {
   static const FontWeight _displayWeight = FontWeight(760);
 
   /// Avatar initials take Archivo from 24px, the size an organiser's mark uses.
-  static const double _displayMinimumSize = 24;
+  static final double _displayMinimumSize =
+      GeneratedCatchTypeRoleTokens.displaySm.fontSize!;
 
   static Color _ink(BuildContext context) => CatchTokens.of(context).ink;
 

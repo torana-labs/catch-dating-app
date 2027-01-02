@@ -5,12 +5,32 @@
     "vehicle": "plugin",
     "replaces": [
       "AlertDialog",
-      "CupertinoAlertDialog"
+      "BottomSheet",
+      "CalendarDatePicker",
+      "CupertinoActionSheet",
+      "CupertinoAlertDialog",
+      "CupertinoDatePicker",
+      "CupertinoPicker",
+      "CupertinoTimerPicker",
+      "DatePickerDialog",
+      "Dialog",
+      "SimpleDialog",
+      "TimePickerDialog"
     ],
     "replacement": "CatchDialog or showCatchAdaptiveDialog",
     "steeringGroup": "control",
     "steeringCode": "catch_no_raw_material_control",
-    "probeSeed": "AlertDialog()"
+    "probeSeed": "AlertDialog()",
+    "replacementMap": {
+      "DatePickerDialog": "showCatchDatePicker",
+      "CalendarDatePicker": "showCatchDatePicker",
+      "TimePickerDialog": "showCatchTimePicker",
+      "CupertinoDatePicker": "showCatchDatePicker",
+      "CupertinoTimerPicker": "CatchDurationField",
+      "CupertinoPicker": "CatchChoiceField",
+      "BottomSheet": "CatchSheet.sections",
+      "CupertinoActionSheet": "CatchActionMenu"
+    }
   },
   "name": "CatchDialog",
   "status": "active",

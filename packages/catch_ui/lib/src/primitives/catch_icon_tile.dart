@@ -15,8 +15,8 @@ class CatchIconTile extends StatelessWidget {
     required IconData this.icon,
     required Color this.iconColor,
     this.backgroundColor,
-    this.size = 42,
-    this.iconSize = 21,
+    this.size = CatchLayout.iconTileExtent,
+    this.iconSize = CatchLayout.iconTileGlyphExtent,
     this.radius = CatchRadius.sm,
   }) : variant = CatchIconTileVariant.tile;
 

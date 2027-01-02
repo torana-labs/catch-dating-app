@@ -1330,8 +1330,9 @@ DART
   fi
 done
 
-# Ways every page has left: a date in its own order, and a capture that draws a
-# copy of its page.
+# Ways every page has left: a date in its own order, a label over a control, a
+# control that goes off while something saves, and a capture that draws a copy of
+# its page.
 for left_scope in \
   "packages/catch_ui/lib/src/patterns/left_behind_probe.dart" \
   "apps/host/lib/events/left_behind_probe.dart" \
@@ -1346,11 +1347,39 @@ String monthFirst(DateTime at) => DateFormat.MMMEd().format(at);
 String ownOrder(DateTime at) => DateFormat('d/M').format(at);
 String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
 Widget bar() => const CatchTopBar(title: 'A page');
+Widget label() => const CatchText('Pace', variant: .labelAction);
+Widget words() => const CatchText('Pace', variant: .bodySmall);
+Widget off({
+  required bool saving,
+  required bool photoSaving,
+  VoidCallback? open,
+}) => Column(
+  children: [
+    CatchButton(label: 'Open', onPressed: saving ? null : open),
+    CatchButton(label: 'Open', onPressed: !saving ? open : null),
+    CatchButton(label: 'Open', onPressed: photoSaving ? null : open),
+    CatchActionMenu<int>(
+      tooltip: 'More',
+      enabled: !saving,
+      items: const [],
+      onSelected: (_) {},
+    ),
+    CatchButton(label: 'Save', onPressed: open == null ? null : open),
+  ],
+);
 DART
   case "$left_scope" in
-    packages/catch_ui/*) expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    packages/catch_ui/*)
+      expect_probe exact "catch_capture_opens_the_page" 0
+      expect_probe exact "catch_label_belongs_to_its_field" 0
+      ;;
     */test/*) expect_probe exact "catch_capture_opens_the_page" 1 ;;
-    *) expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    *)
+      expect_probe exact "catch_dates_are_day_first" 2
+      expect_probe exact "catch_capture_opens_the_page" 0
+      expect_probe exact "catch_label_belongs_to_its_field" 1
+      expect_probe exact "catch_only_the_saving_button_waits" 4
+      ;;
   esac
 done
 
@@ -2282,6 +2311,8 @@ apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget pick(
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget list() => const Column(children: [ListTile(), LinearProgressIndicator()]);
 packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart|catch_no_raw_material_control|0|Widget wait() => const CircularProgressIndicator();
 packages/catch_ui/lib/src/primitives/catch_probe.dart|catch_no_raw_material_control|1|Widget wait() => const CircularProgressIndicator();
+packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart|catch_no_raw_material_control|0|Widget pull(Widget child) => RefreshIndicator.adaptive(onRefresh: () async {}, child: child);
+apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget pull(Widget child) => Column(children: [RefreshIndicator.adaptive(onRefresh: () async {}, child: child), ExpansionTile(title: child)]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget type() => const Column(children: [CupertinoTextField(), CupertinoSearchTextField()]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget wait() => const Column(children: [CircularProgressIndicator(), CircularProgressIndicator.adaptive()]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|0|/// Says where [CatchBanner.statuses] goes.\nconst note = 0;

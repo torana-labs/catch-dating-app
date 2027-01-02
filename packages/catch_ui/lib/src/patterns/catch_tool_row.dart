@@ -42,7 +42,6 @@ class CatchToolButton extends StatelessWidget {
     this.icon,
     this.count = 0,
     this.semanticsLabel,
-    this.status = CatchButtonStatus.idle,
   });
 
   final String label;
@@ -56,7 +55,6 @@ class CatchToolButton extends StatelessWidget {
 
   /// What a screen reader says for [label] and [count].
   final String? semanticsLabel;
-  final CatchButtonStatus status;
 
   @override
   Widget build(BuildContext context) => CatchButton.tool(
@@ -65,7 +63,6 @@ class CatchToolButton extends StatelessWidget {
     leading: icon == null ? null : CatchIcon(icon!),
     trailing: count > 0 ? CatchCountBadge.label(count: count) : null,
     semanticsLabel: semanticsLabel,
-    status: status,
   );
 }
 

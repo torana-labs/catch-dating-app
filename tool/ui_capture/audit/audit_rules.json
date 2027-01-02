@@ -5,6 +5,7 @@
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
     "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
+    "dock": "CatchDock",
     "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchShareCardSheet", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},
@@ -52,7 +53,12 @@
     "excludeAncestors": ["CatchButton", "CatchSheet", "CatchDock"],
     "ancestorDepth": 3
   },
-  "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
+  "nesting": {
+    "comment": "In a box stands only the nested tile, one level deep (docs/ui_rules.md R5): `nested` is its color, light and dark. A control may sit in one: its own ground says that it can be pressed or filled in.",
+    "minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1,
+    "nested": ["ffffffff", "ff2e2630"],
+    "controls": ["CatchButton", "CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"]
+  },
   "header": {
     "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead. expected lists the captures of a message that stands where no page is, with the reason.",
     "topBar": "CatchTopBar",

@@ -59,7 +59,7 @@ class EventLocationMapScreen extends StatelessWidget {
                   status: directionsPending
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  onPressed: directionsPending ? null : onGetDirections,
+                  onPressed: onGetDirections,
                 ),
             ],
           ),
@@ -128,7 +128,7 @@ class EventLocationMapCard extends StatelessWidget {
         status: directionsPending
             ? CatchButtonStatus.loading
             : CatchButtonStatus.idle,
-        onPressed: directionsPending ? null : onGetDirections,
+        onPressed: onGetDirections,
       ),
     ],
   );

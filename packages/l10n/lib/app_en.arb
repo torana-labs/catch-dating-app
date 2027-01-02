@@ -653,7 +653,7 @@
     "x-surface": "hosts.today",
     "x-max-chars": 20
   },
-  "hostTodayNeedsYouFailed": "Some of this didn’t load.",
+  "hostTodayNeedsYouFailed": "Some of what needs you didn’t load.",
   "@hostTodayNeedsYouFailed": {
     "description": "Note beside Try again when part of Needs you on Host Today failed to load.",
     "x-audience": "host",
@@ -13441,8 +13441,8 @@
   "@hostFormsOfferCancel": {"description": "Offer dock secondary.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsOfferStop": "Stop",
   "@hostFormsOfferStop": {"description": "Offer dock secondary while preparing.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
-  "hostFormsOfferFailed": "Something went wrong.",
-  "@hostFormsOfferFailed": {"description": "Offer: a read or command failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
+  "hostFormsOfferPaymentFailed": "We couldn’t confirm this was saved. Try again.",
+  "@hostFormsOfferPaymentFailed": {"description": "Offer: the payment reference, or the check of it, was sent and no answer came. Above the button that sends it again.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsOfferStale": "The answers changed, so the offer starts again.",
   "@hostFormsOfferStale": {"description": "Offer: the selection changed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsNewFailed": "Your form wasn’t made. Try again.",
@@ -13753,8 +13753,6 @@
   "@hostApplicationsSourceImport": {"description": "Provider-neutral spreadsheet source label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.applications"},
   "hostApplicationsSourceConnector": "Connected form",
   "@hostApplicationsSourceConnector": {"description": "Generic external form connector source label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.applications"},
-  "hostFormsUnavailableTitle": "This didn’t load",
-  "@hostFormsUnavailableTitle": {"description": "Forms workspace load failure title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormsUnavailableBody": "Forms aren’t working right now. Try again in a moment.",
   "@hostFormsUnavailableBody": {"description": "Forms workspace temporary service failure guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormsLoadFailed": "Your forms didn’t load",

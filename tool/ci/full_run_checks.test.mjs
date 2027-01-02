@@ -29,6 +29,17 @@ test("one failing check does not stop the others, and no more than asked run at 
     return {status: check.id === "a" ? 1 : 0, output: "why"};
   }});
   assert.deepEqual([ran.sort(), most, failed.map(f => f.check.id)], [["a", "b", "c", "d"], 2, ["a"]]);
+
+  const order = [];
+  await runChecks([{id: "heavy", alone: true}, ...checks], {atOnce: 2, log: () => {}, exec: async ({id}) => {
+    assert.ok(id !== "heavy" || running === 0, "nothing runs beside a heavy one");
+    running += 1;
+    await new Promise(resolve => setImmediate(resolve));
+    running -= 1;
+    order.push(id);
+    return {status: 0, output: ""};
+  }});
+  assert.equal(order.at(-1), "heavy");
 });
 
 test("a failure shows its last lines and then what to do", () => {

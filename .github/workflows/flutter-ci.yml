@@ -781,9 +781,10 @@ jobs:
 
   # Draws every capture of both apps and scores it against the rules in
   # tool/ui_capture/audit/audit_rules.json. A page may not have more of any
-  # finding than audit_counts.json keeps for it (tool/README.md, "UI audit").
+  # finding than audit_counts.json keeps for it (tool/README.md, "UI audit"). At
+  # twice the text size only the words that are cut or run over count.
   screen-audit:
-    name: Score every app picture (${{ matrix.app }})
+    name: Score every app picture (${{ matrix.app }}, text ${{ matrix.text }})
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.full }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -791,6 +792,7 @@ jobs:
       fail-fast: false
       matrix:
         app: [consumer, host]
+        text: [1, 2]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -805,13 +807,14 @@ jobs:
       - name: Draw and score every picture
         env:
           APP: ${{ matrix.app }}
-        run: node tool/ui_capture/audit/run.mjs --app "$APP" --phones 390x812 --run-id ci --counts check
+          TEXT: ${{ matrix.text }}
+        run: node tool/ui_capture/audit/run.mjs --app "$APP" --phones 390x812 --text-scale "$TEXT" --run-id ci --counts check
 
       - name: Keep the pictures and the report
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screen-audit-${{ matrix.app }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: screen-audit-${{ matrix.app }}-text-${{ matrix.text }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/ui_audit/${{ matrix.app }}/ci
           if-no-files-found: ignore
           retention-days: 7

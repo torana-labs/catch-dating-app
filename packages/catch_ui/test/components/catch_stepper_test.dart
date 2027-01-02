@@ -82,11 +82,10 @@ void main() {
             return CatchStepper(
               value: 75,
               min: 75,
-              unit: 'min',
+              valueLabelBuilder: (value) => '$value min',
               decreaseSemanticLabel: 'Decrease',
               increaseSemanticLabel: 'Increase',
-              onChanged: (_) => increases++,
-              enabled: enabled,
+              onChanged: enabled ? (_) => increases++ : null,
             );
           },
         ),

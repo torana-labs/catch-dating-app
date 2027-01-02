@@ -27,7 +27,6 @@ Widget catchPolaroidContractStates(BuildContext context) {
       'photo',
       'fallback-artwork',
       'read-only',
-      'reactable',
       'long-copy',
       'text-scale',
     ],
@@ -46,32 +45,6 @@ Widget catchPolaroidContractStates(BuildContext context) {
           kicker: 'Was at · Sundowner 5K',
           name: 'Maya, 29',
           meta: 'Designer · Bandra',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'reactable',
-        child: CatchPolaroid(
-          media: ColoredBox(
-            color: t.raised,
-            child: Icon(
-              CatchIcons.person,
-              size: CatchSpacing.s16,
-              color: t.ink3,
-            ),
-          ),
-          mediaOverlay: Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              padding: CatchInsets.contentDense,
-              child: CatchBadge(
-                label: 'LIKE',
-                emphasis: CatchBadgeEmphasis.solid,
-              ),
-            ),
-          ),
-          kicker: 'Crossed paths',
-          name: 'A long profile name, 31',
-          meta: 'Runner · Lower Parel',
         ),
       ),
     ],

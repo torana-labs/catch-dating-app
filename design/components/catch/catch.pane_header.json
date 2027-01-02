@@ -55,13 +55,6 @@
         "notes": "A plain back or close button first; null onPressed pops."
       },
       {
-        "name": "action",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchTopBarAction?",
-        "notes": "The quieter labelled action, before the main one."
-      },
-      {
         "name": "button",
         "type": "object",
         "required": false,

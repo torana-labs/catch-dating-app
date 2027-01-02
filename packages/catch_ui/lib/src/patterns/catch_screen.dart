@@ -261,12 +261,13 @@ class CatchScreen extends StatefulWidget {
   /// A screen drawn edge to edge with no top bar, no dock and no status
   /// banner: a map, a splash, a welcome. [body] runs under the status bar and
   /// the home indicator and places its own controls clear of them.
-  const CatchScreen.fullBleed({super.key, required this.body, this.overlay})
+  const CatchScreen.fullBleed({super.key, required this.body})
     : topBar = null,
       titleCard = null,
       _views = false,
       _thread = false,
       dock = null,
+      overlay = null,
       floatingAction = null,
       _fixed = true,
       fill = false,
