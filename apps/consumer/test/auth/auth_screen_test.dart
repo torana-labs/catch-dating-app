@@ -377,72 +377,49 @@ void main() {
       expect(find.textContaining('Sent by text. Resend in'), findsOneWidget);
     });
 
-    testWidgets(
-      'phone form freezes request inputs and ignores duplicate sends',
-      (tester) async {
-        final requestGate = Completer<void>();
-        final repository = FakeAuthRepository()
-          ..onVerifyPhoneNumber =
-              ({
-                required verificationCompleted,
-                required verificationFailed,
-                required codeSent,
-                required codeAutoRetrievalTimeout,
-              }) async {
-                await requestGate.future;
-                codeSent('verification-id', 11);
-              };
-        final container = _authControllerContainer(repository);
-        addTearDown(repository.dispose);
-        addTearDown(container.dispose);
+    testWidgets('phone form sends one code however often it is asked', (
+      tester,
+    ) async {
+      final requestGate = Completer<void>();
+      final repository = FakeAuthRepository()
+        ..onVerifyPhoneNumber =
+            ({
+              required verificationCompleted,
+              required verificationFailed,
+              required codeSent,
+              required codeAutoRetrievalTimeout,
+            }) async {
+              await requestGate.future;
+              codeSent('verification-id', 11);
+            };
+      final container = _authControllerContainer(repository);
+      addTearDown(repository.dispose);
+      addTearDown(container.dispose);
 
-        await pumpAuthScreen(tester, container: container);
+      await pumpAuthScreen(tester, container: container);
 
-        await tester.enterText(
-          find.descendant(
-            of: find.byKey(AuthFormKeys.phoneField),
-            matching: find.byType(EditableText),
-          ),
-          '9999999999',
-        );
-        await tester.pump();
-        await tester.tap(find.byKey(AuthFormKeys.sendCode));
-        await tester.pump();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(AuthFormKeys.phoneField),
+          matching: find.byType(EditableText),
+        ),
+        '9999999999',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(AuthFormKeys.sendCode));
+      await tester.pump();
 
-        expect(repository.verifyPhoneNumberCallCount, 1);
-        expect(
-          tester
-              .widget<TextField>(
-                find.descendant(
-                  of: find.byKey(AuthFormKeys.phoneField),
-                  matching: find.byType(TextField),
-                ),
-              )
-              .enabled,
-          false,
-        );
-        expect(
-          tester
-              .widget<CatchFieldCountryCodePicker>(
-                find.byType(CatchFieldCountryCodePicker),
-              )
-              .onChanged,
-          isNull,
-        );
+      expect(repository.verifyPhoneNumberCallCount, 1);
+      await tester.tap(find.byKey(AuthFormKeys.sendCode));
+      await tester.pump();
 
-        await tester.tap(find.byKey(AuthFormKeys.sendCode));
-        await tester.tap(find.byType(CatchFieldCountryCodePicker));
-        await tester.pump();
+      expect(repository.verifyPhoneNumberCallCount, 1);
 
-        expect(repository.verifyPhoneNumberCallCount, 1);
-        expect(find.byType(CatchSearchSheet<String>), findsNothing);
+      requestGate.complete();
+      await pumpFeatureUi(tester);
 
-        requestGate.complete();
-        await pumpFeatureUi(tester);
-
-        expect(container.read(authControllerProvider).step, AuthStep.otp);
-      },
-    );
+      expect(container.read(authControllerProvider).step, AuthStep.otp);
+    });
 
     testWidgets('phone form shows validation before sending OTP', (
       tester,

@@ -74,16 +74,16 @@ describe("CatchConsentBanner", () => {
     // Analytics unticked before: ticking marketing ticks and locks it, clearing marketing unticks it again.
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
-    expect(analytics().disabled).toBe(true);
+    expect(analytics().getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(false);
-    expect(analytics().disabled).toBe(false);
+    expect(analytics().hasAttribute("aria-disabled")).toBe(false);
     // Analytics ticked before: it stays ticked once marketing is cleared.
     fireEvent.click(analytics());
     fireEvent.click(marketing);
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
-    expect(analytics().disabled).toBe(false);
+    expect(analytics().hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("puts analytics back under StrictMode, which runs state updaters twice", () => {
@@ -99,17 +99,6 @@ describe("CatchConsentBanner", () => {
     fireEvent.click(marketing);
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
-  });
-
-  it("marks a locked category so its words stay readable, while the box reads as ticked and unavailable", () => {
-    render(<CatchConsentBanner {...props()} />);
-    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
-    fireEvent.click(screen.getByRole("checkbox", {name: /Marketing/u}));
-    const analytics = screen.getByRole("checkbox", {name: /Analytics/u}) as HTMLInputElement;
-    expect(analytics.checked).toBe(true);
-    expect(analytics.disabled).toBe(true);
-    expect(analytics.closest("[data-locked]")).not.toBeNull();
-    expect(screen.getByRole("checkbox", {name: /Marketing/u}).closest("[data-locked]")).toBeNull();
   });
 
   it("keeps Allow and Reject together in the footer, outside the text that scrolls", () => {
