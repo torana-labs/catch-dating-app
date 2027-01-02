@@ -2,7 +2,7 @@
   "id": "catch.screen.reading_lane",
   "symbol": "CatchReadingLaneLayout",
   "file": "packages/catch_ui/lib/src/patterns/catch_reading_lane_layout.dart",
-  "summary": "Caps what it holds at the 600 reading lane, centered in a wider window. A page's reading body reports itself to its screen frame, and the title card and the dock then keep to the same lane.",
+  "summary": "Caps what it holds at the 600 reading lane, centered in a wider window. A page's reading body reports itself to its screen frame, and the title card then keeps to the same lane.",
   "states": [
     "page-in-the-lane",
     "page-at-full-width"
@@ -21,6 +21,6 @@
     "comparedWith": [
       "catch.screen"
     ],
-    "reason": "The body says how wide the page reads; the frame draws the title card and the dock and would not know. This internal member carries that from one to the others, so no screen passes a lane twice."
+    "reason": "The body says how wide the page reads; the frame draws the title card and would not know. This internal member carries that from one to the others, so no screen passes a lane twice."
   }
 }

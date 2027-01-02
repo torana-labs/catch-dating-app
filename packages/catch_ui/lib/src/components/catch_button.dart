@@ -304,9 +304,9 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
       final icon = widget._floatingIcon;
       final label = widget.label;
       final content = ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-          minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+        constraints: const BoxConstraints(
+          minHeight: CatchTopBarTokens.controlExtent,
+          minWidth: CatchTopBarTokens.controlExtent,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

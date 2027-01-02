@@ -214,7 +214,6 @@
         "name": "trailing",
         "kind": "header-trailing",
         "allowedComponents": [
-          "catch.badge",
           "catch.button"
         ]
       }
@@ -267,8 +266,7 @@
       "catch.field",
       "catch.section",
       "catch.surface",
-      "catch.button",
-      "catch.badge"
+      "catch.button"
     ],
     "notes": [
       "A sheet is a small page. CatchSheet.sections spaces its sections 28 apart, and a section's title inside is as large as its rows, never larger than the sheet's title.",

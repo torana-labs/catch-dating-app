@@ -57,6 +57,8 @@ const approvedAlways = [
   "data:run-record-adoption",
   "design:component-enforcement-coverage",
   "design:field-facade-inventory",
+  // A gallery page that goes takes its kept pictures with it; 0.3 s.
+  "design:gallery-pictures",
   "design:host-event-field-contracts",
   "design:host-shell-coverage",
   "design:icon-family-usage",

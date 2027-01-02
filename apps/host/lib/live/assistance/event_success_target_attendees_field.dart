@@ -1,4 +1,3 @@
-import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,8 +23,12 @@ class EventSuccessTargetAttendeesField extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return EventRunNumberField(
-      title: l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
+    final title = l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees;
+    return CatchStepperField(
+      // No contract: the plan is made for a number, and nothing limits it.
+      title: title,
+      decreaseSemanticLabel: l10n.hostRunFewer(setting: title),
+      increaseSemanticLabel: l10n.hostRunMore(setting: title),
       help: l10n
           .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
             recommendedMin: recommendedMin,

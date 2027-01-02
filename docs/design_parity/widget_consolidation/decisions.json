@@ -827,10 +827,6 @@
         {
           "name": "PaymentConfirmationLoadingScreen",
           "action": "keep"
-        },
-        {
-          "name": "ReviewHistoryRowSkeleton",
-          "action": "keep"
         }
       ],
       "rationale": "Rulebook scope limit: current cluster is scope: screen, so it needs review instead of mechanical merge. REVIEW (claude, 2026-07-03): per-surface skeleton compositions; keep, but opportunistically migrate onto CatchSkeletonRows/BoxRow/Chips when files are next touched.",
@@ -5346,15 +5342,7 @@
           "action": "keep"
         },
         {
-          "name": "ReviewsHistoryList",
-          "action": "keep"
-        },
-        {
           "name": "PaymentHistorySkeleton",
-          "action": "keep"
-        },
-        {
-          "name": "ReviewsHistorySkeleton",
           "action": "keep"
         }
       ],

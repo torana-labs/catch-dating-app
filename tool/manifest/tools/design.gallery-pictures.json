@@ -1,0 +1,28 @@
+{
+  "id": "design:gallery-pictures",
+  "category": "design",
+  "path": "tool/design/check_gallery_pictures.mjs",
+  "impactPaths": [
+    "tool/design/lib/widgetbook_use_cases.mjs",
+    "widgetbook/lib/**",
+    "widgetbook/test/primitive_goldens_test.dart",
+    "test/goldens/baseline/widgetbook/**"
+  ],
+  "command": "node tool/design/check_gallery_pictures.mjs --check",
+  "surface": "local-read",
+  "status": "active",
+  "role": "gate",
+  "queueGate": "always",
+  "description": "Checks that every kept gallery picture under test/goldens/baseline/widgetbook still has its gallery page, and prints the git rm for those that don't. The gallery's own test checks the same on a Mac, before a mobile release.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "checks": [
+    "node --check tool/design/check_gallery_pictures.mjs",
+    "node --test tool/design/check_gallery_pictures.test.mjs",
+    "node tool/design/check_gallery_pictures.mjs --check"
+  ]
+}

@@ -17,6 +17,7 @@ import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -48,18 +49,47 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       hostOrganizerScopeProvider(organizerId: widget.initialOrganizerId),
     );
     final scope = read.scope;
-    final signingOut = ref.watch(AuthSessionController.signOutMutation);
-    final deleting = ref.watch(
-      SettingsController.requestAccountDeletionMutation,
-    );
-    final sharing = ref.watch(SettingsController.saveHostAnalyticsMutation);
-    final messages = ref.watch(SettingsController.savePreferenceMutation);
+    final commands = [
+      (
+        OrganizerSettingsAction.signOut,
+        AuthSessionController.signOutMutation,
+        AppErrorContext.auth,
+      ),
+      (
+        OrganizerSettingsAction.deleteAccount,
+        SettingsController.requestAccountDeletionMutation,
+        AppErrorContext.auth,
+      ),
+      (
+        OrganizerSettingsAction.shareUsage,
+        SettingsController.saveHostAnalyticsMutation,
+        AppErrorContext.profile,
+      ),
+      (
+        OrganizerSettingsAction.messages,
+        SettingsController.savePreferenceMutation,
+        AppErrorContext.profile,
+      ),
+    ];
     keepNewestMutationFailure(ref, [
-      AuthSessionController.signOutMutation,
-      SettingsController.requestAccountDeletionMutation,
-      SettingsController.saveHostAnalyticsMutation,
-      SettingsController.savePreferenceMutation,
+      for (final (_, mutation, _) in commands) mutation,
     ]);
+    OrganizerSettingsAction? running;
+    final failed = <OrganizerSettingsAction, String>{};
+    for (final (action, mutation, errorContext) in commands) {
+      final command = ref.watch(mutation);
+      // The switch for messages shows its new side at once.
+      if (command.isPending && action != OrganizerSettingsAction.messages) {
+        running = action;
+      }
+      if (failedMutationError(command) case final error?) {
+        failed[action] = appErrorMessage(
+          error,
+          l10n: l10n,
+          context: errorContext,
+        );
+      }
+    }
     final Widget body;
     if (scope == null) {
       body = HostOrganizerScopeBody(
@@ -86,13 +116,8 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         organizerNames: [for (final item in scope.organizers) item.name],
         messagesOn: profile?.prefsMessages,
         sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
-        busy: signingOut.isPending || deleting.isPending || sharing.isPending,
-        messagesFailure: failedMutationError(messages),
-        sharingFailure: failedMutationError(sharing),
-        deleting: deleting.isPending,
-        deletingFailure: failedMutationError(deleting),
-        signingOut: signingOut.isPending,
-        signOutFailure: failedMutationError(signingOut),
+        running: running,
+        failed: failed,
         hasProfile: hostProfile != null,
         profileRead: hostProfileRead.hasData,
         accountError: profileRead.hasData
@@ -137,8 +162,8 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             ),
       );
     } on Object {
-      // The row's own notice says why; the profile listener keeps
-      // the switch where it was.
+      // The page says why over the switch, which the profile listener keeps
+      // where it was.
     }
   }
 
@@ -157,8 +182,8 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             .saveHostAnalytics(value),
       );
     } on Object {
-      // The row's own notice says why; the switch reads the choice
-      // the device kept.
+      // The page says why over the switch, which reads the choice the device
+      // kept.
     }
   }
 
@@ -201,6 +226,10 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           Routes.hostOrganizerScreen.name,
           queryParameters: const {'tab': 'help'},
         );
+      case OrganizerSettingsAction.messages ||
+          OrganizerSettingsAction.shareUsage:
+        // A switch, with its own callback.
+        return;
       case OrganizerSettingsAction.deleteAccount:
         await _deleteAccount();
       case OrganizerSettingsAction.signOut:
@@ -225,7 +254,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             .requestAccountDeletion(),
       );
     } on Object {
-      // The notice over the row says why.
+      // The page says why, from the mutation.
       return;
     }
     if (mounted) hostSwitchTo(context, Routes.startScreen);
@@ -238,7 +267,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         (tx) async => tx.get(authSessionControllerProvider.notifier).signOut(),
       );
     } on Object {
-      // The notice over the row says why.
+      // The page says why, from the mutation.
       return;
     }
     if (mounted) hostSwitchTo(context, Routes.startScreen);

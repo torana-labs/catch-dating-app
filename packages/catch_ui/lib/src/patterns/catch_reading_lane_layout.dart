@@ -2,8 +2,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tells a screen's title card and dock whether its page keeps to the reading
-/// lane, so the three stand in one column on a wide window.
+/// Tells a screen's title card whether its page keeps to the reading lane, so
+/// the two stand in one column on a wide window.
 ///
 /// [bodies] counts the page's reading bodies. Only a body under a scope that
 /// [reports] counts: one beside another in a pane speaks for its pane alone.
@@ -35,7 +35,7 @@ class CatchReadingLaneLayout extends StatefulWidget {
   /// A page's own body, which is in the lane.
   const CatchReadingLaneLayout({super.key, required this.child}) : _body = true;
 
-  /// What the frame draws with the page: in the lane while the page is.
+  /// The title card: in the lane while the page is.
   const CatchReadingLaneLayout.beside({super.key, required this.child})
     : _body = false;
 
@@ -67,7 +67,7 @@ class _CatchReadingLaneLayoutState extends State<CatchReadingLaneLayout> {
     super.dispose();
   }
 
-  /// The card and the dock are built by now, so they hear it after the frame.
+  /// The card is built by now, so it hears this after the frame.
   void _count(ValueNotifier<int>? bodies, int change) {
     if (bodies == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => bodies.value += change);

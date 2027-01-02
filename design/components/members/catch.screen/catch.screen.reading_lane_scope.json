@@ -2,7 +2,7 @@
   "id": "catch.screen.reading_lane_scope",
   "symbol": "CatchReadingLaneScope",
   "file": "packages/catch_ui/lib/src/patterns/catch_reading_lane_layout.dart",
-  "summary": "Tells a screen's title card and dock whether its page reads in the 600 lane. CatchScreen provides it, the page's own body reports to it, and a pane ends it.",
+  "summary": "Tells a screen's title card whether its page reads in the 600 lane. CatchScreen provides it, the page's own body reports to it, and a pane ends it.",
   "states": [
     "in-the-lane",
     "full-width"

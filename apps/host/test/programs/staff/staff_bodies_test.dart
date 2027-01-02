@@ -358,7 +358,6 @@ void main() {
       );
       final refused = cars(ProgramOperationOutboxStatus.needsReview);
       expect(refused.cars.first.stage, StaffDispatchCarStage.refused);
-      expect(refused.toSend, staffPlan().groups.length);
       expect(cars(null).cars.first.stage, StaffDispatchCarStage.open);
     });
 
@@ -389,7 +388,6 @@ void main() {
       );
       expect([for (final car in after.cars) car.group], groups);
       expect(after.cars.first.stage, StaffDispatchCarStage.sent);
-      expect(after.toSend, groups.length - 1);
       expect(after.moved, isTrue);
     });
   });
@@ -572,7 +570,8 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('184 of 266 in'), findsOneWidget);
+      // The numbers count people, as the door does: four parties, eleven people.
+      expect(find.bySemanticsLabel('Expected 11'), findsOneWidget);
       await tester.tap(find.text('Check in 2'));
       expect(checkIns, ['shah']);
       await tester.tap(
@@ -683,10 +682,15 @@ void main() {
       expect([for (final guest in after.shown) guest.guestId], order);
       expect(after.shown.first.isCheckedIn, isTrue);
       expect(
-        after.headsIn,
-        before.headsIn + (before.shown.first.partySize ?? 1),
+        after.headsUnder(StaffDoorFilter.checkedIn),
+        before.headsUnder(StaffDoorFilter.checkedIn) +
+            (before.shown.first.partySize ?? 1),
       );
-      expect(after.countOf(StaffDoorFilter.expected), order.length - 1);
+      expect(
+        after.headsUnder(StaffDoorFilter.expected),
+        before.headsUnder(StaffDoorFilter.expected) -
+            (before.shown.first.partySize ?? 1),
+      );
       expect(after.moved, isTrue);
       kept.clear();
       expect([
@@ -694,9 +698,9 @@ void main() {
       ], order.skip(1));
     });
 
-    for (final (filter, anyoneIn, text) in [
+    for (final (filter, isIn, text) in [
       (StaffDoorFilter.expected, true, 'Everyone on the list is checked in.'),
-      (StaffDoorFilter.expected, false, 'No guests yet.'),
+      (StaffDoorFilter.expected, null, 'Nobody is on this list yet'),
       (StaffDoorFilter.checkedIn, false, 'Nobody is here yet.'),
       (StaffDoorFilter.walkIns, false, 'No walk-ins yet.'),
     ]) {
@@ -717,8 +721,12 @@ void main() {
                 counts: full.counts,
                 journal: const [],
                 guests: [
-                  if (anyoneIn)
-                    ...full.guests.where((guest) => guest.isCheckedIn).take(1),
+                  if (isIn != null)
+                    ...full.guests
+                        .where(
+                          (guest) => guest.invited && guest.isCheckedIn == isIn,
+                        )
+                        .take(1),
                 ],
               ),
             ),
@@ -734,7 +742,7 @@ void main() {
       });
     }
 
-    test('Walk-ins counts the guests not invited and the unsent ones', () {
+    test('Walk-ins counts the people not invited and the unsent ones', () {
       final state = StaffDoorState.fromView(
         staffDoorView(),
         outbox: ProgramOperationOutboxSummary([
@@ -742,14 +750,15 @@ void main() {
             programId: staffProgramId,
             functionId: staffSangeetId,
             displayName: 'Tara Sen',
+            partySize: 3,
             clientOperationId: 'walkin_1',
             createdAt: staffNightNow,
           ),
         ]),
       );
-      expect(state.countOf(StaffDoorFilter.walkIns), 2);
-      expect(state.countOf(StaffDoorFilter.checkedIn), 2);
-      expect(state.countOf(StaffDoorFilter.expected), 4);
+      expect(state.headsUnder(StaffDoorFilter.walkIns), 4);
+      expect(state.headsUnder(StaffDoorFilter.checkedIn), 3);
+      expect(state.headsUnder(StaffDoorFilter.expected), 11);
       expect(state.pendingWalkIns.single.name, 'Tara Sen');
     });
   });
@@ -807,7 +816,8 @@ void main() {
       );
       await tester.tap(find.text('Reopen'));
       expect(actions.last, 'r2_transportDispatcher:reopen');
-      expect(find.text('When you get an alert'), findsOneWidget);
+      // What an alert is, only a page without any says.
+      expect(find.textContaining('When a flight changes'), findsNothing);
     });
 
     testWidgets('an alert just taken says so, and the list can be asked for', (

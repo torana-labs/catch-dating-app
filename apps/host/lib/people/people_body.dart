@@ -118,7 +118,7 @@ class HostPeopleBody extends StatelessWidget {
         ) when summary.visible)
           PeopleDuplicatesRow(summary: summary, onTap: open),
         CatchSection(
-          kicker: [
+          title: [
             hostPeopleKicker(l10n, numbers, state),
             if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),
           ].join(' · '),

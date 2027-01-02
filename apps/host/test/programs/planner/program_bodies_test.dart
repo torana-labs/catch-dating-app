@@ -41,7 +41,7 @@ void main() {
     expect(find.textContaining('312 guests · 118 households'), findsOneWidget);
     expect(find.text('Sat 12 Dec'), findsOneWidget);
     expect(
-      find.textContaining('9 of 14 guests coming · 3 not replied'),
+      find.textContaining('9 of 14 coming · 3 not replied'),
       findsOneWidget,
     );
     await tester.tap(find.text('Sangeet'));

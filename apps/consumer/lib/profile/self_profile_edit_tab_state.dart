@@ -1,20 +1,8 @@
-import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
-import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
-import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
-import 'package:material_ui/material_ui.dart'
-    show AutofillHints, TextCapitalization, TextInputType;
 
 class SelfProfileEditTabState {
   const SelfProfileEditTabState({
@@ -22,19 +10,13 @@ class SelfProfileEditTabState {
     required this.photoGrid,
     required this.completedPromptCount,
     required this.promptSlots,
-    required this.basicRows,
-    required this.aboutRows,
-    required this.lifestyleRows,
   });
 
   factory SelfProfileEditTabState.fromProfile({
-    required AppLocalizations l10n,
     required UserProfile user,
-    required DateTime today,
     required PhotoUploadState uploadState,
   }) {
     final promptAnswers = normalizeProfilePromptAnswers(user.profilePrompts);
-    const patchFactory = SelfProfileInlineEditPatchFactory();
     return SelfProfileEditTabState(
       user: user,
       photoGrid: SelfProfilePhotoGridState.fromProfile(
@@ -54,37 +36,19 @@ class SelfProfileEditTabState {
             for (final prompt in promptAnswers)
               if (prompt.promptId != answer?.promptId) prompt.promptId,
           };
-          final definition = _profilePromptDefinitionForSlot(
-            index: index,
-            answer: answer,
-            usedPromptIds: usedPromptIds,
-          );
-          final currentPromptId = answer?.promptId ?? definition.id;
+          final promptId =
+              answer?.promptId ?? _offeredPromptId(index, usedPromptIds);
           return SelfProfilePromptSlotState(
             index: index,
-            definition: definition,
+            promptId: promptId,
             answer: answer,
-            usedPromptIds: usedPromptIds,
-            fieldName: 'profilePrompt-$index',
             availablePromptIds: _availableProfilePromptIds(
               usedPromptIds: usedPromptIds,
-              currentPromptId: currentPromptId,
+              currentPromptId: promptId,
             ),
           );
         },
         growable: false,
-      ),
-      basicRows: _basicRows(
-        l10n: l10n,
-        user: user,
-        today: today,
-        patchFactory: patchFactory,
-      ),
-      aboutRows: _aboutRows(l10n: l10n, user: user, patchFactory: patchFactory),
-      lifestyleRows: _lifestyleRows(
-        l10n: l10n,
-        user: user,
-        patchFactory: patchFactory,
       ),
     );
   }
@@ -93,249 +57,6 @@ class SelfProfileEditTabState {
   final SelfProfilePhotoGridState photoGrid;
   final int completedPromptCount;
   final List<SelfProfilePromptSlotState> promptSlots;
-  final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> basicRows;
-  final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> aboutRows;
-  final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> lifestyleRows;
-
-  List<CatchFormRowDescriptor<UpdateUserProfilePatch>> get aboutSectionRows => [
-    ...basicRows,
-    ...aboutRows,
-  ];
-}
-
-List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
-  required AppLocalizations l10n,
-  required UserProfile user,
-  required DateTime today,
-  required SelfProfileInlineEditPatchFactory patchFactory,
-}) {
-  return [
-    CatchFormTextRow<UpdateUserProfilePatch>(
-      id: 'displayName',
-      icon: CatchIcons.person,
-      label: l10n.userProfileSelfProfileEditTabStateLabelDisplayName,
-      currentValue: user.publicDisplayName,
-      currentFieldValue: user.displayName.trim().isEmpty
-          ? null
-          : user.displayName.trim(),
-      patchForValue: patchFactory.displayName,
-      limits: CatchContractConstraints
-          .updateUserProfilePatchDisplayName
-          .limits
-          .needed,
-      textCapitalization: TextCapitalization.words,
-      autofillHints: const [AutofillHints.nickname],
-      validator: validateRequiredDisplayName,
-      toFieldValue: (value) => value.trim(),
-    ),
-    if (user.dateOfBirth case final birthday?)
-      CatchFormReadRow<UpdateUserProfilePatch>(
-        id: 'dateOfBirth',
-        icon: CatchIcons.birthday,
-        label: l10n.userProfileSelfProfileEditTabStateLabelDateOfBirth,
-        body: l10n.profileEditBirthdayAndAge(
-          date: AppTimeFormatters.monthDayYear(birthday),
-          age: user.ageOn(today)!,
-        ),
-      ),
-    if (user.gender case final gender?)
-      CatchFormReadRow<UpdateUserProfilePatch>(
-        id: 'gender',
-        icon: CatchIcons.genders,
-        label: l10n.userProfileSelfProfileEditTabStateLabelGender,
-        body: gender.label,
-      ),
-    // The phone number is the sign-in identity, so it shows under Settings,
-    // Account, and not here: changing it needs Auth re-verification.
-    CatchFormTextRow<UpdateUserProfilePatch>(
-      id: 'email',
-      icon: CatchIcons.email,
-      label: l10n.userProfileSelfProfileEditTabStateLabelEmail,
-      currentValue: user.email,
-      patchForValue: patchFactory.email,
-      limits: CatchContractConstraints.updateUserProfilePatchEmail.limits,
-      keyboardType: TextInputType.emailAddress,
-      textCapitalization: TextCapitalization.none,
-      autofillHints: const [AutofillHints.email],
-      validator: validateOptionalEmail,
-    ),
-    CatchFormTextRow<UpdateUserProfilePatch>(
-      id: 'instagramHandle',
-      icon: CatchIcons.handle,
-      label: l10n.userProfileSelfProfileEditTabStateLabelInstagram,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyInstagram,
-      currentValue: user.instagramHandle ?? '',
-      currentFieldValue: user.instagramHandle,
-      patchForValue: patchFactory.instagramHandle,
-      limits:
-          CatchContractConstraints.updateUserProfilePatchInstagramHandle.limits,
-      keyboardType: TextInputType.text,
-      textCapitalization: TextCapitalization.none,
-      validator: validateOptionalInstagramHandle,
-      normalizeInput: normalizeInstagramHandle,
-      // Remove the optional prefix before the contract length limiter runs.
-      inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'^@'))],
-      toFieldValue: (value) {
-        final handle = normalizeInstagramHandle(value);
-        return handle.isEmpty ? null : handle;
-      },
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, int>(
-      itemLabel: (value) =>
-          l10n.userProfileInlineEditorHeightBodyHeightcmCm(heightCm: value),
-      id: 'height',
-      icon: CatchIcons.height,
-      label: l10n.userProfileSelfProfileEditTabStateLabelHeight,
-      values: [for (var cm = minimumHeightCm; cm <= maximumHeightCm; cm++) cm],
-      opensOn: defaultHeightCm,
-      value: user.height,
-      patchForValue: patchFactory.height,
-    ),
-  ];
-}
-
-List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
-  required AppLocalizations l10n,
-  required UserProfile user,
-  required SelfProfileInlineEditPatchFactory patchFactory,
-}) {
-  return [
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, CityOption>(
-      itemLabel: (value) => value.label,
-      id: 'city',
-      icon: CatchIcons.location,
-      label: l10n.userProfileSelfProfileEditTabStateLabelCity,
-      values: defaultCityOptions
-          .where((city) => city.profileSelectable)
-          .toList(growable: false),
-      value: cityOptionByName(user.city),
-      patchForValue: patchFactory.city,
-    ),
-    CatchFormTextRow<UpdateUserProfilePatch>(
-      id: 'occupation',
-      icon: CatchIcons.work,
-      label: l10n.userProfileSelfProfileEditTabStateLabelJobTitle,
-      currentValue: user.occupation ?? '',
-      currentFieldValue: user.occupation,
-      toFieldValue: (value) => value.trim().isEmpty ? null : value.trim(),
-      patchForValue: patchFactory.occupation,
-      limits: CatchContractConstraints.updateUserProfilePatchOccupation.limits,
-      validator: (value) => validateOptionalProfileShortText(
-        value,
-        label: l10n.userProfileSelfProfileEditTabStateLabelJobTitle,
-      ),
-    ),
-    CatchFormTextRow<UpdateUserProfilePatch>(
-      id: 'company',
-      icon: CatchIcons.business,
-      label: l10n.userProfileSelfProfileEditTabStateLabelCompany,
-      currentValue: user.company ?? '',
-      currentFieldValue: user.company,
-      toFieldValue: (value) => value.trim().isEmpty ? null : value.trim(),
-      patchForValue: patchFactory.company,
-      limits: CatchContractConstraints.updateUserProfilePatchCompany.limits,
-      validator: (value) => validateOptionalProfileShortText(
-        value,
-        label: l10n.userProfileSelfProfileEditTabStateLabelCompany,
-      ),
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, EducationLevel>(
-      itemLabel: (value) => value.label,
-      id: 'education',
-      icon: CatchIcons.education,
-      label: l10n.userProfileSelfProfileEditTabStateLabelEducation,
-      values: EducationLevel.values,
-      value: user.education,
-      patchForValue: patchFactory.education,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, Religion>(
-      itemLabel: (value) => value.label,
-      id: 'religion',
-      icon: CatchIcons.support,
-      label: l10n.userProfileSelfProfileEditTabStateLabelReligion,
-      values: Religion.values,
-      value: user.religion,
-      patchForValue: patchFactory.religion,
-    ),
-    CatchFormMultiChoiceRow<UpdateUserProfilePatch, Language>(
-      itemLabel: (value) => value.label,
-      id: 'languages',
-      icon: CatchIcons.web,
-      label: l10n.userProfileSelfProfileEditTabStateLabelLanguages,
-      values: Language.values,
-      selected: user.languages,
-      patchForValues: patchFactory.languages,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, RelationshipGoal>(
-      itemLabel: (value) => value.label,
-      id: 'relationshipGoal',
-      icon: CatchIcons.like,
-      label: l10n.userProfileSelfProfileEditTabStateLabelLookingFor,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyLookingFor,
-      values: RelationshipGoal.values,
-      value: user.relationshipGoal,
-      patchForValue: patchFactory.relationshipGoal,
-    ),
-  ];
-}
-
-List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
-  required AppLocalizations l10n,
-  required UserProfile user,
-  required SelfProfileInlineEditPatchFactory patchFactory,
-}) {
-  return [
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, DrinkingHabit>(
-      itemLabel: (value) => value.label,
-      id: 'drinking',
-      icon: CatchIcons.drinks,
-      label: l10n.userProfileSelfProfileEditTabStateLabelDrinking,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyDrinking,
-      values: DrinkingHabit.values,
-      value: user.drinking,
-      patchForValue: patchFactory.drinking,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, SmokingHabit>(
-      itemLabel: (value) => value.label,
-      id: 'smoking',
-      icon: CatchIcons.smokeFree,
-      label: l10n.userProfileSelfProfileEditTabStateLabelSmoking,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptySmoking,
-      values: SmokingHabit.values,
-      value: user.smoking,
-      patchForValue: patchFactory.smoking,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, WorkoutFrequency>(
-      itemLabel: (value) => value.label,
-      id: 'workout',
-      icon: CatchIcons.fitness,
-      label: l10n.userProfileSelfProfileEditTabStateLabelWorkout,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyWorkout,
-      values: WorkoutFrequency.values,
-      value: user.workout,
-      patchForValue: patchFactory.workout,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, DietaryPreference>(
-      itemLabel: (value) => value.label,
-      id: 'diet',
-      icon: CatchIcons.dining,
-      label: l10n.userProfileSelfProfileEditTabStateLabelDiet,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyDiet,
-      values: DietaryPreference.values,
-      value: user.diet,
-      patchForValue: patchFactory.diet,
-    ),
-    CatchFormSingleChoiceRow<UpdateUserProfilePatch, ChildrenStatus>(
-      itemLabel: (value) => value.label,
-      id: 'children',
-      icon: CatchIcons.kids,
-      label: l10n.userProfileSelfProfileEditTabStateLabelChildren,
-      emptyValueText: l10n.userProfileSelfProfileEditEmptyChildren,
-      values: ChildrenStatus.values,
-      value: user.children,
-      patchForValue: patchFactory.children,
-    ),
-  ];
 }
 
 class SelfProfilePhotoGridState {
@@ -370,43 +91,30 @@ class SelfProfilePhotoGridState {
 class SelfProfilePromptSlotState {
   const SelfProfilePromptSlotState({
     required this.index,
-    required this.definition,
+    required this.promptId,
     required this.answer,
-    required this.usedPromptIds,
-    required this.fieldName,
     required this.availablePromptIds,
   });
 
   final int index;
-  final ProfilePromptDefinition definition;
+
+  /// The question it asks: the saved one, or the one offered for a new prompt.
+  final String promptId;
   final ProfilePromptAnswer? answer;
-  final Set<String> usedPromptIds;
-  final String fieldName;
   final List<String> availablePromptIds;
 
   String get displayText => answer?.answer ?? '';
-  String? get currentPromptId => answer?.promptId;
-  bool get isAddAffordance => displayText.isEmpty;
+
+  /// Whether the profile has no such prompt yet.
+  bool get isNew => answer == null;
 }
 
-ProfilePromptDefinition _profilePromptDefinitionForSlot({
-  required int index,
-  required ProfilePromptAnswer? answer,
-  required Set<String> usedPromptIds,
-}) {
-  final promptId = answer?.promptId;
-  if (promptId != null) return profilePromptDefinition(promptId);
-  final defaultPromptId = index < defaultProfilePromptIds.length
-      ? defaultProfilePromptIds[index]
-      : null;
-  if (defaultPromptId != null && !usedPromptIds.contains(defaultPromptId)) {
-    return profilePromptDefinition(defaultPromptId);
-  }
-  return profilePromptCatalog.firstWhere(
-    (definition) => !usedPromptIds.contains(definition.id),
-    orElse: () => profilePromptCatalog.first,
-  );
-}
+/// The first question nobody answered yet, the usual one of its slot before
+/// the others.
+String _offeredPromptId(int index, Set<String> usedPromptIds) => [
+  ?defaultProfilePromptIds.elementAtOrNull(index),
+  for (final definition in profilePromptCatalog) definition.id,
+].firstWhere((id) => !usedPromptIds.contains(id));
 
 List<String> _availableProfilePromptIds({
   required Set<String> usedPromptIds,

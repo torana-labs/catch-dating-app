@@ -132,6 +132,8 @@ class HostResponsesBody extends StatelessWidget {
                 key: ValueKey<String>('host-responses-${entry.entryId}'),
                 entry: entry,
                 now: now,
+                // The heading over the list says it then.
+                showStatus: state.filter?.reviewStatus == null,
                 onTap: () => onOpen(entry),
               ),
           ],

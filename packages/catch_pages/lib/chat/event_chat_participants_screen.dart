@@ -138,7 +138,6 @@ class _EventChatParticipantsScreenState
   Widget build(BuildContext context) {
     final provider = eventChatParticipantsControllerProvider(widget.eventId);
     final value = ref.watch(provider);
-    final presented = catchAsyncStateFromAsyncValue(value);
     final active =
         _resumed && ((ModalRoute.isCurrentOf(context) ?? true) || _ownedDialog);
     _syncActive(active);
@@ -150,15 +149,6 @@ class _EventChatParticipantsScreenState
           variant: CatchTopBarVariant.tool,
           title: l.eventChatParticipantsTitle,
           back: const CatchTopBarBack(),
-          actions: [
-            CatchIconAction.toolbar(
-              tooltip: l.eventChatRefresh,
-              icon: CatchIcons.refresh,
-              onPressed: !active || presented.isLoading
-                  ? null
-                  : () => unawaited(ref.read(provider.notifier).refresh()),
-            ),
-          ],
         ),
         body: !active
             ? const SizedBox.shrink()

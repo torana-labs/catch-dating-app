@@ -374,10 +374,10 @@ class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
     return CatchSettingRow(
       title: context.l10n.organizerPageNotifications,
       value: _asked ?? widget.enabled,
+      busy: widget.busy,
       onChanged: toggle == null
           ? null
           : (value) {
-              if (widget.busy) return;
               setState(() => _asked = value);
               toggle(value);
             },

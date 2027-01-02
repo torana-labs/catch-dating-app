@@ -20,9 +20,7 @@
     "symbol": "CatchSkeleton",
     "file": "packages/catch_ui/lib/src/patterns/catch_skeleton.dart",
     "constructors": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ]
   },
@@ -35,7 +33,6 @@
       "story": "packages/web-ui/src/components/CatchSkeleton.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "card",
         "box",
         "text",
         "dark",
@@ -73,12 +70,10 @@
       {
         "name": "shape",
         "type": "enum",
-        "required": false,
-        "default": "card",
+        "required": true,
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"rows\"",
+        "tsType": "\"box\" | \"text\" | \"rows\"",
         "values": [
-          "card",
           "box",
           "text",
           "rows"
@@ -101,9 +96,7 @@
       }
     ],
     "states": [
-      "card",
       "box",
-      "text",
       "derived-content"
     ],
     "slots": [
@@ -123,9 +116,7 @@
       "theme.light.color.surface"
     ],
     "dartRoles": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ],
     "goldens": [],

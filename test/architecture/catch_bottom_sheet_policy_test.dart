@@ -151,8 +151,8 @@ void main() {
       _violations('apps/host/lib/example.dart', '''
       // showModalBottomSheet is forbidden; mentioning it is not a call.
       void f() { showCatchBottomSheet(context: c, builder: b); }
-      final a = CatchSheet.page(child: child);
-      final b = const CatchSheet.page(child: child);
+      final a = CatchSheet.contained(child: child);
+      final b = const CatchSheet.contained(child: child);
       final c = CatchSheet.sections([chips], title: 'Filter', secondary: CatchDockAction(label: done, onPressed: close));
     '''),
       isEmpty,

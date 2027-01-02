@@ -315,7 +315,7 @@
       "id": "join_leave_failed",
       "kind": "mutation",
       "status": "captured",
-      "source": "listenToCatchMutationErrors subscribes to join, leave, push-notification, and start-conversation mutations in the owning build branch.",
+      "source": "The page says a failed follow, unfollow, push-notification or start-conversation save itself.",
       "captureIds": [
         "club_detail_mutation_error"
       ],

@@ -15,8 +15,8 @@
       "routes": [
         "eventTeamLinkScreen"
       ],
-      "file": "packages/catch_ui/lib/src/patterns/catch_error_scaffold.dart",
-      "symbol": "CatchErrorScaffold",
+      "file": "packages/catch_pages/lib/frame/routing/route_not_found_screen.dart",
+      "symbol": "RouteNotFoundScreen",
       "family": "standalone",
       "expression": "CatchScreen",
       "bodyGeometry": "intrinsic",

@@ -133,11 +133,6 @@ class HostTodayBody extends StatelessWidget {
     // The page's own shape stands in for it while it loads.
     final loading = state.status == HostTodayStatus.loading;
     final shown = loading ? HostTodayState.sample : state;
-    // A keyboard reaches the stand-in events; they open nothing.
-    void open(Event event) {
-      if (!loading) onOpenEvent(event);
-    }
-
     final tonight = shown.tonight;
     final poster = tonight == null
         ? null
@@ -145,7 +140,7 @@ class HostTodayBody extends StatelessWidget {
             event: tonight.event,
             now: now,
             newFaces: tonight.newFaces,
-            onTap: () => open(tonight.event),
+            onTap: () => onOpenEvent(tonight.event),
           );
     final actions = shown.actions.isEmpty
         ? null
@@ -308,7 +303,7 @@ class HostTodayBody extends StatelessWidget {
           HostEventWeekRow(
             key: ValueKey<String>('host-today-week-${event.id}'),
             event: event,
-            onTap: () => open(event),
+            onTap: () => onOpenEvent(event),
           ),
       ],
     );
@@ -342,35 +337,39 @@ class HostTodayBody extends StatelessWidget {
             onJoin: (invite) => onJoinInvite?.call(invite),
           );
 
-    final wide =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     final failure = this.failure;
-    return CatchDataBody<HostTodayState>(
-      data:
-          failure ??
-          (loading ? const CatchData.loading() : CatchData.ready(state)),
-      sample: shown,
-      sectionsBuilder: (_) => [
-        ?poster,
-        ?actions,
-        if (!wide) ...[
-          ?unfinishedSection,
-          ?invitesSection,
-          needsYouSection,
-          ?setupSection,
-        ],
-        weekSection,
-        if (!wide) statsSection,
-      ],
-      asideBuilder: (_) => [
-        if (wide) ...[
-          ?unfinishedSection,
-          ?invitesSection,
-          needsYouSection,
-          ?setupSection,
-          statsSection,
-        ],
-      ],
+    // The side column shows by the width the page itself has.
+    return CatchViewport.box(
+      builder: (context, page) {
+        final wide = CatchPageBody.hasAsideAt(page.width);
+        return CatchDataBody<HostTodayState>(
+          data:
+              failure ??
+              (loading ? const CatchData.loading() : CatchData.ready(state)),
+          sample: shown,
+          sectionsBuilder: (_) => [
+            ?poster,
+            ?actions,
+            if (!wide) ...[
+              ?unfinishedSection,
+              ?invitesSection,
+              needsYouSection,
+              ?setupSection,
+            ],
+            weekSection,
+            if (!wide) statsSection,
+          ],
+          asideBuilder: (_) => [
+            if (wide) ...[
+              ?unfinishedSection,
+              ?invitesSection,
+              needsYouSection,
+              ?setupSection,
+              statsSection,
+            ],
+          ],
+        );
+      },
     );
   }
 }

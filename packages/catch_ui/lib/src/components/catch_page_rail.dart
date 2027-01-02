@@ -9,6 +9,7 @@ import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 
 /// What `CatchPageTabBar.pages` draws: each page's name, the open one in full
@@ -85,7 +86,7 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
         widthOf(option.label) +
             (option.count == null ? 0 : _countGap + widthOf('${option.count}')),
     ];
-    final starts = <double>[0];
+    final starts = <double>[_gap / 2];
     for (final width in widths) {
       starts.add(starts.last + width + _gap);
     }
@@ -113,105 +114,125 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
       label: widget.label,
       child: SizedBox(
         height: heightOf(context),
-        child: SingleChildScrollView(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          child: ValueListenableBuilder<double>(
-            valueListenable:
-                position ?? AlwaysStoppedAnimation(index.toDouble()),
-            builder: (context, at, _) {
-              final from = at.floor().clamp(0, options.length - 1);
-              final to = at.ceil().clamp(0, options.length - 1);
-              final between = at - from;
-              double blend(List<double> values) =>
-                  values[from] + (values[to] - values[from]) * between;
-              return Stack(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (i, option) in options.indexed)
-                        Semantics(
-                          selected: i == index,
-                          button: true,
-                          enabled: tapOf(option) != null,
-                          label: [
-                            option.semanticLabel ?? option.label,
-                            ?option.count?.toString(),
-                          ].join(' '),
-                          onTap: tapOf(option),
-                          container: true,
-                          child: CatchPressSurface(
-                            onTap: tapOf(option),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(CatchRadius.xs),
-                              ),
-                            ),
-                            focusRing: t.ink,
-                            excludeFromSemantics: true,
-                            // The room between two names belongs to both.
-                            child: ExcludeSemantics(
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.only(
-                                  start: i == 0 ? 0 : _gap / 2,
-                                  end: _gap / 2,
-                                ),
-                                child: Center(
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: duration,
-                                    style: TextStyle(
-                                      color: Color.lerp(
-                                        t.ink2,
-                                        t.ink,
-                                        (1 - (at - i).abs()).clamp(0, 1),
-                                      ),
+        // The first name stands on the page's edge, and its focus ring and
+        // pressed shape reach past it as they do past every other name.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.ltr
+                  ? -_gap / 2
+                  : _gap / 2,
+              0,
+            ),
+            child: OverflowBox(
+              alignment: AlignmentDirectional.centerStart,
+              maxWidth: constraints.maxWidth + _gap / 2,
+              fit: OverflowBoxFit.deferToChild,
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                child: ValueListenableBuilder<double>(
+                  valueListenable:
+                      position ?? AlwaysStoppedAnimation(index.toDouble()),
+                  builder: (context, at, _) {
+                    final from = at.floor().clamp(0, options.length - 1);
+                    final to = at.ceil().clamp(0, options.length - 1);
+                    final between = at - from;
+                    double blend(List<double> values) =>
+                        values[from] + (values[to] - values[from]) * between;
+                    return Stack(
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (i, option) in options.indexed)
+                              Semantics(
+                                selected: i == index,
+                                button: true,
+                                enabled: tapOf(option) != null,
+                                label: [
+                                  option.semanticLabel ?? option.label,
+                                  ?option.count?.toString(),
+                                ].join(' '),
+                                onTap: tapOf(option),
+                                container: true,
+                                child: CatchPressSurface(
+                                  onTap: tapOf(option),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(CatchRadius.button),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: _countGap,
-                                      children: [
-                                        CatchText(
-                                          option.label,
-                                          variant: _variant,
-                                          maxLines: 1,
-                                        ),
-                                        if (option.count case final count?)
-                                          CatchText(
-                                            '$count',
-                                            variant: _variant,
-                                            tone: CatchTextTone.secondary,
-                                            maxLines: 1,
+                                  ),
+                                  focusRing: t.ink,
+                                  excludeFromSemantics: true,
+                                  // The room between two names belongs to both.
+                                  child: ExcludeSemantics(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: _gap / 2,
+                                      ),
+                                      child: Container(
+                                        width: widths[i],
+                                        alignment:
+                                            AlignmentDirectional.centerStart,
+                                        child: AnimatedDefaultTextStyle(
+                                          duration: duration,
+                                          style: TextStyle(
+                                            color: Color.lerp(
+                                              t.ink2,
+                                              t.ink,
+                                              (1 - (at - i).abs()).clamp(0, 1),
+                                            ),
                                           ),
-                                      ],
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            spacing: _countGap,
+                                            children: [
+                                              CatchText(
+                                                option.label,
+                                                variant: _variant,
+                                                maxLines: 1,
+                                              ),
+                                              if (option.count
+                                                  case final count?)
+                                                CatchText(
+                                                  '$count',
+                                                  variant: _variant,
+                                                  tone: CatchTextTone.secondary,
+                                                  maxLines: 1,
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
+                          ],
+                        ),
+                        AnimatedPositionedDirectional(
+                          key: const ValueKey<String>('catch_page_rail.line'),
+                          duration: duration,
+                          curve: GeneratedCatchEasingTokens.standard,
+                          start: blend(starts),
+                          width: blend(widths),
+                          bottom: 0,
+                          height: _line,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: t.ink,
+                              borderRadius: BorderRadius.circular(_line),
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                  AnimatedPositionedDirectional(
-                    key: const ValueKey<String>('catch_page_rail.line'),
-                    duration: duration,
-                    curve: GeneratedCatchEasingTokens.standard,
-                    start: blend(starts),
-                    width: blend(widths),
-                    bottom: 0,
-                    height: _line,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: t.ink,
-                        borderRadius: BorderRadius.circular(_line),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),

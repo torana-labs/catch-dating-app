@@ -142,7 +142,6 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
         child: CatchScreen(
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            status: l10n.swipesFiltersScreenKickerAfterEvent,
             title: l10n.swipesFiltersScreenTitleFilters,
             back: CatchTopBarBack(
               close: true,
@@ -161,6 +160,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                   header: save.hasError
                       ? CatchLocalizedErrorBanner.mutation(
                           mutation: save,
+                          title: l10n.filtersSaveFailed,
                           context: AppErrorContext.profile,
                         )
                       : null,

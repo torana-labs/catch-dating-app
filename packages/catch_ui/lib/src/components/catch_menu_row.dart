@@ -57,6 +57,7 @@ class CatchMenuRow<T> extends StatelessWidget {
           variant: CatchTextVariant.bodyInput,
           tone: _menuItemTone(item),
           maxLines: _sheet ? null : 2,
+          fitWords: true,
         ),
         if (item.sublabel != null && item.sublabel!.trim().isNotEmpty) ...[
           const SizedBox(height: CatchSpacing.micro2),

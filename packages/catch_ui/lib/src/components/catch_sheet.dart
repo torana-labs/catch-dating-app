@@ -29,8 +29,9 @@ Future<T?> showCatchBottomSheet<T>({
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: useRootNavigator,
-    // The sheet draws its own ground.
+    // The sheet draws its own ground and shadow.
     backgroundColor: Colors.transparent,
+    elevation: 0,
     sheetAnimationStyle: prefersCupertinoControls()
         ? CatchMotion.iosSheet
         : null,
@@ -170,7 +171,7 @@ class CatchSheet extends StatelessWidget {
   /// What went wrong, in a sentence that says what to do next.
   final String? error;
 
-  /// The content of every sheet but [CatchSheet.sections].
+  /// What a contained or a page sheet shows.
   final Widget? child;
   final Widget? footer;
   final Widget? trailing;
@@ -224,7 +225,15 @@ class CatchSheet extends StatelessWidget {
                       padding: CatchInsets.pageBody.copyWith(
                         top: CatchSpacing.s2,
                       ),
-                      child: footer,
+                      child: Align(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: GeneratedCatchLayoutTokens.paneLane,
+                          ),
+                          child: footer,
+                        ),
+                      ),
                     ),
                   ),
               ],

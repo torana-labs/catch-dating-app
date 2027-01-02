@@ -6,9 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/pump_helpers.dart';
 
 void main() {
-  testWidgets('the title card and the dock stand in the lane of their page', (
-    tester,
-  ) async {
+  testWidgets('the title card stands in the lane of its page', (tester) async {
     tester.view.physicalSize = const Size(1024, 1366);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -58,7 +56,7 @@ void main() {
     ]) {
       await pump(page(lane));
       expect(card().width, width, reason: '$lane');
-      expect(dock().width, width, reason: '$lane');
+      expect(dock().width, GeneratedCatchLayoutTokens.paneLane);
       expect(card().center.dx, 512);
       expect(dock().center.dx, 512);
     }
@@ -70,6 +68,6 @@ void main() {
         child: CatchPane(child: page(CatchPageBodySize.reading)),
       ),
     );
-    expect(dock().width, 1024 - 2 * 48.0);
+    expect(card().width, 1024 - 2 * 48.0);
   });
 }

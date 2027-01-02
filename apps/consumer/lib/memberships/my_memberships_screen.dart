@@ -40,12 +40,16 @@ class MyMembershipsScreen extends ConsumerWidget {
           value: ref.watch(uidProvider),
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
-          loadingBuilder: (_) => MyMembershipsList.loading(),
+          loadingBuilder: (_) => MyMembershipsList.idle(),
           builder: (context, uid) => uid == null
-              ? CatchEmptyState(
-                  icon: CatchIcons.locked,
-                  title: l10n.membershipsSignInTitle,
-                  message: l10n.membershipsSignInBody,
+              ? MyMembershipsList.idle(
+                  data: CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.locked,
+                      title: l10n.membershipsSignInTitle,
+                      message: l10n.membershipsSignInBody,
+                    ),
+                  ),
                 )
               : MyMembershipsBody(uid: uid),
         ),
@@ -185,7 +189,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
-      loadingBuilder: (_) => MyMembershipsList.loading(),
+      loadingBuilder: (_) => MyMembershipsList.idle(),
       errorBuilder: (context, error, _, onRetry) => MyMembershipsList(
         data: catchDataFailed(
           context,
@@ -273,9 +277,9 @@ class MyMembershipsList extends StatelessWidget {
     this.onRenewal,
   });
 
-  MyMembershipsList.loading({super.key})
-    : data = const CatchData.loading(),
-      now = DateTime.now(),
+  /// While there is nothing to act on: still loading, or signed out.
+  MyMembershipsList.idle({super.key, this.data = const CatchData.loading()})
+    : now = DateTime.now(),
       onAction = ((_, _) {}),
       pendingChange = null,
       error = null,

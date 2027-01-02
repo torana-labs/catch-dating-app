@@ -130,125 +130,133 @@ class HostLiveBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final expanded =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    // The page's own shape stands in for it while it loads.
-    final shown = state.status == HostLiveStatus.loading
-        ? HostLiveState.sample
-        : state;
-    final spotlight = _HostLiveSpotlight(
-      state: shown,
-      now: now,
-      expanded: expanded,
-    );
-    final actions =
-        shown.status == HostLiveStatus.finished || shown.steps.isEmpty
-        ? null
-        : HostLiveStepSection(
-            state: shown,
-            changing: changingStep,
-            error: stepError,
-            onNext: onNext,
-            onBack: onBack,
-            onFinish: onFinish,
-            onPause: onPause,
-            onResume: onResume,
-          );
-    final stats = _HostLiveStats(state: shown);
-    final needs = HostLiveNeedsSection(
-      state: shown,
-      now: now,
-      alerts: alerts,
-      placeErrors: placeErrors,
-      onOpenNeed: onOpenNeed,
-      onAllNeeds: onAllNeeds,
-      onRetry: onRetry,
-    );
-    final plan = CatchSection(
-      title: l10n.hostLivePlanTitle,
-      children: [
-        CatchTimelineList(
-          steps: [
-            for (final step in shown.steps)
-              CatchSectionStep(
-                title: step.step.title,
-                time: AppTimeFormatters.clock(step.startsAt),
-                status: switch (step.status) {
-                  LivePlanStepStatus.done => CatchSectionStepStatus.done,
-                  LivePlanStepStatus.now => CatchSectionStepStatus.current,
-                  LivePlanStepStatus.next => CatchSectionStepStatus.next,
-                },
-              ),
-          ],
-        ),
-      ],
-    );
-    final message = HostLiveNightSection(
-      onMessage: onMessage,
-      onTools: onTools,
-    );
-
-    final scores = shown.scores && expanded
-        ? CatchSection(
-            title: switch ((
-              shown.outcome == EventSuccessUnitOutcome.score,
-              shown.scoredRounds,
-            )) {
-              (true, 0) => l10n.hostLiveScoresTitle,
-              (true, final round) => l10n.hostLiveScoresAfter(round: round),
-              (false, 0) => l10n.hostLiveViewResults,
-              (false, final round) => l10n.hostLiveResultsAfter(round: round),
-            },
-            action: CatchSectionAction(
-              label: l10n.hostLiveScoresEnter(round: shown.scoredRounds + 1),
-              onPressed: onEnterScores,
+    // The side column shows by the width the page itself has.
+    return CatchViewport.box(
+      builder: (context, page) {
+        final expanded = CatchPageBody.hasAsideAt(page.width);
+        // The page's own shape stands in for it while it loads.
+        final shown = state.status == HostLiveStatus.loading
+            ? HostLiveState.sample
+            : state;
+        final spotlight = _HostLiveSpotlight(
+          state: shown,
+          now: now,
+          expanded: expanded,
+        );
+        final actions =
+            shown.status == HostLiveStatus.finished || shown.steps.isEmpty
+            ? null
+            : HostLiveStepSection(
+                state: shown,
+                changing: changingStep,
+                error: stepError,
+                onNext: onNext,
+                onBack: onBack,
+                onFinish: onFinish,
+                onPause: onPause,
+                onResume: onResume,
+              );
+        final stats = _HostLiveStats(state: shown);
+        final needs = HostLiveNeedsSection(
+          state: shown,
+          now: now,
+          alerts: alerts,
+          placeErrors: placeErrors,
+          onOpenNeed: onOpenNeed,
+          onAllNeeds: onAllNeeds,
+          onRetry: onRetry,
+        );
+        final plan = CatchSection(
+          title: l10n.hostLivePlanTitle,
+          children: [
+            CatchTimelineList(
+              steps: [
+                for (final step in shown.steps)
+                  CatchSectionStep(
+                    title: step.step.title,
+                    time: AppTimeFormatters.clock(step.startsAt),
+                    status: switch (step.status) {
+                      LivePlanStepStatus.done => CatchSectionStepStatus.done,
+                      LivePlanStepStatus.now => CatchSectionStepStatus.current,
+                      LivePlanStepStatus.next => CatchSectionStepStatus.next,
+                    },
+                  ),
+              ],
             ),
-            empty: shown.outcome == EventSuccessUnitOutcome.completion
-                ? l10n.hostLiveResultsNone
-                : l10n.hostLiveScoresNone,
-            children: [
-              if (shown.standings.isNotEmpty)
-                LiveStandingsTable(
-                  entries: shown.standings,
-                  total: shown.outcome != EventSuccessUnitOutcome.rank,
-                ),
-            ],
-          )
-        : null;
+          ],
+        );
+        final message = HostLiveNightSection(
+          onMessage: onMessage,
+          onTools: onTools,
+        );
 
-    return CatchDataBody<HostLiveState>(
-      data: switch (state.status) {
-        HostLiveStatus.loading => const CatchData.loading(),
-        HostLiveStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
-            retryLabel: l10n.hostLiveRetry,
-            onRetry: onRetry,
-          ),
-        ),
-        HostLiveStatus.noPlan => CatchData.empty(
-          CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostLiveNoPlanTitle,
-            message: l10n.hostLiveNoPlanBody,
-            actions: [
-              CatchButton(
-                label: l10n.hostLiveMessageEveryone,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onMessage,
+        final scores = shown.scores && expanded
+            ? CatchSection(
+                title: switch ((
+                  shown.outcome == EventSuccessUnitOutcome.score,
+                  shown.scoredRounds,
+                )) {
+                  (true, 0) => l10n.hostLiveScoresTitle,
+                  (true, final round) => l10n.hostLiveScoresAfter(round: round),
+                  (false, 0) => l10n.hostLiveViewResults,
+                  (false, final round) => l10n.hostLiveResultsAfter(
+                    round: round,
+                  ),
+                },
+                action: CatchSectionAction(
+                  label: l10n.hostLiveScoresEnter(
+                    round: shown.scoredRounds + 1,
+                  ),
+                  onPressed: onEnterScores,
+                ),
+                empty: shown.outcome == EventSuccessUnitOutcome.completion
+                    ? l10n.hostLiveResultsNone
+                    : l10n.hostLiveScoresNone,
+                children: [
+                  if (shown.standings.isNotEmpty)
+                    LiveStandingsTable(
+                      entries: shown.standings,
+                      total: shown.outcome != EventSuccessUnitOutcome.rank,
+                    ),
+                ],
+              )
+            : null;
+
+        return CatchDataBody<HostLiveState>(
+          data: switch (state.status) {
+            HostLiveStatus.loading => const CatchData.loading(),
+            HostLiveStatus.error => CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostLiveErrorTitle,
+                message: l10n.hostLiveErrorBody,
+                retryLabel: l10n.hostLiveRetry,
+                onRetry: onRetry,
               ),
-            ],
-          ),
-        ),
-        HostLiveStatus.running ||
-        HostLiveStatus.finished => CatchData.ready(state),
+            ),
+            HostLiveStatus.noPlan => CatchData.empty(
+              CatchEmptyState(
+                icon: CatchIcons.rules,
+                title: l10n.hostLiveNoPlanTitle,
+                message: l10n.hostLiveNoPlanBody,
+                actions: [
+                  CatchButton(
+                    label: l10n.hostLiveMessageEveryone,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: onMessage,
+                  ),
+                ],
+              ),
+            ),
+            HostLiveStatus.running ||
+            HostLiveStatus.finished => CatchData.ready(state),
+          },
+          sample: shown,
+          sectionsBuilder: (_) => expanded
+              ? [spotlight, ?actions, ?scores, message]
+              : [spotlight, ?actions, stats, needs, plan, message],
+          asideBuilder: (_) => expanded ? [stats, needs, plan] : const [],
+        );
       },
-      sample: shown,
-      sectionsBuilder: (_) => expanded
-          ? [spotlight, ?actions, ?scores, message]
-          : [spotlight, ?actions, stats, needs, plan, message],
-      asideBuilder: (_) => expanded ? [stats, needs, plan] : const [],
     );
   }
 }
@@ -352,8 +360,11 @@ class HostLiveNightSection extends StatelessWidget {
     super.key,
     required this.onMessage,
     required this.onTools,
+    this.leading = const [],
   });
 
+  /// Rows of the format, before the two every event has.
+  final List<Widget> leading;
   final VoidCallback onMessage;
 
   /// Null hides Night tools.
@@ -364,6 +375,7 @@ class HostLiveNightSection extends StatelessWidget {
     final l10n = context.l10n;
     return CatchSection(
       children: [
+        ...leading,
         CatchLinkRow(
           title: l10n.hostLiveMessageEveryone,
           icon: CatchIcons.chat,

@@ -21,7 +21,7 @@
         "packages/catch_pages/lib/**",
         "apps/*/lib/**"
       ],
-      "instruction": "Any UI that watches a Mutation to drive a spinner (isPending) must also handle hasError — via an inline ErrorBanner.fromError, a screen-level listenToCatchMutationErrors, or try/catch + showCatchNoticeError around .run(). Silent failure (spinner clears, no feedback) is forbidden, especially for destructive/security actions."
+      "instruction": "Any UI that watches a Mutation to drive a spinner (isPending) must also handle hasError — via CatchLocalizedErrorBanner.mutation over the button, or try/catch + showCatchNoticeError around .run(). Silent failure (spinner clears, no feedback) is forbidden, especially for destructive/security actions."
     }
   ],
   "impactPaths": [

@@ -22,6 +22,7 @@ import 'package:catch_test_support/events_test_helpers.dart'
 import 'package:catch_test_support/organizers_test_helpers.dart'
     hide buildEvent;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,6 +237,27 @@ void main() {
     await tapMore();
     expect(card('later'), findsOneWidget);
     expect(more, findsNothing);
+  });
+
+  testWidgets('a filter that leaves nothing so far still offers the rest', (
+    tester,
+  ) async {
+    server.later = [event('later', DateTime(2026, 7, 4, 19))];
+    await pump(tester);
+    ProviderScope.containerOf(
+      tester.element(find.byType(ExploreScreen)),
+    ).read(exploreFiltersProvider.notifier).setFormat(CatchFormat.dinner);
+    await pumpFeatureUi(tester);
+    final more = find.byKey(const ValueKey('explore-load-more'));
+    expect(card('friday'), findsNothing);
+    expect(more, findsOneWidget);
+
+    await tester.ensureVisible(more);
+    await pumpFeatureUi(tester);
+    await tester.tap(more);
+    await pumpFeatureUi(tester);
+    expect(more, findsNothing);
+    expect(find.byType(CatchEmptyState), findsOneWidget);
   });
 
   testWidgets('coming back to the tab reads again only when it is stale', (

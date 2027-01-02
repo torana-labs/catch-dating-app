@@ -103,17 +103,20 @@ export function PublicFormView({controller}: {controller: Controller}) {
         {controller.embed ? null : <PublicSiteHeader variant="minimal" />}
         <WebsitePageMain id="public-form">
           <CatchPageBody gutter={false} pb="s0" pt={controller.embed ? "s0" : "s4"}>
-            <CatchPaneLayout
-              aside={<SplitOnly><CatchStack gap={16}>{organizer}{privacy}</CatchStack></SplitOnly>}
-              main={
-                <CatchStack aria-labelledby={titleId} as="section" gap={24}>
-                  <UnsplitOnly>{organizer}</UnsplitOnly>
-                  <PublicFormStage controller={controller} />
-                  <UnsplitOnly>{privacy}</UnsplitOnly>
-                </CatchStack>
-              }
-              pattern="reading"
-            />
+            {/* A band gives the fields their box. */}
+            <CatchSurface as="div" block="band" padding="none">
+              <CatchPaneLayout
+                aside={<SplitOnly><CatchStack gap={16}>{organizer}{privacy}</CatchStack></SplitOnly>}
+                main={
+                  <CatchStack aria-labelledby={titleId} as="section" gap={24}>
+                    <UnsplitOnly>{organizer}</UnsplitOnly>
+                    <PublicFormStage controller={controller} />
+                    <UnsplitOnly>{privacy}</UnsplitOnly>
+                  </CatchStack>
+                }
+                pattern="reading"
+              />
+            </CatchSurface>
           </CatchPageBody>
         </WebsitePageMain>
         {controller.embed ? null : <PublicSiteFooter navLabel={publicFormsCopy.footerLabel} variant="minimal" />}
@@ -440,6 +443,15 @@ function QuestionStage({controller}: {controller: Controller}) {
       <FormProgress current={controller.sectionIndex + 1} total={controller.visibleSections.length + 1} />
       {/* News about the form goes before its questions; what stopped the guest, by the button. */}
       {controller.status.message && controller.status.tone !== "is-error" ? <StatusLine status={controller.status} /> : null}
+      {controller.unplacedAnswers?.length ? (
+        <CatchSurface aria-labelledby="public-form-unplaced-title" as="section" block="tile">
+          <CatchStack gap={4}>
+            <CatchText as="h2" id="public-form-unplaced-title" variant="label-action">{publicFormsCopy.unplacedTitle}</CatchText>
+            <CatchText tone="secondary" variant="body-small">{publicFormsCopy.unplacedBody}</CatchText>
+          </CatchStack>
+          <CatchMetaRow columns={1} entries={controller.unplacedAnswers} />
+        </CatchSurface>
+      ) : null}
       <AnswerReuseSection controller={controller} />
       <CatchStack aria-labelledby="public-form-section-title" as="section" gap={20}>
         <CatchStack gap={4}>

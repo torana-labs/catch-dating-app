@@ -588,7 +588,7 @@ Widget catchAnswerInputContractStates(BuildContext context) {
           title: 'Meera Joshi',
           subtitle: 'Booked on Tuesday',
           onTap: null,
-          end: CatchRowEnd.answer(
+          end: CatchRowEndAnswer(
             options: replies,
             value: 'yes',
             onChanged: answer,

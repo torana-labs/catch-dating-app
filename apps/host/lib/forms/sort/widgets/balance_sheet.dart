@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -63,9 +64,6 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     final question = widget.questions
         .where((question) => question.questionId == _questionId)
         .firstOrNull;
-    final most = CatchContractConstraints
-        .balanceOrganizerApplicationsCallablePayloadBalanceGoalsItemsPeople
-        .maximum;
     return CatchSheet.sections(
       [
         CatchChoiceField<String>(
@@ -84,29 +82,34 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
           onChanged: (id) => setState(() => _questionId = id),
         ),
         if (question != null && question.options.length <= _mostGoals)
-          CatchSection(
-            title: l10n.hostBalanceGoals,
-            footer: CatchText(
-              l10n.hostBalanceNoGoal,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+          CatchFormScope(
+            limits: _limits,
+            child: CatchSection(
+              title: l10n.hostBalanceGoals,
+              footer: CatchText(
+                l10n.hostBalanceNoGoal,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              children: [
+                for (final MapEntry(key: value, value: label)
+                    in question.options.entries)
+                  CatchStepperField(
+                    key: ValueKey<String>('host-balance-goal-$value'),
+                    field: _BalanceField.goal,
+                    title: label,
+                    value: _goals[value] ?? 0,
+                    // No goal is 0; only a goal is saved.
+                    min: 0,
+                    decreaseSemanticLabel: l10n.hostBalanceFewer(answer: label),
+                    increaseSemanticLabel: l10n.hostBalanceMoreOf(
+                      answer: label,
+                    ),
+                    onChanged: (people) =>
+                        setState(() => _goals[value] = people),
+                  ),
+              ],
             ),
-            children: [
-              for (final MapEntry(key: value, value: label)
-                  in question.options.entries)
-                CatchStepperField(
-                  key: ValueKey<String>('host-balance-goal-$value'),
-                  title: label,
-                  value: _goals[value] ?? 0,
-                  min: 0,
-                  max: most?.toInt(),
-                  contractExemption:
-                      'Saved with the sheet, by its own command.',
-                  decreaseSemanticLabel: l10n.hostBalanceFewer(answer: label),
-                  increaseSemanticLabel: l10n.hostBalanceMoreOf(answer: label),
-                  onChanged: (people) => setState(() => _goals[value] = people),
-                ),
-            ],
           ),
       ],
       title: l10n.hostBalanceSheetTitle,
@@ -139,3 +142,11 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     );
   }
 }
+
+enum _BalanceField { goal }
+
+final _limits = <Object, CatchFieldLimits>{
+  _BalanceField.goal: CatchContractConstraints
+      .balanceOrganizerApplicationsCallablePayloadBalanceGoalsItemsPeople
+      .limits,
+};

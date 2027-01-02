@@ -4,9 +4,9 @@ import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-/// A sheet's title, the sentence under it and an [action] at the title's end.
+/// A sheet's title, the sentence under it and an [action] at its end.
 ///
 /// The link sits on the title's line without making it taller, so the sheet
 /// doesn't move when one such as "Reset all" comes and goes.

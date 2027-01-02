@@ -70,6 +70,18 @@ void main() {
       expect(ready.people.countNote, '3 people, by your filters');
     });
 
+    test('counts who cannot be shown, and lists nobody to pick for them', () {
+      final ready = _ready(attendeeIds: const ['rhea', 'gone', 'hidden']);
+
+      expect(ready.people.rows.map((row) => row.attendeeId), ['rhea']);
+      expect(ready.people.countNote, '1 person, by your filters');
+      expect(
+        ready.people.othersNote,
+        '2 others came. We can’t show their profiles.',
+      );
+      expect(_ready().people.othersNote, isNull);
+    });
+
     test('marks people picked on this screen', () {
       final ready = _ready(pickedIds: const {'tara'});
 

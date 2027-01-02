@@ -482,7 +482,7 @@ class _CatchScreenState extends State<CatchScreen>
         // A body that scrolls itself starts below the bar, but for a thread.
         final belowBar = !_scrollsBody && !widget._thread;
         final fullBleed = widget._fullBleed;
-        // Each view has a page of its own, so none speaks for the dock.
+        // Each view has a page of its own, so none speaks for the card.
         final body = CatchReadingLaneScope(
           bodies: _readingBodies,
           reports: !widget._views,

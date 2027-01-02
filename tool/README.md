@@ -1028,9 +1028,11 @@ still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
 `tool/ui_capture/audit/old_ways.json`. With `--check`, a way with a limit
 (`most`) fails above it and says what to use instead, so its count only goes
-down. Only `contract` and `copy` have none: the kit is taking those options out. Lower `most` when it does.
-`fine` names the calls a piece belongs in, such as an empty state handed
-straight to `CatchData.empty`: those are not counted.
+down. Lower `most` when it does. `fine` names the calls a piece belongs in,
+such as an empty state handed to `CatchData.empty`, and `right` the files where
+the old way is right: those are not counted. A way no screen uses any more
+leaves the list for the `catch_replaced_pieces_rule` lint, which says it while
+coding.
 
 ## Marketing App Screenshot Context
 

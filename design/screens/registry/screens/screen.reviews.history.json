@@ -349,13 +349,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ReviewsHistoryList"
+          "ReviewsHistoryBody"
         ],
         "flutter": {
           "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
-          "symbol": "ReviewsHistoryList"
+          "symbol": "ReviewsHistoryBody"
         },
-        "currentOwner": "provider-free ReviewsHistoryList",
+        "currentOwner": "provider-free ReviewsHistoryBody",
         "targetOwner": "provider-free reviews history list",
         "dependencies": [
           "catch.surface"

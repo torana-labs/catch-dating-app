@@ -38,7 +38,6 @@ abstract final class CatchLayout {
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double personAvatarInitialsScale = 0.34;
-  static const double avatarCountFontScale = 0.30;
   // A label rectangle stays inside the circular frame, including its corners.
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;
@@ -159,8 +158,6 @@ abstract final class CatchLayout {
   /// sideways with the keyboard open, the button scrolls with the rest.
   static const double sheetPinnedFooterMinHeight = 240.0;
   static const double sheetViewportMaxHeightFraction = 0.9;
-  static const double skeletonCardHeight = 120.0;
-  static const double skeletonTextHeight = CatchIconSize.sm;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;
@@ -253,7 +250,5 @@ abstract final class CatchLayout {
   static const double ticketPerforationInset =
       ticketNotchRadius + CatchSpacing.s2;
 
-  static const double skeletonTextShortWidth = 64.0;
-  static const double skeletonTextTitleWidth = 132.0;
   static const double profilePhotoEditorBoundaryMargin = 160.0;
 }

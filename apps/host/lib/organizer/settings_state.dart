@@ -6,6 +6,8 @@ enum OrganizerSettingsAction {
   previewProfile,
   switchOrganizer,
   help,
+  messages,
+  shareUsage,
   deleteAccount,
   signOut,
 }
@@ -20,16 +22,11 @@ class OrganizerSettingsState {
     this.organizerNames = const <String>[],
     this.messagesOn,
     this.sharesUsage = false,
-    this.busy = false,
+    this.running,
+    this.failed = const {},
     this.hasProfile = false,
     this.profileRead = true,
     this.accountError,
-    this.messagesFailure,
-    this.sharingFailure,
-    this.deletingFailure,
-    this.deleting = false,
-    this.signingOut = false,
-    this.signOutFailure,
   });
 
   /// The host profile name, else the account first name.
@@ -46,8 +43,11 @@ class OrganizerSettingsState {
   /// turns it on, and off again after the choice runs out.
   final bool sharesUsage;
 
-  /// Signing out or deleting the account.
-  final bool busy;
+  /// What is being saved, signed out or deleted; nothing else can start.
+  final OrganizerSettingsAction? running;
+
+  /// Why the last try of something did not go through, by what was pressed.
+  final Map<OrganizerSettingsAction, String> failed;
 
   /// Whether the host has a professional profile to preview.
   final bool hasProfile;
@@ -58,20 +58,6 @@ class OrganizerSettingsState {
 
   /// Why the account or the host profile could not be read.
   final Object? accountError;
-
-  /// The account is being deleted.
-  final bool deleting;
-
-  /// Why the switch for guest messages did not save.
-  final Object? messagesFailure;
-
-  /// Why the switch for sharing how the app is used did not save.
-  final Object? sharingFailure;
-
-  /// Why asking to delete the account did not go through.
-  final Object? deletingFailure;
-  final bool signingOut;
-  final Object? signOutFailure;
 }
 
 /// [phone] with its last five digits hidden, as the board prints it.

@@ -38,7 +38,7 @@ class SaveButton extends ConsumerWidget {
 class SaveButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Mutation<void> save = ref.watch(EventController.saveMutation);
-    listenToCatchMutationErrors(context, ref, mutations: [EventController.saveMutation]);
+    CatchLocalizedErrorBanner.mutation(mutation: save);
     return Text(save.isPending ? 'Saving' : 'Save');
   }
 }
@@ -48,8 +48,6 @@ class SaveButton extends ConsumerWidget {
     });
 
     for (final (surface, expected) in [
-      ('listenToCatchMutationErrors(context, ref, mutations: [handle]);', 0),
-      ('listenToCatchMutationErrors(context, ref, mutations: [other]);', 1),
       ('const CatchLocalizedErrorBanner.mutation(mutation: save);', 0),
       ('CatchLocalizedErrorBanner.mutation(mutation: save);', 0),
       ('CatchLocalizedErrorBanner.mutation(mutation: other);', 1),

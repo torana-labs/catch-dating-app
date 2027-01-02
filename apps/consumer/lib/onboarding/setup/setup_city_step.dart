@@ -127,18 +127,16 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 title: l10n.onboardingSetupCityRemindersTitle,
                 support: l10n.onboardingSetupCityRemindersBody,
                 value: state.ticketReminders,
-                onChanged: (on) {
-                  if (!saving) controller.setTicketReminders(on);
-                },
+                busy: saving,
+                onChanged: controller.setTicketReminders,
               ),
               CatchSettingRow(
                 key: OnboardingFormKeys.followedOrganizerUpdates,
                 title: l10n.onboardingSetupCityFollowTitle,
                 support: l10n.onboardingSetupCityFollowBody,
                 value: state.followedOrganizerUpdates,
-                onChanged: (on) {
-                  if (!saving) controller.setFollowedOrganizerUpdates(on);
-                },
+                busy: saving,
+                onChanged: controller.setFollowedOrganizerUpdates,
               ),
             ],
           ),
