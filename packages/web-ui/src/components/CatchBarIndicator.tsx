@@ -10,15 +10,6 @@ export interface CatchBarIndicatorBar {
   accent?: "coral" | "mint";
 }
 
-/** One bar: a value against a maximum. */
-export interface CatchBarIndicatorDefaultProps {
-  recipe?: "default";
-  value: number;
-  maxValue: number;
-  /** The bar's accessible name ("Bookings this week"). */
-  label: string;
-}
-
 /** Simple weekly bars with their values above and labels below. */
 export interface CatchBarIndicatorChartProps {
   recipe: "chart";
@@ -37,11 +28,11 @@ export interface CatchBarIndicatorRowsProps {
   label: string;
 }
 
-export type CatchBarIndicatorProps = CatchBarIndicatorDefaultProps | CatchBarIndicatorChartProps | CatchBarIndicatorRowsProps;
+export type CatchBarIndicatorProps = CatchBarIndicatorChartProps | CatchBarIndicatorRowsProps;
 
 /**
- * Flutter's CatchBarIndicator on the web: one quantitative bar, or with the chart recipe a row of
- * bars for simple weekly numbers, the latest period outlined while it is still running. The chart
+ * Flutter's CatchBarIndicator on the web: a chart is a row of bars for
+ * simple weekly numbers, the latest period outlined while it is still running. The chart
  * is read aloud as one image with every value. The rows recipe lays the bars on their side, each
  * drawn as its share of the total.
  */
@@ -58,21 +49,6 @@ export function CatchBarIndicator(props: CatchBarIndicatorProps) {
           </span>
         ))}
       </div>
-    );
-  }
-  if (props.recipe !== "chart") {
-    const fraction = props.maxValue > 0 ? Math.min(1, Math.max(0, props.value / props.maxValue)) : 0;
-    return (
-      <span
-        aria-label={props.label}
-        aria-valuemax={props.maxValue}
-        aria-valuemin={0}
-        aria-valuenow={props.value}
-        className={styles.track}
-        role="meter"
-      >
-        <span className={styles.fill} style={{width: `${fraction * 100}%`}} />
-      </span>
     );
   }
   const height = props.height ?? 120;

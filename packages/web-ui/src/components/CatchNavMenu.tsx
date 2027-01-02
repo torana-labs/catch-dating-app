@@ -45,10 +45,6 @@ export interface CatchNavMenuProps {
    * playbook's "For hosts" menu); each column's list is named by its title.
    */
   sections?: readonly CatchNavMenuSection[];
-  /** Marks the trigger as the section the current page belongs to. */
-  current?: boolean;
-  /** Which trigger edge the panel lines up with. Defaults to start. */
-  align?: "start" | "end";
   /** Called when a link is followed, such as to record the click. */
   onLinkPressed?: (link: CatchNavMenuLink) => void;
   /**
@@ -108,7 +104,7 @@ function keepInWindow(panel: HTMLElement | null) {
  * Below 600px it renders nothing, and the header's phone menu carries the
  * links.
  */
-export function CatchNavMenu({label, links, sections, current = false, align = "start", onLinkPressed, appearance = "button"}: CatchNavMenuProps) {
+export function CatchNavMenu({label, links, sections, onLinkPressed, appearance = "button"}: CatchNavMenuProps) {
   const compact = useSyncExternalStore(subscribeCompact, compactNow, compactOnServer);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -186,13 +182,12 @@ export function CatchNavMenu({label, links, sections, current = false, align = "
   };
 
   return (
-    <div className={styles.menu} data-align={align} onBlur={onBlur} onKeyDown={onKeyDown} ref={root}>
+    <div className={styles.menu} onBlur={onBlur} onKeyDown={onKeyDown} ref={root}>
       <button
         aria-controls={panelId}
         aria-expanded={open}
         className={styles.trigger}
         data-appearance={appearance}
-        data-current={current || undefined}
         data-on={ground}
         data-recipe="default"
         data-size="sm"

@@ -78,7 +78,7 @@ describe("account action rows", () => {
   it("lists bookings and blocked sign-ups for a ban", () => {
     const facts = accountActionFacts(ban);
     expect(facts.find((fact) => fact.label === "Bookings")?.value)
-      .toBe("1 cancelled · 1 for the organizer to refund");
+      .toBe("1 canceled · 1 for the organizer to refund");
     expect(facts.find((fact) => fact.label === "New accounts"))
       .toEqual({label: "New accounts", value: "1 blocked", tone: "danger"});
   });

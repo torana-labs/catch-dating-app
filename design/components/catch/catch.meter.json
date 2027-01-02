@@ -71,7 +71,7 @@
           "stack"
         ],
         "default": "progress",
-        "notes": "The system's kind. Web only: cap, a bar with a limit mark."
+        "notes": "The system's kind. Apps only: stack."
       },
       {
         "name": "size",
@@ -101,20 +101,6 @@
         "notes": "The system's fill. Web only: success and danger."
       },
       {
-        "name": "format",
-        "type": "enum",
-        "required": false,
-        "tsType": "\"run\" | \"dinner\" | \"games\" | \"courts\" | \"nightsOut\"",
-        "values": [
-          "run",
-          "dinner",
-          "games",
-          "courts",
-          "nightsOut"
-        ],
-        "notes": "Web only: Flutter takes the nearest root's format."
-      },
-      {
         "name": "showLabel",
         "type": "bool",
         "required": false,
@@ -123,20 +109,13 @@
         "default": false
       },
       {
-        "name": "limit",
-        "type": "number",
-        "required": false,
-        "tsType": "number",
-        "notes": "Web only: where a cap's limit mark sits."
-      },
-      {
         "name": "parts",
         "type": "list",
         "required": false,
         "dartType": "List<CatchMeterPart>",
         "tsType": "readonly CatchMeterPart[]",
         "default": "const []",
-        "notes": "A share is ink, muted, courts or games. Web only: indigo and the other formats."
+        "notes": "A share is ink, muted, courts or games. Apps only: no web page sets it."
       }
     ],
     "states": [
@@ -184,7 +163,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMeter is the system Meter. The track follows the ground: the nested block in a tile, translucent white in a format colour, where the fill turns ink. A stack meter takes CatchMeterPart shares and draws a legend with whole percentages. Absorbs CatchBarIndicator's single bar when its callers move; catch.distance_ring stays T3."
+      "CatchMeter is the system Meter. The track follows the ground: the nested block in a tile, translucent white in a format colour, where the fill turns ink. A stack meter takes CatchMeterPart shares and draws a legend with whole percentages. On the web it is the only single bar; catch.distance_ring stays T3."
     ]
   },
   "governance": {
@@ -210,17 +189,23 @@
       "exportName": "Contract",
       "states": [
         "progress",
-        "cap",
         "segments",
-        "stack",
         "thickness",
         "fills",
         "on-tile",
         "on-colour",
         "labelled"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "stack"
+          ],
+          "reason": "No web page shows shares of a whole."
+        }
       ]
     },
-    "notes": "React lands first under the record's name; the Dart port takes CatchMeter. Progress, cap, segments and stack, 4/6/8 thick; the track follows the ground (nested on a tile, white at the on-colour opacity on a format colour, where the fill turns ink). Absorbs CatchBarIndicator's single bar when its callers move."
+    "notes": "React lands first under the record's name; the Dart port takes CatchMeter. Progress and segments, 4/6/8 thick; the track follows the ground (nested on a tile, white at the on-colour opacity on a format colour, where the fill turns ink)."
   },
   "dart": {
     "symbol": "CatchMeter",

@@ -10,7 +10,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** catch.meta_row on the web: a record's facts in two columns with tones, a link and a wide entry, then the flow recipe. */
+/** catch.meta_row on the web: a record's facts in two columns with tones, a link and a wide entry. */
 export const Contract: Story = {
   render: () => (
     <div style={{display: "grid", gap: 32, maxWidth: 560}}>
@@ -25,7 +25,6 @@ export const Contract: Story = {
           {label: "About", value: "Weekly social nights for people who would rather meet in person.", wide: true},
         ]}
       />
-      <CatchMetaRow entries={[{label: "Kind", value: "Listing"}, {label: "City", value: "Mumbai"}, {label: "Waiting", value: "3 days", tone: "danger"}]} recipe="flow" />
     </div>
   ),
 };

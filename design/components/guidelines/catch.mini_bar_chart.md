@@ -3,7 +3,7 @@ Simple bars with their values on top and labels underneath.
 **Registry:** `catch.mini_bar_chart` · Flutter and React: `CatchBarChart` · In this system: `Catch.BarChart`
 
 ## When to use
-Use for a handful of periods (weeks, months). Mark the current, unfinished period as `partial`. For shares of a whole use `Meter kind="stack"`.
+Use for a handful of periods (weeks, months). Mark the current, unfinished period as `partial`. For shares of a whole use `Meter kind="stack"` in the apps and `recipe="rows"` on the web.
 
 ## What you provide
 `bars` (label, value, partial), `label` (read aloud). Web only: `height`.

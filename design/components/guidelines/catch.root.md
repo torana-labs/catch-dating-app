@@ -5,7 +5,7 @@ Sets the theme and size class for everything inside it. Wrap each screen (or the
 The design source has no README for this component; this text comes from its type declaration.
 
 ## What you provide
-`theme`, `size`, `format`, `register`, `children`, `className`, `style`
+`theme`, `size`, `format`, in the apps `register`, `children`
 
 <!-- generated:flutter:start -->
 ## Flutter

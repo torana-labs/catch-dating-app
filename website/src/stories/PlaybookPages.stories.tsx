@@ -512,7 +512,7 @@ export const StoriesShelvedWithFixtures: Story = {
       <div style={{margin: "0 auto", width: 1280}}>
         <CatchRoot theme="day">
           <CatchCardGrid columns={3} id="stories" items={hostStoryCards(fixtureHostStories, playbookCopy.storyFigure)} kicker={band?.kicker}
-            kind="story" lead={band?.lead} level={2} title={band?.title} />
+            kind="story" lead={band?.lead} level={2} title={band?.title ?? ""} />
         </CatchRoot>
         <PageShell>
           <PlaybookPage captures={marketingCaptures} page={{...storiesPage, sections: storiesPage.sections.filter((section) => section.type !== "cards")}} />
