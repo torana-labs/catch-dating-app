@@ -124,6 +124,7 @@ test("Firestore serializes payment reservations, finalization and late capture",
           throw new Error("Unexpected execution");
         },
         rateLimit: async () => undefined, requireManager: async () => undefined,
+        countChargedMembers: async () => 0, endMemberships: async () => 0,
         runtime: async (): Promise<never> => {
           throw new Error("Discovery must not call the provider");
         }};

@@ -5635,6 +5635,12 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`upsertProgramFunction`, `upsertProgramHousehold`, `upsertProgramGuestGroup`
+and `upsertProgramGuest` take an optional `requestId` when they save something
+new. The same account sending the same request again gets the first result with
+`alreadyApplied`, through a command receipt kept 30 days; the same id with
+other details is refused. Without a `requestId` every save makes a new record.
+
 `programGuests.backupPhoneE164` is an optional second number for people to
 try by hand. Nothing is sent to it and nothing is matched on it. It exists only
 beside a `phoneE164`, never repeats it, shows in the directory row only where
@@ -6640,7 +6646,11 @@ also goes to followers whose `followerUpdates` WhatsApp purpose is bound to
 their verified phone, through a follower campaign
 (`recipientSource.kind = organizerFollowers`, `organizerPostId`); the
 operation's optional `whatsapp` leg mirrors that campaign's counts, and
-recipient receipts carry an optional `whatsappStatus`. Clients may read authenticated posts, but
+recipient receipts carry an optional `whatsappStatus`. An organizer reaches a
+follower on WhatsApp at most 4 times in any 30 days
+(`organizerFollowerWhatsappAllowance.ts`): the fifth update goes out in the app
+alone, and the transaction that claims a send counts what that follower already
+got, messages with an unknown outcome included. Clients may read authenticated posts, but
 direct writes are denied. The callable verifies organizer-manager authority,
 validates optional linked events against the same organizer, enforces the
 rolling three-posts-per-seven-days quota, writes the canonical post, and fans

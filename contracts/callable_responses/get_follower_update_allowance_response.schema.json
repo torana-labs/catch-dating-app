@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_follower_update_allowance_response.schema.json",
+  "title": "GetFollowerUpdateAllowanceCallableResponse",
+  "description": "How many follower updates an organizer may still send, and how many of them can also go out on WhatsApp.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "updates",
+    "whatsapp"
+  ],
+  "properties": {
+    "updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "days",
+        "left",
+        "nextAtMillis"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "left": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "nextAtMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "When the next one can go; null when one can go now."
+        }
+      }
+    },
+    "whatsapp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "limit",
+        "days",
+        "left",
+        "nextAtMillis"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean",
+          "description": "Whether updates go out on WhatsApp at all: switched on, and the organizer's number and template are ready."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "left": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "nextAtMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "When the next one can go; null when one can go now."
+        }
+      }
+    }
+  }
+}

@@ -100,7 +100,7 @@ export async function createProgramWalkInHandler(
   requireDoorAuthority(access, data.functionId);
   if (fn.status === "cancelled") {
     throw new HttpsError("failed-precondition",
-      "Cancelled functions cannot take walk-ins.");
+      "This function was canceled, so you can't add walk-ins.");
   }
   if (fn.checkInEnabled === false) {
     throw new HttpsError("failed-precondition",

@@ -1,3 +1,4 @@
+import {dayFirst} from "../../../platform/messaging/dayFirst";
 import {leadFirstName} from "../catchMessaging/catchTemplates";
 import {offerCollectionMethod} from
   "../../formats/eventSetupPreferences/offerCollectionMethod";
@@ -80,16 +81,10 @@ export function howToPay(
   }
 }
 
-/** "Sun 3 January at 11:43 PM GMT+5:30". US parts name US time zones. */
 function formatMoment(millis: number, timeZone: string): string | null {
   try {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-      timeZone, weekday: "short", month: "long", day: "numeric",
-      hour: "numeric", minute: "2-digit", timeZoneName: "short"})
-      .formatToParts(new Date(millis))
-      .map(({type, value}) => [type, value]));
-    return `${parts.weekday} ${parts.day} ${parts.month} at ${parts.hour}:` +
-      `${parts.minute} ${parts.dayPeriod} ${parts.timeZoneName}`;
+    return dayFirst(millis, timeZone,
+      {weekday: true, time: true, zone: true});
   } catch {
     return null;
   }

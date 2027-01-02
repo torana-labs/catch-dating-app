@@ -5,6 +5,7 @@ import Razorpay from "razorpay";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../../platform/generated/firestoreAdminTypes";
+import {assertOrganizerOpen} from "../../platform/access/organizerClosed";
 import {requireDoc} from "../../platform/callables/validation";
 import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
   "../../platform/payments/paymentRoutes";
@@ -93,6 +94,8 @@ export async function prepareCollectionRouting(input: {
   const {db, organizerId, purpose, amountMinor} = input;
   let {connectionId} = input;
   if (!["formFee", "eventAdmission"].includes(purpose)) unavailable();
+  assertOrganizerOpen((await db.collection("organizers").doc(organizerId)
+    .get()).data());
   const connectionSnap = connectionId ? await db
     .collection("organizerPaymentConnections").doc(connectionId).get() : null;
   let connection = connectionSnap?.exists ? requireDoc<Connection>(

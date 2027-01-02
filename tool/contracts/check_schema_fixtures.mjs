@@ -67,6 +67,8 @@ export const fixtureSchemaCases = Object.freeze([
   ["invalid/admin_approve_organizer_listing_nightlife_payload.json", "adminApproveOrganizerListingCallablePayloadSchema"],
   ["valid/organizer_follow_doc.json", "organizerFollowDocumentSchema"],
   ["valid/organizer_post_doc.json", "organizerPostDocumentSchema"],
+  ["valid/get_follower_update_allowance_payload.json", "getFollowerUpdateAllowanceCallablePayloadSchema"],
+  ["invalid/get_follower_update_allowance_payload_no_organizer.json", "getFollowerUpdateAllowanceCallablePayloadSchema"],
   ["valid/config_cities_doc.json", "configCitiesDocumentSchema"],
   ["invalid/config_cities_doc_unknown_lifecycle.json", "configCitiesDocumentSchema"],
   ["valid/config_brand_doc.json", "configBrandDocumentSchema"],
