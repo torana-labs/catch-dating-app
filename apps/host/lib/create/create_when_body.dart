@@ -6,7 +6,6 @@ import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
-import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -231,42 +230,41 @@ class CreateWhenBody extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (ends != null && state.multiDay)
+                  CatchPickerField(
+                    key: const ValueKey<String>('create-end-date'),
+                    label: l10n.hostCreateEndDateField,
+                    text: AppTimeFormatters.weekdayDayMonth(ends.now),
+                    icon: CatchIcons.date,
+                    onOpen: locked ? null : onEndDate,
+                    onClear: () => onMultiDay(false),
+                  )
+                else if (ends != null && !locked)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CatchButton(
+                      key: const ValueKey<String>('create-multi-day'),
+                      label: l10n.hostCreateMultiDay,
+                      variant: CatchButtonVariant.quiet,
+                      leading: CatchIcon(CatchIcons.date),
+                      onPressed: () => onMultiDay(true),
+                    ),
+                  ),
               ],
             ),
-            if (repeats || ends != null)
+            if (repeats)
               CatchSection(
                 children: [
-                  if (repeats)
-                    CatchSettingRow(
-                      key: const ValueKey<String>('create-repeat-weekly'),
-                      title: l10n.hostCreateRepeatOn(
-                        weekday: DateFormat.EEEE(locale).format(picked),
-                      ),
-                      support: l10n.hostCreateRepeatBody,
-                      value: state.repeatWeekly,
-                      onChanged: onRepeat,
+                  CatchSettingRow(
+                    key: const ValueKey<String>('create-repeat-weekly'),
+                    title: l10n.hostCreateRepeatOn(
+                      weekday: DateFormat.EEEE(locale).format(picked),
                     ),
-                  if (ends != null)
-                    CatchSettingRow(
-                      key: const ValueKey<String>('create-multi-day'),
-                      title: l10n.hostCreateMultiDay,
-                      support: l10n.hostCreateMultiDayBody(
-                        days:
-                            BusinessRules.eventMaxDurationMinutes ~/
-                            Duration.minutesPerDay,
-                      ),
-                      value: state.multiDay,
-                      onChanged: locked ? null : onMultiDay,
-                    ),
+                    support: l10n.hostCreateRepeatBody,
+                    value: state.repeatWeekly,
+                    onChanged: onRepeat,
+                  ),
                 ],
-              ),
-            if (ends != null && state.multiDay)
-              CatchPickerField(
-                key: const ValueKey<String>('create-end-date'),
-                label: l10n.hostCreateEndDateField,
-                text: AppTimeFormatters.weekdayDayMonth(ends.now),
-                icon: CatchIcons.date,
-                onOpen: locked ? null : onEndDate,
               ),
           ],
           CatchSection(

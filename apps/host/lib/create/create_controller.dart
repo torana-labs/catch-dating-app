@@ -315,9 +315,11 @@ class CreateController extends _$CreateController
   /// plan step this publishes.
   Future<void> next() async {
     if (state.working || state.savingDraft) return;
+    // A draft with nothing left publishes from its own page.
+    final step = state.showsWhatsLeft ? CreateStep.plan : state.step;
     final problems = createStepProblems(
       state,
-      state.step,
+      step,
       now: _now,
       sendsPolicy: _sendsPolicy,
       resuming: args.initialSavedEventId != null,
@@ -332,7 +334,7 @@ class CreateController extends _$CreateController
       clearError: true,
     );
     try {
-      switch (state.step) {
+      switch (step) {
         case CreateStep.basics:
           if (state.eventId != null) await _saveStep(CreateStep.basics);
           _advance(CreateStep.when);
@@ -563,7 +565,11 @@ class CreateController extends _$CreateController
       resuming: args.initialSavedEventId != null,
     );
     if (unready != null) {
-      state = state.copyWith(step: unready.$1, problems: unready.$2);
+      state = state.copyWith(
+        step: unready.$1,
+        problems: unready.$2,
+        showsWhatsLeft: false,
+      );
       return;
     }
     // A Publish whose answer was lost may already have gone through.

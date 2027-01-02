@@ -440,7 +440,10 @@ void main() {
     );
     await _save(tester);
     expect(moments.saved.last.$1.statuses, ['attended']);
-    await tester.tap(find.text('Only people who came'));
+    await _choose(tester, 'moment-guests', 'Everyone who signed up');
+    await _save(tester);
+    expect(moments.saved.last.$1.statuses, ['signedUp', 'attended']);
+    await _choose(tester, 'moment-guests', 'Only people not checked in');
     await _save(tester);
     expect(moments.saved.last.$1.statuses, ['signedUp']);
   });

@@ -66,7 +66,7 @@ class _OrganizerMomentEditScreenState
   late OrganizerMomentTriggerKind _triggerKind;
   late OrganizerMomentSense _sense;
   late OrganizerMomentAudienceKind _audienceKind;
-  late bool _participantsCame;
+  late MomentGuests _guests;
   late Set<OrganizerMomentRsvpState> _audienceRsvp;
   late bool _householdDedupe;
   late bool _travelTimeLead;
@@ -101,7 +101,7 @@ class _OrganizerMomentEditScreenState
     _audienceKind =
         moment?.audience.kind ??
         momentAudiences(widget.scope, _initiationKind).first;
-    _participantsCame = moment?.audience.statuses.contains('attended') ?? false;
+    _guests = MomentGuests.of(moment?.audience.statuses);
     _audienceFunctionId = moment?.audience.functionId;
     _audienceRsvp =
         (moment?.audience.rsvp ?? const [OrganizerMomentRsvpState.attending])
@@ -440,6 +440,27 @@ class _OrganizerMomentEditScreenState
                             _edit(() => _audienceKind = picked!),
                       ),
                       if (_audienceKind ==
+                          OrganizerMomentAudienceKind.eventParticipants)
+                        CatchChoiceField<MomentGuests>(
+                          key: const ValueKey('moment-guests'),
+                          label: l.hostMomentGuests,
+                          value: _guests,
+                          options: [
+                            for (final guests in MomentGuests.values)
+                              CatchSelectionMenuItem(
+                                value: guests,
+                                label: switch (guests) {
+                                  MomentGuests.everyone =>
+                                    l.hostMomentGuestsEveryone,
+                                  MomentGuests.came => l.hostMomentGuestsCame,
+                                  MomentGuests.notYet =>
+                                    l.hostMomentGuestsNotYet,
+                                },
+                              ),
+                          ],
+                          onChanged: (picked) => _edit(() => _guests = picked!),
+                        ),
+                      if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
                         CatchChoiceField<String>(
                           key: const ValueKey('moment-audience-function'),
@@ -509,18 +530,11 @@ class _OrganizerMomentEditScreenState
                     ],
                   ),
                   // Switches read as rows, so they stand apart from the fields.
-                  if (_audienceKind != OrganizerMomentAudienceKind.staffDuty &&
-                      _audienceKind != OrganizerMomentAudienceKind.subject)
+                  if (_audienceKind ==
+                          OrganizerMomentAudienceKind.functionGuests ||
+                      _audienceKind == OrganizerMomentAudienceKind.households)
                     CatchSection(
                       children: [
-                        if (_audienceKind ==
-                            OrganizerMomentAudienceKind.eventParticipants)
-                          CatchSettingRow(
-                            title: l.hostMomentCameOnly,
-                            value: _participantsCame,
-                            onChanged: (on) =>
-                                _edit(() => _participantsCame = on),
-                          ),
                         if (_audienceKind ==
                             OrganizerMomentAudienceKind.functionGuests) ...[
                           CatchSettingRow(
