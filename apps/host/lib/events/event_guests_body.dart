@@ -319,18 +319,16 @@ class HostEventGuestsBody extends StatelessWidget {
                         onPressed: () {},
                       )
                     : null,
-                dividers: picked == null
-                    ? CatchSectionPlacement.between
-                    : CatchSectionPlacement.none,
                 children: [
                   if (picked != null)
                     for (final guest in shown)
                       if (pickable.contains(guest.uid))
-                        CatchCheckboxInput(
+                        CatchPersonRow.pick(
                           key: ValueKey<String>('host-event-pick-${guest.id}'),
-                          value: picked.contains(guest.uid),
-                          label: guest.name,
-                          description: hostNightsBefore(
+                          selected: picked.contains(guest.uid),
+                          name: guest.name,
+                          imageUrl: guest.photoUrl,
+                          support: hostNightsBefore(
                             l10n,
                             guest.insight?.priorAttendedEventCount,
                           ),

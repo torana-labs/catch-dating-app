@@ -5,15 +5,15 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "EventSuccessDefaultsSection",
+  name: 'EventSuccessDefaultsSection',
   type: EventSuccessDefaultsSection,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Defaults panel folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Defaults panel folded states',
 )
 Widget eventSuccessStrictEventSuccessDefaultsPanel(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.defaults,
-    componentName: "EventSuccessDefaultsSection",
+    componentName: 'EventSuccessDefaultsSection',
   );
 }

@@ -285,7 +285,7 @@ void main() {
     }
     expect(contests.calls, isEmpty);
     expect(
-      find.text("Saved on this phone. It sends once you're online."),
+      find.text('Saved on this phone. It sends once you’re online.'),
       findsOneWidget,
     );
   });

@@ -6,24 +6,24 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "CustomQuestionnaireSection",
+  name: 'CustomQuestionnaireSection',
   type: CustomQuestionnaireSection,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states',
 )
 Widget eventSuccessStrictCustomQuestionnaire(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.questionnaire,
-    componentName: "CustomQuestionnaireSection",
+    componentName: 'CustomQuestionnaireSection',
   );
 }
 
 @widgetbook.UseCase(
-  name: "EventSuccessQuestionnaireConfigEditor",
+  name: 'EventSuccessQuestionnaireConfigEditor',
   type: EventSuccessQuestionnaireConfigEditor,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states',
 )
 Widget eventSuccessStrictEventSuccessQuestionnaireConfigEditor(
   BuildContext context,
@@ -31,20 +31,20 @@ Widget eventSuccessStrictEventSuccessQuestionnaireConfigEditor(
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.questionnaire,
-    componentName: "EventSuccessQuestionnaireConfigEditor",
+    componentName: 'EventSuccessQuestionnaireConfigEditor',
   );
 }
 
 @widgetbook.UseCase(
-  name: "EventSuccessPlanTextField",
+  name: 'EventSuccessPlanTextField',
   type: EventSuccessPlanTextField,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Questionnaire editor folded states',
 )
 Widget eventSuccessStrictPlanTextField(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.questionnaire,
-    componentName: "EventSuccessPlanTextField",
+    componentName: 'EventSuccessPlanTextField',
   );
 }

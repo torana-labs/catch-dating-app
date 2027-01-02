@@ -5,10 +5,10 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "EventSuccessStructureConfigEditor",
+  name: 'EventSuccessStructureConfigEditor',
   type: EventSuccessStructureConfigEditor,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Structure editor folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Structure editor folded states',
 )
 Widget eventSuccessStrictEventSuccessStructureConfigEditor(
   BuildContext context,
@@ -16,6 +16,6 @@ Widget eventSuccessStrictEventSuccessStructureConfigEditor(
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.structure,
-    componentName: "EventSuccessStructureConfigEditor",
+    componentName: 'EventSuccessStructureConfigEditor',
   );
 }

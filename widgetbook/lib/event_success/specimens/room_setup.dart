@@ -7,14 +7,14 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "EventSuccessRoomSetupSection",
+  name: 'EventSuccessRoomSetupSection',
   type: EventSuccessRoomSetupSection,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Host folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Host folded states',
 )
 Widget eventSuccessStrictEventSuccessRoomSetupSection(BuildContext context) {
   return const StrictCoverageScaffold(
-    componentName: "EventSuccessRoomSetupSection",
+    componentName: 'EventSuccessRoomSetupSection',
     child: _RoomSetupCoverageState(),
   );
 }
@@ -29,8 +29,8 @@ class _RoomSetupCoverageState extends StatefulWidget {
 
 class _RoomSetupCoverageStateState extends State<_RoomSetupCoverageState> {
   static final _layout = EventSuccessLayout.parametric(
-    layoutId: "six-rounds",
-    label: "Six round tables",
+    layoutId: 'six-rounds',
+    label: 'Six round tables',
     shape: EventSuccessLayoutShape.round,
     unitCount: 6,
     unitCapacity: 4,

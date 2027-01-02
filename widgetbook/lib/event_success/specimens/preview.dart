@@ -45,7 +45,7 @@ Widget eventSuccessStrictPreview(
           EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
           enabled: true,
           targetAttendeeCount: 24,
-          attendeePrompt: "Ask three people what made them choose this event.",
+          attendeePrompt: 'Ask three people what made them choose this event.',
         ),
         activityKind: ActivityKind.socialRun,
         targetAttendeeCount: 24,
@@ -102,7 +102,7 @@ Widget eventSuccessStrictPreview(
         ),
         targetAttendeeCount: 24,
         attendeePrompt:
-            "Notice who arrived solo and make the first hello easy.",
+            'Notice who arrived solo and make the first hello easy.',
         onChanged: (_) {},
         onAttendeePromptChanged: (_) {},
         onResetToRecommended: () {},

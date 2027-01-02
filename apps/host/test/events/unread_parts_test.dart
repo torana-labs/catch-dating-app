@@ -109,7 +109,6 @@ void main() {
         inviteLinksError: offline,
         inviteOnly: true,
         onCopy: () {},
-        onShare: () {},
         onRetry: () => retried++,
       ),
     );

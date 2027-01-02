@@ -10,31 +10,31 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "EventSuccessSetupBody",
+  name: 'EventSuccessSetupBody',
   type: EventSuccessSetupBody,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Setup body folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Setup body folded states',
 )
 Widget eventSuccessStrictEventSuccessSetupBody(BuildContext context) {
   final unitKind = context.knobs.object.dropdown<EventSuccessUnitKind>(
-    label: "Unit kind",
+    label: 'Unit kind',
     options: EventSuccessUnitKind.values,
     initialOption: EventSuccessUnitKind.wholeGroup,
     labelBuilder: (value) => value.label,
   );
   final microPods = context.knobs.boolean(
-    label: "Small starter groups",
+    label: 'Small starter groups',
     initialValue: true,
   );
-  final rotations = context.knobs.boolean(label: "Timed partner changes");
-  final reveal = context.knobs.boolean(label: "Partner reveal");
+  final rotations = context.knobs.boolean(label: 'Timed partner changes');
+  final reveal = context.knobs.boolean(label: 'Partner reveal');
   final questionnaire = context.knobs.boolean(label: 'Conversation questions');
 
   return StrictCoverageScaffold(
-    componentName: "EventSuccessSetupBody",
+    componentName: 'EventSuccessSetupBody',
     child: _SetupBodyKnobPreview(
       key: ValueKey(
-        "${unitKind.name}-$microPods-$rotations-$reveal-$questionnaire",
+        '${unitKind.name}-$microPods-$rotations-$reveal-$questionnaire',
       ),
       unitKind: unitKind,
       microPods: microPods,
@@ -46,10 +46,10 @@ Widget eventSuccessStrictEventSuccessSetupBody(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "Within setup body",
+  name: 'Within setup body',
   type: EventSuccessStageSection,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Setup body folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Setup body folded states',
 )
 Widget eventSuccessStrictEventSuccessModuleRows(BuildContext context) =>
     eventSuccessStrictEventSuccessSetupBody(context);
@@ -77,7 +77,7 @@ class _SetupBodyKnobPreview extends StatefulWidget {
 class _SetupBodyKnobPreviewState extends State<_SetupBodyKnobPreview> {
   late EventSuccessHostDraft _draft = _initialDraft();
   String _attendeePrompt =
-      "Notice who arrived solo and make the first hello easy.";
+      'Notice who arrived solo and make the first hello easy.';
 
   @override
   Widget build(BuildContext context) {

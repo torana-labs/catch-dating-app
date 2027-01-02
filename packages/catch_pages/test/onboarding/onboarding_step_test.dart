@@ -57,7 +57,7 @@ void main() {
       expect(copy(OnboardingStep.you).title, 'What should people call you?');
       expect(
         copy(OnboardingStep.you, profileCompletionOnly: true).title,
-        "When's your birthday?",
+        'When’s your birthday?',
       );
       expect(copy(OnboardingStep.about).title, 'A bit about you');
       expect(copy(OnboardingStep.likes).title, 'What would you go to?');

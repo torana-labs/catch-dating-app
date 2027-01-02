@@ -5,66 +5,66 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "CompanionHeroSection",
+  name: 'CompanionHeroSection',
   type: CompanionHeroSection,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionHeroSection(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionHeroSection",
+    componentName: 'CompanionHeroSection',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionMomentViewport",
+  name: 'CompanionMomentViewport',
   type: CompanionMomentViewport,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionMomentViewport(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionMomentViewport",
+    componentName: 'CompanionMomentViewport',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionMomentPageBody",
+  name: 'CompanionMomentPageBody',
   type: CompanionMomentPageBody,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionMomentPageBody(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionMomentPageBody",
+    componentName: 'CompanionMomentPageBody',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionPaperScaffold",
+  name: 'CompanionPaperScaffold',
   type: CompanionPaperScaffold,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionPaperScaffold(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperScaffold",
+    componentName: 'CompanionPaperScaffold',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionStageTransitionViewport",
+  name: 'CompanionStageTransitionViewport',
   type: CompanionStageTransitionViewport,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionStageTransitionViewport(
   BuildContext context,
@@ -72,62 +72,62 @@ Widget eventSuccessStrictCompanionStageTransitionViewport(
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionStageTransitionViewport",
+    componentName: 'CompanionStageTransitionViewport',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionStageScaffold",
+  name: 'CompanionStageScaffold',
   type: CompanionStageScaffold,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionStageScaffold(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionStageScaffold",
+    componentName: 'CompanionStageScaffold',
   );
 }
 
 @widgetbook.UseCase(
-  name: "StageConversationCueCard",
+  name: 'StageConversationCueCard',
   type: StageConversationCueCard,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictStageConversationCueCard(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "StageConversationCueCard",
+    componentName: 'StageConversationCueCard',
   );
 }
 
 @widgetbook.UseCase(
-  name: "StageCueCard",
+  name: 'StageCueCard',
   type: StageCueCard,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictStageCueLine(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "StageCueCard",
+    componentName: 'StageCueCard',
   );
 }
 
 @widgetbook.UseCase(
-  name: "CompanionStageSurface",
+  name: 'CompanionStageSurface',
   type: CompanionStageSurface,
   path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+      '[P1 product surfaces]/Event Success strict coverage/Companion folded states',
 )
 Widget eventSuccessStrictCompanionStageSurface(BuildContext context) {
   return eventSuccessStrictPreview(
     context,
     surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionStageSurface",
+    componentName: 'CompanionStageSurface',
   );
 }

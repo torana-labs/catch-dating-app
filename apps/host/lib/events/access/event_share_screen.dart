@@ -13,8 +13,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
@@ -84,6 +86,13 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     final pending = [
       for (final mutation in mutations) ref.watch(mutation),
     ].any((state) => state.isPending);
+    final shareError =
+        failedMutationError(
+          ref.watch(HostEventManageController.shareLinkMutation),
+        ) ??
+        failedMutationError(
+          ref.watch(HostEventManageController.sharePrivateLinkMutation),
+        );
     final link = event == null
         ? null
         : inviteOnly
@@ -98,6 +107,22 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           kicker: event?.title,
           title: l10n.hostEventsLinkShare,
         ),
+        dock: event == null || link == null
+            ? null
+            : CatchDock(
+                header: shareError == null
+                    ? null
+                    : CatchLocalizedErrorBanner(
+                        shareError,
+                        context: AppErrorContext.event,
+                      ),
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('host-event-share-share'),
+                  label: l10n.hostEventsShareShare,
+                  icon: CatchIcons.share,
+                  onPressed: () => unawaited(_share(event, link)),
+                ),
+              ),
         body: event == null
             ? HostAwaitedBody(
                 error: read.error,
@@ -112,15 +137,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                 linkError: access?.error,
                 codeMissing: (access?.isSettledData ?? false) && link == null,
                 inviteOnly: inviteOnly,
-                shareError:
-                    failedMutationError(
-                      ref.watch(HostEventManageController.shareLinkMutation),
-                    ) ??
-                    failedMutationError(
-                      ref.watch(
-                        HostEventManageController.sharePrivateLinkMutation,
-                      ),
-                    ),
                 inviteError: switch ((_pressedLinkId, inviteError)) {
                   (final linkId?, final error?) => (
                     linkId: linkId,
@@ -145,7 +161,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                         ),
                       ),
                 onCopy: () => unawaited(_copy(link)),
-                onShare: () => unawaited(_share(event, link)),
                 inviteLinks: inviteLinks == null
                     ? null
                     : ([...inviteLinks]

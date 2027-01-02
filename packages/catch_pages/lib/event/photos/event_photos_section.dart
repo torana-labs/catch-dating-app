@@ -148,14 +148,19 @@ class EventPhotosSection extends StatelessWidget {
               ],
             ),
           ),
-        for (final upload in state.uploads)
-          EventPhotoUploadRow(
-            key: ValueKey<String>('event-photo-upload-${upload.photoId}'),
-            upload: upload,
-            onRetry: online ? () => onRetry(upload.photoId) : null,
-            onDismiss: () => onDismiss(upload.photoId),
+        if (state.uploads.isNotEmpty || extra.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final upload in state.uploads)
+                EventPhotoUploadRow(
+                  key: ValueKey<String>('event-photo-upload-${upload.photoId}'),
+                  upload: upload,
+                  onRetry: online ? () => onRetry(upload.photoId) : null,
+                  onDismiss: () => onDismiss(upload.photoId),
+                ),
+              ...extra,
+            ],
           ),
-        ...extra,
       ],
     );
   }

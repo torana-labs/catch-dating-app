@@ -223,7 +223,6 @@ void main() {
           link: 'https://example.test/e/1?invite=CODE',
           inviteOnly: true,
           onCopy: () {},
-          onShare: () {},
           inviteLinks: [
             _invite('office', 'Office group'),
             _invite('climb', 'Climbing club', off: true),
@@ -286,7 +285,6 @@ void main() {
           inviteOnly: false,
           onPoster: () => posters++,
           onCopy: () => copies++,
-          onShare: () {},
         ),
       );
 
@@ -306,7 +304,6 @@ void main() {
           codeMissing: true,
           inviteOnly: true,
           onCopy: () {},
-          onShare: () {},
           inviteLinks: const [],
         ),
       );
@@ -323,7 +320,6 @@ void main() {
           link: 'https://example.test/e/1?invite=CODE',
           inviteOnly: true,
           onCopy: () {},
-          onShare: () {},
           inviteLinks: const [],
           onCreate: () => created++,
         ),
