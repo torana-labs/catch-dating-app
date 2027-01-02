@@ -1,4 +1,6 @@
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
+import {OutsideServiceError} from
+  "../../../platform/callables/outsideService";
 import {SecretVersionReferenceGuard} from "../../../platform/services/secretVersionReference";
 
 /** Whose Khalti key a stored credential is, pinned on its connection. */
@@ -123,5 +125,6 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 
 function unavailable(): never {
-  throw new Error("Khalti credential unavailable.");
+  throw new OutsideServiceError("Khalti credential unavailable.",
+    "The organizer's payment connection");
 }

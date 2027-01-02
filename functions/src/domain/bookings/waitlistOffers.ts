@@ -68,6 +68,8 @@ import {readEventWithCohortCounts} from
 import {eligibleGuests, eventManagers, recordOwner} from
   "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {errorFacts} from "../../platform/callables/errorFacts";
+import {eachRecord} from "../../platform/records/eachRecord";
 
 type WaitlistOfferStatus =
   | "active"
@@ -636,7 +638,7 @@ export async function expireEventWaitlistOffersHandler(
       .where("expiresAt", "<=", expiringCutoff)
       .limit(200)
       .get();
-    for (const doc of expiringSnap.docs) {
+    await eachRecord("Offers about to end", expiringSnap.docs, async (doc) => {
       const message = await noteOfferExpiringIfCurrent({
         db,
         offerRef: doc.ref,
@@ -647,7 +649,7 @@ export async function expireEventWaitlistOffersHandler(
         messages.push(message);
         expiringNotifiedCount += 1;
       }
-    }
+    });
 
     const expiredSnap = await db
       .collection("eventWaitlistOffers")
@@ -655,7 +657,7 @@ export async function expireEventWaitlistOffersHandler(
       .where("expiresAt", "<=", now)
       .limit(200)
       .get();
-    for (const doc of expiredSnap.docs) {
+    await eachRecord("Offers that ended", expiredSnap.docs, async (doc) => {
       const {expired, message} = await expireOfferIfCurrent({
         db,
         offerRef: doc.ref,
@@ -664,7 +666,7 @@ export async function expireEventWaitlistOffersHandler(
       });
       if (expired) expiredCount += 1;
       if (message) messages.push(message);
-    }
+    });
   }
 
   await sendOfferMessages(db, messages, deps);
@@ -947,7 +949,7 @@ export const expireEventWaitlistOffers = onSchedule(
     try {
       await expireEventWaitlistOffersHandler();
     } catch (error) {
-      logger.error("Failed to expire waitlist offers", {error});
+      logger.error("Failed to expire waitlist offers", {error: errorFacts(error)});
       throw error;
     }
   }
