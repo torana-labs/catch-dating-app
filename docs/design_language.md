@@ -342,9 +342,9 @@ a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
 layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
 
-Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
-records and conversations alike. A switch is a `CatchSettingRow`, and what a
-person types stands in a field with its own box. Record text has natural height. Status moves below content at
+Ordinary rows are the rows by job (R6 in `docs/ui_rules.md`) in a
+`CatchSection`: people, events, records and conversations alike. What a person
+types stands in a field with its own box. Record text has natural height. Status moves below content at
 enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
 communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -411,7 +411,7 @@ large-text reflow, reduced motion and pinned rail ancestors in both apps'
 shared component system.
 
 Events is the activity-led inventory adopter: Upcoming groups by day; Past groups
-by month/year. Both use `CatchIndexRow` with whole-row navigation. The
+by month/year. Both use `CatchEventRow` with whole-row navigation. The
 canonical root owns its pinned rail, body gutters and navigation obstruction;
 the feature supplies grouping and meaningful copy, not another geometry recipe.
 
@@ -610,12 +610,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
-  destination, as words with a line under the open one. Two to four groups of a
-  list with a count each are its `CatchMetricPicker`; without counts they are
-  chips. Longer, numerous, or dynamic mutually-exclusive filters open
-  `CatchMenu.anchored` or a selection sheet so options do not disappear beyond
-  the viewport. `CatchPageTabBar.segmented` sets one short value, such as a
-  period, and filters nothing. A list's search is one fixed `CatchSearchField`, the list's first
+  destination, as words with a line under the open one. Which control filters a
+  list, picks one or several, or sets a value is R7's table in
+  `docs/ui_rules.md`. A list's search is one fixed `CatchSearchField`, the list's first
   row, and its filters open from the Filter button inside that field. On a
   wide window Explore still puts the same field in its top bar through
   `CatchTopBarSearch`.
@@ -699,7 +696,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   the edge their page body or sheet sets. A section never adds a side margin, and no caller
   wraps one in side padding (`catch_section_adds_no_side_margin` reports it).
   Hover, press, selected and focus paint reach both screen or pane edges.
-- `CatchSection` and `CatchIndexRow` draw the grey box (R5 in `docs/ui_rules.md`),
+- `CatchSection` and the rows draw the grey box (R5 in `docs/ui_rules.md`),
   so a screen never asks for one.
 - The section owns the lines between its rows. It draws none beside an outlined
   field box, which has its own edge, and none under an introductory paragraph.
@@ -961,16 +958,12 @@ document the map-pin palette as a sanctioned expressive-art exception here.
 R2 in `docs/ui_rules.md` owns how a sheet is laid out, and `CatchSheet.sections`
 draws it. Choices align with the heading through `CatchMenuRow.sheet`, wrap
 their labels, and show a trailing selection mark.
-Single-choice sort and membership menus use those rows. People and Forms filters
-use wrapping `CatchChoiceInput` chips in multiple mode inside titled sections.
-Selected chips include a checkmark. Choices within a category are OR; nonempty
-categories combine with AND. Empty categories do not restrict the result.
-Responses also presents its form context and promoted question filters as inline
-wrapped chips, without nested picker sheets. Form context is single-choice because
-the response API scopes question definitions to one form; answers are multi-select
-with OR within a question and AND across questions. Changing form clears answer
-conditions. Reset all clears the editable form scope and answers. Supported answer
-and active-question limits come from the request contract.
+Single-choice sort and membership menus use those rows. Filters that pick
+several are `CatchChip.selectable` chips that wrap, in titled sections (R7).
+Within a category they are OR, and categories combine with AND; an empty one
+restricts nothing. In Responses, answers need the form they belong to, because
+the response API scopes questions to one form: another form clears them. The
+request contract limits how many answers and questions count at once.
 
 Selections apply immediately and remain visible when the sheet reopens. These
 filters have Reset all beside the title and one outlined Done, which stays in
@@ -983,10 +976,6 @@ sets the side margin and the gap between sections; never add a card because the
 content is in a sheet. Keep different interaction contracts visible: choices
 apply on tap, Done dismisses immediate filters, and Save or Send confirms an
 editor.
-
-Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
-section owns the space between its title and the first chip. Do not build a
-separate filter heading style.
 
 The button of a sheet follows its purpose. `primary` is what the sheet is for:
 Save, Apply, Publish. `secondary` is the other way out: Cancel, Remove, Start a
@@ -1003,7 +992,7 @@ the steps that are done. Back from a step returns there. The expanded editor
 lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
-Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
+Draft rows are ordinary `CatchEventRow`s: the name is the title, the date tile
 shows the day, or a pencil until there is one, and the line under it says what
 is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover

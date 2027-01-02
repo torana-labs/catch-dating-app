@@ -130,7 +130,7 @@ final class EventChatControllerProvider
 }
 
 String _$eventChatControllerHash() =>
-    r'e65e79f413b2506d2f4e0260fd47aa354f6d3406';
+    r'18e61cbc10923d70658346940d1e8c32a5eaa38b';
 
 /// All visible history is revalidated, including reply quotes. Failed reads,
 /// backgrounding and identity changes never retain an old readable snapshot.

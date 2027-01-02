@@ -77,8 +77,9 @@ class OrganizerPageEditBody extends StatelessWidget {
     final l10n = context.l10n;
     final draft = state.draft;
     final organizer = state.organizer;
-    // A second change would start from the page the first is still changing,
-    // so a tap meanwhile does nothing; what is tapped keeps its look.
+    // A second change of the pictures would start from the page the first is
+    // still changing, so a tap meanwhile does nothing; what is tapped keeps its
+    // look. The rest is a draft, which the page itself holds while it saves.
     void whenFree(VoidCallback change) {
       if (!state.saving && !state.mediaPending) change();
     }
@@ -189,9 +190,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                           l10n.hostOrganizerPageShowOff,
                       },
                 value: draft.listed,
-                onChanged: state.canList
-                    ? (listed) => whenFree(() => onListed(listed))
-                    : null,
+                onChanged: state.canList ? onListed : null,
               ),
             ],
           ),
@@ -282,11 +281,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                 for (final (id, name) in _cityOptions(draft.city))
                   CatchSelectionMenuItem(value: id, label: name),
               ],
-              onChanged: state.canEditPage
-                  ? (city) {
-                      if (!state.saving) onCity(city!);
-                    }
-                  : null,
+              onChanged: state.canEditPage ? (city) => onCity(city!) : null,
             ),
             CatchChoiceField<OrganizerType>(
               key: const ValueKey<String>('page-edit-type'),
@@ -299,11 +294,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                     label: organizerTypeLabel(l10n, type),
                   ),
               ],
-              onChanged: state.isOwner
-                  ? (type) {
-                      if (!state.saving) onType(type!);
-                    }
-                  : null,
+              onChanged: state.isOwner ? (type) => onType(type!) : null,
             ),
             CatchMultiChoiceField<CatchFormat>(
               key: const ValueKey<String>('page-edit-formats'),
@@ -324,9 +315,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                     format: format,
                   ),
               ],
-              onChanged: state.canEditFormats
-                  ? (formats) => whenFree(() => onFormats(formats))
-                  : null,
+              onChanged: state.canEditFormats ? onFormats : null,
             ),
           ],
         ),

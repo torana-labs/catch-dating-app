@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -22,6 +23,8 @@ typedef EventRehearsalSetupSave =
       EventRehearsalScenario scenario,
       int actorCount,
     );
+
+enum _SetupField { guests }
 
 /// Changes a practice event before it starts. It closes once that is saved, and
 /// stays open with what went wrong when it is not.
@@ -63,69 +66,73 @@ class _EventRehearsalSetupSheetState
     final l10n = context.l10n;
     final saving = ref.watch(EventRehearsalController.setupMutation);
     final error = _sent ? failedMutationError(saving) : null;
-    return CatchSheet.sections(
-      [
-        CatchSection(
-          children: [
-            CatchChoiceField<EventRehearsalScenario>(
-              key: const ValueKey('practice.setup.scenario'),
-              label: l10n.hostEventRehearsalScenario,
-              value: _scenario,
-              options: [
-                for (final scenario in EventRehearsalScenario.values)
-                  CatchSelectionMenuItem(
-                    value: scenario,
-                    label: eventRehearsalScenarioTitle(l10n, scenario),
-                    sublabel: eventRehearsalScenarioBody(l10n, scenario),
-                  ),
-              ],
-              onChanged: (scenario) => setState(() => _scenario = scenario!),
-            ),
-            CatchStepperField(
-              key: const ValueKey('practice.setup.guests'),
-              title: l10n.hostRehearsalGuestCount,
-              contract: CatchContractConstraints
-                  .createEventRehearsalCallablePayloadActorCount,
-              value: _guests,
-              min: 2,
-              max: 50,
-              onChanged: (guests) => setState(() => _guests = guests),
-            ),
-          ],
-        ),
-        EventRehearsalDetailsSection(
-          texts: _texts,
-          minutes: _minutes,
-          checked: _checked,
-          onText: (detail, text) => setState(() => _texts[detail] = text),
-          onMinutes: (minutes) => setState(() => _minutes = minutes),
-        ),
-        CatchSection(
-          title: l10n.hostRehearsalPlaybook,
-          children: [
-            for (final module in EventRehearsalModule.values)
-              CatchSettingRow(
-                key: ValueKey('practice.setup.${module.name}'),
-                title: eventRehearsalConfigurationModuleLabel(l10n, module),
-                value: _modules.contains(module),
-                onChanged: (on) => setState(
-                  () => on ? _modules.add(module) : _modules.remove(module),
-                ),
+    return CatchFormScope(
+      limits: {
+        _SetupField.guests: CatchContractConstraints
+            .createEventRehearsalCallablePayloadActorCount
+            .limits,
+      },
+      child: CatchSheet.sections(
+        [
+          CatchSection(
+            children: [
+              CatchChoiceField<EventRehearsalScenario>(
+                key: const ValueKey('practice.setup.scenario'),
+                label: l10n.hostEventRehearsalScenario,
+                value: _scenario,
+                options: [
+                  for (final scenario in EventRehearsalScenario.values)
+                    CatchSelectionMenuItem(
+                      value: scenario,
+                      label: eventRehearsalScenarioTitle(l10n, scenario),
+                      sublabel: eventRehearsalScenarioBody(l10n, scenario),
+                    ),
+                ],
+                onChanged: (scenario) => setState(() => _scenario = scenario!),
               ),
-          ],
+              CatchStepperField(
+                key: const ValueKey('practice.setup.guests'),
+                title: l10n.hostRehearsalGuestCount,
+                field: _SetupField.guests,
+                value: _guests,
+                onChanged: (guests) => setState(() => _guests = guests),
+              ),
+            ],
+          ),
+          EventRehearsalDetailsSection(
+            texts: _texts,
+            minutes: _minutes,
+            checked: _checked,
+            onText: (detail, text) => setState(() => _texts[detail] = text),
+            onMinutes: (minutes) => setState(() => _minutes = minutes),
+          ),
+          CatchSection(
+            title: l10n.hostRehearsalPlaybook,
+            children: [
+              for (final module in EventRehearsalModule.values)
+                CatchSettingRow(
+                  key: ValueKey('practice.setup.${module.name}'),
+                  title: eventRehearsalConfigurationModuleLabel(l10n, module),
+                  value: _modules.contains(module),
+                  onChanged: (on) => setState(
+                    () => on ? _modules.add(module) : _modules.remove(module),
+                  ),
+                ),
+            ],
+          ),
+        ],
+        title: l10n.hostEventRehearsalSetupTitle,
+        error: error != null
+            ? appErrorMessage(error, l10n: l10n, context: AppErrorContext.event)
+            : _checked && _modules.isEmpty
+            ? l10n.hostRehearsalSelectModule
+            : null,
+        primary: CatchDockAction(
+          key: const ValueKey('practice.setup.save'),
+          label: l10n.hostEventRehearsalStaffSave,
+          loading: _sent && saving.isPending,
+          onPressed: () => unawaited(_save()),
         ),
-      ],
-      title: l10n.hostEventRehearsalSetupTitle,
-      error: error != null
-          ? appErrorMessage(error, l10n: l10n, context: AppErrorContext.event)
-          : _checked && _modules.isEmpty
-          ? l10n.hostRehearsalSelectModule
-          : null,
-      primary: CatchDockAction(
-        key: const ValueKey('practice.setup.save'),
-        label: l10n.hostEventRehearsalStaffSave,
-        loading: _sent && saving.isPending,
-        onPressed: () => unawaited(_save()),
       ),
     );
   }

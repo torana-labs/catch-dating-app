@@ -95,13 +95,13 @@ class YourPlansState {
   final DateTime? today;
   final List<YourPlansDay> days;
 
-  /// Every booking still to start, soonest first.
+  /// Every booking whose event is not over, soonest first.
   final List<GuestEventCard> booked;
 
   /// Saved events still to start that are not booked, soonest first.
   final List<GuestEventCard> saved;
 
-  /// Bookings that have already started, latest first: what a day gone by
+  /// Bookings whose event is over, latest first: what a day gone by
   /// shows when it is picked.
   final List<GuestEventCard> history;
 
@@ -170,12 +170,14 @@ DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-List<GuestEventCard> _coming(Iterable<GuestEventCard> events, DateTime now) =>
-    events.where((event) => event.startTime.isAfter(now)).toList()
-      ..sort((a, b) {
-        final start = a.startTime.compareTo(b.startTime);
-        return start != 0 ? start : a.eventId.compareTo(b.eventId);
-      });
+bool _over(GuestEventCard event, DateTime now) =>
+    !(event.endTime ?? event.startTime).isAfter(now);
+
+List<GuestEventCard> _soonestFirst(Iterable<GuestEventCard> events) =>
+    events.toList()..sort((a, b) {
+      final start = a.startTime.compareTo(b.startTime);
+      return start != 0 ? start : a.eventId.compareTo(b.eventId);
+    });
 
 /// Builds Your plans from the three card lists; provider-free for tests.
 YourPlansState buildYourPlansState({
@@ -184,15 +186,19 @@ YourPlansState buildYourPlansState({
   required List<GuestEventCard>? attended,
   required DateTime now,
 }) {
-  final booked = _coming(signedUp, now);
-  final bookedIds = {for (final event in signedUp) event.eventId};
-  final saved = _coming(
-    savedCards.where((event) => !bookedIds.contains(event.eventId)),
-    now,
+  // A booking is a plan until its event ends, checked in or not.
+  final booked = _soonestFirst(
+    [...signedUp, ...?attended].where((event) => !_over(event, now)),
   );
-  final history =
-      signedUp.where((event) => !event.startTime.isAfter(now)).toList()
-        ..sort((a, b) => b.startTime.compareTo(a.startTime));
+  final bookedIds = {for (final event in signedUp) event.eventId};
+  final saved = _soonestFirst(
+    savedCards.where(
+      (event) =>
+          event.startTime.isAfter(now) && !bookedIds.contains(event.eventId),
+    ),
+  );
+  final history = signedUp.where((event) => _over(event, now)).toList()
+    ..sort((a, b) => b.startTime.compareTo(a.startTime));
   final today = _day(now);
   final monday = today.subtract(Duration(days: today.weekday - 1));
   final plans = YourPlansState.ready(
@@ -219,11 +225,11 @@ YourPlansState buildYourPlansState({
 YourPlansNightsOut? _nightsOut(List<GuestEventCard> attended) {
   if (attended.isEmpty) return null;
   final counts = <String, int>{};
-  var since = attended.first.startTime;
+  var since = attended.first.localStartTime;
   for (final event in attended) {
     final label = event.eventFormat.label;
     counts[label] = (counts[label] ?? 0) + 1;
-    if (event.startTime.isBefore(since)) since = event.startTime;
+    if (event.startTime.isBefore(since)) since = event.localStartTime;
   }
   final formats =
       [

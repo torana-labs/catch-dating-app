@@ -29,7 +29,7 @@ for (const progress of [
   test(`corrupt import progress fails closed: ${JSON.stringify(progress)}`,
     () => {
       assert.throws(() => completedManifestRows(progress as unknown as
-        TransportOperationReceiptDocument, 2), /needs reconciliation/);
+        TransportOperationReceiptDocument, 2), /This import can’t continue/u);
     });
 }
 

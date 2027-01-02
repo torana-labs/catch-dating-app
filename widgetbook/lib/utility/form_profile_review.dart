@@ -89,7 +89,6 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
                   responseId: 'response',
                   field: _photoField(),
                   selected: false,
-                  busy: false,
                   onChanged: (_) {},
                 ),
               ],

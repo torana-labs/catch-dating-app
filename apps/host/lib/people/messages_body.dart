@@ -3,7 +3,6 @@ import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
@@ -230,19 +229,24 @@ class HostMessagesBody extends StatelessWidget {
               for (final group in shown.groups)
                 (
                   group.latest.at,
-                  HostGroupThreadRow(
+                  // Everything sent to one audience is one row.
+                  CatchPersonRow(
                     key: ValueKey<String>('host-message-${group.id}'),
+                    square: true,
                     name: hostGroupThreadTitle(l10n, group),
-                    badge: hostGroupThreadKind(l10n, group),
+                    badge: switch (hostGroupThreadKind(l10n, group)) {
+                      final kind? => CatchIndexRowBadge(label: kind),
+                      null => null,
+                    },
                     preview: hostGroupMessageSummary(l10n, group.latest),
-                    time: AppTimeFormatters.chatTimestamp(
-                      group.latest.at,
-                      now: now,
-                    ),
-                    size: switch (group.latest.people) {
+                    support: switch (group.latest.people) {
                       final people? => l10n.hostSendsRecipients(count: people),
                       null => null,
                     },
+                    value: AppTimeFormatters.chatTimestamp(
+                      group.latest.at,
+                      now: now,
+                    ),
                     selected: group.id == selectedThreadId,
                     onTap: () => onOpenGroup?.call(group),
                   ),

@@ -1,4 +1,3 @@
-import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_choice_input.dart';
 import 'package:catch_ui/src/components/catch_control_field.dart';
 import 'package:catch_ui/src/components/catch_multi_choice_sheet.dart';
@@ -106,8 +105,6 @@ class _CatchMultiChoiceFieldState<T extends Object>
           itemLabelBuilder: (value) => byValue[value]!.label,
           itemFormatBuilder: (value) => byValue[value]!.format,
           selected: values.intersection(byValue.keys.toSet()),
-          mode: CatchChipMode.multiple,
-          allowEmptySelection: true,
           onChanged: onChanged == null ? null : _change,
         ),
       );

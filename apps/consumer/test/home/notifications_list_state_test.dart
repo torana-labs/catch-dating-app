@@ -58,7 +58,7 @@ void main() {
         'Earlier',
       ]);
       expect(content.groups.first.rows.single.title, 'Today catch');
-      expect(content.groups.first.rows.single.timeLabel, '2h');
+      expect(content.groups.first.rows.single.timeLabel, '2 hours ago');
       expect(content.groups.first.rows.single.route, '/chats/match-1');
       expect(content.unread, hasLength(3));
       // While that saves, everything already reads as read.

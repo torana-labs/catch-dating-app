@@ -110,7 +110,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                           values: EventSuccessMixPrototypeMode.values,
                           itemLabelBuilder: _modeLabel,
                           selected: {_mode},
-                          mode: CatchChipMode.single,
                           onChanged: (selection) {
                             setState(() => _mode = selection.single);
                           },
@@ -124,7 +123,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                               values: const [4, 6, 8, 10],
                               itemLabelBuilder: (value) => '$value people',
                               selected: {_unitSize},
-                              mode: CatchChipMode.single,
                               onChanged: (selection) {
                                 setState(() => _unitSize = selection.single);
                               },
@@ -137,7 +135,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             values: const ['Automatic', 'Fixed'],
                             itemLabelBuilder: (value) => value,
                             selected: {_groupCount},
-                            mode: CatchChipMode.single,
                             onChanged: (selection) {
                               setState(() => _groupCount = selection.single);
                             },
@@ -152,7 +149,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                                   ? 'Do not rotate'
                                   : '$value min',
                               selected: {_rotationMinutes},
-                              mode: CatchChipMode.single,
                               onChanged: (selection) {
                                 setState(
                                   () => _rotationMinutes = selection.single,
@@ -218,7 +214,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                           values: _MatchCluePrototypeMode.values,
                           itemLabelBuilder: _matchClueLabel,
                           selected: {_matchClues},
-                          mode: CatchChipMode.single,
                           onChanged: (selection) {
                             setState(() => _matchClues = selection.single);
                           },

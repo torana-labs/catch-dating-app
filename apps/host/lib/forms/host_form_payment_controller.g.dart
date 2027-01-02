@@ -56,7 +56,7 @@ final class HostFormPaymentControllerProvider
 }
 
 String _$hostFormPaymentControllerHash() =>
-    r'f3e5563fecede7bf7cfedd8019612248bc21010a';
+    r'929febc994fee2c4be33bd3304282983b897b3b8';
 
 final class HostFormPaymentControllerFamily extends $Family
     with

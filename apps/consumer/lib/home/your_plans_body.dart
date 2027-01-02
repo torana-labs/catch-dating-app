@@ -91,10 +91,11 @@ class YourPlansBody extends StatelessWidget {
         bool onDay(GuestEventCard event) =>
             day == null || _sameDay(event.localStartTime, day);
         final today = state.today;
-        final lookingBack = day != null && today != null && day.isBefore(today);
-        final booked = (lookingBack ? state.history : state.booked)
-            .where(onDay)
-            .toList();
+        // A picked day shows what is over on it too, as today can have both.
+        final booked = [
+          if (day != null) ...state.history.reversed.where(onDay),
+          ...state.booked.where(onDay),
+        ];
         final saved = state.saved.where(onDay).toList();
 
         // The two weeks (or the weeks of the picked day's month) as rows of

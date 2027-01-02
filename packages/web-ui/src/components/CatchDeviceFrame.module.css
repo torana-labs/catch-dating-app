@@ -63,6 +63,8 @@
  * planner screens. The bar is decoration; the capture carries the description.
  */
 .browser {
+  /* A screen of its own: a page inside has its own side space again, also in a band. */
+  --catch-viewport-gutter: initial;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--catch-palette-ink) 12%, transparent);
   border-radius: var(--catch-radius-md);

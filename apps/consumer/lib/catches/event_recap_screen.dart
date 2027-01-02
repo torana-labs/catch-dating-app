@@ -488,7 +488,7 @@ class EventRecapReadyBody extends StatelessWidget {
           ?photos,
           CatchSection(
             title: l10n.afterEventStayInTouchTitle,
-            action: !explains
+            action: !explains && !(peopleEmpty?.filtered ?? false)
                 ? null
                 : CatchSectionAction(
                     label: l10n.afterEventFilters,

@@ -286,6 +286,8 @@ void main() {
     );
     expect(find.textContaining('Last active on 2 Oct 2026'), findsOneWidget);
     expect(find.text('Disconnect'), findsNWidgets(3));
+    // Read one by one, each row says whose it is.
+    expect(find.bySemanticsLabel('Disconnect, Unnamed agent'), findsOneWidget);
   });
 
   OrganizerAccess limited(List<String> agents) => OrganizerAccess(

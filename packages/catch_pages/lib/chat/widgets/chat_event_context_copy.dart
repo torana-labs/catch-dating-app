@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/chat/chat_conversation_context.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -35,7 +36,7 @@ String chatContextLineFor(
     conversationContext: conversationContext,
   );
   if (event == null) return stamp;
-  final date = AppTimeFormatters.weekdayDayMonth(event.startTime);
+  final date = AppTimeFormatters.weekdayDayMonth(event.localStartTime);
   if (firstDay != null && date == AppTimeFormatters.weekdayDayMonth(firstDay)) {
     return stamp;
   }

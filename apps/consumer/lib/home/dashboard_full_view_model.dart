@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -293,7 +294,7 @@ DashboardHomeLiveState dashboardHomeLiveStateFor(
   }
   if (viewModel.arrivalAction != null ||
       viewModel.upcomingEvents.any(
-        (event) => _isSameLocalDay(event.startTime, now),
+        (event) => _isSameLocalDay(event.localStartTime, event.localTime(now)),
       )) {
     return DashboardHomeLiveState.eventDay;
   }
@@ -384,9 +385,19 @@ DashboardFullViewModel buildDashboardFullViewModel({
   final effectiveNow = now ?? DateTime.now();
   final reviewsByUserState = catchAsyncStateFromAsyncValue(reviewsByUserAsync);
 
+  final attendedEventsSection =
+      DashboardSectionModel<List<GuestEventCard>>.from(attendedEventsAsync);
+
+  // A booking stays the next one until its event ends, checked in or not. A
+  // canceled event is nobody's plan any more.
+  final going = signedUpEvents.where((event) => !event.isCancelled).toList();
   final upcomingEvents =
-      signedUpEvents
-          .where((event) => event.startTime.isAfter(effectiveNow))
+      [...going, ...?attendedEventsSection.data]
+          .where(
+            (event) =>
+                !event.isCancelled &&
+                (event.endTime ?? event.startTime).isAfter(effectiveNow),
+          )
           .toList()
         ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
@@ -397,8 +408,6 @@ DashboardFullViewModel buildDashboardFullViewModel({
       if (event.startTime.isBefore(weekEnd)) event,
   ];
 
-  final attendedEventsSection =
-      DashboardSectionModel<List<GuestEventCard>>.from(attendedEventsAsync);
   final windowedEvents = attendedEventsSection.data == null
       ? const <DashboardCatchWindow>[]
       : dashboardCatchWindowsFromEvents(
@@ -419,10 +428,7 @@ DashboardFullViewModel buildDashboardFullViewModel({
         );
   final arrivalAction = uid == null
       ? null
-      : selectEventArrivalAction(
-          signedUpEvents: signedUpEvents,
-          now: effectiveNow,
-        );
+      : selectEventArrivalAction(signedUpEvents: going, now: effectiveNow);
 
   final bookedEventIds = {for (final event in signedUpEvents) event.eventId};
   final following = DashboardSectionModel<List<Event>>.from(followingAsync);

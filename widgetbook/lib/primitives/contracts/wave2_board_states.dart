@@ -208,19 +208,17 @@ Widget catchChipWave2States(BuildContext context) {
         context,
         label: 'choice-count',
         description: 'Filter chips with their counts.',
-        child: _wrap(const [
-          CatchChip.choice(
+        child: _wrap([
+          CatchChip.selectable(
             label: 'Everyone',
             selected: true,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 1284,
           ),
-          CatchChip.choice(
+          CatchChip.selectable(
             label: 'Regulars',
             selected: false,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 84,
           ),
         ]),
@@ -347,16 +345,10 @@ Widget catchSectionWave2States(BuildContext context) {
           title: 'Keeping people coming',
           kicker: 'Each person gets at most one of these a week.',
           children: [
-            CatchIndexRow(
+            CatchSettingRow(
               title: 'We miss you',
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  value: true,
-                  onChanged: (_) {},
-                  semanticLabel: 'We miss you',
-                ),
-              ),
+              value: true,
+              onChanged: (_) {},
             ),
           ],
         ),

@@ -98,7 +98,7 @@ void main() {
   ) async {
     final controller = await _pump(tester);
 
-    await tester.tap(find.text('Review & publish'));
+    await tester.tap(find.text('Review and publish'));
     await pumpFeatureUi(tester);
 
     expect(find.text('Review before publishing'), findsOneWidget);
@@ -122,7 +122,7 @@ void main() {
   ) async {
     await _pump(tester, legacyConsequences: true);
 
-    await tester.tap(find.text('Review & publish'));
+    await tester.tap(find.text('Review and publish'));
     await pumpFeatureUi(tester);
 
     expect(
@@ -139,7 +139,7 @@ void main() {
   ) async {
     final controller = await _pump(tester);
     controller.refusal = StateError('offline');
-    await tester.tap(find.text('Review & publish'));
+    await tester.tap(find.text('Review and publish'));
     await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
     await pumpFeatureUi(tester);
@@ -151,7 +151,7 @@ void main() {
     expect(failure, findsOneWidget);
 
     controller.refusal = null;
-    await tester.tap(find.text('Review & publish'));
+    await tester.tap(find.text('Review and publish'));
     await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
     await pumpFeatureUi(tester);
@@ -164,7 +164,7 @@ void main() {
     controller
       ..refusal = StateError('offline')
       ..saveRefused = true;
-    await tester.tap(find.text('Review & publish'));
+    await tester.tap(find.text('Review and publish'));
     await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
     await pumpFeatureUi(tester);

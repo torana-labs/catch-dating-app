@@ -98,5 +98,5 @@ function secret(value: unknown): value is string {
 }
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    `${BRAND.name} payment collection is not configured for this environment.`);
+    `${BRAND.name} can’t take this payment yet. Contact support.`);
 }

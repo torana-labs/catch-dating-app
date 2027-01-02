@@ -27,7 +27,7 @@ export function completedManifestRows(
   if (!receipt) return [];
   const count = receipt.completedRows ?? total;
   const invalidProgress = () => new HttpsError("failed-precondition",
-    "Import progress needs reconciliation before it can resume.");
+    "This import can’t continue. Start it again.");
   if (!Number.isInteger(count) || count < 0 || count > total) {
     throw invalidProgress();
   }

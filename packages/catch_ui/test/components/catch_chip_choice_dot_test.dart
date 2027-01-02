@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 const _chip = ValueKey<String>('chip');
 
 Future<void> _pump(
@@ -13,14 +15,12 @@ Future<void> _pump(
   MaterialApp(
     home: CatchRoot(
       child: Center(
-        child: CatchChip.choice(
+        child: CatchChip.selectable(
           key: _chip,
           label: 'Quiz or trivia',
           selected: selected,
-          mode: CatchChipMode.single,
           dot: format,
-          colourWhenSelected: true,
-          onPressed: () {},
+          onChanged: (_) {},
         ),
       ),
     ),
@@ -39,6 +39,39 @@ void main() {
     expect(tester.getSize(face).height, CatchButtonTokens.rowHeight);
     final label = tester.widget<Text>(find.text('Quiz or trivia')).style!;
     expect((label.fontSize, label.fontWeight), (14, FontWeight.w600));
+  });
+
+  testWidgets('a chosen chip that cannot be changed keeps its look', (
+    tester,
+  ) async {
+    Future<double> opacity({required bool selected}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(
+            child: Center(
+              child: CatchChip.selectable(
+                key: _chip,
+                label: 'Quiz or trivia',
+                selected: selected,
+                onChanged: null,
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpUi(tester);
+      return tester
+          .widget<AnimatedOpacity>(
+            find.descendant(
+              of: find.byKey(_chip),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .opacity;
+    }
+
+    expect(await opacity(selected: true), CatchOpacity.visible);
+    expect(await opacity(selected: false), CatchOpacity.disabledControl);
   });
 
   for (final format in CatchFormat.values) {

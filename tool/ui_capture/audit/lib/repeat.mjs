@@ -131,7 +131,7 @@ export function repeatedFacts(d, rules, copy) {
   // cards it is in, the innermost first.
   const runs = [];
   for (const t of d.texts) {
-    if (t.hid || !(t.r[2] > 0 && t.r[3] > 0)) continue;
+    if (!(t.r[2] > 0 && t.r[3] > 0)) continue;
     const up = chain(t.o);
     if (up.some(p => R.skipPieces.includes(p.n))) continue;
     const boxes = up.filter(p => R.records.includes(p.n));

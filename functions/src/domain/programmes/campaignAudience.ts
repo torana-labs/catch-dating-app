@@ -45,7 +45,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     params.source.programId ?? null : null;
   if (programId === null) {
     throw new HttpsError("failed-precondition",
-      "programSelection campaigns require a programId.");
+      "Choose the program this message is for.");
   }
   const getQuery = (query: FirebaseFirestore.Query) =>
     params.tx ? params.tx.get(query) : query.get();
@@ -73,7 +73,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (fn?.programId !== programId ||
         fn.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     functions.set(doc.id, {
       functionId: doc.id,
@@ -98,7 +99,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (row.programId !== programId ||
         row.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     rows.push({
       functionId: row.functionId,
@@ -115,7 +117,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (household.programId !== programId ||
         household.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     consentByHousehold.set(doc.id, household.messagingConsent ? {
       granted: household.messagingConsent.granted,

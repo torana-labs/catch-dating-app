@@ -189,7 +189,7 @@ export async function applyPracticeHostCommand(db: Firestore, tx: Transaction,
   } else if (command.kind === "resumeAutomation") {
     if (!actor.assistanceAutomation) {
       throw new HttpsError("failed-precondition",
-        "Configure practice assistance first.");
+        "Set up help messages for the practice event first.");
     }
     const current = history.find((m) => m.record.messageId ===
       practiceState(actor).latestMessageId);

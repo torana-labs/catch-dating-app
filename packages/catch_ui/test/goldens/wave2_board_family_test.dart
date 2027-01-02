@@ -3,6 +3,8 @@ library;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,18 +55,16 @@ class _Board extends StatelessWidget {
       CatchBadge(label: 'Live', tone: CatchBadgeTone.success, dot: true),
     ]),
     _wrap([
-      CatchChip.choice(
+      CatchChip.selectable(
         label: 'Everyone',
         selected: true,
-        mode: CatchChipMode.single,
-        onPressed: _noop,
+        onChanged: (_) => _noop(),
         count: 1284,
       ),
-      CatchChip.choice(
+      CatchChip.selectable(
         label: 'Trivia',
         selected: false,
-        mode: CatchChipMode.single,
-        onPressed: _noop,
+        onChanged: (_) => _noop(),
         dot: CatchFormat.games,
       ),
       CatchChip.filter(

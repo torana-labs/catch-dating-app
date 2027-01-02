@@ -9,6 +9,7 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_chat_controller.g.dart';
@@ -408,6 +409,10 @@ class EventChatController extends _$EventChatController {
     ),
   );
 
+  /// One change after another: a second one waits for the first and is judged
+  /// by the chat as it is then.
+  final _changes = WritesInTurn<bool>();
+
   Future<bool> _mutate(
     String key,
     Future<void> Function(EventChatRepository repository, String requestId)
@@ -450,7 +455,7 @@ class EventChatController extends _$EventChatController {
     required String reviewedUid,
     DateTime? opensAt,
     DateTime? closesAt,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current == null || current.uid != reviewedUid) return false;
     final access = current.access;
@@ -474,14 +479,14 @@ class EventChatController extends _$EventChatController {
         closesAt: closesAt,
       ),
     );
-  }
+  }, action: ('access', action, opensAt, closesAt));
 
   Future<bool> send(
     String text, {
     required String reviewedUid,
     String? replyToMessageId,
     bool announcement = false,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current?.canSend != true ||
         current!.uid != reviewedUid ||
@@ -524,18 +529,17 @@ class EventChatController extends _$EventChatController {
     );
     if (sent) draftChanged(false);
     return sent;
-  }
+  }, action: ('send', text.trim(), replyToMessageId, announcement));
 
   Future<bool> actOnMessage(
     EventChatMessage reviewed,
     EventChatSafetyAction action, {
     required String reviewedUid,
     EventChatReportReason? reason,
-  }) async {
+  }) => _changes.run(() async {
     final current = state.asData?.value;
     if (current == null ||
         !current.active ||
-        current.busy ||
         !current.access.canReadMessages ||
         current.uid != reviewedUid) {
       return false;
@@ -571,32 +575,42 @@ class EventChatController extends _$EventChatController {
         requestId,
       ),
     );
-  }
+  }, action: ('message', reviewed.messageId, action, reason));
 
   Future<bool> react(
     EventChatMessage reviewed,
     EventChatReaction? reaction, {
     required String reviewedUid,
-  }) async {
-    final current = state.asData?.value;
-    if (current?.canSend != true || current!.uid != reviewedUid) return false;
-    final message = current.messages
+  }) {
+    // Seen before the message or the reaction changed elsewhere: not this one.
+    final seen = state.asData?.value.messages
         .where((row) => row.messageId == reviewed.messageId)
         .firstOrNull;
-    if (message == null ||
-        !message.available ||
-        message.myReactionRevision != reviewed.myReactionRevision) {
-      return false;
+    if (seen?.myReactionRevision != reviewed.myReactionRevision) {
+      return Future.value(false);
     }
-    return _mutate(
-      jsonEncode([
-        'reaction',
-        reviewed.messageId,
-        reviewed.myReactionRevision,
-        reaction?.name,
-      ]),
-      (repository, requestId) =>
-          repository.react(current.uid, eventId, reviewed, reaction, requestId),
-    );
+    return _changes.run(() async {
+      final current = state.asData?.value;
+      if (current?.canSend != true || current!.uid != reviewedUid) return false;
+      final message = current.messages
+          .where((row) => row.messageId == reviewed.messageId)
+          .firstOrNull;
+      if (message == null || !message.available) return false;
+      return _mutate(
+        jsonEncode([
+          'reaction',
+          message.messageId,
+          message.myReactionRevision,
+          reaction?.name,
+        ]),
+        (repository, requestId) => repository.react(
+          current.uid,
+          eventId,
+          message,
+          reaction,
+          requestId,
+        ),
+      );
+    }, action: ('reaction', reviewed.messageId, reaction));
   }
 }

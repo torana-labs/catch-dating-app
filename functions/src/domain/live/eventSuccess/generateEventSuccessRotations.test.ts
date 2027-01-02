@@ -1286,7 +1286,7 @@ test("host override cannot exceed sequence resource capacity", async () => {
       deps
     ),
     (error) => {
-      isHttpsError(error, "failed-precondition", "resource capacity");
+      isHttpsError(error, "failed-precondition", "enough spots");
       return true;
     }
   );
