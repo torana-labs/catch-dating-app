@@ -78,18 +78,16 @@ void main() {
       _host(
         Wrap(
           children: [
-            const CatchChip.choice(
+            const CatchChip.selectable(
               label: 'Regulars',
               selected: false,
-              mode: CatchChipMode.single,
-              onPressed: null,
+              onChanged: null,
               count: 84,
             ),
-            CatchChip.choice(
+            CatchChip.selectable(
               label: 'Trivia regulars',
               selected: false,
-              mode: CatchChipMode.single,
-              onPressed: () => pressed++,
+              onChanged: (_) => pressed++,
               count: 61,
             ),
           ],

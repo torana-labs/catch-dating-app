@@ -91,7 +91,6 @@ class _AccordionFieldsState extends State<_AccordionFields> {
               values: const ['Default', 'Custom'],
               itemLabelBuilder: (value) => value,
               selected: const {'Default'},
-              mode: CatchChipMode.single,
               onChanged: (_) {},
             ),
           ),
@@ -108,7 +107,6 @@ Widget _openField(BuildContext context) => CatchField<String>.control(
     values: const ['Before', 'After'],
     itemLabelBuilder: (value) => value,
     selected: const {'Before'},
-    mode: CatchChipMode.single,
     onChanged: (_) {},
   ),
 );
@@ -279,7 +277,6 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
                       values: const ['Before', 'After'],
                       itemLabelBuilder: (value) => value,
                       selected: const {'Before'},
-                      mode: CatchChipMode.single,
                       onChanged: (_) {},
                     ),
                   ),

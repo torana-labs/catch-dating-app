@@ -269,8 +269,6 @@ class HostFormPreviewField extends StatelessWidget implements CatchSectionPart {
                       .firstWhere((option) => option.value == value)
                       .label,
                   selected: selected,
-                  mode: CatchChipMode.multiple,
-                  allowEmptySelection: true,
                   onChanged: (values) => onChanged([...values]),
                 )
               : CatchPageTabBar<String>.segmented(

@@ -274,19 +274,6 @@
         ]
       },
       {
-        "name": "mode",
-        "type": "enum",
-        "required": false,
-        "default": "single",
-        "dartType": "CatchChipMode",
-        "tsType": "CatchChipMode",
-        "values": [
-          "single",
-          "multiple"
-        ],
-        "notes": "Choices use the canonical chip selection mode. Empty-selection policy and optional-label copy remain independent."
-      },
-      {
         "name": "inputVariant",
         "type": "enum",
         "required": false,
@@ -363,7 +350,7 @@
           "controlledCollapsed",
           "controlledExpanded"
         ],
-        "notes": "Control has one disclosure-ownership axis. Local modes seed expansion and let field taps update it. Controlled modes notify the caller and await its next mode. Releasing control preserves the last expansion. Selection cardinality remains a separate CatchChipMode axis."
+        "notes": "Control has one disclosure-ownership axis. Local modes seed expansion and let field taps update it. Controlled modes notify the caller and await its next mode. Releasing control preserves the last expansion."
       },
       {
         "name": "addable",

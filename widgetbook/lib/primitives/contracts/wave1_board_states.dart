@@ -338,13 +338,11 @@ Widget catchSectionBoardStates(BuildContext context) {
 )
 Widget catchChipBoardStates(BuildContext context) {
   Widget chip(String label, CatchFormat? dot, {bool selected = false}) =>
-      CatchChip.choice(
+      CatchChip.selectable(
         label: label,
         selected: selected,
-        mode: CatchChipMode.single,
-        onPressed: widgetbookNoop,
+        onChanged: (_) => widgetbookNoop(),
         dot: dot,
-        colourWhenSelected: true,
       );
   return WidgetbookContractFrame(
     title: 'CatchChip',

@@ -295,7 +295,6 @@ Widget _mixedContainedSection(
           values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
           itemLabelBuilder: widgetbookGeometryIdentityString,
           selected: selected,
-          mode: CatchChipMode.single,
           onChanged: onSelectionChanged,
         ),
       ),
@@ -328,7 +327,6 @@ Widget _mixedDividedSection(
       values: const ['Two hours before', 'One day before', 'Off'],
       itemLabelBuilder: widgetbookGeometryIdentityString,
       selected: selected,
-      mode: CatchChipMode.single,
       onChanged: onSelectionChanged,
     ),
   );
@@ -468,7 +466,6 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
             values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
             itemLabelBuilder: widgetbookGeometryIdentityString,
             selected: selected,
-            mode: CatchChipMode.single,
             onChanged: (next) => setState(() => selected = next),
           ),
         ),

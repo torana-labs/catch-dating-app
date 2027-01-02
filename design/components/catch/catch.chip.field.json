@@ -15,7 +15,7 @@
     "ToggleGroup",
     "ChoiceGroup"
   ],
-  "summary": "One typed choice input: wrapping chips that share cardinality and callbacks.",
+  "summary": "Several of a few short values at once, as chips that wrap.",
   "dart": {
     "symbol": "CatchChoiceInput",
     "file": "packages/catch_ui/lib/src/components/catch_choice_input.dart",
@@ -44,35 +44,11 @@
       "flutterStates": [
         {
           "states": [
-            "single-select",
+            "multi-select",
             "selected",
             "wrapped"
           ],
-          "drawnBy": "single"
-        },
-        {
-          "states": [
-            "multi-select"
-          ],
           "drawnBy": "multiple"
-        },
-        {
-          "states": [
-            "allow-empty-selection"
-          ],
-          "reason": "Apps only: no web page lets a choice clear."
-        },
-        {
-          "states": [
-            "retain-final-selection"
-          ],
-          "reason": "A selection rule, not a look: CatchChoiceInput.test.tsx covers keeping the last choice."
-        },
-        {
-          "states": [
-            "semantic-keys"
-          ],
-          "reason": "Flutter's widget keys for tests; the web finds a choice by its role and name."
         }
       ]
     },
@@ -134,42 +110,21 @@
         "notes": "The website's described choices only: supporting copy inside each full-width target."
       },
       {
-        "name": "itemKeyBuilder",
-        "type": "callback",
-        "required": false,
-        "dartType": "Key? Function(T value)?",
-        "tsType": null
-      },
-      {
-        "name": "allowEmptySelection",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Explicit clearing policy for compact choices. Apps only: no web page sets it."
-      },
-      {
         "name": "mode",
         "type": "enum",
         "required": false,
-        "dartType": "CatchChipMode",
         "tsType": "CatchChipMode",
         "values": [
           "single",
           "multiple"
         ],
-        "notes": "One or several."
+        "notes": "Web only: one or several. The apps pick one in a segmented control, choice rows or a CatchChoiceField."
       }
     ],
     "states": [
-      "single-select",
       "multi-select",
       "selected",
       "disabled",
-      "semantic-keys",
-      "allow-empty-selection",
-      "retain-final-selection",
       "wrapped"
     ],
     "slots": [],
@@ -187,8 +142,7 @@
       "radius.sm"
     ],
     "dartRoles": [
-      "CatchChip.choice",
-      "CatchChoiceTile",
+      "CatchChip.selectable",
       "CatchTextStyles.titleS",
       "CatchMotion.fast",
       "CatchPlatformTokens.minimumInteractiveExtent"

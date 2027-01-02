@@ -551,13 +551,11 @@ void main() {
   ) async {
     var selected = <String>{'Run'};
     var reports = 0;
-    late StateSetter update;
 
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
           builder: (context, setState) {
-            update = setState;
             return CatchField<String>.control(
               title: 'Activities',
               disclosureMode: CatchFieldMode.localExpanded,
@@ -566,7 +564,6 @@ void main() {
                 values: const ['Run', 'Walk'],
                 itemLabelBuilder: (value) => value,
                 selected: selected,
-                mode: CatchChipMode.single,
                 onChanged: (next) {
                   reports += 1;
                   setState(() => selected = next);
@@ -580,11 +577,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('catch-field-choice-Walk')));
     await tester.pump();
-    expect(selected, {'Walk'});
-    expect(reports, 1);
-
-    update(() => selected = {'Run', 'Walk'});
     expect(selected, {'Run', 'Walk'});
+    expect(reports, 1);
   });
 
   testWidgets('CatchField Escape cancels an open editor', (tester) async {

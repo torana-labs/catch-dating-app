@@ -37,7 +37,6 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
                         values: const ['Before', 'After'],
                         itemLabelBuilder: (value) => value,
                         selected: const {'Before'},
-                        mode: CatchChipMode.single,
                         onChanged: (_) {},
                       ),
                     ),

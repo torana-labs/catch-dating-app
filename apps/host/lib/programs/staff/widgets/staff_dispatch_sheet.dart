@@ -135,11 +135,10 @@ class StaffDispatchSheet extends StatelessWidget {
                     wrap: true,
                     children: [
                       for (final choice in holds)
-                        CatchChip.choice(
+                        CatchChip.selectable(
                           label: choice.label,
                           selected: held.contains(choice.id),
-                          mode: CatchChipMode.multiple,
-                          onPressed: () => onHold(choice.id),
+                          onChanged: (_) => onHold(choice.id),
                         ),
                     ],
                   ),

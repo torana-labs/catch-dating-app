@@ -125,12 +125,9 @@ test("the kept list names folders that exist and ways that are whole", () => {
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 
-test("a way can ask what a call passes: a label's look, or one answer instead of several", () => {
+test("a way can ask what a call passes: a label's look", () => {
   assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.labelAction);", "handLabel"), 1);
   assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.bodySmall);", "handLabel"), 0);
-  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.single);", "pickOneChip"), 1);
-  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.multiple);", "pickOneChip"), 0);
-  assert.equal(count("final a = CatchChoiceInput<int>(mode: CatchChipMode.single);", "pickOneChip"), 1);
 });
 
 test("a stack set to the page's section gap sets no gap of its own", () => {

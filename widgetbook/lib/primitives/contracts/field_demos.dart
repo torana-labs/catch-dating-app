@@ -123,8 +123,6 @@ class _ChoiceFieldDemoState extends State<WidgetbookChoiceFieldDemo> {
         values: _values,
         itemLabelBuilder: (value) => value,
         selected: _selected,
-        mode: CatchChipMode.multiple,
-        allowEmptySelection: widget.allowEmptySelection,
         onChanged: (selection) {
           setState(() => _selected = selection);
         },

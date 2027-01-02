@@ -27,13 +27,12 @@
     "ToggleChip",
     "SelectableChip"
   ],
-  "summary": "Canonical compact-label primitive for parent-owned choices, filters and removable values behind explicit named constructors.",
+  "summary": "Small round labels you tap to filter a list or to pick several, and removable values, behind named constructors.",
   "dart": {
     "symbol": "CatchChip",
     "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
     "constructors": [
       "CatchChip.selectable",
-      "CatchChip.choice",
       "CatchChip.removable",
       "CatchChip.filter"
     ]
@@ -62,10 +61,7 @@
           "states": [
             "selectable-resting",
             "selectable-selected",
-            "truncated",
-            "choice-single",
-            "choice-multiple",
-            "choice-disabled"
+            "truncated"
           ],
           "drawnBy": "recipes"
         },
@@ -152,7 +148,7 @@
         "required": false,
         "dartType": "ValueChanged<bool>?",
         "tsType": "(value: boolean) => void",
-        "notes": "Required only by CatchChip.selectable; state remains parent-owned."
+        "notes": "CatchChip.selectable; null locks the chip as it is. State remains parent-owned."
       },
       {
         "name": "onRemove",
@@ -160,52 +156,26 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Required only by CatchChip.removable; the whole chip is the removal action. Apps only: no web page sets it."
-      },
-      {
-        "name": "enabled",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "semanticsLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
+        "notes": "CatchChip.removable; the whole chip is the removal action, and null locks it. Apps only: no web page sets it."
       },
       {
         "name": "mode",
         "type": "enum",
-        "dartType": "CatchChipMode?",
         "tsType": "CatchChipMode",
         "required": false,
         "values": [
           "single",
           "multiple"
         ],
-        "notes": "Required by choice; checked semantics include exclusivity only for single choice."
+        "notes": "Web only: the choice recipe takes one or several."
       },
       {
         "name": "onPressed",
         "type": "callback",
-        "dartType": "VoidCallback?",
         "tsType": "() => void",
         "required": false,
-        "notes": "Required nullable action for choice; null disables both pointer and semantic activation."
+        "notes": "Web only: the system chip and the choice recipe; null disables the chip. In the apps CatchChip.filter does one thing with it.",
+        "dartType": "VoidCallback?"
       },
       {
         "name": "dot",
@@ -220,23 +190,22 @@
           "courts",
           "nightsOut"
         ],
-        "notes": "CatchChip.choice: a format colour before the label."
+        "notes": "CatchChip.selectable: a format color before the label."
       },
       {
         "name": "colourWhenSelected",
         "type": "bool",
         "required": false,
-        "dartType": "bool",
         "tsType": "boolean",
         "default": false,
-        "notes": "CatchChip.choice: a selected chip fills with the dot's colour, and a check in the chip's ink takes the dot's place at the same width."
+        "notes": "Web only: in the apps a chip with a dot always fills with the dot's color, and a check takes the dot's place at the same width."
       },
       {
         "name": "count",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "notes": "CatchChip.choice and CatchChip.selectable: a muted number after the label.",
+        "notes": "CatchChip.selectable: a muted number after the label.",
         "tsType": "number"
       }
     ],
@@ -247,9 +216,6 @@
       "selectable-focused",
       "removable",
       "truncated",
-      "choice-single",
-      "choice-multiple",
-      "choice-disabled",
       "choice-dot",
       "choice-colour",
       "choice-count",
@@ -308,12 +274,9 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Choose selectable, choice, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
-      "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
-      "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
-      "Use OptionCard when each choice needs explanatory copy.",
-      "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchPageTabBar.segmented when fixed terse choices fit, or a selection sheet when they do not.",
-      "CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
+      "R7 in docs/ui_rules.md says when a chip is right and which control does the rest.",
+      "Selected chips use a solid fill and inverse ink, with no tick and no shadow. Selection state is always parent-owned.",
+      "CatchChip.filter is a plain action chip with no selected state, such as Add a tag."
     ]
   },
   "governance": {

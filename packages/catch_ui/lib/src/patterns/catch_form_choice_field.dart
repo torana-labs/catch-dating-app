@@ -110,8 +110,6 @@ class _CatchFormChoiceFieldState<P, T>
         values: descriptor.values,
         itemLabelBuilder: descriptor.itemLabel,
         selected: chosen.toSet(),
-        mode: CatchChipMode.multiple,
-        allowEmptySelection: true,
         onChanged: _saveState.saving
             ? null
             : (selection) => setState(() {

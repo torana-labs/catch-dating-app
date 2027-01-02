@@ -135,11 +135,10 @@ void main() {
         matching: find.byWidgetPredicate(
           (widget) =>
               widget is CatchChip &&
-              widget.mode != null &&
               widget.label == PreferredDistance.tenK.label,
         ),
       );
-      tester.widget<CatchChip>(tenK).onTap!();
+      await tester.tap(tenK);
       await pumpFeatureUi(tester);
       await _tapAndSettle(tester, find.byKey(EventBookSheetKeys.runContinue));
 

@@ -350,7 +350,6 @@ Finder _choice(String label, {bool? selected}) {
   return find.byWidgetPredicate(
     (widget) =>
         (widget is CatchChip &&
-            widget.mode != null &&
             widget.label == label &&
             (selected == null || widget.selected == selected)) ||
         (widget is CatchChoiceRow &&

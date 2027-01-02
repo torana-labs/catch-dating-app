@@ -30,13 +30,6 @@
       "most": 0, "instead": "Put the control in a CatchControlField: it draws the label, the help and the error where every field has them."
     },
     {
-      "id": "pickOneChip", "what": "Chips used to pick exactly one",
-      "old": ["CatchChip.choice", "CatchChoiceInput", "CatchChoiceInput.form", "CatchField.choices"],
-      "says": {"CatchChip.choice": "\\bCatchChipMode\\.single\\b", "CatchChoiceInput*": "\\bCatchChipMode\\.single\\b", "CatchField.choices": "^(?![^]*\\bCatchChipMode\\.multiple\\b)"},
-      "new": ["CatchChoiceField"],
-      "most": 2, "instead": "A chip filters a list or picks several. Pick one from two to four short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
-    },
-    {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
       "most": 7, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."

@@ -36,9 +36,10 @@ export type CatchChipProps =
 /**
  * catch.chip. Without a recipe, the system Chip: small round labels you tap
  * (filters, choices) that turn white on a tile and fill with ink, or with the
- * dot's format color, when chosen. With a recipe, Flutter's selectable and
- * choice constructors, with selection owned by the caller, and the website's own tag, which the
- * apps don't have: there, words that only say something are text or a badge.
+ * dot's format color, when chosen. With a recipe, Flutter's selectable
+ * constructor, and the website's own choice and tag, which the apps don't have:
+ * there, one of several is a segmented control, a choice row or a field, and
+ * words that only say something are text or a badge.
  */
 export function CatchChip(props: CatchChipProps) {
   if (props.recipe === undefined) return <SystemChip {...props} />;

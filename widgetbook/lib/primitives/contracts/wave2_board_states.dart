@@ -208,19 +208,17 @@ Widget catchChipWave2States(BuildContext context) {
         context,
         label: 'choice-count',
         description: 'Filter chips with their counts.',
-        child: _wrap(const [
-          CatchChip.choice(
+        child: _wrap([
+          CatchChip.selectable(
             label: 'Everyone',
             selected: true,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 1284,
           ),
-          CatchChip.choice(
+          CatchChip.selectable(
             label: 'Regulars',
             selected: false,
-            mode: CatchChipMode.single,
-            onPressed: widgetbookNoop,
+            onChanged: (_) => widgetbookNoop(),
             count: 84,
           ),
         ]),

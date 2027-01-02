@@ -611,12 +611,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
-  destination, as words with a line under the open one. Two to four groups of a
-  list with a count each are its `CatchMetricPicker`; without counts they are
-  chips. Longer, numerous, or dynamic mutually-exclusive filters open
-  `CatchMenu.anchored` or a selection sheet so options do not disappear beyond
-  the viewport. `CatchPageTabBar.segmented` sets one short value, such as a
-  period, and filters nothing. A list's search is one fixed `CatchSearchField`, the list's first
+  destination, as words with a line under the open one. Which control filters a
+  list, picks one or several, or sets a value is R7's table in
+  `docs/ui_rules.md`. A list's search is one fixed `CatchSearchField`, the list's first
   row, and its filters open from the Filter button inside that field. On a
   wide window Explore still puts the same field in its top bar through
   `CatchTopBarSearch`.
@@ -970,16 +967,12 @@ document the map-pin palette as a sanctioned expressive-art exception here.
 R2 in `docs/ui_rules.md` owns how a sheet is laid out, and `CatchSheet.sections`
 draws it. Choices align with the heading through `CatchMenuRow.sheet`, wrap
 their labels, and show a trailing selection mark.
-Single-choice sort and membership menus use those rows. People and Forms filters
-use wrapping `CatchChoiceInput` chips in multiple mode inside titled sections.
-Selected chips include a checkmark. Choices within a category are OR; nonempty
-categories combine with AND. Empty categories do not restrict the result.
-Responses also presents its form context and promoted question filters as inline
-wrapped chips, without nested picker sheets. Form context is single-choice because
-the response API scopes question definitions to one form; answers are multi-select
-with OR within a question and AND across questions. Changing form clears answer
-conditions. Reset all clears the editable form scope and answers. Supported answer
-and active-question limits come from the request contract.
+Single-choice sort and membership menus use those rows. Filters that pick
+several are `CatchChip.selectable` chips that wrap, in titled sections (R7).
+Within a category they are OR, and categories combine with AND; an empty one
+restricts nothing. In Responses, answers need the form they belong to, because
+the response API scopes questions to one form: another form clears them. The
+request contract limits how many answers and questions count at once.
 
 Selections apply immediately and remain visible when the sheet reopens. These
 filters have Reset all beside the title and one outlined Done, which stays in
@@ -992,10 +985,6 @@ sets the side margin and the gap between sections; never add a card because the
 content is in a sheet. Keep different interaction contracts visible: choices
 apply on tap, Done dismisses immediate filters, and Save or Send confirms an
 editor.
-
-Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
-section owns the space between its title and the first chip. Do not build a
-separate filter heading style.
 
 The button of a sheet follows its purpose. `primary` is what the sheet is for:
 Save, Apply, Publish. `secondary` is the other way out: Cancel, Remove, Start a

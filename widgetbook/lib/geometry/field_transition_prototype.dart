@@ -82,7 +82,6 @@ class _ProductionInteractionTransitionPageState
                           ],
                           itemLabelBuilder: _identity,
                           selected: _containedSelection,
-                          mode: CatchChipMode.single,
                           onChanged: (selection) => setState(
                             () => _containedSelection = Set.unmodifiable(
                               selection,
@@ -126,7 +125,6 @@ class _ProductionInteractionTransitionPageState
                           ],
                           itemLabelBuilder: _identity,
                           selected: _dividedSelection,
-                          mode: CatchChipMode.single,
                           onChanged: (selection) => setState(
                             () =>
                                 _dividedSelection = Set.unmodifiable(selection),

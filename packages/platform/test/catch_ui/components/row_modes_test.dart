@@ -216,7 +216,6 @@ void main() {
             values: const ['English', 'Hindi'],
             itemLabelBuilder: (value) => value,
             selected: const {'English'},
-            mode: CatchChipMode.multiple,
             onChanged: (_) {},
           ),
         ),
@@ -284,35 +283,6 @@ void main() {
     expect(find.text('Height control').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('CatchField required multi choice preserves its final value', (
-    tester,
-  ) async {
-    Set<String>? reported;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.control(
-          title: 'Languages',
-          disclosureMode: CatchFieldMode.localExpanded,
-          onCancel: () {},
-          onSubmit: () {},
-          body: 'English',
-          child: CatchChoiceInput<String>(
-            values: const ['English', 'Hindi'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'English'},
-            mode: CatchChipMode.multiple,
-            onChanged: (next) => reported = next,
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const ValueKey('catch-field-choice-English')));
-    await tester.pump();
-    expect(reported, isNull);
-  });
-
   testWidgets('CatchField nav preserves explicit chevron visibility', (
     tester,
   ) async {
@@ -349,7 +319,6 @@ void main() {
             values: const ['Hindu', 'Muslim'],
             itemLabelBuilder: (value) => value,
             selected: const {},
-            mode: CatchChipMode.single,
             onChanged: (_) {},
           ),
         ),

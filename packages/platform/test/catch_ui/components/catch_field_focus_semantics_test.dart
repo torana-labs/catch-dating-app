@@ -706,7 +706,6 @@ void main() {
                 values: const ['English', 'Hindi'],
                 itemLabelBuilder: (value) => value,
                 selected: const {'English'},
-                mode: CatchChipMode.multiple,
                 onChanged: (_) {},
               ),
             ),

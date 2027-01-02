@@ -227,7 +227,6 @@ Widget _canonicalInteractionSection(
         values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
         itemLabelBuilder: widgetbookGeometryIdentityString,
         selected: selected,
-        mode: CatchChipMode.single,
         onChanged: onSelectionChanged,
       ),
     ),

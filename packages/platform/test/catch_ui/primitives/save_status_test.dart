@@ -191,7 +191,6 @@ void main() {
                 values: const ['Run', 'Walk'],
                 itemLabelBuilder: (value) => value,
                 selected: const {'Run'},
-                mode: CatchChipMode.single,
                 onChanged: status == CatchFieldStatus.saving
                     ? null
                     : (_) => changes++,

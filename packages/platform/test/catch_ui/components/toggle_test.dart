@@ -38,7 +38,6 @@ void main() {
                     values: const ['English', 'Hindi'],
                     itemLabelBuilder: (value) => value,
                     selected: selected,
-                    mode: CatchChipMode.multiple,
                     onChanged: (next) => setState(() => selected = next),
                   ),
                 ),

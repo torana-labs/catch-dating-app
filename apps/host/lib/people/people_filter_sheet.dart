@@ -86,12 +86,11 @@ class HostPeopleFilterSheet extends StatelessWidget {
                 wrap: true,
                 children: [
                   for (final tag in state.tags)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: ValueKey<String>('host-people-tag-${tag.tagId}'),
                       label: tag.label,
                       selected: state.tagIds.contains(tag.tagId),
-                      mode: CatchChipMode.multiple,
-                      onPressed: () => onTag(tag.tagId),
+                      onChanged: (_) => onTag(tag.tagId),
                     ),
                 ],
               ),
@@ -107,13 +106,12 @@ class HostPeopleFilterSheet extends StatelessWidget {
                 wrap: true,
                 children: [
                   for (final segment in segments)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: ValueKey<String>('host-people-more-${segment.name}'),
                       label: hostPeopleSegmentLabel(l10n, segment),
                       count: state.moreCounts[segment],
                       selected: state.more.contains(segment),
-                      mode: CatchChipMode.multiple,
-                      onPressed: () => onMore(segment),
+                      onChanged: (_) => onMore(segment),
                     ),
                 ],
               ),
