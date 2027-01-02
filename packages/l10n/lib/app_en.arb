@@ -1826,6 +1826,12 @@
   "@chatComposerUnavailable": {"description": "Where the message box goes, when the chat did not load or is gone.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
   "chatComposerClosed": "This chat is closed.",
   "@chatComposerClosed": {"description": "Where the message box goes, when nobody can write in the chat.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
+  "chatNotBlocked": "{name} isn’t blocked",
+  "@chatNotBlocked": {"description": "Over the message box when blocking someone did not go through.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat_screen", "placeholders": {"name": {"type": "String"}}},
+  "chatPhotoNotSent": "Your photo wasn’t sent",
+  "@chatPhotoNotSent": {"description": "Over the message box when a chat photo did not go out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat_screen"},
+  "chatMessageNotSent": "Your message wasn’t sent",
+  "@chatMessageNotSent": {"description": "Over the message box when a chat message did not go out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat_screen"},
   "chatShareCardTitle": "After the event",
   "@chatShareCardTitle": {"description": "Headline of the shared chat card. It never names the event, because the other person was there too.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.share_card"},
   "chatsSuvbotActionBarTextSuvbotControls": "Suvbot controls",
@@ -5158,20 +5164,6 @@
     "x-owner": "product",
     "x-surface": "reviews.shared.reviews_section"
   },
-  "reviewsReviewsSectionTextReviews": "Reviews",
-  "@reviewsReviewsSectionTextReviews": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
-  "reviewsReviewsSectionMessageEditReview": "Edit review",
-  "@reviewsReviewsSectionMessageEditReview": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
   "reviewsReviewsSectionPlaceholderThankTheAttendeeOr": "Thank them, or explain what happened",
   "@reviewsReviewsSectionPlaceholderThankTheAttendeeOr": {
     "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (placeholder).",
@@ -5277,8 +5269,8 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitlePushNotifications": "Push notifications",
-  "@safetySettingsScreenTitlePushNotifications": {
+  "safetySettingsScreenTitleNewPicks": "You and someone pick each other",
+  "@safetySettingsScreenTitleNewPicks": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -5730,22 +5722,28 @@
     "x-owner": "product",
     "x-surface": "settings"
   },
-  "settingsUnblockFailed": "They’re still blocked",
-  "@settingsUnblockFailed": {"description": "Blocked people: over why unblocking did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
-  "settingsBlockedFailed": "We couldn’t load the people you blocked",
+  "settingsBlockedFailed": "The people you blocked didn’t load",
   "@settingsBlockedFailed": {
     "description": "Settings: The blocked people page did not load.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "settings"
   },
-  "settingsAccountFailed": "We couldn’t load your account",
+  "settingsStillBlocked": "{name} is still blocked",
+  "@settingsStillBlocked": {"description": "Over the row of someone the guest could not unblock.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.blocked_people", "placeholders": {"name": {"type": "String"}}},
+  "settingsAccountFailed": "Your account didn’t load",
   "@settingsAccountFailed": {
     "description": "Settings: Over the settings, beside Try again.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "settings"
   },
+  "settingsNotSignedOut": "You’re still signed in.",
+  "@settingsNotSignedOut": {"description": "Before the reason, over Sign out when it did not go through.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
+  "settingsNotDeleted": "Your account wasn’t deleted.",
+  "@settingsNotDeleted": {"description": "Before the reason, over Delete account when the request did not go through.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
+  "settingsNotSaved": "That wasn’t saved.",
+  "@settingsNotSaved": {"description": "Before the reason, over a settings switch that could not be saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
   "settingsBlockedFromChat": "Blocked from a chat",
   "@settingsBlockedFromChat": {
     "description": "Under a blocked person: they were blocked from a chat.",
@@ -6685,20 +6683,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
-  "@reviewsReviewsHistoryScreenTitleSignInToSee": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_screen"
-  },
-  "reviewsReviewsHistoryScreenMessageYourPastEventReviews": "Reviews you write show up here.",
-  "@reviewsReviewsHistoryScreenMessageYourPastEventReviews": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_screen"
   },
   "reviewsReviewsHistoryScreenTitleReviewHistory": "Your reviews",
   "@reviewsReviewsHistoryScreenTitleReviewHistory": {
@@ -9325,20 +9309,6 @@
   "reviewsReviewsHistoryViewModelTitleReviewsUnavailable": "Your reviews didn’t load",
   "@reviewsReviewsHistoryViewModelTitleReviewsUnavailable": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_view_model"
-  },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": "Try again in a moment.",
-  "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.presentation.reviews_history_view_model"
-  },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": "Try again in a moment.",
-  "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": {
-    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
@@ -18783,9 +18753,11 @@
   "@messagingPermissionsStopPurpose": {"description": "Withdraw one WhatsApp purpose while leaving other purposes unchanged.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsStopShort": "Stop",
   "@messagingPermissionsStopShort": {"description": "WhatsApp permissions: the small button at the end of one kind of message. A screen reader hears messagingPermissionsStopPurpose.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsStopAll": "Stop all",
+  "@messagingPermissionsStopAll": {"description": "On the row of an organizer that sends several kinds of WhatsApp message: stops them all.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.messaging_permissions"},
   "messagingPermissionsRefresh": "Refresh permissions",
   "@messagingPermissionsRefresh": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
-  "messagingPermissionsSettingsHelp": "Manage Outmore and organizer WhatsApp updates separately.",
+  "messagingPermissionsSettingsHelp": "Choose who can send you updates: Outmore, and each organizer.",
   "@messagingPermissionsSettingsHelp": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "eventProfilePersonalize": "Personalize your event profile",
   "@eventProfilePersonalize": {"description": "Participant event profile personalization action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.event_profile"},
@@ -19145,14 +19117,14 @@
   },
   "eventChatTitle": "Event chat",
   "eventChatEntryBody": "Talk to the other guests.",
-  "eventChatOpen": "Open event chat",
-  "eventChatClose": "Close event chat",
-  "eventChatSchedule": "Schedule room hours",
-  "eventChatPause": "Pause posting",
+  "eventChatOpen": "Open chat",
+  "eventChatClose": "Close chat",
+  "eventChatSchedule": "Set opening hours",
+  "eventChatPause": "Pause messages",
   "eventChatAnnouncementsOnly": "Announcements only",
-  "eventChatResume": "Resume posting",
-  "eventChatArchive": "Archive room",
-  "eventChatArchiveDisclosure": "Archiving permanently closes this room. Members will no longer read or post messages, and you cannot reopen it.",
+  "eventChatResume": "Allow messages again",
+  "eventChatArchive": "Archive chat",
+  "eventChatArchiveDisclosure": "Archiving closes this chat for good. Nobody can read or write messages in it any more, and you can’t open it again.",
   "eventChatMute": "Mute this chat",
   "eventChatUnmute": "Unmute this chat",
   "eventChatAnnouncement": "Announcement",
@@ -19160,13 +19132,13 @@
   "eventChatReadOnly": "Posting is paused. You can still read messages.",
   "eventChatAnnouncementsReadOnly": "Only hosts can post announcements right now. You can still read messages.",
   "eventChatRemoved": "Message removed.",
-  "eventChatRemoveMember": "Remove from room",
-  "eventChatBanMember": "Ban from room",
+  "eventChatRemoveMember": "Remove from chat",
+  "eventChatBanMember": "Ban from chat",
   "eventChatReinstateMember": "Allow rejoin",
-  "eventChatMemberRemoved": "Removed from room",
-  "eventChatMemberBanned": "Banned from room",
-  "eventChatRemoveMemberDisclosure": "They will lose access to this room until a host allows them to rejoin. Their event booking is unchanged.",
-  "eventChatBanMemberDisclosure": "They cannot access or rejoin this room until a host allows them to rejoin. Their event booking is unchanged.",
+  "eventChatMemberRemoved": "Removed from chat",
+  "eventChatMemberBanned": "Banned from chat",
+  "eventChatRemoveMemberDisclosure": "They lose access to this chat until a host allows them to join again. Their booking stays as it is.",
+  "eventChatBanMemberDisclosure": "They can’t read this chat or join it again until a host allows it. Their booking stays as it is.",
   "eventChatReinstateMemberDisclosure": "They can choose to join again if they still have event admission. This does not join them automatically.",
   "eventChatLeave": "Leave chat",
   "eventChatJoin": "Join event chat",
@@ -19200,7 +19172,6 @@
   "eventChatReactionsTitle": "Choose a reaction",
   "eventChatCloseReactions": "Close reactions",
   "eventChatYou": "You",
-  "eventChatRefresh": "Refresh chat",
   "eventChatReplyingTo": "Replying to {name}",
   "@eventChatReplyingTo": {
     "placeholders": {
@@ -19444,12 +19415,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.event_chat"
   },
-  "@eventChatRefresh": {
-    "description": "Event conversation interface copy.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_chat"
-  },
   "eventChatsEmptyBody": "When you are on an event’s guest list, its group chat appears here. You can join once the host opens it.",
   "@eventChatsEmptyBody": {
     "description": "Consumer event conversation directory copy.",
@@ -19620,7 +19585,7 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileReviewAgain": "If your profile or answers changed, choose them again before you share them.",
+  "eventProfileReviewAgain": "You can change or stop this here at any time. If your profile or answers changed, choose them again before you share them.",
   "@eventProfileReviewAgain": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
@@ -19629,13 +19594,6 @@
   },
   "eventProfileView": "View event profile",
   "@eventProfileView": {
-    "description": "Participant-controlled event profile sharing.",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_profile",
-    "x-audience": "shared"
-  },
-  "eventProfileEditAgain": "After saving, review your choices here whenever you want to change or stop sharing.",
-  "@eventProfileEditAgain": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
     "x-surface": "chats.presentation.event_profile",
@@ -19660,7 +19618,7 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfilePhotoUnavailable": "This photo didn’t load. Reload before you choose it.",
+  "eventProfilePhotoUnavailable": "This photo didn’t load. Open this page again to choose it.",
   "@eventProfilePhotoUnavailable": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
