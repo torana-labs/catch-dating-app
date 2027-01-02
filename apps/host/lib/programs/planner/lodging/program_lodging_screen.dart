@@ -160,10 +160,16 @@ class _HostProgramLodgingScreenState
     final read = catchAsyncStateFromAsyncValue(ref.watch(_provider));
     // A failed or reloading read never keeps showing the older private view.
     final settled = read.isSettledData ? read.value : null;
+    // One header, and one size, from the first read to the plan.
+    final header = CatchPaneHeader(
+      title: l10n.hostProgramLodgingTitle,
+      back: CatchTopBarBack(onPressed: _back),
+    );
     final (:title, :close, :body, :dock) = switch (read.error) {
-      null when settled != null => _view(context, settled),
+      null when settled != null => _view(context, settled, header),
       final error => _planner(
         CatchDataBody<int>(
+          header: header,
           data: error == null
               ? const CatchData.loading()
               : catchDataFailed(
@@ -204,21 +210,19 @@ class _HostProgramLodgingScreenState
       // The board's list and rooms are panes that scroll themselves, under
       // headers of their own; the frame scrolls every other view.
       child: switch (body) {
-        HostProgramLodgingBody() => CatchScreen.fixed(key: key, body: body),
         HostProgramLodgingSetupScreen() => body,
+        _ when title == null => CatchScreen.fixed(key: key, body: body),
         _ => CatchScreen(
           key: key,
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            back: close == null
-                ? CatchTopBarBack(onPressed: _back)
-                : CatchTopBarBack(
-                    label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-                    close: true,
-                    onPressed: close,
-                  ),
-            kicker: title == null ? null : l10n.hostProgramLodgingTitle,
-            title: title ?? l10n.hostProgramLodgingTitle,
+            back: CatchTopBarBack(
+              label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+              close: true,
+              onPressed: close,
+            ),
+            kicker: l10n.hostProgramLodgingTitle,
+            title: title,
           ),
           body: body,
           dock: dock,
@@ -227,21 +231,28 @@ class _HostProgramLodgingScreenState
     );
   }
 
-  _LodgingView _view(BuildContext context, HostProgramLodgingState view) {
+  _LodgingView _view(
+    BuildContext context,
+    HostProgramLodgingState view,
+    CatchPaneHeader header,
+  ) {
     final l10n = context.l10n;
     final expired = _planner(
-      CatchEmptyState(
-        key: const ValueKey<String>('host-programme-lodging-expired'),
-        icon: CatchIcons.time,
-        title: l10n.hostProgramLodgingMembershipExpired,
-        message: l10n.hostProgramLodgingExpiredBody,
-        actions: [
-          CatchButton(
-            label: l10n.hostProgramLodgingRefresh,
-            onPressed: view.retryAction == null ? _refresh : null,
-          ),
-        ],
-      ),
+      CatchPageBody.sections([
+        header,
+        CatchEmptyState(
+          key: const ValueKey<String>('host-programme-lodging-expired'),
+          icon: CatchIcons.time,
+          title: l10n.hostProgramLodgingMembershipExpired,
+          message: l10n.hostProgramLodgingExpiredBody,
+          actions: [
+            CatchButton(
+              label: l10n.hostProgramLodgingRefresh,
+              onPressed: view.retryAction == null ? _refresh : null,
+            ),
+          ],
+        ),
+      ]),
     );
     // A failed call says why where it was pressed.
     final error = switch (view.error) {
@@ -366,6 +377,7 @@ class _HostProgramLodgingScreenState
 
       return _planner(
         CatchPageBody.sections([
+          header,
           CatchEmptyState(
             icon: CatchIcons.hotel,
             title: l10n.hostProgramLodgingNone,

@@ -215,13 +215,19 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
       setState(() => _pressed = (step: step, hotelId: hotelId));
       run();
     };
-    CatchButtonStatus statusOf(_LodgingStep step, {String? hotelId}) =>
-        state.busy && pressed == (step: step, hotelId: hotelId)
-        ? CatchButtonStatus.loading
-        : CatchButtonStatus.idle;
-    final opensPage =
-        pressed?.step == _LodgingStep.membership ||
-        pressed?.step == _LodgingStep.setup;
+    bool runs(_LodgingStep step, {String? hotelId}) =>
+        state.busy && pressed == (step: step, hotelId: hotelId);
+    CatchButtonStatus statusOf(_LodgingStep step) =>
+        runs(step) ? CatchButtonStatus.loading : CatchButtonStatus.idle;
+    // What went wrong stands over the row that was pressed; what nobody
+    // pressed, or a button did, is said over the button.
+    final atRow = switch (pressed?.step) {
+      _LodgingStep.confirmHotel ||
+      _LodgingStep.regenerate ||
+      _LodgingStep.membership ||
+      _LodgingStep.setup => true,
+      _ => false,
+    };
     // The board says itself why a move or its rooms failed.
     final failure = switch (state.error) {
       final error? when _error == null => CatchNotice.inline(
@@ -286,7 +292,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
               tone: CatchNoticeTone.success,
               body: l10n.hostProgramLodgingPublished,
             ),
-          if (!opensPage) ?failure,
+          if (!atRow) ?failure,
           if (!approved &&
               (retry == null || retry == ProgramLodgingAction.approve))
             CatchButton(
@@ -316,45 +322,48 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
                     )
                   : null,
             ),
-          if (approved)
-            for (final hotelId in review.allocatedHotelIds)
-              if (!review.isHotelConfirmed(hotelId))
-                CatchButton(
-                  key: ValueKey<String>(
-                    'host-programme-lodging-confirm-$hotelId',
-                  ),
-                  label: l10n.hostProgramLodgingConfirmHotel(
-                    hotel: review.hotelLabels[hotelId] ?? hotelId,
-                  ),
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: statusOf(_LodgingStep.confirmHotel, hotelId: hotelId),
-                  onPressed:
-                      retry == null ||
-                          (retry == ProgramLodgingAction.confirmHotel &&
-                              state.retryHotelId == hotelId)
-                      ? press(
-                          _LodgingStep.confirmHotel,
-                          () => widget.onDecide(
-                            ProgramLodgingAction.confirmHotel,
-                            hotelId: hotelId,
-                          ),
-                          hotelId: hotelId,
-                        )
-                      : null,
-                ),
-          CatchButton(
-            key: const ValueKey<String>('host-programme-lodging-regenerate'),
-            label: l10n.hostProgramLodgingRegenerate,
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            status: statusOf(_LodgingStep.regenerate),
-            onPressed: retry == null
-                ? press(_LodgingStep.regenerate, widget.onRegenerate)
-                : null,
-          ),
         ],
       ),
+      if (approved)
+        CatchSection(
+          title: l10n.hostProgramRoomsHotels,
+          children: [
+            if (pressed?.step == _LodgingStep.confirmHotel) ?failure,
+            for (final hotelId in review.allocatedHotelIds)
+              if (review.isHotelConfirmed(hotelId))
+                CatchFactRow(
+                  label: review.hotelLabels[hotelId] ?? hotelId,
+                  value: l10n.hostProgramLodgingHotelConfirmed,
+                )
+              else
+                CatchTaskRow.action(
+                  title: review.hotelLabels[hotelId] ?? hotelId,
+                  action: CatchRowEndAction(
+                    key: ValueKey<String>(
+                      'host-programme-lodging-confirm-$hotelId',
+                    ),
+                    label: l10n.hostProgramLodgingConfirm,
+                    semanticLabel: l10n.hostProgramLodgingConfirmHotel(
+                      hotel: review.hotelLabels[hotelId] ?? hotelId,
+                    ),
+                    busy: runs(_LodgingStep.confirmHotel, hotelId: hotelId),
+                    onPressed:
+                        retry == null ||
+                            (retry == ProgramLodgingAction.confirmHotel &&
+                                state.retryHotelId == hotelId)
+                        ? press(
+                            _LodgingStep.confirmHotel,
+                            () => widget.onDecide(
+                              ProgramLodgingAction.confirmHotel,
+                              hotelId: hotelId,
+                            ),
+                            hotelId: hotelId,
+                          )
+                        : null,
+                  ),
+                ),
+          ],
+        ),
       CatchSection(
         children: [
           CatchLinkRow(
@@ -367,7 +376,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
           CatchLinkRow(
             key: const ValueKey<String>('host-programme-lodging-setup'),
             title: l10n.hostProgramLodgingEditSetup,
-            busy: state.busy && pressed?.step == _LodgingStep.setup,
+            busy: runs(_LodgingStep.setup),
             onTap: retry == null
                 ? press(_LodgingStep.setup, widget.onEditSetup)
                 : null,
@@ -376,18 +385,20 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
           CatchLinkRow(
             key: const ValueKey<String>('host-programme-lodging-membership'),
             title: l10n.hostProgramLodgingMembershipTitle,
-            busy: state.busy && pressed?.step == _LodgingStep.membership,
+            busy: runs(_LodgingStep.membership),
             onTap: retry == null
                 ? press(_LodgingStep.membership, widget.onMembership)
                 : null,
           ),
-          if (approved)
-            for (final hotelId in review.allocatedHotelIds)
-              if (review.isHotelConfirmed(hotelId))
-                CatchFactRow(
-                  label: review.hotelLabels[hotelId] ?? hotelId,
-                  value: l10n.hostProgramLodgingHotelConfirmed,
-                ),
+          if (pressed?.step == _LodgingStep.regenerate) ?failure,
+          CatchLinkRow(
+            key: const ValueKey<String>('host-programme-lodging-regenerate'),
+            title: l10n.hostProgramLodgingRegenerate,
+            busy: runs(_LodgingStep.regenerate),
+            onTap: retry == null
+                ? press(_LodgingStep.regenerate, widget.onRegenerate)
+                : null,
+          ),
         ],
       ),
       CatchSection(

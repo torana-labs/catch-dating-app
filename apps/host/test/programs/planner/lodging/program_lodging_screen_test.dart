@@ -77,11 +77,12 @@ VoidCallback? _refresh(WidgetTester tester) => tester
     .onPressed;
 
 /// Presses a button, or a row that opens something, by its words.
-Future<void> _tapButton(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  await tester.ensureVisible(finder);
-  await pumpFeatureUi(tester);
-  await tester.tap(finder);
+Future<void> _tapButton(WidgetTester tester, String label) =>
+    _tapAt(tester, find.text(label));
+
+Future<void> _tapAt(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.tap(target);
   await pumpFeatureUi(tester);
 }
 
@@ -163,13 +164,13 @@ void main() {
     final repository = FakeLodgingRepository()
       ..transitionFailure = TimeoutException('Uncertain confirmation');
     await _pump(tester, repository);
-    await _tapButton(tester, 'Mark Hotel as confirmed');
+    await _tapAt(tester, _key('host-programme-lodging-confirm-hotel'));
     final first = Map.of(repository.commands.single);
     expect(first['action'], 'confirmHotel');
     expect(first['hotelId'], 'hotel');
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNull);
     repository.transitionFailure = null;
-    await _tapButton(tester, 'Mark Hotel as confirmed');
+    await _tapAt(tester, _key('host-programme-lodging-confirm-hotel'));
     expect(repository.commands.last, first);
     expect(tester.takeException(), isNull);
   });
@@ -185,13 +186,13 @@ void main() {
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
     expect(find.text('Confirmed'), findsOneWidget);
-    expect(find.text('Mark Hotel as confirmed'), findsNothing);
+    expect(_key('host-programme-lodging-confirm-hotel'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     workflow['approvedProposalId'] = List.filled(64, 'b').join();
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
     expect(find.text('Confirmed'), findsNothing);
-    expect(find.text('Mark Hotel as confirmed'), findsNothing);
+    expect(_key('host-programme-lodging-confirm-hotel'), findsNothing);
     expect(_button(tester, 'Approve this plan').onPressed, isNotNull);
     expect(find.text('Publish rooms to guests'), findsNothing);
   });
