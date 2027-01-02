@@ -116,9 +116,10 @@ module.exports = {
     await step("submitProgramHouseholdRsvp", "nobody", {token, messagingConsent: true, responses: guests.map((guestId) => ({guestId, functionId, rsvpStatus: "attending", partySize: 1, responseNote: null})),
       travel: [{guestId: guests[0], kind: "inbound", flightNumber: "XX123", scheduledArrivalAtMillis: now.getTime() + 2 * HOUR, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1}]});
     // One guest sends an ID, and guest relations accept it.
-    const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")}, {outside: true});
+    t.keepFiles(`programs/${programId}`);
+    const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")});
     const {programAssetPath} = t.lib("domain/programmes/programAssets.js");
-    const assetId = form?.assetId ?? `guestId_${"a".repeat(40)}`;
+    const {assetId} = form;
     upload(programAssetPath(programId, "guestId", assetId), {bytes: Buffer.from("a small picture"), contentType: "image/png", metadata: {"asset-id": assetId, "program-id": programId, "subject": householdId}});
     const sent = await step("submitProgramGuestId", "nobody", {token, guestId: guests[0], idKind: "passport", numberLast4: "12ab", frontAssetId: assetId, requestId: newId("sendid")});
     const {members} = await step("getProgramGuestIdStatus", "nobody", {token});
@@ -146,6 +147,12 @@ module.exports = {
       const done = await step("setProgramTravelReadiness", "stranger", {...on, legId, action: "markReady", expectedRevision: revision, clientOperationId: newId("ready"), observedAtMillis: now.getTime()});
       return {legId, revision: done.revision};
     };
+    // Two guests who ride together, until one of them doesn't.
+    const legFor = async (guestId) => (await step("upsertProgramTravelLeg", "owner", {...on, guestId, kind: "outbound", flightNumber: "XX321", scheduledArrivalAtMillis: ms(3), pickupPointId, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1, requiredCapabilities: [], dedicatedVehicle: false})).entityId;
+    const together = {...on, label: "The cousins", dedicatedVehicle: false};
+    const riders = [await legFor(guests[0]), await legFor(guests[1])];
+    const {entityId: partyId, revision: partyRevision} = await step("upsertProgramTravelParty", "owner", {...together, legIds: riders});
+    await step("upsertProgramTravelParty", "owner", {...together, partyId, expectedRevision: partyRevision, legIds: riders.slice(0, 1)});
     const send = async (leg, plateDisplay) => await step("dispatchProgramTrip", "stranger", {...on, pickupPointId, destinationHotelId: hotelId, vehicleClassId: "sedan", plateDisplay, vendorId, legIds: [leg.legId], expectedLegRevisions: [leg], clientOperationId: newId("dispatch")});
     const first = await send(await ready(guests[0]), "MP09 AB 1234");
     const second = await send(await ready(guests[1]), "MP09 AB 5678");
@@ -298,21 +305,27 @@ module.exports = {
     }
   },
   "an organizer sets up payouts with Razorpay after a slip in the bank details": async (t) => {
-    const {step, refuses, check, swap, without, db} = t;
+    const {step, refuses, check, swap, without, db, lostOne} = t;
     await without("organizerPaymentConnections");
     const asked = [];
     let bankRefuses = true;
     // Razorpay's own client, one step before the network.
     const API = require("razorpay/dist/api.js");
+    let account = null;
     const answer = (method) => async ({url, data}) => {
-      aboutToAnswer("api.razorpay.com");
       asked.push(`${method} ${url}`);
-      if (method === "post" && url === "/accounts") return {id: "acc_SampleStory0001", status: "created"};
+      const exists = account;
+      if (method === "post" && url === "/accounts") account ??= {id: "acc_SampleStory001", status: "created", notes: data.notes};
+      aboutToAnswer("api.razorpay.com");
+      if (method === "post" && url === "/accounts") {
+        if (exists) throw {statusCode: 400, error: {description: "Merchant email already exists for account - SampleStory001."}};
+        return account;
+      }
       if (url.endsWith("/stakeholders")) return method === "get" ? {items: asked.filter((entry) => entry === `post ${url}`).map(() => ({id: "sth_Sample0001"}))} : {id: "sth_Sample0001"};
       if (method === "post" && url.endsWith("/products")) return {id: "acc_prd_Sample0001", activation_status: "requested", requirements: []};
       if (method === "patch" && bankRefuses) throw {statusCode: 400, error: {description: "The IFSC code is wrong."}};
       if (url.includes("/products/")) return {id: "acc_prd_Sample0001", activation_status: "activated", requirements: []};
-      return {id: "acc_SampleStory0001", status: "activated"};
+      return {...account, status: "activated"};
     };
     for (const method of ["get", "post", "patch"]) swap(API.prototype, method, answer(method));
     const details = {...at, legalBusinessName: "Sample Evenings", businessType: "proprietorship", contactName: "Sample Owner", email: "owner@example.com", phone: "+919000000071", businessModel: "Weekly socials", businessPan: "AAAAA0000A",
@@ -322,7 +335,8 @@ module.exports = {
     bankRefuses = false;
     const made = await step("createRazorpayHostPaymentAccount", "owner", details);
     check(made.onboardingStatus === "complete", `the account is ${made.onboardingStatus}`);
-    for (const once of ["post /accounts", "post /accounts/acc_SampleStory0001/stakeholders", "post /accounts/acc_SampleStory0001/products"]) {
+    // Asked again for the same account or the same product, Razorpay has only the one.
+    for (const once of ["post /accounts/acc_SampleStory001/stakeholders", ...(lostOne() ? [] : ["post /accounts", "post /accounts/acc_SampleStory001/products"])]) {
       check(asked.filter((entry) => entry === once).length === 1, `trying again did "${once}" ${asked.filter((entry) => entry === once).length} times: ${asked.join(", ")}`);
     }
     const {connection} = await step("refreshRazorpayHostPaymentAccount", "owner", at);
@@ -331,20 +345,14 @@ module.exports = {
     check(docs.length === 1, `${docs.length} connections for one account`);
   },
   "an organizer sets up payouts with Stripe and comes back to finish": async (t) => {
-    const {step, check, provider, without, db} = t;
+    const {step, check, providers, without, db} = t;
     await without("organizerPaymentConnections");
-    const asked = [];
-    provider("api.stripe.com", ({url}) => {
-      const {pathname} = new URL(url);
-      asked.push(pathname);
-      if (pathname === "/v2/core/account_links") return {url: "https://connect.stripe.com/setup/sample"};
-      return {id: "acct_SampleStory0001", identity: {country: "us"}, defaults: {currency: "usd"}, requirements: {entries: []}};
-    });
+    const stripe = providers.openStripe();
     for (let visit = 0; visit < 2; visit += 1) {
       const {onboardingUrl} = await step("createStripeHostOnboardingLink", "owner", {...at, country: "us", defaultCurrency: "usd"});
       check(onboardingUrl === "https://connect.stripe.com/setup/sample", "there is no page to finish on");
     }
-    check(asked.filter((path) => path === "/v2/core/accounts").length === 1, `coming back made another account: ${asked.join(", ")}`);
+    check(stripe.accounts() === 1, `one organizer has ${stripe.accounts()} accounts`);
     await step("refreshStripeHostPaymentAccount", "owner", at);
     const {docs} = await db.collection("organizerPaymentConnections").get();
     check(docs.length === 1, `${docs.length} connections for one account`);

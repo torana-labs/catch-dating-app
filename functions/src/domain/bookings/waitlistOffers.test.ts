@@ -442,6 +442,32 @@ test("expireEventWaitlistOffersHandler expires stale offers", async () => {
   );
 });
 
+test("an offer that fails never keeps the next one waiting", async () => {
+  const stale = {status: "active", expiresAt: timestamp(-1)};
+  const h = harness({
+    "events/event-1": event(),
+    "users/runner-1": user(),
+    "users/runner-2": user(),
+    "eventWaitlistOffers/event-1_runner-1": offer({...stale, uid: "runner-1"}),
+    "eventWaitlistOffers/event-1_runner-2": offer({...stale, uid: "runner-2"}),
+  });
+  const transaction = h.firestore.runTransaction.bind(h.firestore);
+  let turns = 0;
+  h.firestore.runTransaction = ((work) => {
+    turns++;
+    if (turns === 1) return Promise.reject(new Error("not today"));
+    return transaction(work);
+  }) as typeof h.firestore.runTransaction;
+
+  const result = await expireEventWaitlistOffersHandler(h.deps);
+
+  assert.equal(result.expiredCount, 1);
+  assert.equal(h.firestore.get("eventWaitlistOffers/event-1_runner-1")
+    ?.status, "active");
+  assert.equal(h.firestore.get("eventWaitlistOffers/event-1_runner-2")
+    ?.status, "expired");
+});
+
 /** The event's ready seat ledger, built from its fixture's counters. */
 function seatLedgerFor(
   docs: Record<string, FakeData | undefined>,

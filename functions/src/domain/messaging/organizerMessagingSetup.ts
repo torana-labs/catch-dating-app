@@ -52,6 +52,7 @@ import {assertOutboundContentAllowed} from
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsWhatsappReader, callableWithSecrets} from
   "../../platform/callables/callable";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 export const metaWhatsappAppId = defineString("META_WHATSAPP_APP_ID", {
   default: "",
@@ -180,7 +181,7 @@ export async function completeOrganizerWhatsappConnectionHandler(
   await refreshTemplates({db, deps, connectionId, connection, accessToken})
     .catch((error: unknown) => {
       logger.warn("A new WhatsApp number's templates were not read yet.",
-        {connectionId, error});
+        {connectionId, error: errorFacts(error)});
     });
   return getSetupResponse(db, data.organizerId, connectionId);
 }
@@ -245,7 +246,7 @@ async function refreshStaleConnection(
     const accessToken = await requireConnectionToken(connection, deps);
     await refreshTemplates({db, deps, connectionId, connection, accessToken});
   } catch (error) {
-    logger.warn("A WhatsApp number was not refreshed.", {connectionId, error});
+    logger.warn("A WhatsApp number was not refreshed.", {connectionId, error: errorFacts(error)});
   }
 }
 
@@ -449,7 +450,7 @@ export async function disconnectOrganizerWhatsappConnectionHandler(
       if (wabaId) await deps.provider().unsubscribe({accessToken, wabaId});
     } catch (error) {
       logger.warn("A WhatsApp number was disconnected here only.",
-        {connectionId, error});
+        {connectionId, error: errorFacts(error)});
     }
     await deps.tokenStore.disable(secretVersionResource);
   }

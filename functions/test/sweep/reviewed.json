@@ -95,15 +95,19 @@
     "createPrivateEventSeries",
     "createPrivateEventSetup",
     "createPublicOrganizerReview",
+    "createRazorpayHostPaymentAccount",
     "createSalesDemoContinuation",
     "createStripeCheckoutSession",
+    "createStripeHostOnboardingLink",
     "decideAgentApproval",
     "decideAgentConnection",
     "decideOrganizerCommunityMembership",
     "decideSalesPartnerAssignment",
     "deleteEvent",
+    "deleteEventHostPhoto",
     "deleteOrganizerFormDraft",
     "dispatchProgramTrip",
+    "exploreSearch",
     "fetchEventSuccessWingmanCandidates",
     "finalizeOrganizerFormAsset",
     "generateEventSuccessPods",
@@ -152,6 +156,8 @@
     "manageEventOfferCheckout",
     "manageHostMembershipCheckout",
     "manageMyHostMembership",
+    "manageOrganizerFormPaymentConnection",
+    "manageOrganizerKhaltiConnection",
     "managePublicEventCheckout",
     "manageWalkthroughBooking",
     "markEventAttendeeAttendance",
@@ -160,6 +166,8 @@
     "openOrganizerManualSendTask",
     "overrideEventSuccessRotations",
     "pauseOrganizerMoment",
+    "placeDetails",
+    "placesAutocomplete",
     "prepareEventOfferHandoff",
     "prepareOrganizerFormPayment",
     "prepareSalesDemoContinuationForm",
@@ -236,6 +244,7 @@
     "updateSalesPartnerAssignment",
     "upsertOrganizerMoment",
     "upsertProgramRoomBlock",
+    "upsertProgramTravelParty",
     "validateOrganizerManualSendTaskLaunch",
     "voidProgramTrip",
     "withdrawEventMessage"
@@ -256,5 +265,203 @@
       "reason": "The record has no contract yet. Adding one also changes firestore.rules, which another change holds now; remove this entry with it."
     }
   ],
-  "unreached": {}
+  "unreached": {},
+  "jobFaults": [
+    {
+      "why": "eventParticipations: no contract describes this record",
+      "only": [
+        "onEventBookingMirroredToLegacy"
+      ],
+      "reason": "A copy for older guest apps, in their shape. It goes when they do."
+    },
+    {
+      "why": "Hidden failure: Analytics didn't answer",
+      "only": [
+        "onOrganizerGrowthBookingPaymentWritten",
+        "onOrganizerGrowthGuestPaymentWritten",
+        "onOrganizerGrowthOrganizerWritten",
+        "reconcileOrganizerGrowthDaily",
+        "rollupOrganizerInsightsDaily"
+      ],
+      "reason": "Nothing outside answers here. The fact is kept, and the nightly run sends it again."
+    },
+    {
+      "why": "Message intent scope or expiry mismatch",
+      "only": [
+        "onHostEventDeliveryViewMessageChanged",
+        "dispatchEventAttendees",
+        "dispatchEvents",
+        "onHostEventDeliveryViewGuestChanged"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "Current verified identity proof is unavailable",
+      "only": [
+        "onCrossPathsEventWritten",
+        "onCrossPathsParticipationWritten",
+        "onCrossPathsBlockCreated",
+        "expireCrossPathsPairHolds"
+      ],
+      "reason": "The sample guest holds a place without the phone check that comes before one."
+    },
+    {
+      "why": "hostEventCaseViews/caseId must match pattern",
+      "only": [
+        "dispatchEventAttendees",
+        "dispatchEvents",
+        "onHostEventCaseViewCaseChanged"
+      ],
+      "reason": "The sample record's id isn't made of its own facts, as the backend makes it."
+    },
+    {
+      "why": "Host event case view read an invalid source",
+      "only": [
+        "dispatchEventAttendees",
+        "dispatchEvents",
+        "onHostEventCaseViewCaseChanged"
+      ],
+      "reason": "The sample record's id isn't made of its own facts, as the backend makes it."
+    },
+    {
+      "why": "Invalid or inconsistent live assistance work",
+      "only": [
+        "onAssistanceRuntimeConfigChanged"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "Memberships are not available for this organizer yet",
+      "only": [
+        "reconcileHostMembershipCharges"
+      ],
+      "reason": "Paid memberships are switched off, so there is no account to move money with."
+    },
+    {
+      "why": "read an invalid source",
+      "only": [
+        "dispatchOrganizers"
+      ],
+      "reason": "The organizer is gone, and its events are still here for a moment."
+    },
+    {
+      "why": "hostDirectoryActivation",
+      "only": [
+        "dispatchOrganizers"
+      ],
+      "reason": "The sample counts aren't a count of the sample contacts. Refusing to go on is the point of this check."
+    },
+    {
+      "why": "Invalid stored RCS callback evidence",
+      "only": [
+        "onEventAssistanceRcsCallbackCreated"
+      ],
+      "reason": "The sample record's id isn't made of its own facts, as the backend makes it."
+    },
+    {
+      "why": "Seat adjacency belongs to table seating",
+      "only": [
+        "onEventSuccessPlanLiveControlUpdated"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "Event not found",
+      "only": [
+        "onEventSuccessPlanLiveControlUpdated"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "Inbox reconcile could not sync a document",
+      "only": [
+        "reconcileAdminInboxNightly"
+      ],
+      "reason": "The sample booking's time isn't a time. The rest of the inbox goes on."
+    },
+    {
+      "why": "Invalid time value",
+      "only": [
+        "onWalkthroughBookingWrittenSyncInbox"
+      ],
+      "reason": "The sample booking's time isn't a time."
+    },
+    {
+      "why": "duration is invalid",
+      "only": [
+        "dispatchEvents"
+      ],
+      "reason": "The event ends before it starts, which no way of saving one allows."
+    },
+    {
+      "why": "organizerAttention",
+      "only": [
+        "dispatchEvents"
+      ],
+      "reason": "An event has had its admission and pricing policy since the day it was made."
+    },
+    {
+      "why": "This event needs its admission and pricing policy",
+      "only": [
+        "dispatchEvents"
+      ],
+      "reason": "An event has had its admission and pricing policy since the day it was made."
+    },
+    {
+      "why": "These event settings couldn’t be read",
+      "only": [
+        "onHostEventSetupViewPreferencesChanged"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "guestEventStatuses",
+      "only": [
+        "dispatchGuestPayments"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "This guest’s check-in couldn’t be read",
+      "only": [
+        "onEventRuntimeParticipantWritten"
+      ],
+      "reason": "The sample record's id isn't made of its own facts, as the backend makes it."
+    },
+    {
+      "why": "Form payment webhook reconciliation is pending",
+      "only": [
+        "onOrganizerFormPaymentWebhook"
+      ],
+      "reason": "Asks to be started again on purpose, until the payment is settled."
+    },
+    {
+      "why": "Supply intake request busy",
+      "only": [
+        "onSupplyIntakeRequestCreated"
+      ],
+      "reason": "Asks to be started again on purpose, while another run has the request."
+    },
+    {
+      "why": "failed contract validation",
+      "only": [
+        "onSupplyIntakeListingApproved"
+      ],
+      "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
+    },
+    {
+      "why": "Native refund recovery cursor authority is invalid",
+      "only": [
+        "recoverNativeCancellationRefunds"
+      ],
+      "reason": "The sample bookmark belongs to another project, and refunds never cross projects."
+    },
+    {
+      "why": "Transactional message work needs retry",
+      "only": [
+        "retryTransactionalMessages"
+      ],
+      "reason": "The sample message isn't one the messaging module could have saved."
+    }
+  ]
 }

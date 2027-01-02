@@ -35,6 +35,8 @@ import {
   syncFollowerWhatsappLeg,
   verifiedPhonesFromAuth,
 } from "./organizerFollowerWhatsappLeg";
+import {errorFacts} from "../../platform/callables/errorFacts";
+import {eachRecord} from "../../platform/records/eachRecord";
 
 const pageSize = 100;
 const leaseDurationMs = 5 * 60 * 1000;
@@ -42,6 +44,9 @@ const receiptRetentionMs = 90 * 24 * 60 * 60 * 1000;
 
 /** Holds a delivery until morning, when the scheduler takes it up again. */
 const nightLease = "quiet-hours";
+/** Who holds an update that failed, until it is tried again. */
+const retryLease = "try-again";
+const longestRetryWaitMs = 6 * 60 * 60 * 1000;
 
 type OrganizerFollowerUser = NotificationPreferenceDocument &
   {city?: string | null};
@@ -228,7 +233,7 @@ async function dispatchOrganizerPostDeliveryPage(
         .collection("posts").doc(postId).get(),
     ]);
     if (!organizerSnap.exists || !postSnap.exists) {
-      throw new Error("organizer-post-missing");
+      return await endWithoutPost(operationRef, leaseOwner, deps);
     }
     const organizer = organizerSnap.data() as OrganizerDocument;
     const post = postSnap.data() as OrganizerPostDocument;
@@ -293,7 +298,7 @@ async function dispatchOrganizerPostDeliveryPage(
     logger.error("Organizer follower update delivery will retry", {
       postId,
       organizerId: claimed.organizerId,
-      error,
+      error: errorFacts(error),
     });
     return null;
   }
@@ -634,6 +639,33 @@ async function finishPage(params: {
   });
 }
 
+/** Nobody can be told about an update that was deleted, so it is over. */
+async function endWithoutPost(
+  operationRef: FirebaseFirestore.DocumentReference,
+  leaseOwner: string,
+  deps: OrganizerPostDeliveryDeps,
+): Promise<CreateOrganizerPostCallableResponse | null> {
+  return operationRef.firestore.runTransaction(async (tx) => {
+    const operation = (await tx.get(operationRef)).data() as
+      OrganizerPostDeliveryOperationDocument | undefined;
+    if (operation?.leaseOwner !== leaseOwner) return null;
+    const ended = {
+      status: "partial" as const,
+      leaseOwner: null,
+      leaseExpiresAt: null,
+      errorCodes: [...new Set([...operation.errorCodes,
+        "organizer-post-missing"])].slice(-20),
+      completedAt: deps.now(),
+    };
+    tx.update(operationRef, {...ended, updatedAt: deps.serverTimestamp()});
+    return operationResponse({...operation, ...ended}, false);
+  });
+}
+
+/**
+ * Puts a failed update aside for a while, longer after each try. Left waiting
+ * as it was, a few that always fail would fill every run and hold up the rest.
+ */
 async function releaseOperation(
   operationRef: FirebaseFirestore.DocumentReference,
   leaseOwner: string,
@@ -652,10 +684,12 @@ async function releaseOperation(
       .filter((code) => code !== "linked-event-not-public")
       .slice(suppressed ? -19 : -20);
     if (suppressed) errorCodes.push("linked-event-not-public");
+    const wait = Math.min(longestRetryWaitMs,
+      leaseDurationMs * 2 ** Math.min(operation.attemptCount - 1, 10));
     tx.update(operationRef, {
-      status: "pending",
-      leaseOwner: null,
-      leaseExpiresAt: null,
+      status: "processing",
+      leaseOwner: retryLease,
+      leaseExpiresAt: deps.timestampFromMillis(deps.now().toMillis() + wait),
       errorCodes,
       updatedAt: deps.serverTimestamp(),
     });
@@ -708,9 +742,8 @@ export async function dispatchPendingOrganizerFollowerUpdatesHandler(
     ...pending.docs.map((doc) => doc.id),
     ...expired.docs.map((doc) => doc.id),
   ])];
-  for (const id of postIds) {
-    await dispatchOrganizerPostDelivery(id, deps, 10);
-  }
+  await eachRecord("Updates to followers", postIds.map((id) => ({id})),
+    ({id}) => dispatchOrganizerPostDelivery(id, deps, 10));
   await sendDueNewEventNews(deps);
   // WhatsApp legs are sent by the campaign engine; mirror their counts.
   const sending = await db.collection("organizerPostDeliveryOperations")
@@ -718,7 +751,7 @@ export async function dispatchPendingOrganizerFollowerUpdatesHandler(
   for (const doc of sending.docs) {
     await syncFollowerWhatsappLeg(db, doc.id, deps.now()).catch((error) =>
       logger.error("Follower WhatsApp counts will resync", {
-        postId: doc.id, error}));
+        postId: doc.id, error: errorFacts(error)}));
   }
 }
 

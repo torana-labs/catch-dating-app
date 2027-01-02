@@ -29,6 +29,7 @@ import {
   type DirectoryPage,
   type OrganizerDirectory,
 } from "./organizerDirectoryModel";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 type Firestore = FirebaseFirestore.Firestore;
 
@@ -201,7 +202,7 @@ export async function rebuildCities(
     } catch (error) {
       summary.failed.push(market.slug);
       logger.error("City plans rebuild failed.",
-        {citySlug: market.slug, error});
+        {citySlug: market.slug, error: errorFacts(error)});
     }
   }
   return summary;

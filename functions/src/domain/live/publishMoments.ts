@@ -4,6 +4,7 @@ import {armDefaultThankYou} from "./eventSuccess/closeOut";
 import {createMomentIfAbsent} from "../messaging/moments/momentDefaults";
 import type {MomentDefinition} from "../messaging/moments/momentModel";
 import {eventStartReminder} from "../messaging/moments/momentTemplates";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 /** Which automatic messages the organizer's defaults ask new events to send
  * (`eventSetup.autoMessages`); both off when unset or not the saved shape.
@@ -65,7 +66,7 @@ export async function armDefaultMomentsOnPublish(params: {
     }
   } catch (error) {
     logger.warn("Default event messages were not armed on publish",
-      {eventId, error});
+      {eventId, error: errorFacts(error)});
   }
   return armed;
 }

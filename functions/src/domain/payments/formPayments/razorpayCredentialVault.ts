@@ -1,5 +1,7 @@
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import {SecretVersionReferenceGuard} from "../../../platform/services/secretVersionReference";
+import {OutsideServiceError} from
+  "../../../platform/callables/outsideService";
 import type {RazorpayMerchantToken} from "./razorpayFormProvider";
 
 export interface RazorpayCredentialBinding {
@@ -139,5 +141,6 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 
 function unavailable(): never {
-  throw new Error("Organizer payment credential unavailable.");
+  throw new OutsideServiceError("Organizer payment credential unavailable.",
+    "The organizer's payment connection");
 }

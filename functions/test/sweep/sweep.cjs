@@ -52,15 +52,16 @@ function prepareEnvironment(project) {
 function openStage({project = "demo-catch-sweep"} = {}) {
   prepareEnvironment(project);
   const seen = {written: new Set(), payloadContracts: new Set(), missing: [], unhandled: [],
-    read: new Map(), empty: [], ownSchemas: [], badAnswers: []};
+    read: new Map(), empty: [], ownSchemas: [], badAnswers: [], logged: []};
   // Work a call left running and nobody waits for: its failure would vanish.
   process.on("unhandledRejection", (error) => seen.unhandled.push(error));
   const chokePoints = require("./chokePoints.cjs");
   const {enforceIndexes} = require("./firestoreIndexes.cjs");
   chokePoints.watchPayloadChecks(seen, LIB);
   chokePoints.watchRateLimits(seen, LIB);
-  const quiet = require("firebase-functions/logger");
-  for (const level of ["debug", "log", "info", "warn", "error", "write"]) quiet[level] = () => {};
+  // Every way of logging ends at this one console. Keep the errors, print nothing.
+  const {UNPATCHED_CONSOLE} = require(path.join(path.dirname(require.resolve("firebase-functions/logger")), "common.js"));
+  for (const level of Object.keys(UNPATCHED_CONSOLE)) UNPATCHED_CONSOLE[level] = (line) => seen.logged.push(line);
   // A plain path, so CI sees that any change to a Function reaches this test.
   const entry = require("../../lib/index.js");
   chokePoints.install(seen);
@@ -160,7 +161,7 @@ function outcomeOf(error, noted) {
 }
 
 /** Asks a Function that serves web requests, and waits for its whole answer. */
-async function visit(page, {method, path: at, query = {}, headers = {}, body = {}}) {
+async function visit(page, {method, path: at, query = {}, headers = {}, body = {}, raw = null}) {
   const {EventEmitter} = require("node:events");
   const named = Object.fromEntries(Object.entries({"user-agent": "sweep", ...headers}).map(([name, value]) => [name.toLowerCase(), value]));
   const get = (name) => named[name.toLowerCase()];
@@ -175,15 +176,16 @@ async function visit(page, {method, path: at, query = {}, headers = {}, body = {
     const res = Object.assign(new EventEmitter(), {
       status: (status) => Object.assign(res, {statusCode: Object.assign(answer, {status}).status}),
       set: (name, value) => {
-        answer.headers[name.toLowerCase()] = value;
+        for (const [key, entry] of typeof name === "string" ? [[name, value]] : Object.entries(name)) answer.headers[key.toLowerCase()] = entry;
         return res;
       },
+      type: (value) => res.set("Content-Type", value),
       json: (value) => finish({body: structuredClone(value)}),
       send: (value) => finish({body: value}),
       end: () => finish({}),
       redirect: (status, location) => finish({status, location}),
     });
-    const req = {method, path: at, url: at, query, headers: named, header: get, get, body, protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
+    const req = {method, path: at, url: at, query, headers: named, header: get, get, body: raw === null ? body : JSON.parse(raw), rawBody: Buffer.from(raw ?? JSON.stringify(body)), protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
     Promise.resolve(page(req, res)).catch(reject);
   });
 }
@@ -231,7 +233,8 @@ function makeCaller({seen, callables, entry, db}, world, contracts) {
         if (!snap.exists) continue;
         if (snap.createTime.toMillis() >= began) made.push(snap.ref.path);
         const value = written(snap.data());
-        const options = contractsAt(contracts, snap.ref.path);
+        // A copy with less in it, for a host who may see less, keeps the record's own shape.
+        const options = contractsAt(contracts, snap.ref.path.replace(/^hostReducedCopies\/[^/]+\//u, ""));
         if (!options.length) invalid.push(`${snap.ref.path.split("/")[0]}: no contract describes this record`);
         else {
           const wrong = options.map(({schema}) => failures(schema, value));
@@ -255,6 +258,8 @@ function makeCaller({seen, callables, entry, db}, world, contracts) {
   const call = (name, person, payload, options) => watched(() => callables[name].run(requestFrom(person, structuredClone(payload))), options);
   // The same watch over a Function that serves web requests instead.
   call.page = (name, request, options) => watched(() => visit(entry[name], structuredClone(request)), options);
+  // And over a Function nobody calls, such as one on a timer.
+  call.work = watched;
   return call;
 }
 

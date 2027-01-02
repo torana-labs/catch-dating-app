@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const {OutsideWorldError, aboutToAnswer, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost} = require("./outsideCalls.cjs");
+const {OutsideWorldError, aboutToAnswer, answerFor, askStandIn, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost, standIns} = require("./outsideCalls.cjs");
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -57,5 +57,20 @@ test("one answer is lost, the one asked for, and later ones arrive", async () =>
     assert.deepEqual([lost.host, outside], ["two.example.com", ["two.example.com"]]);
   } finally {
     keepAnswers();
+  }
+});
+
+test("a service whose answer is lost has still done what it was asked", async () => {
+  let done = 0;
+  answerFor("one.example.com", () => ({done: done += 1}));
+  loseAnswer(0);
+  try {
+    await followCall(async () => {
+      await assert.rejects(askStandIn("one.example.com", "https://one.example.com/"), OutsideWorldError);
+      assert.deepEqual(await (await askStandIn("one.example.com", "https://one.example.com/")).json(), {done: 2});
+    });
+  } finally {
+    keepAnswers();
+    standIns.clear();
   }
 });

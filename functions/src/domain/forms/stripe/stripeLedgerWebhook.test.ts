@@ -195,7 +195,7 @@ function noStripe(): StripeClient {
   };
   return {createConnectedAccount: fail, retrieveConnectedAccount: fail,
     createAccountLink: fail, createCheckoutSession: fail,
-    retrieveCheckoutSession: fail, createRefund: fail};
+    retrieveCheckoutSession: fail};
 }
 
 type Row = Record<string, unknown>;
