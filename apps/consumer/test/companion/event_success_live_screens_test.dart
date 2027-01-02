@@ -18,6 +18,7 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/theme/app_theme.dart';

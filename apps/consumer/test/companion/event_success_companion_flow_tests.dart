@@ -323,6 +323,65 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text('The host is leading this part'), findsOneWidget);
   });
 
+  testWidgets('a typed note stays when the host moves on or a notice comes', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 2400);
+    addTearDown(tester.view.reset);
+    final event = EventSuccessCompanionFixtures.socialEvent;
+    final plan = EventSuccessCompanionFixtures.basePlan;
+    Future<void> show({required int step, bool late = false}) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: EventSuccessCompanionScreen(
+              onSaveCompatibilityAnswers: (_) async {},
+              event: event,
+              plan: plan.copyWith(activeStepIndex: step),
+              userProfile: EventSuccessCompanionFixtures.viewer,
+              participation:
+                  EventSuccessCompanionFixtures.attendedParticipation(
+                    event: event,
+                  ),
+              lateArrivalResolution: late
+                  ? const EventSuccessLateArrivalResolution(
+                      status:
+                          EventSuccessLateArrivalStatus.insertedIntoOpenPair,
+                      targetRoundIndex: 9,
+                      assignmentDraftRevision: 1,
+                      reason: 'You join from the next round.',
+                    )
+                  : null,
+              wingmanRequestCandidates: const [],
+              now: event.endTime,
+            ),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+    }
+
+    await show(step: 3);
+    final note = find.descendant(
+      of: find.byType(EventSuccessFeedbackForm),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(note, 'The coffee stop was lovely');
+    for (final (step, late) in [(4, false), (4, true), (4, false)]) {
+      await show(step: step, late: late);
+      expect(
+        find.text('You join from the next round.'),
+        findsNWidgets(late ? 1 : 0),
+      );
+      expect(
+        tester.widget<EditableText>(note).controller.text,
+        'The coffee stop was lovely',
+      );
+    }
+  });
+
   testWidgets('the reveal counts down by the clock and then shows', (
     tester,
   ) async {

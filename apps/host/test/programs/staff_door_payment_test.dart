@@ -44,12 +44,8 @@ class _Payments extends Fake implements DoorPaymentRepository {
   }
 }
 
-/// The door, with the Shahs as [shah] has them. With [open] everyone is invited
-/// and the Shahs never answered.
-ProgramDoorView _view(
-  ProgramFunctionAttendanceStatus? shah, {
-  bool open = false,
-}) {
+/// The door, with the Shahs as [shah] has them.
+ProgramDoorView _view(ProgramFunctionAttendanceStatus? shah) {
   final view = staffDoorView();
   return ProgramDoorView(
     programId: view.programId,
@@ -57,32 +53,11 @@ ProgramDoorView _view(
     functionId: view.functionId,
     serverTime: view.serverTime,
     accessExpiresAt: view.accessExpiresAt,
-    function: !open
-        ? view.function
-        : ProgramDoorFunction(
-            name: view.function.name,
-            venueName: view.function.venueName,
-            invitationMode: ProgramFunctionInvitationMode.allGuests,
-            status: view.function.status,
-            checkInEnabled: true,
-            startsAt: view.function.startsAt,
-            endsAt: view.function.endsAt,
-            expectedCount: view.function.expectedCount,
-            checkedInCount: view.function.checkedInCount,
-          ),
+    function: view.function,
     counts: view.counts,
     guests: [
       for (final guest in view.guests)
-        if (guest.guestId == 'shah' && open)
-          ProgramDoorGuest(
-            guestId: guest.guestId,
-            displayName: guest.displayName,
-            invited: true,
-            rsvpStatus: ProgramRsvpStatus.pending,
-            attendanceStatus: ProgramFunctionAttendanceStatus.expected,
-          )
-        else
-          guest.guestId == 'shah' && shah != null ? guest.at(shah) : guest,
+        guest.guestId == 'shah' && shah != null ? guest.at(shah) : guest,
     ],
     journal: view.journal,
   );
@@ -93,7 +68,6 @@ Future<_Payments> _pump(
   required String market,
   ProgramFunctionAttendanceStatus? shah,
   List<ProgramOperationOutboxEntry> refused = const [],
-  bool open = false,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -116,7 +90,7 @@ Future<_Payments> _pump(
           staffSangeetId,
         ).overrideWithValue(
           AsyncData((
-            value: _view(shah, open: open),
+            value: _view(shah),
             snapshotAt: null,
             snapshotExpiresAt: null,
           )),

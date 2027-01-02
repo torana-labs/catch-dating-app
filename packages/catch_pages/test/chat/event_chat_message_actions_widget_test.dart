@@ -23,7 +23,7 @@ import 'event_chat_message_actions_controller_test.dart' show messagePage;
 import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
 
 class SafetyFixture extends RoomFixtureController {
-  SafetyFixture({this.manage = true});
+  SafetyFixture({this.manage = true, this.goesFirst = false});
 
   /// A host (true) or a member of the room.
   final bool manage;
@@ -59,7 +59,7 @@ class SafetyFixture extends RoomFixtureController {
   }
 
   /// The sender takes the message back while the reason is chosen.
-  bool goesFirst = false;
+  final bool goesFirst;
   final foreground = <bool>[];
   @override
   void setForeground(bool value) => foreground.add(value);
@@ -114,12 +114,13 @@ Future<SafetyFixture> pumpSafety(
   bool dark = false,
   double scale = 1,
   bool manage = true,
+  bool goesFirst = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final fixture = SafetyFixture(manage: manage);
+  final fixture = SafetyFixture(manage: manage, goesFirst: goesFirst);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -189,8 +190,7 @@ void main() {
     }
   }
   testWidgets('a report that came too late says so', (tester) async {
-    final fixture = await pumpSafety(tester)
-      ..goesFirst = true;
+    final fixture = await pumpSafety(tester, goesFirst: true);
     await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Report message'));

@@ -157,16 +157,16 @@ class _EventSuccessCompanionScreenState
     );
     final momentContents = <Widget>[];
 
-    void addMomentContent(Widget content, {String? momentKey}) {
-      momentContents.add(
-        momentKey == null
-            ? content
-            : CompanionStageTransitionViewport(
-                momentKey: momentKey,
-                child: content,
-              ),
-      );
-    }
+    // Each card keeps its place by name, whatever comes or goes above it. One
+    // that holds what the guest types stays as it is when the host moves on.
+    void addMomentContent(Widget content, String card, {bool form = false}) =>
+        momentContents.add(
+          CompanionStageTransitionViewport(
+            key: ValueKey<String>('companion-card-$card'),
+            momentKey: form ? card : screenState.transitionKey(card),
+            child: content,
+          ),
+        );
 
     final lateArrivalResolution = widget.lateArrivalResolution;
     if (lateArrivalResolution != null &&
@@ -180,7 +180,7 @@ class _EventSuccessCompanionScreenState
               .eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival,
           body: lateArrivalResolution.reason,
         ),
-        momentKey: screenState.transitionKey('late-arrival'),
+        'late-arrival',
       );
     }
 
@@ -194,11 +194,7 @@ class _EventSuccessCompanionScreenState
           onSkip: widget.onSkipArrivalMission,
           onPlayCompleteEffect: _playCompleteGuideEffect,
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyFirstHello,
-        ),
+        'first-hello',
       );
     }
     if (attendeeMoment.showCompatibilityQuestionnaire) {
@@ -210,7 +206,8 @@ class _EventSuccessCompanionScreenState
           actionState: compatibilityActionState,
           onSaveAnswers: widget.onSaveCompatibilityAnswers,
         ),
-        momentKey: 'questionnaire',
+        'questionnaire',
+        form: true,
       );
     }
     final skippable =
@@ -226,11 +223,7 @@ class _EventSuccessCompanionScreenState
           onPressed: () =>
               setState(() => _skippedMomentKey = screenState.effectKey),
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPrompt,
-        ),
+        'prompt',
       );
     }
     // A live step has no card: the spotlight already carries its stage, title
@@ -256,15 +249,7 @@ class _EventSuccessCompanionScreenState
               error: widget.microPodsOptOutError,
               onChanged: widget.onSetMicroPodsIncluded ?? _noopIncludeChange,
             ),
-      momentKey: screenState.transitionKey(
-        rotations
-            ? context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyRotationSchedule
-            : context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyMicroPod,
-      ),
+      rotations ? 'rotations' : 'group',
     );
 
     void addRoomMap(EventSuccessAssignment? assignment, String key) {
@@ -284,7 +269,7 @@ class _EventSuccessCompanionScreenState
             ),
           ],
         ),
-        momentKey: screenState.transitionKey(key),
+        key,
       );
     }
 
@@ -331,11 +316,7 @@ class _EventSuccessCompanionScreenState
           now: referenceNow,
           clock: widget.clock,
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveReveal,
-        ),
+        'reveal',
       );
       addRoomMap(assignment, 'reveal-room-map');
       if (!standings) addIncludeMe(rotations: rotations);
@@ -351,7 +332,8 @@ class _EventSuccessCompanionScreenState
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
           onWithdrawRequest: widget.onWithdrawWingmanRequest ?? _noopFuture,
         ),
-        momentKey: 'wingman',
+        'wingman',
+        form: true,
       );
     }
     if (attendeeMoment.showFeedback) {
@@ -363,7 +345,8 @@ class _EventSuccessCompanionScreenState
           actionState: feedbackActionState,
           onSubmitFeedback: widget.onSubmitFeedback ?? _noopSubmitFeedback,
         ),
-        momentKey: 'feedback',
+        'feedback',
+        form: true,
       );
     }
     if (attendeeMoment.showPostEventOpeners) {
@@ -380,11 +363,7 @@ class _EventSuccessCompanionScreenState
             l10n: context.l10n,
           ),
         ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPostOpeners,
-        ),
+        'openers',
       );
     }
     // The guest's matches or stage turn, for an event that runs on them. They

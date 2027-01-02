@@ -8,6 +8,8 @@ void main() {
       ('Hi', ''),
       ('Hi there', 'there'),
       ('Hi\nthere', 'there'),
+      ('Hi, there', 'there'),
+      ('Hi!', ''),
       ('Hiking?', 'Hiking?'),
       ('See you', 'See you'),
     ]) {
