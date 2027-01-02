@@ -11,14 +11,14 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// How long before everyone else members can book, in minutes.
+/// How long before everyone else members can book, in hours.
 final _earlyAccess = [
   for (final hours in [1, 2, 6, 12, 24, 48, 72, 168])
     if (hours <=
         CatchContractConstraints
             .manageEventMembershipRulesCallablePayloadEarlyAccessHours
             .maximum!)
-      hours * Duration.minutesPerHour,
+      hours,
 ];
 
 /// Event editor rules for paid members: per-plan member price (100% off is
@@ -37,15 +37,8 @@ class HostedEventMembershipRulesSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostEventMembershipRules>(
       value: ref.watch(provider),
       onRetry: retryRules,
-      loadingBuilder: (_) => CatchSection(
-        title: l10n.hostMembershipsEventRulesTitle,
-        more: CatchSectionMore(
-          label: l10n.hostEventsStillLoading,
-          status: CatchButtonStatus.loading,
-          onPressed: () {},
-        ),
-        children: const [],
-      ),
+      // Most organizers have no plans, and then nothing stands here.
+      loadingBuilder: (_) => const SizedBox.shrink(),
       errorBuilder: (_, error, _, _) => CatchSection(
         title: l10n.hostMembershipsEventRulesTitle,
         more: CatchSectionMore(
@@ -162,7 +155,7 @@ class _HostedEventMembershipRulesEditorState
                     () => _percentOff[plan.planId] = percent?.toInt(),
                   ),
                 ),
-              CatchDurationField(
+              CatchChoiceField<int>(
                 key: const ValueKey('membership-rules-early-access'),
                 label: l10n.hostMembershipsEventRulesEarlyAccess,
                 help: !_givesEarlyAccess
@@ -174,17 +167,22 @@ class _HostedEventMembershipRulesEditorState
                         time: EventFormatters.time(opensAt),
                       ),
                 optional: true,
-                minutes: switch (_earlyAccessHours) {
-                  null => null,
-                  final hours => hours * Duration.minutesPerHour,
-                },
-                steps: _earlyAccess,
+                ordered: true,
+                value: _earlyAccessHours,
+                options: [
+                  for (final hours in {
+                    ..._earlyAccess,
+                    ?_earlyAccessHours,
+                  }.toList()..sort())
+                    CatchSelectionMenuItem(
+                      value: hours,
+                      label: CatchCopyScope.of(
+                        context,
+                      ).duration(hours * Duration.minutesPerHour),
+                    ),
+                ],
                 onChanged: _givesEarlyAccess
-                    ? (minutes) => setState(
-                        () => _earlyAccessHours = minutes == null
-                            ? null
-                            : minutes ~/ Duration.minutesPerHour,
-                      )
+                    ? (hours) => setState(() => _earlyAccessHours = hours)
                     : null,
               ),
             ],

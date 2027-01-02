@@ -15,8 +15,11 @@ import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Consumer "My memberships": every paid membership, its savings, the
@@ -48,6 +51,16 @@ class MyMembershipsScreen extends ConsumerWidget {
                       icon: CatchIcons.locked,
                       title: l10n.membershipsSignInTitle,
                       message: l10n.membershipsSignInBody,
+                      actions: [
+                        CatchButton(
+                          label: l10n.sharedActionSignIn,
+                          onPressed: () => context.go(
+                            signInLocation(
+                              from: Routes.myMembershipsScreen.path,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -219,6 +232,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
                     : null,
               ),
         onRenewal: _onRenewal,
+        onFindEvents: () => context.go(Routes.exploreScreen.path),
         onAction: (membership, action) async {
           if (!await _confirm(context, membership, action)) return;
           if (!mounted) return;
@@ -275,6 +289,7 @@ class MyMembershipsList extends StatelessWidget {
     this.failedId,
     this.renewal,
     this.onRenewal,
+    this.onFindEvents,
   });
 
   /// While there is nothing to act on: still loading, or signed out.
@@ -285,7 +300,8 @@ class MyMembershipsList extends StatelessWidget {
       error = null,
       failedId = null,
       renewal = null,
-      onRenewal = null;
+      onRenewal = null,
+      onFindEvents = null;
 
   final CatchData<MyMembershipsState> data;
   final DateTime now;
@@ -307,6 +323,9 @@ class MyMembershipsList extends StatelessWidget {
   final void Function(HostMembership membership, MembershipRenewalStep step)?
   onRenewal;
 
+  /// Where a member without memberships goes next.
+  final VoidCallback? onFindEvents;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -317,16 +336,28 @@ class MyMembershipsList extends StatelessWidget {
             icon: CatchIcons.membership,
             title: l10n.membershipsEmptyTitle,
             message: l10n.membershipsEmptyBody,
+            actions: [
+              if (onFindEvents case final onFindEvents?)
+                CatchButton(
+                  label: l10n.sharedActionFindEvents,
+                  onPressed: onFindEvents,
+                ),
+            ],
           ),
         ),
         final data => data,
       },
       sample: MyMembershipsState.sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) => [
         // Opened again, or the membership is gone: nobody knows whose it was.
         if (error case final error?
             when !state.rows.any((row) => row.membership.id == failedId))
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.membershipsUpdateFailed,
+            context: AppErrorContext.payments,
+          ),
         CatchMetricSection(
           key: const ValueKey('host-membership-total-saved'),
           children: [

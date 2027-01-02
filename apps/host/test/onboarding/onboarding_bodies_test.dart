@@ -138,14 +138,24 @@ void main() {
   });
 
   group('getting paid', () {
-    Future<void> pump(WidgetTester tester, HostSetupPayoutStatus status) =>
-        pumpOnboardingBody(
-          tester,
-          HostSetupPaymentsBody(
-            status: status,
-            providerLabel: CatalogPaymentProvider.razorpay.label,
-          ),
-        );
+    Future<void> pump(
+      WidgetTester tester,
+      HostSetupPayoutStatus status, {
+      bool salesFee = true,
+    }) => pumpOnboardingBody(
+      tester,
+      HostSetupPaymentsBody(
+        status: status,
+        providerLabel: CatalogPaymentProvider.razorpay.label,
+        salesFee: salesFee,
+      ),
+    );
+
+    testWidgets('names no costs where sales carry no fee', (tester) async {
+      await pump(tester, HostSetupPayoutStatus.connectLater, salesFee: false);
+      expect(find.text('What ${Brand.name} costs'), findsNothing);
+      expect(find.textContaining('₹'), findsNothing);
+    });
 
     testWidgets('says where the connection stands, and always the costs', (
       tester,
@@ -215,7 +225,7 @@ void main() {
       );
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Put the link in your Instagram bio'), findsOneWidget);
-      expect(find.text('Rehearse an event'), findsOneWidget);
+      expect(find.text('Start a practice run'), findsOneWidget);
     });
   });
 }

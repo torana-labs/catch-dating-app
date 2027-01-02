@@ -103,5 +103,6 @@ export function staffTimestampMillis(value: unknown): number {
 
 function invalidStaff(): HttpsError {
   return new HttpsError("failed-precondition",
-    "Event staff access is invalid.");
+    "Your access to this event couldn’t be read. Ask the organizer to add " +
+      "you again.");
 }

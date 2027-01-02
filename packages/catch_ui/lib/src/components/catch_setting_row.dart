@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:flutter/widgets.dart';
 
 /// One thing that is on or off, as a row and its switch. Tapping anywhere on
@@ -53,7 +54,13 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
       titleMaxLines: 12,
       meta: support,
       semanticLabel: semanticLabel,
-      onTap: onChanged == null ? null : () => onChanged(!value!),
+      // The whole row is the switch, so it ticks as the switch does.
+      onTap: onChanged == null
+          ? null
+          : () {
+              catchSelectionHaptic();
+              onChanged(!value!);
+            },
       end: CatchRowEnd.control(
         CatchToggleInput(
           value: value,

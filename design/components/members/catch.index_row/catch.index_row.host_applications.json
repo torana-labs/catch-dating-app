@@ -21,6 +21,6 @@
     "comparedWith": [
       "catch.index_row"
     ],
-    "reason": "Binds the application reviews on Today to the system row. CatchIndexRow owns the row anatomy, density and tap target; this member adds no layout or painting of its own."
+    "reason": "Binds the application reviews on Today to the system row. CatchIndexRow owns the row anatomy and tap target; this member adds no layout or painting of its own."
   }
 }

@@ -60,6 +60,24 @@ void main() {
     expect(_unitText('zone', '0 of 4'), findsOneWidget);
   });
 
+  testWidgets('only the guest who stands out has a badge', (tester) async {
+    Future<void> show(List<EventSuccessAssignment> assignments) => _pumpMap(
+      tester,
+      assignments: assignments,
+      onPreview: (_) async => const [],
+      onReassign: (_, _, _) async {},
+    );
+    // Before the host confirms anyone, nobody stands out.
+    await show([_assignment()]);
+    expect(find.text('Not confirmed'), findsNothing);
+    await show([
+      _assignment(confirmedLayoutUnitId: 'round'),
+      _assignment(uid: 'user-2'),
+    ]);
+    expect(find.text('Not confirmed'), findsOneWidget);
+    expect(find.text('Confirmed'), findsNothing);
+  });
+
   testWidgets('tap placement exposes every outcome without precision drag', (
     tester,
   ) async {
@@ -327,21 +345,23 @@ const _layout = EventSuccessLayout(
   ],
 );
 
-EventSuccessAssignment _assignment({String? confirmedLayoutUnitId}) =>
-    EventSuccessAssignment(
-      id: 'event-1_micro_pods_user-1',
-      eventId: 'event-1',
-      organizerId: 'club-1',
-      uid: 'user-1',
-      moduleId: 'micro_pods',
-      label: 'Pod A',
-      displayTitle: 'Guest one',
-      peerUids: const [],
-      unitKind: 'pods',
-      unitIndex: 0,
-      layoutUnitId: 'round',
-      confirmedLayoutUnitId: confirmedLayoutUnitId,
-      source: 'server_v1',
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-    );
+EventSuccessAssignment _assignment({
+  String? confirmedLayoutUnitId,
+  String uid = 'user-1',
+}) => EventSuccessAssignment(
+  id: 'event-1_micro_pods_$uid',
+  eventId: 'event-1',
+  organizerId: 'club-1',
+  uid: uid,
+  moduleId: 'micro_pods',
+  label: 'Pod A',
+  displayTitle: 'Guest one',
+  peerUids: const [],
+  unitKind: 'pods',
+  unitIndex: 0,
+  layoutUnitId: 'round',
+  confirmedLayoutUnitId: confirmedLayoutUnitId,
+  source: 'server_v1',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);

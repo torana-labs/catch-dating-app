@@ -1034,6 +1034,11 @@ the old way is right: those are not counted. A way no screen uses any more
 leaves the list for the `catch_replaced_pieces_rule` lint, which says it while
 coding.
 
+`dart run tool/design/check_kit_rules.dart` lists where the kit breaks its own
+rules: a colour or a size written as a number, a constructor with more than 20
+options, and an option no app passes. With `--check` each has a limit in
+`tool/design/kit_rules.json`, which only goes down.
+
 ## Marketing App Screenshot Context
 
 Marketing app screenshots are tracked by `tool/marketing/capture_manifest.json`.

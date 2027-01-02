@@ -235,10 +235,9 @@ void main() {
       id: 'event-2',
       startTime: target.startTime.add(const Duration(minutes: 30)),
     );
-    expect(
-      compose(target, scheduled: [other]).restriction,
-      EventViewerRestriction.scheduleConflict,
-    );
+    final clash = compose(target, scheduled: [other]);
+    expect(clash.restriction, EventViewerRestriction.scheduleConflict);
+    expect(clash.conflict?.eventId, 'event-2');
     final later = buildEvent(id: 'event-3', startTime: target.endTime);
     expect(compose(target, scheduled: [later]).allowed, isTrue);
   });

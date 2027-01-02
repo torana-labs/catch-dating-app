@@ -4,7 +4,7 @@
   "version": 1,
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
-    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
     "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchShareCardSheet", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},
@@ -54,10 +54,18 @@
   },
   "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
   "header": {
-    "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead.",
+    "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead. expected lists the captures of a message that stands where no page is, with the reason.",
     "topBar": "CatchTopBar",
     "page": "CatchScreen",
-    "sheetTitle": "CatchSheetHeader"
+    "sheetTitle": "CatchSheetHeader",
+    "expected": {
+      "event_team_link_error": "A link opens with no page behind it. The message itself says where to go on.",
+      "event_team_link_loading": "A link opens with no page behind it, and goes on to the event's page.",
+      "event_team_link_not_found": "A link opens with no page behind it. The message itself says where to go on.",
+      "host_startup_loading": "The app is still starting: there is no page yet.",
+      "host_startup_route_loading": "The app is still starting: there is no page yet.",
+      "payment_return_error": "The payment page's own address opens with no page behind it. The message itself says where to go on."
+    }
   },
   "brandFont": {
     "comment": "Host speaks in the platform font (owner decision, 22 Dec 2026). The brand display font appears only on screens whose top bar kind is listed in allowedBars, or inside a piece listed in allowedOwners (previews of what guests see).",
@@ -66,7 +74,7 @@
     "allowedBars": ["moment"],
     "allowedOwners": []
   },
-  "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28, "wideFrom": 600, "wideGap": 40, "group": "CatchStack", "groupGap": 12, "tolerance": 1},
+  "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "box": "CatchSurface", "boxPadding": 16, "gap": 28, "wideFrom": 600, "wideGap": 40, "group": "CatchStack", "groupGap": 12, "tolerance": 1},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
   "looseRow": {
     "comment": "Every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
@@ -109,6 +117,7 @@
       "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
       "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
       "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_event_report_photos_phone": "One photo didn't upload, beside one that is on its way: the picture shows both rows.",
       "host_work_event_cancelled": "The screen says the event was cancelled with the error state.",
       "host_organizer_tab_to_do": "Everything on the tab needs attention, the numbers too."
     }
@@ -120,7 +129,7 @@
   },
   "rowLook": {
     "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that brings more of it or adds to it, once it has closingRowAfter other rows.",
-    "rows": ["CatchIndexRow", "CatchField"],
+    "rows": ["CatchIndexRow"],
     "lists": ["CatchRowLinesLayout"],
     "boxed": ["CatchFieldBoxLayout"],
     "startTolerance": 2,
@@ -132,7 +141,7 @@
     "pieces": ["CatchPageTabBar"],
     "chip": "CatchChip",
     "section": "CatchSection",
-    "fields": ["CatchField", "CatchFieldDrawer", "CatchFieldLanes", "CatchChoiceInput"],
+    "fields": ["CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"],
     "labels": ["labelAction"],
     "labelGap": 16,
     "content": ["CatchIndexRow", "CatchEventCard"]
@@ -151,7 +160,7 @@
     "tags": {"pieces": ["CatchBadge"], "inside": ["CatchEventCard"]}
   },
   "controlSize": [
-    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow", "CatchField"]}
+    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow"]}
   ],
   "ranking": {
     "screen": [

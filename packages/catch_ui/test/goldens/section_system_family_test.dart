@@ -3,6 +3,8 @@ library;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,17 +39,15 @@ class _Sections extends StatelessWidget {
                 title: '2 people want in',
                 subtitle: 'Ishaan and Zoya asked to join tonight',
                 marker: CatchIndexRowTone.warning,
-                density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(label: 'Review', onPressed: () {}),
+                end: CatchRowEndAction(label: 'Review', onPressed: () {}),
               ),
               CatchIndexRow(
                 title: 'A place opened up',
                 subtitle: 'Offer it to Nikhil, first on the waitlist',
                 marker: CatchIndexRowTone.info,
-                density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(label: 'Offer', onPressed: () {}),
+                end: CatchRowEndAction(label: 'Offer', onPressed: () {}),
               ),
             ],
           ),
@@ -69,7 +69,6 @@ class _Sections extends StatelessWidget {
                   date: '7',
                   format: CatchFormat.courts,
                 ),
-                density: CatchIndexRowSize.regular,
                 onTap: () {},
                 end: const CatchRowEnd.value('7 left'),
               ),

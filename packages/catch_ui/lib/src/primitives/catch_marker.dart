@@ -1,16 +1,13 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_row_part.dart';
-import 'package:catch_ui/src/primitives/catch_text.dart';
-import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// dot: a status or a format. ring: a step not reached. check: a step done.
-/// number: a numbered step. `@catch/web-ui` names the same four as `kind`.
-enum CatchMarkerVariant { dot, ring, check, number }
+/// dot: a status or a format. ring: a step not reached. `@catch/web-ui` names
+/// them as `kind`, with a check and a number that only web pages draw.
+enum CatchMarkerVariant { dot, ring }
 
-/// A dot's or ring's diameter: 8, 10 or 12. Checks and numbers are 20.
+/// Its diameter: 8, 10 or 12.
 enum CatchMarkerSize {
   sm(CatchSpacing.s2),
   md(CatchSpacing.micro10),
@@ -25,7 +22,7 @@ enum CatchMarkerSize {
 /// nearest root's, then run.
 enum CatchMarkerTone { ink, muted, success, warning, danger, format }
 
-/// Dots, rings, checks and numbers: status lights, plan steps, legend keys.
+/// Dots and rings: status lights, plan steps, legend keys.
 ///
 /// The system Marker. It is decorative: the row or legend beside it carries
 /// the meaning, so it excludes itself from semantics. A [live] marker pulses
@@ -39,33 +36,13 @@ class CatchMarker extends StatefulWidget with CatchRowLead {
     this.tone = CatchMarkerTone.ink,
     this.format,
     this.live = false,
-  }) : assert(
-         variant != CatchMarkerVariant.number,
-         'CatchMarker.number draws a number.',
-       ),
-       value = null;
-
-  /// A numbered step, such as the editor's step rail.
-  const CatchMarker.number(
-    int this.value, {
-    super.key,
-    this.tone = CatchMarkerTone.ink,
-  }) : variant = CatchMarkerVariant.number,
-       format = null,
-       size = CatchMarkerSize.md,
-       live = false;
+  });
 
   final CatchMarkerVariant variant;
   final CatchMarkerSize size;
   final CatchMarkerTone tone;
   final CatchFormat? format;
   final bool live;
-
-  /// The number a [CatchMarker.number] shows.
-  final int? value;
-
-  /// The extent of a check or a number.
-  static const double badgeExtent = CatchSpacing.s5;
 
   /// How far the live pulse spreads beyond the dot.
   static const double _pulseSpread = CatchComponentLayout.markerPulseSpread;
@@ -140,32 +117,8 @@ class _CatchMarkerState extends State<CatchMarker>
       tone: widget.tone,
       format: widget.format,
     );
-    final badge =
-        widget.variant == CatchMarkerVariant.check ||
-        widget.variant == CatchMarkerVariant.number;
-    final extent = badge ? CatchMarker.badgeExtent : widget.size.extent;
-    final onMarker =
-        ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-        ? CatchTokens.editorialWhite
-        : CatchTokens.editorialBlack;
-    final Widget? glyph = switch (widget.variant) {
-      CatchMarkerVariant.check => Icon(
-        CatchIcons.check,
-        size: CatchIconSize.xs,
-        color: onMarker,
-      ),
-      CatchMarkerVariant.number => DefaultTextStyle.merge(
-        style: TextStyle(color: onMarker),
-        child: CatchText(
-          '${widget.value}',
-          variant: CatchTextVariant.labelBadge,
-          numeric: true,
-        ),
-      ),
-      _ => null,
-    };
     Widget marker = SizedBox.square(
-      dimension: extent,
+      dimension: widget.size.extent,
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -174,7 +127,6 @@ class _CatchMarkerState extends State<CatchMarker>
               ? Border.all(color: color, width: CatchStroke.focusRing)
               : null,
         ),
-        child: glyph == null ? null : Center(child: glyph),
       ),
     );
     final pulse = _pulse;

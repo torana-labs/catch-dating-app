@@ -8,13 +8,7 @@ const double _rowWidth = 320;
 Widget _row(String name, String place) => SizedBox(
   width: _rowWidth,
   child: CatchSurface(
-    child: CatchIndexRow(
-      title: name,
-      subtitle: place,
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
-      onTap: () {},
-      end: const CatchRowEnd.opens(),
-    ),
+    child: CatchPersonRow(name: name, support: place, onTap: () {}),
   ),
 );
 

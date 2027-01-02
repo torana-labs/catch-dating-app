@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -156,7 +155,9 @@ void main() {
       tester
           .widgetList<CatchBadge>(
             find.descendant(
-              of: find.byType(HostGroupThreadRow),
+              of: find.byWidgetPredicate(
+                (widget) => widget is CatchPersonRow && widget.square,
+              ),
               matching: find.byType(CatchBadge),
             ),
           )
@@ -178,8 +179,8 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Tuesday Trivia Night, Guests, You sent an announcement, 6:20 PM, '
-        '28 people',
+        'Tuesday Trivia Night, Guests, You sent an announcement, 28 people, '
+        '6:20 PM',
       ),
       findsOneWidget,
     );

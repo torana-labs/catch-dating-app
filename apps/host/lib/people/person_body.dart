@@ -29,7 +29,6 @@ class HostPersonBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onMessage,
-    required this.onAddTag,
     required this.onRetry,
     required this.onRetryHistory,
     this.pane = false,
@@ -42,7 +41,6 @@ class HostPersonBody extends StatelessWidget {
 
   final HostPersonState state;
   final VoidCallback onMessage;
-  final VoidCallback onAddTag;
   final VoidCallback onRetry;
 
   /// Reads their messages and where they came from again after a failure.
@@ -56,7 +54,7 @@ class HostPersonBody extends StatelessWidget {
   /// has them in its top bar.
   final Widget? menu;
 
-  /// Take tags away; null shows them without Edit tags.
+  /// Add tags and take them away; null only shows them.
   final VoidCallback? onEditTags;
 
   /// Change a note; null shows them without Edit note.
@@ -150,7 +148,6 @@ class HostPersonBody extends StatelessWidget {
           if (pane) events,
           HostPersonNotesSection(
             state: state,
-            onAddTag: onAddTag,
             onEditTags: onEditTags,
             onEditNote: onEditNote,
           ),

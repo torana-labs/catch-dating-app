@@ -46,13 +46,15 @@ test("bad or unavailable flight credentials fail closed without secret content",
     JSON.stringify({...config, extra: "unexpected"}), "x".repeat(33 * 1024)]) {
       await assert.rejects(readFlightProviderConfig({version, projectId,
         readSecret: async () => raw}), {code: "failed-precondition",
-        message: "Flight sync is not configured. Use manual arrival updates."});
+        message:
+        "Flight updates aren’t available yet. Update arrivals by hand."});
     }
     await assert.rejects(readFlightProviderConfig({version, projectId,
       readSecret: async () => {
         throw new Error("sensitive-provider-error");
       }}),
-    {message: "Flight sync is not configured. Use manual arrival updates."});
+    {message:
+        "Flight updates aren’t available yet. Update arrivals by hand."});
   });
 
 test("disabled flight entry points never access Firestore or a provider",

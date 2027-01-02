@@ -134,7 +134,10 @@ class OnboardingPaymentController extends HostFormPaymentController {
   Future<void> connect() async {
     asked.add('connect');
     state = AsyncData(
-      HostFormPaymentSetupState(setup: state.requireValue.setup, pending: true),
+      HostFormPaymentSetupState(
+        setup: state.requireValue.setup,
+        running: HostFormPaymentConnectionAction.begin,
+      ),
     );
   }
 

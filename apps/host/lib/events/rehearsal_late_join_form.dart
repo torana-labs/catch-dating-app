@@ -226,7 +226,7 @@ class HostRehearsalLateJoinForm {
                   label: l10n.hostRehearsalLateJoinLaterChoices,
                   children: [
                     for (final point in points)
-                      CatchChip.choice(
+                      CatchChip.selectable(
                         key: ValueKey<String>(
                           'host-rehearsal-late-join-later-${point.alternativeId}',
                         ),
@@ -234,8 +234,9 @@ class HostRehearsalLateJoinForm {
                         selected: view.laterPointIds.contains(
                           point.alternativeId,
                         ),
-                        mode: CatchChipMode.multiple,
-                        onPressed: _ifOpen(() => onLater(point.alternativeId)),
+                        onChanged: !_open
+                            ? null
+                            : (_) => onLater(point.alternativeId),
                       ),
                   ],
                 ),

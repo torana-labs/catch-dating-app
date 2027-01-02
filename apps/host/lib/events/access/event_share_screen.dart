@@ -49,6 +49,9 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   /// have nothing to do with each other, so none waits for another.
   final _inviteErrors = <String, Object>{};
 
+  /// The named links whose Copy or Turn off is on its way.
+  final _workingLinkIds = <String>{};
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -143,6 +146,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                     .watch(HostEventManageController.createInviteLinkMutation)
                     .isPending,
                 onNewLabel: (value) => setState(() => _newLabel = value),
+                workingLinkIds: _workingLinkIds,
                 onCreate: inviteCode == null
                     ? null
                     : () => unawaited(_create(event, inviteCode)),
@@ -248,6 +252,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   ) async {
     final l10n = context.l10n;
     _forgetFailures();
+    setState(() => _workingLinkIds.add(invite.id));
     final String label;
     try {
       label = await HostEventManageController.copyInviteLinkMutation(invite.id)
@@ -264,6 +269,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     } on Object catch (error) {
       _inviteFailed(invite, error);
       return;
+    } finally {
+      if (mounted) setState(() => _workingLinkIds.remove(invite.id));
     }
     if (mounted) {
       showCatchNotice(context, l10n.hostEventsShareCopiedNamed(label: label));
@@ -296,6 +303,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     // Asked for twice, it is turned off once.
     if (ref.read(turningOff).isPending) return;
     _forgetFailures();
+    setState(() => _workingLinkIds.add(invite.id));
     try {
       await turningOff.run(
         ref,
@@ -305,6 +313,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       );
     } on Object catch (error) {
       _inviteFailed(invite, error);
+    } finally {
+      if (mounted) setState(() => _workingLinkIds.remove(invite.id));
     }
   }
 

@@ -16,8 +16,8 @@ function luminance(hex: string) {
   return channels.reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 describe("CatchChip Dart parity", () => {
-  it("maps the native constructors a web page uses to typed recipes", () => {
-    for (const name of ["selectable", "choice", "removable"]) expect(dart).toContain(`const CatchChip.${name}(`);
+  it("has the constructor a web page uses as a recipe, and the choice recipe of its own", () => {
+    for (const name of ["selectable", "removable"]) expect(dart).toContain(`const CatchChip.${name}(`);
     for (const name of ["selectable", "choice"]) expect(ts).toContain(`recipe: "${name}"`);
     // Apps only: no web page removes a chip or colors it by activity.
     expect(ts).not.toMatch(/onRemove|accent/);

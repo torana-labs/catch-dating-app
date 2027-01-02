@@ -16,13 +16,11 @@ class FormProfilePhotoField extends ConsumerWidget {
     required this.responseId,
     required this.field,
     required this.selected,
-    required this.busy,
     required this.onChanged,
   });
   final String responseId;
   final FormProfileField field;
   final bool selected;
-  final bool busy;
   final ValueChanged<bool> onChanged;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,14 +35,39 @@ class FormProfilePhotoField extends ConsumerWidget {
       retainDataOn: const {},
       errorContext: AppErrorContext.profile,
       onRetry: () => ref.invalidate(provider),
+      // One photo of several: what went wrong stays at this one.
+      errorBuilder: (context, _, _, onRetry) => CatchNotice.inline(
+        tone: CatchNoticeTone.danger,
+        title: field.label,
+        body: context.l10n.formProfilePhotoFailed,
+        actions: [
+          CatchNoticeAction.reload(
+            label: context.l10n.sharedActionTryAgain,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+      loadingBuilder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 4 / 5,
+            child: CatchSkeleton.box(height: double.infinity),
+          ),
+          CatchSettingRow(
+            title: field.label,
+            support: context.l10n.formProfileUsePhoto,
+            value: selected,
+            onChanged: null,
+          ),
+        ],
+      ),
       builder: (context, photo) => FormProfilePhotoSelectionField(
         key: ObjectKey(photo),
         photo: photo,
         label: field.label,
         selected: selected,
-        onChanged: (selected) {
-          if (!busy) onChanged(selected);
-        },
+        onChanged: onChanged,
         onRetry: () => ref.invalidate(provider),
       ),
     );

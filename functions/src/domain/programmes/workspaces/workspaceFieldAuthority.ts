@@ -195,7 +195,7 @@ export async function resolveWorkspaceFields(params: {
   if (!validContext(params.context)) {
     throw new HttpsError(
       "failed-precondition",
-      "Workspace scope is invalid.",
+      "This program couldn’t be opened. Contact support.",
     );
   }
   const rows = await Promise.all(
@@ -309,7 +309,8 @@ export function programGuestFieldContext(
   if (guest.programId !== programId || guest.organizerId !== organizerId) {
     throw new HttpsError(
       "failed-precondition",
-      "Guest ownership needs reconciliation.",
+      "Some of these guests aren’t in this program. Refresh and choose them " +
+        "again.",
     );
   }
   return {
@@ -374,7 +375,7 @@ export function planWorkspaceFieldWrite(params: {
   if (!validContext(params.context)) {
     throw new HttpsError(
       "failed-precondition",
-      "Workspace scope is invalid.",
+      "This program couldn’t be opened. Contact support.",
     );
   }
   const sourceProof: WorkspaceFieldAssertion = {...params.context,
@@ -496,7 +497,8 @@ export function planWorkspaceFieldWrite(params: {
       if (conflicts.length > 20) {
         throw new HttpsError(
           "resource-exhausted",
-          "Review conflicting field values before importing more.",
+          "Some guests have two different answers for the same detail. " +
+            "Choose which to keep before importing more.",
         );
       }
       fieldConflicts[key] = conflicts;

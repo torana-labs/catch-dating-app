@@ -491,7 +491,7 @@
       "id": "keyboard_composer",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatInput uses compact pill CatchField with send action, multiline growth, keyboard-safe bottom dock, and image button.",
+      "source": "ChatInput uses CatchComposerInput with its send action, multiline growth, keyboard-safe bottom dock, and image button.",
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
         "ChatScreen/Route states"

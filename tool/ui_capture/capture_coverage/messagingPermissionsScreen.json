@@ -2,10 +2,12 @@
   "routeId": "messagingPermissionsScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "Who may send the guest WhatsApp updates, with its loading and failed states; stopping one is covered by the controller and widget tests.",
   "captureIds": [
     "messaging_permissions",
     "messaging_permissions_loading",
-    "messaging_permissions_error"
-  ]
+    "messaging_permissions_error",
+    "messaging_permissions_stop_pending",
+    "messaging_permissions_stop_error"
+  ],
+  "reason": "Loading, not loaded, allowed and stopped senders, and a stop on its way or refused. The app itself is always a sender, so the page is never empty."
 }

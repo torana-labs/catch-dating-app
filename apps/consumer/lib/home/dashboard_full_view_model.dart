@@ -385,9 +385,19 @@ DashboardFullViewModel buildDashboardFullViewModel({
   final effectiveNow = now ?? DateTime.now();
   final reviewsByUserState = catchAsyncStateFromAsyncValue(reviewsByUserAsync);
 
+  final attendedEventsSection =
+      DashboardSectionModel<List<GuestEventCard>>.from(attendedEventsAsync);
+
+  // A booking stays the next one until its event ends, checked in or not. A
+  // canceled event is nobody's plan any more.
+  final going = signedUpEvents.where((event) => !event.isCancelled).toList();
   final upcomingEvents =
-      signedUpEvents
-          .where((event) => event.startTime.isAfter(effectiveNow))
+      [...going, ...?attendedEventsSection.data]
+          .where(
+            (event) =>
+                !event.isCancelled &&
+                (event.endTime ?? event.startTime).isAfter(effectiveNow),
+          )
           .toList()
         ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
@@ -398,21 +408,19 @@ DashboardFullViewModel buildDashboardFullViewModel({
       if (event.startTime.isBefore(weekEnd)) event,
   ];
 
-  final attendedEventsSection =
-      DashboardSectionModel<List<GuestEventCard>>.from(attendedEventsAsync);
   final windowedEvents = attendedEventsSection.data == null
       ? const <DashboardCatchWindow>[]
       : dashboardCatchWindowsFromEvents(
           attendedEventsSection.data!,
           now: effectiveNow,
         );
-  final reviewedEventIds =
-      reviewsByUserState.value
-          ?.map((review) => review.eventId)
-          .whereType<String>()
-          .toSet() ??
-      const <String>{};
-  final pendingReviewEvent = attendedEventsSection.data == null
+  final reviewedEventIds = reviewsByUserState.value
+      ?.map((review) => review.eventId)
+      .whereType<String>()
+      .toSet();
+  // Until the guest's reviews are read nobody knows which one is missing.
+  final pendingReviewEvent =
+      attendedEventsSection.data == null || reviewedEventIds == null
       ? null
       : _latestUnreviewedAttendedEvent(
           attendedEventsSection.data!,
@@ -420,10 +428,7 @@ DashboardFullViewModel buildDashboardFullViewModel({
         );
   final arrivalAction = uid == null
       ? null
-      : selectEventArrivalAction(
-          signedUpEvents: signedUpEvents,
-          now: effectiveNow,
-        );
+      : selectEventArrivalAction(signedUpEvents: going, now: effectiveNow);
 
   final bookedEventIds = {for (final event in signedUpEvents) event.eventId};
   final following = DashboardSectionModel<List<Event>>.from(followingAsync);

@@ -74,11 +74,10 @@ Widget modalGeometryMatrix(BuildContext context) {
           width: widgetbookGeometryPhoneWidth,
           child: CatchSheet.sections(
             [
-              CatchFieldLanes.single(
-                child: CatchField.input(
-                  title: 'Note',
-                  initialValue: 'Meet beside the cafe entrance.',
-                ),
+              CatchTextField(
+                label: 'Note',
+                value: 'Meet beside the cafe entrance.',
+                onChanged: (_) {},
               ),
             ],
             title: 'Arrival note',
@@ -93,7 +92,7 @@ Widget modalGeometryMatrix(BuildContext context) {
       widgetbookGeometrySpecimen(
         context,
         label: 'Dialog composition',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Cancel this event?',
           message: 'Guests will be notified immediately.',
           actions: const [

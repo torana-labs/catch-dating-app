@@ -1,60 +1,24 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
-import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_divider.dart';
-import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Explicit composition boundary for reusable Field rows that do not own a
-/// titled or surfaced `CatchSection`.
+/// Two short fields of one fact, such as a start and an end, in equal halves of
+/// the row.
 ///
-/// Use [CatchFieldLanes.single] when a small reusable widget returns one Field
-/// row for a parent section. Use [CatchFieldLanes.divided] when this boundary
-/// owns a compact group and therefore also owns the separators between rows.
-/// Use [CatchFieldLanes.paired] for two short boxed fields of one fact, such as
-/// a start and an end. This keeps field gutter and divider ownership visible in the widget tree
-/// without introducing another surface.
-class CatchFieldLanes extends StatelessWidget implements CatchSectionPart {
-  const CatchFieldLanes.single({super.key, required this.child})
-    : children = const [],
-      pairedValues = null;
-
-  const CatchFieldLanes.divided({super.key, required this.children})
-    : assert(children.length > 0),
-      child = null,
-      pairedValues = null;
-
-  /// Two outlined boxes in equal halves of the row. They stack, the first on
-  /// top, when either of [values], the text the boxes show, needs more than a
-  /// half at the reader's text size, so neither is ever cut.
+/// They stack, the first on top, when either of [values], the text the boxes
+/// show, needs more than a half at the reader's text size, so neither is cut.
+class CatchFieldLanes extends StatelessWidget with CatchOutlinedField {
   const CatchFieldLanes.paired({
     super.key,
     required this.children,
-    required List<String> values,
-  }) : assert(children.length == 2 && values.length == 2),
-       child = null,
-       pairedValues = values;
+    required this.values,
+  }) : assert(children.length == 2 && values.length == 2);
 
   final List<Widget> children;
-  final Widget? child;
-
-  @override
-  CatchSectionPartVariant get sectionRole => switch (child) {
-    _ when pairedValues != null => CatchSectionPartVariant.field,
-    final child? => CatchSectionPartVariant.of(child),
-    null => CatchSectionPartVariant.row,
-  };
-
-  /// What the two boxes of [CatchFieldLanes.paired] show.
-  final List<String>? pairedValues;
+  final List<String> values;
 
   /// The width an outlined box needs to show [value] on one line.
   static double _boxWidth(BuildContext context, String value) {
@@ -83,60 +47,25 @@ class CatchFieldLanes extends StatelessWidget implements CatchSectionPart {
 
   @override
   Widget build(BuildContext context) {
-    final pairedValues = this.pairedValues;
-    if (pairedValues != null) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const gap = CatchStackGap.g16;
-          final half =
-              (constraints.maxWidth -
-                  gap.resolve(CatchRootScope.sizeClassOf(context))) /
-              2;
-          final beside = pairedValues.every(
-            (value) => _boxWidth(context, value) <= half,
-          );
-          return CatchStack(
-            direction: beside
-                ? CatchStackDirection.row
-                : CatchStackDirection.column,
-            gap: beside ? gap : CatchStackGap.g24,
-            equal: beside,
-            children: children,
-          );
-        },
-      );
-    }
-    final rowChildren = children;
-    final content = rowChildren.isEmpty
-        ? child!
-        : CatchRowLinesLayout(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var index = 0; index < rowChildren.length; index++) ...[
-                  if (index > 0)
-                    const CatchRowDividerLayout.asDrawn(
-                      child: CatchDivider.fieldRow(),
-                    ),
-                  rowChildren[index],
-                ],
-              ],
-            ),
-          );
-    if (rowChildren.isEmpty) return content;
-    return CatchFieldGeometryScope(
-      gutterOwnership: CatchFieldGeometryScopeMode.container,
-      interactionOutsets: CatchFieldGeometryScope.explicitInteractionOutsetsOf(
-        context,
-      ),
-      interactionShape:
-          CatchFieldGeometryScope.maybeInteractionShapeOf(context) ??
-          (CatchDividedFieldInteractionScope.interactionOf(context) ==
-                  CatchDividedFieldInteractionScopeMode.fullBleed
-              ? CatchFieldGeometryScopeVariant.fullBleedBand
-              : CatchFieldGeometryScopeVariant.roundedTile),
-      child: content,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = CatchStackGap.g16;
+        final half =
+            (constraints.maxWidth -
+                gap.resolve(CatchRootScope.sizeClassOf(context))) /
+            2;
+        final beside = values.every(
+          (value) => _boxWidth(context, value) <= half,
+        );
+        return CatchStack(
+          direction: beside
+              ? CatchStackDirection.row
+              : CatchStackDirection.column,
+          gap: beside ? gap : CatchStackGap.g24,
+          equal: beside,
+          children: children,
+        );
+      },
     );
   }
 }

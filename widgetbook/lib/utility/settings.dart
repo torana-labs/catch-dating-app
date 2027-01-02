@@ -102,28 +102,6 @@ Widget settingsScreenStates(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Blocked account row',
-  type: CatchIndexRow,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
-  child: CatchSection(
-    children: [
-      CatchIndexRow(
-        title: 'Maya Shah',
-        subtitle: 'Blocked from event chat',
-        leading: CatchAvatar.system(
-          size: CatchAvatarSize.md,
-          name: 'Maya Shah',
-        ),
-        onTap: null,
-        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
-      ),
-    ],
-  ),
-);
-
 Widget settingsDangerDialogStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
     title: 'CatchDialog',
@@ -132,7 +110,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'delete account confirmation',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Delete account?',
             message:
                 'This removes your public profile, signs you out, and keeps only the minimal records required for safety and payment history.',
@@ -150,7 +128,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'sign out confirmation pattern',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Log out?',
             message: 'You can sign back in with your phone number.',
             actions: [

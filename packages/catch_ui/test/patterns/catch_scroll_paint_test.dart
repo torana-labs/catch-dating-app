@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -190,7 +192,7 @@ void main() {
                     title: 'Alerts',
                     children: [
                       for (var i = 0; i < 6; i++)
-                        CatchField.toggle(
+                        CatchSettingRow(
                           title: 'Guest alert $i',
                           value: i == 0 && on,
                           onChanged: (_) {},

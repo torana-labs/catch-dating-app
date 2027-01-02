@@ -6813,7 +6813,7 @@
         {
           "name": "CatchMapRevealViewport",
           "action": "absorb",
-          "target": "CatchRevealViewport.stationary"
+          "target": "CatchRevealViewport"
         },
         {
           "name": "CatchTicketHeroViewport",

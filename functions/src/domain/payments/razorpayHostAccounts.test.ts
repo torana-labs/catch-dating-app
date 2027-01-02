@@ -135,6 +135,37 @@ test("a host is told which detail Razorpay won't take", async () => {
     {code: "unavailable"});
 });
 
+test("an account Razorpay already has is used only by whom it was made for",
+  async () => {
+    const firestore = new FakeFirestore({"organizers/club-1": organizerDoc()});
+    const setUp = (madeFor: string) => createRazorpayHostPaymentAccountHandler(
+      request(validPayload()), {
+        firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+        razorpay: () => ({
+          accounts: {
+            create: () => Promise.reject(Object.assign(new Error("400"), {
+              statusCode: 400, error: {description: "Merchant email " +
+                "already exists for account - SampleAcct0001."}})),
+            fetch: async (id: string) => ({id, status: "created",
+              notes: {catch_organizer_id: madeFor}}),
+          },
+          stakeholders: {all: async () => ({items: [{}]})},
+          products: {
+            requestProductConfiguration: async () =>
+              ({id: "acc_prd_route", activation_status: "requested"}),
+            edit: async () =>
+              ({id: "acc_prd_route", activation_status: "requested"}),
+          },
+        }) as never,
+        serverTimestamp: () => "server-now",
+        mode: () => "test",
+        checkRateLimit: async () => undefined,
+      });
+    // Otherwise a host could type another organizer's email and be paid there.
+    await assert.rejects(setUp("club-2"), {code: "failed-precondition"});
+    assert.equal((await setUp("club-1")).accountId, "acc_SampleAcct0001");
+  });
+
 test("retries continue the checkpointed Route account and product",
   async () => {
     const firestore = new FakeFirestore({

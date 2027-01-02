@@ -1,4 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,8 +35,7 @@ void main() {
         ),
       );
 
-  CatchField read(String title, {IconData? icon}) =>
-      CatchField.read(title: title, body: 'Value', icon: icon);
+  CatchFactRow read(String title) => CatchFactRow(label: title, value: 'Value');
   CatchIndexRow row(String title, {VoidCallback? onTap}) =>
       CatchIndexRow(title: title, onTap: onTap, end: const CatchRowEnd.none());
   double left(WidgetTester tester, String text) =>
@@ -86,21 +87,6 @@ void main() {
     expect(find.byType(CatchSurface), findsNWidgets(2));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a pressed field reaches both sides of its box', (tester) async {
-    var taps = 0;
-    await pump(
-      tester,
-      CatchSection(
-        children: [CatchField.nav(title: 'Delivery', onTap: () => taps++)],
-      ),
-    );
-    final overlay = find.byKey(CatchField.pressOverlayKey);
-    expect(tester.getRect(overlay).left, CatchSpacing.screenPx);
-    expect(tester.getRect(overlay).right, width - CatchSpacing.screenPx);
-    await tester.tap(find.text('Delivery'));
-    expect(taps, 1);
-  });
-
   testWidgets('a line sits between rows, not beside boxes or paragraphs', (
     tester,
   ) async {
@@ -111,8 +97,8 @@ void main() {
           const CatchText('Check your name before saving.'),
           read('Name'),
           read('City'),
-          const CatchField.input(title: 'Guest'),
-          const CatchField.input(title: 'Household'),
+          const CatchTextField(label: 'Guest', value: '', onChanged: null),
+          const CatchTextField(label: 'Household', value: '', onChanged: null),
         ],
       ),
     );
@@ -166,7 +152,7 @@ void main() {
     expect(paragraph.didExceedMaxLines, isFalse);
     expect(
       tester.getRect(find.text(title)).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byType(CatchField)).top),
+      lessThanOrEqualTo(tester.getRect(find.byType(CatchFactRow)).top),
     );
     expect(tester.takeException(), isNull);
   });

@@ -174,8 +174,7 @@ async function loadApplications(db: FirebaseFirestore.Firestore,
     .limit(applicationLimit + 1).get();
   if (snapshot.size > applicationLimit) {
     throw new HttpsError("resource-exhausted",
-      "This selected application scope is too large to summarize safely. " +
-      "Narrow the form or version filters.");
+      "There are too many answers to summarize. Choose one form.");
   }
   // Bound before hydration; share immutable versions and read each source,
   // grant and canonical origin once per request. No cross-request cache.

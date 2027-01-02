@@ -339,10 +339,40 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       };
     }
 
+    Future<void> checkIn(String venueSessionToken) =>
+        EventBookingController.selfCheckInMutation.run(
+          ref,
+          (tx) => tx
+              .get(eventBookingControllerProvider.notifier)
+              .selfCheckIn(
+                eventId: eventId,
+                venueSessionToken: venueSessionToken,
+              ),
+        );
+    final checkInMutation = ref.watch(
+      EventBookingController.selfCheckInMutation,
+    );
+
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
       return CompanionUnavailableState(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
+        checkIn:
+            routeState.message?.reason !=
+                EventSuccessCompanionRouteReason.checkIn
+            ? null
+            : (
+                busy: checkInMutation.isPending,
+                error: failedMutationError(checkInMutation),
+                onPressed: () async {
+                  final token = await showEventVenueSessionScanner(
+                    context: context,
+                    eventId: eventId,
+                  );
+                  // What went wrong stands over the button.
+                  if (token != null) checkIn(token).ignore();
+                },
+              ),
       );
     }
 
@@ -542,9 +572,6 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     final firstHelloCompleteMutation = ref.watch(
       EventSuccessController.firstHelloCompleteMutation,
     );
-    final selfCheckInMutation = ref.watch(
-      EventBookingController.selfCheckInMutation,
-    );
     final microPodsOptOutMutation = ref.watch(
       EventSuccessController.microPodsOptOutMutation,
     );
@@ -566,6 +593,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       userProfile: profile,
       participation: participation,
       wingmanRequestCandidates: routeState.wingmanRequestCandidates,
+      wingmanCandidatesLoading: candidatesState.isLoading,
       wingmanRequest: routeState.wingmanRequest,
       compatibilityResponse: routeState.compatibilityResponse,
       existingFeedback: routeState.feedback,
@@ -588,15 +616,15 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       firstHelloActionState: FirstHelloActionState(
         startPending: firstHelloStartMutation.isPending,
         completePending: firstHelloCompleteMutation.isPending,
-        skipPending: selfCheckInMutation.isPending,
+        skipPending: checkInMutation.isPending,
         error:
             failedMutationError(firstHelloStartMutation) ??
             failedMutationError(firstHelloCompleteMutation) ??
-            failedMutationError(selfCheckInMutation),
+            failedMutationError(checkInMutation),
       ),
       selfCheckInActionState: SelfCheckInActionState(
-        isCheckingIn: selfCheckInMutation.isPending,
-        error: failedMutationError(selfCheckInMutation),
+        isCheckingIn: checkInMutation.isPending,
+        error: failedMutationError(checkInMutation),
       ),
       isSavingMicroPodsOptOut: microPodsOptOutMutation.isPending,
       microPodsOptOutError: failedMutationError(microPodsOptOutMutation),
@@ -730,15 +758,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
               .play(EventSuccessLiveEffectKind.liveEntry),
         );
         forgetFailure();
-        await EventBookingController.selfCheckInMutation.run(
-          ref,
-          (tx) => tx
-              .get(eventBookingControllerProvider.notifier)
-              .selfCheckIn(
-                eventId: event.id,
-                venueSessionToken: venueSessionToken,
-              ),
-        );
+        await checkIn(venueSessionToken);
       },
       onPlayLiveEffect: (kind) =>
           ref.read(eventSuccessLiveEffectsControllerProvider).play(kind),

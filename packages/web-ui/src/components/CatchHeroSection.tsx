@@ -96,7 +96,7 @@ export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>,
   linkLead?: string;
   /** The media column, usually a CatchScreenPreview. It sits on the band's bottom edge. */
   media?: ReactNode;
-  /** The media stands inside the band, centered beside the copy, as a photo or a card does. A phone screen hangs from the band's bottom edge instead. */
+  /** The media stands inside the band, centered beside the copy, as a photo or a card does. A phone screen hangs from the band's bottom edge instead, unless the copy is taller than the phone. */
   mediaInset?: boolean;
   /** The plan chip floating over the media. */
   aside?: CatchHeroSectionAside;

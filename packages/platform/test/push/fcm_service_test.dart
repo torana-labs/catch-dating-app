@@ -74,6 +74,21 @@ void main() {
     });
   });
 
+  group('crossPathsInvitationRouteFromMessageData', () {
+    tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+
+    test('every push about an invitation opens it, until the two can chat', () {
+      const push = {'type': 'crossPathsInvitation', 'invitationId': 'inv-1'};
+      expect(
+        routeFromMessageData({...push, 'eventId': 'event-7'}),
+        '/cross-paths/invitations/inv-1',
+      );
+      expect(routeFromMessageData({...push, 'matchId': 'm-1'}), '/chats/m-1');
+      AppConfig.configureEntrypointRole(AppRole.host);
+      expect(routeFromMessageData(push), isNull);
+    });
+  });
+
   group('exploreRouteFromMessageData', () {
     tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 

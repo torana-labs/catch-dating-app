@@ -1,17 +1,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
-import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
@@ -36,15 +31,12 @@ enum CatchSectionPlacement { between, all, none, spaced }
 ///
 /// The section title, with the [action] at its end, sits 8 px above the rows.
 /// The section owns the lines between rows ([dividers]), so system
-/// `CatchIndexRow` rows draw none of their own. With no [children] it shows the [empty] copy, or only
-/// its title when there is none. A [kicker] sits over the title in the
+/// rows draw none of their own. With no [children] it shows the [empty] copy,
+/// or only its title when there is none. A [kicker] sits over the title in the
 /// muted label voice, as the system SectionHeader draws it. With no title,
 /// the kicker alone is the section's small grey label: a group inside a
 /// screen, such as "Arriving" on live Needs.
 ///
-/// A [timeline] joins the rows' leading markers with a 2 px line, run of show
-/// style; put it on a section with no [dividers]. Each [CatchIndexRow] draws
-/// its own stretch of the line, so rows may be wrapped in feature widgets.
 /// [columns] flows the rows down into 2 or 3 columns 24 px apart (a
 /// scoreboard), which separate the rows instead of lines, and folds back to
 /// one column on compact windows.
@@ -66,7 +58,6 @@ class CatchListSection extends StatelessWidget {
     this.action,
     this.dividers = CatchSectionPlacement.between,
     this.empty,
-    this.timeline = false,
     this.columns,
     this.footer,
   }) : assert(columns == null || columns == 2 || columns == 3);
@@ -86,7 +77,6 @@ class CatchListSection extends StatelessWidget {
 
   /// The copy shown instead of the rows when there are none.
   final String? empty;
-  final bool timeline;
   final int? columns;
   final Widget? footer;
 
@@ -107,9 +97,10 @@ class CatchListSection extends StatelessWidget {
         final split =
             columns != null &&
             CatchRootScope.paneClassOf(context) != CatchWindowSize.compact;
-        final rows = timeline ? _joined() : children;
         final spaced = dividers == CatchSectionPlacement.spaced;
-        final perColumn = split ? (rows.length / columns).ceil() : rows.length;
+        final perColumn = split
+            ? (children.length / columns).ceil()
+            : children.length;
         // The kicker over the title, with the action or note on the title's
         // baseline. At large text the action takes its own line under the title,
         // so the title wraps only between words.
@@ -167,7 +158,6 @@ class CatchListSection extends StatelessWidget {
         final own =
             dividers == CatchSectionPlacement.spaced ||
             dividers == CatchSectionPlacement.none &&
-                !timeline &&
                 roles.any((role) => role != CatchSectionPartVariant.text);
         // Outlined fields already have their shape, and their labels start on
         // the page's edge, so their heading does too.
@@ -181,26 +171,19 @@ class CatchListSection extends StatelessWidget {
         // Tiles, options and maps bring their own boxes, so only their heading
         // moves in line with the others.
         final boxed = grouped && !own;
-        // Android gives each row its own piece. A timeline's line and a list
-        // in columns need one box to run through.
-        final pieces =
-            boxed && !timeline && !split && usesAndroidLists(context);
+        // Android gives each row its own piece. A list in
+        // columns needs one box to run through.
+        final pieces = boxed && !split && usesAndroidLists(context);
         Widget inBox(Widget child) =>
             boxed && !pieces ? CatchSectionSurface(child: child) : child;
         final list = CatchStepRowsLayout(
           dividers: split && !spaced ? CatchSectionPlacement.none : dividers,
           pieces: pieces,
-          children: rows,
+          children: children,
         );
-        // The page or tile already sets the margin, so a field adds none.
-        return CatchFieldGeometryScope(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          interactionShape:
-              !inBlock &&
-                  CatchDividedFieldInteractionScope.interactionOf(context) ==
-                      CatchDividedFieldInteractionScopeMode.fullBleed
-              ? CatchFieldGeometryScopeVariant.fullBleedBand
-              : CatchFieldGeometryScopeVariant.roundedTile,
+        // A box further out is not the one these rows sit in.
+        return CatchRowClipScope(
+          clips: false,
           child: CatchOverhangStack(
             direction: Axis.vertical,
             mainAxisSize: MainAxisSize.min,
@@ -236,7 +219,7 @@ class CatchListSection extends StatelessWidget {
                     ),
                     child: empty,
                   )
-              else if (rows.isNotEmpty)
+              else if (children.isNotEmpty)
                 CatchSectionContentLayout(
                   gap: header == null ? 0 : CatchSpacing.s2,
                   child: inBox(
@@ -247,7 +230,7 @@ class CatchListSection extends StatelessWidget {
                             children: [
                               for (
                                 var start = 0;
-                                start < rows.length;
+                                start < children.length;
                                 start += perColumn
                               )
                                 Expanded(
@@ -258,9 +241,12 @@ class CatchListSection extends StatelessWidget {
                                     spacing: spaced
                                         ? CatchStepRowsLayout.cardGap
                                         : 0,
-                                    children: rows.sublist(
+                                    children: children.sublist(
                                       start,
-                                      (start + perColumn).clamp(0, rows.length),
+                                      (start + perColumn).clamp(
+                                        0,
+                                        children.length,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -286,14 +272,4 @@ class CatchListSection extends StatelessWidget {
       },
     );
   }
-
-  /// Each row marked as a timeline step; all but the last draw the line
-  /// down to the next marker.
-  List<Widget> _joined() => [
-    for (var index = 0; index < children.length; index++)
-      CatchTimelineStepScope(
-        joinsNext: index < children.length - 1,
-        child: children[index],
-      ),
-  ];
 }

@@ -34,6 +34,7 @@ class HostEventShareBody extends StatelessWidget {
     this.onCreate,
     this.onCopyInvite,
     this.onTurnOff,
+    this.workingLinkIds = const {},
     this.creating = false,
     this.shareError,
     this.inviteErrors = const {},
@@ -72,6 +73,9 @@ class HostEventShareBody extends StatelessWidget {
   final VoidCallback? onCreate;
   final ValueChanged<EventInviteLink>? onCopyInvite;
   final ValueChanged<EventInviteLink>? onTurnOff;
+
+  /// The named links whose Copy or Turn off is on its way.
+  final Set<String> workingLinkIds;
 
   /// The new link is being made.
   final bool creating;
@@ -182,6 +186,7 @@ class HostEventShareBody extends StatelessWidget {
                 HostEventInviteLinkRow(
                   key: ValueKey<String>('host-event-invite-${invite.id}'),
                   invite: invite,
+                  busy: workingLinkIds.contains(invite.id),
                   onCopy: onCopyInvite,
                   onTurnOff: onTurnOff,
                 ),
@@ -242,12 +247,15 @@ class HostEventInviteLinkRow extends StatelessWidget {
   const HostEventInviteLinkRow({
     super.key,
     required this.invite,
+    this.busy = false,
     this.onCopy,
     this.onTurnOff,
   });
 
   final EventInviteLink invite;
 
+  /// Its own Copy or Turn off is on its way.
+  final bool busy;
   final ValueChanged<EventInviteLink>? onCopy;
   final ValueChanged<EventInviteLink>? onTurnOff;
 
@@ -267,6 +275,7 @@ class HostEventInviteLinkRow extends StatelessWidget {
     return CatchLinkRow(
       title: invite.label,
       support: counts,
+      busy: busy,
       onTap: () async {
         final command = await showCatchBottomSheet<HostInviteLinkCommand>(
           context: context,

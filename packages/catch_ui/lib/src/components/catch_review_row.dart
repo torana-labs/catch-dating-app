@@ -65,7 +65,6 @@ class CatchReviewRow extends StatelessWidget {
       ),
       null => null,
     },
-    density: CatchIndexRowSize.roomy,
     end: CatchRowEnd.value(stars),
     semanticLabel: semanticLabel,
     onTap: onTap,

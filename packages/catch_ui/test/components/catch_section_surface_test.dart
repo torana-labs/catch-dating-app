@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,29 +144,6 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a switch in a list has the same title as the rows', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      CatchSection(
-        title: 'Alerts',
-        children: [
-          CatchIndexRow(
-            title: 'Row',
-            onTap: () {},
-            end: const CatchRowEnd.opens(),
-          ),
-          CatchField.toggle(title: 'Switch', value: true, onChanged: (_) {}),
-        ],
-      ),
-    );
-    TextStyle style(String text) =>
-        tester.widget<Text>(find.textContaining(text)).style!;
-    expect(style('Switch').fontSize, style('Row').fontSize);
-    expect(style('Switch').fontWeight, style('Row').fontWeight);
-  }, variant: TargetPlatformVariant.mobile());
-
   testWidgets('a section of tiles keeps their shape and adds no box', (
     tester,
   ) async {
@@ -272,25 +251,4 @@ void main() {
     );
     expect(find.byType(CatchDivider), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a field that opens is as tall on Android as one that does not', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      CatchSection(
-        children: [
-          const CatchField.read(title: 'Born', body: '1998'),
-          CatchField.control(
-            title: 'City',
-            body: 'Mumbai',
-            child: const SizedBox(height: 80),
-          ),
-        ],
-      ),
-    );
-    final heights = [for (final box in _boxes.evaluate()) box.size!.height];
-    expect(heights, hasLength(2));
-    expect(heights.last, closeTo(heights.first, 2));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

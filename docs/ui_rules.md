@@ -77,17 +77,21 @@ Check: audit `brandFont`.
   owns the screen frame, the scroll owner and the body recipes.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
   sections stand 40 apart. Reading and forms stay in a centered column of 600
-  (`lane`). From 960 what belongs beside the page stands in a second column of
-  360 (`aside`); on a narrower window it follows below. Nothing is there only
-  on a wide window. A list and the detail beside it each take their sides and
-  gaps from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
+  (`lane`). The title card takes that column with the page, and a dock is never
+  wider. From 960 what belongs beside the page stands in a second column of 360
+  (`aside`); on a narrower window it follows below. Where something in it has to
+  stand higher there, such as what needs the host now, the page lists its whole
+  narrow order in `stacked`; no page asks for a width. Nothing is there only on
+  a wide window. A list and the detail beside it each take their sides and gaps
+  from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
 - **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
   apart, and ends as a page does, with the one or two buttons of the dock. Its
   title is `title-bar` with an optional sentence and one link beside it. A
   heading inside is as large as its rows, never larger than the title. The
   sheet grows with what it holds up to 90% of the screen. Then that scrolls and
   the buttons stay in view. A sheet that saves as you go ends in one outlined
-  "Done". A panel that floats has the same room on all four sides.
+  "Done". While its button works, a swipe, a tap outside and Back wait for
+  the answer. A panel that floats has the same room on all four sides.
 - A section's heading lines up with the text of its rows: at the page edge over
   a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already
@@ -146,6 +150,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   `moment` (welcome, done, published).
 - A tab root has nothing at its start. A pushed screen starts with back; a
   covering one with close.
+- Only a message that stands where no page is has no bar: the app still
+  starting, or a link that leads nowhere. It says itself where to go on.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
@@ -247,8 +253,8 @@ together), `bar20`, `styles`; the raw text style lints.
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
-  and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
-  it, so a screen never asks for it. What already has a shape stays as it is:
+  and a row on its own is its own box. `CatchSection` and the rows
+  draw it, so a screen never asks for it. What already has a shape stays as it is:
   a spotlight, a map, a notice, a field, a choice.
 - Text under a section heading is boxed too, so headings always line up with
   what is below them.
@@ -287,7 +293,7 @@ start, its text, and exactly one end:
   come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
-In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
+Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
@@ -329,18 +335,18 @@ question, not a new mix.
 - A list that has more ends in one row that brings it, inside the list's box:
   `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
   loading and a failure to load show. Never a button under the list.
-- One list, one row kind and one density. A list does not mix a tall,
+- One list, one row kind. A list does not mix a tall,
   featured form of a row with a compact one.
 - The chosen row of a list beside its detail is a nested tile, 4 in from the
   sides of its box, so the box keeps its corners.
-- A time stands beside the title, and everything under it runs the full width.
+- The time of a plan step has a column of its own before the dot; at large text
+  it stands over the title.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
   it. A link that opens the whole list on another page goes beside the heading.
 
-Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
-the `catch_index_row_keeps_its_date_tile` lint;
+Check: the kit exports only these rows, so another mix does not compile;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -468,6 +474,8 @@ Filter go, by eye.
   one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
+- On one line. Once the phone's text is set above 1.3 times its size, a badge
+  may take a second line, so no word is cut. The kit does this by itself.
 
 Check: audit `badgeH`, `outline`, `badgeSentence`.
 
@@ -512,6 +520,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   notice above the button. One field: the line under it. The whole app, such as
   being offline: the last line of the top bar (R3). It is said once: while a
   failed read shows on the screen, the line doesn't repeat it.
+- While the phone is offline, `CatchErrorState` and `CatchLocalizedErrorBanner`
+  say so by themselves: "Check your internet and try again". A failure whose cause
+  is known, such as a refusal, passes its own `icon` and keeps its words.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
@@ -568,17 +579,20 @@ The rest by eye.
 ## R13. Motion
 
 Motion and haptics go through `CatchMotion` and the kit's haptic helpers. A
-screen has no raw duration, no hand-made `Hero` and no direct
-`HapticFeedback` call.
+screen has no raw duration, no `Hero` and no direct `HapticFeedback` call.
 
 - A light tick says that a finger changed a choice that stays on screen: a
   switch, a checkbox, an option, a segment, a tab, a step of a stepper or
   slider, a star score, a picked value. The kit's control ticks by itself,
   once per change.
+- A page opens and closes as the phone's own pages do, so on an iPhone a swipe
+  from the edge goes back. A route has no transition of ours.
+- A menu fades in from its control. A dialog and a sheet move as the phone's do.
 - Nothing ticks for a button, a row that opens something, typing, or a tap
   that changes nothing.
 
-Check: the raw motion lints; `Hero` and haptics by eye.
+Check: the raw motion lints, and `catch_bottom_sheet_policy_test.dart` for a
+page, dialog or sheet opened by hand and for `Hero`. Haptics by eye.
 
 ## Changing the kit
 

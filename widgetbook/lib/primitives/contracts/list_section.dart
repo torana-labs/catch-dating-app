@@ -35,24 +35,20 @@ Widget catchListSectionContractStates(BuildContext context) {
             title: 'Needs you',
             action: const CatchSectionAction.fact('3 before doors'),
             children: const [
-              CatchIndexRow(
+              CatchTaskRow.action(
                 title: '2 people want in',
-                subtitle: 'Ishaan and Zoya asked to join tonight',
-                marker: CatchIndexRowTone.warning,
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
-                end: CatchRowEnd.action(
+                support: 'Ishaan and Zoya asked to join tonight',
+                tone: CatchIndexRowTone.warning,
+                action: CatchRowEndAction(
                   label: 'Review',
                   onPressed: widgetbookNoop,
                 ),
               ),
-              CatchIndexRow(
+              CatchTaskRow.action(
                 title: 'A place opened up',
-                subtitle: 'Offer it to Nikhil, first on the waitlist',
-                marker: CatchIndexRowTone.info,
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
-                end: CatchRowEnd.action(
+                support: 'Offer it to Nikhil, first on the waitlist',
+                tone: CatchIndexRowTone.info,
+                action: CatchRowEndAction(
                   label: 'Offer',
                   onPressed: widgetbookNoop,
                 ),
@@ -70,10 +66,10 @@ Widget catchListSectionContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
             children: [
-              const CatchIndexRow(
+              const CatchEventRow(
                 title: 'Salt Air Social Run',
-                meta: '6:30 AM · 32 of 40 booked',
-                progress: CatchIndexRowProgress(
+                support: '6:30 AM · 32 of 40 booked',
+                meter: CatchIndexRowProgress(
                   value: 32,
                   max: 40,
                   label: 'Booked',
@@ -83,14 +79,13 @@ Widget catchListSectionContractStates(BuildContext context) {
                   date: '1',
                   format: CatchFormat.run,
                 ),
-                density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
-                end: CatchRowEnd.value('8 left'),
+                status: '8 left',
               ),
-              const CatchIndexRow(
+              const CatchEventRow(
                 title: 'Long Table Supper',
-                meta: '8:00 PM · 14 of 14 booked',
-                progress: CatchIndexRowProgress(
+                support: '8:00 PM · 14 of 14 booked',
+                meter: CatchIndexRowProgress(
                   value: 14,
                   max: 14,
                   label: 'Booked',
@@ -100,17 +95,15 @@ Widget catchListSectionContractStates(BuildContext context) {
                   date: '4',
                   format: CatchFormat.dinner,
                 ),
-                density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
-                end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
+                status: 'Full',
+                statusTone: CatchIndexRowTone.success,
               ),
-              CatchIndexRow(
+              CatchEventRow(
                 title: 'Untitled event',
-                meta: 'No date yet',
+                support: 'No date yet',
                 date: CatchIndexRowDate.none(CatchIcons.edit),
-                density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
-                end: const CatchRowEnd.opens(),
               ),
             ],
           ),
@@ -182,24 +175,23 @@ Widget catchListSectionContractStates(BuildContext context) {
                   CatchSection(
                     title: 'Drafts',
                     children: const [
-                      CatchIndexRow(
+                      CatchLinkRow(
                         title: 'Rooftop Quiz',
-                        meta: '8:00 PM · details to add',
+                        support: '8:00 PM · details to add',
                         onTap: widgetbookNoop,
-                        end: CatchRowEnd.value('Draft'),
+                        value: 'Draft',
                       ),
-                      CatchIndexRow(
+                      CatchLinkRow(
                         title: 'Clay and Coffee',
-                        meta: '11:00 AM · details to add',
+                        support: '11:00 AM · details to add',
                         onTap: widgetbookNoop,
-                        end: CatchRowEnd.value('Draft'),
+                        value: 'Draft',
                       ),
                     ],
                   ),
-                  const CatchIndexRow(
+                  const CatchLinkRow(
                     title: 'Export people',
                     onTap: widgetbookNoop,
-                    end: CatchRowEnd.opens(),
                   ),
                 ],
               ),

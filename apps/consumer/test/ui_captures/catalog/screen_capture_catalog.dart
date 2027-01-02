@@ -61,9 +61,7 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
-import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -177,6 +175,7 @@ import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -197,8 +196,11 @@ import 'package:flutter_test/flutter_test.dart'
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'entries/event_consent_sheets.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
+import 'entries/event_success_companion_matches.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
+import 'entries/event_team_link.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
 import 'entries/guest_checked_in_quiz.dart';
@@ -210,6 +212,8 @@ import 'entries/guest_reminder.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
 import 'entries/messaging_permissions.dart';
+import 'entries/my_memberships.dart';
+import 'entries/payment_confirmation.dart';
 import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
 import 'shared/consumer_quiet_reads.dart';
@@ -642,33 +646,51 @@ class _EventDetailBookingMutationCaptureState
     _resetEventDetailBookingMutations();
     switch (widget.mode) {
       case _EventDetailBookingMutationCaptureMode.bookPending:
-        _runPending(EventBookingController.bookMutation, true);
+        _runPending(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookSuccess:
-        _runSuccess(EventBookingController.bookMutation, true);
+        _runSuccess(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookError:
         unawaited(
-          _runError(EventBookingController.bookMutation, 'booking failed'),
+          _runError(
+            EventBookingController.bookMutation(_eventDetailEvent.id),
+            'booking failed',
+          ),
         );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelPending:
-        _runPending<void>(EventBookingController.cancelMutation, null);
+        _runPending<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-        _runSuccess<void>(EventBookingController.cancelMutation, null);
+        _runSuccess<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelError:
         unawaited(
-          _runError(EventBookingController.cancelMutation, 'cancel failed'),
+          _runError(
+            EventBookingController.cancelMutation(_eventDetailEvent.id),
+            'cancel failed',
+          ),
         );
         break;
     }
   }
 
   void _resetEventDetailBookingMutations() {
-    EventBookingController.bookMutation.reset(ref);
-    EventBookingController.cancelMutation.reset(ref);
+    EventBookingController.bookMutation(_eventDetailEvent.id).reset(ref);
+    EventBookingController.cancelMutation(_eventDetailEvent.id).reset(ref);
   }
 
   // A mutation runs only with a callback of its own result type.
@@ -762,8 +784,8 @@ Future<void> _cleanupEventDetailBookingMutationState(
   final container = _eventDetailBookingMutationResetContainer;
   _eventDetailBookingMutationResetContainer = null;
   if (container == null) return;
-  EventBookingController.bookMutation.reset(container);
-  EventBookingController.cancelMutation.reset(container);
+  EventBookingController.bookMutation(_eventDetailEvent.id).reset(container);
+  EventBookingController.cancelMutation(_eventDetailEvent.id).reset(container);
 }
 
 EventParticipation _buildEventDetailSignedUpParticipation(Event event) =>
@@ -1288,8 +1310,23 @@ final _dashboardNotifications = [
 
 Stream<T> _captureLoadingStream<T>() => Stream<T>.empty();
 
+/// Every window size listens to a capture's streams once more, and a plain
+/// `Stream.value` or `Stream.error` answers only the first.
+Stream<T> _captureValueOf<T>(T value) => Stream.multi(
+  (reads) => reads
+    ..add(value)
+    ..close(),
+);
+
+Stream<T> _captureErrorOf<T>(Object error, [StackTrace? stackTrace]) =>
+    Stream.multi(
+      (reads) => reads
+        ..addError(error, stackTrace)
+        ..close(),
+    );
+
 Stream<T> _captureErrorStream<T>(String message) =>
-    Stream<T>.error(StateError(message), StackTrace.empty);
+    _captureErrorOf<T>(StateError(message), StackTrace.empty);
 
 final _profileCaptureTargetNoNetwork = ProfileSurfaceFixtures
     .targetPublicProfile
@@ -1383,12 +1420,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
-    watchEventParticipationsForUserProvider(
+    watchSignedUpEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
-    watchSavedEventsForUserProvider(
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchSavedEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchAttendedEventCardsProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const [])),
     watchPaymentsForUserProvider(
       ProfileSurfaceFixtures.viewerUid,
     ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
@@ -4945,9 +4985,14 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
-  ...messagingPermissionsCaptures,
   ...youFormsCaptures,
   ...youActivityCaptures,
+  ...myMembershipsCaptures,
+  ...messagingPermissionsCaptures,
+  ...paymentConfirmationCaptures,
+  ...eventConsentSheetsCaptures,
+  ...eventSuccessCompanionMatchesCaptures,
+  ...eventTeamLinkCaptures,
   ScreenCaptureEntry(
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
@@ -4995,7 +5040,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _selfProfileProviderOverrides(
-      profileStream: Stream<UserProfile?>.error(
+      profileStream: _captureErrorOf<UserProfile?>(
         ProfileSurfaceFixtures.offlineException(action: 'load profile'),
         StackTrace.empty,
       ),
@@ -5965,7 +6010,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['dashboardScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _dashboardProviderOverrides(
-      profileStream: Stream<UserProfile?>.error(
+      profileStream: _captureErrorOf<UserProfile?>(
         _dashboardOfflineException(action: 'load dashboard'),
         StackTrace.empty,
       ),
@@ -6732,7 +6777,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _filtersProviderOverrides(
-      profileStream: Stream<UserProfile?>.value(null),
+      profileStream: _captureValueOf<UserProfile?>(null),
     ),
     builder: (context) => const FiltersScreen(),
   ),
@@ -8315,13 +8360,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'matches_list_offline',
     routeIds: const <String>['matchesListScreen'],
     device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchesListProviderOverrides(
-      viewModel: AsyncError<ChatsListViewModel>(
-        _matchesOfflineException(action: 'load matches'),
-        StackTrace.empty,
+    providerOverrides: [
+      captureOfflineProvider.overrideWithValue(true),
+      ..._matchesListProviderOverrides(
+        viewModel: AsyncError<ChatsListViewModel>(
+          _matchesOfflineException(action: 'load matches'),
+          StackTrace.empty,
+        ),
+        matchesError: _matchesOfflineException(action: 'load matches'),
       ),
-      matchesError: _matchesOfflineException(action: 'load matches'),
-    ),
+    ],
     builder: (context) => _matchesListCapture(),
   ),
   ScreenCaptureEntry(
@@ -8800,7 +8848,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _publicProfileProviderOverrides(
-      profileStream: Stream<PublicProfile?>.error(
+      profileStream: _captureErrorOf<PublicProfile?>(
         ProfileSurfaceFixtures.offlineException(action: 'load public profile'),
         StackTrace.empty,
       ),
@@ -8812,7 +8860,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _publicProfileProviderOverrides(
-      profileStream: Stream<PublicProfile?>.value(null),
+      profileStream: _captureValueOf<PublicProfile?>(null),
     ),
     builder: (context) => _publicProfileCapture(),
   ),
@@ -9119,6 +9167,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'settings_profile_offline',
+    routeIds: const <String>['settingsScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(
+        profileStream: _captureErrorStream<UserProfile?>(
+          'Capture settings profile failed',
+        ),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
+    builder: (context) => const SettingsScreen(),
+  ),
+  ScreenCaptureEntry(
     id: 'settings_profile_missing',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
@@ -9153,7 +9215,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
-      blockedUsersStream: Stream<List<BlockedUser>>.error(
+      blockedUsersStream: _captureErrorOf<List<BlockedUser>>(
         obviousOfflineException(),
         StackTrace.empty,
       ),
