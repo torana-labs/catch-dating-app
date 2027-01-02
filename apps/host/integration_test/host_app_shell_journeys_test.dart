@@ -86,7 +86,7 @@ void main() {
     expect(find.byType(HostTodayScreen, skipOffstage: false), findsOneWidget);
     expect(find.text('Needs you'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
-    expect(find.text('Nothing else on this week.'), findsOneWidget);
+    expect(find.text('Nothing on this week.'), findsOneWidget);
     expect(find.widgetWithText(CatchButton, 'New event'), findsWidgets);
     expectHostSurfaceLoaded(tester, backend, surface: 'first-launch Today');
     await unmountHostAppShell(tester);

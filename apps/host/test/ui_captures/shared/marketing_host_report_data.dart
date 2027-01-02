@@ -3,8 +3,6 @@
 
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
-import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -108,22 +106,6 @@ List<Object> marketingHostReportOverrides(Event event) => [
   hostEventRosterInsightsProvider(
     event.id,
   ).overrideWith((ref) => Stream.value(marketingHostReportInsights(event))),
-  watchEventAttendeesProvider(event.id).overrideWith(
-    (ref) => Stream.value([
-      for (final (index, name) in _cameNames.indexed)
-        EventAttendee(
-          id: 'marketing-india-attendee-$index',
-          eventId: event.id,
-          organizerId: event.organizerId,
-          displayName: name,
-          searchName: name.toLowerCase(),
-          source: EventAttendeeSource.catchBooking,
-          status: EventAttendeeStatus.checkedIn,
-          createdAt: event.startTime,
-          updatedAt: event.startTime,
-        ),
-    ]),
-  ),
   watchActiveEventsForOrganizerProvider.overrideWith(
     (ref, query) => Stream.value([marketingHostNextEvent]),
   ),
