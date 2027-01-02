@@ -1439,7 +1439,6 @@ function buildCandidates() {
       names: [
         "EventDetailHeroTopBar",
         "CatchHeroImage",
-        "CatchHeroViewport",
       ],
     },
     {

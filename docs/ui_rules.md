@@ -562,8 +562,7 @@ together itself. The rest by eye.
 ## R13. Motion
 
 Motion and haptics go through `CatchMotion` and the kit's haptic helpers. A
-screen has no raw duration, no hand-made `Hero` and no direct
-`HapticFeedback` call.
+screen has no raw duration, no `Hero` and no direct `HapticFeedback` call.
 
 - A light tick says that a finger changed a choice that stays on screen: a
   switch, a checkbox, an option, a segment, a tab, a step of a stepper or
@@ -575,7 +574,8 @@ screen has no raw duration, no hand-made `Hero` and no direct
 - Nothing ticks for a button, a row that opens something, typing, or a tap
   that changes nothing.
 
-Check: the raw motion lints; `Hero` and haptics by eye.
+Check: the raw motion lints, and `catch_bottom_sheet_policy_test.dart` for a
+page, dialog or sheet opened by hand and for `Hero`. Haptics by eye.
 
 ## Changing the kit
 

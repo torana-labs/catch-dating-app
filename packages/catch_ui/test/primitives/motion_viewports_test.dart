@@ -27,18 +27,4 @@ void main() {
       },
     );
   }
-
-  testWidgets('hero viewport keeps the shared tag and transparent material', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: CatchHeroViewport(tag: 'event-one', child: Text('Ticket')),
-      ),
-    );
-    final hero = tester.widget<Hero>(find.byType(Hero));
-    expect(hero.tag, 'event-one');
-    expect(hero.transitionOnUserGestures, isTrue);
-    expect((hero.child as Material).type, MaterialType.transparency);
-  });
 }

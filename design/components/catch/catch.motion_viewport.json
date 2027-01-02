@@ -104,16 +104,14 @@
       "catch.surface"
     ],
     "notes": [
-      "Callers own the input Animation/controller lifetime, Hero tags and child content. RevealViewport owns and disposes its derived CurvedAnimation."
+      "Callers own the input Animation/controller lifetime and child content. RevealViewport owns and disposes its derived CurvedAnimation."
     ]
   },
   "level": "L2",
   "roleNoun": "Viewport",
   "naming": {
     "useCase": "Reveal",
-    "comparedWith": [
-      "catch.motion_viewport.hero"
-    ],
-    "reason": "Owns effects driven by a caller-supplied Animation, including stationary-media reveal and flight scale. HeroViewport owns shared-element identity, gesture-enabled flight and optional shuttle selection; its ticket recipe delegates the effect here."
+    "comparedWith": [],
+    "reason": "Owns effects driven by a caller-supplied Animation. The caller keeps the clock and the child."
   }
 }

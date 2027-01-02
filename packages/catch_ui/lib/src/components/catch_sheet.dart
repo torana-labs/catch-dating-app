@@ -4,6 +4,7 @@ import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -38,6 +39,9 @@ Future<T?> showCatchBottomSheet<T>({
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
+    sheetAnimationStyle: prefersCupertinoControls()
+        ? CatchMotion.iosSheet
+        : null,
     // The SDK's sheet fell back to black54 when no theme set a barrier;
     // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
     barrierColor: CatchTokens.editorialBlack.withValues(

@@ -84,7 +84,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteLinkId,
     this.invitedTo,
     this.opensReview = false,
-    this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
   });
@@ -101,7 +100,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   /// Opens the review form once, for someone who pressed it before their
   /// profile was finished. Nothing opens where they may not review.
   final bool opensReview;
-  final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
 
@@ -224,7 +222,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       body = EventDetailBody(
         state: draft,
-        heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(widget.organizerId, isHostApp),
         onOpenMap: null,
@@ -508,7 +505,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ),
         ),
         onRetryChat: () => ref.invalidate(eventChatAccessProvider(event.id)),
-        heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
         onOpenMap: () => _openMap(event.id),
@@ -552,7 +548,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     } else if (vmState.isLoading) {
       title = opening?.title;
       overPhoto = true;
-      body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
+      body = EventDetailLoadingBody(opening: opening);
     } else if (vmState.hasError) {
       body = CatchLocalizedErrorState(
         vmState.error!,

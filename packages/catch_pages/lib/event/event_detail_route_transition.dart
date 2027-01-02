@@ -20,13 +20,8 @@ class EventDetailAttribution {
 }
 
 class EventDetailRouteExtra {
-  const EventDetailRouteExtra({
-    this.initialEvent,
-    this.heroTag,
-    this.attribution,
-  });
+  const EventDetailRouteExtra({this.initialEvent, this.attribution});
 
   final Event? initialEvent;
-  final Object? heroTag;
   final EventDetailAttribution? attribution;
 }

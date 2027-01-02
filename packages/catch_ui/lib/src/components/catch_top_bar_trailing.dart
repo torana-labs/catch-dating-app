@@ -195,6 +195,8 @@ class CatchTopBarTrailing {
       for (final (index, action) in fit.labels.indexed)
         ConstrainedBox(
           constraints: BoxConstraints(
+            minWidth: CatchTopBarTokens.controlExtent,
+            minHeight: CatchTopBarTokens.controlExtent,
             maxWidth: fit.wrap ? _labelExtent(fit, index) : double.infinity,
           ),
           child: CatchButton.text(

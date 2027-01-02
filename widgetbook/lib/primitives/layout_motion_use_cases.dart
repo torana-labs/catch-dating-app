@@ -46,28 +46,6 @@ Widget revealViewportStates(BuildContext context) => WidgetbookCatalogFrame(
 );
 
 @widgetbook.UseCase(
-  name: 'Transparent hero material',
-  type: CatchHeroViewport,
-  path: '[Core primitives]/Motion',
-)
-Widget heroViewportStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Hero viewport',
-  catalogId: 'catch.motion_viewport.hero',
-  children: [
-    CatchHeroViewport(
-      tag: 'hero-viewport-catalog',
-      child: WidgetbookFrame(
-        child: CatchText(
-          'Card flight surface',
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.primary,
-        ),
-      ),
-    ),
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'Contract states',
   type: CatchTabViewportScope,
   path: '[Core patterns]/Viewport',

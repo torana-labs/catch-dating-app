@@ -25,6 +25,14 @@ abstract final class CatchMotion {
     milliseconds: 500,
   );
   static const Duration eventSuccessCeremonyTick = Duration(milliseconds: 100);
+
+  /// How a sheet comes and goes on an iPhone: as its own pickers do.
+  static final AnimationStyle iosSheet = AnimationStyle(
+    duration: const Duration(milliseconds: 335),
+    reverseDuration: const Duration(milliseconds: 335),
+    curve: Curves.linearToEaseOut,
+    reverseCurve: Curves.linearToEaseOut.flipped,
+  );
   static const Duration slow = GeneratedCatchMotionTokens.slow;
   static const Duration arrivalCelebration = Duration(milliseconds: 800);
   static const Duration authOtpCooldownTick = Duration(seconds: 1);

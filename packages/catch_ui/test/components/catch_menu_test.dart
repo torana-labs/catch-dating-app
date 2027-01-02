@@ -61,6 +61,35 @@ void main() {
     expect(find.text('Delete'), findsNothing);
   });
 
+  for (final still in [false, true]) {
+    testWidgets('a menu ${still ? 'stands at once' : 'fades in'} when the '
+        'phone ${still ? 'moves less' : 'moves'}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpMenu(
+        tester,
+        items: const [CatchMenuItem(value: 'edit', label: 'Edit')],
+        onSelected: (_, _) {},
+      );
+      await tester.tap(find.text('More'));
+      await tester.pump();
+      await tester.pump();
+      double shown() => tester
+          .widget<Opacity>(
+            find
+                .ancestor(of: find.text('Edit'), matching: find.byType(Opacity))
+                .last,
+          )
+          .opacity;
+      expect(shown(), still ? 1 : 0);
+      await tester.pump(CatchMotion.fast);
+      expect(shown(), 1);
+    });
+  }
+
   group('an open menu stays beside its control', () {
     const window = Size(390, 844);
     const gap = CatchLayout.menuAnchorGap;

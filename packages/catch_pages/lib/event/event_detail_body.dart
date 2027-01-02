@@ -39,7 +39,6 @@ class EventDetailBody extends StatelessWidget {
     this.checkInOpen = false,
     this.entry,
     this.booking,
-    this.heroTag,
     this.enableMapNetworkTiles = true,
   });
 
@@ -87,7 +86,6 @@ class EventDetailBody extends StatelessWidget {
   final Widget? booking;
 
   /// Carries the card the guest opened into the page's photo.
-  final Object? heroTag;
   final bool enableMapNetworkTiles;
 
   static const _aside = {
@@ -108,11 +106,10 @@ class EventDetailBody extends StatelessWidget {
       womenLed: state.womenLed,
       framed: !compact,
     );
-    final tag = heroTag;
     final layout = state.isOver ? EventPageLayout.over : EventPageLayout.open;
     final shown = [...layout.intro, ...layout.body].where(state.shows);
     return EventDetailLayout(
-      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
+      hero: photo,
       compact: compact,
       beside: [
         for (final part in shown)
@@ -216,12 +213,11 @@ class EventDetailSection extends StatelessWidget {
 /// it will stay. The event the guest tapped keeps its photo and name, so
 /// opening it never starts from a blank page.
 class EventDetailLoadingBody extends StatelessWidget {
-  const EventDetailLoadingBody({super.key, this.opening, this.heroTag});
+  const EventDetailLoadingBody({super.key, this.opening});
 
   final Event? opening;
 
   /// Carries the card the guest opened into the page's photo.
-  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -257,9 +253,8 @@ class EventDetailLoadingBody extends StatelessWidget {
     final notes = CatchSkeleton.content(
       child: EventGoodToKnowSection(notes: state.goodToKnow),
     );
-    final tag = heroTag;
     return EventDetailLayout(
-      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
+      hero: photo,
       compact: compact,
       beside: [?heading, description, notes],
       aside: [facts],

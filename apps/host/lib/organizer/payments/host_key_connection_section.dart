@@ -206,26 +206,12 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     String id,
   ) async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showCatchConfirmDialog(
       context: context,
-      builder: (dialogContext) => CatchDialog(
-        title: l10n.hostFormPaymentDisconnect,
-        actions: [
-          CatchButton(
-            label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-          CatchButton(
-            label: l10n.hostFormPaymentDisconnect,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ],
-        child: CatchText(
-          l10n.hostKeyConnectionDisconnectBody(provider: provider),
-        ),
-      ),
+      title: l10n.hostFormPaymentDisconnect,
+      message: l10n.hostKeyConnectionDisconnectBody(provider: provider),
+      confirmLabel: l10n.hostFormPaymentDisconnect,
+      danger: true,
     );
     if (confirmed == true) widget.onDisconnect(id);
   }
