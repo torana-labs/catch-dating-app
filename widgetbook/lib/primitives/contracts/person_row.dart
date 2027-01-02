@@ -66,6 +66,7 @@ Widget catchPersonRowContractStates(BuildContext context) =>
             CatchPersonRow(name: 'Manan Iyer'),
             CatchPersonRow(
               name: 'Sunday Runners',
+              square: true,
               preview: 'See you all at the lake at seven, and bring water',
               value: '9:40 PM',
               emphasis: CatchIndexRowEmphasis.unread,
