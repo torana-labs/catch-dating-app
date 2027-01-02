@@ -535,7 +535,7 @@ function assertMatchingReceipt(
       existing.body !== data.body) {
     throw new HttpsError(
       "already-exists",
-      "This request id is already used by another broadcast payload."
+      "This was already sent with different details. Refresh and try again."
     );
   }
 }

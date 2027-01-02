@@ -290,7 +290,7 @@ export async function updateEventRehearsalSetupHandler(
       );
     }
     if (session.setupRevision !== data.expectedRevision) {
-      throw staleRevision(session.setupRevision);
+      throw staleRevision();
     }
     const now = admin.firestore.Timestamp.now();
     if (session.guestSource === "event" &&
@@ -542,7 +542,8 @@ export async function controlEventRehearsalHandler(
         "EventRehearsalActorDocument");
       if (actor.sessionId !== data.sessionId) {
         throw new HttpsError("failed-precondition",
-          "Practice actor scope changed.");
+          "The practice event changed on another screen. Refresh and try " +
+            "again.");
       }
       const next = preparePracticeRequiredDataRequest(session, actor, command);
       const now = admin.firestore.Timestamp.now();
@@ -644,7 +645,8 @@ export async function controlEventRehearsalHandler(
         "EventRehearsalActorDocument");
       if (actor.sessionId !== data.sessionId) {
         throw new HttpsError("failed-precondition",
-          "Practice actor scope changed.");
+          "The practice event changed on another screen. Refresh and try " +
+            "again.");
       }
       const next = await applyPracticeHostCommand(db, tx, session, actor,
         command, {...roleAuthority, operationId: data.clientActionId});
@@ -1144,7 +1146,8 @@ export async function submitEventRehearsalGuestActionHandler(
     const nextRevision = session.runtimeRevision + 1;
     if (actor.sessionId !== resolved.id || actor.actorId !== view.actorId) {
       throw new HttpsError("failed-precondition",
-        "Practice actor scope changed.");
+        "The practice event changed on another screen. Refresh and try " +
+          "again.");
     }
     const nextSession = {...session, runtimeRevision: nextRevision};
     const help = data.action === "askForHelp" ?
@@ -2146,7 +2149,8 @@ function requireAssistanceReceipt(snapshot: FirebaseFirestore.DocumentSnapshot,
   requestHash: string, required: boolean) {
   const saved = snapshot.get("requestHash");
   if ((required || saved) && saved !== requestHash) {
-    throw new HttpsError("aborted", "Practice request identity changed.");
+    throw new HttpsError("aborted",
+      "The practice event changed on another screen. Refresh and try again.");
   }
 }
 
@@ -2173,7 +2177,7 @@ function assertCurrentRevision(
   expectedRevision: number
 ): void {
   if (session.runtimeRevision !== expectedRevision) {
-    throw staleRevision(session.runtimeRevision);
+    throw staleRevision();
   }
 }
 
@@ -2186,10 +2190,10 @@ function assertActionCapacity(session: EventRehearsalDocument): void {
   }
 }
 
-function staleRevision(current: number): HttpsError {
+function staleRevision(): HttpsError {
   return new HttpsError(
     "aborted",
-    `This rehearsal changed on another screen. Refresh revision ${current}.`
+    "This rehearsal changed on another screen. Refresh and try again."
   );
 }
 
@@ -2214,7 +2218,8 @@ async function maybeApplyActionFault(
 ): Promise<void> {
   if (session.faultId === "latency") await delay(1500);
   if (session.faultId === "staleRevision") {
-    throw new HttpsError("aborted", "Injected stale revision conflict.");
+    throw new HttpsError("aborted",
+      "This rehearsal changed on another screen. Refresh and try again.");
   }
   if (session.faultId === "oneShotFailure" && !session.faultConsumed) {
     await db.collection(sessions).doc(sessionId).update({
