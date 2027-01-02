@@ -177,9 +177,13 @@ class HostProgramInboxBody extends StatelessWidget {
     final detail = CatchPane(
       child: CatchPageBody(
         child: selected == null
-            ? CatchEmptyState(
-                icon: CatchIcons.conversations,
-                title: l10n.hostProgramInboxPick,
+            ? HostProgramStateBody(
+                status: HostProgramStatus.ready,
+                empty: CatchEmptyState(
+                  icon: CatchIcons.conversations,
+                  title: l10n.hostProgramInboxPick,
+                ),
+                onRetry: onRetry,
               )
             : threadStatus != HostProgramStatus.ready || thread == null
             ? HostProgramStateBody(
@@ -338,7 +342,6 @@ class HostProgramInboxThreadSection extends StatelessWidget {
           CatchNotice.inline(
             key: const ValueKey<String>('host-programme-inbox-passed'),
             tone: CatchNoticeTone.warning,
-            icon: CatchIcons.flag,
             title: l10n.hostProgramInboxPassedTitle,
             body: hostProgramInboxEscalationText(l10n, escalation),
             actions: [
