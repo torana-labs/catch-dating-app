@@ -99,6 +99,29 @@ and writes generated assets under ignored `build/demo-persona-images/` output.
 It does not mutate the catalog or upload storage assets; those steps happen only
 after visual review.
 
+## Event Trial
+
+`tool/demo/event_trial.mjs` runs a pickleball tournament and a hackathon on dev
+from one message to the last photo: the assistant's plan, the host's approval,
+sign-ups, check-in, matches or stage turns, results and photos. It makes its own
+host, judges, guests and organizer, marked `synthetic` with the run's name as
+`seedPrefix`, and calls what the apps, the website and an assistant call. It can
+only reach dev or the local emulators.
+
+```sh
+gcloud auth application-default login          # once, with a dev project owner
+node tool/demo/event_trial.mjs                 # says what it would do
+node tool/demo/event_trial.mjs --apply         # does it, about ten minutes
+node tool/demo/event_trial.mjs --remove <run>  # lists what a run made
+node tool/demo/event_trial.mjs --remove <run> --apply
+```
+
+The host does a day's work in minutes, so the trial waits out per-minute limits
+when it lets 60 people in. App Check uses `FIREBASE_APP_CHECK_DEBUG_TOKEN` when it
+is set, and otherwise a token from the Admin SDK. A login that can't sign test
+people in is told which role it needs and how to give it. `--emulator` runs it on the
+Auth, Firestore, Storage and Functions emulators of project `demo-catch`.
+
 ## Internal Demo Ops CLI
 
 List commands:

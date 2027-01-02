@@ -151,6 +151,7 @@ import {linkHolder, organizerManagers, rehearsalHost} from
   "../../../platform/callables/policies";
 import {callable, callableWithLimits} from "../../../platform/callables/callable";
 import {isProgramEvent} from "../../../platform/records/programEvents";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 const sessions = "eventRehearsals";
 const actors = "eventRehearsalActors";
@@ -1337,12 +1338,13 @@ export async function expireEventRehearsalsHandler(
 ): Promise<number> {
   const expired = await db.collection(sessions)
     .where("expiresAt", "<=", now).limit(200).get();
-  for (const session of expired.docs) {
-    await deleteSessionChildren(db, session.id);
-    await db.collection(rehearsalHostViews).doc(session.id).delete();
-    await session.ref.delete();
-  }
-  return expired.size;
+  const failed = await eachRecord("Practice runs past their day", expired.docs,
+    async (session) => {
+      await deleteSessionChildren(db, session.id);
+      await db.collection(rehearsalHostViews).doc(session.id).delete();
+      await session.ref.delete();
+    });
+  return expired.size - failed;
 }
 
 async function createSession(
