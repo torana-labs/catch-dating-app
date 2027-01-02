@@ -71,11 +71,10 @@ export interface CatchTopBarBack extends CatchTopBarLink {
 }
 
 /**
- * tab-home: a tab's own screen. tool: a sub-screen with back. step: a step in a flow, with
- * progress. live: a live console with its badge. moment: a full-screen moment with close only.
+ * tab-home: a tab's own screen. tool: a sub-screen with back. moment: a full-screen moment with close only.
  * site: the website header, with the wordmark (title), page links and actions such as "Get the app".
  */
-export type CatchTopBarVariant = "tab-home" | "tool" | "step" | "live" | "moment" | "site";
+export type CatchTopBarVariant = "tab-home" | "tool" | "moment" | "site";
 
 export interface CatchTopBarProps {
   variant?: CatchTopBarVariant;
@@ -89,10 +88,6 @@ export interface CatchTopBarProps {
   button?: CatchTopBarAction;
   /** Small icon buttons and menus on the right, after the button. */
   actions?: ReactNode;
-  /** step: where the flow is. */
-  step?: {index: number; total: number};
-  /** live: the badge, such as "Live · 9:04 PM". */
-  live?: ReactNode;
   /** site: page links beside the wordmark; they fold away on phones. */
   links?: readonly CatchTopBarLink[];
   /** site: where the wordmark goes. */
@@ -156,7 +151,7 @@ function SiteLink({action}: {action: CatchTopBarLink}) {
  * lines up with the navigation's header and every pane header. On phones the variants keep their
  * own shapes. Inside CatchViewport it gains a hairline once the body scrolls.
  */
-export function CatchTopBar({variant = "tool", title, kicker, back, action, button, actions, step, live, links, homeHref, linksLabel = "Site", menuLabel = "Menu", subBrand, account, contact, menuExtras = [], siteMenu, wideActions}: CatchTopBarProps) {
+export function CatchTopBar({variant = "tool", title, kicker, back, action, button, actions, links, homeHref, linksLabel = "Site", menuLabel = "Menu", subBrand, account, contact, menuExtras = [], siteMenu, wideActions}: CatchTopBarProps) {
   const menuItems = [...(links ?? []).filter((link) => link.menu == null), ...menuExtras];
   const {scrolled, sizeClass} = useCatchViewport();
   if (variant === "site") {
@@ -209,8 +204,6 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
       </header>
     );
   }
-  const stepLabel = step ? `Step ${step.index} of ${step.total}` : undefined;
-  const liveBadge = live ? <span className={styles.live}><span aria-hidden="true" className={styles.liveDot} />{live}</span> : null;
   const barButton = button && sizeClass === "compact" && button.compact === "icon" && button.icon ? (
     <CatchIconAction
       disabled={button.status === "loading" ? true : undefined}
@@ -234,8 +227,8 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
       variant={button.variant}
     />
   ) : null;
-  const trailing = liveBadge || action || barButton || actions
-    ? <span className={styles.actions}>{liveBadge}{action ? <TextAction action={action} /> : null}{barButton}{actions}</span>
+  const trailing = action || barButton || actions
+    ? <span className={styles.actions}>{action ? <TextAction action={action} /> : null}{barButton}{actions}</span>
     : null;
   const backButton = back ? <BarIconButton action={back} icon={back.close || variant === "moment" ? "close" : "back"} /> : null;
 
@@ -244,12 +237,11 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
   }
 
   if (sizeClass !== "compact") {
-    const crumb = variant === "step" ? stepLabel ?? kicker : kicker;
     return (
       <header className={styles.bar} data-scrolled={scrolled ? "" : undefined} data-variant={variant} data-wide="">
         {backButton}
         <span className={styles.title}>
-          {crumb ? <span className={styles.kicker}>{crumb}</span> : null}
+          {kicker ? <span className={styles.kicker}>{kicker}</span> : null}
           {title ? <h1 className={styles.name}>{title}</h1> : null}
         </span>
         {trailing}
@@ -265,20 +257,6 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
           {title ? <h1 className={styles.homeName}>{title}</h1> : null}
         </span>
         {trailing}
-      </header>
-    );
-  }
-
-  if (variant === "step") {
-    return (
-      <header className={styles.bar} data-scrolled={scrolled ? "" : undefined} data-variant="step">
-        <span className={styles.row}>{backButton}<span className={styles.stepCounter}>{stepLabel ?? kicker}</span></span>
-        {step ? (
-          <span aria-label={stepLabel} className={styles.segments} role="img">
-            {Array.from({length: step.total}, (_, index) => <span data-done={index < step.index ? "" : undefined} key={index} />)}
-          </span>
-        ) : null}
-        {title ? <h1 className={styles.homeName}>{title}</h1> : null}
       </header>
     );
   }

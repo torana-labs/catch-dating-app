@@ -25,6 +25,9 @@
   },
   "react": {
     "symbol": "CatchChoiceInput",
+    "additionalSymbols": [
+      "CatchAnswerInput"
+    ],
     "file": "packages/web-ui/src/components/CatchChoiceInput.tsx",
     "api": "styled",
     "storybook": {
@@ -55,10 +58,15 @@
         },
         {
           "states": [
-            "allow-empty-selection",
+            "allow-empty-selection"
+          ],
+          "reason": "Apps only: no web page lets a choice clear."
+        },
+        {
+          "states": [
             "retain-final-selection"
           ],
-          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing and keeping the last choice."
+          "reason": "A selection rule, not a look: CatchChoiceInput.test.tsx covers keeping the last choice."
         },
         {
           "states": [
@@ -68,7 +76,7 @@
         }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: compact chips and described choices share cardinality and callbacks. label names the group for a screen reader."
+    "notes": "The styled choice group, as in Flutter: compact chips and described choices share cardinality and callbacks. label names the group for a screen reader. A web group always keeps its last choice. CatchAnswerInput draws the answers about one person or thing, as in the apps."
   },
   "design": {
     "figma": {
@@ -139,7 +147,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Explicit clearing policy for compact choices."
+        "notes": "Explicit clearing policy for compact choices. Apps only: no web page sets it."
       },
       {
         "name": "mode",

@@ -4,7 +4,6 @@ import {CatchAvatar, catchAvatarColorOf, catchAvatarColorPalette, catchAvatarIni
 
 afterEach(cleanup);
 
-const colors = {accent: "#F07A55", deep: "#B5451F", soft: "#FDE7DF"};
 const root = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 const surface = (container: HTMLElement) => container.querySelector("[data-variant] > *") as HTMLElement;
 
@@ -27,38 +26,22 @@ describe("CatchAvatar", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("falls back from a failed photo to the activity initials", () => {
-    const {container} = render(<CatchAvatar colors={colors} imageUrl="https://example.invalid/a.jpg" initials="RC" size={56} />);
+  it("falls back from a failed photo to the initials", () => {
+    const {container} = render(<CatchAvatar imageUrl="https://example.invalid/a.jpg" initials="RC" size={56} />);
     fireEvent.error(container.querySelector("img")!);
     expect(container.querySelector("img")).toBeNull();
     expect(surface(container).dataset.initials).toBe("RC");
   });
 
-  it("marks a checked-in guest with the green corner dot, and an away person with the yellow one", () => {
-    const checkedIn = render(<CatchAvatar name="Tara Iyer" size={48} status="checkedIn" />);
-    const dot = checkedIn.container.querySelector("[data-status]") as HTMLElement;
-    expect(dot.dataset.status).toBe("checkedIn");
-    expect(dot.parentElement).toBe(root(checkedIn.container));
-    expect(root(checkedIn.container).getAttribute("aria-hidden")).toBe("true");
-    expect(checkedIn.container.textContent).toBe("");
-    cleanup();
-    const away = render(<CatchAvatar name="Tara Iyer" size={48} status="away" />);
-    expect((away.container.querySelector("[data-status]") as HTMLElement).dataset.status).toBe("away");
-    cleanup();
-    const none = render(<CatchAvatar name="Tara Iyer" size={48} />);
-    expect(none.container.querySelector("[data-status]")).toBeNull();
-  });
-
   it("draws a system avatar at a token size on a colour picked from the name", () => {
-    const {container} = render(<CatchAvatar name="Rhea Kapoor" recipe="system" size="md" status="checkedIn" />);
+    const {container} = render(<CatchAvatar name="Rhea Kapoor" recipe="system" size="md" />);
     expect(root(container).dataset).toMatchObject({recipe: "system", size: "md"});
     expect(root(container).getAttribute("style")).toBeNull();
     expect(surface(container).dataset).toMatchObject({color: catchAvatarColorOf("Rhea Kapoor"), initials: "RK"});
     expect(surface(container).dataset.display).toBeUndefined();
-    expect(container.querySelector("[data-status]")).toBeTruthy();
     cleanup();
-    const logo = render(<CatchAvatar color="games" initials="LL" name="Lantern Lane" recipe="system" size="xl" variant="square" />);
-    expect(surface(logo.container).dataset).toMatchObject({color: "games", display: "true", initials: "LL"});
+    const logo = render(<CatchAvatar initials="LL" name="Lantern Lane" recipe="system" size="xl" variant="square" />);
+    expect(surface(logo.container).dataset).toMatchObject({color: catchAvatarColorOf("Lantern Lane"), display: "true", initials: "LL"});
     expect(logo.container.querySelector("[data-variant]")!.getAttribute("data-variant")).toBe("square");
   });
 
@@ -74,15 +57,9 @@ describe("CatchAvatar", () => {
   });
 
   it("falls back from a failed system photo to its initials", () => {
-    const {container} = render(<CatchAvatar color="ink" imageUrl="https://example.invalid/b.jpg" name="Rhea Kapoor" recipe="system" size="lg" />);
+    const {container} = render(<CatchAvatar imageUrl="https://example.invalid/b.jpg" name="Rhea Kapoor" recipe="system" size="lg" />);
     fireEvent.error(container.querySelector("img")!);
-    expect(surface(container).dataset).toMatchObject({color: "ink", initials: "RK"});
-  });
-
-  it("veils slots and keeps the circle for them", () => {
-    const veiled = render(<CatchAvatar colors={colors} recipe="veiled" size={48} />);
-    expect(veiled.container.querySelector("svg")).toBeTruthy();
-    expect(veiled.container.querySelector("[data-variant]")!.getAttribute("data-variant")).toBe("circle");
+    expect(surface(container).dataset).toMatchObject({color: catchAvatarColorOf("Rhea Kapoor"), initials: "RK"});
   });
 
   it("sets a monogram on its ground and switches to the display voice from 24px initials", () => {

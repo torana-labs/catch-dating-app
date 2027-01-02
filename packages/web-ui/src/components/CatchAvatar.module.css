@@ -1,11 +1,8 @@
 /*
  * Flutter CatchAvatar, CatchAvatarViewport and CatchAvatarInitialsSurface:
- * initials at 0.34 of the size (activity 0.32), the activity
- * pigment at 150 degrees with a 13px print and a 16% inner rule, a 20% dim,
- * a 9px status dot
- * (green online or checked in, yellow away), square corners at radius md, and
- * the ring as padding in its color. CatchAvatar.system: the five token sizes
- * with their initials sizes, and initials on ink, indigo or a format accent.
+ * initials at 0.34 of the size, square corners at radius md, and the ring as
+ * padding in its color. CatchAvatar.system: the six token sizes with their
+ * initials sizes, and initials on indigo or a format accent.
  */
 .avatar {
   position: relative;
@@ -69,47 +66,11 @@
   color: var(--catch-theme-ink2);
 }
 
-.activity {
-  position: relative;
-  box-sizing: border-box;
-  border: var(--catch-stroke-hairline) solid color-mix(in srgb, var(--catch-palette-white) 16%, transparent);
-  background:
-    repeating-linear-gradient(-45deg, transparent 0 11px,
-      color-mix(in srgb, var(--catch-palette-white) 8%, transparent) 11px 13px),
-    linear-gradient(285deg, var(--catch-avatar-accent), var(--catch-avatar-deep));
-  color: var(--catch-palette-white);
-  font-size: calc(var(--catch-avatar-inner) * 0.32);
-}
-
-.activity[data-dim]::after {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--catch-palette-ink) 20%, transparent);
-  content: "";
-}
-
 /* Initials come from CSS so they never join a surrounding control's visible text. */
 .person::before,
-.activity::before,
 .monogram::before,
 .system::before {
   content: attr(data-initials);
-}
-
-.veiled {
-  background: var(--catch-avatar-soft);
-  color: var(--catch-avatar-deep);
-}
-
-.veiled > svg {
-  width: calc(var(--catch-avatar-inner) * 0.38);
-  height: calc(var(--catch-avatar-inner) * 0.38);
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-  opacity: 0.75;
 }
 
 .monogram {
@@ -118,7 +79,6 @@
 
 /* Flutter CatchAvatarColor.resolve: each fill with the ink of its initials. */
 .system { font-size: var(--catch-avatar-initials); }
-.system[data-color="ink"] { background: var(--catch-theme-ink); color: var(--catch-theme-surface); }
 .system[data-color="indigo"] { background: var(--catch-theme-indigo); color: var(--catch-palette-black); }
 .system[data-color="run"] { background: var(--catch-format-run-accent); color: var(--catch-format-run-ink); }
 .system[data-color="dinner"] { background: var(--catch-format-dinner-accent); color: var(--catch-format-dinner-ink); }
@@ -135,17 +95,3 @@
   font-weight: 760;
   letter-spacing: -0.02em;
 }
-
-.status {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  box-sizing: border-box;
-  width: 9px;
-  height: 9px;
-  border: var(--catch-stroke-underline) solid var(--catch-surface-fill, var(--catch-theme-ground));
-  border-radius: var(--catch-radius-pill);
-  background: var(--catch-theme-success);
-}
-
-.status[data-status="away"] { background: var(--catch-theme-format-games); }

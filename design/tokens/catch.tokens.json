@@ -71,29 +71,7 @@
             "url": "./assets/fonts/IBMPlexMono-Bold.ttf",
             "format": "truetype"
           }
-        ],
-        "legacyAliases": {
-          "ink": "{theme.dark.color.bg}",
-          "ink-2": "{theme.dark.color.surface}",
-          "bone": "{theme.dark.color.ink}",
-          "bone-2": "{theme.light.color.raised}",
-          "mist": "{theme.dark.color.line2}",
-          "muted": "{theme.dark.color.ink2}",
-          "line": "{theme.dark.color.line}",
-          "line-dark": "{theme.light.color.line2}",
-          "lime": "{theme.dark.color.primary}",
-          "lime-2": "{theme.dark.color.ink2}",
-          "plum": "{theme.dark.color.surface}",
-          "oxblood": "{activity.dinner.accent}",
-          "teal": "{activity.padel.accent}",
-          "cobalt": "{activity.pubQuiz.accent}",
-          "shadow": "0 28px 80px rgba(0, 0, 0, 0.28)",
-          "shadow-soft": "0 18px 44px rgba(0, 0, 0, 0.16)",
-          "content": "{website.content.max}",
-          "gutter": "{space.s5}",
-          "radius": "{radius.sm}",
-          "header-height": "{website.header.height}"
-        }
+        ]
       },
       "artifact": {
         "name": "Catch",
@@ -5301,45 +5279,6 @@
           "hex": "#4D4549"
         }
       },
-      "inkMuted": {
-        "$type": "color",
-        "$description": "Breadcrumbs, consent lines and sources on white.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.4196078431,
-            0.3843137255,
-            0.4
-          ],
-          "hex": "#6B6266"
-        }
-      },
-      "inkFaint": {
-        "$type": "color",
-        "$description": "Not-applicable comparison cells.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.6392156863,
-            0.6039215686,
-            0.5764705882
-          ],
-          "hex": "#A39A93"
-        }
-      },
-      "separator": {
-        "$type": "color",
-        "$description": "Breadcrumb separators.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.7098039216,
-            0.6745098039,
-            0.6470588235
-          ],
-          "hex": "#B5ACA5"
-        }
-      },
       "controlLine": {
         "$type": "color",
         "$description": "Outline of fields, chips, steppers and choice buttons on white.",
@@ -5351,45 +5290,6 @@
             0.7803921569
           ],
           "hex": "#D6CEC7"
-        }
-      },
-      "protoLine": {
-        "$type": "color",
-        "$description": "The canvas prototype switch's rule. Canvas only.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8117647059,
-            0.7764705882,
-            0.7450980392
-          ],
-          "hex": "#CFC6BE"
-        }
-      },
-      "lineOnPaper": {
-        "$type": "color",
-        "$description": "Hairlines on paper.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8901960784,
-            0.8549019608,
-            0.8196078431
-          ],
-          "hex": "#E3DAD1"
-        }
-      },
-      "lineFaq": {
-        "$type": "color",
-        "$description": "Question rules in the FAQ.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9019607843,
-            0.8745098039,
-            0.8509803922
-          ],
-          "hex": "#E6DFD9"
         }
       },
       "lineRow": {
@@ -5405,149 +5305,6 @@
           "hex": "#EEE7E1"
         }
       },
-      "lineCell": {
-        "$type": "color",
-        "$description": "Table cell hairlines.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9450980392,
-            0.9215686275,
-            0.8980392157
-          ],
-          "hex": "#F1EBE5"
-        }
-      },
-      "placeholderStripe": {
-        "$type": "color",
-        "$description": "The darker stripe of a photo placeholder.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.937254902,
-            0.9058823529,
-            0.8705882353
-          ],
-          "hex": "#EFE7DE"
-        }
-      },
-      "protoStripe": {
-        "$type": "color",
-        "$description": "The darker stripe of the canvas prototype switch. Canvas only.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9529411765,
-            0.9333333333,
-            0.9137254902
-          ],
-          "hex": "#F3EEE9"
-        }
-      },
-      "protoStripeLight": {
-        "$type": "color",
-        "$description": "The lighter stripe of the canvas prototype switch. Canvas only.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9843137255,
-            0.9725490196,
-            0.9607843137
-          ],
-          "hex": "#FBF8F5"
-        }
-      },
-      "bannerStripe": {
-        "$type": "color",
-        "$description": "The lighter stripe of the yellow notice banner.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.968627451,
-            0.8117647059,
-            0.4196078431
-          ],
-          "hex": "#F7CF6B"
-        }
-      },
-      "tagWarn": {
-        "$type": "color",
-        "$description": "Warning tags and labels inside product mocks.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9882352941,
-            0.8901960784,
-            0.7098039216
-          ],
-          "hex": "#FCE3B5"
-        }
-      },
-      "tagGood": {
-        "$type": "color",
-        "$description": "Success tags inside product mocks.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8392156863,
-            0.9490196078,
-            0.9019607843
-          ],
-          "hex": "#D6F2E6"
-        }
-      },
-      "tagInfo": {
-        "$type": "color",
-        "$description": "Information tags inside product mocks.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8901960784,
-            0.9019607843,
-            0.9882352941
-          ],
-          "hex": "#E3E6FC"
-        }
-      },
-      "compareUs": {
-        "$type": "color",
-        "$description": "Catch's column in comparison tables.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9176470588,
-            0.968627451,
-            0.9450980392
-          ],
-          "hex": "#EAF7F1"
-        }
-      },
-      "compareUsInk": {
-        "$type": "color",
-        "$description": "Text in Catch's column of comparison tables.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.0588235294,
-            0.2392156863,
-            0.168627451
-          ],
-          "hex": "#0F3D2B"
-        }
-      },
-      "deviceBezel": {
-        "$type": "color",
-        "$description": "Phone and tablet frames.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.0705882353,
-            0.062745098,
-            0.0745098039
-          ],
-          "hex": "#121013"
-        }
-      },
       "whatsapp": {
         "$type": "color",
         "$description": "WhatsApp's brand green, on the phone action bar's chat button.",
@@ -5559,32 +5316,6 @@
             0.4
           ],
           "hex": "#25D366"
-        }
-      },
-      "chatGround": {
-        "$type": "color",
-        "$description": "A chat mock's ground.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.9254901961,
-            0.8980392157,
-            0.8666666667
-          ],
-          "hex": "#ECE5DD"
-        }
-      },
-      "chatOwn": {
-        "$type": "color",
-        "$description": "The sender's own bubble in a chat mock.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8509803922,
-            0.9921568627,
-            0.8274509804
-          ],
-          "hex": "#D9FDD3"
         }
       },
       "onInkControlLine": {
@@ -5819,16 +5550,6 @@
           }
         }
       },
-      "lead": {
-        "compactSize": {
-          "$type": "dimension",
-          "$description": "A lead paragraph on phones.",
-          "$value": {
-            "value": 17,
-            "unit": "px"
-          }
-        }
-      },
       "body": {
         "lineHeight": {
           "$type": "number",
@@ -6032,14 +5753,6 @@
             "unit": "cqi"
           }
         },
-        "tracking": {
-          "$type": "dimension",
-          "$description": "The footer wordmark's tracking.",
-          "$value": {
-            "value": -0.05,
-            "unit": "em"
-          }
-        },
         "lineHeight": {
           "$type": "number",
           "$description": "The footer wordmark's leading.",
@@ -6056,16 +5769,6 @@
       }
     },
     "button": {
-      "lg": {
-        "padding": {
-          "$type": "dimension",
-          "$description": "A large button's side padding.",
-          "$value": {
-            "value": 22,
-            "unit": "px"
-          }
-        }
-      },
       "sm": {
         "height": {
           "$type": "dimension",
@@ -6169,14 +5872,6 @@
         "$description": "A website date or icon square's corners. App squares keep radius.sm.",
         "$value": {
           "value": 12,
-          "unit": "px"
-        }
-      },
-      "device": {
-        "$type": "dimension",
-        "$description": "A phone frame's outer corners.",
-        "$value": {
-          "value": 44,
           "unit": "px"
         }
       },
@@ -6284,66 +5979,6 @@
       }
     },
     "shadow": {
-      "device": {
-        "$type": "shadow",
-        "$description": "The shadow under a phone frame.",
-        "$value": [
-          {
-            "color": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0784313725,
-                0.0666666667,
-                0.0784313725
-              ],
-              "alpha": 0.45
-            },
-            "offsetX": {
-              "value": 0,
-              "unit": "px"
-            },
-            "offsetY": {
-              "value": 30,
-              "unit": "px"
-            },
-            "blur": {
-              "value": 60,
-              "unit": "px"
-            },
-            "spread": {
-              "value": -20,
-              "unit": "px"
-            }
-          },
-          {
-            "color": {
-              "colorSpace": "srgb",
-              "components": [
-                0,
-                0,
-                0
-              ],
-              "alpha": 0.5
-            },
-            "offsetX": {
-              "value": 0,
-              "unit": "px"
-            },
-            "offsetY": {
-              "value": 0,
-              "unit": "px"
-            },
-            "blur": {
-              "value": 0,
-              "unit": "px"
-            },
-            "spread": {
-              "value": 1,
-              "unit": "px"
-            }
-          }
-        ]
-      },
       "dock": {
         "$type": "shadow",
         "$description": "The shadow under the phone action bar.",
@@ -6798,22 +6433,6 @@
       }
     },
     "timeline": {
-      "timeWidth": {
-        "$type": "dimension",
-        "$description": "The night timeline's time column.",
-        "$value": {
-          "value": 84,
-          "unit": "px"
-        }
-      },
-      "compactTimeWidth": {
-        "$type": "dimension",
-        "$description": "The night timeline's time column on phones.",
-        "$value": {
-          "value": 64,
-          "unit": "px"
-        }
-      },
       "onTitleSize": {
         "$type": "dimension",
         "$description": "The chosen moment's title in the night timeline.",

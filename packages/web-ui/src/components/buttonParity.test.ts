@@ -40,6 +40,11 @@ describe("CatchButton parity", () => {
     }
   });
 
+  it("leaves the apps' floating button, and its paint overrides, out", () => {
+    expect(button).toMatch(/\bCatchButton\.floating\(\{/);
+    expect(ts).not.toMatch(/"floating"|[cC]olor\?: string|textStyle/);
+  });
+
   it("is 48 tall on the page with the button corners, like Flutter's", () => {
     expect(tokens).toContain("radius = CatchRadius.button");
     expect(css).toContain("border-radius: var(--catch-radius-button)");

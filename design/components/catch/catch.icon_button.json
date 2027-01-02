@@ -73,7 +73,8 @@
           "bordered",
           "float",
           "plain"
-        ]
+        ],
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "active",
@@ -81,7 +82,8 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "status",
@@ -110,7 +112,8 @@
         "required": false,
         "default": 0,
         "dartType": "int",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "icon",
@@ -285,59 +288,53 @@
       "story": "packages/web-ui/src/components/CatchIconAction.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "outlined",
-        "filled",
-        "ghost",
-        "overlay",
         "sizes",
         "square",
-        "badge",
-        "pressed",
         "on-tile",
         "disabled"
       ],
       "flutterStates": [
         {
           "states": [
-            "default",
-            "bordered"
+            "focused"
           ],
-          "drawnBy": "outlined"
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
         },
         {
           "states": [
-            "active"
+            "default",
+            "bordered"
           ],
-          "drawnBy": "pressed"
+          "drawnBy": "sizes"
         },
         {
           "states": [
             "float"
           ],
-          "drawnBy": "overlay"
+          "reason": "Apps only: no web page draws an icon button over a photo or a map."
         },
         {
           "states": [
             "plain",
             "toolbar"
           ],
-          "drawnBy": "ghost"
+          "reason": "Apps only: no web page draws an icon button without its outline."
+        },
+        {
+          "states": [
+            "active"
+          ],
+          "reason": "Apps only: no web page draws an icon button that stays pressed."
         },
         {
           "states": [
             "counted"
           ],
-          "drawnBy": "badge"
-        },
-        {
-          "states": [
-            "focused"
-          ],
-          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+          "reason": "Apps only: no web page draws a count on an icon button."
         }
       ]
     },
-    "notes": "The system IconButton under the Flutter symbol: always labelled (aria-label and title), a link with href, a toggle with pressed; a small button keeps a 44px touch target."
+    "notes": "The system IconButton under the Flutter symbol: always labelled (aria-label and title), a link with href; a small button keeps a 44px touch target."
   },
   "system": {
     "name": "IconButton",

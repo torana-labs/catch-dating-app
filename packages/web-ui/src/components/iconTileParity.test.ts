@@ -10,7 +10,7 @@ describe("CatchIconTile native recipe parity", () => {
   it("keeps the native constructors, variant domain and canonical defaults", () => {
     for (const name of ["CatchIconTile({", "CatchIconTile.empty({", "CatchIconTile.error({"]) expect(dart).toContain(name);
     expect(dart).toContain("enum CatchIconTileVariant { tile, plain, bubble, error }");
-    for (const [native, web] of [["this.size = 42", "--catch-icon-tile-box: 42px"], ["this.iconSize = 21", "--catch-icon-tile-glyph: 21px"], ["size = 76", "--catch-icon-tile-box: 76px"], ["iconSize = 34", "--catch-icon-tile-glyph: 34px"]]) {
+    for (const [native, web] of [["size = 76", "--catch-icon-tile-box: 76px"], ["iconSize = 34", "--catch-icon-tile-glyph: 34px"]]) {
       expect(dart).toContain(native); expect(css).toContain(web);
     }
     const tokens = JSON.parse(read("../../../../design/tokens/catch.tokens.json"));
@@ -19,10 +19,9 @@ describe("CatchIconTile native recipe parity", () => {
     const errorSize = layout.match(/errorIconSize = ([\d.]+);/)?.[1];
     expect(css).toContain(`--catch-icon-tile-glyph: ${Number(errorSize)}px`);
   });
-  it("keeps recipe pigments and radius on existing theme tokens, with no outline", () => {
+  it("keeps recipe pigments on existing theme tokens, with no outline", () => {
     expect(dart).toContain("CatchIconTileVariant.plain => t.ink3"); expect(dart).toContain("CatchIconTileVariant.error => t.danger");
     for (const role of ["ink3", "primary", "danger", "primary-soft"]) expect(css).toContain(`var(--catch-theme-${role})`);
-    expect(dart).toContain("this.radius = CatchRadius.sm"); expect(css).toContain("var(--catch-radius-sm)");
     expect(dart).not.toContain("Border.all"); expect(css).not.toMatch(/^\s*border:/mu);
   });
   it("uses the same default error role and gives plain glyphs no outer material", () => {

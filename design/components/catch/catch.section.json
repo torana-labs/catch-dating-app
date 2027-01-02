@@ -118,7 +118,8 @@
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "container",
@@ -281,7 +282,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     },
     {
       "entry": "website:shared_split_section",
@@ -303,7 +304,6 @@
         "pick-list",
         "contained-section",
         "timeline",
-        "columns",
         "kicker",
         "long-copy"
       ],
@@ -334,7 +334,7 @@
           "states": [
             "system-columns"
           ],
-          "drawnBy": "columns"
+          "reason": "No web page lets a list flow into columns."
         },
         {
           "states": [
@@ -359,7 +359,7 @@
         }
       ]
     },
-    "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps; columns that fold to one on phones. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
+    "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
   },
   "system": {
     "name": "Section",

@@ -1,8 +1,7 @@
 /*
  * Flutter CatchErrorState: CatchStateLayout, as CatchEmptyState is, with its
  * icon in red. A 28px glyph in a 64px circle, 20px to the title, 4px to the
- * message, 20px to the actions, which wrap centered 12px by 8px, all in at
- * most 420px. Full screen and inline pad 20px, compact 16px.
+ * message, 20px to the retry, all in at most 420px. Full screen and inline pad 20px, compact 16px.
  */
 .error {
   display: flex;
@@ -27,8 +26,6 @@
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--catch-space-s2) var(--catch-space-s3);
   margin-top: var(--catch-space-s5);
 }

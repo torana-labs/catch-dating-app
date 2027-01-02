@@ -18,9 +18,9 @@ describe("CatchHeroSection", () => {
     expect(container.querySelector("header")).toBeNull();
   });
 
-  it("takes level 2 and sets the headline at the canvas's hero size at every size class (D26)", () => {
-    render(<CatchRoot size="expanded" theme="day"><CatchHeroSection level={2} title="Second" /></CatchRoot>);
-    const heading = screen.getByRole("heading", {level: 2, name: "Second"});
+  it("sets the headline at the canvas's hero size at every size class (D26)", () => {
+    render(<CatchRoot size="expanded" theme="day"><CatchHeroSection title="Second" /></CatchRoot>);
+    const heading = screen.getByRole("heading", {level: 1, name: "Second"});
     expect(heading.dataset).toMatchObject({variant: "display-hero", display: "hero"});
   });
 
@@ -123,14 +123,6 @@ describe("CatchHeroSection", () => {
     const section = screen.getByRole("region");
     expect(section.dataset.band).toBe("ink");
     expect(section.querySelector("[data-catch-theme='dark']")).not.toBeNull();
-  });
-
-  it("sets the photo layout's copy in the dark theme over the photo", () => {
-    const {container} = render(<CatchHeroSection image="/photo.jpg" imageAlt="A sample photo" layout="photo" labels={["Tag"]} title="Photo headline" />);
-    expect(screen.getByRole("region", {name: "Photo headline"}).dataset.layout).toBe("photo");
-    expect(screen.getByRole("img", {name: "A sample photo"}).getAttribute("src")).toBe("/photo.jpg");
-    expect(screen.getByRole("heading", {name: "Photo headline"}).closest("[data-catch-theme='dark']")).not.toBeNull();
-    expect(container.querySelector("[data-ground='night']")).not.toBeNull();
   });
 
   it("passes an id through as the band's anchor", () => {

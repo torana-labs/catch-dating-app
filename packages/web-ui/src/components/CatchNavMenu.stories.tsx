@@ -22,8 +22,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Every state on an expanded page: closed menus beside each other as in a
- * header, one marked as the current section with its current page, a panel
- * lined up with the trigger's end, and the same on the ink band. The play
+ * header, one listing the page the visitor is on, and the same on the ink band. The play
  * opens the first menu, closes it with Escape and checks focus returns to its
  * button. Below 600px the menu renders nothing.
  */
@@ -32,16 +31,12 @@ export const Contract: Story = {
     <CatchRoot size="expanded" theme="day">
       {(["ground", "ink"] as const).map((color) => (
         <CatchSurface aria-label={color === "ink" ? "On the ink band" : "On the ground"} block="band" color={color === "ink" ? "ink" : undefined} key={color}>
-          <CatchStack direction="row" gap={16} justify="between">
-            <CatchStack direction="row" gap={8}>
-              <CatchNavMenu label={color === "ink" ? "Sample group on ink" : "Sample group"} links={links} />
-              <CatchNavMenu
-                current
-                label={color === "ink" ? "Current section on ink" : "Current section"}
-                links={[links[0], {...links[1], current: true}, links[2]]}
-              />
-            </CatchStack>
-            <CatchNavMenu align="end" label={color === "ink" ? "End aligned on ink" : "End aligned"} links={links} />
+          <CatchStack direction="row" gap={8}>
+            <CatchNavMenu label={color === "ink" ? "Sample group on ink" : "Sample group"} links={links} />
+            <CatchNavMenu
+              label={color === "ink" ? "Current page on ink" : "Current page"}
+              links={[links[0], {...links[1], current: true}, links[2]]}
+            />
           </CatchStack>
         </CatchSurface>
       ))}
