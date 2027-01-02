@@ -10,6 +10,7 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_pages/event/event_action_keys.dart';
@@ -125,6 +126,42 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     );
   }
 
+  /// Whether the page leads on: to the live guide where the host made one, and
+  /// once the event is [over] to the people a guest who came met there.
+  bool resolveCompanion(
+    Event event,
+    EventParticipation? participation, {
+    required bool showConsumerActions,
+    required bool over,
+  }) {
+    if (over) {
+      return showConsumerActions &&
+          participation?.status == EventParticipationStatus.attended;
+    }
+    if (!showConsumerActions || !eventDetailHoldsPlace(participation)) {
+      return false;
+    }
+    final plan = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventSuccessPlanProvider(event.id)),
+    );
+    return !plan.hasData || plan.value != null;
+  }
+
+  void openCompanion(BuildContext context, Event event, {required bool over}) =>
+      over
+      ? context.pushNamed(
+          Routes.eventRecapScreen.name,
+          pathParameters: {'eventId': event.id},
+        )
+      : context.pushNamed(
+          Routes.eventSuccessCompanionScreen.name,
+          pathParameters: {
+            'organizerId': event.organizerId,
+            'eventId': event.id,
+          },
+          extra: event,
+        );
+
   /// What the booking dock [dock] describes shows, or null when there is
   /// nothing to book.
   EventDockContent? resolveBookingDock(EventDetailDock dock) {
@@ -191,19 +228,23 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     }
     final viewer = viewerState!.value!;
 
-    final bookMutation = ref.watch(EventBookingController.bookMutation);
-    final cancelMutation = ref.watch(EventBookingController.cancelMutation);
+    final bookMutation = ref.watch(
+      EventBookingController.bookMutation(event.id),
+    );
+    final cancelMutation = ref.watch(
+      EventBookingController.cancelMutation(event.id),
+    );
     final joinWMutation = ref.watch(
-      EventBookingController.joinWaitlistMutation,
+      EventBookingController.joinWaitlistMutation(event.id),
     );
     final leaveWMutation = ref.watch(
-      EventBookingController.leaveWaitlistMutation,
+      EventBookingController.leaveWaitlistMutation(event.id),
     );
     final acceptOfferMutation = ref.watch(
-      EventBookingController.acceptWaitlistOfferMutation,
+      EventBookingController.acceptWaitlistOfferMutation(event.id),
     );
     final declineOfferMutation = ref.watch(
-      EventBookingController.declineWaitlistOfferMutation,
+      EventBookingController.declineWaitlistOfferMutation(event.id),
     );
 
     final errorMutation = [
@@ -343,7 +384,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       );
       if (!confirmed || !navigator.mounted) return;
       unawaited(
-        EventBookingController.bookMutation.run(ref, (tx) async {
+        EventBookingController.bookMutation(event.id).run(ref, (tx) async {
           // Paid seats in an organizer-collected event go to the organizer's
           // own provider account; free seats keep the native booking path.
           if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
@@ -375,7 +416,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     void runAcceptWaitlistOfferAction(BuildContext context) {
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
-      EventBookingController.acceptWaitlistOfferMutation.run(ref, (tx) async {
+      EventBookingController.acceptWaitlistOfferMutation(event.id).run(ref, (
+        tx,
+      ) async {
         final accepted = await tx
             .get(eventBookingControllerProvider.notifier)
             .acceptWaitlistOffer(
@@ -418,7 +461,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         if (!saved || !navigator.mounted) return;
       }
       unawaited(
-        EventBookingController.joinWaitlistMutation.run(
+        EventBookingController.joinWaitlistMutation(event.id).run(
           ref,
           (tx) => tx
               .get(eventBookingControllerProvider.notifier)
@@ -443,7 +486,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           return;
         case EventDetailBookingDockAction.cancelBooking:
           final booking = participation;
-          EventBookingController.cancelMutation.run(
+          EventBookingController.cancelMutation(event.id).run(
             ref,
             (tx) async => booking != null && isOrganizerBooking(booking)
                 // Refunded from the organizer's account at the current quote.
@@ -459,7 +502,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           unawaited(runJoinWaitlistAction(context));
           return;
         case EventDetailBookingDockAction.leaveWaitlist:
-          EventBookingController.leaveWaitlistMutation.run(
+          EventBookingController.leaveWaitlistMutation(event.id).run(
             ref,
             (tx) => tx
                 .get(eventBookingControllerProvider.notifier)
@@ -494,7 +537,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           unawaited(ref.read(externalLinkControllerProvider).openExternal(uri));
           return;
         case EventDetailBookingDockAction.declineWaitlistOffer:
-          EventBookingController.declineWaitlistOfferMutation.run(
+          EventBookingController.declineWaitlistOfferMutation(event.id).run(
             ref,
             (tx) => tx
                 .get(eventBookingControllerProvider.notifier)

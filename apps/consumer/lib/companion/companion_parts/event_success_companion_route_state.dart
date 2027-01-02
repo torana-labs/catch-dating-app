@@ -8,10 +8,15 @@ class CompanionUnavailableState extends StatelessWidget {
     super.key,
     required this.state,
     required this.onRetry,
+    this.checkIn,
   });
 
   final EventSuccessCompanionRouteState state;
   final VoidCallback onRetry;
+
+  /// Checks the guest in here while that is open and there is no guide: whether
+  /// it runs, and what went wrong.
+  final ({VoidCallback onPressed, bool busy, Object? error})? checkIn;
 
   @override
   Widget build(BuildContext context) {
@@ -41,18 +46,39 @@ class CompanionUnavailableState extends StatelessWidget {
                 EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
                 EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
                 EventSuccessCompanionRouteReason.notReady => CatchIcons.time,
+                EventSuccessCompanionRouteReason.checkIn => CatchIcons.scanQr,
               },
               title: message.title,
               message: message.message,
               actions: [
+                if (checkIn case final checkIn?) ...[
+                  if (checkIn.error case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      title: l10n.dashboardCheckInFailed,
+                      context: AppErrorContext.event,
+                    ),
+                  CatchButton(
+                    label: l10n.dashboardEventFocusRailLabelCheckIn,
+                    leading: CatchIcon(CatchIcons.scanQr),
+                    status: checkIn.busy
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: checkIn.onPressed,
+                  ),
+                ],
                 CatchButton(
+                  variant: checkIn == null
+                      ? CatchButtonVariant.primary
+                      : CatchButtonVariant.secondary,
                   label: switch (message.reason) {
                     EventSuccessCompanionRouteReason.eventNotFound =>
                       l10n.sharedActionFindEvents,
                     EventSuccessCompanionRouteReason.signedOut =>
                       l10n.coreAppErrorMessageVisiblecopySignIn,
                     EventSuccessCompanionRouteReason.noBooking ||
-                    EventSuccessCompanionRouteReason.notReady =>
+                    EventSuccessCompanionRouteReason.notReady ||
+                    EventSuccessCompanionRouteReason.checkIn =>
                       l10n.companionSeeEvent,
                   },
                   onPressed: () =>

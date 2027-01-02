@@ -160,10 +160,24 @@ void main() {
       scroll,
     );
     expect(find.text('Open chat'), findsOneWidget);
-    expect(find.text('Check my profile'), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.text('Join event chat'), findsNothing);
     await capture(tester, 'host-open-profile-review');
   });
+  for (final room in ['closed', 'archived']) {
+    testWidgets('a guest reads that a room that is $room has closed', (
+      tester,
+    ) async {
+      final draft = TextEditingController();
+      final scroll = CatchMessageListController();
+      addTearDown(draft.dispose);
+      addTearDown(scroll.dispose);
+      await pumpRoom(tester, fixture(roomStatus: room), draft, scroll);
+      expect(find.text('This chat has closed'), findsOneWidget);
+      expect(find.text('The chat is not open yet'), findsNothing);
+      expect(find.textContaining('can open an event chat'), findsNothing);
+    });
+  }
   for (final room in [
     'scheduled',
     'paused',

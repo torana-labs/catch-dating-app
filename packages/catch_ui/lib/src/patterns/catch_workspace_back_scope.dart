@@ -10,6 +10,9 @@ import 'package:flutter/widgets.dart';
 ///
 /// It answers for its own route. A screen a page opens over itself, such as a
 /// map picker, closes through the Navigator it was pushed on.
+///
+/// One above the app's Navigator answers last: for a page a link, a push or a
+/// jump opened, with no page beneath it to go back to.
 class CatchWorkspaceBackScope extends InheritedWidget {
   const CatchWorkspaceBackScope({
     super.key,
@@ -43,13 +46,28 @@ class CatchWorkspaceBackScope extends InheritedWidget {
   /// does.
   static void goBack(BuildContext context) {
     if (maybeOf(context) case final scope?) return scope.onBack();
-    unawaited(Navigator.of(context).maybePop());
+    final last = _aboveNavigator(context);
+    unawaited(
+      Navigator.of(context).maybePop().then((heard) {
+        if (!heard) last?.onBack();
+      }),
+    );
   }
 
   /// Closes the page [context] is in once its task is done, without asking.
   static void finish(BuildContext context) {
     if (maybeOf(context) case final scope?) return scope.onDone();
-    Navigator.of(context).pop();
+    final navigator = Navigator.of(context);
+    final last = navigator.canPop() ? null : _aboveNavigator(context);
+    last == null ? navigator.pop() : (last.onDone ?? last.onBack)();
+  }
+
+  static CatchWorkspaceBackScope? _aboveNavigator(BuildContext context) {
+    final element = context
+        .getElementForInheritedWidgetOfExactType<CatchWorkspaceBackScope>();
+    return element == null || ModalRoute.of(element) != null
+        ? null
+        : element.widget as CatchWorkspaceBackScope;
   }
 
   @override

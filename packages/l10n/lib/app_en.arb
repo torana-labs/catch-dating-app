@@ -13,6 +13,8 @@
   "@eventsEventViewerRetryBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
   "eventsEventViewerBookingUnavailable": "You can’t book this right now",
   "@eventsEventViewerBookingUnavailable": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
+  "eventsEventViewerConflict": "You’re going to {event} then: {when}.",
+  "@eventsEventViewerConflict": {"description": "Booking bar: why this event can’t be booked. It overlaps one the guest has booked.", "placeholders": {"event": {"type": "String"}, "when": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "phoneImportTitle": "From your phone",
   "@phoneImportTitle": {"description": "Title of the page where a host works through contacts picked for a wedding.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
   "phoneImportRetryTitle": "We didn’t hear back",
@@ -3359,6 +3361,8 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageCompanionDuring": "Follow the event here.",
+  "@eventPageCompanionDuring": {"description": "Event guide row once the guest is checked in or check-in has closed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "eventPageCompanionAfter": "See who you met and stay in touch.",
   "@eventPageCompanionAfter": {
     "description": "Event page: what the event companion does after the event.",
@@ -3366,6 +3370,8 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageCompanionAfterTitle": "People you met",
+  "@eventPageCompanionAfterTitle": {"description": "Row of an event that is over, for a guest who came: opens the people they met.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "eventPageChatAfter": "Talk to everyone who went.",
   "@eventPageChatAfter": {
     "description": "Event page: what the event chat is for after the event.",
@@ -5916,6 +5922,8 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
+  "companionNobodyMatches": "Nobody who’s here matches who you’d like to meet.",
+  "@companionNobodyMatches": {"description": "Event guide: guests have checked in, but none the viewer asked to meet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventsEventLocationMapScreenTitleEventNotFound": "We can’t find this event",
   "@eventsEventLocationMapScreenTitleEventNotFound": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_screen.dart (title).",
@@ -6663,7 +6671,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenMessageSignOutAndSign": "Check the details you’ve sent in Your forms. You can change your profile settings once your profile is set up.",
+  "safetySettingsScreenMessageSignOutAndSign": "You can change your profile settings once your profile is set up.",
   "@safetySettingsScreenMessageSignOutAndSign": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (message).",
     "x-audience": "consumer",
@@ -6939,6 +6947,12 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionCheckInTitle": "Check in here",
+  "@companionCheckInTitle": {"description": "Event guide of an event without one, while check-in is open.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionCheckInBody": "Scan the host’s code at the door. There’s no guide for this event.",
+  "@companionCheckInBody": {"description": "Event guide of an event without one, while check-in is open: how to check in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "companionCheckedInBody": "There’s no guide for this event.",
+  "@companionCheckedInBody": {"description": "Event guide of an event without one, once the guest is checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "companionGuideFailed": "Your event guide didn’t load",
   "@companionGuideFailed": {"description": "Title when the event guide failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionTicketCodeFailed": "We couldn’t load your entry code",
@@ -9148,7 +9162,7 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event. Join more events to meet new people.",
+  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event who matches your filters.",
   "@swipesSwipeEmptyContentMessageJoinMoreEventsTo": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
@@ -12216,6 +12230,8 @@
   "@crossPathsPairInventoryStatusHeldNotBooked": {"description": "Fail-safe status explaining that a pair reservation is not a completed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryStatusNoLongerHeld": "We’re no longer holding this place",
   "@crossPathsPairInventoryStatusNoLongerHeld": {"description": "Terminal pair hold status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
+  "crossPathsPairInventoryStatusBooked": "This place is booked",
+  "@crossPathsPairInventoryStatusBooked": {"description": "Pair hold that became a booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryHoldCountdown": "Finish booking within {minutes, plural, =1{1 minute} other{{minutes} minutes}}, or someone else can take this place.",
   "@crossPathsPairInventoryHoldCountdown": {"description": "Pair hold countdown copy.", "placeholders": {"minutes": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryHoldEndedBody": "Go back to the event to see what’s left.",
@@ -19065,13 +19081,15 @@
   "eventChatLeave": "Leave chat",
   "eventChatJoin": "Join event chat",
   "eventChatNotOpen": "The chat is not open yet",
+  "eventChatClosed": "This chat has closed",
+  "@eventChatClosed": {"description": "Event group chat after its closing date, as page title and as the line of its row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_chat"},
   "eventChatHostSetup": "Open an event chat for everyone with a place at this event. Each person chooses whether to join.",
   "eventChatGuestWaiting": "Your host can open an event chat for everyone coming.",
   "eventChatJoinTitle": "Meet the other guests",
   "eventChatJoinDisclosure": "Joining shares your name and messages with the people in this event chat. Your form answers and private organizer cards stay private unless you choose to share them. Joining does not share your Outmore profile with other guests.",
-  "eventChatProfileRequired": "Check your Outmore profile before you join",
-  "eventChatProfileHelp": "Choose the name other guests see. The details on your forms stay private until you check them.",
-  "eventChatReviewProfile": "Check my profile",
+  "eventChatProfileRequired": "Finish your profile before you join",
+  "eventChatProfileHelp": "Add what’s missing, then come back to join.",
+  "eventChatReviewProfile": "Finish your profile",
   "eventChatProfileHostHelp": "Check your profile in the Outmore app, then come back here to join. You can open or close this chat as a host.",
   "eventChatFailed": "The chat didn’t load",
   "@eventChatFailed": {"description": "The event chat could not be read.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.chat"},
@@ -25125,7 +25143,7 @@
   "@afterEventRatingThanks": {"description": "After an event: line under the stars once the guest has rated.", "placeholders": {"stars": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventChatTitle": "Event chat",
   "@afterEventChatTitle": {"description": "After-event row opening the event's group chat. The event is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventChatOpenUntil": "Open until {date}, then read-only",
+  "afterEventChatOpenUntil": "Open until {date}",
   "@afterEventChatOpenUntil": {"description": "Group chat row subtitle: when the host closes it.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventStayInTouchTitle": "Stay in touch",
   "@afterEventStayInTouchTitle": {"description": "Section title for picking people to see again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},

@@ -109,7 +109,9 @@ class EventChatDirectoryRowList extends StatelessWidget {
               null => CatchIndexRowDate.none(CatchIcons.people),
             },
             title: room.title,
-            support: !room.isRoomOpen
+            support: room.isRoomClosed
+                ? l.eventChatClosed
+                : !room.isRoomOpen
                 ? l.eventChatsWaiting
                 : room.profileClaimRequired
                 ? l.eventChatsReviewProfile

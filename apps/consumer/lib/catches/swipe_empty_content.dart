@@ -11,11 +11,15 @@ class SwipeEmptyContent {
     required this.title,
     required this.message,
     required this.icon,
+    this.filtered = false,
   });
 
   final String title;
   final String message;
   final IconData icon;
+
+  /// Other filters could bring someone back.
+  final bool filtered;
 }
 
 SwipeEmptyContent defaultSwipeEmptyContent(AppLocalizations l10n) =>
@@ -23,6 +27,7 @@ SwipeEmptyContent defaultSwipeEmptyContent(AppLocalizations l10n) =>
       title: l10n.swipesSwipeEmptyContentTitleNoMoreAttendees,
       message: l10n.swipesSwipeEmptyContentMessageJoinMoreEventsTo,
       icon: CatchIcons.people,
+      filtered: true,
     );
 
 SwipeEmptyContent buildSwipeEmptyContent({
