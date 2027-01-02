@@ -82,7 +82,7 @@ test("a guest row says where they came from, on the event's own clock",
       "Added from,Invite source,Join request,Waitlist offer," +
       "Offer ends (Asia/Kolkata),Booked (Asia/Kolkata)," +
       "Joined waitlist (Asia/Kolkata),Checked in (Asia/Kolkata)," +
-      "Cancelled (Asia/Kolkata)");
+      "Canceled (Asia/Kolkata)");
     assert.equal(lines.length, 1);
     assert.match(lines[0], new RegExp("^Ravi Sample,Checked in,2," +
       "Tara Sample,Early,Booked in [^,]+,Newsletter,Approved,,," +
@@ -96,7 +96,7 @@ test("a cancelled event has no no-shows, and an event without guests a header",
   async () => {
     const cancelled = await run(eventWithGuests({one: attendee()},
       {status: "cancelled"}), "guests");
-    assert.match(cancelled.lines[0], /^Asha Example,Cancelled,/u);
+    assert.match(cancelled.lines[0], /^Asha Example,Canceled,/u);
     const empty = await run(eventWithGuests({}), "guests");
     assert.deepEqual([empty.lines, empty.rowCount], [[], 0]);
   });

@@ -144,7 +144,7 @@ export async function recordProgramDoorJournalHandler(
     }
     if (fn.status === "cancelled") {
       throw new HttpsError("failed-precondition",
-        "Cancelled functions cannot take check-ins.");
+        "This function was canceled, so you can't check anyone in.");
     }
     const existingJournalIds = new Set<string>();
     for (const snap of journalSnaps) {

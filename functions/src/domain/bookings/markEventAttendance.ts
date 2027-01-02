@@ -119,7 +119,7 @@ export async function markEventAttendanceHandler(
   if (event.status === "cancelled") {
     throw new HttpsError(
       "failed-precondition",
-      "This event has been cancelled."
+      "This event was canceled, so check-in is closed."
     );
   }
 

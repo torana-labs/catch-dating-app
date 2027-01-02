@@ -265,7 +265,7 @@ export async function manageWalkthroughBookingHandler(request: CallableRequest<u
     if (data.action === "read") return answer(booking, false);
     if (booking.status === "cancelled") {
       if (data.action === "cancel") return answer(booking, false);
-      throw refusal("failed-precondition", "This booking was cancelled. Book a new time.", "booking_cancelled");
+      throw refusal("failed-precondition", "This booking was canceled. Book a new time.", "booking_cancelled");
     }
     if (started) throw refusal("failed-precondition", "This walkthrough has already started.", "slot_started");
     const currentHold = holdRef(db, booking.slot.startAt);

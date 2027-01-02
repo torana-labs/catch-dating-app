@@ -301,7 +301,7 @@ export async function managePublicEventCheckoutHandler(
         }))
       ) {
         registrationUnavailable(
-          "This admission cannot be cancelled. Refresh its status.",
+          "This booking can't be canceled. Refresh to see where it stands.",
         );
       }
       payment = parsePublicPayment(

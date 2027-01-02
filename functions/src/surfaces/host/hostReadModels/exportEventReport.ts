@@ -73,7 +73,7 @@ const GUEST_STATUSES: Record<EventGuestStatus, string> = {
   no_show: "No-show",
   waitlisted: "Waitlisted",
   invited: "Invited",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
 };
 const STATUS_ORDER = Object.keys(GUEST_STATUSES) as EventGuestStatus[];
 
@@ -130,7 +130,7 @@ async function guestRows(db: FirebaseFirestore.Firestore, input: {
     "Ticket", "Added from", "Invite source", "Join request",
     "Waitlist offer", `Offer ends (${zone})`, `Booked (${zone})`,
     `Joined waitlist (${zone})`, `Checked in (${zone})`,
-    `Cancelled (${zone})`]];
+    `Canceled (${zone})`]];
   for (const guest of [...guests].sort(compareGuests)) {
     const booking = bookings.get(guest.attendeeId);
     const offer = booking?.waitlistOfferStatus ?? null;

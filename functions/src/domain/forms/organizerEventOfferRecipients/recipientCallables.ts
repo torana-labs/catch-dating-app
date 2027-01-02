@@ -143,7 +143,7 @@ export async function manageEventOfferCheckoutHandler(
           data.expectedRefundAmountPaise}});
       if (!cancelled) {
         throw new HttpsError("failed-precondition",
-          "This admission cannot be cancelled. Refresh its status.");
+          "This booking can't be canceled. Refresh to see where it stands.");
       }
       payment = parseOfferPayment((await db.collection(OFFER_PAYMENT_COLLECTION)
         .doc(paymentId).get()).data(), paymentId);
