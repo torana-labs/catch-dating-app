@@ -23,6 +23,7 @@ import {
   ViewOutcome,
   ViewOutcomeCounts,
 } from "./support/viewWrite";
+import {currencyFor} from "../../../platform/locations/marketConfig";
 import {withoutProgramEvents} from "../../../platform/records/programEvents";
 import {stageWithReducedCopies} from "./reducedCopies";
 
@@ -39,7 +40,9 @@ function minor(value: unknown): number {
 /** What the workspace states about the night: places booked, money taken
  * for it, and whether the arrival message (the event-start reminder moment)
  * is armed. Gross counts what app, checkout and offer payments left the
- * organizer, so refunds are off it and a late cancellation is not. Pure.
+ * organizer, so refunds are off it and a late cancellation is not. It is in
+ * the event's currency, which the page writes beside it; what came in in
+ * another one is otherSales, since two currencies never add up. Pure.
  */
 export function projectEventSetupFacts(params: {
   event: FirebaseFirestore.DocumentData;
@@ -47,13 +50,28 @@ export function projectEventSetupFacts(params: {
   checkoutPayments: FirebaseFirestore.DocumentData[];
   arrivalMoment: FirebaseFirestore.DocumentData | undefined;
 }): EventSetupFacts {
-  const appGross = params.payments.reduce((sum, payment) =>
-    sum + minor(retainedNativePaymentAmount(payment as PaymentDocument)), 0);
-  const checkoutGross = params.checkoutPayments.reduce((sum, payment) =>
-    sum + minor(retainedCheckoutAmount(payment)), 0);
+  const own = currencyFor({currency: params.event.currency,
+    marketId: params.event.eventMarketId ??
+      params.event.discoveryMarketId});
+  const sales = new Map<string, number>([[own, 0]]);
+  const add = (payment: FirebaseFirestore.DocumentData, kept: unknown) => {
+    const currency = payment.currency || own;
+    sales.set(currency, (sales.get(currency) ?? 0) + minor(kept));
+  };
+  for (const payment of params.payments) {
+    add(payment, retainedNativePaymentAmount(payment as PaymentDocument));
+  }
+  for (const payment of params.checkoutPayments) {
+    add(payment, retainedCheckoutAmount(payment));
+  }
+  const otherSales = [...sales]
+    .filter(([currency, amountMinor]) => currency !== own && amountMinor > 0)
+    .sort(([a], [b]) => a < b ? -1 : 1)
+    .map(([currency, amountMinor]) => ({currency, amountMinor}));
   return {
     ticketsSold: minor(params.event.bookedCount),
-    grossMinor: appGross + checkoutGross,
+    grossMinor: sales.get(own) ?? 0,
+    ...(otherSales.length > 0 ? {otherSales} : {}),
     arrivalMessage: {ready: params.arrivalMoment?.status === "armed"},
   };
 }

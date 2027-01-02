@@ -134,6 +134,60 @@ events AS (
   FROM `%s.%s.events_raw_latest`
   WHERE organizer_id_of(data) IS NOT NULL
 ),
+payment_rows AS (
+  -- Ticket sales are what stayed with the organizer, as the event page counts
+  -- them (functions/src/domain/payments/paymentAmounts.ts): a website or offer
+  -- refund comes off once it is owed, an app refund once it is confirmed, and a
+  -- paid booking cancelled too late for a refund still counts.
+  SELECT
+    e.event_id,
+    gp.data,
+    COALESCE(NULLIF(JSON_VALUE(gp.data, '$.currency'), ''), e.currency) AS currency,
+    CASE
+      WHEN JSON_VALUE(gp.data, '$.purpose') = 'booking' THEN IF(
+        JSON_VALUE(gp.data, '$.status') = 'completed' AND
+          COALESCE(JSON_VALUE(gp.data, '$.signUpFailed'), 'false') != 'true',
+        GREATEST(0, COALESCE(
+          SAFE_CAST(JSON_VALUE(gp.data, '$.amountMinor') AS INT64),
+          SAFE_CAST(JSON_VALUE(gp.data, '$.amount') AS INT64),
+          0
+        ) - COALESCE(SAFE_CAST(JSON_VALUE(gp.data, '$.cancellationRefund.confirmedAmountMinor') AS INT64), 0)),
+        0
+      )
+      WHEN JSON_VALUE(gp.data, '$.capturedAt._seconds') IS NOT NULL OR
+        JSON_VALUE(gp.data, '$.status') IN ('captured', 'admitted') THEN GREATEST(0,
+        COALESCE(SAFE_CAST(JSON_VALUE(gp.data, '$.amountPaise') AS INT64), 0) - GREATEST(
+          COALESCE(SAFE_CAST(JSON_VALUE(gp.data, '$.refundedAmountPaise') AS INT64), 0),
+          CASE
+            WHEN JSON_VALUE(gp.data, '$.cancellation.refundAmountPaise') IS NOT NULL
+              THEN COALESCE(SAFE_CAST(JSON_VALUE(gp.data, '$.cancellation.refundAmountPaise') AS INT64), 0)
+            WHEN JSON_VALUE(gp.data, '$.status') = 'refundPending'
+              THEN COALESCE(SAFE_CAST(JSON_VALUE(gp.data, '$.amountPaise') AS INT64), 0)
+            ELSE 0
+          END
+        ))
+      ELSE 0
+    END AS kept_minor
+  FROM `%s.%s.guest_payments_raw_latest` gp
+  JOIN events e ON e.event_id = JSON_VALUE(gp.data, '$.eventId')
+),
+sales_currency AS (
+  -- Two currencies never add up. An event's sales are in its own currency, or,
+  -- when it sold nothing in that, in the one most of its payments were in.
+  SELECT s.event_id, s.currency
+  FROM (
+    SELECT event_id, currency, COUNT(*) AS payment_count
+    FROM payment_rows
+    WHERE kept_minor > 0
+    GROUP BY event_id, currency
+  ) s
+  JOIN events e ON e.event_id = s.event_id
+  WHERE TRUE
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY s.event_id
+    ORDER BY IF(s.currency = e.currency, 0, 1), s.payment_count DESC, s.currency
+  ) = 1
+),
 event_dim AS (
   SELECT
     e.event_id,
@@ -146,10 +200,11 @@ event_dim AS (
     e.booked_count,
     e.checked_in_count,
     e.waitlisted_count,
-    e.currency,
+    COALESCE(sc.currency, e.currency) AS currency,
     DATE(e.event_start_time, "Asia/Kolkata") AS event_date
   FROM events e
   LEFT JOIN organizers o USING (organizer_id)
+  LEFT JOIN sales_currency sc USING (event_id)
   WHERE DATE(e.event_start_time, "Asia/Kolkata") BETWEEN @refresh_start AND @refresh_end
 ),
 participations AS (
@@ -176,12 +231,8 @@ payments AS (
   -- Catch app bookings use the booking statuses and amountMinor; website and
   -- offer checkouts use the shared checkout statuses and amountPaise. Form
   -- payments carry no eventId and drop out of this per-event step.
-  -- Ticket sales are what stayed with the organizer, as the event page counts
-  -- them (functions/src/domain/payments/paymentAmounts.ts): a website or offer
-  -- refund comes off once it is owed, an app refund once it is confirmed, and a
-  -- paid booking cancelled too late for a refund still counts.
   SELECT
-    JSON_VALUE(data, '$.eventId') AS event_id,
+    event_id,
     COUNT(*) AS checkout_started_count,
     COUNTIF(JSON_VALUE(data, '$.status') IN (
       'pending', 'failed', 'creatingOrder', 'orderUnknown', 'checkoutReady',
@@ -196,33 +247,9 @@ payments AS (
     )) AS payment_completed_count,
     COUNTIF(JSON_VALUE(data, '$.status') IN ('failed', 'refundFailed', 'reviewRequired')) AS payment_failed_count,
     COUNTIF(JSON_VALUE(data, '$.status') = 'refunded') AS payment_refunded_count,
-    SUM(CASE
-      WHEN JSON_VALUE(data, '$.purpose') = 'booking' THEN IF(
-        JSON_VALUE(data, '$.status') = 'completed' AND
-          COALESCE(JSON_VALUE(data, '$.signUpFailed'), 'false') != 'true',
-        GREATEST(0, COALESCE(
-          SAFE_CAST(JSON_VALUE(data, '$.amountMinor') AS INT64),
-          SAFE_CAST(JSON_VALUE(data, '$.amount') AS INT64),
-          0
-        ) - COALESCE(SAFE_CAST(JSON_VALUE(data, '$.cancellationRefund.confirmedAmountMinor') AS INT64), 0)),
-        0
-      )
-      WHEN JSON_VALUE(data, '$.capturedAt._seconds') IS NOT NULL OR
-        JSON_VALUE(data, '$.status') IN ('captured', 'admitted') THEN GREATEST(0,
-        COALESCE(SAFE_CAST(JSON_VALUE(data, '$.amountPaise') AS INT64), 0) - GREATEST(
-          COALESCE(SAFE_CAST(JSON_VALUE(data, '$.refundedAmountPaise') AS INT64), 0),
-          CASE
-            WHEN JSON_VALUE(data, '$.cancellation.refundAmountPaise') IS NOT NULL
-              THEN COALESCE(SAFE_CAST(JSON_VALUE(data, '$.cancellation.refundAmountPaise') AS INT64), 0)
-            WHEN JSON_VALUE(data, '$.status') = 'refundPending'
-              THEN COALESCE(SAFE_CAST(JSON_VALUE(data, '$.amountPaise') AS INT64), 0)
-            ELSE 0
-          END
-        ))
-      ELSE 0
-    END) AS gross_revenue_minor
-  FROM `%s.%s.guest_payments_raw_latest`
-  WHERE JSON_VALUE(data, '$.eventId') IS NOT NULL
+    SUM(IF(p.currency = sc.currency, p.kept_minor, 0)) AS gross_revenue_minor
+  FROM payment_rows p
+  LEFT JOIN sales_currency sc USING (event_id)
   GROUP BY event_id
 ),
 reviews AS (

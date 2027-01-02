@@ -110,7 +110,8 @@ test("copies follow the guest, and go when the guest does", async () => {
 
 test("an event's setup drops what it has taken and keeps the rest", () => {
   const view = {eventId: "event-1", organizerId: "org-1", facts: {
-    ticketsSold: 3, grossMinor: 150000, arrivalMessage: {ready: true}}} as
+    ticketsSold: 3, grossMinor: 150000, otherSales: [
+      {currency: "USD", amountMinor: 900}], arrivalMessage: {ready: true}}} as
     unknown as HostEventSetupViewDocument;
   const [copy] = reducedCopiesOf("hostEventSetupViews", view).values();
   assert.deepEqual(copy, {...view,

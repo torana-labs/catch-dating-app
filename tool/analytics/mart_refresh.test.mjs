@@ -119,7 +119,9 @@ function fixture(mart, failure = null) {
     // a captured website checkout and an admitted offer (amountPaise), an
     // abandoned website checkout, and a form payment with no event. Then a
     // part refund of each kind, a full refund on its way, and a paid booking
-    // cancelled too late for one: 7,000 + 6,000 + 0 + 5,000 stay.
+    // cancelled too late for one: 7,000 + 6,000 + 0 + 5,000 stay. One in
+    // dollars is counted and never added to the rupees. The unnamed event sold
+    // only in another currency than its own, so its sales are in that.
     seed.push(`INSERT INTO fixture_guest_payments_raw_latest VALUES
       ('{"purpose":"booking","eventId":"canonical","status":"completed","amountMinor":50000}'),
       ('{"purpose":"publicEvent","eventId":"canonical","status":"captured","amountPaise":30000}'),
@@ -129,7 +131,10 @@ function fixture(mart, failure = null) {
       ('{"purpose":"booking","eventId":"canonical","status":"completed","amount":10000,"cancellationRefund":{"confirmedAmountMinor":3000}}'),
       ('{"purpose":"publicEvent","eventId":"canonical","status":"admitted","amountPaise":10000,"refundedAmountPaise":4000,"capturedAt":{"_seconds":1}}'),
       ('{"purpose":"publicEvent","eventId":"canonical","status":"refundPending","amountPaise":10000,"capturedAt":{"_seconds":1},"cancellation":{"refundAmountPaise":10000}}'),
-      ('{"purpose":"offer","eventId":"canonical","status":"cancelled","amountPaise":5000,"capturedAt":{"_seconds":1},"cancellation":{"refundAmountPaise":0}}');`);
+      ('{"purpose":"offer","eventId":"canonical","status":"cancelled","amountPaise":5000,"capturedAt":{"_seconds":1},"cancellation":{"refundAmountPaise":0}}'),
+      ('{"purpose":"publicEvent","eventId":"canonical","status":"admitted","amountPaise":7777,"currency":"USD"}'),
+      ('{"purpose":"publicEvent","eventId":"unnamed","status":"admitted","amountPaise":5000,"currency":"NPR"}'),
+      ('{"purpose":"publicEvent","eventId":"unnamed","status":"expired","amountPaise":5000,"currency":"INR"}');`);
     seed.push(`INSERT INTO fixture_organizers_raw_latest VALUES
       ('canonical', '{"name":"Canonical name"}'),
       ('unnamed', '{"name":null}');`);
@@ -183,8 +188,10 @@ function fixture(mart, failure = null) {
     seed.push(`ASSERT (SELECT COUNT(*) FROM ${table} WHERE organizer_id != 'history') = 6 AS 'one row per organizer event date grain';`);
     seed.push(`ASSERT (SELECT COUNTIF(organizer_name = 'Canonical name') FROM ${table} WHERE organizer_id = 'canonical') = 2 AS 'dimension name';`);
     seed.push(`ASSERT (SELECT SUM(gross_revenue_minor) FROM ${table} WHERE organizer_id = 'canonical') = 118000 AS 'what booking, website and offer checkouts left the organizer';`);
-    seed.push(`ASSERT (SELECT SUM(payment_completed_count) FROM ${table} WHERE organizer_id = 'canonical') = 6 AS 'paid checkouts';`);
-    seed.push(`ASSERT (SELECT SUM(checkout_started_count) FROM ${table} WHERE organizer_id = 'canonical') = 8 AS 'form payments have no event';`);
+    seed.push(`ASSERT (SELECT SUM(payment_completed_count) FROM ${table} WHERE organizer_id = 'canonical') = 7 AS 'paid checkouts';`);
+    seed.push(`ASSERT (SELECT COUNTIF(currency = 'INR' AND gross_revenue_minor = 118000) FROM ${table} WHERE event_id = 'canonical') = 1 AS 'two currencies never add up';`);
+    seed.push(`ASSERT (SELECT COUNTIF(currency = 'NPR' AND gross_revenue_minor = 5000) FROM ${table} WHERE event_id = 'unnamed') = 1 AS 'sales in the only currency there is';`);
+    seed.push(`ASSERT (SELECT SUM(checkout_started_count) FROM ${table} WHERE organizer_id = 'canonical') = 9 AS 'form payments have no event';`);
     seed.push(`ASSERT (SELECT SUM(checkout_dropoff_count) FROM ${table} WHERE organizer_id = 'canonical') = 1 AS 'abandoned checkout';`);
     seed.push(`ASSERT (SELECT COUNTIF(organizer_name IS NULL) FROM ${table} WHERE organizer_id IN ('unnamed', 'orphan')) = 4 AS 'null and missing names preserve rows';`);
   } else if (!failure) {
