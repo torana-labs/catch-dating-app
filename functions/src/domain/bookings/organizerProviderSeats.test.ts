@@ -168,7 +168,7 @@ test("ready provider roster cap fails before any transaction write",
     await assert.rejects(prepareProviderSeatChanges({db: h.db, tx: h.tx,
       event: h.event as never, eventId, organizerId, runId: "run1",
       nowMillis: 1000, writes: Array.from({length: 51}, () =>
-        write(undefined))}), /exceeds one atomic provider review/u);
+        write(undefined))}), /This guest list is too long to connect in the app/u);
     assert.equal(h.pendingCount, 0);
   });
 
@@ -327,7 +327,7 @@ test("ready provider sync rejects roster over fifty without partial writes",
       expectedExternalEventId: "lumaEvent1",
       guests: Array.from({length: 51}, (_, index) => ({...guest,
         id: `guest${index}`})), pageCount: 1, truncated: false, now,
-      run: h.run}), /exceeds one atomic provider review/u);
+      run: h.run}), /This guest list is too long to connect in the app/u);
     assert.deepEqual(h.docs, before);
   });
 
@@ -366,7 +366,7 @@ test("oversize ready handler records failure without a partial roster",
       luma: () => ({listGuests: async () => ({entries: providerGuests,
         nextCursor: null, hasMore: false})}) as never,
       credentialStore: {access: async () => "test-key"} as never,
-      now: () => now}), /exceeds one atomic provider review/u);
+      now: () => now}), /This guest list is too long to connect in the app/u);
     const run = h.docs[`providerSyncRuns/${providerSyncRunId(eventId,
       "host1", operationId)}`];
     assert.equal(run.status, "failed");

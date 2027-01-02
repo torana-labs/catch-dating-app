@@ -139,7 +139,7 @@ export function dedupeDuties<T extends DutyScope>(duties: T[]): T[] {
   }
   if (byScope.size > 8) {
     throw new HttpsError("resource-exhausted",
-      "More than eight duty scopes. Ask a manager to review staff access.");
+      "You have more than eight duties. Ask a manager to remove some.");
   }
   return [...byScope.values()];
 }
