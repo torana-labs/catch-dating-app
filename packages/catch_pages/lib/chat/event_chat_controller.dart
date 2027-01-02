@@ -593,8 +593,9 @@ class EventChatController extends _$EventChatController {
     }
     return _changes.run(() async {
       final current = state.asData?.value;
-      if (current?.canWrite != true || current!.uid != reviewedUid)
+      if (current?.canWrite != true || current!.uid != reviewedUid) {
         return false;
+      }
       final message = current.messages
           .where((row) => row.messageId == reviewed.messageId)
           .firstOrNull;
