@@ -55,8 +55,7 @@ void main() {
                   child: const Scaffold(
                     body: Align(
                       alignment: Alignment.bottomCenter,
-                      child: CatchSheet(
-                        mode: CatchSheetMode.scrollable,
+                      child: CatchSheet.standard(
                         title: 'Practice tools',
                         child: EventRehearsalStaffSection(
                           sessionId: 'practice-room',
@@ -73,14 +72,14 @@ void main() {
             find.textContaining(RegExp('practice team', caseSensitive: false)),
             findsOneWidget,
           );
-          await tester.ensureVisible(find.text('Add practice staff'));
-          await tester.tap(find.text('Add practice staff'));
+          await tester.ensureVisible(find.text('Add someone to help'));
+          await tester.tap(find.text('Add someone to help'));
           await pumpFeatureUi(tester);
           expect(find.text('Name'), findsOneWidget);
           expect(find.text('Group'), findsOneWidget);
           expect(find.text('Job'), findsOneWidget);
-          expect(find.text('Access ends'), findsOneWidget);
-          expect(find.text('Save practice staff'), findsOneWidget);
+          expect(find.text('Stops helping'), findsOneWidget);
+          expect(find.text('Save'), findsOneWidget);
           expect(tester.takeException(), isNull);
           if (Platform.environment['CAPTURE_PRACTICE_STAFF'] == '1') {
             await tester.runAsync(() async {
@@ -103,16 +102,14 @@ void main() {
           await tester.pump();
           expect(
             tester
-                .widget<CatchButton>(
-                  find.widgetWithText(CatchButton, 'Save practice staff'),
-                )
+                .widget<CatchButton>(find.widgetWithText(CatchButton, 'Save'))
                 .onPressed,
             isNull,
           );
           await tester.enterText(name, 'New group lead');
           await tester.pump();
-          await tester.ensureVisible(find.text('Save practice staff'));
-          await tester.tap(find.text('Save practice staff'));
+          await tester.ensureVisible(find.text('Save'));
+          await tester.tap(find.text('Save'));
           await tester.pump();
           expect(repository.writes, hasLength(1));
           final frozen = repository.writes.single.change;
@@ -122,10 +119,10 @@ void main() {
             const FormatException('Unconfirmed response'),
           );
           await pumpFeatureUi(tester);
-          expect(find.text('Check this save again'), findsOneWidget);
-          expect(find.text('Add practice staff'), findsNothing);
-          await tester.ensureVisible(find.text('Check this save again'));
-          await tester.tap(find.text('Check this save again'));
+          expect(find.text('Check again'), findsOneWidget);
+          expect(find.text('Add someone to help'), findsNothing);
+          await tester.ensureVisible(find.text('Check again'));
+          await tester.tap(find.text('Check again'));
           await tester.pump();
           expect(repository.writes.last.change, same(frozen));
           repository.writes.last.result.completeError(

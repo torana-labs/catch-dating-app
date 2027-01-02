@@ -1,7 +1,7 @@
 {
   "id": "catch.index_row.timeline_step",
   "symbol": "CatchTimelineStepScope",
-  "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
+  "file": "packages/catch_ui/lib/src/components/catch_timeline_step_scope.dart",
   "summary": "Marks a row as one step of a timeline, so the row centres its marker on its title and draws the line on to the next step.",
   "states": [
     "joins-next",

@@ -85,7 +85,6 @@ class CreateWhatsLeftBody extends StatelessWidget {
           CatchSection(
             key: const ValueKey<String>('create-done'),
             title: l10n.hostCreateDraftDone,
-            container: CatchSectionVariant.menu,
             children: [
               for (final step in done)
                 CreateDraftStepRow(
@@ -100,7 +99,6 @@ class CreateWhatsLeftBody extends StatelessWidget {
           CatchSection(
             key: const ValueKey<String>('create-optional'),
             title: l10n.hostCreateDraftOptional,
-            container: CatchSectionVariant.menu,
             children: [
               CreateDraftStepRow(
                 step: CreateStep.plan,

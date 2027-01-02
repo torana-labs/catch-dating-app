@@ -34,6 +34,7 @@ import type {FormStatus} from "../../../shared/forms/types";
 import {websiteQueryKeys} from "../../../shared/query/queryKeys";
 import {
   eventRuntimeError,
+  eventRuntimeLoadFailure,
   eventRuntimePreEventFieldId,
   eventRuntimeStageForParticipant,
   resolveEventRuntimeQuestionnaire,
@@ -58,6 +59,7 @@ export type EventRuntimeStage =
   | "approval"
   | "venue"
   | "runtime"
+  | "failed"
   | "unavailable";
 
 export interface WingmanCandidate {
@@ -200,6 +202,7 @@ export function useEventRuntimeController(
       try {
         let next = await getEventRuntimeBootstrap({publicRuntimeId});
         if (!currentSession(epoch)) return;
+        setStatus({message: "", tone: ""});
         setBootstrap(next);
         hydrateProfile(next);
         let nextStage: EventRuntimeStage = eventRuntimeStageForParticipant(next.participant);
@@ -225,8 +228,9 @@ export function useEventRuntimeController(
         if (userRef.current?.uid === activeUser.uid) setStage(nextStage);
       } catch (error) {
         if (!currentSession(epoch)) return;
-        setStatus({message: eventRuntimeError(error), tone: "is-error"});
-        setStage("unavailable");
+        const failure = eventRuntimeLoadFailure(error);
+        setStatus({message: failure.message, tone: "is-error"});
+        setStage(failure.stage);
       }
     })();
     loadingRef.current = request;
@@ -237,6 +241,23 @@ export function useEventRuntimeController(
     }
   }, [hydrateProfile, publicRuntimeId, venueSessionToken]);
 
+  const loadPublicRuntime = useCallback(async () => {
+    const epoch = session.current.epoch;
+    try {
+      const next = await getEventRuntimeBootstrap({publicRuntimeId});
+      if (!currentSession(epoch)) return;
+      setStatus({message: "", tone: ""});
+      // Anonymous entry never retains a participant from an old session.
+      setBootstrap({...next, participant: null});
+      setStage("phone");
+    } catch (error) {
+      if (!currentSession(epoch)) return;
+      const failure = eventRuntimeLoadFailure(error);
+      setStatus({message: failure.message, tone: "is-error"});
+      setStage(failure.stage);
+    }
+  }, [publicRuntimeId]);
+
   const resetAction = actionMutation.reset;
   const resetLink = attendeeLinkMutation.reset;
   useEffect(() => {
@@ -245,7 +266,7 @@ export function useEventRuntimeController(
       const previousEvent = attendeeLinkEventIdRef.current;
       if (previousEvent) cache.removeQueries({queryKey:
         websiteQueryKeys.eventRuntime.conversationGraph(previousEvent)});
-      const epoch = ++session.current.epoch;
+      session.current.epoch += 1;
       loadingRef.current = null;
       userRef.current = nextUser;
       setUser(nextUser);
@@ -261,27 +282,13 @@ export function useEventRuntimeController(
       attendeeLinkEventIdRef.current = null;
       resetAction(); resetLink();
       setStatus({message: "", tone: ""}); setStage("loading");
-      if (nextUser) {
-        void loadAuthenticatedRuntime(nextUser);
-        return;
-      }
-      void getEventRuntimeBootstrap({publicRuntimeId}).then((next) => {
-        if (!currentSession(epoch)) return;
-        // Anonymous entry never retains a participant from an old session.
-        setBootstrap({...next, participant: null});
-        setStage("phone");
-
-      }).catch((error) => {
-        if (!currentSession(epoch)) return;
-        setStatus({message: eventRuntimeError(error), tone: "is-error"});
-        setStage("unavailable");
-      });
+      void (nextUser ? loadAuthenticatedRuntime(nextUser) : loadPublicRuntime());
     });
     return () => {
       session.current = {...session.current, mounted: false, epoch: session.current.epoch + 1};
       verificationRef.current?.clear(); unsubscribe();
     };
-  }, [cache, inviteToken, loadAuthenticatedRuntime, publicRuntimeId, resetAction, resetLink]);
+  }, [cache, inviteToken, loadAuthenticatedRuntime, loadPublicRuntime, resetAction, resetLink]);
 
   useEffect(() => {
     if (!bootstrap || !inviteToken || recordedInviteOpenRef.current) return;
@@ -624,6 +631,12 @@ export function useEventRuntimeController(
     }).catch(() => undefined);
   }
 
+  /** Loads the page again after it failed. What went wrong stays until the answer comes. */
+  async function retryLoad() {
+    if (pending) return;
+    await runAction(() => user ? loadAuthenticatedRuntime(user) : loadPublicRuntime());
+  }
+
   async function handleRefresh() {
     if (!user || pending) return;
     setStatus({message: "", tone: ""});
@@ -866,6 +879,7 @@ export function useEventRuntimeController(
     resendCode,
     resendIn,
     retryAttendeeInviteLink,
+    retryLoad,
     offersPreferenceProfile,
     privateNote,
     preferenceProfileEnabled,

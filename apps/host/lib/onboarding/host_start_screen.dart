@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -115,7 +116,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
     _left = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.go(route.path);
+      hostSwitchTo(context, route);
     });
   }
 
@@ -123,7 +124,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
   void _joinProgram(ProgramStaffInvite invite) {
     if (_left) return;
     _left = true;
-    context.goNamed(
+    context.pushReplacementNamed(
       Routes.hostWorkProgramScreen.name,
       pathParameters: {'programId': invite.programId},
       queryParameters: {'invite': invite.id},
@@ -133,7 +134,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
   void _leave(Routes route) {
     if (_left) return;
     _left = true;
-    context.go(route.path);
+    hostSwitchTo(context, route);
   }
 
   Future<void> _shareNumber(String? phoneNumber) async {

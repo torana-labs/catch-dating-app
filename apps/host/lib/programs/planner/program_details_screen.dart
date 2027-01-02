@@ -150,7 +150,7 @@ class _HostProgramDetailsScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
           title: l10n.hostProgramDetailsTitle,
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             key: const ValueKey<String>('host-programme-details-save'),
             label: l10n.hostProgramSave,
             status: _saving

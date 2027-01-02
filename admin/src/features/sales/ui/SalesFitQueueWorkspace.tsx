@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {dataMode} from "../../../shared/api/dataMode";
 import {useSalesFitQueueController} from
   "../controllers/useSalesFitQueueController";
@@ -19,8 +20,7 @@ function dateLabel(value: string | null): string {
   if (!value) return "No expiry date";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Date unavailable" :
-    date.toLocaleDateString(undefined, {day: "numeric", month: "short",
-      year: "numeric"});
+    monthDayYear(date, readerTimeZone);
 }
 
 export function renderSalesFitQueueWorkspace(actorUid: string,
@@ -53,7 +53,7 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
     {key: "fit", label: "Reviewed fit", width: "230px"},
     {key: "state", label: "Review state", width: "170px"},
     {key: "through", label: "Valid through", width: "150px"},
-    {key: "actions", label: "", width: "210px", render: (row) => <CatchStack gap={8} direction="row">
+    {key: "actions", label: "Actions", width: "210px", render: (row) => <CatchStack gap={8} direction="row">
       <CatchButton {...small} label="Refresh fit" onPressed={locked ? null : row.actions.refresh} />
       <CatchButton {...small} label="Open host" onPressed={row.actions.open} />
     </CatchStack>},

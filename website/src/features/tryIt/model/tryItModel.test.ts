@@ -12,6 +12,7 @@ import {
   tryItKitLinksProblem,
   tryItLink,
   tryItLocalDate,
+  tryItLocalTime,
   websiteReadyTryItCommands,
 } from "./tryItModel";
 
@@ -104,8 +105,10 @@ describe("try-it model", () => {
   });
 
   it("words dates in the market's timezone", () => {
-    expect(tryItEventWhen("2026-11-23T01:00:00.000Z", "Asia/Kolkata")).toBe("Mon 23 Nov · 6:30 AM");
+    expect(tryItEventWhen("2026-11-23T01:00:00.000Z", "Asia/Kolkata")).toBe("Mon 23 Nov, 6:30 AM");
     expect(tryItEventWhen("soon")).toBe("soon");
     expect(tryItLocalDate("2026-11-23")).toBe("Mon 23 Nov");
+    expect(tryItLocalTime("18:30")).toBe("6:30 PM");
+    expect(tryItLocalTime("later")).toBe("later");
   });
 });

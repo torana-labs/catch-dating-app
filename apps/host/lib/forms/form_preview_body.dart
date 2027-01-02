@@ -1,9 +1,9 @@
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -15,7 +15,8 @@ import 'package:flutter/widgets.dart';
 class HostFormPreviewBody extends StatefulWidget {
   const HostFormPreviewBody({super.key, required this.definition});
 
-  final HostFormDefinition definition;
+  /// The form; null while it is read.
+  final HostFormDefinition? definition;
 
   @override
   State<HostFormPreviewBody> createState() => _HostFormPreviewBodyState();
@@ -31,16 +32,19 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final definition = widget.definition;
-    final sections = definition.reachableSections(_answers);
-    final activity = definition.activityKind;
-    return CatchPageBody.screen(
-      // The form as guests will fill it in, in the guests' voice.
-      child: CatchRootScope(
-        data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
-        child: CatchStack(
-          gap: CatchStackGap.g24,
-          children: [
+    // The form as guests will fill it in, in the guests' voice.
+    return CatchRootScope(
+      data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      child: CatchDataBody<HostFormDefinition>(
+        data: switch (widget.definition) {
+          null => const CatchData.loading(),
+          final definition => CatchData.ready(definition),
+        },
+        sample: hostFormPreviewSample,
+        sectionsBuilder: (definition) {
+          final sections = definition.reachableSections(_answers);
+          final activity = definition.activityKind;
+          return [
             CatchText(
               l10n.hostFormPreviewSubtitle,
               variant: CatchTextVariant.bodySmall,
@@ -58,9 +62,10 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                 if (definition.appearancePreset ==
                         HostFormAppearancePreset.activity &&
                     activity != null)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    children: [CatchChip.tag(label: activity)],
+                  CatchText(
+                    activity,
+                    variant: CatchTextVariant.labelAction,
+                    tone: CatchTextTone.secondary,
                   ),
               ],
             ),
@@ -149,15 +154,16 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                 ),
               ],
             ),
-          ],
-        ),
+          ];
+        },
       ),
     );
   }
 }
 
 /// One question drawn as the field people fill in: text, number, date,
-/// phone, email and link as inputs; choices as chips; yes-or-no and
+/// phone, email and link as inputs; choices in view, and a long list to pick
+/// one from as a box that opens it; yes-or-no and
 /// acknowledgements as switches; files and signatures as their upload and
 /// sign rows, which do nothing in a preview.
 class HostFormPreviewField extends StatelessWidget
@@ -227,28 +233,57 @@ class HostFormPreviewField extends StatelessWidget
           final String value => {value},
           _ => <String>{},
         };
-        return CatchFieldLanes.single(
-          child: CatchField<String>.choices(
+        // As the form itself does: a long list to pick one from is a box that
+        // opens it, anything else stands in view.
+        if (!multiple && question.options.length > _mostInView) {
+          return CatchChoiceField<String>(
             key: key,
-            copy: copy,
-            title: question.label,
-            contract: CatchContractConstraints
-                .organizerFormVersionDocumentDefinitionSectionsItemsQuestionsItemsOptions,
-            contractValueBuilder: (value) => value,
-            body: question.helpText,
-            values: [for (final option in question.options) option.value],
-            itemLabelBuilder: (value) => question.options
-                .firstWhere((option) => option.value == value)
-                .label,
-            selected: selected,
-            mode: multiple ? CatchChipMode.multiple : CatchChipMode.single,
-            allowEmptySelection: optional,
-            labelMode: optional
-                ? CatchFieldLabelTextMode.optional
-                : CatchFieldLabelTextMode.visible,
-            onSelectionChanged: (values) => onChanged(
-              multiple ? values.toList(growable: false) : values.firstOrNull,
-            ),
+            label: question.label,
+            help: question.helpText,
+            optional: optional,
+            value: selected.firstOrNull,
+            options: [
+              for (final option in question.options)
+                CatchSelectionMenuItem(
+                  value: option.value,
+                  label: option.label,
+                ),
+            ],
+            onChanged: onChanged,
+          );
+        }
+        return CatchControlField(
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          child: CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g6,
+            wrap: true,
+            children: [
+              for (final option in question.options)
+                CatchChip.choice(
+                  key: ValueKey<String>(
+                    'host-form-preview-option-${option.optionId}',
+                  ),
+                  label: option.label,
+                  selected: selected.contains(option.value),
+                  mode: multiple
+                      ? CatchChipMode.multiple
+                      : CatchChipMode.single,
+                  onPressed: () => onChanged(
+                    multiple
+                        ? [
+                            for (final other in question.options)
+                              if (selected.contains(other.value) !=
+                                  (other == option))
+                                other.value,
+                          ]
+                        : option.value,
+                  ),
+                ),
+            ],
           ),
         );
       case HostFormQuestionKind.boolean:
@@ -292,6 +327,9 @@ class HostFormPreviewField extends StatelessWidget
         );
     }
   }
+
+  /// The most choices a pick-one question shows in view, as on the form.
+  static const _mostInView = 4;
 
   static TextInputType _keyboard(HostFormQuestionKind kind) => switch (kind) {
     HostFormQuestionKind.phone => TextInputType.phone,

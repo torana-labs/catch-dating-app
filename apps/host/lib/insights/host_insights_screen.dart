@@ -88,7 +88,7 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
         title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
         message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+        onRetry: () => hostSwitchTo(context, Routes.authScreen),
       );
     } else if (organizersValue.hasError && organizers == null) {
       body = CatchLocalizedErrorState(
@@ -148,12 +148,7 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostTodayInsights,
-          back: CatchTopBarBack(
-            onPressed: () => hostWorkspaceBack(
-              context,
-              fallback: Routes.hostOrganizerScreen.path,
-            ),
-          ),
+          back: const CatchTopBarBack(),
         ),
         body:
             body ??

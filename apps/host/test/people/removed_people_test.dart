@@ -75,6 +75,7 @@ Future<void> _openRemoved(WidgetTester tester, _Contacts contacts) async {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: catchNoticeOverlayBuilder,
         home: hostPeopleCapture(),
       ),
     ),
@@ -107,9 +108,26 @@ void main() {
     expect(contacts.restored, [
       {'contactId': 'asha', 'revision': 7, 'hidden': false},
     ]);
+    expect(find.text('Asha Example is back in People'), findsOneWidget);
     expect(find.text('Asha Example'), findsNothing);
     expect(find.text('No name'), findsOneWidget);
     expect(find.byType(HostPeopleScreen), findsOneWidget);
+  });
+
+  testWidgets('restoring a person without a name does not call them No name', (
+    tester,
+  ) async {
+    final contacts = _Contacts();
+    await _openRemoved(tester, contacts);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-removed-person-nameless')),
+        matching: find.text('Restore'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(contacts.restored.single['contactId'], 'nameless');
+    expect(find.text('This person is back in People'), findsOneWidget);
   });
 
   testWidgets('a list that cannot be read offers another try', (tester) async {

@@ -7,7 +7,6 @@ import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_section.dart';
 import 'package:catch_host_app/forms/sort/widgets/pick_several_row.dart';
-import 'package:catch_host_app/forms/sort/widgets/pile_filter_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -34,7 +33,6 @@ class HostApplicationSortBody extends StatelessWidget {
     this.onFilters,
     this.filterCount = 0,
     this.filterSummary,
-    this.onClearFilters,
     this.tally,
     this.onBalance,
     this.onRetryTally,
@@ -68,7 +66,6 @@ class HostApplicationSortBody extends StatelessWidget {
 
   /// The narrowing filters in one line.
   final String? filterSummary;
-  final VoidCallback? onClearFilters;
 
   /// The running count; null until it is read.
   final HostApplicationTally? tally;
@@ -101,49 +98,31 @@ class HostApplicationSortBody extends StatelessWidget {
             body: l10n.hostBalanceFailed,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostFormsTryAgain,
                 onPressed: onRetryTally!,
               ),
             ],
           ),
-        HostPileFilterRow(
+        CatchMetricPicker<HostPileFilter>(
           selected: tab,
-          count: (pile) => state.loading ? null : state.count(pile),
+          label: l10n.hostSortPiles,
           onChanged: onTab,
+          options: [
+            for (final pile in HostPileFilter.values)
+              CatchOption(
+                value: pile,
+                label: hostPileFilterText(l10n, pile),
+                count: state.loading ? null : state.count(pile),
+              ),
+          ],
         ),
-        if (onFilters != null || entries.length > 1)
+        if (entries.length > 1)
           HostPickSeveralRow(
             picked: picked?.length,
             total: entries.length,
             onPicking: onPicking,
             onPickAll: onPickAll,
-            children: [
-              if (onFilters != null)
-                CatchChip.filter(
-                  key: const ValueKey<String>('host-sort-filters'),
-                  label: filterCount == 0
-                      ? l10n.hostCustomersFilters
-                      : l10n.hostFormsResponsesFiltersCount(count: filterCount),
-                  leading: CatchIcon(CatchIcons.filters),
-                  size: CatchChipSize.sm,
-                  onPressed: onFilters,
-                ),
-              if (filterCount > 0 && onClearFilters != null)
-                CatchChip.filter(
-                  key: const ValueKey<String>('host-sort-clear'),
-                  label: l10n.hostCustomersClearFilter,
-                  leading: CatchIcon(CatchIcons.close),
-                  size: CatchChipSize.sm,
-                  onPressed: onClearFilters,
-                ),
-            ],
-          ),
-        if (filterSummary case final summary?)
-          CatchText(
-            summary,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
           ),
         if (state.loading && entries.isEmpty)
           CatchSkeleton.content(
@@ -161,7 +140,7 @@ class HostApplicationSortBody extends StatelessWidget {
               ],
             ),
           )
-        else if (entries.isEmpty)
+        else if (entries.isEmpty && filterCount == 0)
           CatchEmptyState(
             key: const ValueKey<String>('host-sort-empty'),
             icon: CatchIcons.checklist,
@@ -182,19 +161,19 @@ class HostApplicationSortBody extends StatelessWidget {
           )
         else if (picked != null)
           CatchSection(
-            dividers: CatchSectionPlacement.none,
+            title: hostPileFilterText(l10n, tab),
             children: [
               for (final entry in entries)
-                CatchCheckboxInput(
+                CatchPersonRow.pick(
                   key: ValueKey<String>(
                     'host-sort-pick-${entry.application!.applicationId}',
                   ),
-                  value: picked.contains(entry.application!.applicationId),
-                  label: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
-                  description: switch (hostFormEntryAnswers(entry)) {
-                    '' => hostFormAgo(entry.submittedAt, now),
+                  name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
+                  support: switch (hostFormEntryAnswers(entry)) {
+                    '' => hostFormAgo(l10n, entry.submittedAt, now),
                     final answers => answers,
                   },
+                  selected: picked.contains(entry.application!.applicationId),
                   onChanged: (_) =>
                       onPick?.call(entry.application!.applicationId),
                 ),
@@ -202,6 +181,25 @@ class HostApplicationSortBody extends StatelessWidget {
           )
         else
           CatchSection(
+            title: hostPileFilterText(l10n, tab),
+            action: onFilters == null
+                ? null
+                : CatchSectionAction(
+                    label: filterCount == 0
+                        ? l10n.hostCustomersFilters
+                        : l10n.hostFormsResponsesFiltersCount(
+                            count: filterCount,
+                          ),
+                    onPressed: onFilters,
+                  ),
+            empty: l10n.hostFormResponsesNoMatchesTitle,
+            footer: filterSummary == null
+                ? null
+                : CatchText(
+                    filterSummary!,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
             children: [
               for (final entry in entries)
                 HostApplicationSortRow(
@@ -235,7 +233,7 @@ class HostApplicationSortBody extends StatelessWidget {
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostFormsTryAgain,
                 onPressed: onLoadMore,
               ),
@@ -243,8 +241,12 @@ class HostApplicationSortBody extends StatelessWidget {
           ),
         if (!state.loading && state.entries.isNotEmpty)
           CatchText(
-            l10n.hostSortNobodyTold,
-            key: const ValueKey<String>('host-sort-nobody-told'),
+            // Once someone is in or not now, the bar says who has been told.
+            state.count(HostPileFilter.letIn) +
+                        state.count(HostPileFilter.notNow) ==
+                    0
+                ? l10n.hostSortNobodyTold
+                : l10n.hostSortTeamSees,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),

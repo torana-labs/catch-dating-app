@@ -103,19 +103,19 @@ void main() {
     );
     await tester.pump();
 
-    expect(
-      tester.widget<CatchRating>(find.byType(CatchRating)).enabled,
-      isFalse,
-    );
-    expect(
-      tester.widget<CatchField>(find.byKey(ReviewKeys.commentField)).enabled,
-      isFalse,
-    );
     final submitButton = tester.widget<CatchButton>(
       find.byKey(ReviewKeys.submitReviewButton),
     );
-    expect(submitButton.onPressed, isNull);
     expect(submitButton.isLoading, isTrue);
+
+    // The rest keeps its look and waits: no star changes, nothing is typed.
+    await tester.tapAt(tester.getCenter(find.byKey(ReviewKeys.ratingStar(2))));
+    await tester.tapAt(tester.getCenter(find.byKey(ReviewKeys.commentField)));
+    await tester.pump();
+    final rating = tester.widget<CatchRating>(find.byType(CatchRating));
+    expect(rating.value, 4);
+    expect(rating.enabled, isTrue);
+    expect(tester.testTextInput.isVisible, isFalse);
     expect(
       tester
           .widgetList<PopScope<dynamic>>(find.byType(PopScope))

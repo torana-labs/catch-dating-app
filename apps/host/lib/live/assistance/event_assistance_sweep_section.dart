@@ -24,16 +24,12 @@ class EventAssistanceSweepSection extends StatelessWidget {
     this.loading = false,
     this.error,
     this.onReload,
-    this.inGroup = false,
   });
   final List<EventAssistanceSweepGuest> guests;
   final ValueChanged<String>? onReview;
   final bool loading;
   final Object? error;
   final VoidCallback? onReload;
-
-  /// Under a group's own heading, the title steps down to a row title.
-  final bool inGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -44,16 +40,11 @@ class EventAssistanceSweepSection extends StatelessWidget {
     return CatchStack(
       children: [
         CatchSection(
-          title: inGroup ? null : l10n.eventSuccessAccountabilityTitle,
+          title: l10n.eventSuccessAccountabilityTitle,
           dividers: CatchSectionPlacement.none,
           children: [
             CatchStack(
               children: [
-                if (inGroup)
-                  CatchText(
-                    l10n.eventSuccessAccountabilityTitle,
-                    variant: CatchTextVariant.titleRow,
-                  ),
                 CatchText(
                   l10n.eventSuccessAccountabilitySubtitle,
                   variant: CatchTextVariant.bodySmall,
@@ -87,22 +78,11 @@ class EventAssistanceSweepSection extends StatelessWidget {
           CatchSection(
             children: [
               for (final guest in guests)
-                CatchIndexRow(
+                CatchPersonRow(
                   key: ValueKey('sweep.guest.${guest.id}'),
-                  title: guest.name,
-                  subtitle: assistanceVisitLabel(l10n, guest.disposition),
-                  marker: switch (guest.disposition) {
-                    AssistanceVisitDisposition.returned =>
-                      CatchIndexRowTone.success,
-                    AssistanceVisitDisposition.departed =>
-                      CatchIndexRowTone.neutral,
-                    AssistanceVisitDisposition.unresolved =>
-                      CatchIndexRowTone.warning,
-                  },
+                  name: guest.name,
+                  support: assistanceVisitLabel(l10n, guest.disposition),
                   onTap: onReview == null ? null : () => onReview!(guest.id),
-                  end: onReview != null
-                      ? const CatchRowEnd.opens()
-                      : const CatchRowEnd.none(),
                 ),
             ],
           ),

@@ -115,7 +115,7 @@ Widget widgetbookGeometrySpecimen(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: CatchTextStyles.titleL(context)),
+          CatchText(label, variant: CatchTextVariant.titleBar),
           if (description != null) ...[
             const SizedBox(height: CatchSpacing.s1),
             Text(

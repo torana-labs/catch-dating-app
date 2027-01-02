@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_card.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -22,7 +23,7 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   });
 
   final HostDuplicatesState state;
-  final ValueChanged<HostDuplicatesView> onView;
+  final ValueChanged<HostDuplicatesFilter> onView;
   final ValueChanged<HostContactMergeCandidate> onMerge;
   final ValueChanged<HostContactMergeCandidate> onDifferent;
   final ValueChanged<HostContactMergeCandidate> onReopen;
@@ -36,108 +37,115 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final busy = pendingPairId != null;
-    final open = state.view == HostDuplicatesView.open;
-    final Widget content = switch (state.status) {
-      HostDuplicatesStatus.loading => const CatchLoadingIndicator(),
-      HostDuplicatesStatus.error => CatchErrorState(
-        title: l10n.hostPeopleDuplicatesErrorTitle,
-        message: l10n.hostPeopleDuplicatesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      ),
-      HostDuplicatesStatus.ready =>
-        state.pairs.isEmpty
-            ? CatchEmptyState(
-                icon: CatchIcons.people,
-                title: open
-                    ? l10n.hostPeopleDuplicatesEmpty
-                    : l10n.hostPeopleDuplicatesEmptyDifferent,
-              )
-            : CatchStack(
-                children: [
-                  for (final pair in state.pairs)
-                    HostDuplicatePairCard(
-                      key: ValueKey<String>(
-                        'host-duplicate-pair-${pair.candidateId}',
-                      ),
-                      pair: pair,
-                      busy: busy,
-                      pending: pair.candidateId == pendingPairId,
-                      onMerge: open ? () => onMerge(pair) : null,
-                      onDifferent: open ? () => onDifferent(pair) : null,
-                      onReopen: open ? null : () => onReopen(pair),
-                    ),
-                ],
-              ),
-    };
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchText(
-            l10n.hostPeopleDuplicatesIntro,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+    final open = state.view == HostDuplicatesFilter.open;
+    final nothing = CatchEmptyState(
+      icon: CatchIcons.people,
+      title: open
+          ? l10n.hostPeopleDuplicatesEmpty
+          : l10n.hostPeopleDuplicatesEmptyDifferent,
+    );
+    final empty = state.pairs.isEmpty && !state.truncated && !state.canLoadMore;
+    return CatchDataBody<HostDuplicatesState>(
+      data: switch (state.status) {
+        HostDuplicatesStatus.loading => const CatchData.loading(),
+        HostDuplicatesStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostPeopleDuplicatesErrorTitle,
+            message: l10n.hostPeopleDuplicatesErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
           ),
-          CatchRail(
-            label: l10n.hostPeopleShowLabel,
-            wrap: CatchRailMode.never,
-            children: [
-              for (final view in HostDuplicatesView.values)
-                CatchChip.choice(
-                  key: ValueKey<String>('host-duplicates-view-${view.name}'),
-                  label: switch (view) {
-                    HostDuplicatesView.open =>
-                      l10n.hostPeopleDuplicatesViewOpen,
-                    HostDuplicatesView.markedDifferent =>
-                      l10n.hostPeopleDuplicatesViewDifferent,
-                  },
-                  count: state.status == HostDuplicatesStatus.ready
-                      ? switch (view) {
-                          HostDuplicatesView.open => state.openCount,
-                          HostDuplicatesView.markedDifferent =>
-                            state.markedCount,
-                        }
-                      : null,
-                  selected: view == state.view,
-                  mode: CatchChipMode.single,
-                  onPressed: () => onView(view),
-                ),
-            ],
-          ),
-          if (state.truncated)
-            CatchText(
-              l10n.hostPeopleDuplicatesTruncated,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-          content,
-          if (state.status == HostDuplicatesStatus.ready && state.canLoadMore)
-            CatchStack(
-              gap: CatchStackGap.g4,
-              align: CatchStackAlign.start,
+        ),
+        HostDuplicatesStatus.ready when empty => CatchData.empty(nothing),
+        HostDuplicatesStatus.ready => CatchData.ready(state),
+      },
+      sample: hostDuplicatesSample,
+      // With no pair in either view there is nothing to explain or switch.
+      header:
+          state.status == HostDuplicatesStatus.ready &&
+              empty &&
+              state.openCount == 0 &&
+              state.markedCount == 0
+          ? null
+          : CatchStack(
+              gap: CatchStackGap.g16,
               children: [
-                if (state.loadMoreError != null)
-                  CatchText(
-                    l10n.hostPeopleDuplicatesMoreError,
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.danger,
-                  ),
-                CatchButton(
-                  key: const ValueKey<String>('host-duplicates-show-more'),
-                  label: l10n.hostPeopleShowMore,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                  status: state.loadingMore
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: state.loadingMore ? null : onLoadMore,
+                CatchText(
+                  l10n.hostPeopleDuplicatesIntro,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                CatchPageTabBar<HostDuplicatesFilter>.segmented(
+                  key: const ValueKey<String>('host-duplicates-view'),
+                  label: l10n.hostPeopleShowLabel,
+                  selected: state.view,
+                  size: CatchPageTabBarSize.sm,
+                  options: [
+                    for (final view in HostDuplicatesFilter.values)
+                      CatchOption(
+                        value: view,
+                        label: switch (view) {
+                          HostDuplicatesFilter.open =>
+                            l10n.hostPeopleDuplicatesViewOpen,
+                          HostDuplicatesFilter.markedDifferent =>
+                            l10n.hostPeopleDuplicatesViewDifferent,
+                        },
+                        count: state.status == HostDuplicatesStatus.ready
+                            ? switch (view) {
+                                HostDuplicatesFilter.open => state.openCount,
+                                HostDuplicatesFilter.markedDifferent =>
+                                  state.markedCount,
+                              }
+                            : null,
+                      ),
+                  ],
+                  onChanged: onView,
                 ),
               ],
             ),
-        ],
-      ),
+      sectionsBuilder: (state) => [
+        CatchStack(
+          children: [
+            if (state.truncated)
+              CatchText(
+                l10n.hostPeopleDuplicatesTruncated,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
+            if (state.pairs.isEmpty) nothing,
+            for (final pair in state.pairs)
+              HostDuplicatePairCard(
+                key: ValueKey<String>(
+                  'host-duplicate-pair-${pair.candidateId}',
+                ),
+                pair: pair,
+                busy: busy,
+                pending: pair.candidateId == pendingPairId,
+                onMerge: open ? () => onMerge(pair) : null,
+                onDifferent: open ? () => onDifferent(pair) : null,
+                onReopen: open ? null : () => onReopen(pair),
+              ),
+            if (state.canLoadMore)
+              // The pairs are cards, so the next page's row has its own box.
+              CatchSection(
+                more: CatchSectionMore(
+                  key: const ValueKey<String>('host-duplicates-show-more'),
+                  label: state.loadMoreError == null
+                      ? l10n.hostPeopleShowMore
+                      : l10n.hostPeopleRetry,
+                  status: state.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: state.loadMoreError == null
+                      ? null
+                      : l10n.hostPeopleDuplicatesMoreError,
+                  onPressed: onLoadMore,
+                ),
+                children: const [],
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

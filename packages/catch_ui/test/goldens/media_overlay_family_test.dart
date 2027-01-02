@@ -49,10 +49,7 @@ void main() {
           spacing: 16,
           runSpacing: 16,
           children: [
-            for (final overlay in [
-              const CatchMediaOverlay.detailHero(),
-              CatchMediaOverlay.mapChrome(base: CatchTokens.of(context).ground),
-            ])
+            for (final overlay in const [CatchMediaOverlay.detailHero()])
               SizedBox(
                 width: 190,
                 height: 160,

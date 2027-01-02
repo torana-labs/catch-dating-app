@@ -80,7 +80,7 @@ final class EventRecapReady extends EventRecapScreenState {
 class EventRecapRatingState {
   const EventRecapRatingState({
     required this.rating,
-    required this.privacyNote,
+    required this.note,
     required this.enabled,
     this.existingFeedback,
   });
@@ -88,8 +88,8 @@ class EventRecapRatingState {
   /// 0 until the guest rates.
   final int rating;
 
-  /// "Only Lantern Lane Social sees this, as part of a summary."
-  final String privacyNote;
+  /// Who sees the rating; once it is given, thanks for it.
+  final String note;
 
   /// False until the guest's profile is known.
   final bool enabled;
@@ -120,7 +120,7 @@ class EventRecapPeopleState {
   final List<EventRecapPersonRow> rows;
   final List<String> attendeeIds;
 
-  /// "Picks are open until 9:30 PM", or that they've closed.
+  /// "Picks open until Sun, 9:30 PM", or that they've closed.
   final String windowNote;
 
   /// "6 people, by your filters".
@@ -171,7 +171,7 @@ class EventRecapNextState {
   final String eventId;
   final String organizerId;
 
-  /// "Next · Tue, 3 Nov".
+  /// "Next · Tue 3 Nov".
   final String kicker;
   final String title;
   final Event event;
@@ -266,7 +266,10 @@ EventRecapScreenState _readyState({
         : event.title,
     rating: EventRecapRatingState(
       rating: inputs.pendingRating ?? feedback?.welcomeRating ?? 0,
-      privacyNote: l10n.afterEventRatingPrivacy,
+      note: switch (feedback?.welcomeRating ?? 0) {
+        0 => l10n.afterEventRatingPrivacy,
+        final stars => l10n.afterEventRatingThanks(stars: stars),
+      },
       enabled: inputs.currentUser != null,
       existingFeedback: feedback,
     ),
@@ -316,7 +319,10 @@ EventRecapPeopleState _peopleState({
   final closesAt = swipeWindowClosesAt(event);
   final canPick = hasOpenSwipeWindow(event, now: now);
   final windowNote = canPick
-      ? l10n.afterEventPicksOpenUntil(time: EventFormatters.time(closesAt))
+      ? l10n.afterEventPicksOpenUntil(
+          day: EventFormatters.shortWeekday(closesAt),
+          time: EventFormatters.time(closesAt),
+        )
       : l10n.afterEventPicksClosed;
   final attendeeIds = viewModel.attendeeIds;
   final user = inputs.currentUser;

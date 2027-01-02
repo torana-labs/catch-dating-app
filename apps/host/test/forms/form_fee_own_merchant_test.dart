@@ -172,9 +172,22 @@ void main() {
       ),
       'Refunded if the club cancels.',
     );
+    final amount = find.descendant(
+      of: find.byKey(const ValueKey<String>('host-form-fee-amount')),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(amount, '0.99');
     await tester.pump();
+    expect(find.textContaining('Enter between'), findsOne);
     await tester.tap(find.byKey(const ValueKey<String>('host-form-fee-save')));
     await pumpFeatureUi(tester);
+    expect(saved, isNull);
+    await tester.enterText(amount, '200.50');
+    await tester.pump();
+    expect(find.textContaining('Enter between'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('host-form-fee-save')));
+    await pumpFeatureUi(tester);
+    expect(saved?.amountPaise, 20050);
     expect(saved?.currency, 'NPR');
     expect(saved?.connectionId, isNull);
   });

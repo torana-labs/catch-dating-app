@@ -5,6 +5,7 @@ import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {
   profilePhotoPolicy,
 } from "../generated/catalogs/profilePhotoPolicy";
+import {errorFacts} from "../callables/errorFacts";
 
 const GALLERY_THUMBNAIL_SIZE = 640;
 const LOGO_THUMBNAIL_SIZE = profilePhotoPolicy.thumbnailSize;
@@ -192,7 +193,7 @@ async function generateAndAttachThumbnail({
       collection,
       documentId,
       sourcePath: item.sourcePath,
-      error,
+      error: errorFacts(error),
     });
   }
 }

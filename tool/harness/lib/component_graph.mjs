@@ -270,13 +270,14 @@ export function summarizeCoverage({paths, graph, sampleLimit = 25}) {
   };
 }
 
-export function planAffected({changedPaths, graph, mode = "pr", full = false}) {
+export function planAffected({changedPaths, graph, mode = "pr", full = false, mac = false}) {
   const validationErrors = validateComponentGraph(graph);
   if (validationErrors.length > 0) throw new Error(validationErrors.join("\n"));
   if (!graph.modes.includes(mode)) throw new Error(`Unknown harness mode "${mode}".`);
   if (full && mode !== "nightly") {
     throw new Error("Full component selection is validation-only and requires nightly mode.");
   }
+  if (mac && !full) throw new Error("The macOS lanes belong to a run started by hand with full and mac.");
 
   const classification = full
     ? {
@@ -347,13 +348,13 @@ export function planAffected({changedPaths, graph, mode = "pr", full = false}) {
       path: matchedPath,
     });
   }
-  // The merge queue builds iOS only for a change that reaches a native or
-  // build input (tool/ci/ios_build_inputs.mjs); nightly still builds it every
-  // night (owner decision, 15 Nov 2026). Nx applies the same filter.
-  const queueNarrowedCiTargets = [];
-  if (mode === "merge_group" && !full && operations.ciTargets.includes("flutter_build_ios") &&
-      !normalizedChangedPaths.some(iosBuildInput)) {
-    queueNarrowedCiTargets.push("flutter_build_ios");
+  // No routine run uses a Mac, so none builds iOS: Mobile Beta compiles both
+  // iOS apps before testers get them. Only a run started by hand with full and mac
+  // asks for the macOS lanes (`mac`). Nx applies the same rule (tool/nx/lanes.mjs). The
+  // plan names the lane when an iOS build input changed, so the run can say so.
+  const macDeferredCiTargets = [];
+  if (!mac && operations.ciTargets.includes("flutter_build_ios")) {
+    if (full || normalizedChangedPaths.some(iosBuildInput)) macDeferredCiTargets.push("flutter_build_ios");
     const ios = (key, value) => key === "ciTargets" ? value === "flutter_build_ios" :
       key === "buildTargets" && value.endsWith("-ios");
     for (const key of ["ciTargets", "buildTargets"]) {
@@ -387,7 +388,7 @@ export function planAffected({changedPaths, graph, mode = "pr", full = false}) {
     operations,
     operationSources,
     highRiskDirectComponents,
-    queueNarrowedCiTargets,
+    macDeferredCiTargets,
     unknownPaths: classification.unknownPaths,
     ambiguousPaths: classification.ambiguousPaths,
     complete: classification.unknownPaths.length === 0 &&
@@ -396,15 +397,31 @@ export function planAffected({changedPaths, graph, mode = "pr", full = false}) {
 }
 
 // The merge queue validates each group's exact combined source in merge_group
-// mode before main moves. Pull requests defer the slow macOS and app-build
-// lanes to that run instead of executing them twice.
+// mode before main moves, so the lanes run once, there. A pull request runs only
+// ci.yml's quick checks (planning, workflow lint and the semantic gates) and
+// defers every lane to that run. Required CI refuses a deferred lane outside a
+// pull request.
 export const queueOnlyCiTargets = Object.freeze([
+  "admin",
+  "capture_freshness",
+  "contracts",
+  "docs",
+  "firestore_rules",
+  "flutter",
   "flutter_build_android",
   "flutter_build_ios",
   "flutter_build_web",
   "flutter_web_smoke",
+  "functions",
+  "marketing",
+  "operations",
+  "policy_docs",
+  "tools",
   "visual_integration",
 ]);
+
+/** Lanes that need a Mac. No pull request, queue entry, main push or nightly runs them. */
+export const macCiTargets = Object.freeze(["flutter_build_ios"]);
 
 /** Returns a pull request plan without queue-only lanes, recording each one it deferred. */
 export function deferQueueOnlyTargets(plan) {

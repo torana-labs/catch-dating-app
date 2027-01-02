@@ -9,7 +9,7 @@ import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
-/// Page insets and field paint geometry, with inset, form and screen recipes.
+/// Page insets and field paint geometry, with inset, sections and screen recipes.
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
 /// keeps its own geometry. A page body never scrolls: its screen frame
@@ -20,14 +20,6 @@ class CatchPageBody extends StatelessWidget {
     super.key,
     required Widget child,
     EdgeInsetsGeometry padding = CatchInsets.pageBody,
-  }) : _inset = (child: child, padding: padding),
-       _sections = null,
-       _screen = null;
-
-  const CatchPageBody.formStep({
-    super.key,
-    required Widget child,
-    EdgeInsetsGeometry padding = CatchInsets.formStepBody,
   }) : _inset = (child: child, padding: padding),
        _sections = null,
        _screen = null;
@@ -116,7 +108,7 @@ class CatchPageBody extends StatelessWidget {
     if (screen != null) {
       final sections = _sections;
       final horizontal = screen.gutter
-          ? _gutter(CatchRootScope.sizeClassOf(context))
+          ? CatchRootScope.gutterOf(context)
           : CatchSpacing.s0;
       final padding =
           screen.padding ??
@@ -217,11 +209,4 @@ class CatchPageBody extends StatelessWidget {
     }
     return CatchPageTabsScope.of(context) ? CatchSpacing.s1 : CatchSpacing.s2;
   }
-
-  /// The system gutter for a size class, as the top bar and dock use it.
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }

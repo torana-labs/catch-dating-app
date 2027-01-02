@@ -5,11 +5,9 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,13 +30,6 @@ final hostDoorStaffPhoneCapture = ScreenCaptureEntry(
     ).overrideWithValue(AsyncData(events_fixtures.tonightEvent)),
     hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff()),
   ],
-  // The staff list loads only once its field is open.
-  drive: (tester) async {
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host_event_staff_access_field')),
-    );
-    await pumpFeatureUi(tester);
-  },
   builder: (context) => const HostEventDoorScreen(request: _request),
 );
 

@@ -1,5 +1,4 @@
 import 'package:catch_connections/domain/swipe.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
@@ -17,7 +16,6 @@ ProfileView profileViewFromCardContent(
   required String name,
   required int age,
   String? kicker,
-  ActivityKind? kickerActivity,
   String? metaLine,
 }) {
   final sections = <ProfileSectionData>[];
@@ -142,7 +140,6 @@ ProfileView profileViewFromCardContent(
             ),
           ),
     kicker: kicker,
-    kickerActivity: kickerActivity,
     metaLine: metaLine,
     sections: sections,
   );

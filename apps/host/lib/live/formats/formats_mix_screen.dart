@@ -8,6 +8,7 @@ import 'package:catch_host_app/live/formats/formats_mix_controller.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_host_app/live/formats/formats_ticker.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
@@ -119,7 +120,7 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
                   ),
                   secondary: CatchDockAction(
                     label: l10n.hostFormatsNotYet,
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: () => hostWorkspaceBack(context),
                   ),
                 ),
         ),

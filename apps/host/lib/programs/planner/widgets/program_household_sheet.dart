@@ -1,9 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// A household as the sheet leaves it: what `upsertProgramHousehold` takes.
@@ -54,10 +53,16 @@ class HostProgramHouseholdSheet extends StatefulWidget {
       _HostProgramHouseholdSheetState();
 }
 
+enum _HouseholdField { name }
+
+final _householdLimits = <Object, CatchFieldLimits>{
+  _HouseholdField.name: CatchContractConstraints
+      .upsertProgramHouseholdCallablePayloadLabel
+      .limits,
+};
+
 class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
-  late final _label = TextEditingController(
-    text: widget.household?.label ?? widget.label,
-  );
+  late String _label = widget.household?.label ?? widget.label;
   late final Set<String> _members = {
     ...widget.household?.memberGuestIds ?? widget.memberGuestIds,
   };
@@ -66,12 +71,6 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
   String _query = '';
 
   static const _shown = 20;
-
-  @override
-  void dispose() {
-    _label.dispose();
-    super.dispose();
-  }
 
   List<ProgramGuestRow> get _chosen => [
     for (final guest in widget.guests)
@@ -92,7 +91,7 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
 
   void _save() => Navigator.of(context).pop(
     HostProgramHouseholdDraft(
-      label: _label.text.trim(),
+      label: _label.trim(),
       memberGuestIds: [for (final guest in _chosen) guest.guestId],
       contactGuestId: _contactId,
     ),
@@ -101,7 +100,6 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final chosen = _chosen;
     final query = _query.trim().toLowerCase();
     final elsewhere = {
@@ -133,57 +131,53 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
         ? _first.length
         : _shown;
     final contactId = _contactId;
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-program-household-sheet'),
-      title: widget.household == null
-          ? l10n.hostProgramHouseholdNew
-          : l10n.hostProgramHouseholdEdit,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-program-household-save'),
-        label: l10n.programsWorkspaceFunctionSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: _label.text.trim().isEmpty || chosen.isEmpty ? null : _save,
-      ),
-      child: CatchStack(
-        children: [
+    return CatchFormScope(
+      limits: _householdLimits,
+      child: CatchSheet.sections(
+        [
           CatchSection(
-            dividers: CatchSectionPlacement.none,
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-program-household-name'),
-                copy: copy,
-                title: l10n.hostProgramHouseholdName,
-                inputHint: l10n.hostProgramHouseholdNameHint,
-                contract: CatchContractConstraints
-                    .upsertProgramHouseholdCallablePayloadLabel,
-                controller: _label,
-                textCapitalization: TextCapitalization.words,
-                onChanged: (_) => setState(() {}),
+                field: _HouseholdField.name,
+                label: l10n.hostProgramHouseholdName,
+                example: l10n.hostProgramHouseholdNameHint,
+                mode: CatchTextFieldMode.name,
+                value: _label,
+                onChanged: (value) => setState(() => _label = value),
               ),
               if (chosen.isNotEmpty)
-                CatchField<String>.select(
+                CatchChoiceField<String>(
                   key: const ValueKey<String>('host-program-household-contact'),
-                  copy: copy,
-                  title: l10n.hostProgramHouseholdContact,
-                  hintText: l10n.hostProgramHouseholdContactHint,
-                  contractExemption: "Picks one of the household's members.",
-                  values: [for (final guest in chosen) guest.guestId],
+                  label: l10n.hostProgramHouseholdContact,
+                  placeholder: l10n.hostProgramHouseholdContactHint,
                   value: contactId,
-                  itemLabelBuilder: (id) => chosen
-                      .firstWhere((guest) => guest.guestId == id)
-                      .displayName,
+                  options: [
+                    for (final guest in chosen)
+                      CatchSelectionMenuItem(
+                        value: guest.guestId,
+                        label: guest.displayName,
+                      ),
+                  ],
                   onChanged: (id) => setState(() => _contact = id),
                 ),
             ],
           ),
           CatchSection(
             title: l10n.hostProgramHouseholdPeople(count: chosen.length),
-            dividers: CatchSectionPlacement.none,
+            footer: matches.length > limit
+                ? CatchText(
+                    l10n.hostProgramHouseholdMore(
+                      count: matches.length - limit,
+                    ),
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  )
+                : null,
             children: [
               if (widget.guests.length > 8)
                 CatchSearchField(
                   key: const ValueKey<String>('host-program-household-search'),
-                  copy: catchSearchFieldCopy(l10n),
                   value: _query,
                   placeholder: l10n.hostProgramHouseholdSearch,
                   contractExemption:
@@ -193,22 +187,21 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
               if (matches.isEmpty)
                 CatchText(
                   l10n.hostProgramHouseholdNoMatch,
-                  variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                 ),
               for (final guest in matches.take(limit))
-                CatchCheckboxInput(
+                CatchPersonRow.pick(
                   key: ValueKey<String>(
                     'host-program-household-member-${guest.guestId}',
                   ),
-                  value: _members.contains(guest.guestId),
-                  label: guest.displayName,
-                  description: switch (elsewhere[guest.guestId]) {
+                  name: guest.displayName,
+                  support: switch (elsewhere[guest.guestId]) {
                     final label? => l10n.hostProgramHouseholdMoves(
                       household: label,
                     ),
                     null => null,
                   },
+                  selected: _members.contains(guest.guestId),
                   onChanged:
                       _members.length >= hostProgramHouseholdLimit &&
                           !_members.contains(guest.guestId)
@@ -219,15 +212,18 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
                               : _members.remove(guest.guestId),
                         ),
                 ),
-              if (matches.length > limit)
-                CatchText(
-                  l10n.hostProgramHouseholdMore(count: matches.length - limit),
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
             ],
           ),
         ],
+        key: const ValueKey<String>('host-program-household-sheet'),
+        title: widget.household == null
+            ? l10n.hostProgramHouseholdNew
+            : l10n.hostProgramHouseholdEdit,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-program-household-save'),
+          label: l10n.programsWorkspaceFunctionSave,
+          onPressed: _label.trim().isEmpty || chosen.isEmpty ? null : _save,
+        ),
       ),
     );
   }

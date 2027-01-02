@@ -32,61 +32,49 @@ class EditEventReviewSheet extends StatelessWidget {
     final changes = editEventChangesOf(l10n, edit, currencyCode: currencyCode);
     final people = booked + waiting;
     final told = people > 0 && changes.any((change) => change.field.guestsHear);
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final change in changes)
+              EditEventChangeRow(
+                change: change,
+                told: told && change.field.guestsHear,
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostEditHearsTitle,
+          children: [
+            CatchIndexRow(
+              icon: told
+                  ? CatchIcons.notifications
+                  : CatchIcons.notificationsOff,
+              title: told
+                  ? l10n.hostEditHearsPeople(count: people)
+                  : l10n.hostEditHearsNobody,
+              body: told
+                  ? l10n.hostEditHearsBody(booked: booked, waiting: waiting)
+                  : people == 0
+                  ? l10n.hostEditHearsNobodyBooked
+                  : l10n.hostEditHearsNobodyBody,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+          ],
+        ),
+      ],
       title: l10n.hostEditReviewTitle,
       subtitle: l10n.hostEditReviewBody,
-      pinFooter: true,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton(
-            key: const ValueKey<String>('edit-event-publish'),
-            label: l10n.hostEditPublish(count: changes.length),
-            fullWidth: true,
-            onPressed: onPublish,
-          ),
-          CatchButton(
-            key: const ValueKey<String>('edit-event-not-yet'),
-            label: l10n.hostEditNotYet,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-            onPressed: onNotYet,
-          ),
-        ],
+      primary: CatchDockAction(
+        key: const ValueKey<String>('edit-event-publish'),
+        label: l10n.hostEditPublish(count: changes.length),
+        onPressed: onPublish,
       ),
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchSection(
-            children: [
-              for (final change in changes)
-                EditEventChangeRow(
-                  change: change,
-                  told: told && change.field.guestsHear,
-                ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostEditHearsTitle,
-            children: [
-              CatchIndexRow(
-                icon: told
-                    ? CatchIcons.notifications
-                    : CatchIcons.notificationsOff,
-                title: told
-                    ? l10n.hostEditHearsPeople(count: people)
-                    : l10n.hostEditHearsNobody,
-                body: told
-                    ? l10n.hostEditHearsBody(booked: booked, waiting: waiting)
-                    : people == 0
-                    ? l10n.hostEditHearsNobodyBooked
-                    : l10n.hostEditHearsNobodyBody,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            ],
-          ),
-        ],
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('edit-event-not-yet'),
+        label: l10n.hostEditNotYet,
+        onPressed: onNotYet,
       ),
     );
   }

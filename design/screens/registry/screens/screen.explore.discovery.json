@@ -673,8 +673,7 @@
           "filters_count"
         ],
         "previewIds": [
-          "ExploreScreen/Screen states",
-          "ExploreCityButton/City button states"
+          "ExploreScreen/Screen states"
         ],
         "migration": "Tab-home top bar with the city button, the counted Filters button and a map action; the search field moves into the top bar on expanded windows."
       },

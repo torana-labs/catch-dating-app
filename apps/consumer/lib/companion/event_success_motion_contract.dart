@@ -12,17 +12,6 @@ enum EventSuccessMotionAsset {
   final String path;
 }
 
-EventSuccessMotionAsset eventSuccessMotionAssetForMotif(String motifId) =>
-    switch (motifId) {
-      'path' ||
-      'gate' ||
-      'spark' ||
-      'signal' => EventSuccessMotionAsset.theatrical,
-      'rhythm' || 'orbit' || 'reveal' => EventSuccessMotionAsset.pulse,
-      'afterglow' => EventSuccessMotionAsset.sunrise,
-      _ => throw StateError('Unsupported Event Success motif: $motifId'),
-    };
-
 enum EventSuccessMarqueePhase { idle, anticipation, climax, settle }
 
 class EventSuccessMarqueeParticle {

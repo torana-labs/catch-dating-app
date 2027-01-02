@@ -180,7 +180,7 @@ function CityCard({city, heading}: {city: CatchCardGridCity; heading: "h2" | "h3
   const ground = city.live ? "white" : "paper";
   return (
     <div className={styles.city} data-catch-theme="light" data-ground={ground}>
-      <CatchBadge label={city.status} size="sm" tone={city.live ? "success" : "warning"} />
+      <CatchBadge label={city.status} tone={city.live ? "success" : "warning"} />
       <CatchText as={heading} variant="title-bar">{city.title}</CatchText>
       {city.body ? <CatchText as="p" tone="secondary" variant="body-small">{city.body}</CatchText> : null}
       {city.action ? (

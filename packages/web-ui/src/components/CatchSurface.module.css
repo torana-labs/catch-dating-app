@@ -49,9 +49,10 @@
 
 .surface[data-block="tile"][data-nested] {
   --catch-surface-fill: var(--catch-theme-nested);
-  border-radius: var(--catch-radius-md);
   background: var(--catch-theme-nested);
 }
+
+.surface[data-block="tile"][data-inside] { border-radius: var(--catch-radius-md); }
 
 /* On a format color a nested tile is white at the on-color opacity. */
 .surface[data-block="tile"][data-nested][data-on="colour"] {

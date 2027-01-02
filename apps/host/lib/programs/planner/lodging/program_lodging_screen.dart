@@ -6,18 +6,17 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_membersh
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// The stay planner: room-sharing parties placed in contracted hotel rooms
 /// through `manageProgramLodging`, from a private setup to rooms published
@@ -136,12 +135,7 @@ class _HostProgramLodgingScreenState
     _membershipEpoch++;
   });
 
-  void _back() => context.canPop()
-      ? context.pop()
-      : context.goNamed(
-          Routes.hostProgramLodgingScreen.name,
-          pathParameters: {'programId': widget.programId},
-        );
+  void _back() => hostWorkspaceBack(context);
 
   @override
   Widget build(BuildContext context) {

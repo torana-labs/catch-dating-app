@@ -124,7 +124,6 @@ void main() {
       tester,
       CatchSection(
         title: 'Money',
-        container: CatchSectionVariant.menu,
         children: [_row('Sales'), _row('Getting paid')],
       ),
     );

@@ -172,12 +172,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.text(
-              'Your decision was saved. The latest request status is shown above.',
-            ),
-            findsOneWidget,
-          );
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
           await tap(find.byKey(const ValueKey('checkpoint.request.done')));
           await tap(manage);
           final reopen = find.byKey(
@@ -198,12 +193,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.text(
-              'Your decision was saved. The latest request status is shown above.',
-            ),
-            findsOneWidget,
-          );
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
           expect(live.writes.length + rehearsal.writes.length, 3);
           auth.add(null);
           await pumpFeatureUi(tester);

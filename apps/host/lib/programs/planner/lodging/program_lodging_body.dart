@@ -4,8 +4,6 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_grid.dar
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_review.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
@@ -204,10 +202,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramLodgingParties,
@@ -419,19 +414,18 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchField<String>.choices(
+              CatchChoiceField<String>(
                 key: const ValueKey<String>('host-programme-lodging-floor'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostProgramLodgingFloor,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentRoomsItemsFloor,
-                values: layers.keys.toList(),
-                itemLabelBuilder: (id) => layers[id]!,
-                selected: {?layerId},
-                onSelectionChanged: _pending || locked
+                label: l10n.hostProgramLodgingFloor,
+                value: layerId,
+                options: [
+                  for (final id in layers.keys)
+                    CatchSelectionMenuItem(value: id, label: layers[id]!),
+                ],
+                onChanged: _pending || locked
                     ? null
                     : (value) => setState(() {
-                        _layerId = value.firstOrNull ?? _layerId;
+                        _layerId = value;
                         _destinationId = null;
                       }),
               ),

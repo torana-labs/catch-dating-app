@@ -146,20 +146,10 @@ Widget catchSheetBoardStates(BuildContext context) {
               onPressed: widgetbookNoop,
               fullWidth: true,
             ),
-            child: CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            child: CatchMetricSection(
               children: [
-                CatchMetricTile.stat(
-                  label: 'places',
-                  value: '2',
-                  mode: CatchMetricTileMode.plain,
-                ),
-                CatchMetricTile.stat(
-                  label: 'first night',
-                  value: 'New',
-                  mode: CatchMetricTileMode.plain,
-                ),
+                CatchMetricTile.stat(label: 'Places', value: '2'),
+                CatchMetricTile.stat(label: 'First event', value: 'New'),
               ],
             ),
           ),
@@ -268,27 +258,19 @@ Widget catchStatBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMetricTile.stat',
     contractId: 'catch.metric_strip',
-    states: const ['stat-inline'],
+    states: const ['stat-inner'],
     children: [
       _state(
         context,
-        label: 'stat-inline',
-        description: 'No box and a section-size value, for strips.',
-        child: const CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: [
-            CatchMetricTile.stat(
-              label: 'places',
-              value: '2',
-              mode: CatchMetricTileMode.plain,
-            ),
-            CatchMetricTile.stat(
-              label: 'paid on Catch',
-              value: '₹998',
-              mode: CatchMetricTileMode.plain,
-            ),
-          ],
+        label: 'stat-inner',
+        description: 'Inner boxes inside a card.',
+        child: const CatchSurface(
+          child: CatchMetricSection(
+            children: [
+              CatchMetricTile.stat(label: 'Places', value: '2'),
+              CatchMetricTile.stat(label: 'Paid', value: '₹998'),
+            ],
+          ),
         ),
       ),
     ],

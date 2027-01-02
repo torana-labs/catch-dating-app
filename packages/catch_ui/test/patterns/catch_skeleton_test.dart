@@ -73,6 +73,40 @@ void main() {
     });
   }
 
+  for (final name in ['', 'Asha Rao']) {
+    testWidgets(
+      'a picture ${name.isEmpty ? 'without' : 'with'} a name loads as '
+      'a full circle',
+      (tester) async {
+        await _mount(
+          tester,
+          reduceMotion: true,
+          child: CatchSkeleton.content(
+            child: CatchSurface(
+              child: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
+            ),
+          ),
+        );
+        final context = tester.element(find.byType(CatchSkeleton));
+        final tile = CatchTokens.of(context).tile;
+        final picture = tester.getRect(find.byType(CatchAvatar));
+        // Grey to its edge on every side, and round: its corners stay clear.
+        for (final edge in [
+          picture.topCenter + const Offset(0, 3),
+          picture.bottomCenter - const Offset(0, 3),
+          picture.centerLeft + const Offset(3, 0),
+          picture.centerRight - const Offset(3, 0),
+        ]) {
+          expect(await _colorAt(tester, edge), isNot(tile));
+        }
+        expect(
+          await _colorAt(tester, picture.topLeft + const Offset(1, 1)),
+          tile,
+        );
+      },
+    );
+  }
+
   testWidgets('loading hides placeholder labels and blocks their actions', (
     tester,
   ) async {

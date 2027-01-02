@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +74,7 @@ class CatchSliderInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = this.label;
+    final onChanged = this.onChanged;
     final valueLabel = valueLabelBuilder?.call(value);
     final slider = Semantics(
       label: label,
@@ -84,7 +86,15 @@ class CatchSliderInput extends StatelessWidget {
           max: max,
           divisions: divisions,
           semanticFormatterCallback: semanticValueBuilder,
-          onChanged: onChanged,
+          onChanged: onChanged == null
+              ? null
+              : (next) {
+                  // A smooth slider has no steps to feel.
+                  if (divisions != null && next != value) {
+                    catchSelectionHaptic();
+                  }
+                  onChanged(next);
+                },
           onChangeEnd: onChangeEnd,
         ),
       ),

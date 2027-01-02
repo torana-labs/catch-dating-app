@@ -153,7 +153,7 @@ describe("useInboxController", () => {
     });
     expect(repository.settleWalkthrough.mock.calls[1]![0]).toEqual({bookingId: "wt-1", action: "cancel", note: "They asked us to"});
     expect(onNotice).toHaveBeenNthCalledWith(1, "Kavya Rao's walkthrough is confirmed.");
-    expect(onNotice).toHaveBeenNthCalledWith(2, "Cancelled. Kavya Rao isn't told, so message them on WhatsApp.");
+    expect(onNotice).toHaveBeenNthCalledWith(2, "Canceled. Kavya Rao isn't told, so message them on WhatsApp.");
     expect(onError).toHaveBeenLastCalledWith("This booking was cancelled.");
   });
 

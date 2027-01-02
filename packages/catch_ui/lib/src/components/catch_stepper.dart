@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bounded numeric adjustment with accelerated hold-to-repeat controls.
@@ -36,16 +37,22 @@ class CatchStepper extends StatelessWidget {
   final String increaseSemanticLabel;
   final bool enabled;
 
+  void _step(num delta) {
+    final next = _nextValue(delta);
+    if (next != value) catchSelectionHaptic();
+    onChanged!(next);
+  }
+
   VoidCallback? get _decrease {
     if (!enabled) return null;
     if (onChanged == null || (min != null && value <= min!)) return null;
-    return () => onChanged!(_nextValue(-step));
+    return () => _step(-step);
   }
 
   VoidCallback? get _increase {
     if (!enabled) return null;
     if (onChanged == null || (max != null && value >= max!)) return null;
-    return () => onChanged!(_nextValue(step));
+    return () => _step(step);
   }
 
   @override

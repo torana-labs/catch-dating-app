@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,6 +33,36 @@ List<_Star> _stars(WidgetTester tester) => [
 ];
 
 void main() {
+  testWidgets('a new score ticks once; the same score does not', (
+    tester,
+  ) async {
+    final ticks = <MethodCall>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'HapticFeedback.vibrate') ticks.add(call);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.pumpWidget(
+      _host(
+        CatchRating.input(
+          value: 2,
+          onChanged: (_) {},
+          optionLabelBuilder: (stars) => 'Rate $stars stars',
+          optionKeyBuilder: (stars) => ValueKey('star-$stars'),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('star-2')));
+    expect(ticks, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('star-4')));
+    expect(ticks.single.arguments, 'HapticFeedbackType.selectionClick');
+  });
+
   testWidgets('an input reports the tapped star and names each choice', (
     tester,
   ) async {

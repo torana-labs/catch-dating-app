@@ -106,7 +106,7 @@ Future<_Payments> _pump(WidgetTester tester, {required String market}) async {
 Future<void> _openWalkIn(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(CatchPageTabBar<StaffDoorFilter>),
+      of: find.byType(CatchMetricPicker<StaffDoorFilter>),
       matching: find.textContaining('Walk-ins'),
     ),
   );

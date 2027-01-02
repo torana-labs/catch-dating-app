@@ -509,7 +509,7 @@ void main() {
           tester.element(find.byType(OrganizerPaymentMethodSheet)),
         ).pop();
         await pumpFeatureUi(tester);
-        expect(find.text('Booking confirmed!'), findsNothing);
+        expect(find.text('You’re booked!'), findsNothing);
         expect(reporter.names, [
           AnalyticsEvents.eventViewed,
           AnalyticsEvents.eventBookingStarted,

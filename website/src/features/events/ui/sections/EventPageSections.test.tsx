@@ -80,9 +80,9 @@ describe("Event page sections", () => {
     expect(maps.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("leads a cancelled event with that and what comes next", () => {
+  it("leads a canceled event with that and what comes next", () => {
     main(cancelledEventPage);
-    expect(screen.getByText("This event is cancelled")).toBeTruthy();
+    expect(screen.getByText("This event is canceled")).toBeTruthy();
     expect(screen.getByText("The organizer called it off.")).toBeTruthy();
     expect(headingsOf()).toEqual(["More from this organizer", "What people say"]);
   });
@@ -215,7 +215,7 @@ describe("EventDetailPage", () => {
     expect(within(booking).getByText("Guest entry for salt-air-15k-training")).toBeTruthy();
   });
 
-  it("takes no bookings once the event is over or cancelled", () => {
+  it("takes no bookings once the event is over or canceled", () => {
     render(<EventDetailPage listing={listing} page={cancelledEventPage} />);
     expect(screen.queryByRole("complementary", {name: "Booking"})).toBeNull();
     expect(screen.queryByText(/^Guest entry/u)).toBeNull();

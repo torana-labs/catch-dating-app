@@ -50,7 +50,7 @@ class OrganizerTeamScreen extends ConsumerWidget {
                 currentUid: scope.uid,
                 access: access?.value,
               ),
-              onHost: (host) => context.goNamed(
+              onHost: (host) => context.pushNamed(
                 Routes.hostOrganizerHostAccessScreen.name,
                 pathParameters: {'hostId': host.uid},
                 queryParameters: {'organizerId': organizer.id},
@@ -70,7 +70,7 @@ class OrganizerTeamScreen extends ConsumerWidget {
                 primary: CatchDockAction(
                   key: const ValueKey<String>('team-invite'),
                   label: l10n.hostOrganizerInviteTitle,
-                  onPressed: () => context.goNamed(
+                  onPressed: () => context.pushNamed(
                     Routes.hostOrganizerInviteScreen.name,
                     queryParameters: {'organizerId': organizer.id},
                   ),

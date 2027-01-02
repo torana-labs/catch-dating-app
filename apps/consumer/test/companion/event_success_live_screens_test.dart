@@ -6,12 +6,12 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
+import 'package:catch_consumer_app/companion/reveal/event_success_countdown_indicator.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_companion_clock.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -159,7 +159,8 @@ EventSuccessAssignment _rotationAssignment({
     uid: uid,
     moduleId: EventSuccessModuleCatalog.guidedRotations.id,
     label: 'Guided rotations',
-    displayTitle: '$roundCount guided rotation${roundCount == 1 ? '' : 's'}',
+    displayTitle:
+        '$roundCount ${roundCount == 1 ? 'round' : 'rounds'} with a partner',
     displaySubtitle: '15-minute pairings during the event.',
     peerUids: [peerUid],
     rotationSlots: [

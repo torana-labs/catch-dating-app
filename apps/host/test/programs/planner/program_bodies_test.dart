@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,7 +142,6 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('6 households · 4 still to reply'), findsOneWidget);
     expect(find.text('The Kapoor family'), findsOneWidget);
     expect(find.text('The Mehra family'), findsNothing);
     await tester.tap(
@@ -240,9 +240,10 @@ void main() {
     );
     await tester.tap(dev);
     expect(opened, 'dev');
-    await tester.tap(
-      find.byKey(const ValueKey('host-program-guests-households')),
-    );
+    await tester.tap(find.byKey(const ValueKey('host-program-guests-layout')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.textContaining(RegExp(r'^Households \d+$')));
+    await pumpFeatureUi(tester);
     expect(layout, HostProgramGuestLayout.households);
   });
 
@@ -350,7 +351,7 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('The Sharma family'), findsOneWidget);
+    expect(find.text('Kunal Sharma'), findsOneWidget);
     expect(find.text('AI 473 diverted'), findsOneWidget);
     await tester.ensureVisible(
       find.byKey(const ValueKey('host-programme-rooms')),

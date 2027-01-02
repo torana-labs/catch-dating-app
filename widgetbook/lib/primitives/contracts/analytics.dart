@@ -145,11 +145,7 @@ Widget catchMetricTileQuietRegister(BuildContext context) {
               equal: true,
               children: [
                 CatchMetricTile.stat(label: 'Ticket sales', value: '₹1.48L'),
-                CatchMetricTile.stat(
-                  label: 'Paid',
-                  value: '₹998',
-                  mode: CatchMetricTileMode.plain,
-                ),
+                CatchMetricTile.stat(label: 'Paid', value: '₹998'),
               ],
             ),
           ),

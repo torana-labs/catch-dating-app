@@ -44,12 +44,7 @@ class HostGroupThreadScreen extends ConsumerWidget {
         variant: CatchTopBarVariant.tool,
         title: title,
         status: thread == null ? null : hostGroupThreadSize(l10n, thread),
-        identity: thread == null
-            ? null
-            : CatchTopBarIdentity(
-                name: title,
-                shape: CatchAvatarVariant.square,
-              ),
+        identity: thread == null ? null : CatchTopBarIdentity(name: title),
         back: CatchTopBarBack(label: l10n.hostPeopleBack, onPressed: onBack),
       ),
       body: HostGroupThreadPane(

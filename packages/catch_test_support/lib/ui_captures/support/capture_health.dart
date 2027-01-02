@@ -1,5 +1,7 @@
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +57,8 @@ bool isErrorStateWidget(Widget widget) =>
     widget is ErrorWidget ||
     widget is CatchErrorState ||
     widget is CatchFrameworkErrorState ||
-    widget is CatchLocalizedErrorBanner;
+    widget is CatchLocalizedErrorBanner ||
+    widget is CatchNotice && widget.notice.tone == CatchNoticeTone.danger;
 
 /// The failure a picture shows: the error widgets on screen and the reads
 /// behind them.
@@ -69,7 +72,8 @@ typedef CaptureHealth = ({ShownErrorState? error, bool cutOff});
 /// The app error state on the screen of [tester], or null when there is none.
 ///
 /// It is one when an error widget is on screen, or when a screen has put a
-/// failed read into words (`isExplained`), whichever widget it used.
+/// failed read into words (`isExplained`), whichever widget it used, or when
+/// the band above the screen says that some of it did not load.
 ShownErrorState? shownErrorState(
   WidgetTester tester,
   CaptureFailureObserver observer,
@@ -78,14 +82,25 @@ ShownErrorState? shownErrorState(
     for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
       '${element.widget.runtimeType}',
   };
-  final explained = [
+  // Failures no part of the screen speaks for: the band above it does.
+  final frame = find.byType(CaptureAppFrame).evaluate().firstOrNull;
+  final unexplained = frame == null
+      ? const <Object>[]
+      : ProviderScope.containerOf(
+          frame,
+          listen: false,
+        ).read(unexplainedFailuresProvider);
+  final said = [
     for (final failure in observer.failures)
-      if (isExplained(failure.error) || isExplained(failure.cause)) failure,
+      if (isExplained(failure.error) ||
+          isExplained(failure.cause) ||
+          unexplained.contains(failure.error))
+        failure,
   ];
-  if (widgets.isEmpty && explained.isEmpty) return null;
+  if (widgets.isEmpty && said.isEmpty) return null;
   final reads = {
     for (final (:provider, error: _, :cause)
-        in explained.isEmpty ? observer.failures : explained)
+        in said.isEmpty ? observer.failures : said)
       '$provider: ${'$cause'.split('\n').first}',
   };
   return (widgets: [...widgets], reads: [...reads]);

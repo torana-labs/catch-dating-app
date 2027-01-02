@@ -1,9 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
+import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -11,6 +13,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +54,8 @@ void main() {
     required String location,
     double width = 393,
     DateTime? now,
+    HostEventGuestsState? guests,
+    List<OrganizerGuestBlock> blocked = const [],
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
@@ -84,6 +89,12 @@ void main() {
             referenceNow: now ?? eventsNow,
           ),
         ),
+        GoRoute(
+          path: Routes.hostInboxScreen.path,
+          name: Routes.hostInboxScreen.name,
+          builder: (_, state) =>
+              Text('messages ${state.uri.queryParameters['eventId']}'),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -99,7 +110,10 @@ void main() {
           ).overrideWithValue(workspaceReady()),
           hostEventGuestsControllerProvider(
             request,
-          ).overrideWithValue(guestsReady()),
+          ).overrideWithValue(guests ?? guestsReady()),
+          organizerGuestBlocksProvider(
+            organizer.id,
+          ).overrideWith((ref) async => blocked),
         ],
         child: MaterialApp.router(
           theme: AppTheme.light,
@@ -188,6 +202,68 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-open-report')),
     );
     await pumpUntilFound(tester, find.text('opened report'));
+  });
+
+  testWidgets(
+    'on Guests the header messages everyone booked, and Live moves to '
+    'the menu',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final router = await mount(tester, location: '$manage?section=guests');
+      expect(
+        find.byKey(const ValueKey<String>('host-event-open-live')),
+        findsNothing,
+      );
+      await tester.tap(findByTooltip('Event actions'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Live'));
+      await pumpUntilFound(tester, find.text('opened live'));
+      router.pop();
+      await pumpFeatureUi(tester);
+
+      // The bar has room for one word; a screen reader hears how many.
+      expect(find.text('Message'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Message all 2'));
+      await pumpUntilFound(tester, find.text('messages ${tonightEvent.id}'));
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('with nobody booked there is nobody to message', (tester) async {
+    await mount(
+      tester,
+      location: '$manage?section=guests',
+      guests: const HostEventGuestsState(status: HostEventGuestsStatus.ready),
+    );
+    expect(find.text('Message'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('host-event-open-live')),
+      findsOneWidget,
+    );
+    await tester.tap(findByTooltip('Event actions'));
+    await pumpFeatureUi(tester);
+    // Once, in the header.
+    expect(find.text('Live'), findsOneWidget);
+  });
+
+  testWidgets('the menu lists who is blocked', (tester) async {
+    await mount(
+      tester,
+      location: manage,
+      blocked: const [
+        OrganizerGuestBlock(
+          uid: 'u-1',
+          displayName: 'Dev Rao',
+          blockedByUid: 'host-1',
+          createdAt: null,
+        ),
+      ],
+    );
+    await tester.tap(findByTooltip('Event actions'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Blocked guests'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Dev Rao'), findsOneWidget);
   });
 
   for (final (width, size) in [

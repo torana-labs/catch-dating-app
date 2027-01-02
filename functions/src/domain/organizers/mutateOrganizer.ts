@@ -32,6 +32,7 @@ import {hostOrganizerWomenLed, hostWomenLedRole} from
   "../events/womenLed";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface OrganizerLifecycleDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -151,7 +152,7 @@ async function cleanupRemovedOrganizerMedia(
     logger.error("Organizer media cleanup failed", {
       organizerId,
       paths,
-      error,
+      error: errorFacts(error),
     });
   }
 }

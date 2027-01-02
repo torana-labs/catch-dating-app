@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -142,6 +143,7 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
   void _step(int delta) {
     final next = (widget.value + delta).clamp(_min, _max);
     if (next == widget.value) return;
+    catchSelectionHaptic();
     _show(next);
     widget.onChanged?.call(next);
   }

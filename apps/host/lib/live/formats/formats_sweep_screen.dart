@@ -9,6 +9,7 @@ import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_body.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_close_out_repository.dart';
@@ -231,6 +232,6 @@ class _HostFormatsSweepScreenState
       _requestId = null;
     });
     showCatchNotice(context, closed);
-    unawaited(Navigator.of(context).maybePop());
+    hostWorkspaceDone(context);
   }
 }

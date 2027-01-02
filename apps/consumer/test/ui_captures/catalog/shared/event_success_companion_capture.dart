@@ -12,6 +12,7 @@ import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
@@ -50,8 +51,8 @@ final eventTicketCodeCapture = eventTicketCodeProvider.overrideWith(
   ),
 );
 
-/// The companion action a capture shows mid-save. The screen reads each
-/// action's pending flag, so the capture passes the flag straight in.
+/// The companion action a capture shows mid-save, or failed. The screen reads
+/// each action's state, so the capture passes it straight in.
 enum EventSuccessCompanionMutationCaptureMode {
   selfCheckInPending,
   firstHelloStartPending,
@@ -61,6 +62,7 @@ enum EventSuccessCompanionMutationCaptureMode {
   guidedRotationsOptOutPending,
   wingmanRequestPending,
   feedbackPending,
+  feedbackError,
 }
 
 Widget eventSuccessCompanionCapture({
@@ -79,6 +81,7 @@ Widget eventSuccessCompanionCapture({
   List<PublicProfile> rotationPeerProfiles = const [],
   bool rotationPeersLoading = false,
   bool guidedRotationsOptedOut = false,
+  EventSuccessStandings? standings,
   EventSuccessArrivalMission? arrivalMission,
   DateTime? now,
   Future<void> Function()? onStartArrivalMission,
@@ -109,6 +112,7 @@ Widget eventSuccessCompanionCapture({
     rotationPeerProfiles: rotationPeerProfiles,
     rotationPeersLoading: rotationPeersLoading,
     guidedRotationsOptedOut: guidedRotationsOptedOut,
+    standings: standings,
     arrivalMission: arrivalMission,
     now: now,
     onSaveCompatibilityAnswers: (_) async {},
@@ -134,6 +138,9 @@ Widget eventSuccessCompanionCapture({
     ),
     feedbackActionState: EventSuccessFeedbackActionState(
       isSaving: mutationMode == _Mode.feedbackPending,
+      error: mutationMode == _Mode.feedbackError
+          ? StateError('Capture feedback failed')
+          : null,
     ),
   );
 }

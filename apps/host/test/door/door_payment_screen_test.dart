@@ -72,8 +72,9 @@ final _paidEvent = doorEvent.copyWith(priceInPaise: 49900);
 Future<_Payments> _pump(
   WidgetTester tester, {
   DoorAccess access = const DoorAccess(),
+  Size size = const Size(390, 1800),
 }) async {
-  tester.view.physicalSize = const Size(390, 1800);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final payments = _Payments();
@@ -156,6 +157,20 @@ void main() {
     expect(payments.operationIds, hasLength(2));
     expect(payments.operationIds.toSet(), hasLength(1));
     expect(find.text('₹499 recorded for Tara Menon'), findsOneWidget);
+  });
+
+  testWidgets('a landscape tablet shows the guests beside the scanner', (
+    tester,
+  ) async {
+    await _pump(tester, size: const Size(1194, 834));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CatchPaneLayout), findsOneWidget);
+    expect(find.text('Arjun Kulkarni').hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('door-scan')).hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an unusual reference is recorded and asks for a check', (

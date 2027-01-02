@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -184,5 +185,34 @@ void main() {
       greaterThanOrEqualTo(widest * 5 + 12 * 4),
     );
     expect(grid.getMinIntrinsicWidth(double.infinity), greaterThan(0));
+  });
+
+  testWidgets('a number in a card is an inner box, and a tile on the page', (
+    tester,
+  ) async {
+    final tiles = _tiles(3);
+    await _pump(tester, tiles);
+    final onPage = tester.getSize(find.byWidget(tiles.first));
+    await _pump(tester, [
+      CatchSurface(
+        block: CatchSurfaceBlock.spotlight,
+        child: CatchMetricSection(children: tiles),
+      ),
+    ]);
+    expect(_perLine(tester), [3]);
+    final inCard = tester.getSize(find.byWidget(tiles.first));
+    expect(inCard.height, lessThan(onPage.height));
+    final boxes = tester.widgetList<CatchPaintSurface>(
+      find.descendant(
+        of: find.byWidget(tiles.first),
+        matching: find.byType(CatchPaintSurface),
+      ),
+    );
+    expect(boxes.map((box) => box.radius), contains(CatchRadius.md));
+    // The label stands over its number in both.
+    expect(
+      tester.getTopLeft(find.text('Label 0')).dy,
+      lessThan(tester.getTopLeft(find.text('0')).dy),
+    );
   });
 }

@@ -67,7 +67,7 @@ class _HostProgramTripsScreenState
           kicker: program?.title,
           title: l10n.hostProgramTravelTrips,
           button: vendor != null && vendorId != null
-              ? CatchTopBarButton(
+              ? CatchTopBarAction(
                   key: const ValueKey<String>('host-programme-trips-bill'),
                   label: l10n.hostProgramBillOpen(vendor: vendor),
                   onPressed: () => openHostProgramPage(

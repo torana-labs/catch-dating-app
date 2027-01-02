@@ -1,6 +1,7 @@
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchErrorState} from "./CatchErrorState";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchNotice} from "./CatchNotice";
 import {CatchNoticeRegion} from "./CatchNoticeRegion";
 
@@ -28,11 +29,27 @@ describe("CatchNotice", () => {
     expect(calls).toEqual(["dismiss", "open", "dismiss"]);
   });
 
-  it("tints by the accent colour, and the region is a polite live region", () => {
-    render(<CatchNoticeRegion label="Notifications"><CatchNotice dismissLabel="Dismiss" notice={{accentColor: "#5CCB9F", id: "c", title: "Saved"}} /></CatchNoticeRegion>);
+  it("takes the icon of its tone unless the caller names one", async () => {
+    const {container, rerender} = render(<CatchNotice dismissLabel="Dismiss" notice={{id: "c", title: "Saved", tone: "success"}} />);
+    const glyph = () => container.querySelector("[aria-hidden='true'] svg")?.getAttribute("class") ?? "";
+    await waitFor(() => expect(glyph()).toContain("lucide"));
+    const check = glyph();
+    rerender(<CatchNotice dismissLabel="Dismiss" notice={{id: "c", title: "Saved", tone: "warning"}} />);
+    await waitFor(() => expect(glyph()).not.toBe(check));
+    expect(glyph()).toContain("lucide");
+    rerender(<CatchNotice dismissLabel="Dismiss" notice={{icon: <svg data-testid="own" />, id: "c", title: "Saved", tone: "success"}} />);
+    expect(screen.getByTestId("own")).toBeTruthy();
+  });
+
+  it("knows the ground it floats over, and the region is a polite live region", () => {
+    render(
+      <CatchGroundProvider ground="night">
+        <CatchNoticeRegion label="Notifications"><CatchNotice dismissLabel="Dismiss" notice={{id: "d", title: "Saved"}} /></CatchNoticeRegion>
+      </CatchGroundProvider>,
+    );
     const region = screen.getByRole("region", {name: "Notifications"});
     expect(region.getAttribute("aria-live")).toBe("polite");
-    expect((region.firstElementChild as HTMLElement).style.getPropertyValue("--catch-notice-tone")).toBe("#5CCB9F");
+    expect((region.firstElementChild as HTMLElement).dataset.on).toBe("night");
   });
 });
 

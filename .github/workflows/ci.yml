@@ -3,15 +3,26 @@ name: CI
 # apart by that title (tool/ci/ci_nightly.mjs, isNightlyRun).
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('CI PR #{0}', github.event.pull_request.number) ||
-  github.event_name == 'workflow_dispatch' && inputs.nightly && 'CI nightly' || 'CI' }}
+  github.event_name == 'workflow_dispatch' && inputs.nightly && 'CI nightly' ||
+  github.event_name == 'workflow_dispatch' && inputs.website && 'CI website validation' || 'CI' }}
 
+# What runs when (docs/release_operations.md, "Required PR Checks"):
+# - pull_request: the quick checks only (planning, workflow lint, the semantic
+#   gates). Every lane is deferred to the merge queue.
+# - merge_group: every lane the change affects, once, on the exact source that
+#   becomes main. Required CI there accepts no deferred lane.
+# - push to main: nothing beyond planning when the queue proved the commit.
+# - nightly: every Linux lane in full.
+# No routine run uses a Mac. The macOS checks run with each test build
+# (mobile-beta.yml), or by hand in mac-release-checks.yml or with `full` and `mac` here.
+#
 # The nightly is a dispatch with `nightly` set: .github/workflows/ci-nightly.yml
 # starts it once per UTC day (owner decision, 26 Nov 2026), and it runs every
 # lane in full. Any other manual dispatch plans the head's own change unless
 # `full` or `base_sha` is set. With `base_sha` it plans every commit from that ancestor to the head,
-# as a main push does: the Website Release train dispatches it from the live
-# commit, to validate the head it releases when no commit newer than live has
-# website validation, without running lanes nothing since live touched.
+# as a main push does. With `website` it runs only the website and capture
+# lanes: the Website Release train dispatches it for the head it releases, when
+# the head's captures have not been rendered yet; the queue already ran the rest.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -26,7 +37,12 @@ on:
         type: boolean
         default: false
       full:
-        description: Run every validation lane regardless of changed paths.
+        description: Run every validation lane that needs no Mac, regardless of changed paths.
+        required: false
+        type: boolean
+        default: false
+      mac:
+        description: With full, also build both iOS apps and render the iPhone captures on a Mac.
         required: false
         type: boolean
         default: false
@@ -35,6 +51,11 @@ on:
         required: false
         type: string
         default: ""
+      website:
+        description: Run only the website and iPhone capture lanes (the Website Release train sets it).
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -52,7 +73,7 @@ concurrency:
   # (tool/ci/main_push_base.mjs), so every commit on main is validated by a
   # finished run and none is skipped. The setting in the newer commit's
   # workflow decides, so turning cancellation off cancels nothing.
-  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || github.event.merge_group.head_sha || github.ref }}
+  group: ci-${{ github.event_name }}${{ inputs.website && '-website' || '' }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || github.event.merge_group.head_sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -96,8 +117,6 @@ jobs:
       commit_window: ${{ steps.plan.outputs.commit_window }}
       tools_owns_ui_lint_smoke: ${{ steps.plan.outputs.tools_owns_ui_lint_smoke }}
       queue_verified_run: ${{ steps.queue.outputs.run_id }}
-      main_goldens: ${{ steps.main_macos.outputs.goldens }}
-      main_captures: ${{ steps.main_macos.outputs.captures }}
 
     steps:
       - name: Checkout planner closure
@@ -118,7 +137,6 @@ jobs:
             /tool/ci/toolchain.env
             /tool/ci/main_push_base.mjs
             /tool/ci/main_push_queue_proof.mjs
-            /tool/ci/main_macos_selection.mjs
             /tool/ci/ios_build_inputs.mjs
             /tool/harness/component_graph.json
             /tool/harness/lib/component_graph.mjs
@@ -161,32 +179,6 @@ jobs:
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           echo "Merge-queue validation reused: ${run_id:-none}" >> "$GITHUB_STEP_SUMMARY"
 
-      - id: main_macos
-        name: Select main's macOS jobs from the queue's plan
-        if: ${{ github.event_name == 'push' && steps.queue.outputs.run_id != '' }}
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
-          QUEUE_RUN: ${{ steps.queue.outputs.run_id }}
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          set -uo pipefail
-          # The merge queue no longer runs the macOS goldens or the capture
-          # render (owner decision, 22 Nov 2026), so a main push it validated
-          # runs them when a queue plan selected visual integration, or capture
-          # freshness or marketing: this commit's, and that of every commit
-          # whose own push run was replaced (the range from the same base the
-          # plan step uses). Any failure to read one of them runs both; it
-          # never skips them.
-          if ! selected="$(node tool/ci/main_macos_selection.mjs --head "$SOURCE_SHA" --before "$BEFORE_SHA" \
-            --run-id "$GITHUB_RUN_ID" --queue-run "$QUEUE_RUN")" ||
-            ! grep -qx 'goldens=\(true\|false\)' <<< "$selected" ||
-            ! grep -qx 'captures=\(true\|false\)' <<< "$selected"; then
-            selected=$'goldens=true\ncaptures=true\nreason=selection_failed'
-          fi
-          grep -E '^(goldens|captures)=' <<< "$selected" >> "$GITHUB_OUTPUT"
-          echo "macOS jobs on this main push (queue run $QUEUE_RUN): $(tr '\n' ' ' <<< "$selected")" >> "$GITHUB_STEP_SUMMARY"
-
       # Nx chooses the lanes for pull requests, queue groups and main pushes,
       # and reads the whole tree to do it. A main push the merge queue already
       # validated runs no lane: it keeps the sparse checkout and never installs
@@ -207,6 +199,8 @@ jobs:
           MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REQUEST_FULL: ${{ inputs.nightly || inputs.full }}
+          MAC: ${{ inputs.mac }}
+          WEBSITE: ${{ inputs.website || false }}
           NIGHTLY: ${{ inputs.nightly || false }}
           DISPATCH_BASE_SHA: ${{ inputs.base_sha }}
           QUEUE_RUN: ${{ steps.queue.outputs.run_id }}
@@ -215,7 +209,9 @@ jobs:
           event_mode="pr"
           base_sha=""
           full_flag=()
+          mac_flag=()
           window_flag=()
+          lanes_flag=()
           case "$EVENT_NAME" in
             pull_request)
               base_sha="$PR_BASE_SHA"
@@ -242,8 +238,21 @@ jobs:
               echo "Main push base: $base_sha ($(sed -n 's/^reason=//p' <<< "$main_base"))" >> "$GITHUB_STEP_SUMMARY"
               ;;
             workflow_dispatch)
-              if [[ "$NIGHTLY" == "true" ]]; then
-                # The nightly: every lane, in full.
+              if [[ "$MAC" == "true" && ( "$NIGHTLY" == "true" || "$REQUEST_FULL" != "true" ) ]]; then
+                echo "mac needs full, and never runs on the nightly."
+                exit 64
+              fi
+              if [[ "$WEBSITE" == "true" ]]; then
+                # The website train: the head's own plan, cut to its two lanes.
+                if [[ "$REQUEST_FULL" == "true" || -n "${DISPATCH_BASE_SHA:-}" ]]; then
+                  echo "website cannot combine with nightly, full or base_sha."
+                  exit 64
+                fi
+                event_mode="nightly"
+                base_sha="${HEAD_SHA}^"
+                lanes_flag=(--only "marketing,capture_freshness")
+              elif [[ "$NIGHTLY" == "true" ]]; then
+                # The nightly: every Linux lane, in full.
                 if [[ -n "${DISPATCH_BASE_SHA:-}" ]]; then
                   echo "nightly cannot combine with base_sha."
                   exit 64
@@ -264,7 +273,9 @@ jobs:
                 event_mode="nightly"
                 base_sha="${HEAD_SHA}^"
                 if [[ "$REQUEST_FULL" == "true" ]]; then
+                  # By hand only: the macOS lanes too.
                   full_flag=(--full)
+                  if [[ "$MAC" == "true" ]]; then mac_flag=(--mac); fi
                 fi
               fi
               ;;
@@ -298,7 +309,7 @@ jobs:
           node tool/harness.mjs plan \
             --base "$base_sha" \
             --head "$HEAD_SHA" \
-            "${full_flag[@]}" "${window_flag[@]}" \
+            "${full_flag[@]}" "${mac_flag[@]}" "${window_flag[@]}" \
             --mode "$event_mode" \
             --github-output "$GITHUB_OUTPUT" \
             --json > build/ci/impact-plan.unbound.json
@@ -322,7 +333,7 @@ jobs:
             queue_flag=(--queue-verified "$QUEUE_RUN")
           fi
           node tool/nx/select_lanes.mjs --plan build/ci/impact-plan.json --base "$base_sha" --head "$HEAD_SHA" \
-            "${queue_flag[@]}" --github-output "$GITHUB_OUTPUT"
+            "${queue_flag[@]}" "${lanes_flag[@]}" --github-output "$GITHUB_OUTPUT"
           {
             echo "base_sha=$base_sha"
             echo "source_sha=$HEAD_SHA"
@@ -368,6 +379,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # No routine run builds iOS, so say when a change could break that build.
+      - name: Note an iOS build input nothing here compiles
+        run: |
+          if jq -e '(.macDeferredCiTargets // []) | index("flutter_build_ios")' build/ci/impact-plan.json > /dev/null; then
+            echo "::notice title=iOS is not built here::This change reaches the iOS build. The next Mobile Beta compiles it; to check sooner, run CI by hand with full and mac."
+          fi
+
       - name: Publish impact summary
         run: |
           {
@@ -394,10 +412,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Reports only, so a pull request leaves it to the queue with the lanes, and
+  # the website train's validation leaves it out.
   source-preflight:
     name: Complete source preflight
     needs: plan
-    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && !needs.plan.outputs.queue_verified_run }}
+    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && github.event_name != 'pull_request' && !inputs.website && !needs.plan.outputs.queue_verified_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -498,14 +518,10 @@ jobs:
       commit_window: ${{ needs.plan.outputs.commit_window == 'true' }}
       ui_lint_smoke_in_tools: ${{ needs.plan.outputs.tools_owns_ui_lint_smoke == 'true' }}
 
-  # A main push the merge queue validated still runs the macOS goldens the
-  # queue no longer runs, when the queue's plan selected this lane.
   visual-integration:
     needs: [plan]
-    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && ((needs.plan.outputs.visual_integration == 'true' && !needs.plan.outputs.queue_verified_run) || needs.plan.outputs.main_goldens == 'true') }}
+    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && needs.plan.outputs.visual_integration == 'true' && !needs.plan.outputs.queue_verified_run }}
     uses: ./.github/workflows/visual-integration-ci.yml
-    with:
-      macos_only: ${{ needs.plan.outputs.queue_verified_run != '' }}
 
   admin:
     needs: [plan]
@@ -515,6 +531,7 @@ jobs:
       surface: admin
       # The nightly (dispatched by ci-nightly.yml or the Scheduled run watchdog) or a full dispatch.
       visual_report: ${{ github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.full) }}
+      browser_gates: ${{ github.event_name == 'merge_group' || github.event_name == 'push' }}
 
   marketing:
     needs: [plan, capture-freshness]
@@ -524,18 +541,21 @@ jobs:
       surface: marketing
       # The nightly (dispatched by ci-nightly.yml or the Scheduled run watchdog) or a full dispatch.
       visual_report: ${{ github.event_name == 'workflow_dispatch' && (inputs.nightly || inputs.full) }}
+      browser_gates: ${{ github.event_name == 'merge_group' || github.event_name == 'push' }}
       capture_binding: ${{ needs.capture-freshness.outputs.capture_binding }}
       capture_result: ${{ needs.capture-freshness.result }}
 
-  # A main push the merge queue validated renders the captures the queue no
-  # longer renders, when the queue's plan selected capture freshness or marketing.
+  # Reuses the published captures when no capture input changed. The render
+  # itself needs a Mac, so only a website release or a run started by hand does
+  # it (`allow_render`); elsewhere a needed render is recorded as owed.
   capture-freshness:
     needs: [plan]
-    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && (((needs.plan.outputs.capture_freshness == 'true' || needs.plan.outputs.marketing == 'true') && !needs.plan.outputs.queue_verified_run) || needs.plan.outputs.main_captures == 'true') }}
+    if: ${{ needs.plan.outputs.producer_attempt == format('{0}', github.run_attempt) && (needs.plan.outputs.capture_freshness == 'true' || needs.plan.outputs.marketing == 'true') && !needs.plan.outputs.queue_verified_run }}
     uses: ./.github/workflows/marketing-captures.yml
     with:
       automatic_source_sha: ${{ needs.plan.outputs.source_sha }}
-      nightly: ${{ github.event_name == 'workflow_dispatch' && inputs.nightly }}
+      allow_render: ${{ github.event_name == 'workflow_dispatch' && (inputs.website || inputs.mac) && !inputs.nightly }}
+      probe_native: ${{ github.event_name == 'workflow_dispatch' && inputs.mac && !inputs.nightly }}
 
   operations:
     needs: [plan]
@@ -707,15 +727,16 @@ jobs:
       - name: Shellcheck standalone scripts
         run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=warning
 
-  # Shadow proof reuse (Phase 1, 22 Nov 2026): records each lane's input key
-  # on pull requests and, in the merge queue, whether a lane that passed on the
-  # queued pull request could have been reused. Shadow only: every lane still
+  # Shadow proof reuse (Phase 1, 22 Nov 2026), paused: it compares a lane's
+  # pass on the pull request with the queue's, and pull requests run no lane
+  # now, so there is no pass to reuse. Set the repository variable
+  # PROOF_REUSE_SHADOW to "on" to record again. Shadow only: every lane still
   # runs, nothing is skipped, and neither job is in Required CI's needs.
   proof-keys:
     name: Compute proof-reuse keys
     needs: [plan]
     if: >-
-      ${{ needs.plan.result == 'success' &&
+      ${{ needs.plan.result == 'success' && vars.PROOF_REUSE_SHADOW == 'on' &&
           (github.event_name == 'merge_group' ||
            (github.event_name == 'pull_request' && !github.event.pull_request.draft)) }}
     continue-on-error: true
@@ -802,10 +823,9 @@ jobs:
   semantic-checks:
     name: Semantic checks
     needs: [plan]
-    # Every merge-queue entry, every non-draft pull request (reporting only),
-    # the nightly (timings for the budget report) and a main push with no
-    # merge-queue proof (a bypass or a stale proof). No plan selection: the
-    # 72 gates are whole-repo checks, run on every entry (owner decision after
+    # Every merge-queue entry, every non-draft pull request, the nightly
+    # (timings for the budget report) and a main push with no merge-queue proof
+    # (a bypass or a stale proof). No plan selection: the 72 gates are whole-repo checks, run on every entry (owner decision after
     # the clean replay, docs/plans/semantic_check_replay_report.md; the
     # Functions context, client-write and BigQuery export path checks joined
     # with the architecture sign-off, #2445, the account deletion erasure
@@ -816,9 +836,8 @@ jobs:
         (github.event_name == 'merge_group' || (github.event_name == 'workflow_dispatch' && inputs.nightly) ||
          (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
          (github.event_name == 'push' && !needs.plan.outputs.queue_verified_run)) }}
-    # A pull request sees a red job but Required CI still passes: the gate
-    # blocks in the merge queue (and on main), not before it.
-    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    # It blocks on the pull request too: a gate that fails there would only fail
+    # again in the merge queue, after the full checks had run.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -863,11 +882,16 @@ jobs:
     # A draft cannot merge or enter the merge queue; it validates once ready.
     if: ${{ !cancelled() && !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
     # Sprint floor (owner, 8 Nov 2026): only the lanes that catch a broken
-    # build block a merge. tools, operations, docs-policy and app-builds still
-    # run and report, but do not gate; restore them here, and drop them from
-    # $reporting below, when the sprint ends.
+    # build block. In the merge queue, tools, operations and docs-policy gate
+    # too, because the queue is the first and only run of them before main: a
+    # pull request no longer shows their failures. On main and the nightly they
+    # still only report. app-builds never gates; restore it here, and drop all
+    # four from $reporting below, when the sprint ends.
     needs:
       - plan
+      - tools
+      - operations
+      - docs-policy
       - source-preflight
       - contracts
       - functions
@@ -899,12 +923,28 @@ jobs:
           QUEUE_RUN: ${{ needs.plan.outputs.queue_verified_run }}
           EVENT_NAME: ${{ github.event_name }}
           NIGHTLY: ${{ github.event_name == 'workflow_dispatch' && inputs.nightly }}
+          WEBSITE: ${{ github.event_name == 'workflow_dispatch' && inputs.website }}
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
           set -euo pipefail
+          # Only a pull request may leave lanes to the merge queue, and it says
+          # so by planning in pr mode. Any other event planned that way would
+          # find every lane unselected and pass on nothing.
+          mode="$(jq -r '.plan.outputs.mode // ""' <<< "$NEEDS_JSON")"
+          case "${EVENT_NAME:-}:$mode" in
+            pull_request:pr | merge_group:merge_group | push:main | push:nightly | \
+              workflow_dispatch:main | workflow_dispatch:nightly) ;;
+            *)
+              echo "A ${EVENT_NAME:-unknown} run cannot pass on a plan made in '$mode' mode."
+              exit 1
+              ;;
+          esac
+          reporting='["app-builds", "docs-policy", "operations", "tools"]'
+          if [[ "$EVENT_NAME" == merge_group ]]; then reporting='["app-builds"]'; fi
           failures="$(
-            echo "$NEEDS_JSON" |
-              jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"'
+            jq -r --argjson reporting "$reporting" 'to_entries[] | .key as $lane |
+              select(.value.result != "success" and .value.result != "skipped" and
+                ($reporting | index($lane)) == null) | "\(.key)=\(.value.result)"' <<< "$NEEDS_JSON"
           )"
           if [[ -n "$failures" ]]; then
             echo "Selected CI lanes did not pass:"
@@ -913,19 +953,20 @@ jobs:
           fi
           test "$(jq -er '.plan.result' <<< "$NEEDS_JSON")" = success
           preflight="$(jq -er '.["source-preflight"].result' <<< "$NEEDS_JSON")"
-          # The cited queue run already completed this exact source's preflight.
-          [[ "$preflight" == success || ( -n "${QUEUE_RUN:-}" && "$preflight" == skipped ) ]]
-          # The semantic gates must have run and passed wherever they block: every
+          # A pull request leaves the preflight to the queue, the website train
+          # leaves it out, and a cited queue run already completed it.
+          [[ "$preflight" == success || ( "$preflight" == skipped &&
+            ( "$EVENT_NAME" == pull_request || "${WEBSITE:-}" == true || -n "${QUEUE_RUN:-}" ) ) ]]
+          # The semantic gates must have run and passed on every pull request and
           # merge-queue entry, the nightly, and a main push with no queue proof.
           # A failure already fails the check above; this also refuses a skipped
-          # job (a wrong if:). A pull request only reports, and a queue-proven
-          # main push skips the job.
-          if [[ "${EVENT_NAME:-}" == merge_group || "${NIGHTLY:-}" == true ||
+          # job (a wrong if:). A queue-proven main push skips the job.
+          if [[ "${EVENT_NAME:-}" == pull_request || "${EVENT_NAME:-}" == merge_group || "${NIGHTLY:-}" == true ||
                 ( "${EVENT_NAME:-}" == push && -z "${QUEUE_RUN:-}" ) ]]; then
             test "$(jq -er '.["semantic-checks"].result' <<< "$NEEDS_JSON")" = success
           fi
           # Selection only counts when its owning job actually succeeded.
-          jq -e --arg queue "${QUEUE_RUN:-}" '
+          jq -e --arg queue "${QUEUE_RUN:-}" --argjson reporting "$reporting" '
             . as $needs |
             # Every lane the merge queue proved on this exact source.
             ["admin", "capture_freshness", "contracts", "docs", "firestore_rules", "flutter",
@@ -939,8 +980,7 @@ jobs:
              flutter_build_web: "app-builds", flutter_web_smoke: "app-builds"} |
             to_entries | all(.[];
               . as $lane | $needs.plan.outputs[$lane.key] as $selected |
-              # Sprint floor: the lanes left out of needs report but do not gate.
-              ["app-builds", "docs-policy", "operations", "tools"] as $reporting |
+              # Sprint floor: outside the queue these lanes report but do not gate.
               if $selected == "false" then true
               elif $selected == "true" and ($reporting | index($lane.value)) != null then true
               elif $selected == "true" and $needs[$lane.value].result == "success" then true
@@ -949,4 +989,8 @@ jobs:
               else error("Selected lane " + $lane.key + " lacks successful execution or selection output")
               end)
           ' <<< "$NEEDS_JSON" > /dev/null
-          echo "Every selected CI lane passed; unaffected lanes were explicitly skipped."
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            echo "The quick checks passed. The merge queue runs every affected lane before this can merge."
+          else
+            echo "Every selected CI lane passed; unaffected lanes were explicitly skipped."
+          fi

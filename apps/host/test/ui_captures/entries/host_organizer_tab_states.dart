@@ -338,7 +338,7 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
         'CATCH_PRIVACY_POLICY_URL': '${Brand.webOrigin}/privacy/',
       });
       addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
-      return OrganizerHelpScreen(initialOrganizerId: _id);
+      return const OrganizerHelpScreen();
     },
   ),
   ScreenCaptureEntry(

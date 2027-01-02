@@ -17,7 +17,6 @@ class SetupYouState {
     required this.dateOfBirth,
     required this.today,
     required this.datePickerTitle,
-    required this.firstNameValidationLabel,
     required this.birthdayMissingMessage,
   });
 
@@ -38,7 +37,6 @@ class SetupYouState {
       dateOfBirth: dateOfBirth,
       today: today,
       datePickerTitle: l10n.onboardingSetupYouLabelBirthday,
-      firstNameValidationLabel: l10n.onboardingSetupYouLabelFirstName,
       birthdayMissingMessage: l10n.onboardingSetupYouValidationBirthday,
     );
   }
@@ -50,7 +48,6 @@ class SetupYouState {
   final DateTime? dateOfBirth;
   final DateTime today;
   final String datePickerTitle;
-  final String firstNameValidationLabel;
   final String birthdayMissingMessage;
 
   /// Setup and the social profile need a birthday; a booking needs one only
@@ -87,34 +84,12 @@ class SetupYouState {
     );
   }
 
-  String? validateFirstName(String? value) =>
-      validateRequiredProfileName(value, label: firstNameValidationLabel);
-
   String? validateDateOfBirth() {
     if (birthdayRequired && dateOfBirth == null) return birthdayMissingMessage;
     if (minimumAge > 0) {
       return validateRequiredDateOfBirth(dateOfBirth, today: today);
     }
     return validateOptionalDateOfBirth(dateOfBirth, today: today);
-  }
-
-  static String formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '$day ${months[date.month - 1]} ${date.year}';
   }
 }
 

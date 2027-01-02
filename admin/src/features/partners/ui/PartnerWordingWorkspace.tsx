@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {campaignName, partnerWordingChannelLabel} from "../../../shared/domain/partnerWording";
@@ -22,7 +23,7 @@ function PartnerWordingRow({actorUid, grant, organizerName, isCurrentSession}: {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const c = usePartnerWordingController({actorUid, grant, open, isCurrentSession});
-  const until = new Date(grant.expiresAt).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+  const until = monthDay(grant.expiresAt, readerTimeZone);
   const copy = async (assetId: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text); setCopied(assetId);

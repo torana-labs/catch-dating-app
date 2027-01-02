@@ -17,7 +17,8 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('live-guide-read')), findsOneWidget);
-    expect(find.text('Live event guide'), findsOneWidget);
+    expect(find.text('Add it to new events'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
   });
 
   testWidgets('the owner turns the guide on, and a failed save says why', (
@@ -36,12 +37,8 @@ void main() {
 
     expect(find.byKey(const ValueKey('live-guide-read')), findsNothing);
     expect(find.text('Could not save.'), findsOneWidget);
-    // The guide's own on/off switch sits in the field titled with its name.
     final guideToggle = find.descendant(
-      of: find.ancestor(
-        of: find.text('Live event guide'),
-        matching: find.byWidgetPredicate((widget) => widget is CatchField),
-      ),
+      of: find.widgetWithText(CatchSettingRow, 'Add it to new events'),
       matching: find.byType(CatchToggleInput),
     );
     await tester.tap(guideToggle);

@@ -1,3 +1,4 @@
+import {longMonth, shortMonth} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {currencyExponent, currencySymbol, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import type {Growth, NominatorRow} from "../api/growthRepository";
@@ -45,8 +46,6 @@ export const nominatorRoleLabels: Record<NominatorRow["role"], string> = {
 };
 
 const india = "Asia/Kolkata";
-const monthLong = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
-const monthShort = new Intl.DateTimeFormat("en-IN", {month: "short", timeZone: india});
 
 /** The platform's own money, whole, in the home currency: ₹19,500. */
 export function homeAmount(minor: number): string {
@@ -68,13 +67,13 @@ function monthDate(month: string): number {
 
 /** "2026-06" as June 2026 for the first row, June after. */
 export function monthName(month: string, withYear = false): string {
-  const name = monthLong.format(monthDate(month));
+  const name = longMonth(monthDate(month), india);
   return withYear ? `${name} ${month.slice(0, 4)}` : name;
 }
 
 /** "2026-06" as Jun. */
 export function monthAbbreviation(month: string): string {
-  return monthShort.format(monthDate(month));
+  return shortMonth(monthDate(month), india);
 }
 
 /** A count and its share: 22 · 34%. */

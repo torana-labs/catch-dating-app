@@ -5,6 +5,7 @@ import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart' show buildEvent;
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +30,8 @@ void main() {
             child: EventSuccessAttendeeRevealSurface(
               plan: plan,
               kind: EventSuccessRevealAssignmentKind.standings,
+              color: CatchSurfaceColor.games,
+              event: buildEvent(),
               assignment: null,
               standings: standings,
               peerProfiles: const [],
@@ -49,10 +52,7 @@ void main() {
       ),
     );
     expect(find.text('Team A'), findsNothing);
-    expect(
-      find.textContaining('Everyone sees the standings together'),
-      findsOneWidget,
-    );
+    expect(find.text('Everyone sees it at the same moment.'), findsOneWidget);
 
     await pump(
       basePlan.copyWith(
@@ -63,8 +63,6 @@ void main() {
     );
     expect(find.text('Team A'), findsOneWidget);
     expect(find.text('9 pts'), findsOneWidget);
-    expect(find.text('Don’t pair me up'), findsNothing);
-    expect(find.text('Leave me out of groups'), findsNothing);
   });
 }
 

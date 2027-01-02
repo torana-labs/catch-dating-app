@@ -8,6 +8,9 @@ enum YouStatus { loading, error, unavailable, content }
 /// The places the You tab's rows open.
 enum YouDestination {
   edit,
+
+  /// The steps that finish a profile.
+  finish,
   plans,
   activity,
   forms,

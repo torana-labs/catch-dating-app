@@ -88,10 +88,11 @@ event, and the event remains the primary marketplace object.
 | Person | Polaroid | Who might I meet? |
 | Organizer | Poster | Who is creating this community? |
 
-`CatchPolaroid` represents the person only. Cross Paths composes the
-event context around it as an event-ticket stub, adjacent copy, or CTA. It must
-not fork a second Polaroid canvas. The organizer's
-poster art must not be reused for people.
+In Explore the person and their plan are one piece: photo, name, and who is
+going to what and when. The whole piece is one tap and opens the profile, which
+has the event and the invitation. It is not a photo card with an event box under
+it. A profile is another part of the app and does not share this piece. The
+organizer's poster art must not be reused for people.
 
 ### Name and promise
 
@@ -145,8 +146,8 @@ workflow:
 The implementation should extend these existing contracts rather than build
 parallel systems:
 
-1. `CatchPolaroid` establishes the person material. Cross Paths consumes it and
-   keeps its event context in adjacent composition.
+1. The Explore person piece holds the event context itself. `CatchPolaroid` and
+   the separate event box stand in until that piece is built.
 2. `profileQualitySummary` already measures profile completeness, including
    photographs, prompts, relationship goal, background, lifestyle, and legacy
    running detail. It is an owner-coaching score, not a desirability score.
@@ -211,12 +212,12 @@ experimentable, not scattered as widget magic numbers.
 
 The card contains:
 
-- the canonical person Polaroid;
+- the person's photo;
 - first name and age using the public-profile projection;
 - one source-backed compatibility reason at most;
 - the associated event name and start-time context;
-- a compact event-ticket stub or adjacent event affordance;
-- a clear next action based on the viewer state.
+- no second box and no button: the piece opens the profile, where the next
+  action depends on the viewer state.
 
 The card does not contain:
 

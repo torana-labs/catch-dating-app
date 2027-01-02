@@ -109,7 +109,6 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
                 reviews: previewReviews,
               ),
               organizer: previewOrganizer,
-              userProfile: isAuthenticated ? widgetbookOrganizerViewer : null,
               uid: isAuthenticated ? widgetbookOrganizerViewerUid : null,
               isMember: isMember,
               isMutating: isMutating,

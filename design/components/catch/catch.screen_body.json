@@ -38,7 +38,6 @@
     "constructors": [
       "CatchPageBody",
       "CatchPageBody.sections",
-      "CatchPageBody.formStep",
       "CatchPageBody.screen"
     ]
   },
@@ -241,8 +240,7 @@
       "CatchSpacing.screenPx",
       "CatchSpacing.screenPt",
       "CatchSpacing.screenPb",
-      "CatchPageBody",
-      "CatchPageBody.formStep"
+      "CatchPageBody"
     ],
     "goldens": [
       "screen_body_lane"
@@ -275,7 +273,7 @@
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
       "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
       "Screen-body governance covers every placement member; screens should not hand-roll page gutters or form-step padding.",
-      "CatchPageBody default, formStep, sections and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
+      "CatchPageBody default, sections and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
       "A page is CatchPageBody.sections: list its sections, and the second column's in aside. The page sets the space between them, so what belongs together goes inside one section.",
       "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
     ]

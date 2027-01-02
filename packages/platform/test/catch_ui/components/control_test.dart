@@ -167,15 +167,15 @@ void main() {
         ),
       );
 
-      final openCard = tester.widget<CatchChoiceTile>(
+      final openCard = tester.widget<CatchChoiceRow>(
         find.byKey(const ValueKey('catch-field-option-card-Open')),
       );
-      final inviteCard = tester.widget<CatchChoiceTile>(
+      final inviteCard = tester.widget<CatchChoiceRow>(
         find.byKey(const ValueKey('catch-field-option-card-Invite only')),
       );
-      expect(openCard.subtitle, 'Anyone eligible can book until capacity.');
+      expect(openCard.support, 'Anyone eligible can book until capacity.');
       expect(openCard.selected, isTrue);
-      expect(inviteCard.subtitle, 'Only people with the invite code can book.');
+      expect(inviteCard.support, 'Only people with the invite code can book.');
       expect(inviteCard.selected, isFalse);
 
       await tester.tap(
@@ -185,7 +185,7 @@ void main() {
       expect(selected, 'invite');
       expect(
         tester
-            .widget<CatchChoiceTile>(
+            .widget<CatchChoiceRow>(
               find.byKey(
                 const ValueKey('catch-field-option-card-Invite only'),
                 skipOffstage: false,
