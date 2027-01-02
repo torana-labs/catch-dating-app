@@ -363,7 +363,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   it: an `equal` row, or a `fit` rail for a short button beside a long one. The
   `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
-  and fades into its own ground above the buttons. One action is full width.
+  and fades into its own ground above the buttons. One action is full width, up
+  to the 600 of a page of reading.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its

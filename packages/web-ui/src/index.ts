@@ -11,7 +11,6 @@ export type {CatchAccountButtonProps} from "./components/CatchAccountButton";
 export {CatchAvatar, catchAvatarInitialsOf} from "./components/CatchAvatar";
 export type {
   CatchAvatarColors,
-  CatchAvatarCountProps,
   CatchAvatarDefaultProps,
   CatchAvatarMonogramProps,
   CatchAvatarProps,

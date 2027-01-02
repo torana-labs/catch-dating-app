@@ -23,7 +23,8 @@ enum CatchDockPlacement { auto, bar, card }
 /// [header] sits above the actions in either place: an offline notice, upload
 /// progress; a [footer] sits below them: a footnote. Past a fifth of the
 /// screen height, at large text, the header and the footer scroll rather than
-/// take the screen. The card is no wider than a page of reading.
+/// take the screen. In either place they are no wider than a
+/// page of reading.
 ///
 /// The bar is one surface with the page: it paints the ground of the page
 /// above it through the home indicator to the bottom edge, and never draws a
@@ -263,11 +264,19 @@ class _CatchDockState extends State<CatchDock> {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: CatchSpacing.s2,
-          children: [?header, actions, ?footer],
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: GeneratedCatchLayoutTokens.paneLane,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.s2,
+              children: [?header, actions, ?footer],
+            ),
+          ),
         ),
       ),
     );
