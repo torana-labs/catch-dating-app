@@ -110,7 +110,7 @@ export function useSalesFitQueueController({actorUid,
       } else {
         pendingRef.current = ticket;
         setRetryTicket(ticket);
-        setError("We couldn't confirm that it worked. Try again before you start another.");
+        setError("We couldn't confirm that it worked. Send it again before you start another.");
       }
       return false;
     } finally {

@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchChoiceTile,
-  CatchEmptyState, CatchErrorState,
+  CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,

@@ -85,17 +85,17 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.page.data?.omittedExpiredInPage ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
-        {c.page.data.omittedExpiredInPage} {c.page.data.omittedExpiredInPage === 1 ? "score is" : "scores are"} too old and left out here. Score the next 10 hosts to bring them back.
+        {c.page.data.omittedExpiredInPage} {c.page.data.omittedExpiredInPage === 1 ? "score is" : "scores are"} too old and left out here. Score from the start and go on until they are back.
       </CatchText> : null}
       {c.page.isSuccess && !rows.length ? <CatchEmptyState title={c.page.data.nextCursor ?
-        "None on this page. Look at the next one." : "No hosts here yet. Score the next 10, or add proof to a host."} /> : null}
+        "None on this page. Look at the next one." : "No hosts here yet. Score hosts from the start, or add proof to a host."} /> : null}
       {tableRows.length ? <CatchTable columns={columns} rows={tableRows} label="How well hosts fit" rowKey="key" density="compact" /> : null}
       <CatchStack gap={8} direction="row" wrap>
         <CatchButton {...small} label="Previous page" onPressed={!c.history.length || c.busy ? null : c.previousPage} />
         <CatchButton {...small} label="Next page" onPressed={!c.page.data?.nextCursor || c.busy ? null : c.nextPage} />
-        <CatchButton {...small} label="Score the next 10 hosts" onPressed={locked ? null : () => void c.startBatch()} />
+        <CatchButton {...small} label="Score from the start, 10 at a time" onPressed={locked ? null : () => void c.startBatch()} />
         {c.nextBatchCursor ? <CatchButton {...small} label="Go on with 10 more" onPressed={locked ? null : () => void c.continueBatch()} /> : null}
-        {c.pending ? <CatchButton {...small} label="Try again" onPressed={c.busy ? null : () => void c.retryPending()} /> : null}
+        {c.pending ? <CatchButton {...small} label="Send it again" onPressed={c.busy ? null : () => void c.retryPending()} /> : null}
       </CatchStack>
       {c.lastBatch ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
         {c.lastBatch.rows.filter((row) => row.result === "refreshed").length} scored again.{" "}

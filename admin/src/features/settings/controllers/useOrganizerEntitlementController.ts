@@ -248,7 +248,7 @@ export function useOrganizerEntitlementController({
       setRevokeReason("");
       onError(null);
       onNotice(result.replayed ?
-        "They already had this plan. Nothing was added twice." :
+        "It had already gone through. Nothing was added twice." :
         "Plan granted.");
       const generation = ++ledgerRequestGeneration.current;
       try {

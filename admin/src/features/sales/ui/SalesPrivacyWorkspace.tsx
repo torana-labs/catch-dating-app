@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchErrorState, CatchField, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchFilePickerButton, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchErrorState, CatchField, CatchStack, CatchSection, CatchText, CatchFilePickerButton, CatchSkeleton} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import type {PrivacyApi, PrivacyBlocker} from "../model/salesPrivacyTypes";
@@ -51,6 +51,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
   const [policyReference, setPolicyReference] = useState("");
   const [policyHash, setPolicyHash] = useState("");
   const [policyFile, setPolicyFile] = useState("");
+  const [policyUnreadable, setPolicyUnreadable] = useState(false);
   const [hashingBusy, setHashingBusy] = useState(false);
   const [financeReason, setFinanceReason] = useState("");
   const [auditReason, setAuditReason] = useState("");
@@ -87,7 +88,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
     if (!file) return;
     touchPolicy();
     const epoch = ++fileSelectionEpoch.current;
-    setPolicyHash(""); setPolicyFile(""); setHashingBusy(true);
+    setPolicyHash(""); setPolicyFile(""); setPolicyUnreadable(false); setHashingBusy(true);
     try {
       const bytes = await file.arrayBuffer();
       if (epoch !== fileSelectionEpoch.current) return;
@@ -99,7 +100,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
       if (referenceAutoFilled.current) setPolicyReference(file.name);
     } catch {
       if (epoch === fileSelectionEpoch.current) {
-        setPolicyFile("Could not read the selected file. Choose it again.");
+        setPolicyUnreadable(true);
       }
     } finally {
       if (epoch === fileSelectionEpoch.current) setHashingBusy(false);
@@ -127,7 +128,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.pending ? <CatchStack gap={8}>
         <CatchText as="p" variant="body-small" role="alert">We couldn't confirm that it worked.</CatchText>
-        <CatchButton label="Try again" variant="secondary" onPressed={c.busy ? null : () => void c.retryPending()} />
+        <CatchButton label="Send it again" variant="secondary" onPressed={c.busy ? null : () => void c.retryPending()} />
       </CatchStack> : null}
       {ownerCase && !ownerCase.restricted ? <CatchSection title="1. Close this host in Sales" dividers="none">
         <CatchStack gap={12}>
@@ -150,8 +151,8 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
           <CatchStack gap={12}>
             {ownerCase.policy ? <CatchText tone="secondary" as="p" variant="body-small">The rules we follow: {ownerCase.policy.sourceReference}
               . Payment records and the log of who did what are kept.</CatchText> : <CatchText tone="secondary" as="p" variant="body-small">The owner hasn't said yet what we must keep. Nothing can be deleted until then.</CatchText>}
-            {c.policyConflict ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Someone changed this while you were writing. Your words are still here, but they can't be saved. Start again from the latest.</CatchText> : null}
-            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Start again from the latest" variant="secondary"
+            {c.policyConflict ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Someone changed this while you were writing. Your words are still here, but they can't be saved. Load the latest to start again.</CatchText> : null}
+            {(policyEditRevision !== null || c.policyConflict) ? <CatchButton label="Throw away what I wrote and load the latest" variant="secondary"
               onPressed={!canEdit || c.caseQuery.isFetching ? null : () => void discardAndReviewCurrentPolicy()} /> : null}
             <CatchField recipe="input" title="Name of the document with the rules" value={policyReference}
               onChanged={(value) => {
@@ -162,6 +163,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
             <CatchFilePickerButton label="Choose the document" size="sm"
               onChanged={canEdit ? (file) => void readPolicyFile(file ?? undefined) : null} />
             <CatchText tone="secondary" as="p" variant="body-small">{hashingBusy ? "Reading the document…" :
+              policyUnreadable ? "This document could not be read. Choose it again." :
               policyFile ? `${policyFile}. It stays on your computer; we keep only a fingerprint of it.` :
               "It stays on your computer. We keep only a fingerprint, to know which version you used."}</CatchText>
             <CatchField recipe="input" title="Why we keep the payment records" maxLines={2} value={financeReason}
@@ -195,7 +197,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
             </> : null}
           </CatchStack>
         </CatchSection>
-        {plan ? <CatchSection title="4. Delete them, 20 at a time" dividers="none">
+        {plan ? <CatchSection title="4. Delete them, a few at a time" dividers="none">
           <CatchStack gap={12}>
             <CatchText tone="secondary" as="p" variant="body-small">{plan.cursor} of {plan.itemCount} private records done.
               {" "}{plan.retainedCount} are kept, and {plan.unresolvedCount} things are left to check by hand.</CatchText>
@@ -204,7 +206,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
               <CatchCheckboxInput value={reviewedPlanKey === planKey}
                 onChanged={canEdit ? (checked) => setReviewedPlanKey(checked ? planKey : null) : null}
                 label="I checked this list. I know that some records are kept, and that copies may exist elsewhere." />
-              <CatchButton label="Delete the next 20 records"
+              <CatchButton label="Go on with the next records, 20 at most"
                 onPressed={!canEdit || reviewedPlanKey !== planKey ? null : () => {setReviewedPlanKey(null); void c.applyBatch();}} />
             </> : <CatchText tone="secondary" as="p" variant="body-small" role="status">The private records on this list are deleted. Payment records, the log, assistants and copies elsewhere still need checking by hand.</CatchText>}
           </CatchStack>

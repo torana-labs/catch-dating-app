@@ -189,8 +189,8 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
         {...selectChoices([{value: "", label: "Choose someone"},
           ...contacts.map((row) => ({value: row.contactId, label: `${row.displayName} · ${row.relationship.role}`}))])} />
       <CatchStack gap={8} direction="row" wrap>
-        {nextContactCursor ? <CatchButton variant="secondary" size="sm" label="More people" onPressed={interactionBlocked ? null : () => onNextContacts(nextContactCursor)} /> : null}
-        {hasPreviousContacts ? <CatchButton variant="secondary" size="sm" label="Earlier people" onPressed={interactionBlocked ? null : onPreviousContacts} /> : null}
+        {nextContactCursor ? <CatchButton variant="secondary" size="sm" label="Next page of people" onPressed={interactionBlocked ? null : () => onNextContacts(nextContactCursor)} /> : null}
+        {hasPreviousContacts ? <CatchButton variant="secondary" size="sm" label="Previous page of people" onPressed={interactionBlocked ? null : onPreviousContacts} /> : null}
       </CatchStack>
       <CatchField recipe="select" title="Deal" value={opportunityId} onChanged={(value) => setOpportunityId(value ?? "")} inputMode={mode}
         {...selectChoices([{value: "", label: "Choose a deal"},

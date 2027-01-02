@@ -66,7 +66,7 @@ export function useSalesPartnerOfferController(actorUid: string, organizerId: st
         !value.reason.trim() || value.reason.trim().length > 1000 ||
         !Number.isFinite(review) || !Number.isFinite(expiry) || review <= now || expiry < review ||
         review > now + 30 * 86400000 || expiry > now + 90 * 86400000) {
-      setError("Fill in everything. Look at it again within 30 days, and end the offer after that, within 90 days.");
+      setError("Fill in everything. “Review on” must be within 30 days, and “Offer ends” after it, within 90 days.");
       return Promise.resolve(false);
     }
     return run({...value, partnerUid: value.partnerUid.trim(), nextAction: value.nextAction.trim(),

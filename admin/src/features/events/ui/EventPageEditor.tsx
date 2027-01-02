@@ -7,7 +7,6 @@ import {
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
-  CatchText,
   type CatchMetaEntry,
   type CatchTopBarProps,
   CatchSkeleton,

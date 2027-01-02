@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchDialog, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchButton, CatchDialog, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
   CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";

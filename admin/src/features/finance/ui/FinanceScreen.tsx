@@ -4,7 +4,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDialog,
-  CatchEmptyState, CatchErrorState,
+  CatchErrorState,
   CatchField,
   CatchIndexRow,
   type CatchMetricData,

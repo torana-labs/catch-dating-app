@@ -1,5 +1,5 @@
 import {
-  CatchDock, CatchButton, CatchEmptyState, CatchErrorState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
+  CatchDock, CatchEmptyState, CatchErrorState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
   CatchSkeleton,
 } from "@catch/web-ui";

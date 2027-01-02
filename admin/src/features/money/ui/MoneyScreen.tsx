@@ -312,16 +312,20 @@ function nextOf<T extends Bill | MoneyIssue>(rows: T[], selected: T): T | null {
 
 /** What to do about each kind, said in the decision bar's note. */
 const guidance: Record<MoneyIssue["kind"], string> = {
-  payment: "We ask the payment provider again. If the payment went through and there is room, the guest is booked. If not, their refund starts.",
+  payment: "We ask the payment provider again. If it went through and there is room, the guest is booked. If there is no room, their refund starts.",
   refund: "Send the refund through the payment provider. If the organizer already paid the guest back, record that and say how. Closing this stops no refund and sends none.",
   review: "Look at the payment with the payment provider and put it right there. Then close this and say what you did. Closing moves no money.",
-  bill: "Open the bill to remind the organizer or mark it paid.",
+  bill: "Open the bill and look at who owes whom. If we kept too much, pay it back. If they haven't paid, send a reminder.",
 };
 
 /** What to do about an issue; a membership payment has no booking to confirm. */
 function issueGuidance(issue: MoneyIssue): string {
+  // A payment taken in the app has no step here: only the provider's own dashboard can put it right.
+  if (issue.source === "payments") {
+    return "We can't put this one right from here. Do it in the payment provider's own dashboard, then close this and say what you did. Closing moves no money.";
+  }
   return issue.source === "membership" && issue.kind === "payment" ?
-    "We ask the payment provider again. If the payment went through, the member gets the time they paid for. If not, their refund starts." :
+    "We ask the payment provider again. If it went through, the member gets the time they paid for. If that can't be done, their refund starts." :
     guidance[issue.kind];
 }
 
@@ -568,7 +572,7 @@ function MoneyBillInspector({
             subtitle={bill.status === "paid" ? paidLabel(bill) :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Nothing to pay for this time" :
-                bill.status === "sent" ? "We emailed it to the owner, if their email is confirmed, and told the Host app" :
+                bill.status === "sent" ? payPage ? "It goes to the owner by email, if their email is confirmed, and to the Host app. We can't see here whether it arrived, so send them the page above if they ask" : "There is no page to pay on yet. Send a reminder to make one" :
                   "They pay by UPI or card"}
             title={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
             trailing={<Amount empty={bill.status === "free"} minor={bill.totalMinor} />}

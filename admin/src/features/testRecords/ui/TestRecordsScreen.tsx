@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState, CatchErrorState,
+  CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchPaneLayout,

@@ -1,5 +1,4 @@
 import {
-  CatchButton,
   CatchEmptyState, CatchErrorState,
   CatchMetricSection,
   CatchPageTabBar,

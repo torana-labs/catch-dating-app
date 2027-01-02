@@ -1,4 +1,4 @@
-import {CatchButton, CatchDateField, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack} from "@catch/web-ui";
 import {useState} from "react";
 import type {InboxItemDetail} from "../api/inboxRepository";
 import type {InboxController} from "../controllers/useInboxController";

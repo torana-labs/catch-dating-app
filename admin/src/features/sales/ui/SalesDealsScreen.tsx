@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchErrorState, CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {dueLabel, stageLabel} from "../model/salesLabels";
 import type {SalesDealsController} from "../controllers/useSalesDealsController";

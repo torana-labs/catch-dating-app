@@ -135,8 +135,8 @@ it("clears a confirmed policy save after an uncertain retry", async () => {
   fireEvent.click(screen.getByRole("button",
     {name: "Save what we keep"}));
   await waitFor(() => expect(screen.getByRole("button",
-    {name: "Try again"})).toBeTruthy());
-  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    {name: "Send it again"})).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", {name: "Send it again"}));
   await waitFor(() => expect((screen.getByLabelText(
     "Name of the document with the rules") as HTMLInputElement).value).toBe(""));
   expect(screen.queryByText(/reviewed.txt. It stays on your computer/u)).toBeNull();
@@ -171,10 +171,10 @@ it("keeps a conflicted draft until the owner explicitly reviews the new revision
     {name: "Save what we keep"}) as HTMLButtonElement;
   expect(saveButton.disabled).toBe(true);
   await waitFor(() => expect((screen.getByRole("button",
-    {name: "Start again from the latest"}) as HTMLButtonElement)
+    {name: "Throw away what I wrote and load the latest"}) as HTMLButtonElement)
     .disabled).toBe(false));
   fireEvent.click(screen.getByRole("button",
-    {name: "Start again from the latest"}));
+    {name: "Throw away what I wrote and load the latest"}));
   await waitFor(() => expect((screen.getByLabelText(
     "Name of the document with the rules") as HTMLInputElement).value).toBe(""));
   fireEvent.change(screen.getByLabelText("Name of the document with the rules"),

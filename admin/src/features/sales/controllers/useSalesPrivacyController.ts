@@ -56,7 +56,7 @@ export function useSalesPrivacyController({actorUid, organizerId,
         setNotice("This host is closed in Sales. It can't be undone.");
       } else if (ticket.kind === "review") {
         await api.reviewPlan(ticket.input);
-        setNotice("The list is ready. Delete it 20 records at a time.");
+        setNotice("The list is ready. Delete the records below, 20 at most each time.");
       } else {
         const result = await api.applyBatch(ticket.input);
         setNotice(result.batch.status === "processing" ?
@@ -78,7 +78,7 @@ export function useSalesPrivacyController({actorUid, organizerId,
         setError(errorText(failure, "That was refused and nothing changed. Load this host again, then decide."));
       } else {
         pendingRef.current = ticket; setRetryTicket(ticket);
-        setError("We couldn't confirm that it worked. Try again before you do anything else.");
+        setError("We couldn't confirm that it worked. Send it again before you do anything else.");
       }
       return false;
     } finally {

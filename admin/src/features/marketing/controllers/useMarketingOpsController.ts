@@ -294,7 +294,7 @@ export function useMarketingOpsController({
         return next;
       });
       onDraftOpen?.(response.draft.id, "source");
-      onNotice(`${draftTypeLabel(draftType)} post created. Check the words, then approve it to keep them.`);
+      onNotice(`${draftTypeLabel(draftType)} post created. Check the words. Your edits are saved with your decision.`);
     } catch (error) {
       onError(errorText(error, "The draft was not created. Try again."));
     } finally {

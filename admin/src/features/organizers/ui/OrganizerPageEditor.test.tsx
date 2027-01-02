@@ -50,7 +50,7 @@ describe("OrganizerPageEditor", () => {
     expect(screen.queryByText("Ready to publish")).toBeNull();
     expect(screen.getByText(/Before publishing: Description can't be empty/)).toBeTruthy();
     expect(screen.getByText(/Before publishing: To publish, check their own pages/)).toBeTruthy();
-    expect(screen.queryByText("Description can't be empty for a canonical organizer listing.")).toBeNull();
+    expect(screen.queryByText("Description can't be empty.")).toBeNull();
   });
 
   it("does not claim publication readiness while a shared save blocker remains", () => {

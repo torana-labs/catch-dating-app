@@ -236,9 +236,9 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             trailing={<CatchButton {...small} label="Open" onPressed={locked ? null : () => selectBlueprint(item)} />} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
-          {controller.blueprintList.data?.nextCursor ? <CatchButton {...small} label="More demos" onPressed={locked ? null :
+          {controller.blueprintList.data?.nextCursor ? <CatchButton {...small} label="Next page of demos" onPressed={locked ? null :
             () => controller.nextBlueprintPage(controller.blueprintList.data!.nextCursor!)} /> : null}
-          {controller.blueprintHistory.length ? <CatchButton {...small} label="Earlier demos" onPressed={locked ? null : controller.previousBlueprintPage} /> : null}
+          {controller.blueprintHistory.length ? <CatchButton {...small} label="Previous page of demos" onPressed={locked ? null : controller.previousBlueprintPage} /> : null}
           {controller.blueprintHistory.length > 1 ? <CatchButton {...small} label="First demos" onPressed={locked ? null : controller.firstBlueprintPage} /> : null}
           <CatchButton {...small} label="New demo" onPressed={locked || !capabilityReady ? null : beginNew} />
         </CatchStack>
@@ -269,18 +269,18 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
         </CatchSection>
         {selected?.state === "reviewed" && !dirty ? <CatchSection title="Invite someone" dividers="none">
           <CatchStack gap={12}>
-            <CatchText tone="secondary" as="p" variant="body-small">Anyone with a preview link can look. To try it, they sign in with the email or phone you enter here.</CatchText>
+            <CatchText tone="secondary" as="p" variant="body-small">To see and try this demo, they sign in with the email or phone you enter here. Without one, the link shows only a few general words, not this demo.</CatchText>
             <CatchField recipe="select" title="What may they do?" value={contactKind} inputMode={locked ? "inactive" : "editable"}
               onChanged={(value) => setContactKind((value ?? "") as typeof contactKind)}
-              {...selectChoices([{value: "preview", label: "Only look"}, {value: "email", label: "Try it, with their email"}, {value: "phone", label: "Try it, with their phone"}])} />
+              {...selectChoices([{value: "preview", label: "See a few general words"}, {value: "email", label: "Try it, with their email"}, {value: "phone", label: "Try it, with their phone"}])} />
             {contactKind !== "preview" ? <CatchField recipe="input" title={contactKind === "email" ? "Their email" : "Their phone, with the country code"}
               keyboardType={contactKind === "email" ? "emailAddress" : "phone"} value={contactValue} onChanged={setContactValue}
               inputMode={locked ? "inactive" : "editable"} /> : null}
             <CatchMomentField label="Ends (at most seven days from now)" value={expiresAt} onChanged={locked ? null : setExpiresAt} />
             {expiresAt && !expiryValid ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Choose a time in the next seven days.</CatchText> : null}
-            <CatchField recipe="select" title="How many times they can try it" value={sessionCap} onChanged={(value) => setSessionCap(value ?? "")}
+            {contactKind === "preview" ? null : <CatchField recipe="select" title="How many times they can try it" value={sessionCap} onChanged={(value) => setSessionCap(value ?? "")}
               inputMode={locked ? "inactive" : "editable"}
-              {...selectChoices([{value: "1", label: "One"}, {value: "2", label: "Two"}, {value: "3", label: "Three"}])} />
+              {...selectChoices([{value: "1", label: "One"}, {value: "2", label: "Two"}, {value: "3", label: "Three"}])} />}
             <CatchButton label="Make the link" onPressed={locked || !expiryValid || (contactKind !== "preview" && !contactValue.trim()) ? null : () => void issue()} />
           </CatchStack>
         </CatchSection> : null}
@@ -291,14 +291,14 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
               {note: selected ? "No one has a link to this demo yet." : "Save and approve this demo, then invite someone."})}>
           {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="body-small"
-            title={item.revoked ? "Link taken back" : "Link that works"}
+            title={item.revoked ? "Link taken back" : Date.parse(item.expiresAt) <= Date.now() ? "Link that ended" : "Link"}
             subtitle={`Ends ${monthDayTime(item.expiresAt, readerTimeZone)} · tried ${item.sessionCount} of ${item.sessionCap} times`}
             {...(!item.revoked ? {trailing: <CatchButton {...small} label="Take it back" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
-          {controller.invitationList.data?.nextCursor ? <CatchButton {...small} label="More links" onPressed={locked ? null :
+          {controller.invitationList.data?.nextCursor ? <CatchButton {...small} label="Next page of links" onPressed={locked ? null :
             () => controller.nextInvitationPage(controller.invitationList.data!.nextCursor!)} /> : null}
-          {controller.invitationHistory.length ? <CatchButton {...small} label="Earlier links" onPressed={locked ? null : controller.previousInvitationPage} /> : null}
+          {controller.invitationHistory.length ? <CatchButton {...small} label="Previous page of links" onPressed={locked ? null : controller.previousInvitationPage} /> : null}
           {controller.invitationHistory.length > 1 ? <CatchButton {...small} label="First links" onPressed={locked ? null : controller.firstInvitationPage} /> : null}
         </CatchStack>
         {controller.issuedGrant ? <CatchText tone="secondary" as="p" variant="body-small" role="status">The link is ready. Copy it now: you can't see it again after you leave this page.</CatchText> : null}

@@ -3,7 +3,7 @@ import {
   CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
-  CatchEmptyState, CatchErrorState,
+  CatchErrorState,
   CatchStack,
   CatchIndexRow,
   CatchMetricSection,

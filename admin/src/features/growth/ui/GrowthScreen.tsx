@@ -2,7 +2,6 @@ import {brand} from "@catch/brand";
 import {
   CatchAdminLoadBoundary,
   CatchBarIndicator,
-  CatchButton,
   CatchDock,
   CatchEmptyState, CatchErrorState,
   CatchStack,

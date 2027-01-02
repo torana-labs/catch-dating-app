@@ -208,7 +208,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect,
       const approvalRequestId = approvalRequestIds.current.get(key) ?? crypto.randomUUID();
       approvalRequestIds.current.set(key, approvalRequestId);
       const done = await run(() => approval.mutateAsync({input: {...input, requestId: approvalRequestId}, requestId}),
-        `${input.name} has a public page that anyone can claim. Search engines don't show it yet.${input.salesRecords === false ? "" : " Its Sales work is open."}`, true);
+        `${input.name} has a public page that the organizer can claim. Search engines don't show it yet.${input.salesRecords === false ? "" : " Its Sales work is open."}`, true);
       if (done) {
         approvalRequestIds.current.delete(key);
         setReviewRequestId(null);

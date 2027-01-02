@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AgentFeatureRequest} from "../api/agentFeatureRequestsRepository";
 import type {AgentFeatureRequestsController} from "../controllers/useAgentFeatureRequests";

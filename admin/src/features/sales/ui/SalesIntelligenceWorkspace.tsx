@@ -104,7 +104,7 @@ function IntelligenceBody({organizerId, organizerName, currentUserUid,
         <CatchText tone="secondary" as="p" variant="body-small">Score how well {organizerName} fits, and prepare the first message. Nothing here sends one.</CatchText>
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
-        {c.pending ? <CatchButton variant="secondary" label="Try again" onPressed={c.busy ? null : () => void c.retry()} /> : null}
+        {c.pending ? <CatchButton variant="secondary" label="Send it again" onPressed={c.busy ? null : () => void c.retry()} /> : null}
         <CatchButton variant="secondary" label="Load the latest" onPressed={c.busy || c.pending ? null : () => void c.refresh()} />
       </CatchStack>
     </CatchSection>
@@ -169,7 +169,7 @@ function PolicyPanel({c}: {c: Controller}) {
               onChanged={locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})} />
             <CatchText tone="secondary" as="p" variant="body-small">What counts as proof for number {index + 1}</CatchText>
             {claimOptions.map((option) => <CatchCheckboxInput key={`${index}-${option.value}`} value={row.claimKeys.includes(option.value)}
-              label={option.label}
+              label={option.label} semanticLabel={`${option.label}, as proof for ${row.name || `number ${index + 1}`}`}
               onChanged={locked ? null : (checked) => changeFactor(index, {claimKeys: checked ?
                 [...row.claimKeys, option.value] : row.claimKeys.filter((key) => key !== option.value)})} />)}
           </CatchStack>
@@ -273,8 +273,8 @@ function FitPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         </> : null}
       </> : null}
       <CatchStack gap={8} direction="row" wrap>
-        {c.evidence.data?.nextCursor ? <CatchButton {...small} label="More proof" onPressed={() => c.nextEvidencePage(c.evidence.data!.nextCursor!)} /> : null}
-        {c.evidenceHistory.length ? <CatchButton {...small} label="Earlier proof" onPressed={c.previousEvidencePage} /> : null}
+        {c.evidence.data?.nextCursor ? <CatchButton {...small} label="Next page of proof" onPressed={() => c.nextEvidencePage(c.evidence.data!.nextCursor!)} /> : null}
+        {c.evidenceHistory.length ? <CatchButton {...small} label="Previous page of proof" onPressed={c.previousEvidencePage} /> : null}
       </CatchStack>
       {c.evidence.isError ? <QueryProblem message="The proof could not be loaded." retry={() => void c.evidence.refetch()} /> : null}
     </CatchStack>

@@ -302,8 +302,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           },
         }}
         message={confirmingGst ?
-          `New bills, and bills not sent yet, add GST. Bills already sent stay as they are. Turn this on only when the accountant confirms ${brand.name} is registered.` :
-          "New bills, and bills not sent yet, carry no GST. Bills already sent stay as they are."}
+          `New bills add GST, and so do waiting bills that send by themselves. Bills already sent, and waiting bills the team sends by hand, keep the amounts they show now. Turn this on only when the accountant confirms ${brand.name} is registered.` :
+          "New bills carry no GST, and neither do waiting bills that send by themselves. Bills already sent, and waiting bills the team sends by hand, keep the amounts they show now."}
         onClose={() => setConfirmingGst(null)}
         open={confirmingGst !== null}
         title={confirmingGst ? `${brand.name} is GST registered?` : `${brand.name} is no longer GST registered?`}
@@ -419,8 +419,8 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
         {header}
         <CatchStack gap={28}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            {`${changed.length} ${changed.length === 1 ? "term changes" : "terms change"} .  ` +
-              "New payments use them. Payments already taken keep their rate, but a new cap or message price also counts for bills not sent yet."}
+            {`${changed.length} ${changed.length === 1 ? "term changes" : "terms change"}. ` +
+              "New payments use them. Payments already taken keep their rate, but a new cap or message price also counts for new bills and for waiting bills that send by themselves."}
           </CatchText>
           <CatchSection title="What changes">
             {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}

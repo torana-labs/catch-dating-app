@@ -49,7 +49,7 @@ it("requires checking the exact account, and changing the offer clears that chec
   show();
   expect(screen.getByText("Not offered")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: "Offer"}));
-  fill(/^Partner's account id/u, "partner");
+  fill(/^Partner's account ID/u, "partner");
   fill(/^What they should do next/u, "Verify buyer");
   fill(/^Why this partner/u, "Reviewed identity");
   fill(/^Review on/u, "2026-11-10T18:00");
@@ -57,7 +57,7 @@ it("requires checking the exact account, and changing the offer clears that chec
   expect(offer().disabled).toBe(true);
   fireEvent.click(sheet().getByRole("checkbox"));
   expect(offer().disabled).toBe(false);
-  fill(/^Partner's account id/u, "another-partner");
+  fill(/^Partner's account ID/u, "another-partner");
   expect(offer().disabled).toBe(true);
   fireEvent.click(sheet().getByRole("checkbox"));
   fireEvent.click(offer());
@@ -68,7 +68,7 @@ it("locks the offer fields when the outcome is unknown, and offers the same requ
   offerState.ticket = {};
   show();
   fireEvent.click(screen.getByRole("button", {name: "Offer"}));
-  expect(sheet().getByLabelText(/^Partner's account id/u)).toHaveProperty("disabled", true);
+  expect(sheet().getByLabelText(/^Partner's account ID/u)).toHaveProperty("disabled", true);
   fireEvent.click(sheet().getByRole("button", {name: "Send it again"}));
   expect(offerState.retry).toHaveBeenCalled();
 });

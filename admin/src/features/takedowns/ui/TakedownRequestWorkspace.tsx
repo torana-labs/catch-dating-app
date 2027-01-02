@@ -96,7 +96,7 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
       {isOpen && detail.canDecide ? (
         <>
           <CatchField<TakedownOutcome> hintText="Choose the outcome" itemLabelBuilder={(outcome) => takedownOutcomeLabels[outcome]}
-            onChanged={controller.setOutcome} recipe="select" title="Do what they ask" value={controller.outcome} values={detail.allowedOutcomes} />
+            onChanged={controller.setOutcome} recipe="select" title="What we did" value={controller.outcome} values={detail.allowedOutcomes} />
           {controller.caseNeeded ? (
             <CatchField errorText={controller.caseIdError} helperText="You get it from the engineer who took the page down."
               inputHint="TD-0001" onChanged={controller.setCaseId} recipe="input" title="Case number" value={controller.caseId} />

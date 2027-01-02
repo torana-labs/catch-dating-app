@@ -191,7 +191,7 @@ export function useMessagingBudgetController({
       decisionRetry.current = null;
       stagingRetry.current = null;
       onError(null);
-      onNotice("Decision saved. It changes nothing until you put the limits in place.");
+      onNotice(decisionKind === "approve" ? "Decision saved. It changes nothing until you put the limits in place." : "Decision saved.");
       return true;
     } catch (error) {
       onError(errorText(error, "We couldn't confirm the decision. Try again: it can't be saved twice."));

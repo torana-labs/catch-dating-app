@@ -186,7 +186,7 @@ export function useAccessReviewController({
       onError(null);
       onNotice(
         decision === "approve" ?
-          `Approved ${selected.title} . They can make their profile now.` :
+          `Approved ${selected.title}. They can make their profile now.` :
           `Marked ${selected.title} as not selected yet.`
       );
       return true;

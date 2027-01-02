@@ -4,7 +4,6 @@ import {
   CatchButton,
   CatchDateField,
   CatchEmptyState, CatchErrorState,
-  CatchField,
   CatchIndexRow,
   type CatchMetricData,
   CatchMetricSection,

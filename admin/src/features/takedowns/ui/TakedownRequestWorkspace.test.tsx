@@ -60,7 +60,7 @@ describe("takedown request workspace", () => {
   it("needs the takedown case id to action a removal, and records it", async () => {
     draw(sampleTakedownDetail);
     const action = await screen.findByRole("button", {name: "Save the outcome"});
-    fireEvent.change(screen.getByLabelText("Do what they ask"), {target: {value: "removedAndSuppressed"}});
+    fireEvent.change(screen.getByLabelText("What we did"), {target: {value: "removedAndSuppressed"}});
     fireEvent.click(action);
     expect(repository.steps).toEqual([]);
     fireEvent.change(screen.getByLabelText("Case number"), {target: {value: "TD-0042"}});

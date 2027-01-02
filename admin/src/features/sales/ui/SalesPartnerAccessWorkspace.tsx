@@ -89,16 +89,16 @@ function OfferSheet({offer: c, organizerName, onClose}: {
         <CatchButton label={c.busy ? "Offering" : "Offer"} onPressed={ready ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchText tone="secondary" as="p" variant="body-small">
-          Nobody has {organizerName} now. You can offer a host that is a good fit and not on hold, to an active partner. A partner who has the host keeps it. They see the organizer and the next step, then say yes or no.
+          Nobody has {organizerName} now. You can offer a host to an active partner, unless it is archived, on hold or may be listed twice. A partner who has the host keeps it. They see the organizer and the next step, then say yes or no.
         </CatchText>
         {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
-        <CatchField recipe="input" title="Partner's account id" value={partnerUid} onChanged={change(setPartnerUid)} inputMode={mode} />
-        <CatchField recipe="input" title="What they should do next" maxLines={3} value={nextAction} onChanged={change(setNextAction)} inputMode={mode} />
+        <CatchField recipe="input" title="Partner's account ID" maxLength={128} value={partnerUid} onChanged={change(setPartnerUid)} inputMode={mode} />
+        <CatchField recipe="input" title="What they should do next" maxLines={3} maxLength={500} value={nextAction} onChanged={change(setNextAction)} inputMode={mode} />
         <CatchMomentField label="Review on" value={reviewAt} onChanged={locked ? null : change(setReviewAt)}
           help="Within 30 days." />
         <CatchMomentField label="Offer ends" value={expiresAt} onChanged={locked ? null : change(setExpiresAt)}
           help="After the review, and within 90 days." />
-        <CatchField recipe="input" title="Why this partner" maxLines={2} value={reason} onChanged={change(setReason)} inputMode={mode} />
+        <CatchField recipe="input" title="Why this partner" maxLines={2} maxLength={1000} value={reason} onChanged={change(setReason)} inputMode={mode} />
         <CatchCheckboxInput label={`I checked this organizer and the exact account ${partnerUid || "above"}`} value={reviewed}
           onChanged={locked ? null : setReviewed} />
       </CatchStack>

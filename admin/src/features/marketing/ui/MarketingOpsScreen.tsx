@@ -251,7 +251,7 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
     <>
       {controller.selectedDraftId && !controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="Change the words or slides. They are saved when you approve, hold or reject the post."
+          body="Change the words or slides. They are saved with your decision on the post."
           recipe="inline"
           title="Everything is saved"
           tone="neutral"
@@ -259,7 +259,7 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
       ) : null}
       {controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="They are saved when you approve, hold or reject the post. If you leave first, we ask you before they are lost."
+          body="They are saved with your decision on the post. If you leave first, we ask you before they are lost."
           recipe="inline"
           title="Your edits are not saved"
           tone="warning"

@@ -1,12 +1,10 @@
 import {
-  CatchButton,
   CatchEmptyState, CatchErrorState,
   CatchStack,
   CatchMetricSection,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,

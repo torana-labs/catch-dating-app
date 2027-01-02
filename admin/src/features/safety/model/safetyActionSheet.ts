@@ -37,7 +37,7 @@ export const ACTION_STEPS: ActionStep[] = [
     subtitle: `Signed out of ${brand.name} for a while. We cancel the future bookings we can, and each event's own rules decide the refund. ` + "Ask the organizer about the others yourself.",
     ownerOnly: true, durations: [7, 30, null]},
   {kind: "ban", title: "Ban",
-    subtitle: `Account closed across ${brand.name}, and future bookings canceled. New accounts from the same phone number ` + "or device are switched off when we recognize them.",
+    subtitle: `Account closed across ${brand.name}. We cancel the future bookings we can; ask the organizer about the others yourself. ` + "New accounts from the same phone number or device are switched off when we recognize them.",
     ownerOnly: true, durations: [null]},
 ];
 

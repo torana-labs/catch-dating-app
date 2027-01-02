@@ -83,7 +83,7 @@ describe("useAccessReviewController", () => {
     });
     expect(result.current.selectedApplicationUid).toBeNull();
     expect(onNotice).toHaveBeenLastCalledWith(
-      `Approved ${selected.title} . They can make their profile now.`
+      `Approved ${selected.title}. They can make their profile now.`
     );
   });
 

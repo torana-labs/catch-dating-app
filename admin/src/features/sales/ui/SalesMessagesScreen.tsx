@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchPaneLayout, CatchSkeleton, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchEmptyState, CatchErrorState, CatchPaneLayout, CatchSkeleton, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import type {SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {SalesApprovalsWorkspace, SalesApprovalWorkspace} from "./SalesApprovalsWorkspace";

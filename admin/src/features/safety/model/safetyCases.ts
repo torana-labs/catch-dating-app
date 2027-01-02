@@ -205,10 +205,11 @@ export function accountActionFacts(action: AccountAction):
     {label: "Decided by", value: decidedBy},
   ];
   if (action.kind === "suspend" || action.kind === "ban") {
-    const {cancelled, needsOrganizer} = action.bookings;
-    facts.push({label: "Bookings", value: needsOrganizer > 0 ?
-      `${cancelled} canceled · ${needsOrganizer} to ask the ` + "organizer about" : `${cancelled} canceled`,
-    tone: needsOrganizer > 0 ? "warning" : undefined});
+    const {cancelled, needsOrganizer, failed} = action.bookings;
+    facts.push({label: "Bookings", value: [`${cancelled} canceled`,
+      needsOrganizer > 0 ? `${needsOrganizer} to ask the organizer about` : null,
+      failed > 0 ? `${failed} we couldn't cancel` : null].filter(Boolean).join(" · "),
+    tone: needsOrganizer > 0 || failed > 0 ? "warning" : undefined});
   }
   if (action.kind === "ban") {
     facts.push({label: "New accounts",

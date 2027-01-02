@@ -237,12 +237,12 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
           <CatchSection title="What is set up">
             <Fact
               title="Event messages"
-              value={review.runtime.appliesToPurpose && !review.runtime.selected ? `${runtimeNames[review.runtime.status]}, but not sent this way` : runtimeNames[review.runtime.status]}
+              value={!review.runtime.appliesToPurpose ? "Not needed for this kind of message" : !review.runtime.selected ? `${runtimeNames[review.runtime.status]}, but not sent this way` : runtimeNames[review.runtime.status]}
             />
             <Fact title="Sender" value={review.sender ? `${review.sender.displayName} · ${senderNames[review.sender.availability]}` : "No sender with this ID"} />
             <Fact
               title="Limits now"
-              value={review.budgets.kind === "reviewed" ? `Whole event: ${budgetLabel(review.budgets.event)} · A day from this sender: ${budgetLabel(review.budgets.senderDay)}` : "No sender to limit"}
+              value={review.budgets.kind === "reviewed" ? `Whole event: ${budgetLabel(review.budgets.event)} · This sender today: ${budgetLabel(review.budgets.senderDay)}` : "No sender to limit"}
             />
             <Fact title="Decided so far" value={decision ? decisionNames[decision.decisionStatus] : "Nothing yet"} />
           </CatchSection>
@@ -253,7 +253,7 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
             {controller.decisionKind === "approve" && currency ? (
               <>
                 <CatchMoneyField amount={controller.eventLimit} currency={fieldCurrency(currency)} label="Most for the whole event" onChanged={controller.setEventLimit} />
-                <CatchMoneyField amount={controller.senderDayLimit} currency={fieldCurrency(currency)} label="Most in a day from this sender" onChanged={controller.setSenderDayLimit} />
+                <CatchMoneyField amount={controller.senderDayLimit} currency={fieldCurrency(currency)} label="Most from this sender, for all its events, on the day you put this in place" onChanged={controller.setSenderDayLimit} />
                 <CatchMomentField label="Approval ends" onChanged={controller.setValidUntil} value={controller.validUntil} />
               </>
             ) : null}
