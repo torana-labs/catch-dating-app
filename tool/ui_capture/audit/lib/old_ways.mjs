@@ -137,7 +137,7 @@ const fine = (way, call) => Object.entries(way.fine ?? {}).some(([name, into]) =
   into.some(p => (p.endsWith(":") ? `${call.under}:` === p : matches(call.inside ?? "", p))));
 
 // A function that starts by giving up because something runs: `() { if (!busy) save(); }`.
-const DROPS = /\(([^()]*)\)\s*(?:async\s*)?\{\s*if\s*\(\s*!?\s*(?:\w+\.)*_?(?:\w*(?:[bB]usy|[sS]aving|[pP]ending|[sS]ubmitting|[sS]ending)|(?:is)?[lL]oading|inFlight)\b/gu;
+const DROPS = /\(([^()]*)\)\s*(?:async\s*)?\{\s*if\s*\(\s*!?\s*(?:\w+(?:\([^()]*\))?\.)*_?(?:\w*(?:[bB]usy|[sS]aving|[pP]ending|[sS]ubmitting|[sS]ending|[cC]reating|[dD]eleting|[rR]emoving|[rR]unning)|(?:is)?[lL]oading|inFlight)\b/gu;
 const SHOWS_WORK = ["busy", "loading", "pending", "running", "saving", "sending", "status"];
 
 /** The lines where a control's own handler drops the tap while something runs, and the control shows nothing of it. */

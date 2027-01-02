@@ -95,8 +95,10 @@ Map<String, List<String>> findKitRuleBreaks({
     void add(String id, AstNode node, String what) => found[id]!.add(
       '$path:${parsed.lineInfo.getLocation(node.offset).lineNumber} $what',
     );
-    // The logo is a drawing: its outlines are not sizes of the kit.
-    if (!path.contains('/brand/') && !path.contains('wordmark')) {
+    // The logo is a drawing and a font has its own axes: no sizes of the kit.
+    if (!path.contains('/brand/') &&
+        !path.contains('wordmark') &&
+        !path.endsWith('catch_fonts.dart')) {
       parsed.unit.accept(_Values(add));
     }
     for (final type in parsed.unit.declarations.whereType<ClassDeclaration>()) {
@@ -248,6 +250,15 @@ final class _Values extends RecursiveAstVisitor<void> {
     'SizedBox',
   };
 
+  static const _shorthands = {
+    'all',
+    'circular',
+    'fromLTRB',
+    'only',
+    'square',
+    'symmetric',
+  };
+
   /// A number above 1: 0 is nothing, 1 is a hairline or all of something.
   static bool _isRaw(Expression? value) => switch (value) {
     IntegerLiteral(:final value?) => value > 1,
@@ -272,6 +283,10 @@ final class _Values extends RecursiveAstVisitor<void> {
         ),
         _ => (null, argument as Expression),
       };
+      // A text style's height is a share of its size.
+      if (label == 'height' && value is DoubleLiteral && value.value < 3) {
+        continue;
+      }
       if (label == 'alpha' && value is DoubleLiteral) {
         add('color', argument, argument.toSource());
       } else if (_isRaw(value) &&
@@ -309,6 +324,28 @@ final class _Values extends RecursiveAstVisitor<void> {
       add('color', node, node.toSource());
     }
     super.visitPrefixedIdentifier(node);
+  }
+
+  @override
+  void visitDotShorthandInvocation(DotShorthandInvocation node) {
+    // `.all(12)` names no class: as a colour or a corner it is a size too.
+    _arguments(
+      node,
+      _shorthands.contains(node.memberName.name) ? 'EdgeInsets' : '',
+      node.argumentList,
+    );
+    super.visitDotShorthandInvocation(node);
+  }
+
+  @override
+  void visitFormalParameterDefaultClause(FormalParameterDefaultClause node) {
+    final option = node.parent;
+    if (option is FormalParameter &&
+        _isRaw(node.value) &&
+        _isSize.hasMatch(option.name?.lexeme ?? '')) {
+      add('size', node, '${option.name?.lexeme} = ${node.value.toSource()}');
+    }
+    super.visitFormalParameterDefaultClause(node);
   }
 
   @override

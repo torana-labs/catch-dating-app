@@ -280,9 +280,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   final Size minimumSize;
   final EdgeInsetsGeometry padding;
 
-  /// Where a text action's label sits in a target wider than it: a label that
-  /// must meet an edge of its parent sits at that edge.
-
   bool get isLoading => status == CatchButtonStatus.loading;
 
   final Color? backgroundColor;

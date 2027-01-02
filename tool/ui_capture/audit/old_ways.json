@@ -52,7 +52,7 @@
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",
       "old": [], "new": [], "drops": true,
-      "most": 21, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
+      "most": 23, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
     }
   ]
 }

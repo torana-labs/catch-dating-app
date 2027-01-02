@@ -80,6 +80,8 @@ class HostResponsesQueryBody extends StatelessWidget {
         CatchData.failed(
           CatchErrorState(
             key: const ValueKey<String>('response-query-problem'),
+            // A reason of its own stands, also while the phone is offline.
+            icon: why == null ? null : CatchIcons.error,
             title: l10n.hostFormsResponsesLoadFailed,
             message: why,
             retryLabel: l10n.sharedActionTryAgain,

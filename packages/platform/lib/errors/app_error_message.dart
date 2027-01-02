@@ -42,7 +42,8 @@ class AppErrorDescriptor {
   /// A whole sentence, for a place that shows nothing else.
   final String message;
 
-  /// The cause in a picture; null when it isn't known.
+  /// The cause in a picture; null when it isn't known, so the phone being
+  /// offline may explain it.
   final IconData? icon;
   final String retryLabel;
   final bool retryable;
@@ -69,10 +70,16 @@ AppErrorDescriptor appErrorDescriptor(
     _explained[error] = true;
   }
   final appException = appExceptionFor(error);
+  final message = _messageFor(l10n, error, appException, context);
   return AppErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),
-    message: _messageFor(l10n, error, appException, context),
-    icon: _iconFor(error, appException),
+    message: message,
+    icon:
+        _iconFor(error, appException) ??
+        // Words of its own are a cause, such as a change nobody confirmed.
+        (message == l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease
+            ? null
+            : CatchIcons.error),
     retryLabel: _retryLabelFor(l10n, appException),
     retryable: _isRetryable(error, appException),
     severity: appException?.severity ?? AppErrorSeverity.error,

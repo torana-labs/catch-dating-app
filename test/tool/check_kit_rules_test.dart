@@ -19,12 +19,20 @@ const _gap = 6.0;
 const _scale = 1.3;
 final e = EdgeInsets.only(top: 8);
 final f = SizedBox(height: CatchSpacing.s2, width: 1);
+final g = TextStyle(height: 1.3);
+final EdgeInsets h = .all(12);
+void i({double iconSize = 21}) {}
 ''');
     expect(found['color'], [
       'kit.dart:1 Color(0xFF112233)',
       'kit.dart:2 Colors.white',
     ]);
-    expect(found['size'], ['kit.dart:5 _gap = 6.0', 'kit.dart:7 top: 8']);
+    expect(found['size'], [
+      'kit.dart:5 _gap = 6.0',
+      'kit.dart:7 top: 8',
+      'kit.dart:10 12',
+      'kit.dart:11 iconSize = 21',
+    ]);
   });
 
   test('an option counts as set however it is passed', () {
