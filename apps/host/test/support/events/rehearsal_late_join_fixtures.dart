@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/cryptography/sha256_digest.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 
 /// The departed movement fixture with the host settings review its session
@@ -63,3 +64,12 @@ Map<String, Object?> lateJoinBootstrap(String name) {
 /// A practice run with a group on the move, as the movement sample [name] has it.
 EventRehearsalBootstrap lateJoinSnapshot(String name) =>
     EventRehearsalBootstrap.fromCallableData(lateJoinBootstrap(name));
+
+/// The same run, whose first guest has automatic messages on.
+EventRehearsalBootstrap lateJoinAutomaticSnapshot(String name) {
+  final raw = lateJoinBootstrap(name);
+  (((raw['actors']! as List).first as Map)
+          .cast<String, Object?>())['assistanceAutomation'] =
+      practiceAutomation();
+  return EventRehearsalBootstrap.fromCallableData(raw);
+}

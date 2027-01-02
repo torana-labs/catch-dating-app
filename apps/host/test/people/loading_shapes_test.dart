@@ -29,7 +29,7 @@ void main() {
     'person': HostPersonBody(
       state: const HostPersonState.loading(),
       onMessage: () {},
-      onAddTag: () {},
+      onEditTags: () {},
       onRetry: () {},
       onRetryHistory: () {},
     ),

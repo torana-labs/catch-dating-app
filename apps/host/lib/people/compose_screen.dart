@@ -291,15 +291,21 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
         );
         return;
       }
-      final partial = result.partial;
-      showCatchNotice(
-        context,
-        partial
-            ? '${l10n.hostPeopleComposeSent(count: result.recipientCount)} '
-                  '${l10n.hostsHostInboxScreenVisiblecopySomePushAttemptsFailed}'
-            : l10n.hostPeopleComposeSent(count: result.recipientCount),
-        tone: partial ? CatchNoticeTone.warning : CatchNoticeTone.success,
-      );
+      final sent = l10n.hostPeopleComposeSent(count: result.recipientCount);
+      if (result.partial) {
+        // It stays until it is read: the page closes behind it.
+        await showCatchAdaptiveDialog<void>(
+          context: context,
+          title: sent,
+          message: l10n.hostsHostInboxScreenVisiblecopySomePushAttemptsFailed,
+          actions: [
+            CatchDialogAction(label: l10n.sharedActionDone, value: null),
+          ],
+        );
+        if (!mounted) return;
+      } else {
+        showCatchNotice(context, sent, tone: CatchNoticeTone.success);
+      }
       hostWorkspaceDone(context, result);
     } on Object {
       // The dock says why, from the mutation.

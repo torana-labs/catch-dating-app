@@ -124,27 +124,38 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
     );
   }
 
+  /// Switches [rule], and again if the host changed their mind while that
+  /// saved: what they picked last is what the rule ends on, also once they
+  /// left the page.
   Future<void> _switch(HostFormAutomationRule rule, bool enabled) async {
-    if (_changing.containsKey(rule.ruleId)) return;
+    final id = rule.ruleId;
+    final saving = _changing.containsKey(id);
     setState(() {
-      _changing[rule.ruleId] = enabled;
-      _failed.remove(rule.ruleId);
+      _changing[id] = enabled;
+      _failed.remove(id);
     });
+    if (saving) return;
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await HostAutomationsCommands.switchMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostAutomationsCommandsProvider)
-            .setEnabled(rule: rule, enabled: enabled),
-      );
+      var saved = rule;
+      bool sent;
+      do {
+        final next = sent = _changing[id]!;
+        // Each change is fenced by the revision the one before it left.
+        saved = await HostAutomationsCommands.switchMutation.run(
+          container,
+          (tx) => tx
+              .get(hostAutomationsCommandsProvider)
+              .setEnabled(rule: saved, enabled: next),
+        );
+      } while (sent != _changing[id]);
       // The rule listener shows the switch; the command's rule shows until
       // the listener reaches its revision.
     } on Object catch (error) {
-      if (mounted) {
-        setState(() => _failed[rule.ruleId] = writeFailure(error));
-      }
+      if (mounted) setState(() => _failed[id] = writeFailure(error));
     } finally {
-      if (mounted) setState(() => _changing.remove(rule.ruleId));
+      _changing.remove(id);
+      if (mounted) setState(() {});
     }
   }
 }

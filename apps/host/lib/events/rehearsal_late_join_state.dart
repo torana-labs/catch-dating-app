@@ -231,6 +231,9 @@ enum HostRehearsalLateJoinPreviewKind {
 /// Where the late joiner command stands, from the assistance editor.
 enum HostRehearsalLateJoinPhase { editing, submitting, retry, refresh, applied }
 
+/// The command that is on its way, for the button it came from.
+enum HostRehearsalLateJoinCommand { publish, save, other }
+
 /// Everything the late joiner form shows, as plain values.
 @immutable
 class HostRehearsalLateJoinView {
@@ -243,6 +246,7 @@ class HostRehearsalLateJoinView {
     required this.routes,
     required this.outcomes,
     this.phase = HostRehearsalLateJoinPhase.editing,
+    this.running,
     this.pointId,
     this.laterPointIds = const <String>{},
     this.laterLabels = const <String, String>{},
@@ -254,6 +258,7 @@ class HostRehearsalLateJoinView {
     this.previewKind,
     this.previewText,
     this.error,
+    this.pointsError,
   });
 
   final HostRehearsalLateJoinStatus status;
@@ -288,7 +293,15 @@ class HostRehearsalLateJoinView {
   /// The directions text, or the place the group is heading.
   final String? previewText;
   final HostRehearsalLateJoinPhase phase;
+
+  /// Null unless [phase] is submitting.
+  final HostRehearsalLateJoinCommand? running;
+
+  /// Why the last command, or the directions as chosen, did not go through.
   final Object? error;
+
+  /// Why the group's places ([points]) could not be read.
+  final Object? pointsError;
 
   bool get deadlineRequired =>
       rules?.unanswered == LateJoinUnansweredRule.hostReviewAtDeadline;

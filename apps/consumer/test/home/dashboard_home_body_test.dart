@@ -125,7 +125,7 @@ void main() {
       );
       final groupChat = find.byKey(DashboardHomeBody.actionKey('groupChat'));
       expect(groupChat, findsOneWidget);
-      expect(find.text('Group chat'), findsOneWidget);
+      expect(find.text('Event chat'), findsOneWidget);
 
       await tester.tap(groupChat);
       expect(actions.calls, ['group chat chat-event']);

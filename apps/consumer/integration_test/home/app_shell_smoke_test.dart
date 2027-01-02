@@ -173,7 +173,7 @@ void main() {
     expect(find.text('No messages yet'), findsOneWidget);
     await tester.tap(find.text('Groups'));
     await pumpAppShellFrames(tester);
-    expect(find.text('No event groups yet'), findsOneWidget);
+    expect(find.text('No event chats yet'), findsOneWidget);
 
     await openAppTab(tester, 'You');
     expect(find.text('Your plans'), findsOneWidget);

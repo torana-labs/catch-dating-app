@@ -60,40 +60,7 @@ Future<void> addHostPersonNote(
   );
 }
 
-/// Asks for a tag and adds it to the person's tags.
-Future<void> addHostPersonTag(
-  BuildContext context,
-  HostAudienceContactDetail detail,
-) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final l10n = context.l10n;
-  if (detail.manualTags.length >= HostPeopleCommands.tagLimit) {
-    showCatchNotice(
-      context,
-      l10n.hostPeopleTagLimit(count: HostPeopleCommands.tagLimit),
-      tone: CatchNoticeTone.warning,
-    );
-    return;
-  }
-  await showCatchBottomSheet<String>(
-    context: context,
-    builder: (_) => HostPeopleTextSheet(
-      title: l10n.hostPeopleAddTag,
-      fieldTitle: l10n.hostPeopleTagField,
-      saveLabel: l10n.hostPeopleAddTagSave,
-      maxLength: CatchContractConstraints
-          .mutateOrganizerContactCallablePayloadManualTagsItems
-          .maxLength,
-      onSave: (label) => _setTags(container, detail, {
-        for (final tag in detail.manualTags) tag.label,
-        label,
-      }),
-    ),
-  );
-}
-
-/// Shows the person's tags to take some away.
+/// Shows the person's tags, to take some away and add others.
 Future<void> editHostPersonTags(
   BuildContext context,
   HostAudienceContactDetail detail,
@@ -104,27 +71,20 @@ Future<void> editHostPersonTags(
     context: context,
     builder: (_) => HostPersonTagsSheet(
       tags: [for (final tag in detail.manualTags) tag.label],
-      onSave: (labels) => _setTags(container, detail, labels),
+      onSave: (labels) => HostPeopleCommands.tagsMutation.run(
+        container,
+        (tx) => tx
+            .get(hostPeopleCommandsProvider)
+            .setTags(
+              organizerId: detail.organizerId,
+              contactId: detail.contactId,
+              expectedRevision: detail.revision,
+              labels: labels.toList(),
+            ),
+      ),
     ),
   );
 }
-
-/// Makes [labels] all the tags the person has, fenced by their revision.
-Future<void> _setTags(
-  ProviderContainer container,
-  HostAudienceContactDetail detail,
-  Set<String> labels,
-) => HostPeopleCommands.tagsMutation.run(
-  container,
-  (tx) => tx
-      .get(hostPeopleCommandsProvider)
-      .setTags(
-        organizerId: detail.organizerId,
-        contactId: detail.contactId,
-        expectedRevision: detail.revision,
-        labels: labels.toList(),
-      ),
-);
 
 /// Changes [note], fenced by its revision. The sheet stays open until the
 /// server has it.

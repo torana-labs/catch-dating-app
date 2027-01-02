@@ -61,9 +61,7 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
-import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -648,33 +646,51 @@ class _EventDetailBookingMutationCaptureState
     _resetEventDetailBookingMutations();
     switch (widget.mode) {
       case _EventDetailBookingMutationCaptureMode.bookPending:
-        _runPending(EventBookingController.bookMutation, true);
+        _runPending(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookSuccess:
-        _runSuccess(EventBookingController.bookMutation, true);
+        _runSuccess(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookError:
         unawaited(
-          _runError(EventBookingController.bookMutation, 'booking failed'),
+          _runError(
+            EventBookingController.bookMutation(_eventDetailEvent.id),
+            'booking failed',
+          ),
         );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelPending:
-        _runPending<void>(EventBookingController.cancelMutation, null);
+        _runPending<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-        _runSuccess<void>(EventBookingController.cancelMutation, null);
+        _runSuccess<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelError:
         unawaited(
-          _runError(EventBookingController.cancelMutation, 'cancel failed'),
+          _runError(
+            EventBookingController.cancelMutation(_eventDetailEvent.id),
+            'cancel failed',
+          ),
         );
         break;
     }
   }
 
   void _resetEventDetailBookingMutations() {
-    EventBookingController.bookMutation.reset(ref);
-    EventBookingController.cancelMutation.reset(ref);
+    EventBookingController.bookMutation(_eventDetailEvent.id).reset(ref);
+    EventBookingController.cancelMutation(_eventDetailEvent.id).reset(ref);
   }
 
   // A mutation runs only with a callback of its own result type.
@@ -768,8 +784,8 @@ Future<void> _cleanupEventDetailBookingMutationState(
   final container = _eventDetailBookingMutationResetContainer;
   _eventDetailBookingMutationResetContainer = null;
   if (container == null) return;
-  EventBookingController.bookMutation.reset(container);
-  EventBookingController.cancelMutation.reset(container);
+  EventBookingController.bookMutation(_eventDetailEvent.id).reset(container);
+  EventBookingController.cancelMutation(_eventDetailEvent.id).reset(container);
 }
 
 EventParticipation _buildEventDetailSignedUpParticipation(Event event) =>
@@ -1404,12 +1420,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
-    watchEventParticipationsForUserProvider(
+    watchSignedUpEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
-    watchSavedEventsForUserProvider(
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchSavedEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchAttendedEventCardsProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const [])),
     watchPaymentsForUserProvider(
       ProfileSurfaceFixtures.viewerUid,
     ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),

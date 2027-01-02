@@ -167,12 +167,11 @@ List<CatchSettingsEntry> settingsAccountRows(
 /// [rows] with the notice [message] over the row with the key [over], which is
 /// the one that failed.
 List<CatchSettingsEntry> settingsRowsWithFailure(
-  List<CatchSettingsEntry> rows, {
-  required Key? over,
-  required String? message,
-}) => [
+  List<CatchSettingsEntry> rows,
+  Map<Key, String> failures,
+) => [
   for (final row in rows) ...[
-    if (message != null && over != null && row.key == over)
+    if (failures[row.key] case final message?)
       CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
     row,
   ],

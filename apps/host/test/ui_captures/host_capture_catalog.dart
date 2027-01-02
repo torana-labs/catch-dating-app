@@ -35,6 +35,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
@@ -1007,6 +1008,19 @@ enum _HostOrganizersMutationCaptureMode {
   inlineOffline,
   teamError,
   teamOffline,
+}
+
+/// Types a new name, since only a changed page saves and can fail to.
+Future<void> _changeOrganizerPage(WidgetTester tester) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey<String>('page-edit-name')),
+      matching: find.byType(EditableText),
+    ),
+    'Sea Face Socials',
+  );
+  FocusManager.instance.primaryFocus?.unfocus();
+  await pumpFeatureUiFor(tester, const Duration(seconds: 1));
 }
 
 class _HostOrganizersMutationCapture extends ConsumerStatefulWidget {
@@ -3490,6 +3504,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_error',
@@ -3503,6 +3518,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_offline',
@@ -3516,6 +3532,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_insights_report',
@@ -3701,7 +3718,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         payment: AsyncData(
           HostFormPaymentSetupState(
             setup: razorpaySetup(connected: false),
-            pending: true,
+            running: HostFormPaymentConnectionAction.begin,
           ),
         ),
       ),
@@ -3743,7 +3760,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       ...organizerCaptureOverrides(
         payment: AsyncData(
-          HostFormPaymentSetupState(setup: razorpaySetup(), pending: true),
+          HostFormPaymentSetupState(
+            setup: razorpaySetup(),
+            running: HostFormPaymentConnectionAction.refresh,
+          ),
         ),
       ),
     ],

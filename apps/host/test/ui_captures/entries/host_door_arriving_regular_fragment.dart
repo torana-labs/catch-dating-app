@@ -22,7 +22,7 @@ final hostDoorArrivingRegularFragmentCapture = ScreenCaptureEntry(
   providerOverrides: hostDoorArrivingCapture.providerOverrides,
   builder: hostDoorArrivingCapture.builder,
   fragment: CaptureFragment(
-    find: () => nearestFragment(find.text('Rhea Kapoor'), CatchIndexRow),
+    find: () => nearestFragment(find.text('Rhea Kapoor'), CatchPersonRow),
     padding: fragmentRowPadding,
   ),
 );

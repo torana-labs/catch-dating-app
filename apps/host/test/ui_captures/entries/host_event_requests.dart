@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
@@ -111,12 +113,33 @@ final hostEventRequestCaptures = <ScreenCaptureEntry>[
       organizerGuestSafetyRepositoryProvider.overrideWithValue(_Blocked()),
     ],
     builder: (_) => _guests(),
-    drive: (tester) async {
-      await tester.tap(find.byType(CatchActionMenu<HostEventWorkspaceAction>));
-      await pumpFeatureUi(tester);
-      await tester.tap(find.text('Blocked guests'));
-      await pumpFeatureUi(tester);
-    },
+    drive: _openBlocked,
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_blocked_guests_loading',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: [
+      ..._overrides(const HostEventGuestPicks()),
+      organizerGuestSafetyRepositoryProvider.overrideWithValue(_StillReading()),
+    ],
+    builder: (_) => _guests(),
+    drive: _openBlocked,
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_blocked_guests_error',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: [
+      ..._overrides(const HostEventGuestPicks()),
+      organizerGuestSafetyRepositoryProvider.overrideWithValue(_Unreadable()),
+    ],
+    builder: (_) => _guests(),
+    drive: _openBlocked,
   ),
 ];
 
@@ -133,3 +156,23 @@ Widget _guests() => HostEventManageRouteScreen(
   initialSection: HostEventManageSection.guests,
   referenceNow: eventsNow,
 );
+
+Future<void> _openBlocked(WidgetTester tester) async {
+  await tester.tap(find.byType(CatchActionMenu<HostEventWorkspaceAction>));
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text('Blocked guests'));
+  // A list that is still read never stops moving.
+  await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+}
+
+class _StillReading extends Fake implements OrganizerGuestSafetyRepository {
+  @override
+  Future<List<OrganizerGuestBlock>> listGuestBlocks(String organizerId) =>
+      Completer<List<OrganizerGuestBlock>>().future;
+}
+
+class _Unreadable extends Fake implements OrganizerGuestSafetyRepository {
+  @override
+  Future<List<OrganizerGuestBlock>> listGuestBlocks(String organizerId) async =>
+      throw StateError('unavailable');
+}
