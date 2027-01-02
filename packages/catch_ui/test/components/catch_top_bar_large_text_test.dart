@@ -120,6 +120,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a fact under the title is not cut to fold the title', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      textScale: 1,
+      variant: CatchTopBarVariant.live,
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.live,
+        title: 'Pickleball Ladder',
+        status: '10 players · 4 courts',
+        back: CatchTopBarBack(),
+        live: 'Live · 7:38 AM',
+        action: CatchTopBarAction(label: 'Set up'),
+      ),
+    );
+    for (final text in ['Pickleball Ladder', '10 players · 4 courts']) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(text), matching: find.byType(RichText)),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+    }
+    expect(tester.getSize(find.text('Set up')).height, lessThan(24));
+  });
+
   testWidgets('at 200% a label keeps one line over a title of its own', (
     tester,
   ) async {

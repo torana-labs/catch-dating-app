@@ -70,8 +70,8 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 ///
 /// On a phone the title gives way last. When it and the text actions do not
 /// fit on one line, measured at the reader's text size, the [button] shows
-/// its icon; then the title takes a second line; then a label does; then the
-/// title moves under the actions.
+/// its icon; then the title takes a second line; then it moves under the
+/// actions.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -271,17 +271,15 @@ class CatchTopBar extends StatelessWidget {
     );
     final trailingRows = trailing.rows;
 
-    // A phone's title takes a second line where one is too short, and more
-    // under enlarged text, where the bar grows to fit it. The wordmark keeps
-    // one, as does the title of a bar over a title card, which already shows it
-    // whole. A title still hidden over a hero makes no room.
+    // A phone's title takes a second line where one is too short, and more under
+    // enlarged text. The wordmark keeps one, as does the title of a bar over a
+    // title card, which shows it whole. One hidden over a hero makes no room.
     final enlarged =
         MediaQuery.textScalerOf(context).scale(1) >=
         CatchTopBarTokens.titleWrapTextScale;
     final titleMayWrap =
         !titleWaits && !(carded && collapse != null) && subBrand == null;
     final titleWraps = titleMayWrap && enlarged;
-    // The lines above and under it take a second one only under enlarged text.
     final lineLines = enlarged && !wide ? 2 : 1;
     final titleLines = titleWraps
         ? CatchTopBarTokens.largeTextTitleLines
@@ -606,9 +604,14 @@ class CatchTopBar extends StatelessWidget {
                     title: titleWidth + held,
                     leading: leading != null,
                   );
+              // A label wraps only where the title can't stand under it.
+              bool allows(CatchTopBarFit fit) =>
+                  !fit.wrap || titleLines == 1 || floating;
               final titleWidth = trailing.textWidth(title, titleRole);
               final fitting = trailing.fits.indexWhere(
-                (fit) => extentOf(fit, titleWidth) <= constraints.maxWidth,
+                (fit) =>
+                    allows(fit) &&
+                    extentOf(fit, titleWidth) <= constraints.maxWidth,
               );
               double besideOf(CatchTopBarFit fit) =>
                   constraints.maxWidth - extentOf(fit, 0);
@@ -617,20 +620,18 @@ class CatchTopBar extends StatelessWidget {
                   ? -1
                   : trailing.fits.indexWhere(
                       (fit) =>
-                          trailing.linesOf(title, titleRole, besideOf(fit)) <=
-                          2,
-                      // An icon stands in for its label first.
-                      math.max(
-                        0,
-                        trailing.fits.indexWhere((fit) => fit.glyph != null),
-                      ),
+                          allows(fit) &&
+                          trailing.foldsIn(besideOf(fit), title, titleRole, [
+                            (contextLine, CatchTextVariant.labelTopBarContext),
+                            (status, CatchTextVariant.bodyTopBarStatus),
+                          ], most: lineLines),
+                      trailing.glyphFit,
                     );
               if (fitting >= 0 &&
                   (folded < 0 || !trailing.fits[fitting].wrap)) {
                 return rows[fitting];
               }
               if (folded >= 0) return rows[folded];
-              // Else the title stands under the actions, which have the room.
               final own = trailing.fits.indexWhere((fit) => besideOf(fit) >= 0);
               if (leading == null && trailingRows.last.isEmpty ||
                   // A title in a capsule stays between its neighbours.
