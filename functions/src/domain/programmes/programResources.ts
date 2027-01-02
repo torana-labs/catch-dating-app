@@ -53,6 +53,7 @@ import {
 } from "../../platform/generated/validators/upsertTransportVendorInput";
 import {organizerManagers, programTeam} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {programSaveOnce, type SaveOnce} from "./programSaveOnce";
 import {programFunctionEvent, programFunctionOf, type ProgramFunction} from
   "../../platform/records/programEvents";
 import {errorFacts} from "../../platform/callables/errorFacts";
@@ -86,10 +87,12 @@ export async function upsertProgramFunctionHandler(
     throw new HttpsError(
       "invalid-argument", "Function end must be after its start.");
   }
+  const once = programSaveOnce({db, command: "upsertProgramFunction", actorUid,
+    data, existingId: data.functionId, now: deps.now});
   const ref = data.functionId ?
     db.collection("events").doc(data.functionId) :
     db.collection("events").doc();
-  const revision = await runUpsert(db, ref, data.expectedRevision,
+  const result = await runUpsert(db, ref, data.expectedRevision,
     data.programId, actorUid, deps, (existing, now, program) => {
       const doc = programFunctionOf(existing);
       // Only a server-made id may name a function: an id that isn't stored
@@ -128,7 +131,7 @@ export async function upsertProgramFunctionHandler(
       };
       return {document: programFunctionEvent(fn, program.timezone,
         existing as EventDocument | undefined), revision: fn.revision};
-    }, (existing) => programFunctionOf(existing)?.revision);
+    }, (existing) => programFunctionOf(existing)?.revision, once);
   // Function times/status move every anchored occurrence — replan the
   // program's armed moments inline. Bounded; the sweep converges the rest.
   try {
@@ -136,13 +139,14 @@ export async function upsertProgramFunctionHandler(
       db, data.programId, deps.now().toMillis());
     if (capped) {
       logger.warn("Function-upsert replan hit the inline bound",
-        {programId: data.programId, functionId: ref.id});
+        {programId: data.programId, functionId: result.entityId});
     }
   } catch (error) {
     logger.warn("Function-upsert replan deferred to sweep",
-      {programId: data.programId, functionId: ref.id, error: errorFacts(error)});
+      {programId: data.programId, functionId: result.entityId,
+        error: errorFacts(error)});
   }
-  return {entityId: ref.id, revision, alreadyApplied: false};
+  return result;
 }
 
 export async function upsertProgramPickupPointHandler(
@@ -161,7 +165,7 @@ export async function upsertProgramPickupPointHandler(
   const ref = data.pickupPointId ?
     db.collection("programPickupPoints").doc(data.pickupPointId) :
     db.collection("programPickupPoints").doc();
-  const revision = await runUpsert(db, ref, data.expectedRevision,
+  return runUpsert(db, ref, data.expectedRevision,
     data.programId, actorUid, deps, (existing, now, {organizerId}) => {
       const doc = existing as ProgramPickupPointDocument | undefined;
       const document: ProgramPickupPointDocument = {
@@ -188,7 +192,6 @@ export async function upsertProgramPickupPointHandler(
       };
       return {document, revision: document.revision};
     });
-  return {entityId: ref.id, revision, alreadyApplied: false};
 }
 
 export async function upsertProgramHotelHandler(
@@ -205,7 +208,7 @@ export async function upsertProgramHotelHandler(
   const ref = data.hotelId ?
     db.collection("programHotels").doc(data.hotelId) :
     db.collection("programHotels").doc();
-  const revision = await runUpsert(db, ref, data.expectedRevision,
+  return runUpsert(db, ref, data.expectedRevision,
     data.programId, actorUid, deps, (existing, now, {organizerId}) => {
       const doc = existing as ProgramHotelDocument | undefined;
       const document: ProgramHotelDocument = {
@@ -227,7 +230,6 @@ export async function upsertProgramHotelHandler(
       };
       return {document, revision: document.revision};
     });
-  return {entityId: ref.id, revision, alreadyApplied: false};
 }
 
 /** Vendors are organizer-owned; program binding is explicit. */
@@ -312,14 +314,17 @@ async function runUpsert(
     now: FirebaseFirestore.Timestamp, program: OrganizerProgramDocument) =>
     {document: {programId?: string; organizerId: string}; revision: number},
   revisionOf = (existing: FirebaseFirestore.DocumentData | undefined):
-    number | undefined => existing?.revision
-): Promise<number> {
+    number | undefined => existing?.revision,
+  once?: SaveOnce
+): Promise<ProgramMutationCallableResponse> {
   return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
       db, programId, actorUid, now: deps.now(), transaction: tx,
     });
     requireProgramMutable(access.program);
     requireProgramDuty(access, "programCoordinator");
+    const saved = await once?.saved(tx);
+    if (saved) return saved;
     const organizerId = access.program.organizerId;
     const snap = await tx.get(ref);
     const existing = snap.data();
@@ -334,7 +339,8 @@ async function runUpsert(
     assertRevision(revisionOf(existing) ?? 0, expectedRevision);
     const {document, revision} = build(existing, deps.now(), access.program);
     tx.set(ref, document);
-    return revision;
+    once?.remember(tx, {entityId: ref.id, revision});
+    return {entityId: ref.id, revision, alreadyApplied: false};
   });
 }
 
