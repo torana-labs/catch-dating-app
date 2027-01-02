@@ -507,9 +507,6 @@ class _HostLiveSpotlight extends StatelessWidget {
             finished || step == null
                 ? l10n.hostLiveFinishedNote
                 : step.step.hostInstruction,
-            variant: expanded
-                ? CatchTextVariant.bodyLead
-                : CatchTextVariant.body,
           ),
           CatchMeter(
             value: progress * 100,

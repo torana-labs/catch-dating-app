@@ -195,16 +195,9 @@ class ExploreFilterSheet extends StatelessWidget {
                     ),
             ),
             if (locationFailure case final failure?)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.warning,
-                body: exploreLocationFailureMessage(l10n, failure),
-                actions: [
-                  if (exploreLocationNeedsSettings(failure))
-                    CatchNoticeAction(
-                      label: l10n.exploreExploreMapScreenActionOpenSettings,
-                      onPressed: onOpenSettings,
-                    ),
-                ],
+              ExploreLocationNotice(
+                failure: failure,
+                onOpenSettings: onOpenSettings,
               ),
             CatchChoiceField<String>(
               key: const ValueKey('explore-filter-activity'),
@@ -280,4 +273,29 @@ class ExploreFilterSheet extends StatelessWidget {
 bool _activityFilterActive(String? selected, ActivityKind kind) {
   return exploreFilterValuesMatch(selected, kind.name) ||
       exploreFilterValuesMatch(selected, kind.label);
+}
+
+/// Why the distance someone chose couldn't be set.
+class ExploreLocationNotice extends StatelessWidget {
+  const ExploreLocationNotice({
+    super.key,
+    required this.failure,
+    required this.onOpenSettings,
+  });
+
+  final DeviceLocationFailure failure;
+  final VoidCallback? onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) => CatchNotice.inline(
+    tone: CatchNoticeTone.danger,
+    body: exploreLocationFailureMessage(context.l10n, failure),
+    actions: [
+      if (exploreLocationNeedsSettings(failure))
+        CatchNoticeAction(
+          label: context.l10n.exploreExploreMapScreenActionOpenSettings,
+          onPressed: onOpenSettings,
+        ),
+    ],
+  );
 }

@@ -98,7 +98,7 @@ Widget _sheet(BuildContext context) {
             color: CatchTokens.of(context).primary,
           ),
         ),
-        Text('7/10 · ₹1,400', style: CatchTextStyles.numericMeta(context)),
+        Text('7/10 · ₹1,400', style: CatchTextStyles.meta(context)),
         Text('5.2 KM · 24 MIN', style: CatchTextStyles.mono(context)),
         const SizedBox(height: CatchSpacing.s6),
 

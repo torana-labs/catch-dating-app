@@ -175,13 +175,14 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
     const v = ch[0]?.variant ?? null;
     // The bar title has its own size, which is not on the body scale.
     const bar = v === rules.text.barTitleVariant;
-    if (!(bar ? rules.text.barTitleSizes : sizes).includes(s)) {
+    const allowed = bar ? rules.text.barTitleSizes : rules.text.variantSizes[v] ?? sizes;
+    if (!allowed.includes(s)) {
       const key = bar ? "bar20" : "size";
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
     // Each is on its own scale, but no role has the two together.
-    else if ((bar ? rules.text.barTitleSizes : sizes).includes(s) && !pairs.has(`${s}/${t.w}`)) {
+    else if (allowed.includes(s) && !pairs.has(`${s}/${t.w}`)) {
       out.textPair.push(f("textPair", {value: `${s}/${t.w}`, piece: own, variant: v, label: t.t, r: t.r}));
     }
   }

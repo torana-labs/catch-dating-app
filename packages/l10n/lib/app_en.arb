@@ -11651,6 +11651,20 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
+  "exploreMapNoDistancesClose": "Close",
+  "@exploreMapNoDistancesClose": {
+    "description": "Takes the card about a location that couldn't be read off the map.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "explore.presentation.explore_map_screen"
+  },
+  "exploreMapNoDistancesTitle": "We can’t show distances",
+  "@exploreMapNoDistancesTitle": {
+    "description": "Title of the map's card when the phone's location couldn't be read.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "explore.presentation.explore_map_screen"
+  },
   "exploreExploreMapScreenActionOpenSettings": "Open settings",
   "@exploreExploreMapScreenActionOpenSettings": {
     "description": "Action that opens the relevant system settings after a location failure.",

@@ -29,7 +29,14 @@
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "failing": "\\b\\w*(?:[fF]ailed|[fF]ailure|(?<!Number)[nN]ot(?:Added|Copied|Kept|Opened|Saved|Sent|Shared))(?:Message|Title|Body)?\\b", "new": [],
-      "most": 10, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed. Only once that page is closed does the app say it."
+      "most": 6, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed. Only once that page is closed does the app say it."
+    },
+    {
+      "id": "leadText", "what": "The text size for a person's own words, on something else",
+      "old": [], "new": [],
+      "text": ["\\bCatchTextVariant\\.bodyLead\\b"],
+      "right": {"packages/catch_pages/lib/profile/profile_surface/profile_body.dart": "An answer on someone's profile is theirs."},
+      "most": 0, "instead": "A sentence of the app is the plain CatchText. The line under a person's name is CatchPersonHeader's `about`."
     },
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",

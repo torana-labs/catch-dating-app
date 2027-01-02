@@ -119,11 +119,7 @@ class _CatchCelebrationScreenState extends ConsumerState<CelebrationScreen> {
                     tone: CatchTextTone.secondary,
                   ),
                 CatchText(widget.title, variant: CatchTextVariant.pageTitle),
-                CatchText(
-                  widget.message,
-                  variant: CatchTextVariant.bodyLead,
-                  tone: CatchTextTone.secondary,
-                ),
+                CatchText(widget.message, tone: CatchTextTone.secondary),
               ],
             ),
             if (widget.details.isNotEmpty)

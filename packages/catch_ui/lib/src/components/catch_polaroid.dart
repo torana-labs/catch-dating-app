@@ -90,7 +90,7 @@ class CatchPolaroid extends StatelessWidget {
               metaText.toUpperCase(),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.numericMeta(context, color: t.ink2),
+              style: CatchTextStyles.meta(context, color: t.ink2),
             ),
           ],
         ],
