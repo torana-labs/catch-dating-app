@@ -701,7 +701,7 @@ class ExploreEventCard extends StatelessWidget {
       format: catchFormatForActivity(event.activityKind),
       formatLabel: event.activityKind.label,
       source: l10n.exploreExternalSource(platform: event.platformLabel),
-      when: exploreWhenLabel(l10n, event.startTime, now),
+      when: exploreWhenLabel(l10n, event.localStartTime, event.localTime(now)),
       place: _joined([
         event.meetingPoint,
         DistanceFormatter.away(l10n, external.distanceFromUserKm),

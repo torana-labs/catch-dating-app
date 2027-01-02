@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
@@ -35,8 +36,10 @@ class EventRehearsalSourceSheet extends StatelessWidget {
                   value: (eventId: event.id, activityKind: null),
                   label: event.title,
                   sublabel: l10n.hostRehearsalSourceWhenWhere(
-                    date: AppTimeFormatters.weekdayDayMonth(event.startTime),
-                    time: AppTimeFormatters.time(event.startTime),
+                    date: AppTimeFormatters.weekdayDayMonth(
+                      event.localStartTime,
+                    ),
+                    time: AppTimeFormatters.time(event.localStartTime),
                     venue: event.locationName,
                   ),
                   selected: configuration.sourceEvent?.id == event.id,

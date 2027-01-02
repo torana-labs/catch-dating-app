@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
@@ -93,6 +94,10 @@ abstract class ExternalEvent with _$ExternalEvent {
   }
 
   bool get isPublic => publicationStatus == 'public';
+
+  /// [instant] on the clock where it takes place.
+  DateTime localTime(DateTime instant) => pageClockTime(instant, timezone);
+  DateTime get localStartTime => localTime(startTime);
   bool get isActive => status == 'active';
   bool isUpcomingAt(DateTime now) => isActive && startTime.isAfter(now);
   bool isDiscoverableAt(DateTime now) => isPublic && isUpcomingAt(now);

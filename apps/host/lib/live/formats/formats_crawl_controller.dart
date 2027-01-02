@@ -1,6 +1,7 @@
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -74,14 +75,18 @@ HostFormatsCrawlState hostFormatsCrawlState({
       if (changes[stop.id] case final change?)
         HostFormatsStop(
           stop: stop.copyWith(title: change.title, location: null),
-          startsAt: event.startTime.add(Duration(minutes: stop.offsetMinutes)),
+          startsAt: event.localStartTime.add(
+            Duration(minutes: stop.offsetMinutes),
+          ),
           changed: true,
           changedAddress: change.address,
         )
       else
         HostFormatsStop(
           stop: stop,
-          startsAt: event.startTime.add(Duration(minutes: stop.offsetMinutes)),
+          startsAt: event.localStartTime.add(
+            Duration(minutes: stop.offsetMinutes),
+          ),
         ),
   ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   // Booked: registered or already checked in.

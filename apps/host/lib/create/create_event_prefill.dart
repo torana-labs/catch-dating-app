@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
@@ -84,8 +85,8 @@ class CreateEventPrefill {
         // saved-place provenance. The host can reselect an active saved place.
         // A repeat is a new scheduling decision. Preserve the familiar time
         // and duration, but require the host to choose a fresh date.
-        selectedStartHour: event.startTime.hour,
-        selectedStartMinute: event.startTime.minute,
+        selectedStartHour: event.localStartTime.hour,
+        selectedStartMinute: event.localStartTime.minute,
         durationMinutes: durationMinutes,
         minAge: '${event.constraints.minAge}',
         maxAge: '${event.constraints.maxAge}',

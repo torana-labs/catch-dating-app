@@ -9,7 +9,8 @@
       "catch_no_direct_font_builder",
       "catch_no_raw_letter_spacing",
       "catch_no_low_level_typography_role",
-      "catch_dates_are_day_first"
+      "catch_dates_are_day_first",
+      "catch_event_time_on_its_own_clock"
     ],
     "vehicle": "plugin",
     "probeSeed": "Text('unstyled')"

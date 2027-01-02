@@ -92,6 +92,18 @@ ExploreEventItem _exploreItem({
 }
 
 void main() {
+  test('an imported event says the day and time where it takes place', () {
+    final event = _externalEvent(
+      id: 'swim',
+      title: 'Sunrise swim',
+      citySlug: 'kiritimati',
+      startTime: DateTime.utc(2026, 11, 28, 11, 15).toLocal(),
+    ).copyWith(timezone: 'Pacific/Kiritimati');
+    final there = event.localStartTime;
+    expect((there.day, there.hour, there.minute), (29, 1, 15));
+    expect(event.copyWith(timezone: null).localStartTime, event.startTime);
+  });
+
   group('Explore state', () {
     test('time filters define discovery windows', () {
       final now = DateTime(2026, 7, 1, 14);

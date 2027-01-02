@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -38,7 +39,7 @@ CatchTopBar hostFormatsToolTopBar(
   title: title,
   kicker: context.l10n.hostFormatsSetupKicker(
     event: event.title,
-    day: AppTimeFormatters.weekdayDayMonth(event.startTime),
+    day: AppTimeFormatters.weekdayDayMonth(event.localStartTime),
   ),
   back: CatchTopBarBack(label: context.l10n.hostFormatsBack),
   action: action,

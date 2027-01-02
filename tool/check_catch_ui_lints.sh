@@ -1378,6 +1378,28 @@ DART
   esac
 done
 
+# An event's time is read on its own clock: in a formatter, a part of the date,
+# and through a variable. Comparing instants is right.
+probe_path="$probe_root/apps/host/lib/events/event_clock_probe.dart"
+stage_probe "an event's own clock" <<'DART'
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_platform/time/time_formatters.dart';
+
+String shown(Event event) => AppTimeFormatters.time(event.startTime);
+int hour(Event event) => event.endTime.hour;
+String kept(Event event) {
+  final start = event.startTime;
+  return EventFormatters.shortDate(start);
+}
+
+String right(Event event) => AppTimeFormatters.time(event.localStartTime);
+bool over(Event event, DateTime now) => event.endTime.isBefore(now);
+String ago(Event event, DateTime now) =>
+    AppTimeFormatters.compactRelativeTime(event.startTime, now: now);
+DART
+expect_probe exact "catch_event_time_on_its_own_clock" 3
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \

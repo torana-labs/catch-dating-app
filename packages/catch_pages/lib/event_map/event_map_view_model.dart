@@ -52,7 +52,7 @@ class EventMapItem extends EventMapPinItem {
 
   @override
   String get markerSemanticLabel =>
-      '${event.title}, ${event.longDateLabel}, ${EventFormatters.time(event.startTime)}, ${event.locationName}';
+      '${event.title}, ${event.longDateLabel}, ${EventFormatters.time(event.localStartTime)}, ${event.locationName}';
 }
 
 class ExternalEventMapItem extends EventMapPinItem {
@@ -75,11 +75,11 @@ class ExternalEventMapItem extends EventMapPinItem {
 
   @override
   String get pinLabel =>
-      _formatDayPinLabel(event.activityKind.label, event.startTime);
+      _formatDayPinLabel(event.activityKind.label, event.localStartTime);
 
   @override
   String get markerSemanticLabel =>
-      '${event.title}, ${EventFormatters.longDate(event.startTime)}, ${EventFormatters.time(event.startTime)}, ${event.meetingPoint}';
+      '${event.title}, ${EventFormatters.longDate(event.localStartTime)}, ${EventFormatters.time(event.localStartTime)}, ${event.meetingPoint}';
 }
 
 class EventMapViewModel {

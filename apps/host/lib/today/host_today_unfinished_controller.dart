@@ -65,7 +65,7 @@ class HostTodayEventDraft extends HostTodayUnfinished {
   String get name => item.name.trim();
 
   @override
-  DateTime get day => DateTime.fromMillisecondsSinceEpoch(item.startTimeMillis);
+  DateTime get day => DateTime.parse(item.localDate);
 }
 
 /// Changes to a published event that are only on this phone.
@@ -100,8 +100,7 @@ class HostTodayWeeklyDates extends HostTodayUnfinished {
   String get name => dates.first.name.trim();
 
   @override
-  DateTime get day =>
-      DateTime.fromMillisecondsSinceEpoch(dates.first.startTimeMillis);
+  DateTime get day => DateTime.parse(dates.first.localDate);
 }
 
 /// Contacts picked for a wedding on this phone and not on its guest list yet.

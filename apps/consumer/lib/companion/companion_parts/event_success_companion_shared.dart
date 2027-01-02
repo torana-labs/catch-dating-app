@@ -38,8 +38,8 @@ List<String> _paperExpectationItems({
 }
 
 String _paperTicketTime(Event event) {
-  final day = AppTimeFormatters.shortWeekday(event.startTime);
-  final time = AppTimeFormatters.time(event.startTime);
+  final day = AppTimeFormatters.shortWeekday(event.localStartTime);
+  final time = AppTimeFormatters.time(event.localStartTime);
   return '$day, $time';
 }
 

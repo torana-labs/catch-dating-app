@@ -346,7 +346,7 @@ EventRecapPeopleState _peopleState({
   required AppLocalizations l10n,
   required DateTime now,
 }) {
-  final closesAt = swipeWindowClosesAt(event);
+  final closesAt = event.localTime(swipeWindowClosesAt(event));
   final canPick = hasOpenSwipeWindow(event, now: now);
   final windowNote = canPick
       ? l10n.afterEventPicksOpenUntil(

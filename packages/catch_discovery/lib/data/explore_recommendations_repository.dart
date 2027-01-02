@@ -1,4 +1,5 @@
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
@@ -164,7 +165,7 @@ ExploreEventRecommendation _scoreRecommendation({
     }
   }
 
-  final eventTimeBucket = _EventTimeBucket.fromHour(event.startTime.hour);
+  final eventTimeBucket = _EventTimeBucket.fromHour(event.localStartTime.hour);
   if (timePreference != null && eventTimeBucket == timePreference) {
     score += 18;
     if (reason == ExploreRecommendationReason.followed) {
@@ -263,7 +264,7 @@ _EventTimeBucket? _timePreferenceFromEvents({
   final counts = <_EventTimeBucket, int>{};
   void addRun(GuestEventCard event, int weight) {
     if (event.startTime.isAfter(now)) return;
-    final bucket = _EventTimeBucket.fromHour(event.startTime.hour);
+    final bucket = _EventTimeBucket.fromHour(event.localStartTime.hour);
     counts[bucket] = (counts[bucket] ?? 0) + weight;
   }
 

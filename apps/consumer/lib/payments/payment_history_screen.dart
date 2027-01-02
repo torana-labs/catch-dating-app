@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_consumer_app/payments/payment_history_view_model.dart';
 import 'package:catch_consumer_app/payments/payment_receipt_sheet.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/app_config.dart';
@@ -118,7 +119,7 @@ class PaymentHistoryScreen extends ConsumerWidget {
         builder: (sheetContext, setSheetState) => PaymentReceiptSheet(
           payment: row.payment,
           eventTitle: row.eventTitle,
-          eventTime: row.card?.startTime,
+          eventTime: row.card?.localStartTime,
           helpFailed: helpFailed,
           onHelp: () async {
             // Opening it closes this sheet, which a second tap would do again

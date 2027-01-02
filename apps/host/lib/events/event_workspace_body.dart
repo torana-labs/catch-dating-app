@@ -111,7 +111,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           subtitle: state.planSet
               ? l10n.hostEventsReadyPlanSteps(
                   count: state.plan.value!,
-                  time: EventFormatters.time(event.startTime),
+                  time: EventFormatters.time(event.localStartTime),
                 )
               : l10n.hostEventsReadyPlanMissingBody,
           loadingTitle: l10n.hostEventsLinkPlan,

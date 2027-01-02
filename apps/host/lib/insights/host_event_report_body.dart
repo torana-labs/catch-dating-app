@@ -108,10 +108,12 @@ class HostEventReportBody extends StatelessWidget {
                   CatchText(
                     next.capacityLimit > 0
                         ? l10n.hostEventReportNextPlaces(
-                            day: EventFormatters.longWeekday(next.startTime),
+                            day: EventFormatters.longWeekday(
+                              next.localStartTime,
+                            ),
                             places: next.capacityLimit,
                           )
-                        : EventFormatters.longWeekday(next.startTime),
+                        : EventFormatters.longWeekday(next.localStartTime),
                     variant: CatchTextVariant.labelKicker,
                     tone: CatchTextTone.secondary,
                   ),
