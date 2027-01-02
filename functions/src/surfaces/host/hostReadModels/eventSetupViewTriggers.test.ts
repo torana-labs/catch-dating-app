@@ -91,6 +91,19 @@ test("payments reroute when their status or amount moves the gross",
       "guestPayments", "pp_1",
       {eventId: "e1", status: "pending", amountMinor: 100},
       {eventId: "e1", status: "pending", amountMinor: 200}), ["e1"]);
+    // A part refund leaves the status as it was.
+    const paid = {eventId: "e1", status: "completed", amount: 100};
+    const site = {eventId: "e1", status: "admitted", amountPaise: 100};
+    for (const [before, after] of [
+      [{...paid, cancellationRefund: {confirmedAmountMinor: 0}},
+        {...paid, cancellationRefund: {confirmedAmountMinor: 40}}],
+      [site, {...site, refundedAmountPaise: 40}],
+      [site, {...site, cancellation: {refundAmountPaise: 40}}],
+      [paid, {...paid, currency: "USD"}],
+    ]) {
+      assert.deepEqual(await resolveEventSetupViewEventIds(db(),
+        "guestPayments", "pp_1", before, after), ["e1"]);
+    }
   });
 
 test("only an event's start reminder routes its arrival message", async () => {
