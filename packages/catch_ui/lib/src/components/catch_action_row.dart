@@ -31,7 +31,7 @@ class CatchActionRow extends StatelessWidget {
 
   /// Buttons that weigh the same, each with an equal share of the row. They are
   /// outlined; the one at [filled] is filled, as the one most people want or the
-  /// one that holds now.
+  /// one that holds now. One with [CatchDockActionEmphasis.quiet] is words.
   const CatchActionRow.equal(
     List<CatchDockAction> actions, {
     super.key,
@@ -157,6 +157,7 @@ CatchButton _buttonOf(
   required bool waits,
   required bool fills,
 }) {
+  final quiet = action.emphasis == CatchDockActionEmphasis.quiet;
   final accent =
       variant == CatchButtonVariant.primary &&
           action.emphasis == CatchDockActionEmphasis.accent
@@ -166,8 +167,8 @@ CatchButton _buttonOf(
     key: action.key,
     label: action.label,
     onPressed: action.pressedWhile(waits),
-    variant: variant,
-    fullWidth: fills,
+    variant: quiet ? CatchButtonVariant.quiet : variant,
+    fullWidth: fills && !quiet,
     backgroundColor: accent?.accent,
     foregroundColor: action.destructive
         ? CatchTokens.of(context).danger

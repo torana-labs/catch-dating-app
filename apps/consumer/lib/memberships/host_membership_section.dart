@@ -228,6 +228,9 @@ class HostMembershipSection extends StatelessWidget {
                   HostMembershipAction.cancelAtPeriodEnd =>
                     l10n.membershipsActionCancel,
                 },
+                emphasis: action == HostMembershipAction.cancelAtPeriodEnd
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
                 loading: pendingAction == action,
                 onPressed: () {
                   if (!busy) onAction(action);

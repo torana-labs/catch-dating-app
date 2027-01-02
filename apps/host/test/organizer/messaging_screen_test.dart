@@ -199,8 +199,8 @@ void main() {
     );
     final words = tester.getRect(find.text('Disconnect'));
     expect(
-      words.top,
-      greaterThan(tester.getRect(_button('openManager')).bottom),
+      words.bottom,
+      lessThan(tester.getRect(_button('openManager')).top),
       reason: 'the two buttons no longer wrap at this size',
     );
     expect(

@@ -143,4 +143,38 @@ void main() {
     await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('ready'))));
     expect(taps, 1);
   });
+
+  testWidgets('a quiet action is words at the start, alone or beside another', (
+    tester,
+  ) async {
+    CatchDockAction action(String label, {bool quiet = false}) =>
+        CatchDockAction(
+          label: label,
+          emphasis: quiet
+              ? CatchDockActionEmphasis.quiet
+              : CatchDockActionEmphasis.primary,
+          onPressed: () {},
+        );
+    await pump(
+      tester,
+      CatchActionRow(secondary: action('Disconnect', quiet: true)),
+      width: 350,
+    );
+    expect(tester.getTopLeft(find.text('Disconnect')).dx, 0);
+    expect(face(tester, 'Disconnect').width, lessThan(120));
+    await pump(
+      tester,
+      CatchActionRow.equal([action('Pause'), action('Cancel', quiet: true)]),
+      width: 350,
+    );
+    expect(
+      tester.getTopLeft(find.text('Cancel')).dx,
+      greaterThanOrEqualTo(face(tester, 'Pause').right + 12),
+    );
+    expect(face(tester, 'Pause').width, greaterThan(160));
+    expect(
+      tester.getCenter(find.text('Cancel')).dy,
+      moreOrLessEquals(tester.getCenter(find.text('Pause')).dy, epsilon: 0.5),
+    );
+  });
 }

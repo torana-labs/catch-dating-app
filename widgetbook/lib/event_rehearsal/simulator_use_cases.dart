@@ -61,8 +61,13 @@ Widget rehearsalCommandsBody(BuildContext context) =>
 Widget rehearsalCommandsRow(BuildContext context) => EventRehearsalCommandsRow(
   busy: false,
   commands: [
-    (id: 'start', label: 'Start', main: true, onPressed: () {}),
-    (id: 'next', label: 'Next moment', main: false, onPressed: () {}),
+    (
+      id: 'start',
+      label: 'Start',
+      emphasis: CatchDockActionEmphasis.primary,
+      onPressed: () {},
+    ),
+    (id: 'next', label: 'Next moment', emphasis: null, onPressed: () {}),
   ],
 );
 

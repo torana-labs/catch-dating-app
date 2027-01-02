@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 typedef EventRehearsalCommand = ({
   String id,
   String label,
-  bool main,
+  CatchDockActionEmphasis? emphasis,
   VoidCallback? onPressed,
 });
 
@@ -48,12 +48,15 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
 
   @override
   Widget build(BuildContext context) {
-    final main = widget.commands.indexWhere((command) => command.main);
+    final main = widget.commands.indexWhere(
+      (command) => command.emphasis == CatchDockActionEmphasis.primary,
+    );
     return CatchActionRow.equal([
       for (final command in widget.commands)
         CatchDockAction(
           key: ValueKey(command.id),
           label: command.label,
+          emphasis: command.emphasis ?? CatchDockActionEmphasis.primary,
           loading: _running(command),
           onPressed: switch (command.onPressed) {
             null => null,

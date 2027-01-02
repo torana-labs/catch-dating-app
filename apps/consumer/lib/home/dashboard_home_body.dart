@@ -148,7 +148,11 @@ class DashboardHomeBody extends StatelessWidget {
                     label: l10n.dashboardEventFocusRailLabelCheckIn,
                     icon: CatchIcons.scanQr,
                     loading: checkInPending,
-                    onPressed: () => actions.onCheckIn(next),
+                    // No handler while it runs, so a tap cannot start a
+                    // second check-in.
+                    onPressed: checkInPending
+                        ? null
+                        : () => actions.onCheckIn(next),
                   )
                 else
                   CatchDockAction(

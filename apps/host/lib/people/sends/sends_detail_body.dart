@@ -92,15 +92,21 @@ class HostSendsCampaignSection extends StatelessWidget {
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     ).format;
-    CatchDockAction actionOf(HostCampaignAction action, String label) =>
-        CatchDockAction(
-          key: ValueKey<String>('host-campaign-${action.name}'),
-          label: label,
-          loading: action == running,
-          onPressed: () {
-            if (running == null) onAction(action);
-          },
-        );
+    CatchDockAction actionOf(
+      HostCampaignAction action,
+      String label, {
+      bool quiet = false,
+    }) => CatchDockAction(
+      key: ValueKey<String>('host-campaign-${action.name}'),
+      label: label,
+      emphasis: quiet
+          ? CatchDockActionEmphasis.quiet
+          : CatchDockActionEmphasis.primary,
+      loading: action == running,
+      onPressed: () {
+        if (running == null) onAction(action);
+      },
+    );
     return CatchStack(
       key: ValueKey<String>('host-campaign-report-${campaign.campaignId}'),
       children: [
@@ -146,10 +152,15 @@ class HostSendsCampaignSection extends StatelessWidget {
         ], filled: campaign.canApprove || campaign.canDispatch ? 0 : null),
         CatchActionRow.equal([
           if (canCancel)
-            actionOf(HostCampaignAction.cancel, l10n.hostsHostAudienceCancel),
+            actionOf(
+              HostCampaignAction.cancel,
+              l10n.hostsHostAudienceCancel,
+              quiet: true,
+            ),
           actionOf(
             HostCampaignAction.newCampaign,
             l10n.hostsHostAudienceNewCampaign,
+            quiet: true,
           ),
         ]),
       ],

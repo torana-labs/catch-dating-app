@@ -82,7 +82,7 @@ class _EventRehearsalSimulatorBodyState
                 (
                   id: 'practice.problem.try',
                   label: l10n.hostEventRehearsalApplyIssue,
-                  main: false,
+                  emphasis: null,
                   onPressed: () {
                     setState(() => _faulted = false);
                     widget.onBehavior(selectedActorId, _behavior);
@@ -233,19 +233,19 @@ class EventRehearsalRecapSection extends StatelessWidget {
               (
                 id: 'practice.reset',
                 label: l10n.hostEventRehearsalReset,
-                main: false,
+                emphasis: null,
                 onPressed: onReset,
               ),
               (
                 id: 'practice.copy',
                 label: l10n.hostEventRehearsalFork,
-                main: false,
+                emphasis: null,
                 onPressed: onFork,
               ),
               (
                 id: 'practice.export',
                 label: l10n.hostEventRehearsalExport,
-                main: false,
+                emphasis: CatchDockActionEmphasis.quiet,
                 onPressed: onExport,
               ),
             ],

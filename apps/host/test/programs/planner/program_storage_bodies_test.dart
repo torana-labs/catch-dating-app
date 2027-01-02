@@ -66,7 +66,12 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Missing 38'));
     expect(filtered, HostProgramIdFilter.missing);
-    await tester.tap(find.byKey(const ValueKey('host-programme-id-accept')));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-programme-id-accept')),
+        matching: find.byType(InkWell),
+      ),
+    );
     expect(decided, ProgramGuestIdDecision.accept);
     expect(
       find.byKey(const ValueKey('host-programme-id-failed')),

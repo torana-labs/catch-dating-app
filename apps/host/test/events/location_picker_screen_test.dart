@@ -230,7 +230,7 @@ void main() {
           isNotNull,
         );
 
-        await tester.tap(find.widgetWithText(CatchButton, 'Use this place'));
+        await tester.tap(find.text('Use this place'));
         await pumpFeatureUi(tester);
 
         expect(find.text('Open'), findsOneWidget);

@@ -257,7 +257,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-add-outcome',
                 label: l10n.hostEventRehearsalUpdatesAddOutcome,
-                main: false,
+                emphasis: CatchDockActionEmphasis.quiet,
                 onPressed: () => _whenEditing(
                   () => onOutcomes([
                     ...view.outcomes,
@@ -269,7 +269,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-remove-outcome',
                 label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
-                main: false,
+                emphasis: CatchDockActionEmphasis.quiet,
                 onPressed: () => _whenEditing(
                   () => onOutcomes(
                     view.outcomes.sublist(0, view.outcomes.length - 1),
@@ -361,27 +361,27 @@ class HostRehearsalLateJoinForm {
           (
             id: 'host-rehearsal-late-join-publish',
             label: l10n.hostRehearsalLateJoinPublish,
-            main: true,
+            emphasis: CatchDockActionEmphasis.primary,
             onPressed: _command(onPublish),
           ),
           (
             id: 'host-rehearsal-late-join-save',
             label: l10n.eventAssistanceRuntimeSave,
-            main: false,
+            emphasis: null,
             onPressed: _command(onSave),
           ),
           if (view.status == HostRehearsalLateJoinStatus.automatic)
             (
               id: 'host-rehearsal-late-join-pause',
               label: l10n.eventAssistanceRuntimePause,
-              main: false,
+              emphasis: CatchDockActionEmphasis.quiet,
               onPressed: _command(onPause),
             ),
           if (view.status == HostRehearsalLateJoinStatus.paused)
             (
               id: 'host-rehearsal-late-join-resume',
               label: l10n.hostRehearsalLateJoinResume,
-              main: false,
+              emphasis: CatchDockActionEmphasis.quiet,
               onPressed: _command(onResume),
             ),
         ],

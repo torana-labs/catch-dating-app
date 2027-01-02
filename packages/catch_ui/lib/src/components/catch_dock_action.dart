@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 
 /// How the primary dock action is filled: [primary] ink, or [accent] the
 /// event colour of the nearest CatchRoot (games when it has none), for the
-/// one moment that belongs to the format (reveal the tables).
-enum CatchDockActionEmphasis { primary, accent }
+/// one moment that belongs to the format (reveal the tables). [quiet] is for one
+/// that is no main action: words without a box even where the others have one,
+/// for what should not invite, such as Disconnect or Cancel membership.
+enum CatchDockActionEmphasis { primary, accent, quiet }
 
 /// One action at the foot of a page (`CatchDock`) or of a sheet
 /// (`CatchSheet`), or one of two beside each other (`CatchActionRow`).
@@ -37,7 +39,6 @@ class CatchDockAction {
   /// beside it waits.
   final bool loading;
 
-  /// The primary action only.
   final CatchDockActionEmphasis emphasis;
 
   /// The secondary action only: it deletes or removes something, so its text

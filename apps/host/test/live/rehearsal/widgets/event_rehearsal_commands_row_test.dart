@@ -13,7 +13,7 @@ void main() {
     var runs = 0;
     Widget row(String id, VoidCallback onPressed) => EventRehearsalCommandsRow(
       busy: busy,
-      commands: [(id: id, label: id, main: false, onPressed: onPressed)],
+      commands: [(id: id, label: id, emphasis: null, onPressed: onPressed)],
     );
     await tester.pumpWidget(
       MaterialApp(

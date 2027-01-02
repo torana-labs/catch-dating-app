@@ -114,17 +114,25 @@ class HostConnectionCard extends StatelessWidget {
     final command = this.command;
     final accountName = this.accountName;
     final accountDetail = this.accountDetail;
-    CatchDockAction actionOf(HostConnectionCommand command) => CatchDockAction(
+    CatchDockAction actionOf(
+      HostConnectionCommand command, {
+      bool quiet = false,
+    }) => CatchDockAction(
       key: switch (command.id) {
         final id? => ValueKey<String>(id),
         null => null,
       },
       label: command.label,
+      emphasis: quiet
+          ? CatchDockActionEmphasis.quiet
+          : CatchDockActionEmphasis.primary,
       opens: command.opensBrowser,
       loading: command.running,
       onPressed: command.onPressed,
     );
-    final quiet = [for (final command in quietCommands) actionOf(command)];
+    final quiet = [
+      for (final command in quietCommands) actionOf(command, quiet: true),
+    ];
     return CatchSurface(
       child: CatchStack(
         children: [

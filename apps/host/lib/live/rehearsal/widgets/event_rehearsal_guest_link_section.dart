@@ -40,19 +40,19 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
           (
             id: 'practice.link.copy',
             label: l10n.hostEventRehearsalCopyLink,
-            main: false,
+            emphasis: null,
             onPressed: onCopy,
           ),
           (
             id: 'practice.link.share',
             label: l10n.hostEventRehearsalShareLink,
-            main: false,
+            emphasis: null,
             onPressed: onShare,
           ),
           (
             id: 'practice.link.replace',
             label: l10n.hostEventRehearsalRotateLink,
-            main: false,
+            emphasis: CatchDockActionEmphasis.quiet,
             onPressed: onRotate,
           ),
         ],
@@ -110,17 +110,17 @@ class EventRehearsalRunSection extends StatelessWidget {
       EventRehearsalStatus.draft || EventRehearsalStatus.ready => (
         l10n.hostEventRehearsalStart,
         EventRehearsalControlAction.start,
-        true,
+        CatchDockActionEmphasis.primary,
       ),
       EventRehearsalStatus.running => (
         l10n.hostEventRehearsalPause,
         EventRehearsalControlAction.pause,
-        false,
+        null,
       ),
       EventRehearsalStatus.paused => (
         l10n.hostEventRehearsalResume,
         EventRehearsalControlAction.resume,
-        true,
+        CatchDockActionEmphasis.primary,
       ),
       EventRehearsalStatus.complete || EventRehearsalStatus.expired => null,
     };
@@ -129,11 +129,11 @@ class EventRehearsalRunSection extends StatelessWidget {
       footer: EventRehearsalCommandsBody(
         busy: isLoading,
         commands: [
-          if (runs case (final label, final action, final main))
+          if (runs case (final label, final action, final emphasis))
             (
               id: 'practice.run.${action.name}',
               label: label,
-              main: main,
+              emphasis: emphasis,
               onPressed: () => onControl(action, null),
             ),
           if (session.hasStarted &&
@@ -168,7 +168,9 @@ class EventRehearsalRunSection extends StatelessWidget {
               (
                 id: 'practice.run.${action.name}.$minutes',
                 label: label,
-                main: false,
+                emphasis: action == EventRehearsalControlAction.previous
+                    ? CatchDockActionEmphasis.quiet
+                    : null,
                 onPressed: () => onControl(action, minutes),
               ),
         ],

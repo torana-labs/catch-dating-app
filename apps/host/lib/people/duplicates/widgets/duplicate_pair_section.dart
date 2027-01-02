@@ -78,6 +78,9 @@ class HostDuplicatePairSection extends StatelessWidget {
                   'host-duplicate-${decision.name}-${pair.candidateId}',
                 ),
                 label: label,
+                emphasis: decision == HostDuplicateDecision.different
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
                 loading:
                     attempt?.decision == decision && attempt?.error == null,
                 onPressed: () => onDecide(decision),
