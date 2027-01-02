@@ -5,6 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 /// The two ends of a row's box, 4 px in from each side.
 Future<void> _tapEnds(WidgetTester tester, Finder row) async {
   final box = tester.getRect(
@@ -82,7 +84,7 @@ void main() {
     final gesture = await tester.startGesture(
       box.centerLeft + const Offset(4, 0),
     );
-    await tester.pump(const Duration(milliseconds: 200));
+    await pumpUiFor(tester, const Duration(milliseconds: 200));
     final band = find.byKey(CatchRowPressSurface.overlayKey);
     expect(
       (tester.widget<DecoratedBox>(band).decoration as BoxDecoration).color,
@@ -100,7 +102,7 @@ void main() {
         onTap: () => fail('It is opening already.'),
       ),
     ]);
-    await tester.tap(find.text('Sales'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Sales')));
     await _tapEnds(tester, find.byType(CatchLinkRow));
   });
 

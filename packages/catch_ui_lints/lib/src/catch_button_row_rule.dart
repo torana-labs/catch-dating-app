@@ -65,8 +65,12 @@ class _Visitor extends SimpleAstVisitor<void> {
       'Row' || 'Wrap' => _isFlutter(node),
       'CatchStack' =>
         _isCatchUi(node) &&
-            _argument(node, 'direction')?.toSource() ==
-                'CatchStackDirection.row',
+            (const {
+                  'rail',
+                  'gridLine',
+                }.contains(node.constructorName.name?.name) ||
+                _argument(node, 'direction')?.toSource() ==
+                    'CatchStackDirection.row'),
       _ => false,
     };
     final children = _argument(node, 'children');

@@ -426,7 +426,6 @@ expect_probe exact catch_no_raw_material_control 2
 probe_path="$probe_root/lib/hosts/presentation/error_recovery_lint_probe.dart"
 stage_probe "canonical error recovery rejects empty actions" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -435,9 +434,7 @@ final emptyRecovery = CatchErrorState(title: 'Error', message: 'Try again', acti
 final nullRecovery = CatchErrorState(title: 'Error', message: 'Try again', onRetry: null);
 final explicitFullScreen = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.fullScreen);
 final inline = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.inline);
-final compact = CatchErrorState(title: 'Error', message: 'Try again', mode: ui.CatchErrorStateMode.compact);
 final localizedInline = CatchLocalizedErrorState(Exception('Error'), mode: CatchErrorStateMode.inline);
-final localizedCompact = CatchLocalizedErrorState(Exception('Error'), mode: ui.CatchErrorStateMode.compact);
 void recover() {}
 final retry = CatchErrorState(title: 'Error', message: 'Try again', onRetry: recover, retryLabel: 'Retry');
 final exit = CatchErrorState(title: 'Error', message: 'Try again', actions: [CatchButton.text(label: 'Back', onPressed: recover)]);

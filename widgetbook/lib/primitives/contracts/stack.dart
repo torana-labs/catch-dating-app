@@ -85,13 +85,9 @@ Widget catchStackContractStates(BuildContext context) {
             children: [
               CatchStack.rail(
                 side: CatchStackPlacement.start,
-                gap: CatchStackGap.g8,
                 children: [_Cell('rail'), _Cell('the page')],
               ),
-              CatchStack.rail(
-                gap: CatchStackGap.g8,
-                children: [_Cell('the page'), _Cell('rail')],
-              ),
+              CatchStack.rail(children: [_Cell('the page'), _Cell('rail')]),
             ],
           ),
         ),

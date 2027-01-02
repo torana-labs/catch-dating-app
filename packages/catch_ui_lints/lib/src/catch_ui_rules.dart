@@ -1682,7 +1682,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     return element?.enclosingElement?.name == 'CatchErrorStateMode' &&
         element?.library?.uri.toString() ==
             'package:catch_ui/src/components/catch_error_state_mode.dart' &&
-        const {'inline', 'compact'}.contains(element?.name);
+        element?.name == 'inline';
   }
 
   bool _namedArgumentSourceContains(
