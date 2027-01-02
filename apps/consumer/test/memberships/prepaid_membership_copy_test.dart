@@ -285,12 +285,15 @@ void main() {
       _expectNoSubscriptionWording();
     });
 
-    testWidgets('a renewal that did not finish says nothing was charged', (
+    testWidgets('a renewal that did not finish says not to pay again', (
       tester,
     ) async {
       await _pumpList(tester, _prepaid(), renewal: _renewal('expired'));
       expect(
-        find.text('Payment didn’t finish. Nothing was charged.'),
+        find.text(
+          'Payment didn’t finish. If money left your account, don’t pay '
+          'again. Your membership will renew, or you’ll get the money back.',
+        ),
         findsOneWidget,
       );
       _expectNoSubscriptionWording();

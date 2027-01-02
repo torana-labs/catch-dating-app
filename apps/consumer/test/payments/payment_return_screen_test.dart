@@ -258,6 +258,13 @@ void main() {
   ) async {
     await _pumpReturn(tester, payment: () async => _data(PaymentStatus.failed));
     expect(find.text('Payment not completed'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'didn’t finish this booking. If money left your account, don’t pay '
+        'again. You’ll get your place, or the money back.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('View payment history'), findsNothing);
     expect(find.text('Back to event'), findsOneWidget);
     expect(find.text(buildEvent().title), findsWidgets);

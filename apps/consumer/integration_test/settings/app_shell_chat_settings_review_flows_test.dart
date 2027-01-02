@@ -145,7 +145,7 @@ void main() {
     await tester.tap(_youRow('payments'));
     await pumpAppShellFrames(tester);
     expect(find.text('Payments and refunds'), findsOneWidget);
-    expect(find.text('No payments yet'), findsOneWidget);
+    expect(find.text('No payments to ${Brand.name} yet'), findsOneWidget);
   });
 
   testWidgets('the You tab opens review history', (tester) async {

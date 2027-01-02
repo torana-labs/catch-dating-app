@@ -178,6 +178,7 @@ function PlanSection(props: HostBillingController & {view: PlanView}) {
         {props.actionError ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
           {props.actionError === "changed" ? copy.plan.changed : copy.plan.actionFailed}
         </CatchText> : null}
+        <CatchText as="p" tone="secondary" variant="body-small">{copy.plan.closing}</CatchText>
       </CatchStack>}>
       <CatchIndexRow density="regular" title={copy.plan.ticketing} subtitle={ticketingBody}
         status={!toolsOnlyActive && plan.status !== "pendingPayment" ? copy.plan.current : undefined}

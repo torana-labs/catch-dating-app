@@ -57,6 +57,7 @@ it("shows the trial, Catch's prices and a bill to pay from its invoice", () => {
   expect(screen.getByText(/5% of your ticket sales after refunds, at most ₹10,000 per 30-day/u)).toBeTruthy();
   expect(screen.getByText(/₹5,000 per 30-day billing cycle, and no commission/u)).toBeTruthy();
   expect(screen.getByText(/not GST registered/u)).toBeTruthy();
+  expect(screen.getByText(/^If you close your organizer, a Tools-only plan won’t renew, and you still pay what you owe /u)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: "Pay ₹7,000"}));
   expect(props.openPayment).toHaveBeenCalledWith("https://rzp.io/i/abc");
   fireEvent.click(screen.getByRole("button", {name: copy.plan.buy}));

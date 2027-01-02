@@ -5027,14 +5027,14 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenTitleNoPaymentsYet": "No payments yet",
+  "paymentsPaymentHistoryScreenTitleNoPaymentsYet": "No payments to Outmore yet",
   "@paymentsPaymentHistoryScreenTitleNoPaymentsYet": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": "What you pay for bookings, and any refunds, show up here.",
+  "paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": "Bookings paid to Outmore, and their refunds, show up here. Payments made straight to an organizer don’t.",
   "@paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (message).",
     "x-audience": "consumer",
@@ -8009,6 +8009,16 @@
   "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} didn’t finish this booking. If you were charged, you’ll see it in your payment history while support sorts it out.",
   "@paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
+    "placeholders": {
+      "providerLabel": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "payments.presentation.payment_confirmation_screen"
+  },
+  "paymentsPaymentConfirmationScreenMessageOrganizerPaymentUnfinished": "{providerLabel} didn’t finish this booking. If money left your account, don’t pay again. You’ll get your place, or the money back.",
+  "@paymentsPaymentConfirmationScreenMessageOrganizerPaymentUnfinished": {
+    "description": "An online booking payment made straight to an organizer did not finish. The payment history does not list it.",
     "placeholders": {
       "providerLabel": {}
     },
@@ -12132,11 +12142,11 @@
   "@paymentsHistoryBack": {"description": "Payments and refunds back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundOnItsWay": "{amount} refund on its way",
   "@paymentsHistoryRefundOnItsWay": {"description": "Payments and refunds notice title while one cancellation refund is still being returned.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
-  "paymentsHistoryRefundOnItsWayBody": "Your {eventTitle} booking was canceled. The money goes back to the account you paid with, usually within a week.",
+  "paymentsHistoryRefundOnItsWayBody": "Your {eventTitle} booking was canceled. The money goes back to the account you paid with, normally within 5 to 7 business days.",
   "@paymentsHistoryRefundOnItsWayBody": {"description": "Payments and refunds notice body for one refund still on its way.", "placeholders": {"eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundsOnTheirWay": "{amount} in refunds on their way",
   "@paymentsHistoryRefundsOnTheirWay": {"description": "Payments and refunds notice title while several cancellation refunds are still being returned.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
-  "paymentsHistoryRefundsOnTheirWayBody": "Each goes back to the account you paid with, usually within a week.",
+  "paymentsHistoryRefundsOnTheirWayBody": "Each goes back to the account you paid with, normally within 5 to 7 business days.",
   "@paymentsHistoryRefundsOnTheirWayBody": {"description": "Payments and refunds notice body for several refunds still on their way.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundPolicyNote": "Each organizer sets how late you can cancel for a refund. You see it before you pay.",
   "@paymentsHistoryRefundPolicyNote": {"description": "Payments and refunds note under the payments about cancellation refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
@@ -14527,7 +14537,7 @@
   "@hostEventLiveLocationTitle": {"description": "Host live position toggle title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_live_location_control"},
   "hostEventLiveLocationBody": "Late guests can see where this phone is and find your group.",
   "@hostEventLiveLocationBody": {"description": "Host live position toggle guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_live_location_control"},
-  "hostEventLiveLocationPrivacy": "Off until you turn it on. It works only while Outmore is open on your screen.",
+  "hostEventLiveLocationPrivacy": "Off until you turn it on. It works only while this page is open.",
   "@hostEventLiveLocationPrivacy": {"description": "Host live position privacy guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_live_location_control"},
   "hostEventLiveLocationActive": "Live now. Leaving the app or switching this off removes your position.",
   "@hostEventLiveLocationActive": {"description": "Host live position active status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_live_location_control"},
@@ -18767,7 +18777,7 @@
   "@youPaymentsTitle": {"description": "You tab row to payments and refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPaymentsLastPaid": "Last paid {amount} on {date}",
   "@youPaymentsLastPaid": {"description": "You tab payments row subtitle: the latest payment's amount and date.", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youPaymentsNone": "No payments yet",
+  "youPaymentsNone": "No payments to Outmore yet",
   "@youPaymentsNone": {"description": "You tab payments row subtitle when the guest has paid for nothing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youHostTitle": "Host your own events",
   "@youHostTitle": {"description": "You tab spotlight row that opens the host app.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
@@ -20721,7 +20731,7 @@
   "@membershipsJoinReopen": {"description": "Reopen the hosted mandate page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"provider": {"type": "String", "example": "Khalti"}}},
   "membershipsJoinExpiredTitle": "Checkout didn’t finish",
   "@membershipsJoinExpiredTitle": {"description": "Banner when the checkout expired or failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsJoinExpiredBody": "Nothing was charged. Close this and try again.",
+  "membershipsJoinExpiredBody": "If money left your account, don’t pay again. Your membership will start, or you’ll get the money back.",
   "@membershipsJoinExpiredBody": {"description": "Banner body when the checkout expired or failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsJoinBillingTitle": "Billing",
   "@membershipsJoinBillingTitle": {"description": "Billing interval row in the plan sheet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
@@ -20749,7 +20759,7 @@
   "@membershipsRenewCheckStatus": {"description": "Refresh a prepaid payment's status after paying on the provider's page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsRenewReopen": "Open {provider} again",
   "@membershipsRenewReopen": {"description": "Reopen the provider's payment page. provider is a payment provider's name or membershipsPaymentPageFallback.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"provider": {"type": "String"}}},
-  "membershipsRenewUnfinished": "Payment didn’t finish. Nothing was charged.",
+  "membershipsRenewUnfinished": "Payment didn’t finish. If money left your account, don’t pay again. Your membership will renew, or you’ll get the money back.",
   "@membershipsRenewUnfinished": {"description": "Notice when a prepaid renewal payment expired or failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailPrepaidDueTitle": "Your paid period ended",
   "@membershipsDetailPrepaidDueTitle": {"description": "Notice title when a prepaid membership's paid period has ended.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
@@ -20812,7 +20822,9 @@
   "membershipsConfirmPauseTitle": "Pause membership?",
   "@membershipsConfirmPauseTitle": {"description": "Confirm pause.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsConfirmPauseBody": "You won’t be charged while {planName} is paused, and member prices and early access stop until you resume.",
-  "@membershipsConfirmPauseBody": {"description": "Confirm pause.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"planName": {"type": "String"}}},
+  "@membershipsConfirmPauseBody": {"description": "Confirm pausing a membership that renews by itself.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"planName": {"type": "String"}}},
+  "membershipsConfirmPausePrepaidBody": "You won’t be charged while {planName} is paused. You keep member prices and early access until {date}. Then they stop until you resume.",
+  "@membershipsConfirmPausePrepaidBody": {"description": "Confirm pausing a membership paid one period at a time. date is the day the paid period ends.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"planName": {"type": "String"}, "date": {"type": "String"}}},
   "membershipsConfirmCancelTitle": "Cancel membership?",
   "@membershipsConfirmCancelTitle": {"description": "Confirm cancel.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsConfirmCancelBody": "{planName} stays active until the end of this period. You won’t be charged again.",
@@ -20829,7 +20841,7 @@
   "@hostMembershipsProgramTestMode": {"description": "Program badge in Razorpay test mode.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsProgramLive": "Live",
   "@hostMembershipsProgramLive": {"description": "Program badge in live mode.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
-  "hostMembershipsIntroBody": "Memberships renew automatically. Outmore takes care of member prices, early access and members-only events; any other perks are yours to give. Each renewal goes to your {providerLabel} account, minus Outmore’s fee.",
+  "hostMembershipsIntroBody": "Memberships renew automatically. Outmore takes care of member prices, early access and members-only events; any other perks are yours to give. Each renewal goes to your {providerLabel} account in full. Outmore’s fee comes on your bill.",
   "@hostMembershipsIntroBody": {"description": "Host memberships intro body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships", "placeholders": {"providerLabel": {"type": "String", "example": "Khalti"}}},
   "hostMembershipsPayoutTitle": "Payouts",
   "@hostMembershipsPayoutTitle": {"description": "Route payout account readiness row.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},

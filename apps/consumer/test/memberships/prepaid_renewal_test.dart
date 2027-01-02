@@ -411,6 +411,48 @@ void main() {
       expect(find.byKey(_checkKey), findsNothing);
     });
 
+    testWidgets('pausing says until when the paid period lasts', (
+      tester,
+    ) async {
+      await pumpBody(tester, prepare: () => _checkout('open'));
+      await tester.tap(
+        find.byKey(const ValueKey('host-membership-pause-$testMembershipId')),
+      );
+      await pumpFeatureUi(tester);
+      final until = EventFormatters.longDate(
+        DateTime.now().add(const Duration(days: 1)),
+      );
+      expect(
+        find.textContaining(
+          'is paused. You keep member prices and early access until $until. '
+          'Then they stop until you resume.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('pausing one that renews by itself stops it at once', (
+      tester,
+    ) async {
+      await pumpBody(
+        tester,
+        prepare: () => _checkout('open'),
+        another: membershipMap(),
+      );
+      final pause = find.byKey(
+        const ValueKey('host-membership-pause-$_anotherId'),
+      );
+      await tester.ensureVisible(pause);
+      await tester.tap(pause);
+      await pumpFeatureUi(tester);
+      expect(
+        find.textContaining(
+          'is paused, and member prices and early access stop until you resume.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a server refusal shows an error and opens nothing', (
       tester,
     ) async {

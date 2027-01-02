@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_controller.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_view_model.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/memberships/host_membership_copy.dart';
 import 'package:catch_pages/memberships/host_membership_join_controller.dart';
@@ -280,7 +281,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
             ? l10n.membershipsConfirmPauseTitle
             : l10n.membershipsConfirmCancelTitle,
         message: action == HostMembershipAction.pause
-            ? l10n.membershipsConfirmPauseBody(planName: membership.planName)
+            ? _pauseBody(l10n, membership)
             : l10n.membershipsConfirmCancelBody(planName: membership.planName),
         confirmLabel: action == HostMembershipAction.pause
             ? l10n.membershipsActionPause
@@ -290,6 +291,18 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
       return confirmed == true;
     }
     return true;
+  }
+
+  /// A period already paid for runs out before the pause starts.
+  String _pauseBody(AppLocalizations l10n, HostMembership membership) {
+    final paidUntil = membership.currentPeriodEnd;
+    return membership.billing == HostMembershipBilling.prepaid &&
+            paidUntil != null
+        ? l10n.membershipsConfirmPausePrepaidBody(
+            planName: membership.planName,
+            date: EventFormatters.longDate(paidUntil),
+          )
+        : l10n.membershipsConfirmPauseBody(planName: membership.planName);
   }
 }
 

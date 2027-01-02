@@ -7,6 +7,7 @@ import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
@@ -199,7 +200,7 @@ void main() {
     await pumpYou(tester);
 
     expect(find.text('Nothing booked yet'), findsOneWidget);
-    expect(find.text('No payments yet'), findsOneWidget);
+    expect(find.text('No payments to ${Brand.name} yet'), findsOneWidget);
   });
 
   for (final (destination, route) in [
@@ -381,14 +382,16 @@ void main() {
     expect(youLastPayment(const []), isNull);
   });
 
-  testWidgets('a refunded payment is not "No payments yet"', (tester) async {
+  testWidgets('a refunded payment is not "No payments to ${Brand.name} yet"', (
+    tester,
+  ) async {
     await pumpYou(
       tester,
       payments: [
         payment('a', 99800, DateTime(2026, 10, 27), PaymentStatus.refunded),
       ],
     );
-    expect(find.text('No payments yet'), findsNothing);
+    expect(find.text('No payments to ${Brand.name} yet'), findsNothing);
     expect(find.textContaining('Last paid'), findsNothing);
   });
 

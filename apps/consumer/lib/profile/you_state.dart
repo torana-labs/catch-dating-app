@@ -56,7 +56,7 @@ class YouState {
   /// The most recent payment that went through, or null.
   final Payment? lastPayment;
 
-  /// The payments were read and there are none, so "No payments yet" is not
+  /// The payments were read and there are none, so "no payments" is not
   /// said while they load or to someone who was refunded.
   final bool noPayments;
 

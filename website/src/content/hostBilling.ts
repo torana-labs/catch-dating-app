@@ -58,6 +58,7 @@ export const hostBillingCopy = {
     pay: "Pay {amount}",
     cancel: "Cancel tools only",
     cancelPending: "Cancel this purchase",
+    closing: `If you close your organizer, a Tools-only plan won’t renew, and you still pay what you owe ${brand.name}.`,
     working: "Updating your plan…",
     changed: "Your plan changed. We loaded the latest.",
     actionFailed: "Your plan could not be updated. Try again.",

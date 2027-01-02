@@ -240,9 +240,13 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
         : cancelled
         ? l10n.paymentsCancellationCheckoutMessage
         : failed
-        ? l10n.paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete(
-            providerLabel: providerLabel,
-          )
+        ? onViewPaymentHistory == null
+              ? l10n.paymentsPaymentConfirmationScreenMessageOrganizerPaymentUnfinished(
+                  providerLabel: providerLabel,
+                )
+              : l10n.paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete(
+                  providerLabel: providerLabel,
+                )
         : l10n.paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel(
             providerLabel: providerLabel,
             providerLabel2: providerLabel,
