@@ -115,7 +115,7 @@ void main() {
       );
       // Every row opens its form, so each keeps its chevron beside the badge.
       final opens = [
-        for (final row in find.byType(CatchIndexRow).evaluate())
+        for (final row in find.byType(CatchLinkRow).evaluate())
           find
               .descendant(
                 of: find.byWidget(row.widget),

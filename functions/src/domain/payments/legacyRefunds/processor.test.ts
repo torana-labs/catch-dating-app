@@ -181,7 +181,7 @@ test("a no-refund guest cancellation can later gain a full host refund",
 test("changed payment authority blocks provider work", async () => {
   const h = setup();
   h.store.put(h.path, {...h.payment(), currency: "USD"});
-  await assert.rejects(h.run(), /reconciliation/);
+  await assert.rejects(h.run(), /This payment can’t be refunded here/u);
   assert.equal(h.refundCalls.length, 0);
 });
 

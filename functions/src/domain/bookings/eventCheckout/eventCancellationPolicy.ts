@@ -23,7 +23,8 @@ export function eventCancellationPolicy(event: EventDocument):
   const policyId = !configured || configured === "notApplicable" ?
     "standard" : configured;
   if (!["flexible", "standard", "strict"].includes(policyId)) {
-    throw new HttpsError("failed-precondition", "Invalid cancellation policy.");
+    throw new HttpsError("failed-precondition",
+      "This event’s cancellation terms couldn’t be read. Contact support.");
   }
   return {refundDeadlineMillis: fullRefundDeadlineMillis(policyId,
     eventStartsAtMillis), eventStartsAtMillis};

@@ -353,19 +353,22 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           CatchText(
             active
                 ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
+                : hold.status == CrossPathsPairHoldStatus.confirmed
+                ? context.l10n.crossPathsPairInventoryStatusBooked
                 : context.l10n.crossPathsPairInventoryStatusNoLongerHeld,
             variant: CatchTextVariant.titleBar,
             tone: CatchTextTone.primary,
           ),
-          CatchText(
-            active
-                ? context.l10n.crossPathsPairInventoryHoldCountdown(
-                    minutes: minutes,
-                  )
-                : context.l10n.crossPathsPairInventoryHoldEndedBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+          if (hold.status != CrossPathsPairHoldStatus.confirmed)
+            CatchText(
+              active
+                  ? context.l10n.crossPathsPairInventoryHoldCountdown(
+                      minutes: minutes,
+                    )
+                  : context.l10n.crossPathsPairInventoryHoldEndedBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
               viewerStatus: _bookingStatusLabel(

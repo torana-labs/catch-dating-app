@@ -1022,6 +1022,29 @@ void main() {
       );
     });
 
+    test('says nothing about ratings and groups nobody counted', () {
+      final ids = coach
+          .analyze(
+            playbook: EventSuccessPlaybookLibrary.socialRun,
+            scorecard: const EventSuccessScorecard(
+              bookedCount: 20,
+              checkedInCount: 20,
+              attendeesWhoMetTwoPlusPeople: 0,
+              mutualMatchCount: 0,
+              chatStartedCount: 0,
+              safetyIncidentCount: 0,
+              averageWelcomeRating: 0,
+              averageStructureRating: 0,
+            ),
+          )
+          .recommendations
+          .map((recommendation) => recommendation.id);
+
+      expect(ids, isNot(contains('refresh_assignment_coverage')));
+      expect(ids, isNot(contains('improve_host_welcome')));
+      expect(ids, isNot(contains('right_size_structure')));
+    });
+
     test('recognizes strong loops as strengths', () {
       final brief = coach.analyze(
         playbook: EventSuccessPlaybookLibrary.socialRun,
@@ -1031,21 +1054,24 @@ void main() {
       expect(
         brief.strengths,
         contains(
-          'Arrival data is reliable enough for after-event picks and reports.',
+          'Most guests were checked in, so you can rely on this report.',
         ),
       );
-      expect(brief.strengths, contains('Most attendees met multiple people.'));
       expect(
         brief.strengths,
-        contains('Mutual picks are converting into chat starts.'),
+        contains('Most guests met at least two new people.'),
       );
       expect(
         brief.strengths,
-        contains('Assignments reached most active attendees.'),
+        contains('Most people who picked each other started to chat.'),
       );
       expect(
         brief.strengths,
-        contains('Feedback response is strong enough to trust the report.'),
+        contains('Most guests had a group or a partner.'),
+      );
+      expect(
+        brief.strengths,
+        contains('Enough guests gave feedback to trust this report.'),
       );
     });
   });

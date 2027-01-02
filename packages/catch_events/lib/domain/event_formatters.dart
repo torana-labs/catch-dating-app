@@ -29,7 +29,7 @@ class EventFormatters {
     final value = distanceKm == distanceKm.roundToDouble()
         ? '${distanceKm.round()}'
         : distanceKm.toStringAsFixed(1);
-    return includeUnit ? '${value}km' : value;
+    return includeUnit ? '$value km' : value;
   }
 
   static String priceInPaise(

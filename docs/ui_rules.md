@@ -150,6 +150,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   `moment` (welcome, done, published).
 - A tab root has nothing at its start. A pushed screen starts with back; a
   covering one with close.
+- Only a message that stands where no page is has no bar: the app still
+  starting, or a link that leads nowhere. It says itself where to go on.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
@@ -251,8 +253,8 @@ together), `bar20`, `styles`; the raw text style lints.
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
-  and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
-  it, so a screen never asks for it. What already has a shape stays as it is:
+  and a row on its own is its own box. `CatchSection` and the rows
+  draw it, so a screen never asks for it. What already has a shape stays as it is:
   a spotlight, a map, a notice, a field, a choice.
 - Text under a section heading is boxed too, so headings always line up with
   what is below them.
@@ -291,7 +293,7 @@ start, its text, and exactly one end:
   come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
-In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
+Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
@@ -333,18 +335,18 @@ question, not a new mix.
 - A list that has more ends in one row that brings it, inside the list's box:
   `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
   loading and a failure to load show. Never a button under the list.
-- One list, one row kind and one density. A list does not mix a tall,
+- One list, one row kind. A list does not mix a tall,
   featured form of a row with a compact one.
 - The chosen row of a list beside its detail is a nested tile, 4 in from the
   sides of its box, so the box keeps its corners.
-- A time stands beside the title, and everything under it runs the full width.
+- The time of a plan step has a column of its own before the dot; at large text
+  it stands over the title.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
   it. A link that opens the whole list on another page goes beside the heading.
 
-Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
-the `catch_index_row_keeps_its_date_tile` lint;
+Check: the kit exports only these rows, so another mix does not compile;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -472,6 +474,8 @@ Filter go, by eye.
   one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
+- On one line. Once the phone's text is set above 1.3 times its size, a badge
+  may take a second line, so no word is cut. The kit does this by itself.
 
 Check: audit `badgeH`, `outline`, `badgeSentence`.
 
@@ -516,6 +520,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   notice above the button. One field: the line under it. The whole app, such as
   being offline: the last line of the top bar (R3). It is said once: while a
   failed read shows on the screen, the line doesn't repeat it.
+- While the phone is offline, `CatchErrorState` and `CatchLocalizedErrorBanner`
+  say so by themselves: "Check your internet and try again". A failure whose cause
+  is known, such as a refusal, passes its own `icon` and keeps its words.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button

@@ -823,7 +823,7 @@ function requireRuntimeAttendee(
   if (!snap.exists) {
     throw new HttpsError(
       "failed-precondition",
-      "This event runtime attendee is no longer active."
+      "You’re no longer checked in to this event. Ask the host for help."
     );
   }
   const attendee = requireDoc<EventAttendeeDocument>(
@@ -837,7 +837,7 @@ function requireRuntimeAttendee(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "This event runtime attendee is no longer active."
+      "You’re no longer checked in to this event. Ask the host for help."
     );
   }
   return attendee;
@@ -910,7 +910,7 @@ function requireFirstHelloVenueRedemption(
   if (!snapshot.exists) {
     throw new HttpsError(
       "failed-precondition",
-      "First Hello has no valid venue-presence proof. Scan the live Host QR."
+      "Scan the host’s QR code to check in."
     );
   }
   const redemption = snapshot.data() as {
@@ -929,7 +929,7 @@ function requireFirstHelloVenueRedemption(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "This First Hello venue-presence proof is no longer valid."
+      "That QR code has expired. Scan the host’s QR code again."
     );
   }
 }

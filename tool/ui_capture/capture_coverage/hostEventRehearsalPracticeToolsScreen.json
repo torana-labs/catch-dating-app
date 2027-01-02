@@ -19,7 +19,8 @@
     "host_rehearsal_team_sheet",
     "host_rehearsal_practice_steps",
     "host_rehearsal_setup_sheet",
-    "host_rehearsal_late_guest_sheet"
+    "host_rehearsal_late_guest_sheet",
+    "host_rehearsal_late_guest_sheet_automatic"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its loading state. Practice tools on the rehearsal's made-up guests and virtual clock. No error capture: the page keeps its spinner when the rehearsal cannot be read. No empty state: practice always has tools."
 }

@@ -113,6 +113,7 @@ export async function createStripeHostOnboardingLinkHandler(
   const account = previous?.accountId ?
     await stripe.retrieveConnectedAccount(previous.accountId) :
     await stripe.createConnectedAccount({
+      organizerId,
       contactEmail: user.email,
       displayName: publicDisplayName(user),
       country: payload.country ?? "US",

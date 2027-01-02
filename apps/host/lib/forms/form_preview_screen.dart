@@ -1,8 +1,7 @@
 import 'package:catch_host_app/forms/form_preview_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -38,15 +37,11 @@ class HostFormPreviewScreen extends ConsumerWidget {
         body: HostFormPreviewBody(
           data: definition != null
               ? CatchData.ready(definition)
-              : value.hasError
-              ? catchDataFailed(
+              : hostFormUnread(
                   context,
-                  value.error!,
-                  failed: l10n.hostFormLoadFailed,
-                  errorContext: AppErrorContext.forms,
+                  value,
                   onRetry: ref.read(provider.notifier).reload,
-                )
-              : const CatchData.loading(),
+                ),
         ),
       ),
     );

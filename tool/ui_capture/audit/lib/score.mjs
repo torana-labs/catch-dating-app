@@ -37,16 +37,20 @@ export const CHECKS = [
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
 
-/** Indexes a measurement once: pieces by id and their children. */
+/**
+ * Indexes a measurement once: what someone can see, the pieces by id and their
+ * children. What nothing paints, such as a copy that only keeps room free, is
+ * left out.
+ */
 export function indexMeasurement(m) {
-  const byId = new Map();
+  const seen = list => (list ?? []).filter(x => !x.hid);
+  const pieces = seen(m.pieces);
   const kids = new Map();
-  for (const p of m.pieces ?? []) {
-    byId.set(p.i, p);
+  for (const p of pieces) {
     if (!kids.has(p.p)) kids.set(p.p, []);
     kids.get(p.p).push(p);
   }
-  return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
+  return {...m, texts: seen(m.texts), boxes: seen(m.boxes), pieces, byId: new Map(pieces.map(p => [p.i, p])), kids};
 }
 
 /** The layer the app draws its messages in. It also wraps every page. */
@@ -145,7 +149,7 @@ const f = (check, fields) => ({check, ...fields});
  * Every check on one measurement of `app`. `copy` is the app's own wording,
  * from loadCopy(). Returns {findings, stats}.
  */
-export function scoreMeasurement(measurement, rules, {app = "host", copy = new Set()} = {}) {
+export function scoreMeasurement(measurement, rules, {id, app = "host", copy = new Set()} = {}) {
   const all = measurement.byId ? measurement : indexMeasurement(measurement);
   // While a page loads, its sample words and colors are drawn as gray bars.
   const read = list => list.filter(x => !isPlaceholder(all, x.o, rules));
@@ -246,7 +250,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   const prim = rules.primary;
   const blocks = new Map();
   for (const p of d.pieces) {
-    if (p.n === prim.piece && p.variant === prim.variant && p.r && p.r[3] > 0) {
+    if (p.n === prim.piece && p.variant === prim.variant && p.r && p.r[3] > 0 && !isPlaceholder(d, p.p, rules)) {
       let blk = -1;
       for (const a of chain(d, p.p)) {
         if (prim.blocks.includes(a.n)) {
@@ -303,13 +307,13 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
   }
 
-  // Rule 4: every page has a top bar.
+  // Rule 4: every page has a top bar, but for the messages the rule names.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
   const drawn = n => d.pieces.some(p => p.n === n && p.r && p.r[3] > 0);
   const bar = tb.length ? (tb[0].variant ?? null) : !drawn(hd.page) && drawn(hd.sheetTitle) ? "sheet" : "none";
   stats.bar = bar;
-  if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
+  if (bar === "none" && !(id in hd.expected)) out.header.push(f("header", {piece: "none", label: "none"}));
 
   // In the apps the rule names, the brand font only where the rules allow: on a screen whose top bar kind
   // is listed, or inside a listed piece (a preview of what guests see).
@@ -329,10 +333,14 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 9: page edge and section gaps.
   const se = rules.sections;
   const secs = d.pieces.filter(p => p.n === se.piece && p.r && p.r[3] > 0 && p.r[2] > W * se.minWidthShare);
-  const xs = counter(secs.map(p => p.r[0]));
-  stats.edge = mostCommon(xs);
-  for (const [x, n] of xs) {
-    if (x !== se.pageEdge) out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
+  stats.edge = mostCommon(counter(secs.map(p => p.r[0])));
+  // In a box a section starts on the box's inner edge.
+  const inBox = p => {
+    const box = chain(d, p.p).find(q => q.n === se.box && q.r);
+    return Boolean(box) && p.r[0] === box.r[0] + se.boxPadding;
+  };
+  for (const [x, n] of counter(secs.filter(p => p.r[0] !== se.pageEdge && !inBox(p)).map(p => p.r[0]))) {
+    out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
   }
   const byParent = new Map();
   for (const p of secs) {
@@ -343,7 +351,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // A page also has parts that are no section, such as a photo, a line of text
   // or a button. The space is then measured to that part.
   const shown = [
-    ...all.texts.filter(t => !t.hid),
+    ...all.texts,
     ...all.boxes.filter(painted),
     ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i})),
   ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));

@@ -38,6 +38,43 @@ void main() {
     );
   });
 
+  testWidgets('the line runs 3 px clear of both markers, past the times', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        CatchTimelineList(
+          steps: [
+            for (final time in const ['7:30', '8:15', '10:00'])
+              CatchSectionStep(
+                time: time,
+                title: 'Round at $time',
+                subtitle: 'Everyone moves one table on',
+                status: CatchSectionStepStatus.next,
+              ),
+          ],
+        ),
+      ),
+    );
+    final markers = [
+      for (final marker in find.byType(CatchMarker).evaluate())
+        tester.getRect(find.byElementPredicate((other) => other == marker)),
+    ];
+    final lines = [
+      for (final line
+          in find
+              .byKey(const ValueKey('catch-index-row-timeline-line'))
+              .evaluate())
+        tester.getRect(find.byElementPredicate((other) => other == line)),
+    ];
+    expect(lines, hasLength(2));
+    for (final (index, line) in lines.indexed) {
+      expect(line.center.dx, closeTo(markers[index].center.dx, 0.5));
+      expect(line.top, closeTo(markers[index].bottom + 3, 0.5));
+      expect(line.bottom, closeTo(markers[index + 1].top - 3, 0.5));
+    }
+  });
+
   testWidgets('a screen reader hears where each step stands', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_app(const CatchTimelineList(steps: _steps)));

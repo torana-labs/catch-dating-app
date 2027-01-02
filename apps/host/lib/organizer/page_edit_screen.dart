@@ -215,10 +215,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
               dock: shown == null
                   ? null
                   : CatchDock(
-                      // "It may have been saved" is over once it was.
-                      header:
-                          failure != null &&
-                              (dirty || !isUnconfirmedWrite(failure))
+                      // Without a change left there is nothing to try again.
+                      header: failure != null && dirty
                           ? CatchLocalizedErrorBanner(
                               failure,
                               context: AppErrorContext.organizer,
@@ -233,11 +231,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                       ),
                       secondary: CatchDockAction(
                         label: l10n.hostOrganizerPageDiscard,
-                        onPressed: dirty
-                            ? () {
-                                if (!saving) _discard();
-                              }
-                            : null,
+                        onPressed: dirty ? _discard : null,
                       ),
                     ),
             ),
