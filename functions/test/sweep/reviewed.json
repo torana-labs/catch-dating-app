@@ -366,7 +366,7 @@
       "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
     },
     {
-      "why": "Event not found",
+      "why": "We couldn't find that event",
       "only": [
         "onEventSuccessPlanLiveControlUpdated"
       ],
