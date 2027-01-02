@@ -39,11 +39,6 @@ void main() {
                 icon: CatchIcons.map,
                 onPressed: _noop,
               ),
-              CatchButton.floating(
-                label: 'Map',
-                icon: CatchIcons.map,
-                onPressed: _noop,
-              ),
             ],
           ),
         ),
