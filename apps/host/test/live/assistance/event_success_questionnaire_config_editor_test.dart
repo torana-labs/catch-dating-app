@@ -116,7 +116,7 @@ Future<void> _pumpEditor(
 }
 
 void _invokeChoice(WidgetTester tester, String label) {
-  tester.widgetList<CatchChoiceTile>(_choice(label)).last.onTap!();
+  tester.widgetList<CatchChoiceRow>(_choice(label)).last.onTap!();
 }
 
 Future<void> _openQuestionSetField(WidgetTester tester) async {
@@ -154,7 +154,7 @@ Finder _field(String title) => find.byWidgetPredicate(
 Finder _choice(String label, {bool? selected}) {
   return find.byWidgetPredicate(
     (widget) =>
-        widget is CatchChoiceTile &&
+        widget is CatchChoiceRow &&
         widget.title == label &&
         (selected == null || widget.selected == selected),
   );

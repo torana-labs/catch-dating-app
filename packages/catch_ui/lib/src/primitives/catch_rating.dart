@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +51,11 @@ class CatchRating extends StatelessWidget {
   /// leading edge under a title.
   final MainAxisAlignment alignment;
 
+  void _choose(int stars) {
+    if (stars != value) catchSelectionHaptic();
+    onChanged(stars);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -71,7 +77,7 @@ class CatchRating extends StatelessWidget {
               child: CatchSurface(
                 key: optionKeyBuilder?.call(i + 1),
                 block: CatchSurfaceBlock.plain,
-                onPress: enabled ? () => onChanged(i + 1) : null,
+                onPress: enabled ? () => _choose(i + 1) : null,
                 semanticLabel: optionLabelBuilder(i + 1),
                 child: Padding(
                   padding: CatchInsets.inlineHorizontalTight,

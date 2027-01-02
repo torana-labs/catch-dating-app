@@ -77,8 +77,8 @@
       {
         "name": "message",
         "type": "string",
-        "required": true,
-        "dartType": "String",
+        "required": false,
+        "dartType": "String?",
         "tsType": "string"
       },
       {
@@ -171,11 +171,9 @@
     ],
     "dartRoles": [
       "CatchErrorStateMode",
+      "CatchStateLayout",
       "CatchIconTile.error",
       "CatchButton",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.cardTitle",
-      "CatchTextStyles.bodyInput",
       "CatchFrameworkErrorState",
       "appErrorDescriptor"
     ],

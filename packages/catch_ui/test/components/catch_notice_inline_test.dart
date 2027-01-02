@@ -12,6 +12,7 @@ void main() {
     Widget notice, {
     CatchThemeMode theme = CatchThemeMode.day,
     double textScale = 1,
+    bool measured = true,
   }) async {
     tester.view.physicalSize = const Size(320, 1200);
     tester.view.devicePixelRatio = 1;
@@ -30,7 +31,7 @@ void main() {
             theme: theme,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: IntrinsicHeight(child: notice),
+              child: measured ? IntrinsicHeight(child: notice) : notice,
             ),
           ),
         ),
@@ -98,7 +99,7 @@ void main() {
           body: 'No car is there yet.',
           actions: [
             CatchNoticeAction(label: 'Call them', onPressed: () {}),
-            CatchNoticeAction(label: 'Tell the planner', onPressed: () {}),
+            CatchNoticeAction(label: 'Tell them', onPressed: () {}),
           ],
         ),
         theme: theme,
@@ -116,6 +117,67 @@ void main() {
         find.byType(CatchButton),
       )) {
         expect(button.size.height, greaterThanOrEqualTo(44));
+      }
+    });
+  }
+
+  for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
+    testWidgets('a neutral message shows on what it sits on, ${theme.name}', (
+      tester,
+    ) async {
+      final notice = CatchNotice.inline(
+        tone: CatchNoticeTone.neutral,
+        body: 'Practice payments are free.',
+        actions: [CatchNoticeAction(label: 'See them', onPressed: () {})],
+      );
+      final box = find.descendant(
+        of: find.byType(CatchNotice),
+        matching: find.byType(DecoratedBox),
+      );
+      await pump(tester, notice, theme: theme);
+      final tokens = CatchTokens.of(tester.element(find.byType(CatchNotice)));
+      expect(fill(tester, box.first), tokens.tile);
+      expect(fill(tester, face()), tokens.nested);
+
+      await pump(tester, CatchSurface(child: notice), theme: theme);
+      expect(fill(tester, box.first), tokens.nested);
+      expect(fill(tester, face()), tokens.tile);
+    });
+
+    testWidgets('a message that floats shows its icon circle, ${theme.name}', (
+      tester,
+    ) async {
+      for (final tone in CatchNoticeTone.values) {
+        await pump(
+          tester,
+          CatchNotice(
+            dismissLabel: 'Dismiss',
+            notice: CatchNoticeData(
+              id: tone.name,
+              title: 'Draft kept',
+              tone: tone,
+              actionLabel: 'Open',
+              onAction: () {},
+            ),
+          ),
+          theme: theme,
+          measured: false,
+        );
+        final tokens = CatchTokens.of(tester.element(find.byType(CatchNotice)));
+        final card = theme == CatchThemeMode.night
+            ? tokens.tile
+            : tokens.ground;
+        final boxes = find.descendant(
+          of: find.byType(CatchNotice),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(fill(tester, boxes.at(0)), card);
+        final circle = find.ancestor(
+          of: find.byIcon(tone.icon),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(fill(tester, circle.first), isNot(card), reason: tone.name);
+        expect(fill(tester, face()), isNot(card), reason: tone.name);
       }
     });
   }

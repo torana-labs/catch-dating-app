@@ -10,6 +10,8 @@ import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -89,6 +91,25 @@ void main() {
     expect(barName, findsNothing);
   });
 
+  testWidgets('your own profile opens editing, and cannot be blocked', (
+    tester,
+  ) async {
+    var edits = 0;
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream.value(buildPublicProfile(name: 'Riya')),
+      viewerUid: 'runner-1',
+      onEditOwn: () => edits++,
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Profile preview'), findsOneWidget);
+    expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
+    expect(find.text('Report'), findsNothing);
+    await tester.tap(find.text('Edit'));
+    expect(edits, 1);
+  });
+
   testWidgets(
     'PublicProfileScreen shows branded empty state when unavailable',
     (tester) async {
@@ -99,10 +120,25 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text('This profile isn’t here'), findsOneWidget);
-      expect(find.text('It’s no longer on ${Brand.name}.'), findsOneWidget);
+      expect(
+        find.text('This profile is no longer on ${Brand.name}'),
+        findsOneWidget,
+      );
     },
   );
+
+  testWidgets('a profile that is gone leads back', (tester) async {
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream<PublicProfile?>.value(null),
+      includePreviousRoute: true,
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Go back'));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Previous route'), findsOneWidget);
+  });
 
   testWidgets('PublicProfileScreen shows branded error state on load failure', (
     tester,
@@ -169,7 +205,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Report Riya'), findsOneWidget);
-    expect(find.byType(CatchField), findsNWidgets(4));
+    expect(
+      find.byType(CatchMenuRow<PersonReportReason>),
+      findsNWidgets(PersonReportReason.values.length),
+    );
     expect(find.text('Harassment or abuse'), findsOneWidget);
   });
 
@@ -187,17 +226,21 @@ void main() {
 
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
+      await tester.ensureVisible(find.text('Fake or misleading profile'));
       await tester.tap(find.text('Fake or misleading profile'));
+      await pumpFeatureUi(tester);
+      expect(safetyRepository.reportCalls, isEmpty);
+      await tester.tap(find.byKey(PersonReportSheet.sendKey));
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.reportCalls, [
-        (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+        (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
       ]);
       expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
     },
   );
 
-  testWidgets('PublicProfileScreen surfaces report mutation failures', (
+  testWidgets('PublicProfileScreen keeps a report that fails in its sheet', (
     tester,
   ) async {
     final safetyRepository = _FakePublicProfileSafetyRepository(
@@ -213,11 +256,15 @@ void main() {
 
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
+    await tester.ensureVisible(find.text('Fake or misleading profile'));
     await tester.tap(find.text('Fake or misleading profile'));
+    await pumpFeatureUi(tester);
+    expect(safetyRepository.reportCalls, isEmpty);
+    await tester.tap(find.byKey(PersonReportSheet.sendKey));
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.reportCalls, [
-      (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+      (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
     ]);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.text('Report sent to ${Brand.name}.'), findsNothing);
@@ -279,8 +326,10 @@ Future<void> _pumpPublicProfile(
   PublicProfile? initialProfile,
   SafetyRepository? safetyRepository,
   bool includePreviousRoute = false,
+  String viewerUid = 'viewer-1',
+  VoidCallback? onEditOwn,
 }) async {
-  final viewer = buildUser(uid: 'viewer-1', name: 'Viewer');
+  final viewer = buildUser(uid: viewerUid, name: 'Viewer');
   final container = ProviderContainer(
     overrides: [
       watchUserProfileProvider.overrideWith((ref) => Stream.value(viewer)),
@@ -307,6 +356,7 @@ Future<void> _pumpPublicProfile(
             : PublicProfileScreen(
                 uid: 'runner-1',
                 initialProfile: initialProfile,
+                onEditOwn: onEditOwn,
               ),
         initialRoute: includePreviousRoute ? '/profile' : null,
         routes: includePreviousRoute

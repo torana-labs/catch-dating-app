@@ -68,9 +68,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     );
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramsHomeStatPrograms,
@@ -158,7 +156,7 @@ class HostProgramsHomeRow extends StatelessWidget {
       title: program.title,
       onTap: onTap,
       date: startsAt == null
-          ? null
+          ? CatchIndexRowDate.none(CatchIcons.date)
           : CatchIndexRowDate(
               day: '${startsAt.day}',
               date: AppTimeFormatters.shortMonth(startsAt),

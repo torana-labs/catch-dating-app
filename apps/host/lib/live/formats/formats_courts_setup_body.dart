@@ -152,18 +152,16 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsAimTitle,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final aim in HostFormatsCourtsAim.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('formats-setup-aim-${aim.name}'),
-                variant: CatchChoiceTileVariant.row,
                 title: switch (aim) {
                   HostFormatsCourtsAim.meetMany => l10n.hostFormatsAimMeetMany,
                   HostFormatsCourtsAim.closeGames =>
                     l10n.hostFormatsAimCloseGames,
                 },
-                subtitle: switch (aim) {
+                support: switch (aim) {
                   HostFormatsCourtsAim.meetMany =>
                     l10n.hostFormatsAimMeetManyNote,
                   HostFormatsCourtsAim.closeGames =>
@@ -206,24 +204,19 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 variant: CatchTextVariant.labelKicker,
               ),
               if (state.previewed)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
+                CatchMetricSection(
                   children: [
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsPreviewPartners,
                       value: '${state.newPartners}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsPreviewRounds,
                       value: '${state.roundsPlayed}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsStatRepeats,
                       value: '${state.repeatPartners}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                   ],
                 )

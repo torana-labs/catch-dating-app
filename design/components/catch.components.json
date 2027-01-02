@@ -41,8 +41,7 @@
         "feedback",
         "status",
         "error",
-        "actions",
-        "secondary-action"
+        "actions"
       ],
       "saveStates": [
         "idle",

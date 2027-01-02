@@ -82,6 +82,8 @@ export function laneSteps(workflow, {event = "merge_group", surface = "admin"} =
     // CI sets visual_report for its nightly only.
     "inputs.visual_report": event === "schedule",
     "inputs.skip_deployable_build": false,
+    // The captures belong to the website; the Admin lane has none.
+    "inputs.capture_result": "",
     "github.event_name": event,
     "github.workflow": "Admin Website",
     skippedSteps: new Set(),
@@ -125,8 +127,9 @@ Runs CI's Admin lane locally, reading its steps from ${workflowPath}.
 Every step runs even after a failure, so one run shows everything CI would.
 Logs are in build/admin-ci/.
 
-  --pr            What a pull request runs: leaves out the Storybook build.
-                  The default is what the merge queue runs.
+  --pr            A quicker pass that leaves out the Storybook build. Pull
+                  requests run none of this lane in CI. The default is what
+                  the merge queue runs.
   --nightly       What the CI nightly runs: adds the visual report.
   --only <text>   Only the steps whose name contains <text>.
   --list          Print the steps and stop.`);

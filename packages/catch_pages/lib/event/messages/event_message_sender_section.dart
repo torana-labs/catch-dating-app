@@ -22,8 +22,8 @@ class EventMessageSenderSection extends ConsumerWidget {
       EventSenderChannel.whatsapp => EventMessageChannel.whatsapp,
       EventSenderChannel.rcs => EventMessageChannel.rcs,
     };
-    void run(Future<Object?> Function() action) =>
-        runEventMessageAction(context, action);
+    // The controller keeps what went wrong, and the section shows it.
+    void run(Future<Object?> Function() action) => action().ignore();
     final Widget child;
     final String summary;
     var pending = false;
@@ -51,10 +51,7 @@ class EventMessageSenderSection extends ConsumerWidget {
         final selectedIndex = senderIds.indexOf(
           senderNavigation.selectedSenderId ?? '',
         );
-        void choose(String id) => runEventMessageAction(
-          context,
-          () => owner.choose(senderNavigation, id),
-        );
+        void choose(String id) => run(() => owner.choose(senderNavigation, id));
         final navigation = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -104,10 +101,7 @@ class EventMessageSenderSection extends ConsumerWidget {
                 label: l.eventMessagesMorePermissions,
                 variant: CatchButtonVariant.quiet,
                 onPressed: state.canNavigate
-                    ? () => runEventMessageAction(
-                        context,
-                        () => owner.loadMore(senderNavigation),
-                      )
+                    ? () => run(() => owner.loadMore(senderNavigation))
                     : null,
               ),
           ],

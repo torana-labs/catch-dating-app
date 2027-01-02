@@ -152,10 +152,134 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
             )) &&
         (!questionAction || targetQuestionId != null) &&
         (!sectionAction || targetSectionId != null);
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField<String>.select(
+              key: ValueKey('logic-source-$_sourceId'),
+              copy: copy,
+              title: l10n.hostFormRuleQuestion,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsQuestionId,
+              contractValueBuilder: (value) => value,
+              values: [for (final question in _questions) question.questionId],
+              value: _sourceId,
+              itemLabelBuilder: (value) =>
+                  _questions.firstWhere((q) => q.questionId == value).label,
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _sourceId = value;
+                  _expectedText = '';
+                  _expectedChoice = null;
+                });
+              },
+            ),
+            CatchField<HostFormLogicOperator>.select(
+              key: ValueKey('logic-operator-$operator-$_sourceId'),
+              copy: copy,
+              title: l10n.hostFormRuleOperator,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsOperator,
+              contractValueBuilder: (value) => value.name,
+              values: operators,
+              value: operator,
+              itemLabelBuilder: (value) =>
+                  hostFormLogicOperatorLabel(context, value),
+              onChanged: (value) {
+                if (value != null) setState(() => _operator = value);
+              },
+            ),
+            if (needsValue && choiceValues.isNotEmpty)
+              CatchField<String>.select(
+                key: ValueKey('logic-value-$_sourceId-$expectedChoice'),
+                copy: copy,
+                title: l10n.hostFormRuleValue,
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsExpectedValuesItems,
+                contractValueBuilder: (value) => value,
+                values: choiceValues,
+                value: expectedChoice!,
+                itemLabelBuilder: (value) =>
+                    source.kind == HostFormQuestionKind.boolean
+                    ? value == 'true'
+                          ? l10n.hostFormRuleTrue
+                          : l10n.hostFormRuleFalse
+                    : source.options
+                          .firstWhere((option) => option.value == value)
+                          .label,
+                onChanged: (value) => setState(() => _expectedChoice = value),
+              )
+            else if (needsValue)
+              CatchField.input(
+                key: ValueKey('logic-value-$_sourceId'),
+                copy: copy,
+                title: l10n.hostFormRuleValue,
+                initialValue: _expectedText,
+                keyboardType: source.kind == HostFormQuestionKind.number
+                    ? const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      )
+                    : TextInputType.text,
+                contractExemption:
+                    'The form contract validates comparison values.',
+                onChanged: (value) => setState(() => _expectedText = value),
+              ),
+            CatchField<HostFormLogicAction>.select(
+              key: ValueKey('logic-action-$_action'),
+              copy: copy,
+              title: l10n.hostFormRuleAction,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionLogicRulesItemsAction,
+              contractValueBuilder: (value) => value.name,
+              values: HostFormLogicAction.values,
+              value: _action,
+              itemLabelBuilder: (value) =>
+                  hostFormLogicActionLabel(context, value),
+              onChanged: (value) {
+                if (value != null) setState(() => _action = value);
+              },
+            ),
+            if (questionAction && targetQuestionId != null)
+              CatchField<String>.select(
+                copy: copy,
+                title: l10n.hostFormRuleTargetQuestion,
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetQuestionId,
+                contractValueBuilder: (value) => value,
+                values: [
+                  for (final question in targetQuestions) question.questionId,
+                ],
+                value: targetQuestionId,
+                itemLabelBuilder: (value) => targetQuestions
+                    .firstWhere((q) => q.questionId == value)
+                    .label,
+                onChanged: (value) => setState(() => _targetQuestionId = value),
+              ),
+            if (sectionAction && targetSectionId != null)
+              CatchField<String>.select(
+                copy: copy,
+                title: l10n.hostFormRuleTargetSection,
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetSectionId,
+                contractValueBuilder: (value) => value,
+                values: [
+                  for (final section in targetSections) section.sectionId,
+                ],
+                value: targetSectionId,
+                itemLabelBuilder: (value) => targetSections
+                    .firstWhere((s) => s.sectionId == value)
+                    .title,
+                onChanged: (value) => setState(() => _targetSectionId = value),
+              ),
+          ],
+        ),
+      ],
       title: l10n.hostFormAddRule,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-form-logic-save'),
         label: l10n.hostFormRuleSave,
         onPressed: !canSave
@@ -168,126 +292,6 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
                 targetQuestionId: questionAction ? targetQuestionId : null,
                 targetSectionId: sectionAction ? targetSectionId : null,
               )),
-      ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          CatchField<String>.select(
-            key: ValueKey('logic-source-$_sourceId'),
-            copy: copy,
-            title: l10n.hostFormRuleQuestion,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsQuestionId,
-            contractValueBuilder: (value) => value,
-            values: [for (final question in _questions) question.questionId],
-            value: _sourceId,
-            itemLabelBuilder: (value) =>
-                _questions.firstWhere((q) => q.questionId == value).label,
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() {
-                _sourceId = value;
-                _expectedText = '';
-                _expectedChoice = null;
-              });
-            },
-          ),
-          CatchField<HostFormLogicOperator>.select(
-            key: ValueKey('logic-operator-$operator-$_sourceId'),
-            copy: copy,
-            title: l10n.hostFormRuleOperator,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsOperator,
-            contractValueBuilder: (value) => value.name,
-            values: operators,
-            value: operator,
-            itemLabelBuilder: (value) =>
-                hostFormLogicOperatorLabel(context, value),
-            onChanged: (value) {
-              if (value != null) setState(() => _operator = value);
-            },
-          ),
-          if (needsValue && choiceValues.isNotEmpty)
-            CatchField<String>.select(
-              key: ValueKey('logic-value-$_sourceId-$expectedChoice'),
-              copy: copy,
-              title: l10n.hostFormRuleValue,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsExpectedValuesItems,
-              contractValueBuilder: (value) => value,
-              values: choiceValues,
-              value: expectedChoice!,
-              itemLabelBuilder: (value) =>
-                  source.kind == HostFormQuestionKind.boolean
-                  ? value == 'true'
-                        ? l10n.hostFormRuleTrue
-                        : l10n.hostFormRuleFalse
-                  : source.options
-                        .firstWhere((option) => option.value == value)
-                        .label,
-              onChanged: (value) => setState(() => _expectedChoice = value),
-            )
-          else if (needsValue)
-            CatchField.input(
-              key: ValueKey('logic-value-$_sourceId'),
-              copy: copy,
-              title: l10n.hostFormRuleValue,
-              initialValue: _expectedText,
-              keyboardType: source.kind == HostFormQuestionKind.number
-                  ? const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    )
-                  : TextInputType.text,
-              contractExemption:
-                  'The form contract validates comparison values.',
-              onChanged: (value) => setState(() => _expectedText = value),
-            ),
-          CatchField<HostFormLogicAction>.select(
-            key: ValueKey('logic-action-$_action'),
-            copy: copy,
-            title: l10n.hostFormRuleAction,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionLogicRulesItemsAction,
-            contractValueBuilder: (value) => value.name,
-            values: HostFormLogicAction.values,
-            value: _action,
-            itemLabelBuilder: (value) =>
-                hostFormLogicActionLabel(context, value),
-            onChanged: (value) {
-              if (value != null) setState(() => _action = value);
-            },
-          ),
-          if (questionAction && targetQuestionId != null)
-            CatchField<String>.select(
-              copy: copy,
-              title: l10n.hostFormRuleTargetQuestion,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetQuestionId,
-              contractValueBuilder: (value) => value,
-              values: [
-                for (final question in targetQuestions) question.questionId,
-              ],
-              value: targetQuestionId,
-              itemLabelBuilder: (value) => targetQuestions
-                  .firstWhere((q) => q.questionId == value)
-                  .label,
-              onChanged: (value) => setState(() => _targetQuestionId = value),
-            ),
-          if (sectionAction && targetSectionId != null)
-            CatchField<String>.select(
-              copy: copy,
-              title: l10n.hostFormRuleTargetSection,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetSectionId,
-              contractValueBuilder: (value) => value,
-              values: [for (final section in targetSections) section.sectionId],
-              value: targetSectionId,
-              itemLabelBuilder: (value) =>
-                  targetSections.firstWhere((s) => s.sectionId == value).title,
-              onChanged: (value) => setState(() => _targetSectionId = value),
-            ),
-        ],
       ),
     );
   }

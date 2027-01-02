@@ -167,14 +167,14 @@ class _EventAssistanceRuntimeSectionState
           gap: CatchStackGap.g4,
           children: [
             CatchText(
-              '${l.eventAssistanceRuntimeUntil}: ${lateJoinTimeLabel(context, value.expiresAt)}',
+              '${l.eventAssistanceRuntimeUntil}: ${lateJoinTimeLabel(value.expiresAt)}',
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
             CatchText(
               value.responseDeadline == null
                   ? l.eventAssistanceRuntimeNoDeadline
-                  : '${l.eventAssistanceRuntimeDeadline}: ${lateJoinTimeLabel(context, value.responseDeadline!)}',
+                  : '${l.eventAssistanceRuntimeDeadline}: ${lateJoinTimeLabel(value.responseDeadline!)}',
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),

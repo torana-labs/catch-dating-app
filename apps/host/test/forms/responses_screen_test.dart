@@ -26,12 +26,10 @@ const _pace = HostFormResponseFilterOption(
 
 void main() {
   group('Responses filters', () {
-    testWidgets('every status shows, with sort, filters, the version line '
-        'and what narrows the list', (tester) async {
-      final filters = <HostResponsesFilter>[];
+    testWidgets('the heading says which answers these are, with their order '
+        'and what narrows them', (tester) async {
       var sorted = 0;
       var opened = 0;
-      var cleared = 0;
       await pumpFormsBody(
         tester,
         HostResponsesBody(
@@ -40,38 +38,30 @@ void main() {
             filter: HostResponsesFilter.all,
             entries: formEntries,
             oldestFirst: true,
-            canFilter: true,
             filterCount: 1,
             filterSummary: 'Your easy pace: Easy',
             version: const HostResponsesVersion(published: 3, selected: 3),
           ),
           now: formsNow,
-          onFilter: filters.add,
+          onSearch: (_) {},
           onOpen: (_) {},
           onLoadMore: () {},
           onSort: () => sorted++,
           onFilters: () => opened++,
-          onClearFilters: () => cleared++,
         ),
       );
 
-      expect(find.text('All'), findsOneWidget);
-      expect(find.text('Oldest first'), findsOneWidget);
-      expect(find.text('Filters · 1'), findsOneWidget);
-      expect(find.text('Published version 3'), findsOneWidget);
+      expect(find.text('All answers'), findsOneWidget);
+      expect(find.bySemanticsLabel('Filter, 1 on'), findsOneWidget);
+      // What it is narrowed to says more than the version it is narrowed in.
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
+      expect(find.textContaining('Published version'), findsNothing);
       expect(find.textContaining('${Brand.name} form'), findsWidgets);
 
-      await tester.tap(find.byKey(const ValueKey('host-responses-sort')));
-      await tester.tap(find.byKey(const ValueKey('host-responses-filters')));
-      await tester.tap(find.byKey(const ValueKey('host-responses-clear')));
-      await tester.ensureVisible(find.text('Withdrawn'));
-      await pumpFeatureUi(tester);
-      await tester.tap(find.text('Withdrawn'));
+      await tester.tap(find.text('Oldest first'));
+      await tester.tap(find.text('Filter'));
       await tester.pump();
-
-      expect([sorted, opened, cleared], [1, 1, 1]);
-      expect(filters, [HostResponsesFilter.withdrawn]);
+      expect([sorted, opened], [1, 1]);
     });
 
     testWidgets('a narrowed list with no answers says nothing matches', (
@@ -83,9 +73,10 @@ void main() {
           state: const HostResponsesState(
             status: HostResponsesStatus.content,
             filter: HostResponsesFilter.declined,
+            filterCount: 1,
           ),
           now: formsNow,
-          onFilter: (_) {},
+          onSearch: (_) {},
           onOpen: (_) {},
           onLoadMore: () {},
         ),
@@ -97,6 +88,45 @@ void main() {
   });
 
   group('Filter sheet', () {
+    testWidgets('lists every status with its count, and the question of '
+        'its own', (tester) async {
+      final chosen = <HostResponsesFilter>[];
+      var asked = 0;
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            status: HostResponsesFilter.submitted,
+            counts: const {
+              HostResponsesFilter.submitted: 4,
+              HostResponsesFilter.offered: 2,
+            },
+            onStatus: chosen.add,
+            version: null,
+            options: const [],
+            answers: const {},
+            onVersion: (_) {},
+            onAnswers: (_, _) {},
+            onReset: null,
+            onOpenQuery: () => asked++,
+          ),
+        ),
+      );
+
+      for (final status in HostResponsesFilter.values) {
+        expect(
+          find.byKey(ValueKey('response-status-${status.name}')),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('response-status-offered')));
+      await tester.tap(find.byKey(const ValueKey('host-responses-query')));
+      expect(chosen, [HostResponsesFilter.offered]);
+      expect(asked, 1);
+    });
+
     testWidgets('chooses a version, then answers, and resets', (tester) async {
       final versions = <int?>[];
       final answers = <String>[];
@@ -126,9 +156,7 @@ void main() {
         find.byKey(const ValueKey('response-filter-pace-brisk')),
       );
       await tester.tap(find.byKey(const ValueKey('response-filter-pace-easy')));
-      await tester.tap(
-        find.byKey(const ValueKey('host-responses-filters-reset')),
-      );
+      await tester.tap(find.text('Reset all'));
 
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);

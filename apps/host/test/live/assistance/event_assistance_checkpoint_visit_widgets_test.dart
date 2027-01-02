@@ -205,12 +205,7 @@ void main() {
             visits.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.text(
-              'Save confirmed. The current recorded status is shown above.',
-            ),
-            findsOneWidget,
-          );
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
           await tap(find.byKey(const ValueKey('visit.done')));
           expect(guest, findsOneWidget);
           expect(close, scale == 2 ? findsNothing : findsOneWidget);

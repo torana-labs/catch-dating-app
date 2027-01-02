@@ -47,8 +47,8 @@ class _PhoneImportPeopleSectionState extends State<PhoneImportPeopleSection> {
     return CatchSection(
       title: widget.title,
       note: '${entries.length}',
-      footer: hidden > 0
-          ? CatchButton.text(
+      more: hidden > 0
+          ? CatchSectionMore(
               label: l10n.phoneImportShowMore(count: hidden),
               onPressed: () => setState(() => _all = true),
             )

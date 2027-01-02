@@ -7,6 +7,7 @@ import 'package:catch_host_app/forms/applications_body.dart';
 import 'package:catch_host_app/forms/applications_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -84,7 +85,7 @@ class HostApplicationsScreen extends ConsumerWidget {
         title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
         message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+        onRetry: () => hostSwitchTo(context, Routes.authScreen),
       );
     } else if (failed != null) {
       body = CatchLocalizedErrorState(
