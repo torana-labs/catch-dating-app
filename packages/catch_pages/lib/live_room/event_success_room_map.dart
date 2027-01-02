@@ -549,8 +549,10 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ? context.l10n.eventSuccessRoomMapNeedsAttention
                     : confirmed
                     ? context.l10n.eventSuccessRoomMapConfirmedShort
+                    : currentUnit == null
+                    ? context.l10n.eventSuccessRoomMapNotPlaced
                     : context.l10n.eventSuccessRoomMapAssigned,
-                tone: needsAttention
+                tone: needsAttention || currentUnit == null
                     ? CatchBadgeTone.warning
                     : confirmed
                     ? CatchBadgeTone.success
