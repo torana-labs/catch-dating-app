@@ -191,14 +191,14 @@ void main() {
           'My event profile',
           'Mute this chat',
           'Leave chat',
-          'Close event chat',
-          'Schedule room hours',
-          'Pause posting',
+          'Close chat',
+          'Set opening hours',
+          'Pause messages',
           'Announcements only',
-          'Archive room',
+          'Archive chat',
         ],
       );
-      await tester.tap(find.text('Pause posting'));
+      await tester.tap(find.text('Pause messages'));
       await pumpFeatureUi(tester);
       expect(room.moves, [EventChatAction.pause]);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(_menu);
     await pumpFeatureUi(tester);
     expect(find.byType(CatchMenuRow<VoidCallback>), findsNWidgets(3));
-    expect(find.text('Archive room'), findsNothing);
+    expect(find.text('Archive chat'), findsNothing);
     expect(findByTooltip('Send as an announcement'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });

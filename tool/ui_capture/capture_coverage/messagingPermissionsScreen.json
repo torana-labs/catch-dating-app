@@ -1,6 +1,11 @@
 {
   "routeId": "messagingPermissionsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Own-account WhatsApp consent and withdrawal have focused controller/widget coverage; canonical marketing capture registration remains planned."
+  "reason": "Who may send the guest WhatsApp updates, with its loading and failed states; stopping one is covered by the controller and widget tests.",
+  "captureIds": [
+    "messaging_permissions",
+    "messaging_permissions_loading",
+    "messaging_permissions_error"
+  ]
 }

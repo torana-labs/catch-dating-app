@@ -7,10 +7,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
+import 'package:catch_pages/chat/event_profile_editor.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
-import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -426,7 +426,9 @@ void main() {
     expect(find.text('Happy to meet everyone'), findsOneWidget);
 
     repo.readSettings = (_) async => throw StateError('offline');
-    await tester.tap(findByTooltip('Refresh chat'));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await pumpFeatureUi(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await pumpFeatureUi(tester);
     expect(find.text('This profile didn’t load'), findsOneWidget);
     repo.readSettings = (_) async => settingsFixture();

@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
@@ -109,9 +110,9 @@ class BlockedPeopleScreen extends ConsumerWidget {
                 for (final row in rows) ...[
                   if (unblocking[row.uid] case final pressed?
                       when pressed.hasError)
-                    CatchNotice.inline(
-                      tone: CatchNoticeTone.danger,
-                      body: mutationErrorMessage(pressed, l10n: l10n),
+                    CatchLocalizedErrorBanner(
+                      failedMutationError(pressed)!,
+                      title: l10n.settingsStillBlocked(name: row.name),
                     ),
                   CatchPersonRow(
                     key: row.uid.isEmpty

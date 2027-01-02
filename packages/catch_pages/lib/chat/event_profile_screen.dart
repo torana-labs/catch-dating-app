@@ -4,8 +4,8 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
+import 'package:catch_pages/chat/event_profile_editor.dart';
 import 'package:catch_pages/chat/event_profile_samples.dart';
-import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -119,19 +119,6 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   ? context.l10n.eventProfileMine
                   : context.l10n.eventProfileTitle,
               back: const CatchTopBarBack(),
-              actions: [
-                CatchIconAction.toolbar(
-                  tooltip: context.l10n.eventChatRefresh,
-                  icon: CatchIcons.refresh,
-                  onPressed: !active
-                      ? null
-                      : () => unawaited(
-                          own
-                              ? ref.read(editor.notifier).refresh()
-                              : ref.read(viewer.notifier).refresh(),
-                        ),
-                ),
-              ],
             ),
             body: !active
                 ? const SizedBox.shrink()

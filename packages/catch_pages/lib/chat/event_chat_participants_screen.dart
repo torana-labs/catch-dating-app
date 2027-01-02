@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -139,7 +138,6 @@ class _EventChatParticipantsScreenState
   Widget build(BuildContext context) {
     final provider = eventChatParticipantsControllerProvider(widget.eventId);
     final value = ref.watch(provider);
-    final presented = catchAsyncStateFromAsyncValue(value);
     final active =
         _resumed && ((ModalRoute.isCurrentOf(context) ?? true) || _ownedDialog);
     _syncActive(active);
@@ -151,15 +149,6 @@ class _EventChatParticipantsScreenState
           variant: CatchTopBarVariant.tool,
           title: l.eventChatParticipantsTitle,
           back: const CatchTopBarBack(),
-          actions: [
-            CatchIconAction.toolbar(
-              tooltip: l.eventChatRefresh,
-              icon: CatchIcons.refresh,
-              onPressed: !active || presented.isLoading
-                  ? null
-                  : () => unawaited(ref.read(provider.notifier).refresh()),
-            ),
-          ],
         ),
         body: !active
             ? const SizedBox.shrink()
