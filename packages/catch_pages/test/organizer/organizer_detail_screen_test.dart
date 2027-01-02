@@ -556,9 +556,10 @@ void main() {
     expect(find.text('Owner Host'), findsOneWidget);
     expect(find.text('Runs it'), findsOneWidget);
     expect(find.text('Host'), findsOneWidget);
-    await tester.tap(
-      find.descendant(of: coHost, matching: find.text('Message')),
-    );
+    final message = find.descendant(of: coHost, matching: find.text('Message'));
+    await tester.ensureVisible(message);
+    await tester.pump();
+    await tester.tap(message);
     await pumpFeatureUi(tester);
 
     expect(repository.startedConversationOrganizerId, organizer.id);

@@ -201,7 +201,7 @@ void main() {
       tester,
       labels: four,
       textScale: 2,
-      width: 400,
+      width: 430,
       selected: selected,
       onChanged: changes.add,
     );

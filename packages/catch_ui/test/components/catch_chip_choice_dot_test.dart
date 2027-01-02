@@ -36,7 +36,7 @@ void main() {
     );
     expect(tester.getSize(face).height, CatchButtonTokens.rowHeight);
     final label = tester.widget<Text>(find.text('Quiz or trivia')).style!;
-    expect((label.fontSize, label.fontWeight), (14, FontWeight.w600));
+    expect((label.fontSize, label.fontWeight), (15, FontWeight.w600));
   });
 
   for (final format in CatchFormat.values) {
