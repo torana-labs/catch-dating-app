@@ -408,7 +408,7 @@
       "reason": "An event has had its admission and pricing policy since the day it was made."
     },
     {
-      "why": "Event preferences are invalid",
+      "why": "These event settings couldn’t be read",
       "only": [
         "onHostEventSetupViewPreferencesChanged"
       ],
@@ -422,7 +422,7 @@
       "reason": "The sample records don't agree with each other here, as records the backend made would. The job says so and stops."
     },
     {
-      "why": "Runtime participant identity is invalid",
+      "why": "This guest’s check-in couldn’t be read",
       "only": [
         "onEventRuntimeParticipantWritten"
       ],

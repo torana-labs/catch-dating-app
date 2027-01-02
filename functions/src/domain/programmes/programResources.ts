@@ -266,7 +266,7 @@ export async function upsertTransportVendorHandler(
         programIds.some((id) => typeof id !== "string" || !id) ||
         new Set(programIds).size !== programIds.length) {
       throw new HttpsError("failed-precondition",
-        "Vendor program bindings need reconciliation.");
+        "This vendor’s programs couldn’t be read. Contact support.");
     }
     const programs = await Promise.all(programIds.map((programId) =>
       tx.get(db.collection("organizerPrograms").doc(programId))));

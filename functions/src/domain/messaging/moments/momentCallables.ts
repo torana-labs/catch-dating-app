@@ -202,7 +202,8 @@ export async function upsertOrganizerMomentHandler(
       existing.data() as Record<string, unknown>);
     if (current === null) {
       throw new HttpsError(
-        "failed-precondition", "Stored moment is unreadable.");
+        "failed-precondition",
+        "This message couldn’t be read. Contact support.");
     }
     if (!sameScope(current.scope, scope)) {
       throw new HttpsError(
@@ -320,7 +321,8 @@ async function transition(
   const current = momentFromDocument(snap.data() as Record<string, unknown>);
   if (current === null) {
     throw new HttpsError(
-      "failed-precondition", "Stored moment is unreadable.");
+      "failed-precondition",
+      "This message couldn’t be read. Contact support.");
   }
   if (!sameScope(current.scope, params.scope)) {
     throw new HttpsError(

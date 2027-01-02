@@ -760,7 +760,7 @@ export async function approveEventRuntimeClaimHandler(
         participant.accessStatus !== "pendingApproval") {
       throw new HttpsError(
         "failed-precondition",
-        "This runtime claim has already been reviewed."
+        "This guest’s request was already answered."
       );
     }
     const now = deps.timestamp();

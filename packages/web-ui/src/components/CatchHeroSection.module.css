@@ -3,9 +3,11 @@
  * the media 64px apart on an expanded page, the media on the band's bottom
  * edge, so the band drops its own vertical padding: the columns start 88px
  * down (the panel rhythm; 40px on phones) and the copy keeps 72px under it
- * (8px on phones). On a ground the band is an inset panel. The plan chip or
- * the cut-outs float over the media, turned slightly. Below 840px the media
- * hangs under the copy, never over it. Photo: a full-bleed photo at radius xl, at
+ * (8px on phones). Inset media, or a phone beside taller copy, stands in the
+ * middle of the panel instead. On a ground the band is an inset panel. The
+ * plan chip or the cut-outs float over the media, turned slightly. Once the
+ * band's own content is narrower than 840px the media hangs under the copy,
+ * never over it. Photo: a full-bleed photo at radius xl, at
  * least 620px tall (520 below 840px), the copy at its foot in the dark theme,
  * held to 860px.
  */
@@ -72,14 +74,21 @@
   --catch-screen-preview-device-width: var(--catch-website-hero-phone-width);
 }
 
-/* A photo or a card stands inside the band beside the copy. */
+/*
+ * A photo or a card stands inside the band beside the copy. So does a phone
+ * beside copy taller than itself: hung from the band's foot it would leave
+ * the space above it empty. It shows whole here; stacked, it runs off the foot.
+ */
 .media[data-inset] {
+  --catch-website-hero-phone-bleed: 0px;
+
   align-items: center;
   padding-top: 0;
   padding-bottom: var(--catch-website-hero-text-pad-bottom);
 }
 
-.media[data-inset] > * { flex: 1 1 auto; min-width: 0; }
+/* A phone keeps its own width: this rule would tie with CatchAppCaptureImage's, and the build's sheet order would pick the winner. */
+.media[data-inset] > :where(:not([data-bleed])) { flex: 1 1 auto; min-width: 0; }
 
 /*
  * The phone and its cut-outs. The cut-out layer is the phone's own frame
@@ -224,7 +233,13 @@
 @container catch-page (width < 840px) {
   /* Stacked, the media follows the copy at the band's own stack gap. */
   .split { padding-top: var(--catch-space-s10); }
-  .split.split[data-gap] { gap: var(--catch-space-s6); }
+  /* The band is a little narrower than the page CatchStack reads, so the row stacks here with the rules below. */
+  .split.split.split.split[data-gap] {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: var(--catch-space-s6);
+  }
   .text {
     align-self: auto;
     padding-bottom: 0;
@@ -243,7 +258,14 @@
     padding-top: 0;
   }
 
-  .media[data-inset] { padding-bottom: var(--catch-space-s10); }
+  .media[data-inset] {
+    --catch-website-hero-phone-bleed: var(--catch-website-hero-compact-phone-bleed);
+
+    align-items: flex-start;
+    padding-bottom: var(--catch-space-s10);
+  }
+
+  .media[data-inset]:has([data-bleed]) { padding-bottom: 0; }
 
   .media[data-floating] {
     max-height: var(--catch-website-hero-compact-media-max);

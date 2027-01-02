@@ -60,7 +60,7 @@ function harness(tokenExpiresAt: number) {
 test("an expired access token is refreshed before checkout needs it",
   async () => {
     const h = harness(500);
-    assert.throws(h.ready, /Connect Razorpay/u);
+    assert.throws(h.ready, /Finish connecting Razorpay before charging a fee/u);
     assert.deepEqual(await h.run(),
       {refreshed: 1, failed: 0, skipped: 0, deferred: 0});
     assert.equal(h.calls(), 1);
@@ -119,7 +119,7 @@ test("an uncertain refresh is recorded once and never sent again",
         await assert.rejects(h.credentials.access(h.binding));
       }
       assert.equal(attempts, 1);
-      assert.throws(h.ready, /Connect Razorpay/u);
+      assert.throws(h.ready, /Finish connecting Razorpay before charging a fee/u);
     }
   });
 

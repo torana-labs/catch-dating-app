@@ -123,7 +123,7 @@ export async function upsertProgramStayHandler(
     }
     if (existing && data.expectedRevision === undefined) {
       throw new HttpsError("failed-precondition",
-        "Reload the stay and supply its current revision.");
+        "This stay changed on another screen. Refresh and try again.");
     }
     assertRevision(existing?.revision ?? 0, staySnap.exists ?
       data.expectedRevision : undefined);
@@ -187,7 +187,8 @@ export async function upsertProgramStayHandler(
       }
       if (data.shareWithStayRevision === undefined) {
         throw new HttpsError("failed-precondition",
-          "Reload the roommate and supply its current revision.");
+          "The roommate’s stay changed on another screen. Refresh and try " +
+            "again.");
       }
       assertRevision(target.revision, data.shareWithStayRevision);
       roomOccupancyId = target.roomOccupancyId ?? targetSnap.id;
@@ -341,7 +342,7 @@ export async function upsertProgramRoomBlockHandler(
     }
     if (existing && data.expectedRevision === undefined) {
       throw new HttpsError("failed-precondition",
-        "Reload the room block and supply its current revision.");
+        "These rooms changed on another screen. Refresh and try again.");
     }
     assertRevision(existing?.revision ?? 0, snap.exists ?
       data.expectedRevision : undefined);
@@ -462,7 +463,8 @@ function assertOccupancy(stays: StayRow[], blocks: RoomBlockRow[],
   const violations = validateRoomOccupancy(stays, blocks, timezone);
   if (violations.length > 0) {
     throw new HttpsError("failed-precondition",
-      "Room allocation conflicts with current inventory or stays.",
+      "There aren’t enough rooms for these stays. Add rooms or change the " +
+        "dates.",
       {violations});
   }
 }

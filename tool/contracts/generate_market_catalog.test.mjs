@@ -54,7 +54,8 @@ test("lifecycles map onto the launch status apps already read", () => {
   assert.deepEqual(
     records.filter((record) => record.launchStatus === "launched")
       .map((record) => record.marketId),
-    ["in-mh-mumbai", "in-mp-indore"]
+    ["in-mh-mumbai", "in-mp-indore", "in-tn-chennai", "in-wb-kolkata",
+      "in-gj-ahmedabad", "in-ga-goa"]
   );
   for (const record of records) {
     const launched = record.launchStatus === "launched";
@@ -158,7 +159,7 @@ test("rules keep the launch-market block in step with live cities", () => {
     exploreVisible: true,
   });
   const next = renderRules(value, rules);
-  assert.match(next, /'in-mp-indore',\n {8}'in-mh-pune'\n {6}\];/);
+  assert.match(next, /'in-wb-kolkata',\n {8}'in-mh-pune',\n {8}'in-gj-ahmedabad',/);
   assert.equal(renderRules(catalog, next), rules);
   assert.throws(() => renderRules(catalog, "service cloud.firestore {}"),
     /markers/);

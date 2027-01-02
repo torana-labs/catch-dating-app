@@ -201,7 +201,7 @@ export async function reserveFormPayment(params: {
     if (platform) {
       if (!params.authority) {
         throw new HttpsError("failed-precondition",
-          "Payment authority required.");
+          "This form can’t take payments yet. Contact the organizer.");
       }
       const merchant = await params.authority.resolve(payment);
       await params.authority.assertReady(tx, payment, merchant);

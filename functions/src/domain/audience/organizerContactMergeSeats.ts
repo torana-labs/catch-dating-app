@@ -73,7 +73,7 @@ export function assertContactMergeReceiptBudget(receipt: unknown,
   if (!encoded || Buffer.byteLength(encoded, "utf8") > 800_000 ||
       movedFacts + seatWrites + 3 > 400) {
     throw new HttpsError("resource-exhausted",
-      "Contact merge exceeds the atomic Firestore document budget.");
+      "This contact is too large to merge in the app. Contact support.");
   }
 }
 
@@ -112,7 +112,7 @@ async function aliasesForHashes(db: FirebaseFirestore.Firestore,
     docs.push(...page.docs);
     if (docs.length > maxAliases) {
       throw new HttpsError("resource-exhausted",
-        "Too many seat aliases for an atomic contact merge.");
+        "This contact is too large to merge in the app. Contact support.");
     }
   }
   return docs;
@@ -124,7 +124,7 @@ async function aliasesForKey(db: FirebaseFirestore.Firestore,
     .where("canonicalKey", "==", key).limit(maxAliases + 1));
   if (snap.docs.length > maxAliases) {
     throw new HttpsError("resource-exhausted",
-      "Too many seat aliases for an atomic contact merge.");
+      "This contact is too large to merge in the app. Contact support.");
   }
   return snap.docs;
 }
@@ -213,7 +213,8 @@ export async function prepareContactMergeSeats(params: {
   }
   if (byEvent.size > maxEvents) {
     throw new HttpsError("resource-exhausted",
-      "Too many event seats for an atomic contact merge.");
+      "This contact has too many bookings to merge in the app. Contact " +
+        "support.");
   }
   const evidence: MergeSeatEvidence = {seatMoves: [],
     seatEventGuards: [], seatAdmissionGuards: [],
@@ -359,7 +360,8 @@ export async function prepareContactMergeSeats(params: {
   if (evidence.seatMoves.length > maxAliases ||
       evidence.seatAdmissionGuards.length > maxAliases) {
     throw new HttpsError("resource-exhausted",
-      "Too many seat facts for an atomic contact merge.");
+      "This contact has too many bookings to merge in the app. Contact " +
+        "support.");
   }
   return {evidence, apply: () => {
     stageMergedSeatAliases(tx, db, organizerId, evidence.seatMoves);
