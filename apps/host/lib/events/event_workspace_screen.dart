@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/events/event_blocked_guests_sheet.dart';
@@ -30,6 +29,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -328,9 +328,8 @@ const hostEventRouteView = RouteView<HostEventView>(
 
 /// The tool top bar's kicker: the event's day, date and start time.
 String hostEventKicker(Event event) {
-  final start = event.startTime;
-  return '${EventFormatters.shortWeekday(start)} ${start.day} '
-      '${EventFormatters.shortMonth(start)} · ${EventFormatters.time(start)}';
+  final start = event.localStartTime;
+  return '${AppTimeFormatters.weekdayDayMonth(start)} · ${AppTimeFormatters.time(start)}';
 }
 
 /// Whether the event can be deleted rather than cancelled: it is not

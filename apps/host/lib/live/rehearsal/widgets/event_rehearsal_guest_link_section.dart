@@ -66,6 +66,7 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
       ),
       children: [
         CatchStack(
+          align: CatchStackAlign.center,
           children: [
             CatchQrImage(
               value: guestUrl,

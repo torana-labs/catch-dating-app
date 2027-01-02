@@ -50,40 +50,42 @@ class _HostEventRehearsalStartScreenState
       widget.sourceEventId,
     );
     final mutation = ref.watch(EventRehearsalController.createMutation);
-    return CatchAsyncBoundary<EventRehearsalEntryData>(
-      value: ref.watch(provider),
-      errorContext: AppErrorContext.event,
-      onRetry: () => ref.invalidate(provider),
-      loadingBuilder: (_) =>
-          const EventRehearsalEntryStateScaffold(data: CatchData.loading()),
-      errorBuilder: (context, error, _, retry) =>
-          EventRehearsalEntryStateScaffold(
-            data: catchDataFailed(
-              context,
-              error,
-              failed: context.l10n.hostRehearsalStartFailed,
-              errorContext: AppErrorContext.event,
-              onRetry: retry,
+    return CatchRoot(
+      child: CatchAsyncBoundary<EventRehearsalEntryData>(
+        value: ref.watch(provider),
+        errorContext: AppErrorContext.event,
+        onRetry: () => ref.invalidate(provider),
+        loadingBuilder: (_) =>
+            const EventRehearsalEntryStateScaffold(data: CatchData.loading()),
+        errorBuilder: (context, error, _, retry) =>
+            EventRehearsalEntryStateScaffold(
+              data: catchDataFailed(
+                context,
+                error,
+                failed: context.l10n.hostRehearsalStartFailed,
+                errorContext: AppErrorContext.event,
+                onRetry: retry,
+              ),
             ),
-          ),
-      builder: (context, data) {
-        final configuration =
-            _configuration ??
-            (widget.startFromOrganizerDefaults
-                ? EventRehearsalConfiguration.defaults(
-                    organizerDefaults: data.organizerDefaults,
-                  )
-                : data.initialConfiguration);
-        return EventRehearsalEntryScaffold(
-          configuration: configuration,
-          isPending: _loadingSource || mutation.isPending,
-          error: _sourceError ?? failedMutationError(mutation),
-          onChooseSource: () => _chooseSource(data, configuration),
-          onChooseScenario: () => _chooseScenario(configuration),
-          onCustomise: () => _customise(configuration),
-          onStart: () => _start(configuration),
-        );
-      },
+        builder: (context, data) {
+          final configuration =
+              _configuration ??
+              (widget.startFromOrganizerDefaults
+                  ? EventRehearsalConfiguration.defaults(
+                      organizerDefaults: data.organizerDefaults,
+                    )
+                  : data.initialConfiguration);
+          return EventRehearsalEntryScaffold(
+            configuration: configuration,
+            isPending: _loadingSource || mutation.isPending,
+            error: _sourceError ?? failedMutationError(mutation),
+            onChooseSource: () => _chooseSource(data, configuration),
+            onChooseScenario: () => _chooseScenario(configuration),
+            onCustomise: () => _customise(configuration),
+            onStart: () => _start(configuration),
+          );
+        },
+      ),
     );
   }
 

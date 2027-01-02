@@ -5,6 +5,7 @@ import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
+import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -146,6 +147,24 @@ void main() {
         lessThan(tester.getTopLeft(end).dy),
       );
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a rehearsal that is over has nothing left to press',
+    (tester) async {
+      await open(
+        tester,
+        const HostRehearsalScreen(organizerId: 'org', sessionId: 'session-1'),
+        [
+          hostRehearsalControllerProvider('session-1').overrideWithValue(
+            const HostRehearsalState(status: HostRehearsalStatus.ended),
+          ),
+        ],
+      );
+      expect(find.text('This rehearsal is over.'), findsOneWidget);
+      expect(find.text('End rehearsal'), findsNothing);
+      expect(find.text('Open the practice door'), findsNothing);
     },
   );
 

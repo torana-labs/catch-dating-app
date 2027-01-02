@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/events/event_workspace_screen.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
@@ -15,7 +15,6 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -122,8 +121,9 @@ class HostEventReportScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(onPressed: onBack),
-          title: event.title,
-          kicker: l10n.hostEventReportHowItWent,
+          kicker: event.title,
+          title: l10n.hostEventReportHowItWent,
+          status: hostEventKicker(event),
           actions: [
             CatchIconAction.toolbar(
               key: const ValueKey<String>('host-event-report-share'),
@@ -134,11 +134,6 @@ class HostEventReportScreen extends ConsumerWidget {
                   : null,
             ),
           ],
-        ),
-        titleCard: CatchTitleCard(
-          line:
-              '${EventFormatters.longDate(event.localStartTime)} · '
-              '${AppTimeFormatters.timeSpan(event.localStartTime, event.localEndTime)}',
         ),
         body: HostEventReportBody(
           onRetry: () =>
