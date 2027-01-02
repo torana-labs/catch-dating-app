@@ -84,11 +84,18 @@ class _EventAssignmentFeatureChoicesSectionState
     }
   }
 
-  Future<void> _reload({bool clearMutationError = false}) async {
+  /// Reads the answers; [quiet] keeps them in view meanwhile, as after a
+  /// decision, whose button shows the wait.
+  Future<void> _reload({
+    bool clearMutationError = false,
+    bool quiet = false,
+  }) async {
     final generation = ++_generation;
     setState(() {
-      _loading = true;
-      _review = null;
+      if (!quiet) {
+        _loading = true;
+        _review = null;
+      }
       _error = null;
       if (clearMutationError) _mutationError = null;
       _saved = false;
@@ -132,7 +139,7 @@ class _EventAssignmentFeatureChoicesSectionState
         requestId: requestId,
       );
       if (!_isCurrent(generation)) return;
-      await _reload();
+      await _reload(quiet: true);
       if (writeGeneration == _writeGeneration &&
           _isCurrent(_generation) &&
           _review != null) {
@@ -144,7 +151,7 @@ class _EventAssignmentFeatureChoicesSectionState
       }
       // A timed-out write is uncertain; never show a local optimistic grant.
       setState(() => _mutationError = error);
-      await _reload();
+      await _reload(quiet: true);
     } finally {
       if (writeGeneration == _writeGeneration && _isCurrent(_generation)) {
         setState(() => _savingFeatureId = null);
@@ -154,15 +161,74 @@ class _EventAssignmentFeatureChoicesSectionState
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    if (_loading) return const CatchLoadingIndicator();
+    if (_loading) return const EventAssignmentFeatureLoadingSection();
     if (_error case final error?) {
       return CatchLocalizedErrorBanner(
         error,
         onRetry: () => _reload(clearMutationError: true),
       );
     }
-    final choices = _review?.choices ?? const <EventAssignmentFeatureChoice>[];
+    return EventAssignmentFeatureChoiceList(
+      choices: _review?.choices ?? const [],
+      savingFeatureId: _savingFeatureId,
+      saved: _saved,
+      error: _mutationError,
+      onRetry: () => _reload(clearMutationError: true),
+      onDecide: _decide,
+    );
+  }
+}
+
+/// The answers while they are being read.
+class EventAssignmentFeatureLoadingSection extends StatelessWidget {
+  const EventAssignmentFeatureLoadingSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => CatchSkeleton.content(
+    child: EventAssignmentFeatureChoiceList(
+      choices: const [
+        EventAssignmentFeatureChoice(
+          featureId: '',
+          responseId: '',
+          questionLabel: CatchSkeleton.sampleDescriptionText,
+          answerLabel: CatchSkeleton.sampleMetadataText,
+          status: EventAssignmentFeatureChoiceStatus.notGranted,
+          revision: 0,
+          canGrant: true,
+        ),
+      ],
+      onRetry: () {},
+      onDecide: (_) {},
+    ),
+  );
+}
+
+/// What answers are used for, then each answer with its own decision.
+class EventAssignmentFeatureChoiceList extends StatelessWidget {
+  const EventAssignmentFeatureChoiceList({
+    super.key,
+    required this.choices,
+    required this.onDecide,
+    required this.onRetry,
+    this.savingFeatureId,
+    this.saved = false,
+    this.error,
+  });
+
+  final List<EventAssignmentFeatureChoice> choices;
+  final ValueChanged<EventAssignmentFeatureChoice> onDecide;
+  final VoidCallback onRetry;
+  final String? savingFeatureId;
+
+  /// The last decision was saved.
+  final bool saved;
+
+  /// Why the last decision was not saved.
+  final Object? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
     return CatchStack(
       children: [
         CatchText(
@@ -175,12 +241,9 @@ class _EventAssignmentFeatureChoicesSectionState
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        if (_mutationError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
-            onRetry: () => _reload(clearMutationError: true),
-          ),
-        if (_saved)
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, onRetry: onRetry),
+        if (saved)
           CatchText(
             l.eventMatchingSaved,
             variant: CatchTextVariant.bodySmall,
@@ -215,11 +278,11 @@ class _EventAssignmentFeatureChoicesSectionState
                   variant: choice.isGranted
                       ? CatchButtonVariant.secondary
                       : CatchButtonVariant.primary,
-                  status: _savingFeatureId == choice.featureId
+                  status: savingFeatureId == choice.featureId
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
                   onPressed: choice.isGranted || choice.canGrant
-                      ? () => _decide(choice)
+                      ? () => onDecide(choice)
                       : null,
                 ),
               ],

@@ -147,7 +147,12 @@ class _EventPhotoViewerScreenState
           ],
         ),
         body: photos.isEmpty
-            ? const CatchLoadingIndicator()
+            ? Center(
+                child: AspectRatio(
+                  aspectRatio: 3 / 4,
+                  child: CatchSkeleton.card(),
+                ),
+              )
             : PageView.builder(
                 controller: _pages,
                 itemCount: photos.length,

@@ -159,6 +159,7 @@ class _OrganizerWebAddressScreenState
         value: standing,
         onRetry: () => ref.invalidate(provider),
         errorContext: AppErrorContext.organizer,
+        sample: const WebAddressStanding(available: true, canManage: true),
         builder: (context, standing) => switch (standing.address) {
           // An ended one is shown once, so its records can be taken down.
           final address? => WebAddressStandingBody(

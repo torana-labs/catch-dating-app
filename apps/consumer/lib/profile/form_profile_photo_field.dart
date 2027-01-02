@@ -37,6 +37,18 @@ class FormProfilePhotoField extends ConsumerWidget {
       retainDataOn: const {},
       errorContext: AppErrorContext.profile,
       onRetry: () => ref.invalidate(provider),
+      loadingBuilder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(aspectRatio: 4 / 5, child: CatchSkeleton.card()),
+          CatchSettingRow(
+            title: field.label,
+            support: context.l10n.formProfileUsePhoto,
+            value: selected,
+            onChanged: null,
+          ),
+        ],
+      ),
       builder: (context, photo) => FormProfilePhotoSelectionField(
         key: ObjectKey(photo),
         photo: photo,

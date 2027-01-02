@@ -163,6 +163,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'data',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('3 events ready'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -172,6 +173,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.loadingSlotHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: const AsyncValue.loading(),
             builder: (context, value) => Text(value),
           ),
@@ -192,6 +194,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'refreshing',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: refreshing,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -199,6 +202,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'stale-data-with-error',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: staleDataWithError,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {
@@ -212,6 +216,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: AsyncValue.error(
               Exception('Could not load events'),
               StackTrace.current,
@@ -224,6 +229,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'skip-loading-on-refresh',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('Existing data remains visible'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {CatchAsyncBoundaryMode.refresh},

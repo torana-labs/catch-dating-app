@@ -13,6 +13,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('loading draws the page itself as grey shapes, never a ring', (
+    tester,
+  ) async {
+    Future<void> show(AsyncValue<String> value) => tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: CatchAsyncBoundary<String>(
+            value: value,
+            sample: CatchSkeleton.samplePersonName,
+            builder: (_, name) => Text(name),
+          ),
+        ),
+      ),
+    );
+    await show(const AsyncLoading());
+    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    await show(const AsyncData('Asha'));
+    expect(find.byType(CatchSkeleton), findsNothing);
+    expect(find.text('Asha'), findsOneWidget);
+  });
+
   test('retention conditions preserve each async branch independently', () {
     final error = StateError('Failed');
     const data = AsyncData<int>(7);

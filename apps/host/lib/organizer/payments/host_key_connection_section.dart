@@ -38,6 +38,7 @@ class HostKeyConnectionCard extends ConsumerWidget {
       onRetry: () => ref.invalidate(controller),
       errorContext: AppErrorContext.payments,
       initialLoadTimeout: null,
+      sample: const HostKeyConnectionState(connections: []),
       builder: (context, state) => HostKeyConnectionSection(
         provider: provider,
         state: state,

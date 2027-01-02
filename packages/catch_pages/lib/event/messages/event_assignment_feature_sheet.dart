@@ -23,7 +23,7 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
           session: value,
         ),
         AsyncError(:final error) => CatchLocalizedErrorBanner(error),
-        AsyncLoading() => const CatchLoadingIndicator(),
+        AsyncLoading() => const EventAssignmentFeatureLoadingSection(),
       },
     ], title: context.l10n.eventMatchingTitle);
   }

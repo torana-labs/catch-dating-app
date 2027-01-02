@@ -32,6 +32,33 @@ class EventMessageChannelAccordion extends StatelessWidget {
   );
 }
 
+/// The sheet's channels while the guest is being looked up.
+class EventMessagePreferencesLoadingSection extends StatelessWidget {
+  const EventMessagePreferencesLoadingSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => CatchSkeleton.content(
+    child: CatchStack(
+      children: [
+        CatchText(
+          context.l10n.eventMessagesIntro,
+          variant: CatchTextVariant.bodySmall,
+        ),
+        CatchSection(
+          children: [
+            for (final channel in EventMessageChannel.values)
+              EventMessageChannelAccordion(
+                channel: channel,
+                summary: context.l10n.eventMessagesNotSet,
+                child: const SizedBox.shrink(),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
 String eventMessagePermissionLabel(
   BuildContext context,
   EventMessagePermission permission,
