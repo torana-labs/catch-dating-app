@@ -347,11 +347,6 @@
       "notes": "Payments after a refresh failed."
     },
     {
-      "id": "host_clubs_team_pending",
-      "status": "captured",
-      "notes": "The host team while a change is on its way."
-    },
-    {
       "id": "host_clubs_team_error",
       "status": "captured",
       "notes": "The host team after a change failed."
@@ -706,16 +701,6 @@
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
         "host_clubs_payout_refresh_error"
-      ]
-    },
-    {
-      "id": "host_clubs_team_pending",
-      "kind": "mutation",
-      "status": "captured",
-      "source": "The host team while a change is on its way.",
-      "nextAction": "Keep the capture in step with the redesigned screen.",
-      "captureIds": [
-        "host_clubs_team_pending"
       ]
     },
     {
