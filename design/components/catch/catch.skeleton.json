@@ -21,7 +21,6 @@
     "file": "packages/catch_ui/lib/src/patterns/catch_skeleton.dart",
     "constructors": [
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ]
   },
@@ -98,7 +97,6 @@
     ],
     "states": [
       "box",
-      "text",
       "derived-content"
     ],
     "slots": [
@@ -119,7 +117,6 @@
     ],
     "dartRoles": [
       "CatchSkeleton.box",
-      "CatchSkeleton.text",
       "CatchSkeleton.content"
     ],
     "goldens": [],

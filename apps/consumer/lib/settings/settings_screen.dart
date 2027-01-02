@@ -12,6 +12,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -189,7 +190,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? l10n.safetySettingsScreenExternalLinkOpenFailed
         : failed == null
         ? null
-        : appErrorMessage(failed, l10n: l10n);
+        // Nobody knows yet whether an unconfirmed change went through.
+        : isUnconfirmedWrite(failed)
+        ? appErrorMessage(failed, l10n: l10n)
+        : [
+            signOut.hasError
+                ? l10n.settingsNotSignedOut
+                : deletion.hasError
+                ? l10n.settingsNotDeleted
+                : l10n.settingsNotSaved,
+            appErrorMessage(failed, l10n: l10n),
+          ].join(' ');
     final state = buildSettingsAccountState(
       profile: userProfileAsync,
       preferences: _preferences,

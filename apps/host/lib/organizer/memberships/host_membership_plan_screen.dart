@@ -74,9 +74,10 @@ final _perkLimits = CatchContractConstraints
     .manageHostMembershipPlansCallablePayloadPlanPerksItems
     .limits;
 
-/// How many perks the call that saves the plan takes: `maxItems` of `perks` in
-/// its contract, which the generated limits leave out.
-const _mostPerks = 8;
+/// How many perks the call that saves the plan takes.
+final _mostPerks = CatchContractConstraints
+    .manageHostMembershipPlansCallablePayloadPlanPerks
+    .maxItems!;
 
 /// Which of the page's three commands was pressed last.
 enum _PlanCommand { save, publish, archive }
@@ -249,7 +250,7 @@ class _HostMembershipPlanScreenState
       return l10n.hostMembershipsPerkTooLong(count: _perkLimits.maxLength!);
     }
     return perks.length > _mostPerks
-        ? l10n.coreCatchFieldAtMost(max: '$_mostPerks')
+        ? l10n.hostMembershipsTooManyPerks(count: _mostPerks)
         : null;
   }
 

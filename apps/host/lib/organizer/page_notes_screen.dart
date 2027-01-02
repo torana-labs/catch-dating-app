@@ -87,7 +87,9 @@ class _OrganizerPageNotesScreenState
           CatchButton(
             key: const ValueKey<String>('page-notes-add'),
             label: l10n.hostOrganizerPageNoteAdd,
-            variant: CatchButtonVariant.secondary,
+            variant: notes.isEmpty
+                ? CatchButtonVariant.primary
+                : CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: organizer.notes.length >= organizerNoteLimit
                 ? null

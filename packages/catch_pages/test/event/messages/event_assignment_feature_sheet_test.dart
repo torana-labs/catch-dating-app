@@ -140,6 +140,9 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(find.text('We couldn’t confirm your choice'), findsOneWidget);
+    // The choice itself is the way to try again.
+    expect(find.text('Try again'), findsNothing);
     expect(find.textContaining('Easy pace'), findsOneWidget);
     expect(find.text('Your choice is saved for this event.'), findsNothing);
   });

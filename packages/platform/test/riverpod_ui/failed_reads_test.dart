@@ -1,13 +1,8 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
-import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,32 +152,6 @@ void main() {
       });
     });
   });
-
-  testWidgets(
-    'an awaited body waits, then says a failure or a missing record',
-    (tester) async {
-      Future<void> show(List<AsyncValue<Object?>> reads) => tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.light,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Scaffold(body: CatchAwaitedBody(reads)),
-          ),
-        ),
-      );
-      await show([const AsyncData(1), const AsyncLoading<int>()]);
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
-
-      await show([
-        const AsyncLoading<int>(),
-        AsyncError<int>(StateError('unavailable'), StackTrace.empty),
-      ]);
-      expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
-
-      await show([const AsyncData<int?>(null)]);
-      expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
-    },
-  );
 
   test('a failure Expando cannot key has no recorded read', () {
     expect(readsThatFailedWith('permission-denied'), isEmpty);

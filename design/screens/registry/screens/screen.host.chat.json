@@ -476,7 +476,7 @@
       "id": "send_failure",
       "kind": "mutation",
       "status": "tested",
-      "source": "Send failures keep composed text in the field and surface through Chat mutation listeners/snackbar.",
+      "source": "Send failures keep composed text in the field and stand above the composer.",
       "tests": [
         "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
@@ -546,7 +546,7 @@
       "id": "mutation_error_listener",
       "kind": "mutation",
       "status": "tested",
-      "source": "The chat build subscribes to send, image, report, block, and Suvbot mutation failures through listenToCatchMutationErrors with chat error context. Focused Host Chat tests verify report/block failure feedback.",
+      "source": "The chat says send, image, report, block and Suvbot failures with chat error context. Focused Host Chat tests verify report/block failure feedback.",
       "nextAction": "Add send/image-specific failure captures only if host conversations retain image attachment support.",
       "previewIds": [
         "ChatScreen/Host chat states"
@@ -817,7 +817,7 @@
       },
       {
         "id": "section.host.chat_mutation_listeners",
-        "name": "Host chat mutation listener boundary",
+        "name": "Host chat failures",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
@@ -838,7 +838,7 @@
           "report_failure",
           "block_failure"
         ],
-        "migration": "Keep shared mutation listener boundary but add deterministic host chat previews/captures for each mutation failure path.",
+        "migration": "Keep failures on the page, and add deterministic host chat previews/captures for each mutation failure path.",
         "previewIds": [
           "ChatScreen/Host chat states"
         ]
@@ -889,12 +889,12 @@
     {
       "id": "DS-HOST-CHAT-003",
       "status": "closed",
-      "nextAction": "Add Widgetbook states for Host Chat top bar, event context, message list, bubbles, composer, safety actions, mutation listeners, access/loading/error, accessibility, and theme variants."
+      "nextAction": "Add Widgetbook states for Host Chat top bar, event context, message list, bubbles, composer, safety actions, failures, access/loading/error, accessibility, and theme variants."
     },
     {
       "id": "DS-HOST-CHAT-004",
       "status": "closed",
-      "nextAction": "Host-specific tests now cover ChatRouteState provider composition, HostChatScreenState identity fallbacks, top-bar typed actions, disabled pending top-bar actions, route/message/Suvbot retry intents, match-route retry invalidation, message retry invalidation, Suvbot retry invalidation, blocked host chat composer behavior, profile navigation/share-card disabled behavior, report/block success behavior, and report/block failure feedback through the shared chat mutation listener."
+      "nextAction": "Host-specific tests now cover ChatRouteState provider composition, HostChatScreenState identity fallbacks, top-bar typed actions, disabled pending top-bar actions, route/message/Suvbot retry intents, match-route retry invalidation, message retry invalidation, Suvbot retry invalidation, blocked host chat composer behavior, profile navigation/share-card disabled behavior, report/block success behavior, and report/block failures on the page."
     },
     {
       "id": "DS-HOST-CHAT-005",

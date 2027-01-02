@@ -59,22 +59,6 @@ class CatchSkeleton extends StatelessWidget {
     );
   }
 
-  /// Single text line placeholder.
-  factory CatchSkeleton.text({double width = double.infinity}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: width,
-          height: CatchLayout.skeletonTextHeight,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            borderRadius: BorderRadius.circular(CatchRadius.xs),
-          ),
-        ),
-      ),
-    );
-  }
-
   final CatchSkeletonVariant variant;
   final Widget child;
   final bool enabled;

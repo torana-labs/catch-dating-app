@@ -33,7 +33,11 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
     this.placeholder,
     this.pinned = const [],
     this.ordered = false,
-  });
+    this.opensOn,
+  }) : assert(
+         opensOn == null || ordered,
+         'Only an ordered list opens somewhere.',
+       );
 
   /// The longest list that is read rather than searched.
   static const searchFrom = 15;
@@ -59,6 +63,9 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
   /// theirs by scrolling, so a long list opens at the chosen one, not with a
   /// search.
   final bool ordered;
+
+  /// Where an [ordered] list opens while nothing is chosen.
+  final T? opensOn;
 
   @override
   State<CatchChoiceField<T>> createState() => _CatchChoiceFieldState<T>();
@@ -94,6 +101,7 @@ class _CatchChoiceFieldState<T extends Object>
               title: widget.label,
               items: widget.options,
               value: widget.value,
+              opensOn: widget.opensOn,
             ),
           );
     if (!mounted) return;

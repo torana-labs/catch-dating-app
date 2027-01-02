@@ -69,7 +69,7 @@ Widget catchPersonRowContractStates(BuildContext context) =>
               square: true,
               preview: 'See you all at the lake at seven, and bring water',
               value: '9:40 PM',
-              unread: true,
+              emphasis: CatchIndexRowEmphasis.unread,
               onTap: widgetbookNoop,
             ),
             CatchPersonRow(name: null, support: 'Removed Sun 18 Oct'),

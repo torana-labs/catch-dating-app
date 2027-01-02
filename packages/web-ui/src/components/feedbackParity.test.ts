@@ -32,7 +32,7 @@ describe("CatchLoadingIndicator parity", () => {
 
 describe("CatchSkeleton parity", () => {
   it("keeps the shape sizes, radii and shimmer cadence", () => {
-    expect(layout).toContain("skeletonTextHeight = CatchIconSize.sm");
+    // One line is the web's own; the apps no longer have it.
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);
     expect(skeletonCss).toContain("gap: var(--catch-space-s2);");
     expect(skeleton).toContain("double radius = CatchRadius.xs");

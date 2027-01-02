@@ -90,11 +90,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 'Save profile',
                 CatchTextStyles.buttonMd(context),
               ),
-              _TypeSpec(
-                'avatarCount(12)',
-                '+4',
-                CatchTextStyles.avatarCount(context, size: 12),
-              ),
             ],
           ),
         ),

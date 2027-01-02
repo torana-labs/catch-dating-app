@@ -40,7 +40,9 @@ class NotificationRow extends StatelessWidget {
       iconTone: tone,
       title: title,
       support: body.isEmpty ? null : body,
-      unread: unread,
+      emphasis: unread
+          ? CatchIndexRowEmphasis.unread
+          : CatchIndexRowEmphasis.regular,
       value: time.isEmpty ? null : time,
       onTap: onTap,
     );

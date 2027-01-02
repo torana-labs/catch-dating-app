@@ -292,7 +292,7 @@ void main() {
       await _pumpDashboardUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text("Let's find your first event"), findsWidgets);
+      expect(find.text('Let’s find your first event'), findsWidgets);
       expect(find.text('Find something to do'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('dashboard-home-activity')),
@@ -823,7 +823,7 @@ void main() {
       expect(find.text('2h'), findsOneWidget);
       expect(row.icon, CatchIcons.event);
       expect(row.iconTone, CatchIndexRowTone.neutral);
-      expect(row.unread, isTrue);
+      expect(row.emphasis, CatchIndexRowEmphasis.unread);
       expect(find.text('Event starts tomorrow'), findsOneWidget);
       expect(
         find.text('Sundowner 5K meets at the harbour steps.'),

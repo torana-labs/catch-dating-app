@@ -87,13 +87,15 @@ class HostMessagesBody extends StatelessWidget {
             onPressed: onClearFilters,
           );
     final listed = ready && program == null;
-    final failed = CatchErrorState(
-      title: program?.error == null
-          ? l10n.hostPeopleMessagesErrorTitle
-          : l10n.hostInboxProgramPurposeUnresolvedTitle,
-      message: l10n.hostPeopleMessagesErrorBody,
-      retryLabel: l10n.hostPeopleRetry,
-      onRetry: onRetry,
+    final failed = CatchData<HostMessagesState>.failed(
+      CatchErrorState(
+        title: program?.error == null
+            ? l10n.hostPeopleMessagesErrorTitle
+            : l10n.hostInboxProgramPurposeUnresolvedTitle,
+        message: l10n.hostPeopleMessagesErrorBody,
+        retryLabel: l10n.hostPeopleRetry,
+        onRetry: onRetry,
+      ),
     );
     return CatchDataBody<HostMessagesState>(
       header: state.neverWritten || (onSearch == null && filters == null)
@@ -119,10 +121,10 @@ class HostMessagesBody extends StatelessWidget {
               ],
             ),
       data: switch (state.status) {
-        HostMessagesStatus.error => CatchData.failed(failed),
+        HostMessagesStatus.error => failed,
         HostMessagesStatus.loading => const CatchData.loading(),
         _ when state.checkingProgram => const CatchData.loading(),
-        _ when program?.error != null => CatchData.failed(failed),
+        _ when program?.error != null => failed,
         _ when program != null => CatchData.empty(
           CatchEmptyState(
             key: const ValueKey<String>('host-messages-programme'),

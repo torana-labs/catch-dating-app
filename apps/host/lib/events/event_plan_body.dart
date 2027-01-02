@@ -127,6 +127,12 @@ class HostEventPlanBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostEventsPlanRunOfShow,
+          action: state.stepsEditable && onAddStep != null
+              ? CatchSectionAction(
+                  label: l10n.hostEventsPlanAddStep,
+                  onPressed: onAddStep,
+                )
+              : null,
           empty: l10n.hostEventsPlanRunOfShowEmpty,
           footer:
               state.steps.any(
@@ -156,12 +162,6 @@ class HostEventPlanBody extends StatelessWidget {
                           : null,
                     ),
                 ],
-              ),
-            if (state.stepsEditable && onAddStep != null)
-              CatchField.add(
-                key: const ValueKey<String>('host-event-plan-add-step'),
-                title: l10n.hostEventsPlanAddStep,
-                onTap: onAddStep,
               ),
           ],
         ),

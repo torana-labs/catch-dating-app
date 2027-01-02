@@ -231,6 +231,21 @@ void main() {
     );
   });
 
+  test('a walk-in that was refused holds up no other', () async {
+    offline = false;
+    update();
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> walkIn(String name) =>
+        controller.walkIn(functionId: 'function-1', displayName: name);
+    mutator
+      ..error = const ValidationException('closed')
+      ..failOnce = true;
+    expect(await walkIn('Anita Kapoor'), isFalse);
+    expect(await walkIn('Dev Kapoor'), isTrue);
+    expect(container.read(provider).requireValue.outbox.needsReviewCount, 1);
+  });
+
   test('a second tap while the first is being saved waits its turn', () async {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);

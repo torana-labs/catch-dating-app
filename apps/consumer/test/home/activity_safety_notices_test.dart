@@ -1,7 +1,11 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_safety/domain/safety_notice.dart';
+import 'package:catch_safety/data/safety_notice_repository.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,5 +98,38 @@ void main() {
       find.byKey(const ValueKey<String>('activity-safety-notices')),
       findsNothing,
     );
+  });
+
+  testWidgets('notices that did not load are said, not called nothing new', (
+    tester,
+  ) async {
+    Stream<List<SafetyNotice>> notices = Stream.error(StateError('refused'));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          uidProvider.overrideWithValue(const AsyncData('guest')),
+          watchActivityNotificationsProvider(
+            'guest',
+          ).overrideWith((_) => Stream.value(const [])),
+          watchSafetyNoticesProvider('guest').overrideWith((_) => notices),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ActivityScreen(),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Notices from ${Brand.name} didn’t load'), findsOneWidget);
+    expect(find.text('Nothing new'), findsNothing);
+
+    notices = Stream.value(const []);
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Notices from ${Brand.name} didn’t load'), findsNothing);
+    expect(find.text('Nothing new'), findsOneWidget);
   });
 }

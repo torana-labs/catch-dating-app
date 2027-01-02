@@ -400,15 +400,11 @@ String? createEndClock(
   final start = createMinutesOf(localTime);
   if (start == null) return null;
   final from = date ?? DateTime(2000);
-  final end = DateTime(
-    from.year,
-    from.month,
-    from.day,
-    0,
-    start + durationMinutes,
-  );
+  DateTime at(int minutes) =>
+      DateTime(from.year, from.month, from.day, 0, minutes);
+  final end = at(start + durationMinutes);
   final clock = DateFormat.jm(locale).format(end);
-  return date != null && EventFormatters.endsAnotherDay(date, end)
+  return date != null && AppTimeFormatters.endsAnotherDay(at(start), end)
       ? '${DateFormat.E(locale).format(end)} $clock'
       : clock;
 }

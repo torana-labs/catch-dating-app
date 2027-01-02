@@ -195,13 +195,7 @@ class HostProgramFunctionSpotlightHeader extends StatelessWidget {
       child: CatchStack(
         children: [
           CatchText(
-            l10n.hostProgramFunctionWhen(
-              day: AppTimeFormatters.weekdayDayMonth(function.startsAt),
-              time: AppTimeFormatters.timeSpan(
-                function.startsAt,
-                function.endsAt,
-              ),
-            ),
+            '${AppTimeFormatters.weekdayDayMonth(function.startsAt)} · ${AppTimeFormatters.timeSpan(function.startsAt, function.endsAt)}',
             variant: CatchTextVariant.displayTitle,
           ),
           CatchText(function.venueName, variant: CatchTextVariant.bodySmall),

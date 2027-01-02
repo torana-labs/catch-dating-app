@@ -23,7 +23,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'ring',
       'status-dot',
       'square',
-      'count',
       'monogram',
       'monogram-display',
       'editable',
@@ -64,14 +63,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           size: 56,
           name: 'Host team',
           variant: CatchAvatarVariant.square,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'count',
-        child: CatchAvatar.count(
-          countLabelBuilder: ((count) => '+$count'),
-          size: 48,
-          count: 19,
         ),
       ),
       const WidgetbookContractStateCard(
@@ -138,11 +129,11 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
           size: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: Text(
             '+199',
-            style: CatchTextStyles.avatarCount(
+            style: CatchTextStyles.avatarMonogram(
               context,
               size:
                   WidgetbookPreviewLayout.avatarPreviewExtent *
-                  CatchLayout.avatarCountFontScale,
+                  CatchLayout.personAvatarInitialsScale,
               color: t.ink2,
             ),
           ),

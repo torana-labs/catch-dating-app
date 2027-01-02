@@ -222,7 +222,7 @@ export const eventRuntimeQuestionnairePacks = {
   balanced: {
     title: "A little about tonight",
     questions: [
-      {id: "event_energy", prompt: "Tonight I'm most up for", options: [
+      {id: "event_energy", prompt: "I'm most up for", options: [
         {id: "event_energy_easy_conversation", label: "Easy conversation"},
         {id: "event_energy_playful_competition", label: "Playful competition"},
         {id: "event_energy_quiet_chemistry", label: "A quieter, deeper chat"},

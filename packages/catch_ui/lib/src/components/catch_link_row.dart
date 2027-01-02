@@ -25,7 +25,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
     this.value,
     this.badge,
     this.iconTone = CatchIndexRowTone.neutral,
-    this.unread = false,
+    this.emphasis = CatchIndexRowEmphasis.regular,
     this.busy = false,
     this.destructive = false,
   });
@@ -52,8 +52,9 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   /// The icon's color, where it says what kind of thing the row is about.
   final CatchIndexRowTone iconTone;
 
-  /// Nobody has opened it yet: the title is bold, with a dot at the end.
-  final bool unread;
+  /// Unread while nobody has opened it: the title is bold, with a dot at the
+  /// end.
+  final CatchIndexRowEmphasis emphasis;
 
   /// It is opening: a spinner takes the chevron's place.
   final bool busy;
@@ -85,9 +86,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
       badge: badge,
       icon: icon,
       iconTone: destructive ? CatchIndexRowTone.danger : iconTone,
-      emphasis: unread
-          ? CatchIndexRowEmphasis.unread
-          : CatchIndexRowEmphasis.regular,
+      emphasis: emphasis,
       onTap: held ? () {} : onTap,
       end: busy || value == null
           ? CatchRowEnd.opens(busy: busy)

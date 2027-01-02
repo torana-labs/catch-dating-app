@@ -8,6 +8,7 @@ import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 
 /// One change in the host's words: what guests see now, and what they will.
 typedef EditEventChange = ({
@@ -91,7 +92,7 @@ String _text(
       if (start == null) return l10n.hostEditChangeNone;
       final end = start.add(BusinessRules.eventDuration(draft.durationMinutes));
       return '${EventFormatters.shortDate(start)}, '
-          '${EventFormatters.timeRange(start, end)}';
+          '${AppTimeFormatters.timeSpan(start, end)}';
     case EventEditField.place:
       return orNone(draft.meetingPoint);
     case EventEditField.directions:

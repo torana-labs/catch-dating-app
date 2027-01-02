@@ -197,8 +197,11 @@ import 'package:flutter_test/flutter_test.dart'
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'entries/event_consent_sheets.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
+import 'entries/event_success_companion_matches.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
+import 'entries/event_team_link.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
 import 'entries/guest_checked_in_quiz.dart';
@@ -209,6 +212,9 @@ import 'entries/guest_group_chat.dart';
 import 'entries/guest_reminder.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
+import 'entries/messaging_permissions.dart';
+import 'entries/my_memberships.dart';
+import 'entries/payment_confirmation.dart';
 import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
 import 'shared/consumer_quiet_reads.dart';
@@ -1287,8 +1293,23 @@ final _dashboardNotifications = [
 
 Stream<T> _captureLoadingStream<T>() => Stream<T>.empty();
 
+/// Every window size listens to a capture's streams once more, and a plain
+/// `Stream.value` or `Stream.error` answers only the first.
+Stream<T> _captureValueOf<T>(T value) => Stream.multi(
+  (reads) => reads
+    ..add(value)
+    ..close(),
+);
+
+Stream<T> _captureErrorOf<T>(Object error, [StackTrace? stackTrace]) =>
+    Stream.multi(
+      (reads) => reads
+        ..addError(error, stackTrace)
+        ..close(),
+    );
+
 Stream<T> _captureErrorStream<T>(String message) =>
-    Stream<T>.error(StateError(message), StackTrace.empty);
+    _captureErrorOf<T>(StateError(message), StackTrace.empty);
 
 final _profileCaptureTargetNoNetwork = ProfileSurfaceFixtures
     .targetPublicProfile
@@ -1355,10 +1376,6 @@ final _profileInlineSaveErrorRepository = _CaptureEditableProfileRepository(
   profile: ProfileSurfaceFixtures.viewer,
   updateError: StateError('Save failed'),
 );
-
-final _profilePerfectRunPromptTitle = profilePromptDefinition(
-  profilePromptPerfectEventId,
-).title;
 
 List<Object> _selfProfileProviderOverrides({
   Stream<UserProfile?>? profileStream,
@@ -1474,9 +1491,7 @@ class _CaptureEditableProfileRepository extends Fake
 
 Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   _profileInlineSavePendingRepository.holdNextUpdate();
-  final row = find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == 'Education',
-  );
+  final row = find.byKey(const ValueKey('profile-education'));
   await tester.dragUntilVisible(
     row,
     find.byKey(const ValueKey('profile-edit-screen')),
@@ -1504,20 +1519,11 @@ Future<void> _cleanupProfileInlineSavePending(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// A prompt answer saves when it loses focus, so the driver edits the
+/// A prompt answer saves when it is left, so the driver edits the
 /// answer under the perfect-event prompt, then moves focus away. The failing
 /// repository turns that save into the inline error.
 Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
-  final card = find.ancestor(
-    of: find.text(_profilePerfectRunPromptTitle),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget.key is ValueKey<String> &&
-          (widget.key! as ValueKey<String>).value.startsWith(
-            'profile-prompt-card-',
-          ),
-    ),
-  );
+  final card = find.byKey(const ValueKey('profile-prompt-card-0'));
   await tester.dragUntilVisible(
     card,
     find.byKey(const ValueKey('profile-edit-screen')),
@@ -1525,10 +1531,7 @@ Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
   );
   await tester.ensureVisible(card);
   await tester.pump();
-  final answer = find.descendant(
-    of: card.first,
-    matching: find.byType(EditableText),
-  );
+  final answer = find.descendant(of: card, matching: find.byType(EditableText));
   expect(answer, findsOneWidget);
   await tester.tap(answer);
   await tester.pump();
@@ -4962,8 +4965,15 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...messagingPermissionsCaptures,
   ...youFormsCaptures,
   ...youActivityCaptures,
+  ...myMembershipsCaptures,
+  ...messagingPermissionsCaptures,
+  ...paymentConfirmationCaptures,
+  ...eventConsentSheetsCaptures,
+  ...eventSuccessCompanionMatchesCaptures,
+  ...eventTeamLinkCaptures,
   ScreenCaptureEntry(
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
@@ -5011,7 +5021,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _selfProfileProviderOverrides(
-      profileStream: Stream<UserProfile?>.error(
+      profileStream: _captureErrorOf<UserProfile?>(
         ProfileSurfaceFixtures.offlineException(action: 'load profile'),
         StackTrace.empty,
       ),
@@ -5981,7 +5991,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['dashboardScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _dashboardProviderOverrides(
-      profileStream: Stream<UserProfile?>.error(
+      profileStream: _captureErrorOf<UserProfile?>(
         _dashboardOfflineException(action: 'load dashboard'),
         StackTrace.empty,
       ),
@@ -6748,7 +6758,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _filtersProviderOverrides(
-      profileStream: Stream<UserProfile?>.value(null),
+      profileStream: _captureValueOf<UserProfile?>(null),
     ),
     builder: (context) => const FiltersScreen(),
   ),
@@ -8816,7 +8826,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _publicProfileProviderOverrides(
-      profileStream: Stream<PublicProfile?>.error(
+      profileStream: _captureErrorOf<PublicProfile?>(
         ProfileSurfaceFixtures.offlineException(action: 'load public profile'),
         StackTrace.empty,
       ),
@@ -8828,7 +8838,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _publicProfileProviderOverrides(
-      profileStream: Stream<PublicProfile?>.value(null),
+      profileStream: _captureValueOf<PublicProfile?>(null),
     ),
     builder: (context) => _publicProfileCapture(),
   ),
@@ -9169,7 +9179,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
-      blockedUsersStream: Stream<List<BlockedUser>>.error(
+      blockedUsersStream: _captureErrorOf<List<BlockedUser>>(
         obviousOfflineException(),
         StackTrace.empty,
       ),

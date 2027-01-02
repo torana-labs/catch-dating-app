@@ -9,8 +9,9 @@ import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -26,8 +27,6 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
-import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchMotion;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,15 +140,15 @@ Future<void> _dragProfileTabUntilVisible(
   await tester.pump();
 }
 
-Finder _profileInfoTile(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is CatchField && (widget.title == label || widget.body == label),
-);
-
-Finder _editableTextForProfileField(String label) => find.descendant(
-  of: _profileInfoTile(label),
+Finder _textOf(String id) => find.descendant(
+  of: find.byKey(ValueKey('profile-$id')),
   matching: find.byType(EditableText),
 );
+
+Future<void> _leaveField(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await _pumpProfileSheet(tester);
+}
 
 Finder _inlinePromptEditableText() => find.descendant(
   of: find.byKey(const ValueKey('profile-prompt-answer-0')),
@@ -170,8 +169,7 @@ Finder _promptAnswerEditableText(int index) => find.descendant(
 Finder _inList(String title) =>
     find.descendant(of: find.byType(CatchSheet), matching: find.text(title));
 
-Finder _choiceRow(String id) =>
-    find.byKey(ValueKey('catch-form-single-choice-$id'));
+Finder _choiceRow(String id) => find.byKey(ValueKey('profile-$id'));
 
 Future<void> _openChoice(WidgetTester tester, String id) async {
   await _dragProfileTabUntilVisible(tester, _choiceRow(id));
@@ -179,13 +177,14 @@ Future<void> _openChoice(WidgetTester tester, String id) async {
   await _pumpProfileSheet(tester);
 }
 
-String? _promptQuestion(WidgetTester tester, int index) =>
-    tester.widget<CatchChoiceField<String>>(_promptQuestionField(index)).value;
-
-Finder _catchChip(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is CatchChip && widget.mode != null && widget.label == label,
-);
+String? _promptQuestion(WidgetTester tester, int index) => tester
+    .widget<CatchChoiceField<String>>(
+      find.descendant(
+        of: _promptQuestionField(index),
+        matching: find.byType(CatchChoiceField<String>),
+      ),
+    )
+    .value;
 
 int _promptAnswerSavingCount(int index) => find
     .descendant(
@@ -232,24 +231,6 @@ Future<void> _blurPromptAnswer(WidgetTester tester, {int index = 0}) async {
       .widget<EditableText>(_promptAnswerEditableText(index))
       .focusNode
       .unfocus();
-  await tester.pump();
-}
-
-Future<void> _tapInlineDone(WidgetTester tester) async {
-  final doneButton = find.descendant(
-    of: find.byKey(const ValueKey('catch-field-done')),
-    matching: find.byType(TextButton),
-  );
-  tester.widget<TextButton>(doneButton).onPressed?.call();
-  await tester.pump();
-}
-
-Future<void> _tapInlineCancel(WidgetTester tester) async {
-  final cancelButton = find.descendant(
-    of: find.byKey(const ValueKey('catch-field-cancel')),
-    matching: find.byType(TextButton),
-  );
-  tester.widget<TextButton>(cancelButton).onPressed?.call();
   await tester.pump();
 }
 

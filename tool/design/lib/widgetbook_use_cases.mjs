@@ -42,6 +42,13 @@ function annotationValue(annotation, key) {
   return type?.[1] ?? null;
 }
 
+/** `value`, or the string of the constant it names in `source`. */
+function constantString(value, source) {
+  if (value === null || !/^_?[a-z]\w*$/u.test(value)) return value;
+  const text = source.match(new RegExp(String.raw`\bconst\s+(?:String\s+)?${value}\s*=\s*((?:'[^']*'\s*)+);`, "u"))?.[1];
+  return text ? [...text.matchAll(/'([^']*)'/gu)].map(part => part[1]).join("") : value;
+}
+
 function splitTopLevel(text) {
   const parts = [];
   let depth = 0;
@@ -99,7 +106,7 @@ export function readWidgetbookUseCases(root = repoRoot) {
         name: annotationValue(match[1], "name"),
         builder: match[2],
         sourcePath,
-        path: annotationValue(match[1], "path"),
+        path: constantString(annotationValue(match[1], "path"), source),
       });
     }
   }

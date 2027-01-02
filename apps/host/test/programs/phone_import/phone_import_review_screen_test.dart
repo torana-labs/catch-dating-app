@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_people_section.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_person_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
@@ -10,6 +11,7 @@ import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,6 +93,24 @@ void main() {
     await _tap(tester, 'phone-import-remove');
     expect(controller.entries, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a number shown whole can be added as it is', (tester) async {
+    final controller = await open(tester, [
+      _person('Priya', ['98765 43210']),
+    ]);
+    unawaited(
+      showCatchBottomSheet<bool>(
+        context: tester.element(find.text('Priya')),
+        builder: (_) => PhoneImportPersonSheet(
+          controller: controller,
+          entryId: controller.entries.single.id,
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'phone-import-person-add');
+    expect(controller.ready.single.phoneForImport, '+919876543210');
   });
 
   testWidgets('two of many numbers are kept, with what each is good for', (

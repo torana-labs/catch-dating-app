@@ -191,14 +191,14 @@ void main() {
           'My event profile',
           'Mute this chat',
           'Leave chat',
-          'Close event chat',
-          'Schedule room hours',
-          'Pause posting',
+          'Close chat',
+          'Set opening hours',
+          'Pause messages',
           'Announcements only',
-          'Archive room',
+          'Close chat for good',
         ],
       );
-      await tester.tap(find.text('Pause posting'));
+      await tester.tap(find.text('Pause messages'));
       await pumpFeatureUi(tester);
       expect(room.moves, [EventChatAction.pause]);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(_menu);
     await pumpFeatureUi(tester);
     expect(find.byType(CatchMenuRow<VoidCallback>), findsNWidgets(3));
-    expect(find.text('Archive room'), findsNothing);
+    expect(find.text('Close chat for good'), findsNothing);
     expect(findByTooltip('Send as an announcement'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -313,7 +313,7 @@ void main() {
   ) async {
     final room = await _pump(tester, roomStatus: 'announcementsOnly');
     expect(findByTooltip('Send as an announcement'), findsNothing);
-    expect(find.text('Announcement...'), findsOneWidget);
+    expect(find.text('Announcement'), findsOneWidget);
     await _write(tester, 'Doors open at eight');
     expect(room.sent, [('Doors open at eight', true)]);
     await tester.pumpWidget(const SizedBox.shrink());

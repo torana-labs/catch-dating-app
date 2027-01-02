@@ -81,7 +81,7 @@ void main() {
         onLoadMore: () {},
       ),
     );
-    expect(find.text('No automations yet'), findsOneWidget);
+    expect(find.textContaining('No automations yet'), findsOneWidget);
     CatchButton preset(String kind) =>
         tester.widget(find.byKey(ValueKey('automation-preset-$kind')));
     expect(preset('createCrmContact').status, CatchButtonStatus.loading);

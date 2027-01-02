@@ -312,7 +312,7 @@ void main() {
       (HostResponseQueryStatus.empty, 'No answers match', 'Refresh'),
       (
         HostResponseQueryStatus.permissionLost,
-        'You can’t see these answers any more.',
+        'You can’t see these answers anymore.',
         null,
       ),
     ]) {

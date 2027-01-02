@@ -145,7 +145,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   ),
               ],
             ),
-          if (!enableFailed) ?failed,
           CatchSection(
             children: [
               if (program.routeAccountReady)
@@ -171,6 +170,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   label: l10n.hostMembershipsMemberCount,
                   value: '${program.memberCount}',
                 ),
+              if (!enableFailed) ?failed,
               if (running)
                 CatchLinkRow(
                   key: const ValueKey<String>('host-memberships-billing-pause'),
