@@ -125,6 +125,9 @@ class HostPersonPageBody extends ConsumerWidget {
       onEditNote: detail == null
           ? null
           : (note) => unawaited(editHostPersonNote(context, detail, note)),
+      onEditTags: detail == null
+          ? null
+          : () => unawaited(editHostPersonTags(context, detail)),
       onUndoMerge: (merge) => unawaited(
         confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),
       ),

@@ -1377,10 +1377,6 @@ final _profileInlineSaveErrorRepository = _CaptureEditableProfileRepository(
   updateError: StateError('Save failed'),
 );
 
-final _profilePerfectRunPromptTitle = profilePromptDefinition(
-  profilePromptPerfectEventId,
-).title;
-
 List<Object> _selfProfileProviderOverrides({
   Stream<UserProfile?>? profileStream,
   UserProfile? profile,
@@ -1495,9 +1491,7 @@ class _CaptureEditableProfileRepository extends Fake
 
 Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   _profileInlineSavePendingRepository.holdNextUpdate();
-  final row = find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == 'Education',
-  );
+  final row = find.byKey(const ValueKey('profile-education'));
   await tester.dragUntilVisible(
     row,
     find.byKey(const ValueKey('profile-edit-screen')),
@@ -1525,20 +1519,11 @@ Future<void> _cleanupProfileInlineSavePending(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// A prompt answer saves when it loses focus, so the driver edits the
+/// A prompt answer saves when it is left, so the driver edits the
 /// answer under the perfect-event prompt, then moves focus away. The failing
 /// repository turns that save into the inline error.
 Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
-  final card = find.ancestor(
-    of: find.text(_profilePerfectRunPromptTitle),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget.key is ValueKey<String> &&
-          (widget.key! as ValueKey<String>).value.startsWith(
-            'profile-prompt-card-',
-          ),
-    ),
-  );
+  final card = find.byKey(const ValueKey('profile-prompt-card-0'));
   await tester.dragUntilVisible(
     card,
     find.byKey(const ValueKey('profile-edit-screen')),
@@ -1546,10 +1531,7 @@ Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
   );
   await tester.ensureVisible(card);
   await tester.pump();
-  final answer = find.descendant(
-    of: card.first,
-    matching: find.byType(EditableText),
-  );
+  final answer = find.descendant(of: card, matching: find.byType(EditableText));
   expect(answer, findsOneWidget);
   await tester.tap(answer);
   await tester.pump();

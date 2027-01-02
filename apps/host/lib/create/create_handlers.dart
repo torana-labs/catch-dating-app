@@ -62,7 +62,7 @@ class CreateHandlers {
   /// Back a step, or close on the first.
   final VoidCallback onBack;
 
-  /// Next, or Publish on the plan.
+  /// Next, or Publish on the plan and on a draft with nothing left.
   final VoidCallback onNext;
 
   /// Keeps the draft and closes.

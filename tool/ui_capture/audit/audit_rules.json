@@ -5,11 +5,13 @@
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
     "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
-    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
+    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchShareCardSheet", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},
       {"piece": "CatchIconAction", "option": "variant", "is": "float"}
-    ]
+    ],
+    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay", "CatchShareCardSheet"],
+    "placeholders": ["CatchSkeleton"]
   },
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
@@ -64,7 +66,7 @@
     "allowedBars": ["moment"],
     "allowedOwners": []
   },
-  "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
+  "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28, "wideFrom": 600, "wideGap": 40, "group": "CatchStack", "groupGap": 12, "tolerance": 1},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
   "looseRow": {
     "comment": "Every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
@@ -77,8 +79,7 @@
     "copyFiles": ["packages/l10n/lib/app_en.arb"],
     "records": ["CatchIndexRow", "CatchEventCard", "CatchSurface"],
     "lists": ["CatchListSection"],
-    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"],
-    "skipPieces": ["CatchAvatar", "CatchSkeleton", "CatchButton", "CatchChip", "CatchFieldInput", "CatchTextInput", "CatchTabBar", "CatchPageTabBar"],
+    "skipPieces": ["CatchAvatar", "CatchButton", "CatchChip", "CatchFieldInput", "CatchTextInput", "CatchTabBar", "CatchPageTabBar"],
     "minLetters": 4,
     "maxWords": 8
   },
@@ -134,8 +135,7 @@
     "fields": ["CatchField", "CatchFieldDrawer", "CatchFieldLanes", "CatchChoiceInput"],
     "labels": ["labelAction"],
     "labelGap": 16,
-    "content": ["CatchIndexRow", "CatchEventCard"],
-    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"]
+    "content": ["CatchIndexRow", "CatchEventCard"]
   },
   "styles": {"max": 8},
   "boxEdge": {

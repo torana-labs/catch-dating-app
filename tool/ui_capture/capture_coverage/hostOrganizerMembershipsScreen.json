@@ -8,6 +8,11 @@
     "host_organizer_memberships_loading",
     "host_organizer_memberships_error",
     "host_organizer_memberships_empty",
-    "host_organizer_membership_plan"
+    "host_organizer_membership_plan",
+    "host_organizer_membership_plan_draft",
+    "host_organizer_membership_plan_publishing",
+    "host_organizer_membership_plan_publish_error",
+    "host_organizer_membership_plan_save_error",
+    "host_organizer_memberships_pause_error"
   ]
 }

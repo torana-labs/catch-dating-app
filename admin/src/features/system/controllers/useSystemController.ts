@@ -29,8 +29,9 @@ export type SystemActivityFilter = "everyone" | "people" | "automatic" | "proble
 
 export interface SystemActivityRow {
   key: string;
-  who: {title: string; subtitle: string};
   what: string;
+  /** What was done, over who did it. */
+  activity: {title: string; subtitle: string};
   when: string;
   result: {text: string; tone?: "danger" | "warning"};
   automatic: boolean;
@@ -74,13 +75,11 @@ export function activityRow(record: AdminActionExecutionRecord): SystemActivityR
   // An unclear action may or may not have happened, so it is a problem until someone checks.
   const problem = record.status === "failed" || record.status === "indeterminate";
   const role = record.actorRoles.map((claim) => roleLabels[claim] ?? claim)[0] ?? "Admin";
+  const what = actionSummaries.get(record.actionId) ?? record.actionId;
   return {
     key: record.executionId,
-    who: {
-      title: automatic ? "Agent" : role,
-      subtitle: automatic ? `Command line ${record.cliVersion}` : record.actorUid,
-    },
-    what: actionSummaries.get(record.actionId) ?? record.actionId,
+    what,
+    activity: {title: what, subtitle: automatic ? `Agent · command line ${record.cliVersion}` : `${role} · ${record.actorUid}`},
     when: formatWhen(record.startedAt),
     result: activityResult(record.status),
     automatic,
@@ -140,7 +139,7 @@ export function filterActivity(rows: SystemActivityRow[], filter: SystemActivity
     if (!needle) return true;
     const {record} = row;
     return [
-      row.who.title, row.who.subtitle, row.what, row.result.text, record.actionId, record.callable,
+      row.activity.subtitle, row.what, row.result.text, record.actionId, record.callable,
       record.actorUid, record.executionId, record.target ?? "", record.errorCode ?? "", record.errorMessage ?? "",
     ].some((text) => text.toLowerCase().includes(needle));
   });

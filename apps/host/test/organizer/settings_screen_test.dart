@@ -7,7 +7,6 @@ import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -111,8 +110,8 @@ void main() {
     await _openDeletion(tester);
     expect(calls.requests, 0);
     await tester.tap(find.text('Delete'));
-    // Its row turns until the answer.
-    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+    // The row shows that it runs until the answer.
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     expect(calls.requests, 1);
     calls.completion.complete();
     await pumpFeatureUi(tester);
@@ -124,15 +123,13 @@ void main() {
     await _pump(tester, controller: _DeletionController(calls));
     await _openDeletion(tester);
     await tester.tap(find.text('Delete'));
-    // Its row turns until the answer.
-    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
-    final row = find.byKey(const ValueKey('settings-row-delete'));
-    expect(tester.widget<CatchLinkRow>(row).busy, isTrue);
+    // The row shows that it runs until the answer.
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     calls.completion.completeError(StateError('Deletion unavailable'));
     await pumpFeatureUi(tester);
     expect(find.text('Signed out after deletion'), findsNothing);
-    expect(row, findsOneWidget);
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-row-delete')), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -11,13 +11,15 @@ import 'package:flutter/widgets.dart';
 /// the chosen answer as its value.
 ///
 /// [CatchLinkRow]: CatchLinkRow
-class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
+class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
   const CatchSettingRow({
     super.key,
     required this.title,
     required this.value,
     required this.onChanged,
     this.support,
+    this.busy = false,
+    this.semanticLabel,
   });
 
   final String title;
@@ -25,27 +27,38 @@ class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
   /// Null while it is not known; the switch's place then stays empty.
   final bool? value;
 
-  /// Null locks the switch, such as while a change is being saved.
+  /// Null locks the switch, and it fades: the answer can't be changed now.
   final ValueChanged<bool>? onChanged;
 
   /// What the switch does. It wraps and is never cut.
   final String? support;
 
+  /// Its change is being saved. It keeps its look and drops taps.
+  final bool busy;
+
+  /// The full words for a screen reader, where [title] leaves something out.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final value = this.value;
-    final onChanged = value == null ? null : this.onChanged;
+    final onChanged = value == null || this.onChanged == null
+        ? null
+        : busy
+        ? (bool _) {}
+        : this.onChanged;
     return CatchIndexRow(
       title: title,
       // What is switched on is read whole: a form question runs to 240 letters.
       titleMaxLines: 12,
       meta: support,
+      semanticLabel: semanticLabel,
       onTap: onChanged == null ? null : () => onChanged(!value!),
       end: CatchRowEnd.control(
         CatchToggleInput(
           value: value,
           onChanged: onChanged,
-          semanticLabel: title,
+          semanticLabel: semanticLabel ?? title,
         ),
       ),
     );

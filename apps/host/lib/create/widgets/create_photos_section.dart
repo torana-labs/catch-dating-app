@@ -45,6 +45,7 @@ class CreatePhotosSection extends StatelessWidget {
     final onPhoto = open ? this.onPhoto : null;
     return CatchControlField(
       label: l10n.hostCreatePhotos,
+      optional: true,
       help: edit == null && state.photoUrls.isEmpty
           ? l10n.hostCreatePhotosHelp
           : null,
@@ -66,7 +67,6 @@ class CreatePhotosSection extends StatelessWidget {
             maxPhotos: maxPhotos ?? _contract.maxItems,
             addLabel: l10n.hostCreateAddPhoto,
             addKey: const ValueKey<String>('create-add-photo'),
-            contract: _contract,
             // A cancelled event shows its photos and takes no more.
             showAdd: !(edit?.cancelled ?? false),
             onAdd: open ? onAdd : null,

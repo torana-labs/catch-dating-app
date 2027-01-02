@@ -212,7 +212,7 @@ void main() {
             visits.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           await tap(find.byKey(const ValueKey('assistance.done')));
           expect(guest, findsOneWidget);
           expect(close, scale == 2 ? findsNothing : findsOneWidget);

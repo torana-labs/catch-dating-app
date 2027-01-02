@@ -45,8 +45,8 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_data_failed.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -174,15 +174,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final organizerState = _catchAsyncState(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
-    final notFound = CatchEmptyState(
-      icon: CatchIcons.noResults,
-      title: isHostApp
-          ? l10n.pagePreviewUnavailableTitle
-          : l10n.eventsEventDetailScreenTitleEventNotFound,
-      message: isHostApp
-          ? l10n.pagePreviewUnavailableEvent
-          : l10n.eventsEventDetailScreenMessageThisEventIsNo,
-      actions: const [CatchErrorBackButton()],
+    // What stands in the page's place while there is no event to show.
+    var missing = CatchData<void>.empty(
+      CatchEmptyState(
+        icon: CatchIcons.noResults,
+        title: isHostApp
+            ? l10n.pagePreviewUnavailableTitle
+            : l10n.eventsEventDetailScreenTitleEventNotFound,
+        message: isHostApp
+            ? l10n.pagePreviewUnavailableEvent
+            : l10n.eventsEventDetailScreenMessageThisEventIsNo,
+        actions: const [CatchErrorBackButton()],
+      ),
     );
     final opening = _initialEventMatchesRoute ? widget.initialEvent : null;
 
@@ -198,7 +201,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     var calendarInStatus = false;
     EventDockContent? dock;
     Widget? barFailure;
-    final Widget body;
+    Widget? body;
 
     final event = vm?.event;
     final page =
@@ -210,7 +213,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => null,
         };
     if (page != null && page.organizer.organizerId != widget.organizerId) {
-      body = notFound;
+      // Not this organizer's event.
     } else if (page != null && event == null) {
       // A draft: the page as publishing would show it, with nothing to book,
       // share or map yet.
@@ -554,14 +557,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
     } else if (vmState.hasError) {
-      body = CatchLocalizedErrorState(
+      missing = catchDataFailed(
+        context,
         vmState.error!,
-        context: AppErrorContext.event,
+        failed: l10n.eventPageFailed,
+        errorContext: AppErrorContext.event,
         onRetry: () =>
             ref.retryFailedReads(vmState.error, composition: viewModel),
       );
-    } else {
-      body = notFound;
     }
 
     // A subject bar over the bleed photo on phones, a tool bar from medium
@@ -624,7 +627,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                   ),
               ],
             ),
-            body: body,
+            body:
+                body ??
+                CatchDataBody<void>(
+                  data: missing,
+                  sample: null,
+                  sectionsBuilder: (_) => const [],
+                ),
             // Save is an icon in the bar, with nothing over it, so what failed
             // stands at the bottom, in view wherever the page is scrolled to.
             dock: dockContent == null

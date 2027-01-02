@@ -212,7 +212,7 @@ void main() {
       CatchIndexRow(
         title: 'Meera Joshi',
         onTap: () => opened++,
-        end: CatchRowEnd.answer(
+        end: CatchRowEndAnswer(
           options: const [
             CatchOption(value: true, label: 'Came'),
             CatchOption(value: false, label: 'Gone'),

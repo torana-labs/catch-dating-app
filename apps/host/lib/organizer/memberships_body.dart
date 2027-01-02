@@ -46,9 +46,9 @@ class OrganizerMembershipsBody extends StatelessWidget {
               ),
             ),
       sample: _sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         final program = state.program!;
-        final pending = state.pending;
         final paused = program.billingPause.isPausedOrPausing;
         final unavailable = program.unavailableReason;
         final noPlans = state.activePlans.isEmpty;
@@ -59,31 +59,31 @@ class OrganizerMembershipsBody extends StatelessWidget {
             (!noPlans ||
                 program.memberCount > 0 ||
                 program.billingPause != HostMembershipBillingPauseState.active);
-        final payouts = program.collectsOnOwnAccount
+        final billing = paused
+            ? OrganizerMembershipsAction.resumeBilling
+            : OrganizerMembershipsAction.pauseBilling;
+        final failure = state.failure;
+        final failed = failure == null
+            ? null
+            : CatchLocalizedErrorBanner(
+                failure.error,
+                context: AppErrorContext.payments,
+              );
+        final enableFailed =
+            failure?.action == OrganizerMembershipsAction.enable;
+        final about = HostMembershipProgramCard(
+          program: program,
+          onEnable: () => onAction(OrganizerMembershipsAction.enable),
+          enabling: state.running == OrganizerMembershipsAction.enable,
+          failed: enableFailed ? failed : null,
+        );
+        final payout = program.collectsOnOwnAccount
             ? l10n.hostMembershipsPaymentAccountTitle(
                 providerLabel: signInPaymentProvider.label,
               )
             : l10n.hostMembershipsPayoutTitle;
-        // One command at a time: a second would start from what the first is
-        // about to change.
-        void act(OrganizerMembershipsAction action) {
-          if (!pending) onAction(action);
-        }
-
-        final about = HostMembershipProgramCard(
-          program: program,
-          onEnable: () => act(OrganizerMembershipsAction.enable),
-          pending: pending,
-        );
         return [
-          if (!program.enabled) ...[
-            if (state.failure case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                context: AppErrorContext.payments,
-              ),
-            about,
-          ],
+          if (!program.enabled) about,
           if (unavailable != null || !program.feeConfigured)
             CatchNotice.inline(
               key: const ValueKey<String>('host-memberships-unavailable'),
@@ -93,24 +93,44 @@ class OrganizerMembershipsBody extends StatelessWidget {
               icon: CatchIcons.info,
             ),
           if (noPlans)
-            CatchEmptyState(
-              icon: CatchIcons.membership,
-              title: l10n.hostMembershipsFirstPlanTitle,
-              message: l10n.hostMembershipsFirstPlanBody,
-              actions: [
-                CatchButton(
-                  key: const ValueKey<String>('host-memberships-new-plan'),
-                  label: l10n.hostMembershipsNewPlan,
-                  onPressed: () => act(OrganizerMembershipsAction.newPlan),
-                ),
-              ],
+            CatchSurface(
+              child: CatchStack(
+                children: [
+                  CatchText(
+                    l10n.hostMembershipsFirstPlanTitle,
+                    variant: CatchTextVariant.titleRow,
+                  ),
+                  CatchText(
+                    l10n.hostMembershipsFirstPlanBody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    children: [
+                      CatchButton(
+                        key: const ValueKey<String>(
+                          'host-memberships-new-plan',
+                        ),
+                        label: l10n.hostMembershipsNewPlan,
+                        // Turning memberships on comes first.
+                        variant: program.canEnable
+                            ? CatchButtonVariant.secondary
+                            : CatchButtonVariant.primary,
+                        onPressed: () =>
+                            onAction(OrganizerMembershipsAction.newPlan),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             )
           else
             CatchSection(
               title: l10n.hostMembershipsPlansTitle,
               action: CatchSectionAction(
                 label: l10n.hostMembershipsNewPlan,
-                onPressed: () => act(OrganizerMembershipsAction.newPlan),
+                onPressed: () => onAction(OrganizerMembershipsAction.newPlan),
               ),
               children: [
                 for (final plan in state.activePlans)
@@ -121,9 +141,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                       plan,
                       currency: currency,
                     ),
-                    onTap: () {
-                      if (!pending) onOpenPlan(plan);
-                    },
+                    onTap: () => onOpenPlan(plan),
                   ),
               ],
             ),
@@ -134,7 +152,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   key: const ValueKey<String>(
                     'host-memberships-payout-readiness',
                   ),
-                  label: payouts,
+                  label: payout,
                   value: l10n.hostMembershipsPayoutReady,
                 )
               else
@@ -142,7 +160,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   key: const ValueKey<String>(
                     'host-memberships-payout-readiness',
                   ),
-                  title: payouts,
+                  title: payout,
                   value: l10n.hostMembershipsPayoutNotReady,
                   onTap: () =>
                       onAction(OrganizerMembershipsAction.setUpPayouts),
@@ -152,12 +170,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   label: l10n.hostMembershipsMemberCount,
                   value: '${program.memberCount}',
                 ),
-              if (program.enabled)
-                if (state.failure case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    context: AppErrorContext.payments,
-                  ),
+              if (!enableFailed) ?failed,
               if (running)
                 CatchLinkRow(
                   key: const ValueKey<String>('host-memberships-billing-pause'),
@@ -174,11 +187,8 @@ class OrganizerMembershipsBody extends StatelessWidget {
                     HostMembershipBillingPauseState.active =>
                       l10n.hostMembershipsPauseBillingBody,
                   },
-                  onTap: () => act(
-                    paused
-                        ? OrganizerMembershipsAction.resumeBilling
-                        : OrganizerMembershipsAction.pauseBilling,
-                  ),
+                  busy: state.running == billing,
+                  onTap: () => onAction(billing),
                 ),
             ],
           ),
@@ -227,14 +237,17 @@ class HostMembershipProgramCard extends StatelessWidget {
     super.key,
     required this.program,
     required this.onEnable,
-    this.pending = false,
+    this.enabling = false,
+    this.failed,
   });
 
   final HostMembershipProgramView program;
 
-  /// Null while a command runs.
   final VoidCallback? onEnable;
-  final bool pending;
+  final bool enabling;
+
+  /// Why turning it on didn't go through, above its button.
+  final Widget? failed;
 
   @override
   Widget build(BuildContext context) {
@@ -272,6 +285,7 @@ class HostMembershipProgramCard extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
+          ?failed,
           if (program.canEnable)
             CatchStack(
               direction: CatchStackDirection.row,
@@ -279,7 +293,7 @@ class HostMembershipProgramCard extends StatelessWidget {
                 CatchButton(
                   key: const ValueKey<String>('host-memberships-enable'),
                   label: l10n.hostMembershipsEnable,
-                  status: pending
+                  status: enabling
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
                   onPressed: onEnable,

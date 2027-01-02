@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_participant_context.dart';
 import 'package:catch_live/domain/event_sender_preference.dart';
-import 'package:catch_pages/event/messages/event_message_channel_accordion.dart';
 import 'package:catch_pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_pages/event/messages/event_message_sender_section.dart';
 import 'package:catch_pages/event/messages/event_participant_context_provider.dart';
@@ -110,10 +109,10 @@ class _EventMessagePreferencesSheetState
                     if (scope == null)
                       for (final channel in EventMessageChannel.values)
                         CatchSkeleton.content(
-                          child: EventMessageChannelAccordion(
-                            channel: channel,
-                            summary: l.eventMessagesNotSet,
-                            child: const SizedBox.shrink(),
+                          child: CatchLinkRow(
+                            title: eventMessageChannelLabel(context, channel),
+                            support: l.eventMessagesNotSet,
+                            onTap: () {},
                           ),
                         ),
                     if (scope != null)

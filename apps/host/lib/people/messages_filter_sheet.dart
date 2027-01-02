@@ -68,7 +68,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
                 (
                   HostInboxScope.event(event.id),
                   event.title,
-                  '${event.shortDateLabel} · ${event.compactTimeRangeLabel}',
+                  '${event.shortDateLabel} · ${event.timeRangeLabel}',
                 ),
               for (final program in state.scopes.programs)
                 (

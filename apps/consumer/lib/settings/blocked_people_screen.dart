@@ -111,7 +111,7 @@ class BlockedPeopleScreen extends ConsumerWidget {
                       when pressed.hasError)
                     CatchLocalizedErrorBanner.mutation(
                       mutation: pressed,
-                      title: l10n.settingsUnblockFailed,
+                      title: l10n.settingsStillBlocked(name: row.name),
                     ),
                   CatchPersonRow(
                     key: row.uid.isEmpty

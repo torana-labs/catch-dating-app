@@ -1,5 +1,4 @@
 import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
@@ -41,7 +40,19 @@ class EventAssistanceSweepSection extends StatelessWidget {
         .length;
     final title = l10n.eventSuccessAccountabilityTitle;
     if (loading && guests.isEmpty) {
-      return EventAssistanceLoadingSection(title: title);
+      return CatchSkeleton.content(
+        child: EventAssistanceSweepSection(
+          guests: [
+            for (final id in const ['1', '2'])
+              EventAssistanceSweepGuest(
+                id: id,
+                name: CatchSkeleton.samplePersonName,
+                disposition: AssistanceVisitDisposition.unresolved,
+              ),
+          ],
+          onReview: (_) {},
+        ),
+      );
     }
     return EventAssistancePeopleSection(
       title: title,

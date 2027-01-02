@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_saved_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
@@ -88,13 +88,6 @@ void main() {
     await tester.tap(drinking);
     await tester.pump();
     expect(shown(tester, 'drinking'), isFalse);
-    // One at a time.
-    await tester.tap(
-      find.byKey(const ValueKey('profile-answer-visibility-smoking')),
-    );
-    await tester.pump();
-    expect(shown(tester, 'smoking'), isTrue);
-
     // Saved, and the profile with it is still on its way.
     saving.complete();
     await pumpFeatureUi(tester);

@@ -9,7 +9,7 @@ import {CatchText} from "./CatchText";
 const meta = {
   title: "Web UI/CatchSkeleton",
   component: CatchSkeleton,
-  args: {shape: "card"},
+  args: {shape: "text"},
 } satisfies Meta<typeof CatchSkeleton>;
 
 export default meta;
@@ -27,7 +27,6 @@ function State({children, label}: {children: ReactNode; label: string}) {
 function States() {
   return (
     <CatchStack columns={3}>
-      <State label="card"><CatchSkeleton shape="card" /></State>
       <State label="box"><CatchSkeleton height={72} shape="box" width={72} /></State>
       <State label="text"><CatchSkeleton shape="text" width="70%" /></State>
       <State label="rows"><CatchSkeleton count={3} label="Loading events" shape="rows" /></State>

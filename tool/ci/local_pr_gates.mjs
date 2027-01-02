@@ -12,7 +12,7 @@
 // `affected-tools --check`. That job plans from commits: commit first.
 //
 //   node tool/ci/local_pr_gates.mjs              # every job
-//   node tool/ci/local_pr_gates.mjs --only preflight|semantic|generated|affected|operations|dart|kit|web|pictures|lanes
+//   node tool/ci/local_pr_gates.mjs --only preflight|semantic|generated|affected|operations|dart|kit|fullrun|web|pictures|lanes
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -24,12 +24,13 @@
 // analysis and gates" does, when Dart changed: main can merge cleanly and
 // still not compile. It then checks that new widgets are in the gallery and
 // that app words are managed copy, which the affected plan picks only for some
-// Dart files. "kit" runs the four checks that compare a component's record
-// with its Dart code, gallery page and web story, when one of those changed: a
-// change that sends "affected" to the full matrix would leave them to CI. When
-// app or package code changed it also finds code no app uses, such as a kit
-// piece no screen draws yet, and when the kit's code changed it runs the Dart
-// and the shared web tests that read the source. "operations" runs that
+// Dart files. "kit" runs the checks that compare a component's record with its
+// Dart code and gallery page, when one of those changed: a change that sends
+// "affected" to the full matrix would leave them to CI. When the kit's code
+// changed it runs the Dart tests that read the source. "fullrun" runs what
+// else only GitHub's full run showed (tool/ci/full_run_checks.mjs), such as
+// code no app uses or a web piece that no longer matches the kit, all at once
+// in two to three minutes. "operations" runs that
 // platform's own checks when it, a contract or a list generated from one
 // changed: the affected plan leaves them to its CI job. "web" runs the unit
 // tests and types of each web surface whose code changed. "lanes" runs the
@@ -66,8 +67,13 @@ export const JOBS = {
   },
   kit: {
     workflow: ".github/workflows/react-surface-validation.yml",
-    name: "Component records match the kit, the gallery and the web",
+    name: "Component records match the kit and the gallery",
     local: kitPlan,
+  },
+  fullrun: {
+    workflow: ".github/workflows/react-surface-validation.yml",
+    name: "Quick checks of GitHub's full run",
+    local: fullRunPlan,
   },
   web: {
     workflow: ".github/workflows/react-surface-validation.yml",
@@ -179,40 +185,22 @@ const KIT_PATHS = [
   "design/components", "packages/catch_ui/lib", "packages/web-ui/src", "widgetbook/lib",
 ];
 const KIT_CHECKS = [
-  "design:component-contracts", "design:component-lexicon", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
+  "design:component-contracts", "design:component-lexicon", "design:widgetbook-contract-refs",
 ];
-// A kit piece goes unused when the kit adds it or when an app stops drawing it.
-const APP_CODE_PATHS = ["':(glob)apps/*/lib/**/*.dart'", "':(glob)packages/*/lib/**/*.dart'"];
-const UNUSED_CHECK = "audit:unused-dart";
-// Tests that read the kit's Dart source: the shared web ones that compare each
-// piece with its twin, and those at the repository root, such as the names a
-// kit component may use. CI runs them; no component check does.
-const PARITY_TESTS = "npx vitest run arity";
+// Tests that read the kit's Dart source, such as the names a kit component may
+// use. CI runs them; no component check does.
 const SOURCE_TEST_FOLDERS = ["test/architecture", "test/tool", "test/tooling"];
 
-/** The component-record checks, when a record or what it describes changed, then the unused-code check, the source tests and the web parity tests. */
-export function kitPlan(workflowText) {
-  if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
-    throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
-  }
+/** The component-record checks, when a record or what it describes changed, then the source tests. */
+export function kitPlan() {
   return [{
-    label: "Every component record matches its Dart code, gallery page and web story",
+    label: "Every component record matches its Dart code and gallery page",
     independent: true,
     command: [
       `if git diff --quiet origin/main -- ${KIT_PATHS.join(" ")}; then`,
       "  echo 'No component changed.'",
       "else",
       `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
-      "fi",
-    ].join("\n"),
-  }, {
-    label: "Every piece of Dart code is used by an app",
-    independent: true,
-    command: [
-      `if git diff --quiet origin/main -- ${APP_CODE_PATHS.join(" ")}; then`,
-      "  echo 'No app or package code changed.'",
-      "else",
-      `  node tool/run.mjs check ${UNUSED_CHECK}`,
       "fi",
     ].join("\n"),
   }, {
@@ -225,17 +213,24 @@ export function kitPlan(workflowText) {
       `  flutter test --concurrency=4 --exclude-tags=golden ${SOURCE_TEST_FOLDERS.join(" ")}`,
       "fi",
     ].join("\n"),
-  }, {
-    label: "The shared web pieces still match the kit",
-    independent: true,
-    command: [
-      "if git diff --quiet origin/main -- packages/catch_ui/lib packages/web-ui/src; then",
-      "  echo 'No kit or shared web code changed.'",
-      "else",
-      `  (cd packages/web-ui && ${PARITY_TESTS})`,
-      "fi",
-    ].join("\n"),
   }];
+}
+
+const FULL_RUN_CHECKS = "node tool/ci/full_run_checks.mjs";
+const FULL_RUN_WEB = ["npm run web:shared-ui-adoption:check", "npm run web:ui:test"];
+
+/** What only GitHub's full run showed, when anything but a document changed. */
+export function fullRunPlan(workflowText) {
+  for (const command of FULL_RUN_WEB) {
+    if (!workflowText.includes(command)) throw new Error(`React surface validation no longer runs ${command}. Update tool/ci/full_run_checks.mjs.`);
+  }
+  return [{label: "Each check listed above, which says what to do", command: [
+    "if git diff --quiet origin/main -- . ':(exclude)*.md'; then",
+    "  echo 'Only documents changed.'",
+    "else",
+    `  ${FULL_RUN_CHECKS}`,
+    "fi",
+  ].join("\n")}];
 }
 
 const OPERATIONS_PATHS = ["operations", "contracts", "packages/command-client", "functions/src/platform/generated"];

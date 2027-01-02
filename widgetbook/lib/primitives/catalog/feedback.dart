@@ -29,9 +29,6 @@ import '../../support/widgetbook_harness.dart';
   path: '[Core catalog]/Feedback',
 )
 Widget catchNoticeErrorFeedback(BuildContext context) {
-  final saveMutation = Mutation<void>();
-  final deleteMutation = Mutation<void>();
-
   return WidgetbookCatalogFrame(
     title: 'Error feedback',
     catalogId: 'catch.notice',
@@ -64,42 +61,6 @@ Widget catchNoticeErrorFeedback(BuildContext context) {
               onRetry: widgetbookNoop,
             ),
           ),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'mutation subscriptions',
-        child: Consumer(
-          builder: (context, ref, _) {
-            listenToCatchMutationErrors(
-              context,
-              ref,
-              mutations: [saveMutation, deleteMutation],
-            );
-            return WidgetbookContractWrap(
-              children: [
-                CatchButton(
-                  label: 'Fail save',
-                  onPressed: () => unawaited(
-                    saveMutation
-                        .run(ref, (_) async => throw StateError('Save failed'))
-                        .catchError((_) {}),
-                  ),
-                ),
-                CatchButton(
-                  label: 'Fail delete',
-                  variant: CatchButtonVariant.danger,
-                  onPressed: () => unawaited(
-                    deleteMutation
-                        .run(
-                          ref,
-                          (_) async => throw StateError('Delete failed'),
-                        )
-                        .catchError((_) {}),
-                  ),
-                ),
-              ],
-            );
-          },
         ),
       ),
     ],

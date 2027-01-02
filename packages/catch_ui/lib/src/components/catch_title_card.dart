@@ -105,8 +105,9 @@ class CatchTitleCard extends StatelessWidget {
             ?meta,
           ],
         )
-      else
-        ?meta,
+      else if (meta != null)
+        // A badge keeps its own width, also alone on its line.
+        Align(alignment: AlignmentDirectional.centerStart, child: meta),
       if (line case final line?) CatchText(line, tone: CatchTextTone.secondary),
     ];
     final figureText = figure == null

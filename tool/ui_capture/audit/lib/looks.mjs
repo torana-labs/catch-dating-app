@@ -10,7 +10,8 @@ const middle = r => r[0] + r[2] / 2;
 
 /**
  * Findings of the look checks on an indexed measurement, by check id.
- * `helpers` are score.mjs's own readers: chain, onFirstScreen and pyRound.
+ * `helpers` are score.mjs's own readers: chain, layerOf, onFirstScreen,
+ * painted and pyRound.
  */
 export function lookFindings(d, rules, helpers) {
   return {
@@ -102,7 +103,7 @@ function groupLooks(rows, tolerance) {
  * first row of content. One that answers a question on a form, in a field, under
  * its own heading or right under a field label, is not a switcher.
  */
-function stackedSwitchers(d, rules, {chain, onFirstScreen}) {
+function stackedSwitchers(d, rules, {chain, layerOf, onFirstScreen}) {
   const R = rules.switchers;
   const answers = o => chain(d, o).some(p => R.fields.includes(p.n) || (p.n === R.section && p.title));
   const found = [];
@@ -121,12 +122,11 @@ function stackedSwitchers(d, rules, {chain, onFirstScreen}) {
   }
   const labels = d.pieces.filter(p => p.n === "CatchText" && R.labels.includes(p.variant) && shows(p)).map(p => p.r);
   const asked = r => labels.some(l => Math.abs(l[0] - r[0]) <= 1 && r[1] >= l[1] + l[3] && r[1] - l[1] - l[3] <= R.labelGap);
-  const layerOf = o => chain(d, o).find(p => R.layers.includes(p.n))?.i ?? -1;
   const out = [];
-  for (const layer of new Set(found.map(x => layerOf(x.i)))) {
+  for (const layer of new Set(found.map(x => layerOf(d, x.i, rules)))) {
     const top = Math.min(Infinity, ...d.pieces
-      .filter(p => R.content.includes(p.n) && shows(p) && layerOf(p.i) === layer).map(p => p.r[1]));
-    const above = found.filter(x => layerOf(x.i) === layer && x.r[1] < top && !asked(x.r) && onFirstScreen(d, x.r, x.i, rules))
+      .filter(p => R.content.includes(p.n) && shows(p) && layerOf(d, p.i, rules) === layer).map(p => p.r[1]));
+    const above = found.filter(x => layerOf(d, x.i, rules) === layer && x.r[1] < top && !asked(x.r) && onFirstScreen(d, x.r, x.i, rules))
       .sort((a, b) => a.r[1] - b.r[1]);
     if (above.length > R.max) out.push({check: "switchers", piece: "(switcher)", value: above.length, rects: above.map(x => x.r)});
   }
@@ -135,10 +135,10 @@ function stackedSwitchers(d, rules, {chain, onFirstScreen}) {
 
 /** The text styles (size and weight) on the first screen, dock and tab bar too. */
 export function firstScreenStyles(d, rules, helpers) {
-  const {chain, onFirstScreen, pyRound} = helpers;
+  const {layerOf, onFirstScreen, pyRound} = helpers;
   const texts = visibleTexts(d, rules, helpers).filter(t => onFirstScreen(d, t.r, t.o, rules, {horizontal: true}));
   // A sheet or dialog is read on its own, apart from the page it covers.
-  const layered = texts.filter(t => named(chain(d, t.o), rules.switchers.layers));
+  const layered = texts.filter(t => layerOf(d, t.o, rules) !== -1);
   const styles = new Map();
   for (const t of layered.length ? layered : texts) {
     const key = `${pyRound(t.s, 1)}/${t.w}`;
@@ -164,15 +164,16 @@ function tooManyStyles(d, rules, helpers) {
  * starts it is the leftmost text, fill, outline or listed piece: a line that
  * leads with an avatar starts where the avatar does. The probe leaves icons
  * out, so a box that leads with one shows its text further in: `iconFrom` is
- * the nearest that can be, and from there on nothing is judged.
+ * the nearest that can be, and from there on nothing is judged. A box is read
+ * with what stands in its own sheet or page, never with what lies behind it.
  */
-function boxEdges(d, rules, {chain}) {
+function boxEdges(d, rules, {chain, layerOf, painted}) {
   const R = rules.boxEdge;
   const page = rules.sections.pageEdge;
   const skip = [...R.skipPieces, ...rules.pieces.controls];
+  const over = [...rules.pieces.floating.filter(n => !rules.pieces.layers.includes(n)), ...R.skipPieces];
   // A tag laid over a card's picture is part of the picture.
   const tag = o => named(chain(d, o), R.tags.pieces) && named(chain(d, o), R.tags.inside);
-  const painted = b => (b.c ?? "").length === 8 && !b.c.startsWith("00") || b.bs === 4;
   const boxes = d.boxes.filter(b => b.k === "bg" && (b.c ?? "").startsWith("ff") && b.c !== R.pageColor &&
     b.r[0] === page && b.r[2] === d.w - 2 * page && b.r[3] >= R.minHeight && b.rad >= R.minRadius &&
     !named(chain(d, b.o), skip));
@@ -180,12 +181,14 @@ function boxEdges(d, rules, {chain}) {
     ...d.texts.filter(t => !t.hid).map(t => ({r: t.r, o: t.o, label: t.t})),
     ...d.boxes.filter(painted).map(b => ({r: b.r, o: b.o, label: d.byId.get(b.o)?.n ?? "a box"})),
     ...d.pieces.filter(p => R.leads.includes(p.n)).map(p => ({r: p.r, o: p.i, label: p.n})),
-  ].filter(x => x.r && x.r[2] > 0 && x.r[3] > 0 && !named(chain(d, x.o), [...rules.pieces.floating, ...R.skipPieces]) && !tag(x.o));
+  ].filter(x => x.r && x.r[2] > 0 && x.r[3] > 0 && !named(chain(d, x.o), over) && !tag(x.o));
   const out = [];
   for (const b of boxes) {
     const [x, y, w, h] = b.r;
-    const inner = parts.filter(({r}) => r[0] >= x && r[0] + r[2] <= x + w && r[1] >= y && r[1] + r[3] <= y + h &&
-      r[2] < w - 2 && (Math.abs(r[0] - R.edge) <= R.tolerance || Math.abs(middle(r) - middle(b.r)) > R.tolerance));
+    const layer = layerOf(d, b.o, rules);
+    const inner = parts.filter(({r, o}) => r[0] >= x && r[0] + r[2] <= x + w && r[1] >= y && r[1] + r[3] <= y + h &&
+      r[2] < w - 2 && (Math.abs(r[0] - R.edge) <= R.tolerance || Math.abs(middle(r) - middle(b.r)) > R.tolerance) &&
+      layerOf(d, o, rules) === layer);
     if (!inner.length) continue;
     const first = inner.reduce((a, q) => (q.r[0] < a.r[0] ? q : a));
     const start = first.r[0];
@@ -200,18 +203,18 @@ function boxEdges(d, rules, {chain}) {
  * main and a quiet button are different controls, so `by` names the option
  * that tells them apart.
  */
-function controlSizes(d, rules, {chain}) {
+function controlSizes(d, rules, {chain, painted}) {
   const out = [];
   for (const control of rules.controlSize) {
     const kinds = new Map();
     for (const p of d.pieces) {
       if (p.n !== control.piece || !shows(p) || named(chain(d, p.p), control.notInside)) continue;
-      const painted = d.boxes.filter(b => b.o === p.i && b.k === "bg" && b.r[3] >= control.minHeight).map(b => b.r[3]);
-      if (!painted.length) continue;
+      const drawn = d.boxes.filter(b => b.o === p.i && b.k === "bg" && b.r[3] >= control.minHeight && painted(b)).map(b => b.r[3]);
+      if (!drawn.length) continue;
       const kind = p[control.by] ?? "";
       if (!kinds.has(kind)) kinds.set(kind, new Map());
       const heights = kinds.get(kind);
-      const h = Math.max(...painted);
+      const h = Math.max(...drawn);
       if (!heights.has(h)) heights.set(h, p);
     }
     for (const [kind, heights] of kinds) {

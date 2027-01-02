@@ -188,8 +188,7 @@ abstract final class EventSuccessPlaybookLibrary {
     activityType: ActivityKind.pubQuiz,
     socialIntensity: EventSocialIntensity.guided,
     durationShape: EventSuccessDurationShape.rounds,
-    summary:
-        'Mixed teams, with a small job for everyone.',
+    summary: 'Mixed teams, with a small job for everyone.',
     attendeePromise:
         'You have teammates, prompts, and trivia as a reason to talk.',
     hostPromise:

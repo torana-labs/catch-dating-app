@@ -47,6 +47,38 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('at large text a time stands over its title and grows with it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: CatchTimelineList(
+            steps: [
+              CatchSectionStep(
+                time: '10:00 AM',
+                title: 'Haldi',
+                status: CatchSectionStepStatus.next,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.ancestor(
+        of: find.text('10:00 AM'),
+        matching: find.byType(FittedBox),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getBottomLeft(find.text('10:00 AM')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('Haldi')).dy),
+    );
+  });
+
   testWidgets('a plan where nothing has started says its titles alone', (
     tester,
   ) async {

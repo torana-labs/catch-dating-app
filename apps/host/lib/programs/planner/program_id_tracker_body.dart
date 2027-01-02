@@ -229,27 +229,29 @@ class HostProgramIdTrackerBody extends StatelessWidget {
       detailOpen: selected != null,
       children: [
         CatchPane(child: list),
-        CatchPane(
-          child: ready == null
-              ? const SizedBox.shrink()
-              : selected == null
-              ? CatchPageBody.sections([
-                  CatchEmptyState(
-                    icon: CatchIcons.protected,
-                    title: l10n.hostProgramIdsPick,
+        // A page that failed has nothing beside its message.
+        if (status != HostProgramStatus.error)
+          CatchPane(
+            child: ready == null
+                ? const SizedBox.shrink()
+                : selected == null
+                ? CatchPageBody.sections([
+                    CatchEmptyState(
+                      icon: CatchIcons.protected,
+                      title: l10n.hostProgramIdsPick,
+                    ),
+                  ])
+                : _HostProgramIdDetail(
+                    row: selected,
+                    deciding: deciding[selected.guestId],
+                    failure: notDecided
+                        .where((left) => left.guestId == selected.guestId)
+                        .firstOrNull
+                        ?.message,
+                    onDecide: (decision) => onDecide(selected, decision),
+                    onClose: () => onSelect(null),
                   ),
-                ])
-              : _HostProgramIdDetail(
-                  row: selected,
-                  deciding: deciding[selected.guestId],
-                  failure: notDecided
-                      .where((left) => left.guestId == selected.guestId)
-                      .firstOrNull
-                      ?.message,
-                  onDecide: (decision) => onDecide(selected, decision),
-                  onClose: () => onSelect(null),
-                ),
-        ),
+          ),
       ],
     );
   }

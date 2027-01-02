@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/organizer/organizer_body.dart';
@@ -11,17 +13,18 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart' show CatchBadge;
+import 'package:catch_ui/catch_ui.dart' show CatchBadge, CatchNotice;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
@@ -73,16 +76,22 @@ class _Addresses extends Fake implements OrganizerWebAddressRepository {
   WebAddressStanding standing;
   final sent = <String>[];
   Object? refusal;
+  Object? readError;
+  Future<void>? wait;
   WebAddressStanding? next;
 
   Future<WebAddressStanding> _answer(String call) async {
     sent.add(call);
+    await wait;
     if (refusal case final refusal?) throw refusal;
     return standing = next ?? standing;
   }
 
   @override
-  Future<WebAddressStanding> read(String organizerId) async => standing;
+  Future<WebAddressStanding> read(String organizerId) async {
+    if (readError case final error?) throw error;
+    return standing;
+  }
 
   @override
   Future<WebAddressStanding> request(String organizerId, String hostname) =>
@@ -106,6 +115,7 @@ Future<void> _pump(
   _Addresses addresses, {
   String uid = organizerOwnerUid,
   List<String?>? copied,
+  bool opens = true,
   Object? copyError,
 }) async {
   tester.view
@@ -140,6 +150,9 @@ Future<void> _pump(
           (ref) => Future.error(StateError('no package info in tests')),
         ),
         organizerWebAddressRepositoryProvider.overrideWithValue(addresses),
+        externalUrlLauncherProvider.overrideWithValue(
+          (uri, {mode = LaunchMode.platformDefault}) async => opens,
+        ),
         clipboardSetterProvider.overrideWithValue(
           (data) async =>
               copyError == null ? copied?.add(data.text) : throw copyError,
@@ -176,7 +189,7 @@ void main() {
       _Addresses(_standing(WebAddressStatus.waiting)),
       copyError: StateError('no clipboard'),
     );
-    final failure = find.byType(CatchLocalizedErrorBanner);
+    final failure = find.byType(CatchNotice);
     await _copyPart(tester, 'txt-value');
     expect(
       find.descendant(
@@ -251,6 +264,58 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text(reason), findsOneWidget);
     expect(find.text('www.example-events.com'), findsOneWidget);
+  });
+
+  testWidgets('an address that did not open is said on the page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Addresses(_standing(WebAddressStatus.live)),
+      opens: false,
+    );
+    await tester.tap(find.byKey(const ValueKey('web-address-open')));
+    await pumpFeatureUi(tester);
+    expect(find.text('That link didn’t open. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('a removal that fails is said, whatever was opened meanwhile', (
+    tester,
+  ) async {
+    final answer = Completer<void>();
+    final addresses = _Addresses(_standing(WebAddressStatus.live))
+      ..wait = answer.future
+      ..refusal = FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'This address can’t be removed yet.',
+      );
+    await _pump(tester, addresses);
+    final remove = find.byKey(const ValueKey('web-address-remove'));
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Remove')),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(addresses.sent, hasLength(1));
+    await tester.tap(find.byKey(const ValueKey('web-address-open')));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('This address can’t be removed yet.'), findsOneWidget);
+  });
+
+  testWidgets('Add another says when the page could not be read again', (
+    tester,
+  ) async {
+    final addresses = _Addresses(_standing(WebAddressStatus.ended));
+    await _pump(tester, addresses);
+    addresses.readError = StateError('offline');
+    await tester.tap(find.byKey(const ValueKey('web-address-another')));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(find.byKey(const ValueKey('web-address-another')), findsOneWidget);
   });
 
   testWidgets('Check now looks for the settings and shows the live address', (

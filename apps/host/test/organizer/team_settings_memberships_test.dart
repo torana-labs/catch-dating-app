@@ -7,7 +7,9 @@ import 'package:catch_host_app/organizer/team_state.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -249,6 +251,38 @@ void main() {
       await tester.tap(find.byKey(ValueKey('host-membership-plan-${plan.id}')));
       expect(actions, [OrganizerMembershipsAction.pauseBilling]);
       expect(plans, [plan]);
+    });
+
+    testWidgets('a command shows on its own row, and its failure stays', (
+      tester,
+    ) async {
+      final on = program(enabled: true);
+      await pump(
+        tester,
+        OrganizerMembershipsState(
+          program: on,
+          running: OrganizerMembershipsAction.pauseBilling,
+        ),
+      );
+      expect(
+        tester
+            .widget<CatchLinkRow>(
+              find.byKey(const ValueKey('host-memberships-billing-pause')),
+            )
+            .busy,
+        isTrue,
+      );
+      await pump(
+        tester,
+        OrganizerMembershipsState(
+          program: on,
+          failure: (
+            action: OrganizerMembershipsAction.pauseBilling,
+            error: StateError('offline'),
+          ),
+        ),
+      );
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     });
 
     testWidgets('a failed read offers a retry', (tester) async {

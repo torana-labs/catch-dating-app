@@ -83,7 +83,9 @@ class _HostProgramBrandingScreenState
           .saveBranding(
             programId: widget.programId,
             expectedRevision: program.revision,
-            branding: show ? branding : branding.copyWith(clearCredit: true),
+            branding: show
+                ? branding.copyWith(creditLine: branding.creditLine?.trim())
+                : branding.copyWith(clearCredit: true),
           );
       refreshHostProgramIn(container, widget.programId);
       container.invalidate(programPhotosViewProvider(widget.programId, null));

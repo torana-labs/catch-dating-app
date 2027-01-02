@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_controller.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_screen.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -189,25 +189,31 @@ class _HostProgramLodgingScreenState
       ),
     };
     const key = ValueKey<String>('host-programme-lodging-screen');
-    final topBar = CatchTopBar(
-      variant: CatchTopBarVariant.tool,
-      back: close == null
-          ? CatchTopBarBack(onPressed: _back)
-          : CatchTopBarBack(
-              label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-              close: true,
-              onPressed: close,
-            ),
-      kicker: title == null ? null : l10n.hostProgramLodgingTitle,
-      title: title ?? l10n.hostProgramLodgingTitle,
-    );
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       // The board's list and rooms are panes that scroll themselves, under
       // headers of their own; the frame scrolls every other view.
-      child: body is HostProgramLodgingBody
-          ? CatchScreen.fixed(key: key, body: body)
-          : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
+      child: switch (body) {
+        HostProgramLodgingBody() => CatchScreen.fixed(key: key, body: body),
+        HostProgramLodgingSetupScreen() => body,
+        _ => CatchScreen(
+          key: key,
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            back: close == null
+                ? CatchTopBarBack(onPressed: _back)
+                : CatchTopBarBack(
+                    label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+                    close: true,
+                    onPressed: close,
+                  ),
+            kicker: title == null ? null : l10n.hostProgramLodgingTitle,
+            title: title ?? l10n.hostProgramLodgingTitle,
+          ),
+          body: body,
+          dock: dock,
+        ),
+      },
     );
   }
 
@@ -286,17 +292,14 @@ class _HostProgramLodgingScreenState
       return (
         title: l10n.hostProgramLodgingMembershipTitle,
         close: () => close(_closeMembership),
-        body: AbsorbPointer(
-          absorbing: view.busy && _savingMembership,
-          child: HostProgramLodgingMembershipBody(
-            catalog: setup.catalog!,
-            membership: membership,
-            selectedGroups: _membershipGroups,
-            loading: view.busy && !_savingMembership,
-            error: _savingMembership ? null : error,
-            onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
-            onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
-          ),
+        body: HostProgramLodgingMembershipBody(
+          catalog: setup.catalog!,
+          membership: membership,
+          selectedGroups: _membershipGroups,
+          loading: view.busy && !_savingMembership,
+          error: _savingMembership ? null : error,
+          onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
+          onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
         ),
         dock: membership == null
             ? null
@@ -323,15 +326,13 @@ class _HostProgramLodgingScreenState
       );
     }
     if (_editing case final editing?) {
-      return (
-        title: l10n.hostProgramLodgingSetup,
-        close: () => close(() {
-          setState(() => _editing = null);
-          _controller.refresh();
-        }),
-        dock: null,
-        body: HostProgramLodgingSetupBody(
+      return _planner(
+        HostProgramLodgingSetupScreen(
           key: ObjectKey(editing),
+          onClose: () => close(() {
+            setState(() => _editing = null);
+            _controller.refresh();
+          }),
           initial: editing,
           resolveDates: (arrival, departure) => _controller.resolveDates(
             editing.catalog.timezone,

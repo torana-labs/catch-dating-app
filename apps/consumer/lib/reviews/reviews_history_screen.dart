@@ -8,12 +8,14 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,8 +60,8 @@ class ReviewsHistoryScreen extends ConsumerWidget {
     final state = uidAsync.when<ReviewsHistoryState>(
       loading: () => const ReviewsHistoryLoading(),
       error: (_, _) => ReviewsHistoryEmpty(
-        title: l10n.reviewsReviewsHistoryScreenTitleSignInToSee,
-        message: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
+        title: l10n.reviewsReviewsHistoryViewModelTitleSignInToSee,
+        message: l10n.reviewsReviewsHistoryViewModelMessageYourPastEventReviews,
         signedOut: true,
       ),
       data: (uid) => buildReviewsHistoryState(
@@ -139,21 +141,19 @@ class ReviewsHistoryBody extends StatelessWidget {
               ],
             ),
           ),
-        ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
-          CatchData.failed(
-            CatchErrorState(
-              retryLabel: l10n.sharedActionTryAgain,
-              title: title,
-              message: message,
-              onRetry: switch (retryTarget) {
-                ReviewsHistoryRetryTarget.profile => onRetryProfile,
-                ReviewsHistoryRetryTarget.reviews => onRetryReviews,
-              },
-            ),
+        ReviewsHistoryError(:final error, :final retryTarget) =>
+          catchDataFailed(
+            context,
+            error,
+            failed: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
+            onRetry: switch (retryTarget) {
+              ReviewsHistoryRetryTarget.profile => onRetryProfile,
+              ReviewsHistoryRetryTarget.reviews => onRetryReviews,
+            },
           ),
         ReviewsHistoryContent(:final rows) => CatchData.ready(rows),
       },
-      sample: ReviewsHistoryRow.sample,
+      sample: _sampleRows,
       lane: CatchPageBodySize.reading,
       sectionsBuilder: (rows) => [
         CatchSection(
@@ -166,6 +166,24 @@ class ReviewsHistoryBody extends StatelessWidget {
     );
   }
 }
+
+/// Made-up reviews of the usual shape, loaded as grey shapes.
+final _sampleRows = [
+  for (var row = 0; row < 4; row += 1)
+    ReviewsHistoryRow(
+      review: Review(
+        id: 'sample-$row',
+        organizerId: '',
+        reviewerName: '',
+        rating: 5,
+        comment: CatchSkeleton.sampleDescriptionText,
+        createdAt: DateTime(2027),
+      ),
+      contextLabel: CatchSkeleton.sampleMetadataText,
+      editEventId: null,
+      eventTitle: CatchSkeleton.sampleRecordTitle,
+    ),
+];
 
 /// One review: the night, when it was, the stars given, the words and any
 /// reply from the host.

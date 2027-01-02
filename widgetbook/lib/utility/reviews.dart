@@ -179,9 +179,8 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.sliverPreviewHeight,
           child: ReviewsHistoryBody(
-            state: const ReviewsHistoryError(
-              title: 'Reviews unavailable',
-              message: 'Could not load your reviews.',
+            state: ReviewsHistoryError(
+              error: StateError('reviews failed'),
               retryTarget: ReviewsHistoryRetryTarget.reviews,
             ),
             onRetryProfile: widgetbookNoop,

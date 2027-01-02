@@ -236,6 +236,8 @@ class _ExploreBodyState extends State<ExploreBody> {
       data: switch (state.status) {
         ExploreStatus.loading => const CatchData.loading(),
         ExploreStatus.content => CatchData.ready(state),
+        // What is loaded so far has nothing that fits, and there is more.
+        ExploreStatus.empty when more != null => CatchData.ready(state),
         ExploreStatus.error => catchDataFailed(
           context,
           state.error!,
@@ -476,9 +478,15 @@ class _ExploreBodyState extends State<ExploreBody> {
               ),
               if (index == 0) ...editorial,
             ],
-          // A search can find organizers alone, with more events to look through.
+          // A search or a filter can leave no event of those loaded so far,
+          // with more to look through.
           if (!expanded && state.sections.isEmpty && more != null)
-            CatchSection(more: more, children: const []),
+            CatchSection(
+              title: windowTitle,
+              empty: windowEmpty,
+              more: more,
+              children: const [],
+            ),
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
           if (organizers.isNotEmpty)

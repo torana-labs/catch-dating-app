@@ -23,26 +23,47 @@ import 'package:material_ui/material_ui.dart';
 /// Paid memberships for one organizer: the programme, payouts, the billing
 /// pause and the plans, through the existing memberships controller. A plan
 /// opens on its own screen; payouts open Getting paid.
-class OrganizerMembershipsScreen extends ConsumerWidget {
+class OrganizerMembershipsScreen extends ConsumerStatefulWidget {
   const OrganizerMembershipsScreen({super.key, required this.organizerId});
 
   final String organizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerMembershipsScreen> createState() =>
+      _OrganizerMembershipsScreenState();
+}
+
+class _OrganizerMembershipsScreenState
+    extends ConsumerState<OrganizerMembershipsScreen> {
+  /// The command sent last from here, and for whom: the one that runs or that
+  /// failed.
+  ({String organizerId, OrganizerMembershipsAction action})? _sent;
+
+  String get organizerId => widget.organizerId;
+
+  @override
+  Widget build(BuildContext context) {
     void act(
       BuildContext context,
       OrganizerMembershipsAction action,
       String currencyCode,
     ) {
       final provider = hostMembershipsControllerProvider(organizerId);
-      void run(HostMembershipProgramCommand command) => unawaited(
-        HostMembershipsController.programMutation(organizerId)
-            .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
-            .catchError((Object _) {
-              // The page says why, over what was tapped.
-            }),
-      );
+      final change = HostMembershipsController.programMutation(organizerId);
+      void run(HostMembershipProgramCommand command) {
+        if (ref.read(change).isPending) {
+          return;
+        }
+        setState(() => _sent = (organizerId: organizerId, action: action));
+        unawaited(
+          change
+              .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
+              .catchError((Object _) {
+                // The page says it above what failed.
+              }),
+        );
+      }
+
       switch (action) {
         case OrganizerMembershipsAction.enable:
           run(HostMembershipProgramCommand.enable);
@@ -74,9 +95,11 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final change = ref.watch(
+    final command = ref.watch(
       HostMembershipsController.programMutation(organizerId),
     );
+    final sent = _sent?.organizerId == organizerId ? _sent?.action : null;
+    final failed = failedMutationError(command);
     final member = scope == null || organizer == null
         ? null
         : ref.watch(
@@ -104,8 +127,10 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         state: OrganizerMembershipsState(
           program: value.value?.program,
           plans: value.value?.plans ?? const <HostMembershipPlan>[],
-          pending: change.isPending,
-          failure: failedMutationError(change),
+          running: command.isPending ? sent : null,
+          failure: sent == null || failed == null
+              ? null
+              : (action: sent, error: failed),
           error: value.error,
         ),
         currency: currencyCode,

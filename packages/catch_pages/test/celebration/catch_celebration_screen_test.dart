@@ -24,7 +24,7 @@ void main() {
           home: CelebrationScreen(
             kind: CelebrationMomentKind.eventJoined,
             eyebrow: 'Booking confirmed',
-            title: "You're in.",
+            title: 'You’re in.',
             message: 'Your spot is confirmed.',
             details: const [
               CelebrationDetail(label: 'Where', value: 'Carter Road'),
@@ -46,7 +46,7 @@ void main() {
 
     expect(effects.playedKinds, [CelebrationMomentKind.eventJoined]);
     expect(find.text('Booking confirmed'), findsOneWidget);
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
     expect(find.text('Your spot is confirmed.'), findsOneWidget);
     expect(find.text('Where'), findsOneWidget);
     expect(find.text('Carter Road'), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
           home: CelebrationScreen(
             kind: CelebrationMomentKind.eventJoined,
             eyebrow: 'Booking confirmed',
-            title: "You're in.",
+            title: 'You’re in.',
             message: 'Your spot is confirmed for a longer event name.',
             details: const [
               CelebrationDetail(label: 'When', value: 'Thursday evening'),
@@ -147,7 +147,7 @@ void main() {
     expect(find.text('Back to home').hitTestable(), findsOneWidget);
     await tester.dragUntilVisible(
       find.text('Invite a friend'),
-      find.text("You're in."),
+      find.text('You’re in.'),
       const Offset(0, -220),
     );
     await tester.pump();

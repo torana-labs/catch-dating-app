@@ -24,7 +24,6 @@
     "file": "packages/catch_ui/lib/src/components/catch_sheet.dart",
     "constructors": [
       "CatchSheet.sections",
-      "CatchSheet.standard",
       "CatchSheet.contained",
       "CatchSheet.page"
     ]
@@ -136,37 +135,6 @@
         "notes": "The recipes that take a child: the button, drawn by the screen. It stays in view too."
       },
       {
-        "name": "glyph",
-        "type": "object",
-        "required": false,
-        "dartType": "IconData?",
-        "tsType": "ReactNode"
-      },
-      {
-        "name": "badge",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
-        "name": "badgeTone",
-        "type": "enum",
-        "required": false,
-        "default": "neutral",
-        "dartType": "CatchBadgeTone",
-        "tsType": "CatchBadgeTone",
-        "values": [
-          "neutral",
-          "brand",
-          "success",
-          "warning",
-          "danger",
-          "gold",
-          "affinity"
-        ]
-      },
-      {
         "name": "trailing",
         "type": "widget",
         "required": false,
@@ -220,9 +188,6 @@
       "saving",
       "saves-as-you-go",
       "scrolls",
-      "child",
-      "branded",
-      "badge",
       "contained",
       "contained-floating-success",
       "contained-over-map",
@@ -249,7 +214,6 @@
         "name": "trailing",
         "kind": "header-trailing",
         "allowedComponents": [
-          "catch.badge",
           "catch.button"
         ]
       }
@@ -269,7 +233,6 @@
     "dartRoles": [
       "CatchSheetDragIndicator",
       "CatchShareCardSheet",
-      "CatchBadge",
       "CatchButton",
       "CatchSurface",
       "CatchElevation.overlay",
@@ -303,8 +266,7 @@
       "catch.field",
       "catch.section",
       "catch.surface",
-      "catch.button",
-      "catch.badge"
+      "catch.button"
     ],
     "notes": [
       "A sheet is a small page. CatchSheet.sections spaces its sections 28 apart, and a section's title inside is as large as its rows, never larger than the sheet's title.",
@@ -312,7 +274,6 @@
       "While a button is loading the rest takes no taps and keeps its look, so a screen switches nothing off by hand.",
       "An immediate filter has Reset all beside its title and one outlined Done. It needs no sentence that explains it.",
       "CatchSheet.sections works on a route and as a CatchScreen's overlay. There it dims the page and stands on its bottom edge by itself.",
-      "CatchSheet.standard is a sheet whose screen still spaces its parts and draws its buttons. New sheets use CatchSheet.sections.",
       "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
       "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme.",
       "A contained sheet over a map sets overMap: things floating over a map use the surface color, so at night the sheet's edge reads against the map."
@@ -335,7 +296,7 @@
   "roleNoun": "Sheet",
   "naming": {
     "useCase": "",
-    "reason": "One renderer owns a sheet's title, gaps, buttons and the room under them. CatchSheet.sections takes the sheet as a list of sections; standard takes one child whose screen still spaces its parts. Wheel selection and captured-card sharing remain complementary sheet members."
+    "reason": "One renderer owns a sheet's title, gaps, buttons and the room under them. CatchSheet.sections takes the sheet as a list of sections. Wheel selection and captured-card sharing remain complementary sheet members."
   },
   "surfaceComparisons": [
     {
