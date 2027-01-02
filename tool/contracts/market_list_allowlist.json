@@ -37,11 +37,6 @@
       "cities": 6,
       "kind": "fixture",
       "reason": "Synthetic demo personas; city is a persona attribute, not the served-city list."
-    },
-    "widgetbook/lib/profiles/catalog/forms.dart": {
-      "cities": 3,
-      "kind": "fixture",
-      "reason": "Widgetbook form examples."
     }
   }
 }

@@ -4204,13 +4204,6 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
-  "exploreExploreScreenLabelClear": "Clear",
-  "@exploreExploreScreenLabelClear": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
   "exploreExploreCityPickerTextCity": "City",
   "@exploreExploreCityPickerTextCity": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_city_picker.dart (Text).",
@@ -11620,16 +11613,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
-  },
-  "coreCatchFieldVisiblecopyAddFieldLabel": "Add {fieldLabel}",
-  "@coreCatchFieldVisiblecopyAddFieldLabel": {
-    "description": "Canonical empty editable-row copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "placeholders": {
-      "fieldLabel": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
   },
   "exploreExploreMapScreenValueAnyDistance": "Any distance",
   "@exploreExploreMapScreenValueAnyDistance": {
