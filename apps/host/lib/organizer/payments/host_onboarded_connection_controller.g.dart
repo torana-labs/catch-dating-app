@@ -74,7 +74,7 @@ final class HostOnboardedConnectionControllerProvider
 }
 
 String _$hostOnboardedConnectionControllerHash() =>
-    r'ac24018156ae11671c9a4d60e6b56f3c3c23eeb8';
+    r'9a7ae29e193bd2185252821369620292144b252e';
 
 /// Reads an organizer's onboarded account through the provider's refresh
 /// callable, which asks the provider and rewrites the connection document,
