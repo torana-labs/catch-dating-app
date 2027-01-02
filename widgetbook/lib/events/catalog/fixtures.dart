@@ -7,7 +7,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 const widgetbookEventsViewerUid = 'widgetbook-event-viewer';
@@ -218,16 +217,6 @@ UploadedPhoto _photo(String id, int position) {
     now: widgetbookEventsNow.add(Duration(minutes: position)),
   );
 }
-
-const widgetbookEventsAvatarItems = [
-  CatchPersonAvatarItem(name: 'Rahul Anand'),
-  CatchPersonAvatarItem(name: 'Arjun Iyer'),
-  CatchPersonAvatarItem(name: 'Kabir Mehta'),
-  CatchPersonAvatarItem(name: 'Dev Shah'),
-  CatchPersonAvatarItem(name: 'Aarav Rao'),
-  CatchPersonAvatarItem(name: 'Nikhil Menon'),
-  CatchPersonAvatarItem(name: 'Ishaan Kapoor'),
-];
 
 void widgetbookEventsNoopContext(BuildContext context) {}
 

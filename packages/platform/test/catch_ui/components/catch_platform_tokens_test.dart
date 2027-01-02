@@ -139,7 +139,7 @@ void main() {
                               onTap: () => opened = true,
                               end: const CatchRowEnd.opens(),
                             ),
-                            CatchButton.command(
+                            CatchToolButton(
                               label: 'Sort: Most recently attended',
                               onPressed: () => commanded = true,
                             ),

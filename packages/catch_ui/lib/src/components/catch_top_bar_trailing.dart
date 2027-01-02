@@ -83,6 +83,13 @@ class CatchTopBarTrailing {
     ];
   }();
 
+  /// The first of [fits] with an icon in place of a label, else the widest: a
+  /// title folds only after that.
+  late final int glyphFit = math.max(
+    0,
+    fits.indexWhere((fit) => fit.glyph != null),
+  );
+
   /// The items of the row for each of [fits].
   late final List<List<Widget>> rows = [for (final fit in fits) _items(fit)];
 
@@ -105,6 +112,20 @@ class CatchTopBarTrailing {
     painter.dispose();
     return lines;
   }
+
+  /// Whether [title] takes at most two lines in [width], and the small [around]
+  /// lines above and under it at most [most] each.
+  bool foldsIn(
+    double width,
+    String title,
+    CatchTextVariant variant,
+    List<(String?, CatchTextVariant)> around, {
+    required int most,
+  }) =>
+      linesOf(title, variant, width) <= 2 &&
+      around.every(
+        (line) => line.$1 == null || linesOf(line.$1!, line.$2, width) <= most,
+      );
 
   TextPainter _painterOf(String text, CatchTextVariant variant) => TextPainter(
     text: TextSpan(

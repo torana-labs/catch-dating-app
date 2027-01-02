@@ -6,10 +6,7 @@ import 'package:catch_pages/chat/event_profile_samples.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The page where someone picks what an event chat sees of them: their name and
@@ -18,18 +15,14 @@ import 'package:material_ui/material_ui.dart';
 class EventProfileEditorBody extends StatefulWidget {
   const EventProfileEditorBody({
     super.key,
-    required this.value,
-    required this.onRetry,
+    required this.data,
     required this.onSave,
     required this.onChooseCard,
     required this.onLoadMore,
     required this.onReload,
     this.photos = const {},
   });
-  final AsyncValue<EventProfileEditorState> value;
-
-  /// Loads the page again after it failed.
-  final VoidCallback onRetry;
+  final CatchData<EventProfileEditorState> data;
   final Map<String, ImageProvider> photos;
 
   /// Saves the choices of the state it is handed; null stops sharing.
@@ -57,10 +50,10 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
     _show(_ready);
   }
 
-  EventProfileEditorState? get _ready {
-    final shown = catchAsyncStateFromAsyncValue(widget.value);
-    return shown.isSettledData ? shown.value : null;
-  }
+  EventProfileEditorState? get _ready => switch (widget.data) {
+    CatchDataReady(:final value) => value,
+    _ => null,
+  };
 
   /// Takes over [state]. What was picked stays as long as it is still about
   /// the same person, profile and membership.
@@ -137,14 +130,10 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
   @override
   Widget build(BuildContext context) => CatchFormScope(
     limits: _sharedLimits,
-    child: CatchAsyncBody<EventProfileEditorState>(
-      value: widget.value,
-      // What may not be seen once the person is out of the chat.
-      retainDataOn: const {},
+    child: CatchDataBody<EventProfileEditorState>(
+      data: widget.data,
       sample: eventProfileEditorSample,
       lane: CatchPageBodySize.reading,
-      failed: context.l10n.eventProfileNotLoaded,
-      onRetry: widget.onRetry,
       sectionsBuilder: (current) {
         // The loading shape has nothing picked and nothing of anyone's.
         final draft = identical(current, _shown)

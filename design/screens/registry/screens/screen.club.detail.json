@@ -365,7 +365,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "OrganizerDetailScreen reads organizerDetailViewModelProvider plus follow and profile streams, maps route/provider branches through HostOrganizerDetailScreenState and body policy through OrganizerDetailBodyState. OrganizerDetailBody draws the sections of contracts/catalogs/public_page_layout.json in its order: heading, Follow, next up, links, more dates, photos, reviews, about. Sections with nothing to show disappear, and each fact shows once.",
+    "currentLayout": "OrganizerDetailScreen reads organizerDetailViewModelProvider plus follow and profile streams, maps route/provider branches through HostOrganizerDetailScreenState and body policy through OrganizerDetailBodyState. OrganizerDetailBody draws the sections of contracts/catalogs/public_page_layout.json in its order: heading, Follow, next up, links, more dates, photos, reviews, about. Sections with nothing to show disappear, and each fact shows once. From 960 wide the cover and the heading run across the page; Follow, next up, links and more dates are the first column, and the rest stands beside it.",
     "targetLayout": "Same sections, order and headings as the website's organizer page, both generated from the shared layout catalog.",
     "sections": [
       {
@@ -576,7 +576,7 @@
         "previewIds": [
           "OrganizerPhotosSection/Photos states"
         ],
-        "migration": "Their photos after the cover: two a row on a phone, four wider."
+        "migration": "Their photos after the cover: two a row on a phone or beside the first column, four wider."
       },
       {
         "id": "section.club.reviews",

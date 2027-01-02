@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_rail.dart';
 import 'package:catch_ui/src/components/catch_primary_rail.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -175,7 +176,12 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           ],
         ),
       );
-      final press = onChanged == null ? null : () => onChanged!(option.value);
+      final press = onChanged == null
+          ? null
+          : () {
+              if (!on) catchSelectionHaptic();
+              onChanged!(option.value);
+            };
       return Semantics(
         selected: on,
         button: true,

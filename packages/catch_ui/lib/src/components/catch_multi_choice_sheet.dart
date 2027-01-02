@@ -9,7 +9,6 @@ import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
-import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -79,7 +78,6 @@ class _CatchMultiChoiceSheetState<T extends Object>
     );
     if (_refused != refused) setState(() => _refused = refused);
     if (refused != null) return;
-    catchSelectionHaptic();
     setState(() => _values = values);
     widget.onChanged(values);
   }

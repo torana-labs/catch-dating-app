@@ -92,10 +92,9 @@ void main() {
     expect(find.byType(EventMapLoadingBody), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('No events on the map yet'), findsNothing);
   });
 
-  testWidgets('shows an empty state when no map events are available', (
+  testWidgets('without events the map and distance ring stay visible', (
     tester,
   ) async {
     await pumpEventsTestApp(
@@ -103,26 +102,6 @@ void main() {
       const EventMap(
         viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
         enableNetworkTiles: false,
-      ),
-      overrides: [
-        deviceLocationProvider.overrideWith(() => _FakeDeviceLocation(null)),
-        selectedExploreCityProvider.overrideWithValue(_mumbai),
-      ],
-    );
-
-    expect(find.text('No events on the map yet'), findsOneWidget);
-    expect(find.text('Nearby events'), findsNothing);
-  });
-
-  testWidgets('preserveCanvasWhenEmpty keeps map and distance ring visible', (
-    tester,
-  ) async {
-    await pumpEventsTestApp(
-      tester,
-      const EventMap(
-        viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
-        enableNetworkTiles: false,
-        preserveCanvasWhenEmpty: true,
         distanceRingRadiusKm: 3,
       ),
       overrides: [
@@ -135,7 +114,6 @@ void main() {
 
     expect(find.byType(EventPinsFallbackMap), findsOneWidget);
     expect(find.byType(CatchDistanceOverlay), findsOneWidget);
-    expect(find.text('No events on the map yet'), findsNothing);
   });
 
   testWidgets('selecting a map marker makes its pin the camera target', (
