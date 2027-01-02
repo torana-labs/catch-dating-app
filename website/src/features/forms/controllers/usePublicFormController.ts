@@ -1587,9 +1587,9 @@ async function oneTabAtATime(publicFormId: string, send: () => Promise<void>): P
   const locks = navigator.locks as LockManager | undefined;
   if (!locks) return send();
   let started = false;
-  // A tab the phone put to sleep keeps its turn, so the wait ends.
+  // A tab the phone put to sleep keeps its turn, so the wait ends. A Send slower than this can still be overtaken.
   const wait = new AbortController();
-  const timer = setTimeout(() => wait.abort(), 15_000);
+  const timer = setTimeout(() => wait.abort(), 30_000);
   try {
     await locks.request(`catch:form:${publicFormId}:send`, {signal: wait.signal}, () => {
       started = true;

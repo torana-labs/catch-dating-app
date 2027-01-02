@@ -275,6 +275,25 @@ describe("a draft that can't go on", () => {
       } finally {vi.unstubAllGlobals();}
     });
 
+  it("stops waiting for a tab that keeps its turn", async () => {
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {
+      request: (_name: string, {signal}: {signal: AbortSignal}) => new Promise((_turn, refuse) => {
+        signal.addEventListener("abort", () => refuse(signal.reason));
+      }),
+    }}));
+    try {
+      const page = await ready();
+      vi.useFakeTimers();
+      let sent: Promise<unknown> = Promise.resolve();
+      act(() => {sent = page.current.submit();});
+      await act(async () => {await vi.advanceTimersByTimeAsync(29_000);});
+      expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
+      await act(async () => {await vi.advanceTimersByTimeAsync(2_000); await sent;});
+      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+      expect(page.current.stage).toBe("complete");
+    } finally {vi.unstubAllGlobals();}
+  });
+
   it("tells the other tab's choices from its own lost save", async () => {
     api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(lost()).mockRejectedValueOnce(anotherTab());
     const page = await ready();
