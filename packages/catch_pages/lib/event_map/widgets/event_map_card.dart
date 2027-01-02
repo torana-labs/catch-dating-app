@@ -58,12 +58,9 @@ class EventMapCard extends StatelessWidget {
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth:
-              CatchWindowSize.fromWidth(
-                MediaQuery.sizeOf(context).width,
-              ).isCompact
-              ? double.infinity
-              : CatchLayout.mapCardMaxWidth,
+          maxWidth: CatchLayout.mapCardWidthIn(
+            MediaQuery.sizeOf(context).width,
+          ),
         ),
         child: CatchSheet.contained(
           scrim: false,

@@ -24,6 +24,7 @@ class HostSendsBody extends StatelessWidget {
     required this.onReplan,
     required this.onLoadMoreTasks,
     required this.onRetry,
+    this.openKey,
     this.opening,
     this.failed,
     this.replanning = false,
@@ -39,6 +40,9 @@ class HostSendsBody extends StatelessWidget {
   final ValueChanged<List<HostManualSendTask>> onReplan;
   final VoidCallback onLoadMoreTasks;
   final VoidCallback onRetry;
+
+  /// The [hostSendKey] of the send that stands open beside the list.
+  final String? openKey;
 
   /// The campaign whose report is being read.
   final String? opening;
@@ -90,6 +94,7 @@ class HostSendsBody extends StatelessWidget {
             key: ValueKey<String>('host-send-${hostSendKey(send)}'),
             title: hostSendTitle(l10n, send),
             support: hostSendSupport(l10n, send),
+            selected: hostSendKey(send) == openKey,
             busy: send is HostCampaignSendSummary && send.campaignId == opening,
             onTap: () => onOpen(send),
           ),
@@ -270,9 +275,12 @@ class HostSendsQueueSection extends StatelessWidget {
   }
 }
 
+/// A campaign's stable key among the sends.
+String hostCampaignKey(String campaignId) => 'campaign-$campaignId';
+
 /// A send's stable key.
 String hostSendKey(HostSendSummary send) => switch (send) {
-  HostCampaignSendSummary(:final campaignId) => 'campaign-$campaignId',
+  HostCampaignSendSummary(:final campaignId) => hostCampaignKey(campaignId),
   HostAnnouncementSendSummary(:final broadcastId) =>
     'announcement-$broadcastId',
   HostFollowerUpdateSendSummary(:final postId) => 'update-$postId',

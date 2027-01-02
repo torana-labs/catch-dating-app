@@ -17,6 +17,7 @@ Widget catchLinkRowContractStates(BuildContext context) =>
         'value',
         'badge',
         'busy',
+        'selected',
         'destructive',
         'unavailable',
       ],
@@ -44,6 +45,11 @@ Widget catchLinkRowContractStates(BuildContext context) =>
               onTap: widgetbookNoop,
             ),
             CatchLinkRow(title: 'Help', busy: true, onTap: null),
+            CatchLinkRow(
+              title: 'Open beside the list',
+              selected: true,
+              onTap: widgetbookNoop,
+            ),
             CatchLinkRow(title: 'Terms', onTap: null),
             CatchLinkRow(
               title: 'Delete account',

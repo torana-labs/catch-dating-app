@@ -42,6 +42,7 @@ class HostFormAutomationsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostFormAutomationsState>(
+      lane: CatchPageBodySize.reading,
       data: data,
       sample: hostFormAutomationsSample,
       sectionsBuilder: (state) {

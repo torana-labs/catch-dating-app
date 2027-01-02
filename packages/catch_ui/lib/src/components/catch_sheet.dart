@@ -51,7 +51,8 @@ enum CatchSheetTone { standard, success }
 ///
 /// A sheet is a small page: its title, its sections and the button that ends
 /// it. It is as tall as it needs to be, up to 90% of the screen. Then the rest
-/// scrolls and the button stays in view.
+/// scrolls and the button stays in view. In a window wider than 600 it keeps
+/// to 600, in the middle.
 class CatchSheet extends StatelessWidget {
   /// A sheet as the list of its sections and the buttons that end it.
   ///
@@ -184,59 +185,54 @@ class CatchSheet extends StatelessWidget {
       final trailing = this.trailing;
       return FractionallySizedBox(
         heightFactor: _pageHeightFraction,
-        child: ClipRRect(
-          borderRadius: CatchSheetLayout.corners,
-          child: ColoredBox(
-            color: CatchTokens.of(context).ground,
-            child: Column(
-              children: [
-                Padding(
-                  padding: CatchInsets.pageHorizontal.copyWith(
-                    top: CatchSpacing.s2,
-                    bottom: CatchSpacing.s2,
-                  ),
-                  child: Column(
-                    children: [
-                      const CatchSheetDragIndicator(),
-                      gapH8,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Semantics(
-                              header: true,
-                              child: CatchText(
-                                title!,
-                                variant: CatchTextVariant.titleBar,
-                                tone: CatchTextTone.primary,
+        child: ConstrainedBox(
+          constraints: CatchSheetLayout.width,
+          child: ClipRRect(
+            borderRadius: CatchSheetLayout.corners,
+            child: ColoredBox(
+              color: CatchTokens.of(context).ground,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: CatchInsets.pageHorizontal.copyWith(
+                      top: CatchSpacing.s2,
+                      bottom: CatchSpacing.s2,
+                    ),
+                    child: Column(
+                      children: [
+                        const CatchSheetDragIndicator(),
+                        gapH8,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Semantics(
+                                header: true,
+                                child: CatchText(
+                                  title!,
+                                  variant: CatchTextVariant.titleBar,
+                                  tone: CatchTextTone.primary,
+                                ),
                               ),
                             ),
-                          ),
-                          ?trailing,
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(child: child!),
-                if (footer != null)
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: CatchInsets.pageBody.copyWith(
-                        top: CatchSpacing.s2,
-                      ),
-                      child: Align(
-                        heightFactor: 1,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: GeneratedCatchLayoutTokens.paneLane,
-                          ),
-                          child: footer,
+                            ?trailing,
+                          ],
                         ),
-                      ),
+                      ],
                     ),
                   ),
-              ],
+                  Expanded(child: child!),
+                  if (footer != null)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: CatchInsets.pageBody.copyWith(
+                          top: CatchSpacing.s2,
+                        ),
+                        child: footer,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -398,17 +394,20 @@ class CatchSheet extends StatelessWidget {
       namesRoute: scrim,
       explicitChildNodes: true,
       label: title,
-      child: scrim
-          ? panel
-          : Padding(
-              padding: EdgeInsets.fromLTRB(
-                CatchSpacing.s2,
-                0,
-                CatchSpacing.s2,
-                CatchSpacing.s2 + bottomInset,
+      child: ConstrainedBox(
+        constraints: CatchSheetLayout.width,
+        child: scrim
+            ? panel
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                  CatchSpacing.s2,
+                  0,
+                  CatchSpacing.s2,
+                  CatchSpacing.s2 + bottomInset,
+                ),
+                child: panel,
               ),
-              child: panel,
-            ),
+      ),
     );
     if (!scrim) return Align(alignment: Alignment.bottomCenter, child: sheet);
     return Stack(

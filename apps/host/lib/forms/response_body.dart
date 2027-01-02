@@ -45,6 +45,7 @@ class HostResponseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostResponseState>(
+      lane: CatchPageBodySize.reading,
       data: data,
       sample: hostResponseSample,
       sectionsBuilder: (state) {

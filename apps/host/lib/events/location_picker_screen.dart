@@ -157,6 +157,10 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             child: SizedBox.shrink(),
           );
 
+    final floatingWidth = CatchLayout.mapCardWidthIn(
+      MediaQuery.sizeOf(context).width,
+      margin: CatchSpacing.s4,
+    );
     return CatchScreen.fullBleed(
       body: Stack(
         children: [
@@ -164,7 +168,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
           Positioned(
             top: CatchSpacing.s4,
             left: CatchSpacing.s4,
-            right: CatchSpacing.s4,
+            width: floatingWidth,
             child: SafeArea(
               bottom: false,
               child: MapPickerSearchRow(
@@ -185,7 +189,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
           Positioned(
             bottom: CatchSpacing.s4,
             left: CatchSpacing.s4,
-            right: CatchSpacing.s4,
+            width: floatingWidth,
             child: SafeArea(
               top: false,
               child: SelectedPointSection(

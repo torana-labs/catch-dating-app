@@ -26,7 +26,7 @@ class HostFormNewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final creating = state.creatingTemplateId;
-    return CatchPageBody.sections([
+    return CatchPageBody.sections(lane: CatchPageBodySize.reading, [
       HostChoiceSection(
         question: state.templates
             ? l10n.hostFormsNewTemplatesTitle

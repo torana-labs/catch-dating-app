@@ -74,9 +74,13 @@ final _sends = HostSendsState(
 );
 
 /// Opens Sends over a page to go back to.
-Future<_Reports> _open(WidgetTester tester, Widget sends) async {
+Future<_Reports> _open(
+  WidgetTester tester,
+  Widget sends, {
+  double width = 390,
+}) async {
   final reports = _Reports();
-  tester.view.physicalSize = const Size(390, 1600);
+  tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -128,6 +132,23 @@ void main() {
     await _back(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(HostSendsScreen), findsNothing);
+  });
+
+  testWidgets('beside the list, the open send is marked in it', (tester) async {
+    final reports = await _open(
+      tester,
+      HostSendsScreen(now: peopleNow),
+      width: 1024,
+    );
+    CatchLinkRow row() => tester.widget(
+      find.byKey(const ValueKey<String>('host-send-campaign-c-1')),
+    );
+    expect(row().selected, isFalse);
+    await tester.tap(find.text('November invite'));
+    await tester.pump();
+    reports.answer('c-1');
+    await pumpFeatureUi(tester);
+    expect(row().selected, isTrue);
   });
 
   testWidgets('back closes the open send first, then leaves', (tester) async {

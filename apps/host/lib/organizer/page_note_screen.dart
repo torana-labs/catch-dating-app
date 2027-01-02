@@ -132,7 +132,7 @@ class _OrganizerPageNoteScreenState
             absorbing: adding.isPending,
             child: CatchFormScope(
               limits: _limits,
-              child: CatchPageBody.sections([
+              child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
                 CatchTextField.paragraph(
                   key: const ValueKey<String>('page-note-text'),
                   field: _PageNoteField.text,

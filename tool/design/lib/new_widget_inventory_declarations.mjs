@@ -2,6 +2,7 @@ const widgetBaseTypes = new Set([
   "Widget",
   "StatelessWidget",
   "StatefulWidget",
+  "Text",
   "InheritedWidget",
   "InheritedNotifier",
   "InheritedModel",

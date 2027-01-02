@@ -90,7 +90,7 @@ class HostEventShareBody extends StatelessWidget {
     final l10n = context.l10n;
     final link = this.link;
     final inviteLinks = this.inviteLinks;
-    return CatchPageBody.sections([
+    return CatchPageBody.sections(lane: CatchPageBodySize.reading, [
       CatchSection(
         footer: CatchText(
           inviteOnly

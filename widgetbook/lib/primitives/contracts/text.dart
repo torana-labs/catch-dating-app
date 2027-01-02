@@ -1,3 +1,7 @@
+// The gallery also shows the parts only the kit uses, which the barrel leaves
+// out.
+// ignore_for_file: implementation_imports
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_unbroken_text.dart';
@@ -236,7 +240,7 @@ Widget catchUnbrokenTextContractStates(BuildContext context) =>
           WidgetbookContractStateCard(
             label: label,
             child: SizedBox(
-              width: 150,
+              width: WidgetbookPreviewLayout.chipTruncationWidth,
               child: CatchUnbrokenText(
                 words,
                 style: CatchTextVariant.titleRow.style(CatchWindowSize.compact),

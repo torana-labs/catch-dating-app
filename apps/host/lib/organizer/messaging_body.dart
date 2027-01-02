@@ -32,6 +32,7 @@ class OrganizerMessagingBody extends StatelessWidget {
     final counts = state.connection?.messageCounts;
     final error = stage == null ? state.error : null;
     return CatchDataBody<OrganizerMessagingState>(
+      lane: CatchPageBodySize.reading,
       // While it is first read the card draws its own shape.
       data: error == null
           ? CatchData.ready(state)

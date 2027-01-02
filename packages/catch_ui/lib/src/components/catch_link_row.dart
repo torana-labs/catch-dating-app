@@ -27,6 +27,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
     this.iconTone = CatchIndexRowTone.neutral,
     this.emphasis = CatchIndexRowEmphasis.regular,
     this.busy = false,
+    this.selected = false,
     this.destructive = false,
     this.semanticLabel,
   });
@@ -61,6 +62,9 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   /// nothing.
   final bool busy;
 
+  /// What it opens stands beside the list now.
+  final bool selected;
+
   /// What opens deletes something, so the title is in the danger ink.
   final bool destructive;
 
@@ -89,6 +93,7 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
                 .copyWith(color: CatchTokens.of(context).danger)
           : null,
       meta: support,
+      selected: selected,
       semanticLabel: semanticLabel,
       badge: badge,
       icon: icon,

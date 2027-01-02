@@ -130,6 +130,12 @@ abstract final class CatchLayout {
 
   /// A card floating over a map keeps a phone's width, so the map leads.
   static const double mapCardMaxWidth = 380.0;
+
+  /// How wide what floats over a map may run in a [window]: all of a phone, and
+  /// a phone's width at the reading side of anything wider, so the map leads.
+  /// [margin] is what it keeps from both of a phone's sides.
+  static double mapCardWidthIn(double window, {double margin = 0}) =>
+      window < maxContentWidth ? window - margin * 2 : mapCardMaxWidth;
   static const double noticeIconExtent = CatchSpacing.s9;
   static const double otpDigitHeight = CatchSpacing.s16;
   static const double otpDigitGap = CatchSpacing.micro10;

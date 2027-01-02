@@ -79,6 +79,7 @@ class WebAddressBody extends StatelessWidget {
       child: CatchFormScope(
         limits: _limits,
         child: CatchDataBody<WebAddressStanding>(
+          lane: CatchPageBodySize.reading,
           data: data,
           sample: _sample,
           sectionsBuilder: (standing) => switch (standing.address) {

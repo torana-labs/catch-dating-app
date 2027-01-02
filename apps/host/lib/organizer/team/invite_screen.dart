@@ -89,7 +89,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
           ),
           body: AbsorbPointer(
             absorbing: _sending,
-            child: CatchPageBody.sections([
+            child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
               WholePhoneField(
                 key: const ValueKey<String>('organizer-invite-phone'),
                 label: l10n.hostOrganizerInvitePhone,

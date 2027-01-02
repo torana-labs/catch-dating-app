@@ -45,6 +45,9 @@ class CatchSheetLayout extends StatelessWidget {
     top: Radius.circular(CatchRadius.xl),
   );
 
+  /// As wide as the screen, up to a phone's reading width.
+  static const width = BoxConstraints(maxWidth: CatchLayout.maxContentWidth);
+
   /// The room under the last thing in the sheet, clear of [obstruction]: the
   /// phone's home indicator, unless the keyboard covers it.
   static double bottomPadding(double obstruction) => math.max(
@@ -111,10 +114,7 @@ class CatchSheetLayout extends StatelessWidget {
           return Padding(
             padding: EdgeInsets.only(bottom: keyboard),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: height,
-                maxWidth: CatchLayout.maxContentWidth,
-              ),
+              constraints: width.copyWith(maxHeight: height),
               child: CatchSheetScope(
                 child: ClipRRect(
                   borderRadius: corners,

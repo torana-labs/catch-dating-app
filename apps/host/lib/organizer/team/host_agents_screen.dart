@@ -117,7 +117,7 @@ class _OrganizerHostAgentsFormState
           ),
           body: AbsorbPointer(
             absorbing: _saving,
-            child: CatchPageBody.sections([
+            child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
               CatchSection(
                 footer: OrganizerAccessText(
                   offered.isEmpty

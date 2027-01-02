@@ -168,6 +168,14 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
             );
             final list = HostSendsBody(
               state: state,
+              openKey: !split
+                  ? null
+                  : switch (flow) {
+                      HostSendsCampaignReport(:final campaign) =>
+                        hostCampaignKey(campaign.campaignId),
+                      HostSendsSummaryReport(:final send) => hostSendKey(send),
+                      _ => null,
+                    },
               opening: _opening,
               // An open report says over its own buttons what failed.
               failed: flow is HostSendsCampaignReport ? null : _failed,

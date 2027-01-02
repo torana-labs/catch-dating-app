@@ -19,7 +19,9 @@ import 'package:flutter/widgets.dart';
 /// [CatchActionRow.equal] is for two that weigh the same.
 ///
 /// They share a line while both labels fit on it. Else one stands over the
-/// other. In a column wider than 600 they keep to its first 600.
+/// other. In a column wider than 600 a main action with a quiet one still
+/// stands at the column's two edges, because neither of them stretches. One
+/// alone, and equal ones, keep to its first 600.
 ///
 /// While a main or a quiet action is being done the other takes no taps. It
 /// keeps its look, because faded says that it can't be used at all. Equal ones,
@@ -157,6 +159,7 @@ class CatchActionRow extends StatelessWidget {
         ),
       );
     }
+    if (beside) return row;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,

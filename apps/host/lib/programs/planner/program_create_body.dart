@@ -77,6 +77,7 @@ class HostProgramCreateBody extends StatelessWidget {
     return CatchFormScope(
       limits: _createLimits,
       child: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         children: [
           if (error != null)
             CatchNotice.inline(

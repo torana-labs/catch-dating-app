@@ -31,7 +31,7 @@ class OrganizerLiveGuideBody extends StatelessWidget {
     final guide = defaults.eventSuccessForActivity(activity);
     final subtitle = l10n
         .hostsOrganizerEventSuccessDefaultsStepSubtitleNewEventsStartWithAReadyToRunPlanForThisActivity;
-    return CatchPageBody.sections([
+    return CatchPageBody.sections(lane: CatchPageBodySize.reading, [
       if (editable)
         EventSuccessDefaultsSection(
           defaults: guide,

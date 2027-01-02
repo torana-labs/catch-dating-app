@@ -6,6 +6,7 @@ import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Whether a send is in flight.
@@ -122,6 +123,11 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
     if (widget.clearOnSend) _controller.clear();
   }
 
+  /// Enter also picks a word that is still being composed, as in Hindi.
+  void _enter() {
+    if (_controller.value.composing.isCollapsed) _send();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -174,34 +180,43 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                       ),
                       child: Center(
                         heightFactor: 1,
-                        child: CatchTextInput(
-                          controller: _controller,
-                          autofocus: widget.autofocus,
-                          maxLength: widget.maxLength,
-                          minLines: 1,
-                          maxLines: _mostLines,
-                          textCapitalization: TextCapitalization.sentences,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            hintText: widget.placeholder,
-                            counterText: '',
-                            isDense: true,
-                            filled: true,
-                            fillColor: t.tile,
-                            constraints: const BoxConstraints(
-                              minHeight: GeneratedCatchSizeTokens.controlMd,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: CatchSpacing.s4,
-                              vertical: CatchSpacing.micro10,
-                            ),
-                            border: box,
-                            enabledBorder: box,
-                            focusedBorder: box.copyWith(
-                              borderSide: BorderSide(
-                                color: t.focus,
-                                width: CatchStroke.focus,
+                        child: CallbackShortcuts(
+                          // On a keyboard with keys Enter sends, as the
+                          // phone's own send key does. Shift and Enter starts
+                          // a new line.
+                          bindings: {
+                            const SingleActivator(LogicalKeyboardKey.enter):
+                                _enter,
+                          },
+                          child: CatchTextInput(
+                            controller: _controller,
+                            autofocus: widget.autofocus,
+                            maxLength: widget.maxLength,
+                            minLines: 1,
+                            maxLines: _mostLines,
+                            textCapitalization: TextCapitalization.sentences,
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => _send(),
+                            decoration: InputDecoration(
+                              hintText: widget.placeholder,
+                              counterText: '',
+                              isDense: true,
+                              filled: true,
+                              fillColor: t.tile,
+                              constraints: const BoxConstraints(
+                                minHeight: GeneratedCatchSizeTokens.controlMd,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: CatchSpacing.s4,
+                                vertical: CatchSpacing.micro10,
+                              ),
+                              border: box,
+                              enabledBorder: box,
+                              focusedBorder: box.copyWith(
+                                borderSide: BorderSide(
+                                  color: t.focus,
+                                  width: CatchStroke.focus,
+                                ),
                               ),
                             ),
                           ),

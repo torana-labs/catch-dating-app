@@ -125,7 +125,7 @@ class _OrganizerHostAccessFormState
           // Nothing else changes while one change is on its way.
           body: AbsorbPointer(
             absorbing: busy,
-            child: CatchPageBody.sections([
+            child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
               if (widget.access.isUnchecked)
                 CatchNotice.inline(
                   title: l10n.hostOrganizerAccessCheckTitle(name: name),
