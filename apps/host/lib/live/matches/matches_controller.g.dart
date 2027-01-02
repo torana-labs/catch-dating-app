@@ -76,7 +76,7 @@ final class HostMatchesControllerProvider
 }
 
 String _$hostMatchesControllerHash() =>
-    r'ba388fdf9b431a1e1003bb7a26050a5b757f1e67';
+    r'fa6c365fd719e121e79703a9af78ddb2fa9eb917';
 
 /// The matches or stage turns of one event, composed from listeners only.
 

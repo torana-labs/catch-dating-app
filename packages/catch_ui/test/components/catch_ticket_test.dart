@@ -34,7 +34,7 @@ void main() {
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(find.text('Lantern Lane Social · Trivia'), findsOneWidget);
     expect(find.text('Harbour Room'), findsOneWidget);
-    expect(find.text('LL-0627-QZ'), findsOneWidget);
+    expect(find.text('LL-0627-QZ'), findsNothing);
     expect(find.text('Show this at the door'), findsOneWidget);
     final qr = tester.widget<QrImageView>(find.byType(QrImageView));
     expect(qr.size, CatchLayout.guestTicketQrExtent);

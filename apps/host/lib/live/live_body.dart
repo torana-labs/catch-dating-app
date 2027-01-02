@@ -507,9 +507,6 @@ class _HostLiveSpotlight extends StatelessWidget {
             finished || step == null
                 ? l10n.hostLiveFinishedNote
                 : step.step.hostInstruction,
-            variant: expanded
-                ? CatchTextVariant.bodyLead
-                : CatchTextVariant.body,
           ),
           CatchMeter(
             value: progress * 100,
@@ -652,10 +649,8 @@ class _HostLiveStepSectionState extends State<HostLiveStepSection> {
           absorbing: widget.changing,
           child: first == null
               ? main
-              : CatchStack(
-                  direction: CatchStackDirection.row,
-                  railWidth: CatchStackSize.fit,
-                  railSide: CatchStackPlacement.start,
+              : CatchStack.rail(
+                  side: CatchStackPlacement.start,
                   children: [first, main],
                 ),
         ),

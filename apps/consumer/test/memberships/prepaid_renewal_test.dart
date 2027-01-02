@@ -302,6 +302,19 @@ void main() {
       }
     });
 
+    testWidgets('only one payment page is prepared at a time', (tester) async {
+      await pumpList(
+        tester,
+        _prepaid(periodEnd: testNow.add(const Duration(days: 2))),
+        renewal: const (
+          membershipId: _anotherId,
+          checkout: null,
+          pending: MembershipRenewalStep.start,
+        ),
+      );
+      expect(_button(tester, _renewKey).onPressed, isNull);
+    });
+
     testWidgets('no renew for a subscription member', (tester) async {
       for (final membership in [
         testMembership(),
@@ -440,12 +453,10 @@ void main() {
       for (final (button, id) in [
         (_renewKey, testMembershipId),
         (resume, _anotherId),
-        (_renewKey, testMembershipId),
       ]) {
         await tester.ensureVisible(find.byKey(button));
         await tester.tap(find.byKey(button));
         await pumpFeatureUi(tester);
-        expect(find.byType(CatchNotice), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(ValueKey('host-membership-$id')),
@@ -454,6 +465,8 @@ void main() {
           findsOneWidget,
         );
       }
+      // The first keeps its own failure while the second has one too.
+      expect(find.byType(CatchNotice), findsNWidgets(2));
     });
   });
 }

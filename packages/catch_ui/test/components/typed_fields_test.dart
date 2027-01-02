@@ -108,8 +108,8 @@ void main() {
   for (final (width, scale, dropped) in [
     (390.0, 1.0, false),
     (200.0, 1.0, true),
-    // Large text always stacks the two.
-    (780.0, 2.0, true),
+    (780.0, 2.0, false),
+    (390.0, 2.0, true),
   ]) {
     testWidgets('"Optional" on a line of its own starts with the word, at '
         '$width wide and $scale times the text', (tester) async {
@@ -139,13 +139,13 @@ void main() {
         ),
       );
       final name = tester.getRect(find.text('Where they park'));
-      final qualifier = find.text(scale == 1 ? ' · Optional' : 'Optional');
+      final qualifier = find.text(' · Optional');
       final suffix = tester.getRect(qualifier);
       if (dropped) {
         expect(suffix.top, greaterThanOrEqualTo(name.bottom));
         final word = tester.renderObject<RenderParagraph>(qualifier);
         final start = word.getOffsetForCaret(
-          TextPosition(offset: scale == 1 ? 3 : 0),
+          TextPosition(offset: 3),
           Rect.zero,
         );
         expect(suffix.left + start.dx, moreOrLessEquals(name.left));

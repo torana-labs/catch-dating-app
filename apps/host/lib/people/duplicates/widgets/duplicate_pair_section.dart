@@ -61,40 +61,31 @@ class HostDuplicatePairSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           )
         else
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [
-              for (final (decision, label) in [
-                if (marked)
-                  (
-                    HostDuplicateDecision.reopen,
-                    l10n.hostPeopleDuplicatesReopen,
-                  )
-                else ...[
-                  (HostDuplicateDecision.merge, l10n.hostPeopleDuplicatesMerge),
-                  (
-                    HostDuplicateDecision.different,
-                    l10n.hostPeopleDuplicatesDifferent,
-                  ),
-                ],
-              ])
-                CatchButton(
-                  key: ValueKey<String>(
-                    'host-duplicate-${decision.name}-${pair.candidateId}',
-                  ),
-                  label: label,
-                  variant: decision == HostDuplicateDecision.different
-                      ? CatchButtonVariant.quiet
-                      : CatchButtonVariant.secondary,
-                  status:
-                      attempt?.decision == decision && attempt?.error == null
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () => onDecide(decision),
+          CatchActionRow.equal([
+            for (final (decision, label) in [
+              if (marked)
+                (HostDuplicateDecision.reopen, l10n.hostPeopleDuplicatesReopen)
+              else ...[
+                (HostDuplicateDecision.merge, l10n.hostPeopleDuplicatesMerge),
+                (
+                  HostDuplicateDecision.different,
+                  l10n.hostPeopleDuplicatesDifferent,
                 ),
-            ],
-          ),
+              ],
+            ])
+              CatchDockAction(
+                key: ValueKey<String>(
+                  'host-duplicate-${decision.name}-${pair.candidateId}',
+                ),
+                label: label,
+                emphasis: decision == HostDuplicateDecision.different
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
+                loading:
+                    attempt?.decision == decision && attempt?.error == null,
+                onPressed: () => onDecide(decision),
+              ),
+          ]),
       ],
     );
   }

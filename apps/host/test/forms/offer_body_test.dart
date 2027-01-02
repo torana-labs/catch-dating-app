@@ -143,9 +143,9 @@ void main() {
 
     final calls = await _pump(
       tester,
-      const HostOfferState(
+      HostOfferState(
         stage: HostOfferStage.events,
-        failed: true,
+        error: Exception('offline'),
         canRetry: true,
       ),
     );
@@ -386,7 +386,7 @@ void main() {
       HostOfferState(
         stage: HostOfferStage.events,
         events: _events,
-        failed: true,
+        error: Exception('offline'),
         canRetry: true,
       ),
     );
@@ -427,7 +427,9 @@ void main() {
     expect(find.byKey(const ValueKey('host-offer-create-event')), findsNothing);
     expect(find.text('Loading offer…'), findsOneWidget);
     expect(
-      find.text('Offers recorded. Sending and admission are separate steps.'),
+      find.text(
+        'Offers saved. You still need to send them, and they don’t hold a place.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text('Change event'));
@@ -466,7 +468,6 @@ void main() {
           manual: const HostOfferManual(status: HostManualPaymentStatus.none),
           admission: const HostOfferAdmission(
             phase: HostOfferAdmissionPhase.check,
-            failed: true,
             error: 'This event is full.',
           ),
         ),
@@ -474,8 +475,8 @@ void main() {
     );
     expect(
       find.text(
-        'Opens WhatsApp with editable text. You review and press Send; '
-        '${Brand.name} cannot track delivery or replies.',
+        'Opens WhatsApp with a message you can change. Only you can press '
+        'Send, and we can’t see whether it arrives or what they reply.',
       ),
       findsOneWidget,
     );

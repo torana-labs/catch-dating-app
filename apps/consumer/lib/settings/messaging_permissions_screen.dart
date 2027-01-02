@@ -125,10 +125,8 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                               ? l10n.messagingPermissionsStopShort
                               : l10n.messagingPermissionsStopAll,
                           semanticLabel: l10n.messagingPermissionsStop,
-                          busy: state.pendingKey == permission.key,
-                          onPressed: () {
-                            if (!state.busy) onWithdraw?.call(permission);
-                          },
+                          busy: state.pendingKeys.contains(permission.key),
+                          onPressed: () => onWithdraw?.call(permission),
                         ),
                 ),
                 for (final purpose in MessagingPermissionPurpose.values)
@@ -159,16 +157,14 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                               label: l10n.messagingPermissionsStopShort,
                               semanticLabel:
                                   l10n.messagingPermissionsStopPurpose,
-                              busy:
-                                  state.pendingKey ==
-                                  MessagingPermissionsState.keyFor(
-                                    permission,
-                                    purpose,
-                                  ),
-                              onPressed: () {
-                                if (state.busy) return;
-                                onWithdrawPurpose!(permission, purpose);
-                              },
+                              busy: state.pendingKeys.contains(
+                                MessagingPermissionsState.keyFor(
+                                  permission,
+                                  purpose,
+                                ),
+                              ),
+                              onPressed: () =>
+                                  onWithdrawPurpose!(permission, purpose),
                             ),
                     ),
                   ],
@@ -183,9 +179,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
               status: state.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: () {
-                if (!state.busy) onLoadMore?.call();
-              },
+              onPressed: () => onLoadMore?.call(),
             ),
         ];
       },

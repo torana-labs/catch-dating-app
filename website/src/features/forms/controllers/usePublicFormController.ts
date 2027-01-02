@@ -1316,7 +1316,7 @@ export function usePublicFormController(publicFormId: string) {
         acceptReceipt(submitted);
       }
     };
-    await actionMutation.mutateAsync(() => send().catch(async (error: unknown) => {
+    await actionMutation.mutateAsync(() => oneTabAtATime(publicFormId, send).catch(async (error: unknown) => {
       if (generation !== authGenerationRef.current) return;
       if (paid && asked && unknownOutcome(error)) {
         // The payment page checks on it.
@@ -1579,6 +1579,27 @@ async function sha256Hex(blob: Blob) {
   return [...new Uint8Array(digest)]
     .map((value) => value.toString(16).padStart(2, "0"))
     .join("");
+}
+
+/** Two tabs that send at once would both be new to the server; the later one waits, and finds the other's receipt. */
+async function oneTabAtATime(publicFormId: string, send: () => Promise<void>): Promise<void> {
+  // Older browsers have no locks.
+  const locks = navigator.locks as LockManager | undefined;
+  if (!locks) return send();
+  let started = false;
+  // A tab the phone put to sleep keeps its turn, so the wait ends. A Send slower than this can still be overtaken.
+  const wait = new AbortController();
+  const timer = setTimeout(() => wait.abort(), 30_000);
+  try {
+    await locks.request(`catch:form:${publicFormId}:send`, {signal: wait.signal}, () => {
+      started = true;
+      return send();
+    });
+  } catch (error) {
+    // Refused without storage, or waited too long: this tab has sent nothing yet.
+    if (started) throw error;
+    await send();
+  } finally {clearTimeout(timer);}
 }
 
 function stableStartRequestId(publicFormId: string, fallback: string) {

@@ -31,6 +31,8 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         LinearProgressIndicator(),
         // catch.range_slider: catch_no_raw_button_control
         Slider(value: 0.5, onChanged: (_) {}),
+        // catch.screen_body: catch_no_raw_material_control
+        RefreshIndicator(onRefresh: () async {}, child: const SizedBox()),
         // catch.surface: catch_no_raw_material_control
         Card(child: const SizedBox()),
         // catch.tab_rail: catch_no_raw_material_control

@@ -43,8 +43,11 @@ void _twoHotels(FakeLodgingRepository repository) => repository.current =
 Future<void> Function(WidgetTester tester) _press(List<String> words) =>
     (tester) async {
       for (final word in words) {
-        await tester.ensureVisible(find.text(word));
-        await tester.tap(find.text(word));
+        final row = find.text(word);
+        // On a wide window this part is open already, with its name over it.
+        if (row.evaluate().length > 1) continue;
+        await tester.ensureVisible(row);
+        await tester.tap(row);
         await pumpFeatureUi(tester);
       }
     };

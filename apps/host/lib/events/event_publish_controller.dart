@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_publication_repository.dart';
 import 'package:catch_events/data/private_event_preferences_repository.dart';
@@ -9,6 +11,7 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -102,30 +105,57 @@ HostEventPublishLock? _publishLock(PrivateEventBasicSummary summary) {
       : HostEventPublishLock.details;
 }
 
-/// The commands the publication screen commits beyond publishing: who can
-/// find the event, its guest settings, and who can book. None invalidates a
-/// read; the setup view listener delivers each result.
+/// The commands the publication screen commits: who can find the event, its
+/// guest settings, and who can book. Each is one answer; a second one waits for
+/// the first and builds on what it left. None invalidates a read; the setup view
+/// listener delivers each result. They return the setup revision they made.
 @riverpod
 class HostEventPublishCommands extends _$HostEventPublishCommands {
-  static final settingsMutation = Mutation<void>();
-  static final bookingMutation = Mutation<void>();
+  static final settingsMutation = Mutation<int>();
+  static final bookingMutation = Mutation<int>();
+
+  /// One line of answers for each event.
+  final _answers = <String, WritesInTurn<int>>{};
+
+  /// What the last answer given here left, while the event's own read is still
+  /// behind it.
+  final _left = <String, ({int setupRevision, bool published})>{};
+  final _preferencesLeft = <String, int>{};
 
   @override
   void build() {}
 
-  /// Saves who can find the event and its guest settings through the
-  /// publication command. Moving between published and unpublished changes
-  /// publication; any other change saves only the settings.
-  Future<void> saveSettings({
-    required HostEventRequest request,
+  Future<int> _inTurn(
+    HostEventRequest request,
+    Object action,
+    Future<int> Function() write,
+  ) => _answers
+      .putIfAbsent(request.eventId, WritesInTurn<int>.new)
+      .run(write, action: action);
+
+  /// The event as last known: as the page shows it, or as an answer given here
+  /// left it since.
+  ({int setupRevision, bool published}) _newest(
+    HostEventRequest request, {
+    required int setupRevision,
+    required bool published,
+  }) {
+    final left = _left[request.eventId];
+    return left != null && left.setupRevision > setupRevision
+        ? left
+        : (setupRevision: setupRevision, published: published);
+  }
+
+  Future<int> _publish(
+    HostEventRequest request, {
     required int expectedSetupRevision,
     required bool published,
     String? listing,
     bool? showGuestList,
     bool? priceHiddenUntilBookingOpens,
+    String? bookingMode,
   }) async {
-    requireSignedInUid(ref, action: 'change who can see the event');
-    await ref
+    final receipt = await ref
         .read(eventPublicationRepositoryProvider)
         .set(
           EventPublicationRequest(
@@ -137,8 +167,61 @@ class HostEventPublishCommands extends _$HostEventPublishCommands {
             listing: listing,
             showGuestList: showGuestList,
             priceHiddenUntilBookingOpens: priceHiddenUntilBookingOpens,
+            bookingMode: bookingMode,
           ),
         );
+    _left[request.eventId] = (
+      setupRevision: receipt.setupRevision,
+      published: receipt.publicationState == 'published',
+    );
+    return receipt.setupRevision;
+  }
+
+  /// Saves who can find the event through the publication command, which
+  /// publishes it or takes it back.
+  Future<int> saveVisibility({
+    required HostEventRequest request,
+    required HostEventPublishState shown,
+    required HostEventVisibility visibility,
+  }) async {
+    requireSignedInUid(ref, action: 'change who can see the event');
+    return _inTurn(request, visibility, () {
+      final picked = shown.picking(visibility: visibility);
+      return _publish(
+        request,
+        expectedSetupRevision: _newest(
+          request,
+          setupRevision: shown.setupRevision!,
+          published: shown.published,
+        ).setupRevision,
+        published: picked.published,
+        listing: picked.published ? picked.listing : null,
+      );
+    });
+  }
+
+  /// Saves what guests see. The event stays published, or not, as it is.
+  Future<int> saveGuestSettings({
+    required HostEventRequest request,
+    required HostEventPublishState shown,
+    bool? showGuestList,
+    bool? priceHiddenUntilBookingOpens,
+  }) async {
+    requireSignedInUid(ref, action: 'change who can see the event');
+    return _inTurn(request, (showGuestList, priceHiddenUntilBookingOpens), () {
+      final newest = _newest(
+        request,
+        setupRevision: shown.setupRevision!,
+        published: shown.published,
+      );
+      return _publish(
+        request,
+        expectedSetupRevision: newest.setupRevision,
+        published: newest.published,
+        showGuestList: showGuestList,
+        priceHiddenUntilBookingOpens: priceHiddenUntilBookingOpens,
+      );
+    });
   }
 
   /// Saves who can book. A published event changes its admission through
@@ -147,11 +230,19 @@ class HostEventPublishCommands extends _$HostEventPublishCommands {
   /// preference, and publishing applies it. Ask first makes each sign-up a
   /// request the host lets in; followers first lets only followers book
   /// until the day before.
-  Future<void> saveBookingMode({
+  Future<int> saveBookingMode({
     required HostEventRequest request,
     required HostEventBookingMode mode,
   }) async {
     final uid = requireSignedInUid(ref, action: 'change who can book');
+    return _inTurn(request, mode, () => _saveBookingMode(uid, request, mode));
+  }
+
+  Future<int> _saveBookingMode(
+    String uid,
+    HostEventRequest request,
+    HostEventBookingMode mode,
+  ) async {
     final view = await ref.readFirstValue(
       privateEventSetupViewProvider(
         organizerId: request.organizerId,
@@ -159,42 +250,50 @@ class HostEventPublishCommands extends _$HostEventPublishCommands {
       ).future,
     );
     final summary = view.requireSummary();
-    if (summary.publicationState == 'published') {
-      await ref
-          .read(eventPublicationRepositoryProvider)
-          .set(
-            EventPublicationRequest(
-              organizerId: request.organizerId,
-              eventId: request.eventId,
-              requestId: hostEventRequestId(),
-              expectedSetupRevision:
-                  view.setupRevision ?? summary.setupRevision,
-              publicationState: 'published',
-              bookingMode: mode.name,
-            ),
-          );
-      return;
+    final newest = _newest(
+      request,
+      setupRevision: view.setupRevision ?? summary.setupRevision,
+      published: summary.publicationState == 'published',
+    );
+    if (newest.published) {
+      return _publish(
+        request,
+        expectedSetupRevision: newest.setupRevision,
+        published: true,
+        bookingMode: mode.name,
+      );
     }
     final defaults = (await ref.readFirstValue(
       managerEventSetupDefaultsViewProvider(request.organizerId).future,
     )).requireDefaults();
     final saved = summary.eventPreferences;
+    final preferencesRevision = max(
+      saved?.revision ?? 0,
+      _preferencesLeft[request.eventId] ?? 0,
+    );
     final intents = (saved?.intents ?? const PrivateEventPreferenceIntents())
         .withBookingMode(EventSetupValue.set(mode.name));
-    // provider-graph: ownership-repository-construction:HostEventPublishCommands.saveBookingMode:construct:PrivateEventPreferencesRepository planned CAT156 -- Booking mode is one preferences update from the publish step. PrivateEventPreferencesRepository has no generated provider yet (the preferences controller builds it the same way), so this builds the stateless facade over firebaseFunctionsProvider; route both through a generated repository provider with the CAT156 migration.
-    await PrivateEventPreferencesRepository(
-      ref.read(firebaseFunctionsProvider),
-    ).update(
-      PrivateEventPreferencesUpdateRequest(
-        expectedActorUid: uid,
-        organizerId: request.organizerId,
-        eventId: request.eventId,
-        requestId: hostEventRequestId(),
-        expectedSetupRevision: summary.setupRevision,
-        expectedPreferencesRevision: saved?.revision ?? 0,
-        reviewedDefaultsHash: defaults.preferencesHash,
-        intents: intents,
-      ),
+    // provider-graph: ownership-repository-construction:HostEventPublishCommands._saveBookingMode:construct:PrivateEventPreferencesRepository planned CAT156 -- Booking mode is one preferences update from the publish step. PrivateEventPreferencesRepository has no generated provider yet (the preferences controller builds it the same way), so this builds the stateless facade over firebaseFunctionsProvider; route both through a generated repository provider with the CAT156 migration.
+    final receipt =
+        await PrivateEventPreferencesRepository(
+          ref.read(firebaseFunctionsProvider),
+        ).update(
+          PrivateEventPreferencesUpdateRequest(
+            expectedActorUid: uid,
+            organizerId: request.organizerId,
+            eventId: request.eventId,
+            requestId: hostEventRequestId(),
+            expectedSetupRevision: newest.setupRevision,
+            expectedPreferencesRevision: preferencesRevision,
+            reviewedDefaultsHash: defaults.preferencesHash,
+            intents: intents,
+          ),
+        );
+    _preferencesLeft[request.eventId] = preferencesRevision + 1;
+    _left[request.eventId] = (
+      setupRevision: receipt.setupRevision,
+      published: false,
     );
+    return receipt.setupRevision;
   }
 }

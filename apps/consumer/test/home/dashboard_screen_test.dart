@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_check_in_location_service.dart';
 import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
@@ -26,6 +27,7 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// evidence for each, and the pairs marked as different people.
 ///
 /// It watches [hostDuplicatesControllerProvider], keeps the view and the
-/// pair a command runs on, and turns the body's callbacks into the merge
+/// pairs a command runs on, and turns the body's callbacks into the merge
 /// commands. Merge asks which record stays in [HostMergeConfirmSheet] and
 /// offers Undo afterwards; every command reads the review again, and the
 /// people it names update through their own listeners.
@@ -37,7 +37,9 @@ class HostPeopleDuplicatesScreen extends ConsumerStatefulWidget {
 class _HostPeopleDuplicatesScreenState
     extends ConsumerState<HostPeopleDuplicatesScreen> {
   HostDuplicatesFilter _view = HostDuplicatesFilter.open;
-  HostDuplicateAttempt? _attempt;
+
+  /// The last decision about each pair, until it went through.
+  final _attempts = <String, HostDuplicateAttempt>{};
 
   /// The merge whose Undo was pressed last.
   String? _undoing;
@@ -60,7 +62,7 @@ class _HostPeopleDuplicatesScreenState
         ),
         body: HostPeopleDuplicatesBody(
           state: state,
-          attempt: _attempt,
+          attempts: _attempts,
           undoError: switch (_undoing) {
             final receipt? => failedMutationError(
               ref.watch(HostDuplicateCommands.undoMutation(receipt)),
@@ -69,7 +71,7 @@ class _HostPeopleDuplicatesScreenState
           },
           onView: (view) => setState(() {
             _view = view;
-            if (_attempt?.error != null) _attempt = null;
+            _attempts.removeWhere((_, attempt) => attempt.error != null);
           }),
           onDecide: (pair, decision) => unawaited(switch (decision) {
             HostDuplicateDecision.merge => _merge(pair),
@@ -166,13 +168,11 @@ class _HostPeopleDuplicatesScreenState
     Future<T> Function(HostDuplicateCommands commands) command, {
     required ValueChanged<T> onDone,
   }) async {
-    setState(
-      () => _attempt = (
-        pairId: pair.candidateId,
-        decision: decision,
-        error: null,
-      ),
-    );
+    final pairId = pair.candidateId;
+    if (_attempts[pairId] case final running? when running.error == null) {
+      return;
+    }
+    setState(() => _attempts[pairId] = (decision: decision, error: null));
     try {
       // provider-graph: ownership-widget-async-callback:_HostPeopleDuplicatesScreenState._command:await:command watch CAT156 -- Each merge command runs through its HostDuplicateCommands mutation, which owns pending and error (listened to above); the widget keeps only which pair the running command acts on, for that card's spinner. Move the pair id into the mutation state in the CAT156 migration.
       final result = await mutation.run(
@@ -180,13 +180,12 @@ class _HostPeopleDuplicatesScreenState
         (tx) => command(tx.get(hostDuplicateCommandsProvider)),
       );
       if (!mounted) return;
-      setState(() => _attempt = null);
+      setState(() => _attempts.remove(pairId));
       onDone(result);
     } on Object catch (error) {
       if (!mounted) return;
       setState(
-        () => _attempt = (
-          pairId: pair.candidateId,
+        () => _attempts[pairId] = (
           decision: decision,
           error: writeFailure(error),
         ),

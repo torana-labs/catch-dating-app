@@ -212,12 +212,10 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
             <CatchText as="h2" variant="title-row">{customize.title}</CatchText>
             <CatchText as="p" tone="secondary" variant="body-small">{customize.essential}</CatchText>
             {customize.categories.map((category) => (
-              // A category another includes is locked on, not unavailable: its words keep their colors.
-              <div className={styles.category} data-locked={lockedBy.has(category.id) || undefined} key={category.id}>
-                <CatchCheckboxInput description={category.description} label={category.label}
-                  onChanged={lockedBy.has(category.id) ? null : (value) => toggle(category.id, value)}
-                  value={ticked.includes(category.id)} />
-              </div>
+              // A category another one includes is locked on.
+              <CatchCheckboxInput description={category.description} key={category.id} label={category.label}
+                onChanged={lockedBy.has(category.id) ? null : (value) => toggle(category.id, value)}
+                value={ticked.includes(category.id)} />
             ))}
             <div className={styles.phoneOnly}>{statement}</div>
           </div>

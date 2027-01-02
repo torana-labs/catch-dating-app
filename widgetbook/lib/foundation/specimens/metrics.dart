@@ -62,7 +62,7 @@ class _MetricRow extends StatelessWidget {
           child: Text(
             widgetbookFoundationNumber(row.value),
             textAlign: TextAlign.end,
-            style: CatchTextStyles.numericMeta(context),
+            style: CatchTextStyles.meta(context),
           ),
         ),
       ],

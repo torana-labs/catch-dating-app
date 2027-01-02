@@ -11,6 +11,7 @@ import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/payment.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -26,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   final user = buildUser(
@@ -55,6 +57,7 @@ void main() {
     List<Payment> payments = const [],
     List<HostMembership> memberships = const [],
     bool settle = true,
+    Future<bool> Function(Uri)? openLink,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 1400);
@@ -107,6 +110,10 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+          if (openLink != null)
+            externalUrlLauncherProvider.overrideWithValue(
+              (uri, {mode = LaunchMode.platformDefault}) => openLink(uri),
+            ),
           watchUserProfileProvider.overrideWith(
             (ref) => profile ?? Stream.value(user),
           ),
@@ -383,5 +390,20 @@ void main() {
     );
     expect(find.text('No payments yet'), findsNothing);
     expect(find.textContaining('Last paid'), findsNothing);
+  });
+
+  testWidgets('a host app that did not open says so until the next try', (
+    tester,
+  ) async {
+    await pumpYou(tester, openLink: (_) async => false);
+    final row = find.descendant(
+      of: find.byKey(const ValueKey<String>('you-host-spotlight')),
+      matching: find.byType(CatchLinkRow),
+    );
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(find.text('Couldn’t open the host app. Try again.'), findsOneWidget);
   });
 }

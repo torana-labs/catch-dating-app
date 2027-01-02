@@ -142,6 +142,23 @@ ProgramOperationOutboxSummary staffOfflineOutbox() =>
         ),
     ]);
 
+/// A check-in the server refused once the door had closed.
+ProgramOperationOutboxSummary staffRefusedOutbox() =>
+    ProgramOperationOutboxSummary([
+      ProgramOperationOutboxEntry.fromJson({
+        ...ProgramOperationOutboxEntry.doorAction(
+          programId: staffProgramId,
+          functionId: staffSangeetId,
+          guestId: 'shah',
+          action: 'checkIn',
+          clientOperationId: 'door_shah',
+          createdAt: staffNightNow,
+        ).toJson(),
+        'status': 'needsReview',
+        'lastErrorCode': programDoorClosedCode,
+      }),
+    ]);
+
 /// The access a test needs when it overrides only the jobs read.
 ProgramWorkAccess hostStaffAccess() => staffAccess();
 

@@ -248,8 +248,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                     CatchSettingRow(
                       key: ValueKey('use-${field.questionId}'),
                       title: field.label,
-                      support:
-                          '${_answer(field)}\n${l10n.formProfileUseAnswer}',
+                      support: _answer(field),
                       value: _draft.selected.contains(field.questionId),
                       onChanged: (value) => _select(field, value),
                     ),
@@ -310,7 +309,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                   CatchSettingRow(
                     key: ValueKey('keep-${field.questionId}'),
                     title: field.label,
-                    support: '${_answer(field)}\n${l10n.formProfileKeepAnswer}',
+                    support: _answer(field),
                     value: _draft.selected.contains(field.questionId),
                     onChanged: (value) => _select(field, value),
                   ),

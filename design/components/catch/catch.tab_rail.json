@@ -4,7 +4,13 @@
     "code": "catch_no_raw_material_control",
     "vehicle": "plugin",
     "replaces": [
+      "BottomAppBar",
+      "BottomNavigationBar",
+      "CupertinoTabBar",
+      "Drawer",
       "NavigationBar",
+      "NavigationDrawer",
+      "NavigationRail",
       "TabBar"
     ],
     "replacement": "CatchPageTabBar or CatchTabBar",

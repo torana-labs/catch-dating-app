@@ -1604,7 +1604,7 @@ void main() {
 
       expect(find.text('Block Taylor?'), findsOneWidget);
       expect(
-        find.textContaining('You will stop seeing each other'),
+        find.textContaining('You’ll stop seeing each other'),
         findsOneWidget,
       );
 

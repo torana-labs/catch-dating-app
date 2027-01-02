@@ -343,7 +343,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
     AppErrorContext.customers => l10n.hostCustomersUnavailable,
     AppErrorContext.customer => l10n.hostCustomersDetailUnavailable,
     AppErrorContext.applications => l10n.hostApplicationsUnavailable,
-    AppErrorContext.forms => l10n.hostFormsUnavailableTitle,
+    AppErrorContext.forms => l10n.hostFormsLoadFailed,
     AppErrorContext.formResponses => l10n.hostFormResponsesUnavailableTitle,
     AppErrorContext.chat =>
       l10n.coreAppErrorMessageVisiblecopyMessagesUnavailable,

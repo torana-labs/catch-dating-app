@@ -39,7 +39,11 @@ void main() {
     await _type(tester, 'Asha Mehra');
     await tester.tap(find.text('Add 1 guest'));
     await pumpFeatureUiFor(tester, const Duration(seconds: 1));
-    expect(tester.widget<TextField>(_names).enabled, isFalse);
+    // The keyboard is gone, a tap does not bring it back, and nothing fades.
+    await tester.tapAt(tester.getCenter(_names));
+    await tester.pump();
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    expect(tester.widget<TextField>(_names).enabled, isTrue);
     answer.complete();
     await pumpFeatureUi(tester);
     expect(find.text('Back to the guests'), findsOneWidget);

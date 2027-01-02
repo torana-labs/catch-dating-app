@@ -105,10 +105,7 @@ class _HostProgramDetailsScreenState
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
             onPressed:
-                _saving ||
-                    draft == null ||
-                    !draft.titleReady ||
-                    draft.sameAs(saved!)
+                draft == null || !draft.titleReady || draft.sameAs(saved!)
                 ? null
                 : () => unawaited(_save()),
           ),

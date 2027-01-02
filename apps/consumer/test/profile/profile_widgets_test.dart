@@ -14,6 +14,7 @@ import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
@@ -65,7 +66,7 @@ Future<void> _pumpProfileTab(WidgetTester tester, UserProfile user) async {
 }
 
 UserProfile _profilePreviewScrollFixture() {
-  return buildUser(name: 'Suvrat Garg').copyWith(
+  return buildUser(name: 'Asha Rao').copyWith(
     relationshipGoal: RelationshipGoal.relationship,
     height: 178,
     occupation: 'Product designer',
@@ -194,8 +195,8 @@ int _promptAnswerSavingCount(int index) => find
     .evaluate()
     .length;
 
-/// The photos sit on the page's margin with no box or line, under a title in
-/// line with the text of the boxes below.
+/// The photos sit on the page's margin with no box or line, and so does the
+/// title over them.
 void _expectPhotosUnderPlainTitle(
   WidgetTester tester,
   Finder section, {
@@ -216,7 +217,7 @@ void _expectPhotosUnderPlainTitle(
   final grid = tester.getRect(
     find.descendant(of: section, matching: find.byType(GridView)),
   );
-  expect(title.left, left + CatchSpacing.s4);
+  expect(title.left, left);
   expect(grid.left, left);
   expect(grid.top, greaterThan(headingBottom));
   expect(grid.top - headingBottom, lessThanOrEqualTo(CatchSpacing.s5));
@@ -257,7 +258,7 @@ const _unansweredChoices = [
   ('smoking', 'Never'),
   ('workout', 'Never'),
   ('diet', 'Omnivore'),
-  ('children', "Don't have"),
+  ('children', 'Don’t have'),
   ('city', 'Mumbai'),
 ];
 

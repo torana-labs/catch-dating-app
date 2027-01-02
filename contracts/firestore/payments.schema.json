@@ -30,6 +30,12 @@
     "createdAt"
   ],
   "properties": {
+    "deletionBlockedAtMillis": {
+      "description": "When the guest first asked to delete their account and this payment's booking could not be cancelled, so the deletion waits. Admin lists it among the payment issues until the booking is cancelled.",
+      "type": "integer",
+      "minimum": 1,
+      "x-catch-ownership": "server-only"
+    },
     "purpose": {
       "const": "booking",
       "description": "Names the flow in the guest-payment ledger that owns this document.",
@@ -160,6 +166,15 @@
     "signUpFailed": {
       "type": "boolean",
       "x-catch-ownership": "callable-owned"
+    },
+    "userDeleted": {
+      "const": true,
+      "description": "Set when the guest deletes their account. The payment stays, and a refund that is still due is paid all the same.",
+      "x-catch-ownership": "server-only"
+    },
+    "userDeletedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "server-only"
     },
     "createdAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp",

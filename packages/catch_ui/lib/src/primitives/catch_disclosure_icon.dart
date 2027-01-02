@@ -9,13 +9,10 @@ import 'package:flutter/widgets.dart';
 /// The icon's own clear space is trimmed, so the chevron ends exactly on the
 /// edge its row ends on, in line with the text above and below it.
 class CatchDisclosureIcon extends StatelessWidget {
-  const CatchDisclosureIcon({super.key, this.color});
-
-  /// Null draws it in the faint ink: it supports the row, it isn't the row.
-  final Color? color;
+  const CatchDisclosureIcon({super.key});
 
   /// The room the chevron takes once its clear space is trimmed.
-  static const double width = 13;
+  static const double width = CatchLayout.disclosureWidth;
   static const double _trim = CatchSpacing.micro3;
 
   /// Whether the platform's lists show chevrons; Android's do not.
@@ -39,7 +36,7 @@ class CatchDisclosureIcon extends StatelessWidget {
               child: Icon(
                 CatchIcons.disclosure,
                 size: CatchIconSize.control,
-                color: color ?? CatchTokens.of(context).ink3,
+                color: CatchTokens.of(context).ink3,
               ),
             ),
           ),

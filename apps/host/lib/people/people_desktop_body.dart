@@ -14,7 +14,8 @@ class HostPeopleDesktopBody extends StatelessWidget {
 
   final HostPeopleBody list;
 
-  /// The selected person's pane; null when nobody is selected yet.
+  /// The selected person's pane; null when nobody is selected yet. It asks to
+  /// pick someone only while there is someone to pick.
   final Widget? person;
 
   @override
@@ -25,10 +26,12 @@ class HostPeopleDesktopBody extends StatelessWidget {
       CatchPane(
         child:
             person ??
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: context.l10n.hostPeopleNobodySelected,
-            ),
+            (list.state.people.isEmpty
+                ? const SizedBox.shrink()
+                : CatchEmptyState(
+                    icon: CatchIcons.people,
+                    title: context.l10n.hostPeopleNobodySelected,
+                  )),
       ),
     ],
   );

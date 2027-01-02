@@ -28,7 +28,6 @@ Widget catchSkeletonContractStates(BuildContext context) {
         child: CatchSkeleton.box(
           width: WidgetbookPreviewLayout.skeletonBoxWidth,
           height: CatchSpacing.s5,
-          radius: CatchRadius.pill,
         ),
       ),
       WidgetbookContractStateCard(
@@ -103,10 +102,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'inline-commit',
-        child: CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.spinnerExtent,
-          color: t.ink,
-        ),
+        child: CatchLoadingIndicator.inline(color: t.ink),
       ),
     ],
   );

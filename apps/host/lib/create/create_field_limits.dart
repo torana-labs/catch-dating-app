@@ -24,7 +24,6 @@ enum CreateField {
   stepNote,
   stepDistance,
   memberDiscount,
-  earlyAccess,
 }
 
 /// The highest price an event may have, in its currency's smallest coin.
@@ -93,10 +92,6 @@ final createFieldLimits = <CreateField, CatchFieldLimits>{
       .limits,
   CreateField.memberDiscount: CatchContractConstraints
       .manageEventMembershipRulesCallablePayloadMemberPriceOverridesItemsPercentOff
-      .limits
-      .whenGiven,
-  CreateField.earlyAccess: CatchContractConstraints
-      .manageEventMembershipRulesCallablePayloadEarlyAccessHours
       .limits
       .whenGiven,
 };

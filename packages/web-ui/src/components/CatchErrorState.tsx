@@ -3,7 +3,7 @@ import {CatchIconTile} from "./CatchIconTile";
 import {CatchText} from "./CatchText";
 import styles from "./CatchErrorState.module.css";
 
-export type CatchErrorStateMode = "fullScreen" | "inline" | "compact";
+export type CatchErrorStateMode = "fullScreen" | "inline";
 
 interface CatchErrorStateBase {
   title: string;
@@ -24,7 +24,7 @@ const retryGlyph = (
 /**
  * Flutter's CatchErrorState: centered recovery content, laid out as
  * CatchEmptyState is with its icon in red, with an optional retry. Full screen centres
- * it in at most 420px; inline and compact inherit their section's containment.
+ * it in at most 420px; inline inherits its section's containment.
  */
 export function CatchErrorState({title, message, mode = "fullScreen", onRetry, retryLabel}: CatchErrorStateProps) {
   return (

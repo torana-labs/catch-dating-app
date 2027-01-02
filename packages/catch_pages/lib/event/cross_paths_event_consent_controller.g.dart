@@ -44,7 +44,7 @@ final class CrossPathsEventConsentControllerProvider
 }
 
 String _$crossPathsEventConsentControllerHash() =>
-    r'd9572f4eb334c24bd842f142b2ab5b39d5afc7a6';
+    r'6ce94bfef76efac6e5c24806e09fae34ec29059e';
 
 abstract class _$CrossPathsEventConsentController extends $Notifier<void> {
   void build();

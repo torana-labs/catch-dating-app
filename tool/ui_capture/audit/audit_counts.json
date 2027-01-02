@@ -16,6 +16,7 @@
       "spot2": 15,
       "nest3": 0,
       "nestSame": 0,
+      "nestBox": 16,
       "header": 22,
       "brandFont": 0,
       "edge": 3,
@@ -25,7 +26,7 @@
       "repeat": 4,
       "rowLook": 0,
       "switchers": 0,
-      "styles": 26,
+      "styles": 22,
       "boxEdge": 8,
       "controlSize": 0,
       "cut": 21,
@@ -42,8 +43,12 @@
         "header": 15,
         "boxEdge": 8
       },
+      "blockedPeopleScreen": {
+        "nestBox": 2
+      },
       "chatScreen": {
         "size": 2,
+        "nestBox": 2,
         "header": 2
       },
       "crossPathsInvitationScreen": {
@@ -53,20 +58,23 @@
         "shadow": 1
       },
       "dashboardScreen": {
+        "nestBox": 1,
         "badgeSentence": 9,
         "styles": 9
       },
       "eventDetailScreen": {
-        "styles": 6,
+        "styles": 2,
         "cut": 19,
         "cutLargeText": 1
       },
       "eventRecapScreen": {
+        "nestBox": 2,
         "repeat": 1,
         "styles": 1
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
+        "nestBox": 2,
         "repeat": 3,
         "styles": 1
       },
@@ -99,6 +107,12 @@
       "matchesListScreen": {
         "size": 2
       },
+      "messagingPermissionsScreen": {
+        "nestBox": 1
+      },
+      "notificationsScreen": {
+        "nestBox": 1
+      },
       "onboardingScreen": {
         "spot2": 2,
         "header": 1,
@@ -117,6 +131,9 @@
       "savedEventsScreen": {
         "spot2": 5,
         "badgeSentence": 14
+      },
+      "settingsScreen": {
+        "nestBox": 5
       }
     }
   },
@@ -137,16 +154,17 @@
       "spot2": 0,
       "nest3": 0,
       "nestSame": 0,
+      "nestBox": 12,
       "header": 16,
       "brandFont": 11,
       "edge": 13,
-      "gap": 1,
+      "gap": 0,
       "badgeSentence": 45,
       "looseRow": 0,
       "repeat": 0,
       "rowLook": 4,
       "switchers": 0,
-      "styles": 47,
+      "styles": 45,
       "boxEdge": 1,
       "controlSize": 0,
       "cut": 12,
@@ -171,6 +189,7 @@
       },
       "hostAppEventManageScreen": {
         "size": 1,
+        "nestBox": 1,
         "header": 2,
         "badgeSentence": 36,
         "rowLook": 1,
@@ -186,13 +205,13 @@
       },
       "hostCreateEventScreen": {
         "size": 2,
+        "nestBox": 1,
         "header": 2,
         "brandFont": 7,
         "edge": 1,
         "badgeSentence": 2
       },
       "hostEventPlanScreen": {
-        "gap": 1,
         "cut": 4
       },
       "hostEventRehearsalPracticeScreen": {
@@ -205,12 +224,16 @@
         "primaryScreen": 1,
         "styles": 6
       },
+      "hostEventShareScreen": {
+        "nestBox": 1
+      },
       "hostEventsScreen": {
         "textPair": 18,
         "edge": 3
       },
       "hostFormBuilderScreen": {
         "textPair": 3,
+        "nestBox": 1,
         "styles": 1,
         "cut": 2
       },
@@ -229,10 +252,19 @@
         "textPair": 3,
         "styles": 1
       },
+      "hostOrganizerHostAccessScreen": {
+        "nestBox": 2
+      },
+      "hostOrganizerMembershipsScreen": {
+        "nestBox": 1
+      },
+      "hostOrganizerPaymentsScreen": {
+        "nestBox": 3
+      },
       "hostOrganizerScreen": {
+        "size": 1,
         "textPair": 18,
-        "styles": 2,
-        "size": 1
+        "styles": 2
       },
       "hostOrganizersScreen": {
         "textPair": 3
@@ -255,11 +287,9 @@
       "hostProgramsScreen": {
         "edge": 1
       },
-      "hostResponseOfferReviewScreen": {
-        "styles": 2
-      },
       "hostResponseOfferScreen": {
-        "primaryScreen": 2
+        "primaryScreen": 2,
+        "nestBox": 1
       },
       "hostResponseQueryOfferScreen": {
         "cut": 1
@@ -271,14 +301,14 @@
         "badgeSentence": 4,
         "styles": 3
       },
-      "hostWorkArrivalsScreen": {
-        "primaryScreen": 1
-      },
       "hostWorkDoorScreen": {
         "styles": 1
       },
       "hostWorkEventScreen": {
         "styles": 1
+      },
+      "hostWorkImportScreen": {
+        "nestBox": 1
       }
     }
   }

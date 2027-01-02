@@ -23,6 +23,7 @@ import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -108,31 +109,33 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   /// What last did not go through, shown where it happened.
   DoorFailure? _failure;
 
-  /// The guest whose claim review is on its way.
-  String? _reviewingClaim;
+  /// The guests whose claim reviews are on their way, one after another.
+  final _reviewingClaims = <String>{};
+  final _claimReviews = WritesInTurn<void>();
 
   Future<void> _reviewClaim(
     EventRuntimeClaimRequest claim,
     EventRuntimeClaimDecision decision, {
     String? attendeeId,
   }) async {
-    if (_reviewingClaim != null) return;
+    if (_reviewingClaims.contains(claim.uid)) return;
     final l10n = context.l10n;
     setState(() {
-      _reviewingClaim = claim.uid;
+      _reviewingClaims.add(claim.uid);
       _failure = null;
     });
     try {
-      await DoorSession.reviewClaimMutation.run(
-        ref,
-        (tx) => tx
-            .get(doorSessionProvider(widget.eventId).notifier)
-            .reviewClaim(
-              uid: claim.uid,
-              decision: decision,
-              attendeeId: attendeeId,
-            ),
-      );
+      await DoorSession.reviewClaimMutation.run(ref, (tx) {
+        final session = tx.get(doorSessionProvider(widget.eventId).notifier);
+        return _claimReviews.run(
+          () => session.reviewClaim(
+            uid: claim.uid,
+            decision: decision,
+            attendeeId: attendeeId,
+          ),
+          action: claim.uid,
+        );
+      });
       if (!mounted) return;
       showCatchNotice(
         context,
@@ -143,7 +146,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     } on Object catch (error) {
       if (mounted) setState(() => _failure = (error: error, attendeeId: null));
     } finally {
-      if (mounted) setState(() => _reviewingClaim = null);
+      if (mounted) setState(() => _reviewingClaims.remove(claim.uid));
     }
   }
 
@@ -197,7 +200,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
                   ref.watch(watchEventAttendeesProvider(widget.eventId)),
                 ).value ??
                 const <EventAttendee>[],
-            pendingUid: _reviewingClaim,
+            pendingUids: _reviewingClaims,
             onApprove: (claim, attendeeId) => unawaited(
               _reviewClaim(
                 claim,

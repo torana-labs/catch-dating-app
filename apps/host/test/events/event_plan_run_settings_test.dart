@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/events/event_plan_controller.dart';
@@ -18,6 +20,10 @@ import '../support/events/events_fixtures.dart';
 class _Plans extends Fake implements EventSuccessRepository {
   EventSuccessPlan? saved;
   (Set<EventRunMessage>, bool)? guestOptions;
+  final guestPhotos = <bool>[];
+
+  /// Holds a change of the guest options until the test lets it go.
+  Completer<void>? gate;
 
   @override
   Future<void> savePlan(
@@ -30,7 +36,11 @@ class _Plans extends Fake implements EventSuccessRepository {
     required String eventId,
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
-  }) async => guestOptions = (messages, guestPhotos);
+  }) async {
+    this.guestPhotos.add(guestPhotos);
+    await gate?.future;
+    guestOptions = (messages, guestPhotos);
+  }
 }
 
 Future<_Plans> _pump(WidgetTester tester, {bool editable = true}) async {
@@ -95,6 +105,30 @@ void main() {
     expect(plans.guestOptions?.$1, isEmpty);
     expect(plans.guestOptions?.$2, isTrue);
     expect(plans.saved, isNull);
+  });
+
+  testWidgets('a switch turned back while it saves ends turned back', (
+    tester,
+  ) async {
+    final plans = await _pump(tester);
+    plans.gate = Completer<void>();
+    final photos = _switch('host-event-guest-photos');
+    bool shownOn() => tester
+        .widget<CatchSettingRow>(
+          find.byKey(const ValueKey('host-event-guest-photos')),
+        )
+        .value!;
+    await tester.tap(photos);
+    await tester.pump();
+    expect(shownOn(), isTrue);
+    await tester.tap(photos);
+    await tester.pump();
+    expect(shownOn(), isFalse);
+    expect(plans.guestPhotos, [true]);
+    plans.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(plans.guestPhotos, [true, false]);
+    expect(plans.guestOptions?.$2, isFalse);
   });
 
   testWidgets('messages to guests stay out until they are turned on', (

@@ -173,9 +173,19 @@ class _HostProgramLodgingScreenState
                   errorContext: AppErrorContext.event,
                   onRetry: () => ref.invalidate(_provider),
                 ),
-          // The families and the rooms of the board.
+          // The plan's three numbers, then its families and its rooms.
           sample: 2,
           sectionsBuilder: (sections) => [
+            CatchMetricSection(
+              children: [
+                for (final label in [
+                  l10n.hostProgramLodgingGroupsStat,
+                  l10n.hostProgramRoomsTitle,
+                  l10n.hostProgramRoomsWaiting,
+                ])
+                  CatchMetricTile.stat(label: label, value: '0'),
+              ],
+            ),
             for (var section = 0; section < sections; section++)
               CatchSection(
                 title: l10n.hostProgramLodgingParties,

@@ -312,6 +312,7 @@ import 'entries/host_today_needs_you_fragment.dart';
 import 'entries/host_waitlist_phone.dart';
 import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
+import 'shared/editor_step.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
 import 'shared/host_quiet_reads.dart';
@@ -1621,6 +1622,7 @@ Widget _hostManageRouteCapture({
 }
 
 Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
+  await openEditorStep(tester, CreateStep.when);
   expect(
     find.text('The date and time are fixed', skipOffstage: false),
     findsOneWidget,
@@ -1641,7 +1643,12 @@ Future<void> _driveEditValidationCapture(WidgetTester tester) async {
     'Seafront miles',
   );
   await tester.pump();
-  await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+  final review = find.byKey(const ValueKey('edit-event-review'));
+  await tester.tap(
+    review.evaluate().isEmpty
+        ? find.byKey(const ValueKey('edit-event-save'))
+        : review,
+  );
   await tester.pump();
 }
 
@@ -4686,6 +4693,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ...hostShellCaptureOverrides(
         HostOperationsFixtures.hostUid,
         unreadCount: 1,
+      ),
+      // The sidebar of a wide window names who is signed in.
+      watchUserProfileProvider.overrideWith(
+        (ref) => Stream.value(HostOperationsFixtures.owner),
       ),
       ...hostPeopleCaptureOverrides(
         messages: messagesEventState(),

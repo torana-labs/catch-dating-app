@@ -19,7 +19,7 @@ void main() {
             min: 167,
             max: 169,
             step: 2,
-            unit: 'cm',
+            valueLabelBuilder: (value) => '$value cm',
             decreaseSemanticLabel: 'Decrease height',
             increaseSemanticLabel: 'Increase height',
             onChanged: (next) => setState(() => value = next),

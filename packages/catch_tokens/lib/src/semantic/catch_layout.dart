@@ -97,7 +97,6 @@ abstract final class CatchLayout {
 
   static double actionMenuAlignmentXFor(double menuWidth) =>
       -(menuWidth - iconButtonSize);
-  static const double avatarStatusDotExtent = 9.0;
 
   /// The pencil on an avatar that changes its picture, and how far it hangs
   /// over the corner.
@@ -249,4 +248,32 @@ abstract final class CatchLayout {
       ticketNotchRadius + CatchSpacing.s2;
 
   static const double profilePhotoEditorBoundaryMargin = 160.0;
+
+  /// The format's glyph in the corner of a cover with no photo.
+  static const double activityCoverGlyphExtent = 132.0;
+
+  /// The date tile that leads an event's row.
+  static const double dateTileWidth = 56.0;
+
+  /// A stat tile's least height, so a row of them lines up.
+  static const double metricTileMinHeight = 118.0;
+
+  /// The widest a centered sentence runs before it is hard to read.
+  static const double stateMessageMaxWidth = 420.0;
+
+  /// The tile behind a lone icon, and the icon in it.
+  static const double iconTileExtent = 42.0;
+  static const double iconTileGlyphExtent = 21.0;
+
+  /// The widest a place's name runs on a map.
+  static const double mapMarkerLabelMaxWidth = 160.0;
+
+  /// An editor's step list, the system's default `--pane-steps`.
+  static const double editorStepsWidth = 200.0;
+
+  /// The track of Apple's own switch.
+  static const double appleSwitchTrackWidth = 51.0;
+
+  /// The chevron at a row's end once its clear space is trimmed.
+  static const double disclosureWidth = 13.0;
 }

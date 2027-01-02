@@ -35,6 +35,69 @@ void main() {
     expect(CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.listDetail), 600);
   });
 
+  testWidgets('the top bar starts where the words of the list do', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget screen(Widget body) => MaterialApp(
+      theme: CatchTheme.light,
+      home: CatchRoot(
+        child: CatchScreen.fixed(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Sends',
+          ),
+          body: body,
+        ),
+      ),
+    );
+    Widget words(String text) =>
+        CatchPane(child: CatchPageBody.sections([Text(text)]));
+    double left(String text) => tester.getTopLeft(find.text(text)).dx;
+
+    await tester.pumpWidget(
+      screen(
+        CatchPaneLayout(
+          pattern: CatchPaneLayoutMode.listDetail,
+          children: [words('List'), words('Detail')],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(left('Sends'), left('List'));
+
+    await tester.pumpWidget(screen(words('Alone')));
+    await tester.pump();
+    expect(left('Sends'), left('Alone'));
+
+    // A view that is kept alive behind another one has no say in the bar.
+    Widget views({required bool panes}) => screen(
+      Stack(
+        children: [
+          Offstage(
+            offstage: !panes,
+            child: TickerMode(
+              enabled: panes,
+              child: CatchPaneLayout(
+                pattern: CatchPaneLayoutMode.listDetail,
+                children: [words('List'), words('Detail')],
+              ),
+            ),
+          ),
+          if (!panes) words('Alone'),
+        ],
+      ),
+    );
+    await tester.pumpWidget(views(panes: true));
+    await tester.pump();
+    expect(left('Sends'), left('List'));
+    await tester.pumpWidget(views(panes: false));
+    await tester.pump();
+    expect(left('Sends'), left('Alone'));
+  });
+
   testWidgets('an editor puts the form between the step list and preview', (
     tester,
   ) async {
@@ -61,6 +124,15 @@ void main() {
     expect(preview.width, 320);
     expect(steps.right, lessThan(form.left));
     expect(form.right, lessThan(preview.left));
+    // What a window leaves between the page's sides.
+    for (final window in [1023.0, 1024.0, 1100.0]) {
+      await tester.pumpWidget(editor(window - 2 * 48));
+      expect(find.byKey(const ValueKey('preview')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('form'))).width,
+        window - 2 * 48 - 600,
+      );
+    }
     await tester.pumpWidget(editor(900));
     expect(find.byKey(const ValueKey('preview')), findsNothing);
     expect(find.byKey(const ValueKey('steps')), findsNothing);

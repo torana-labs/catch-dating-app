@@ -1,1 +1,1 @@
-enum CatchErrorStateMode { fullScreen, inline, compact }
+enum CatchErrorStateMode { fullScreen, inline }

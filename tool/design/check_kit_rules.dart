@@ -13,6 +13,8 @@ import 'package:analyzer/dart/ast/visitor.dart';
 ///   options  a constructor with more than 20 options
 ///   unset    an option no app and no package passes
 ///
+/// `kept` there names what is right as it is, with the reason.
+///
 /// It reads the syntax only, so it takes a few seconds. Without `--check` it
 /// lists every place.
 void main(List<String> args) {
@@ -45,7 +47,15 @@ void main(List<String> args) {
       ),
       _ => throw FormatException('kit_rules.json: $id needs most and instead'),
     };
-    final places = found[id]!;
+    final kept = {...?(rule as Map<String, Object?>)['kept'] as Map?};
+    final places = [
+      for (final place in found[id]!)
+        if (kept.remove(keptName(place)) == null) place,
+    ];
+    if (kept.isNotEmpty) {
+      stdout.writeln('$id: no longer there, take out of `kept`: ${kept.keys}');
+      if (args.contains('--check')) exitCode = 1;
+    }
     final over = places.length > most;
     if (!args.contains('--check') || over) places.forEach(stdout.writeln);
     stdout.writeln(switch (places.length) {
@@ -58,6 +68,11 @@ void main(List<String> args) {
     if (over && args.contains('--check')) exitCode = 1;
   }
 }
+
+/// What `kept` in `kit_rules.json` calls a [place]: its file and what is there,
+/// without the folder and the line, which move.
+String keptName(String place) =>
+    place.split('/').last.replaceFirst(RegExp(r':\d+ '), ' ');
 
 /// The Dart files under [folder] by their path from [root].
 Map<String, String> readDart(

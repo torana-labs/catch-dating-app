@@ -387,6 +387,48 @@ void _dashboardFullHomeShellTests() {
       );
     });
 
+    testWidgets('a check-in that failed at another event is not said here', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final container = ProviderContainer(
+        overrides: [
+          dashboardNowProvider.overrideWithValue(now),
+          ..._homeOverrides(
+            buildUser(),
+            signedUp: [
+              buildEvent(
+                id: 'this-event',
+                bookedCount: 1,
+                startTime: now.add(const Duration(minutes: 5)),
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final elsewhere = EventBookingController.selfCheckInMutation('other');
+      container.listen(elsewhere, (_, _) {});
+      await elsewhere
+          .run(container, (_) async => throw StateError('Check-in failed'))
+          .then((_) {}, onError: (Object _) {});
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: _homeRouter(),
+          ),
+        ),
+      );
+      await _pumpDashboardUi(tester);
+      expect(
+        find.byKey(DashboardHomeBody.actionKey('checkIn')),
+        findsOneWidget,
+      );
+      expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
+    });
+
     testWidgets('a dismissed scanner leaves the booking unchecked', (
       tester,
     ) async {

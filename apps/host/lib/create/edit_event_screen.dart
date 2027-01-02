@@ -177,6 +177,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                 overlay: overlay,
                 edit: edit,
                 header: EditEventScopeNotice(state: state),
+                enableNetworkTiles: widget.enableNetworkTiles,
               );
             }
             return CatchScreen(

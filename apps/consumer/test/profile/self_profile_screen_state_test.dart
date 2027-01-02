@@ -70,8 +70,8 @@ void main() {
 
   test('SelfProfileScreenState projects a ready profile and its uploads', () {
     final user = buildUser(
-      name: 'Suvrat Garg',
-      email: 'suvrat@example.com',
+      name: 'Asha Rao',
+      email: 'asha@example.com',
     ).copyWith(displayName: 'S.');
     final uploadError = StateError('upload failed');
     final uploadState = photosUploadingAt({1}, error: uploadError);

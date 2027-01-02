@@ -20,7 +20,6 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
     required this.onChanged,
     this.support,
     this.busy = false,
-    this.semanticLabel,
   });
 
   final String title;
@@ -37,9 +36,6 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
   /// Its change is being saved. It keeps its look and drops taps.
   final bool busy;
 
-  /// The full words for a screen reader, where [title] leaves something out.
-  final String? semanticLabel;
-
   @override
   Widget build(BuildContext context) {
     final value = this.value;
@@ -53,7 +49,6 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
       // What is switched on is read whole: a form question runs to 240 letters.
       titleMaxLines: 12,
       meta: support,
-      semanticLabel: semanticLabel,
       // The whole row is the switch, so it ticks as the switch does.
       onTap: onChanged == null
           ? null
@@ -65,7 +60,7 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
         CatchToggleInput(
           value: value,
           onChanged: onChanged,
-          semanticLabel: semanticLabel ?? title,
+          semanticLabel: title,
         ),
       ),
     );

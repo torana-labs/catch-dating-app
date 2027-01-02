@@ -21,6 +21,7 @@ EventRehearsalBootstrap _room({
   String status = 'running',
   String? apartFrom,
   int second = 2,
+  int movesBefore = 0,
 }) {
   final wire = practiceBootstrap(
     status: status,
@@ -38,12 +39,16 @@ EventRehearsalBootstrap _room({
         },
     ],
   );
-  (wire['session']! as Map)['actorCount'] = _names.length;
+  final session = wire['session']! as Map;
+  session['actorCount'] = _names.length;
+  session['runtimeRevision'] =
+      (session['runtimeRevision'] as int) + movesBefore;
   return EventRehearsalBootstrap.fromCallableData(wire);
 }
 
 class _Repository extends Fake implements EventRehearsalRepository {
   final moves = <(String, EventRehearsalSpatialAction, String?, String?)>[];
+  final revisions = <int>[];
 
   @override
   Future<EventRehearsalBootstrap> controlSpatial({
@@ -55,7 +60,8 @@ class _Repository extends Fake implements EventRehearsalRepository {
     EventRehearsalSpatialScope? scope,
   }) async {
     moves.add((actorId, action, destinationUnitId, scope?.name));
-    return _room();
+    revisions.add(session.runtimeRevision);
+    return _room(movesBefore: moves.length);
   }
 }
 
@@ -119,6 +125,18 @@ void main() {
     expect(repository.moves, [
       ('actor-01', EventRehearsalSpatialAction.reassign, 'table-2', 'pinned'),
     ]);
+  });
+
+  testWidgets('a second move goes by what the first one left', (tester) async {
+    final repository = await _pump(tester, _room());
+    for (final guest in ['actor-01', 'actor-02']) {
+      await tester.tap(_row(guest));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Move to Table 2'));
+      await pumpFeatureUi(tester);
+    }
+    final [first, second] = repository.revisions;
+    expect(second, first + 1);
   });
 
   testWidgets('a full table and one with someone kept apart are refused', (

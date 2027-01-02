@@ -179,8 +179,7 @@ class CompanionPaperTicket extends ConsumerWidget {
                     ),
             ),
           ],
-          code: ticket == null ? null : _paperTicketCode(event),
-          codeValue: ticket?.encode(),
+          code: ticket?.encode(),
           guest: l10n
               .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
                 padLeft: event.bookedCount ?? 0,

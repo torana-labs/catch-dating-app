@@ -1,6 +1,5 @@
 import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/companion_people_row.dart';
-import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
 import 'package:material_ui/material_ui.dart';
@@ -177,20 +176,6 @@ Widget eventSuccessStrictCompanionPeopleRow(BuildContext context) {
     context,
     surface: EventSuccessStrictSurface.companion,
     componentName: "CompanionPeopleRow",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionScheduleRow",
-  type: CompanionScheduleRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionScheduleRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionScheduleRow",
   );
 }
 

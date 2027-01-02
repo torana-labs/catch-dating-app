@@ -145,6 +145,10 @@ void main() {
         'bachelors',
       );
       expect(
+        FormProfileDraft.normalizeValue('children', 'no', {'no': "Don't have"}),
+        'dontHave',
+      );
+      expect(
         FormProfileDraft.normalizeValue('languages', ['Hindi', 'English'], {}),
         ['hindi', 'english'],
       );

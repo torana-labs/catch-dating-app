@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_section.dart';
+import 'package:catch_ui/src/components/catch_metric_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -11,7 +12,7 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The colour of a [CatchMetricTile.stat] note.
-enum CatchMetricTileTone { secondary, success, warning }
+enum CatchMetricTileTone { secondary, success }
 
 /// The system Stat: the label, the value large, and a note under it, such as
 /// "Up 18%" in success. Several go in a `CatchMetricSection`.
@@ -43,7 +44,7 @@ class CatchMetricTile extends StatelessWidget {
   /// A stat tile's least height, so a row of them lines up. In the Host app a
   /// [CatchMetricSection] does that itself, and its tiles are no taller than
   /// what they hold.
-  static const double statMinHeight = 118;
+  static const double statMinHeight = CatchLayout.metricTileMinHeight;
 
   /// Whether a tile here is an inner box: it sits in something that has a fill
   /// of its own.
@@ -65,14 +66,7 @@ class CatchMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     final inner = onPress == null && isInner(context);
-    final stat = Column(
-      // Beside a stat whose label takes two lines, the values still line up.
-      mainAxisAlignment: inner
-          ? MainAxisAlignment.spaceBetween
-          : MainAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: CatchSpacing.micro6,
+    final stat = CatchMetricLayout(
       children: [
         if (onPress != null)
           Row(
@@ -114,7 +108,6 @@ class CatchMetricTile extends StatelessWidget {
             tone: switch (noteTone) {
               CatchMetricTileTone.secondary => CatchTextTone.secondary,
               CatchMetricTileTone.success => CatchTextTone.success,
-              CatchMetricTileTone.warning => CatchTextTone.warning,
             },
           ),
       ],

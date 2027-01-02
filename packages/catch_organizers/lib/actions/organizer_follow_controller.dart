@@ -1,6 +1,7 @@
 import 'package:catch_account/account.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,6 +16,8 @@ class OrganizerFollowController extends _$OrganizerFollowController {
   static final joinMutation = Mutation<void>();
   static final leaveMutation = Mutation<void>();
   static final pushNotificationsMutation = Mutation<void>();
+
+  final _pushWrites = WritesInTurn<void>();
 
   @override
   void build() {}
@@ -39,11 +42,14 @@ class OrganizerFollowController extends _$OrganizerFollowController {
     required bool enabled,
   }) async {
     requireSignedInUid(ref, action: 'update organizer notifications');
-    await ref
-        .read(organizersRepositoryProvider)
-        .setOrganizerPushNotifications(
-          organizerId: organizerId,
-          enabled: enabled,
-        );
+    await _pushWrites.run(
+      () => ref
+          .read(organizersRepositoryProvider)
+          .setOrganizerPushNotifications(
+            organizerId: organizerId,
+            enabled: enabled,
+          ),
+      action: (organizerId, enabled),
+    );
   }
 }

@@ -191,9 +191,9 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// Initials on a system avatar's color. From 24px up they take the display
-  /// voice (D19), as an organiser's mark does; smaller initials, and every
-  /// size in the quiet register, keep the avatar initials role.
+  /// A system avatar's initials. From 24px up they take the display voice
+  /// (D19), as an organiser's mark does; smaller initials, and every size in
+  /// the quiet register, keep the avatar initials role.
   static TextStyle avatarMonogram(
     BuildContext context, {
     required double size,
@@ -239,18 +239,9 @@ abstract final class CatchTextStyles {
   /// Default mono run — pace, distance, codes, inline data.
   static TextStyle mono(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: 13,
+        fontSize: GeneratedCatchTypeRoleTokens.bodyMeta.fontSize!,
         height: 1.40,
         color: color ?? CatchTokens.of(context).ink,
-      );
-
-  /// Smaller tabular figure for inline meta (`7 km · 4 min walk`).
-  static TextStyle numericMeta(BuildContext context, {Color? color}) =>
-      CatchFonts.mono(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        height: 1.3,
-        color: color ?? CatchTokens.of(context).ink2,
       );
 
   /// Meta lines and timestamps (`body-meta`).
@@ -267,7 +258,7 @@ abstract final class CatchTextStyles {
 
   static TextStyle debugDetails(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
-        fontSize: 12,
+        fontSize: GeneratedCatchTypeRoleTokens.labelBadge.fontSize!,
         height: 1.35,
         color: color ?? CatchTokens.of(context).ink2,
       );
@@ -332,7 +323,8 @@ abstract final class CatchTextStyles {
   static const FontWeight _displayWeight = FontWeight(760);
 
   /// Avatar initials take Archivo from 24px, the size an organiser's mark uses.
-  static const double _displayMinimumSize = 24;
+  static final double _displayMinimumSize =
+      GeneratedCatchTypeRoleTokens.displaySm.fontSize!;
 
   static Color _ink(BuildContext context) => CatchTokens.of(context).ink;
 

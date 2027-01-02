@@ -378,21 +378,25 @@ GoRouter consumerGoRouter(Ref ref) {
                   GoRoute(
                     path: 'edit',
                     name: Routes.profileEditScreen.name,
+                    parentNavigatorKey: keys.root,
                     builder: (context, state) => const ProfileEditScreen(),
                   ),
                   GoRoute(
                     path: 'activity',
                     name: Routes.youActivityScreen.name,
+                    parentNavigatorKey: keys.root,
                     builder: (context, state) => const YouActivityScreen(),
                   ),
                   GoRoute(
                     path: 'forms',
                     name: Routes.formProfilesScreen.name,
+                    parentNavigatorKey: keys.root,
                     builder: (context, state) => const FormProfilesScreen(),
                     routes: [
                       GoRoute(
                         path: ':responseId',
                         name: Routes.formProfileReviewScreen.name,
+                        parentNavigatorKey: keys.root,
                         builder: (context, state) => FormProfileReviewScreen(
                           responseId: state.pathParameters['responseId']!,
                         ),

@@ -27,8 +27,8 @@ enum Gender implements Labelled {
 enum EducationLevel implements Labelled {
   highSchool('High school'),
   someCollege('Some college'),
-  bachelors("Bachelor's"),
-  masters("Master's"),
+  bachelors('Bachelor’s'),
+  masters('Master’s'),
   phd('PhD'),
   tradeSchool('Vocational / Trade'),
   other('Other');
@@ -132,11 +132,11 @@ enum DietaryPreference implements Labelled {
 }
 
 enum ChildrenStatus implements Labelled {
-  dontHave("Don't have"),
+  dontHave('Don’t have'),
   haveWantMore('Have & want more'),
-  haveNoMore("Have, don't want more"),
+  haveNoMore('Have, don’t want more'),
   wantSomeday('Want someday'),
-  dontWant("Don't want");
+  dontWant('Don’t want');
 
   const ChildrenStatus(this.label);
   @override

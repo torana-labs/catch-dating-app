@@ -501,21 +501,19 @@ other stack (R7 in `docs/ui_rules.md`).
 
 A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
 first, then the words and at most two buttons, which the notice draws itself.
+In a grey box it has no tint: its icon alone carries the tone there.
 Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
 is white with a shadow, its tone in a round icon. What holds for the whole app
 is a line of text in the top bar (§7.2). All three take their color and icon
 from `CatchNoticeTone`.
-For inline empty content, an icon accompanies the heading and never reserves a
-column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
 
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against the rulebook before updating baselines. Regression tests verify full-width
-copy, matching geometry across semantic tones, action state and report spacing
-in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
-`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
+copy, matching geometry across semantic tones, and action state
+in `packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 

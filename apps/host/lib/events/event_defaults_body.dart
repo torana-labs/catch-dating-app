@@ -211,9 +211,7 @@ class HostEventDefaultsBody extends StatelessWidget {
               ),
             ],
           ),
-          CatchFormScope(
-            // Nothing here must be filled in, so no field says it is optional.
-            limits: const {},
+          CatchFormScope.nothingRequired(
             child: CatchSection(
               title: l10n.hostEventsDefaultsEachEvent,
               dividers: CatchSectionPlacement.none,
@@ -318,9 +316,7 @@ class HostEventDefaultsBody extends StatelessWidget {
                 ),
             ],
           ),
-          CatchFormScope(
-            // Nothing here must be filled in, so no field says it is optional.
-            limits: const {},
+          CatchFormScope.nothingRequired(
             child: CatchSection(
               title: l10n.hostEventsDefaultsOffers,
               dividers: CatchSectionPlacement.none,

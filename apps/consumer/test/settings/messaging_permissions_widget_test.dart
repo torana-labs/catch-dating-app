@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 MessagingPermissionsState _state({String? pendingKey, Object? error}) =>
     MessagingPermissionsState(
       uid: 'person',
-      pendingKey: pendingKey,
+      pendingKeys: {?pendingKey},
       error: error,
       page: MessagingPermissionPage(
         catchPermission: const MessagingPermission(
@@ -92,7 +92,7 @@ void main() {
       });
     }
   }
-  testWidgets('while one sender stops, a second stop waits for it', (
+  testWidgets('while one sender stops, another can be stopped too', (
     tester,
   ) async {
     final actions = <MessagingPermission>[];
@@ -105,7 +105,7 @@ void main() {
     await tester.ensureVisible(other);
     await tester.tap(other);
     await tester.pump();
-    expect(actions, isEmpty);
+    expect(actions.single.organizerId, 'rsvp');
   });
   testWidgets('a stop that failed says so with its own sender', (tester) async {
     await _pump(
@@ -232,7 +232,7 @@ Future<void> _pump(
       ),
     ),
   );
-  if (state.busy) {
+  if (state.pendingKeys.isNotEmpty) {
     await tester.pump();
   } else {
     await pumpFeatureUi(tester);

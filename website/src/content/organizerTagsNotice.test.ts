@@ -3,9 +3,9 @@ import {publishedLegalContent} from "./legal";
 import {marketingConsentPreferencesCopy} from "./marketingConsent";
 
 /** The owner's exact privacy-notice line for organizer-owned tags (#2063, 19 Nov 2026). */
-const line = "Organiser pages may run the organiser's own Meta and Google tags if you accept marketing cookies.";
+const line = "Organizer pages may run the organizer's own Meta and Google tags if you accept marketing cookies.";
 
-describe("organiser-owned tags notice", () => {
+describe("organizer-owned tags notice", () => {
   it("is named in the consent banner's details", () => {
     expect(marketingConsentPreferencesCopy.body).toContain(line);
   });

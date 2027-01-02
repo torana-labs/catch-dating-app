@@ -173,7 +173,11 @@ class FormProfileDraft {
     final values = choices(key);
     String? choice(Object? source) {
       if (source is! String) return null;
-      final candidate = (options[source] ?? source).trim().toLowerCase();
+      // A host may type either apostrophe in "Bachelor’s".
+      final candidate = (options[source] ?? source)
+          .trim()
+          .toLowerCase()
+          .replaceAll("'", '’');
       for (final entry in values.entries) {
         if (entry.key.toLowerCase() == source.trim().toLowerCase() ||
             entry.value.toLowerCase() == candidate) {

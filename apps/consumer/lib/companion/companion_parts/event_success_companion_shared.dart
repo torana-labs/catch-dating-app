@@ -43,14 +43,6 @@ String _paperTicketTime(Event event) {
   return '$day, $time';
 }
 
-String _paperTicketCode(Event event) {
-  final compactId = event.id
-      .replaceAll(RegExp('[^A-Za-z0-9]'), '')
-      .toUpperCase()
-      .padRight(7, 'X');
-  return 'CTH-${compactId.substring(0, 4)}-${compactId.substring(4, 7)}';
-}
-
 /// The spotlight colour for the event's format.
 CatchSurfaceColor _companionSpotlightColor(Event event) =>
     switch (catchFormatForActivity(event.activityKind)) {
@@ -191,7 +183,6 @@ final _companionActions = <Mutation<dynamic>>[
   EventSuccessController.wingmanRequestMutation,
   EventSuccessController.firstHelloStartMutation,
   EventSuccessController.firstHelloCompleteMutation,
-  EventBookingController.selfCheckInMutation,
   EventSuccessController.microPodsOptOutMutation,
   EventSuccessController.guidedRotationsOptOutMutation,
 ];

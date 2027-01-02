@@ -82,6 +82,15 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   assert.equal(c.weight, 1);
 });
 
+test("19 is a person's own words, and off the scale in any other role", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "bodyLead"}, {i: 4, n: "CatchText", p: 0, r: [20, 90, 200, 24], variant: "body"});
+  m.texts.push({o: 3, r: [20, 60, 200, 24], s: 19, w: 400, f: "SF Pro", c: "", t: "Quiz captain"});
+  assert.deepEqual([count(m).size, count(m).textPair], [0, 0]);
+  m.texts.push({o: 4, r: [20, 90, 200, 24], s: 19, w: 400, f: "SF Pro", c: "", t: "A sentence"});
+  assert.equal(count(m).size, 1);
+});
+
 test("a size and a weight that no role has together are found", () => {
   const set = (s, w) => {
     const m = cleanPage();
@@ -244,6 +253,12 @@ test("primary buttons: two in one block, and two on the first screen", () => {
   gray.pieces.push({i: 3, n: "CatchSkeleton", p: -1, r: [20, 400, 350, 200]});
   for (const i of [4, 5]) gray.pieces.push({i, n: "CatchButton", p: 3, r: [20, 300 + i * 60, 350, 48], variant: "primary", label: "Allow"});
   assert.deepEqual([count(gray).primary2, count(gray).primaryScreen], [0, 0]);
+  // Nor does it under the dock, which covers the foot of the page.
+  const under = clone(n);
+  under.pieces[4].r = [20, 760, 350, 48];
+  assert.equal(count(under).primaryScreen, 1);
+  under.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
+  assert.equal(count(under).primaryScreen, 0);
   // Inside a dock it shows on the first screen wherever the tall page puts it.
   n.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
   n.pieces[4].p = 5;
@@ -259,6 +274,16 @@ test("spotlights, nesting, header, edge and gap", () => {
   const n = cleanPage();
   n.boxes.push({o: 1, r: [30, 130, 200, 80], k: "bg", c: "fff3f3f1", rad: 16, bw: 0, bs: 0, bc: "", sh: 0});
   assert.equal(count(n).nestSame, 1);
+  const other = clone(n);
+  Object.assign(other.boxes.at(-1), {c: "fff5e9d0", at: "apps/host/lib/today/today_body.dart:12"});
+  const [nested] = scoreMeasurement(other, rules).findings.nestBox;
+  assert.equal(findingKey(nested), "apps/host/lib/today/today_body.dart:12", "a box of another color in a box, by its place in the code");
+  other.boxes.at(-1).c = "ffffffff";
+  assert.equal(count(other).nestBox, 0, "the nested tile may");
+  other.boxes.at(-1).c = "fff5e9d0";
+  other.pieces.push({i: 3, n: "CatchButton", p: 1, r: [30, 130, 200, 80]});
+  other.boxes.at(-1).o = 3;
+  assert.equal(count(other).nestBox, 0, "a button may sit in a box");
 
   const h = cleanPage();
   h.texts.push({o: 1, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "1,204"});
@@ -271,6 +296,17 @@ test("spotlights, nesting, header, edge and gap", () => {
   const c = count(e);
   assert.equal(c.edge, 1);
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
+  const held = cleanPage();
+  const top = held.pieces.find(p => p.n === "CatchSection").r;
+  held.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, top[1] + top[3] + 28, 350, 100]});
+  held.pieces.push({i: 4, n: "CatchButton", p: 3, r: [300, top[1] + top[3] + 17, 60, 10], label: "Hide"});
+  assert.equal(count(held).gap, 0, "a section's own button may reach over its edge");
+  const faded = cleanPage();
+  const before = count(faded).gap;
+  const first = faded.pieces.find(p => p.n === "CatchSection").r;
+  faded.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, first[1] + first[3] + 28, 350, 100]});
+  faded.boxes.push({o: 0, r: [0, first[1] + first[3] + 4, 390, 20], k: "bg", c: "ffffffff", g: true, rad: 0, bw: 0, bs: 0, bc: "", sh: 0});
+  assert.equal(count(faded).gap, before, "the fade at the save bar is no part of the page");
 });
 
 /** A page whose sheet, as tall as a real one, covers its lower half. */

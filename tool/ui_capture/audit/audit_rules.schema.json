@@ -13,10 +13,11 @@
     "pieces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen", "layers", "placeholders"],
+      "required": ["ownerSkipSuffixes", "controls", "dock", "floating", "floatingWhen", "layers", "placeholders"],
       "properties": {
         "ownerSkipSuffixes": {"$ref": "#/$defs/names"},
         "controls": {"$ref": "#/$defs/names"},
+        "dock": {"type": "string", "minLength": 1},
         "floating": {"$ref": "#/$defs/names"},
         "floatingWhen": {
           "type": "array",
@@ -38,11 +39,16 @@
     "text": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sizes", "weights", "pairs", "barTitleVariant", "barTitleSizes", "skipOwnersContaining"],
+      "required": ["sizes", "weights", "pairs", "variantSizes", "barTitleVariant", "barTitleSizes", "skipOwnersContaining"],
       "properties": {
         "sizes": {"$ref": "#/$defs/numbers"},
         "weights": {"$ref": "#/$defs/numbers"},
         "pairs": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9])?/[0-9]{3}$"}},
+        "variantSizes": {
+          "description": "Sizes that only the named text role may have.",
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/numbers"}
+        },
         "barTitleVariant": {"type": "string"},
         "barTitleSizes": {"$ref": "#/$defs/numbers"},
         "skipOwnersContaining": {"$ref": "#/$defs/names"}
@@ -116,13 +122,16 @@
     "nesting": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance"],
+      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance", "nested", "controls"],
       "properties": {
+        "comment": {"type": "string"},
         "minWidth": {"type": "number", "minimum": 0},
         "minHeight": {"type": "number", "minimum": 0},
         "minRadius": {"type": "number", "minimum": 0},
         "ignoreColors": {"$ref": "#/$defs/colors"},
-        "insideTolerance": {"type": "number", "minimum": 0}
+        "insideTolerance": {"type": "number", "minimum": 0},
+        "nested": {"$ref": "#/$defs/colors"},
+        "controls": {"$ref": "#/$defs/names"}
       }
     },
     "header": {
@@ -346,7 +355,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
+        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "nestBox", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},

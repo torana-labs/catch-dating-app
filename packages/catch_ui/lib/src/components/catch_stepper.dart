@@ -21,9 +21,7 @@ class CatchStepper extends StatelessWidget implements CatchRowControl {
     this.min,
     this.max,
     this.step = 1,
-    this.unit,
     this.valueLabelBuilder,
-    this.enabled = true,
   }) : assert(step > 0, 'CatchStepper requires a positive step.'),
        assert(min == null || max == null || min <= max);
 
@@ -32,11 +30,9 @@ class CatchStepper extends StatelessWidget implements CatchRowControl {
   final num? min;
   final num? max;
   final num step;
-  final String? unit;
   final String Function(num value)? valueLabelBuilder;
   final String decreaseSemanticLabel;
   final String increaseSemanticLabel;
-  final bool enabled;
 
   void _step(num delta) {
     final next = _nextValue(delta);
@@ -45,13 +41,11 @@ class CatchStepper extends StatelessWidget implements CatchRowControl {
   }
 
   VoidCallback? get _decrease {
-    if (!enabled) return null;
     if (onChanged == null || (min != null && value <= min!)) return null;
     return () => _step(-step);
   }
 
   VoidCallback? get _increase {
-    if (!enabled) return null;
     if (onChanged == null || (max != null && value >= max!)) return null;
     return () => _step(step);
   }
@@ -61,8 +55,7 @@ class CatchStepper extends StatelessWidget implements CatchRowControl {
     final t = CatchTokens.of(context);
     final decrease = _decrease;
     final increase = _increase;
-    final number = valueLabelBuilder?.call(value) ?? _formatNumber(value);
-    final formatted = unit == null ? number : '$number $unit';
+    final formatted = valueLabelBuilder?.call(value) ?? _formatNumber(value);
     // The circles end on the stepper's own edges, in line with what is above
     // and below it; the rest of each target runs inward.
     final gap =

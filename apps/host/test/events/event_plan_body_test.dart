@@ -28,7 +28,7 @@ Future<void> _pump(WidgetTester tester, Widget body, {Widget? overlay}) async {
   await tester.pump();
 }
 
-HostEventPlanState _editable() {
+HostEventPlanState _editable({bool counted = true}) {
   final ready = planReady();
   return HostEventPlanState(
     status: ready.status,
@@ -39,7 +39,7 @@ HostEventPlanState _editable() {
     steps: ready.steps,
     unitKind: ready.unitKind,
     unitSize: ready.unitSize,
-    unitCount: ready.unitCount,
+    unitCount: counted ? ready.unitCount : null,
     options: ready.options,
     editable: true,
     stepsEditable: true,
@@ -49,6 +49,23 @@ HostEventPlanState _editable() {
 
 void main() {
   setUpAll(loadCatchTestFonts);
+
+  testWidgets('a plan with no set number of teams says it fits the guests', (
+    tester,
+  ) async {
+    final state = _editable(counted: false);
+    await _pump(
+      tester,
+      HostEventPlanBody(
+        state: state,
+        options: state.options,
+        onOption: (_, _) {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Teams of ${state.unitSize}'), findsOneWidget);
+    expect(find.text('As needed'), findsOneWidget);
+  });
 
   testWidgets('steps open the editor and Add a step adds one', (tester) async {
     final state = _editable();

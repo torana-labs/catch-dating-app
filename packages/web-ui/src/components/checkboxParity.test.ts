@@ -23,6 +23,6 @@ describe("CatchCheckboxInput twin contract",()=>{
   it("keeps the platform checkbox and canonical disabled/focus treatment",()=>{
     expect(dart).toContain("CatchOpacity.disabledControl");expect(css).toContain("opacity: var(--catch-locked-opacity, 0.4)");
     expect(css).toContain("var(--catch-interaction-ios-minimum-extent)");
-    expect(css).toContain("var(--catch-theme-primary)");expect(dart).toContain("activeColor: t.primary");expect(dart).toContain("checkColor: t.primaryInk");expect(css).not.toContain("appearance: none");
+    expect(css).toContain("var(--catch-theme-primary)");expect(dart).toContain("WidgetState.selected) ? t.primary");expect(dart).toContain("checkColor: t.primaryInk");expect(css).not.toContain("appearance: none");
   });
 });

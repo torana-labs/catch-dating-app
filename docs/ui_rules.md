@@ -204,8 +204,10 @@ builds a text style.
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
-platform font. `display-hero` (80), `display-xl` (64) and `body-lead` (19)
-exist for the website and are not used on phone screens.
+platform font. `display-hero` (80) and `display-xl` (64) exist for the website
+and are not used on phone screens. `body-lead` (19 / 400) is for what a person
+says about themselves: an answer on their profile, the line under their name.
+Nothing else in the apps uses it.
 
 In the quiet register the display roles paint in the platform font instead:
 
@@ -248,7 +250,7 @@ together), `bar20`, `styles`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
-| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
+| Notice | The pale tint of its tone, 16 corners, its icon first. In a grey box no tint and no box: the icon alone has the color | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
@@ -264,7 +266,10 @@ together), `bar20`, `styles`; the raw text style lints.
 - A number has its label over it and sits in a box: a grey tile on the page, an
   inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
   where it is, and `CatchMetricSection` lays several out.
-- Never a box inside a box of the same grey.
+- Never a box inside a box of the same grey, nor one with a tint or a color of
+  its own.
+- In a box only a thing of its own has a box again: a field, figures, a message
+  shown word for word, a code to scan, a photo.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.
   It never announces it, and the block below does not say it again.
 - A tile is never empty. With no data it shows one line of text or is left
@@ -273,7 +278,7 @@ together), `bar20`, `styles`; the raw text style lints.
   small piece inside a control or a loading line, 36 tall at most), 10, 16, 20,
   24 or a pill. Nothing else. A photo or a map has a tile's corners.
 
-Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
+Check: audit `corner`, `spot2`, `nest3`, `nestSame`, `nestBox` and `looseRow`; an empty
 tile by eye.
 
 ## R6. Rows
@@ -337,6 +342,8 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind. A list does not mix a tall,
   featured form of a row with a compact one.
+- A row takes a tap anywhere between the sides of its box, and fills that width
+  while it is pressed.
 - The chosen row of a list beside its detail is a nested tile, 4 in from the
   sides of its box, so the box keeps its corners.
 - The time of a plan step has a column of its own before the dot; at large text
@@ -367,10 +374,13 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   the chips that filter with one tap. What the page is for is never a tool.
 - **A button's label never shrinks.** A button that fills its width first gives
   up some of the space beside the label, down to 12 on each side. A label still
-  too long takes a second line. Buttons side by side stack instead, as soon as
-  one label would not fit on one line, each the full width. `CatchStack` does
-  it: an `equal` row, or a `fit` rail for a short button beside a long one. The
-  `catch_button_row_measures_labels` lint rejects a button stretched by hand.
+  too long takes a second line.
+- **A button fills a column of up to 600.** In a wider one it is as wide as its
+  words, at least 200, and stands at the start edge. The button does it itself.
+- **Two buttons side by side are a `CatchActionRow`.** A main action has a quiet
+  one beside it, as in the dock; two that weigh the same share the row
+  (`CatchActionRow.equal`). They stack as soon as one label would not fit on its
+  line. The `catch_button_row_measures_labels` lint refuses a row made by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width, up
   to the 600 of a page of reading.

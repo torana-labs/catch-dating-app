@@ -20,8 +20,7 @@ class HostMembershipSection extends StatelessWidget {
     required this.row,
     required this.now,
     required this.onAction,
-    this.pendingAction,
-    this.enabled = true,
+    this.pendingActions = const {},
     this.renewal,
     this.error,
     this.onRenewal,
@@ -31,11 +30,9 @@ class HostMembershipSection extends StatelessWidget {
   final DateTime now;
   final ValueChanged<HostMembershipAction> onAction;
 
-  /// The action on its way for this membership: its button spins.
-  final HostMembershipAction? pendingAction;
-
-  /// False while another membership's change is on its way.
-  final bool enabled;
+  /// The actions asked for and not done yet: their buttons spin, and the
+  /// others wait.
+  final Set<HostMembershipAction> pendingActions;
 
   /// This membership's prepaid renewal, once the member started one.
   final MembershipRenewal? renewal;
@@ -53,7 +50,6 @@ class HostMembershipSection extends StatelessWidget {
     final periodEnd = membership.currentPeriodEnd;
     final memberSince = membership.memberSince;
     final renewalStep = renewal?.pending;
-    final busy = pendingAction != null || !enabled || renewalStep != null;
     final canRenew = membership.renewalAt(now);
     final checkout = canRenew == HostMembershipRenewal.none
         ? null
@@ -73,11 +69,13 @@ class HostMembershipSection extends StatelessWidget {
     final currency = membership.currency;
     final providerName = hostMembershipProviderName(l10n, membership.provider);
     final onRenewal = this.onRenewal;
-    VoidCallback? renewalPress(MembershipRenewalStep step) => onRenewal == null
+    // One change to a membership at a time: what is possible next depends on
+    // it, so the other buttons wait and look it.
+    final busy = pendingActions.isNotEmpty || renewalStep != null;
+    VoidCallback? renewalPress(MembershipRenewalStep step) =>
+        onRenewal == null || (busy && renewalStep != step)
         ? null
-        : () {
-            if (!busy) onRenewal(step);
-          };
+        : () => onRenewal(step);
     final actions = [
       for (final action in HostMembershipAction.values)
         if (membership.availableActions.contains(action)) action,
@@ -216,34 +214,27 @@ class HostMembershipSection extends StatelessWidget {
                 : null,
           ),
         if (actions.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final action in actions)
-                CatchButton(
-                  key: ValueKey(
-                    'host-membership-${action.name}-${membership.id}',
-                  ),
-                  label: switch (action) {
-                    HostMembershipAction.pause => l10n.membershipsActionPause,
-                    HostMembershipAction.resume => l10n.membershipsActionResume,
-                    HostMembershipAction.cancelAtPeriodEnd =>
-                      l10n.membershipsActionCancel,
-                  },
-                  variant: action == HostMembershipAction.cancelAtPeriodEnd
-                      ? CatchButtonVariant.quiet
-                      : CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: pendingAction == action
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () {
-                    if (!busy) onAction(action);
-                  },
+          CatchActionRow.equal([
+            for (final action in actions)
+              CatchDockAction(
+                key: ValueKey(
+                  'host-membership-${action.name}-${membership.id}',
                 ),
-            ],
-          ),
+                label: switch (action) {
+                  HostMembershipAction.pause => l10n.membershipsActionPause,
+                  HostMembershipAction.resume => l10n.membershipsActionResume,
+                  HostMembershipAction.cancelAtPeriodEnd =>
+                    l10n.membershipsActionCancel,
+                },
+                emphasis: action == HostMembershipAction.cancelAtPeriodEnd
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
+                loading: pendingActions.contains(action),
+                onPressed: busy && !pendingActions.contains(action)
+                    ? null
+                    : () => onAction(action),
+              ),
+          ]),
       ],
     );
   }

@@ -178,6 +178,33 @@ void main() {
     expect(calls.searches, ['Kabir']);
   });
 
+  testWidgets('a list with nobody in it does not ask to pick someone', (
+    tester,
+  ) async {
+    for (final (state, asks) in [
+      (peopleState(), findsOneWidget),
+      (const HostPeopleState(status: HostPeopleStatus.ready), findsNothing),
+      (const HostPeopleState(status: HostPeopleStatus.loading), findsNothing),
+    ]) {
+      await pumpPeopleBody(
+        tester,
+        HostPeopleDesktopBody(
+          list: HostPeopleBody(
+            state: state,
+            onSearch: (_) {},
+            onFilters: () {},
+            onOpenPerson: (_) {},
+            onLoadMore: () {},
+            onRetry: () {},
+          ),
+          person: null,
+        ),
+        size: peopleDesktop,
+      );
+      expect(find.text('Pick someone to see them here.'), asks);
+    }
+  });
+
   testWidgets('a person on a phone stacks who they are, Message, the stats, '
       'notes and tags and their events', (tester) async {
     var message = 0;

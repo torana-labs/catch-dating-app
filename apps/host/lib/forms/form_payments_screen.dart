@@ -1,12 +1,11 @@
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_sheet.dart';
 import 'package:catch_host_app/forms/form_payments_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -49,17 +48,17 @@ class _HostFormPaymentsScreenState
       _filter,
     );
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final title = catchAsyncStateFromAsyncValue(
+    final form = catchAsyncStateFromAsyncValue(
       ref.watch(
         hostFormEditorControllerProvider(widget.organizerId, widget.formId),
       ),
-    ).value?.editor.definition.title;
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostFormPaymentsTitle,
-          kicker: title,
+          kicker: form.value?.editor.definition.title,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             CatchIconAction.toolbar(
@@ -72,15 +71,13 @@ class _HostFormPaymentsScreenState
         ),
         body: HostFormPaymentsBody(
           data: switch (value.value) {
-            final page? => CatchData.ready(page),
-            null when value.hasError => catchDataFailed(
+            final page? when !hostFormIsGone(form) => CatchData.ready(page),
+            _ => hostFormUnread(
               context,
-              value.error!,
+              hostFormIsGone(form) ? form : value,
               failed: l10n.hostFormPaymentsLoadFailed,
-              errorContext: AppErrorContext.forms,
               onRetry: () => ref.invalidate(provider),
             ),
-            null => const CatchData.loading(),
           },
           filter: _filter,
           onFilter: (filter) => setState(() => _filter = filter),

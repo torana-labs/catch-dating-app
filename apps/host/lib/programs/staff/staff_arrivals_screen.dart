@@ -158,7 +158,9 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
                 },
                 onClose: () => setState(() => _openLegId = null),
               ),
-        dock: canDispatch
+        // A page that failed asks for one thing. The cars have a row of their
+        // own among the jobs.
+        dock: canDispatch && state.status != StaffArrivalsStatus.error
             ? CatchDock(
                 placement: CatchDockPlacement.bar,
                 header: notices == null

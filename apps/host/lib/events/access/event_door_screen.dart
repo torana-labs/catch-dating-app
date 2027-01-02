@@ -53,7 +53,7 @@ class HostEventDoorScreen extends StatelessWidget {
               ),
             ],
           ),
-        ], lane: CatchPageBodySize.reading),
+        ]),
       ),
     );
   }

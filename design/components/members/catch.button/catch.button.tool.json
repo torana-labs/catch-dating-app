@@ -5,8 +5,7 @@
   "states": [
     "default",
     "counted",
-    "disabled",
-    "loading"
+    "disabled"
   ],
   "file": "packages/catch_ui/lib/src/patterns/catch_tool_row.dart",
   "governance": {

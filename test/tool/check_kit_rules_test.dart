@@ -64,4 +64,11 @@ final CatchThing z = .small(a: 1);
     expect(breaks(thing(20))['options'], isEmpty);
     expect(breaks(thing(21))['options'], ['kit.dart:1 CatchThing has 21']);
   });
+
+  test('what is kept is named by its file and what is there', () {
+    expect(
+      keptName('packages/catch_ui/lib/src/a.dart:12 CatchThing spare'),
+      'a.dart CatchThing spare',
+    );
+  });
 }

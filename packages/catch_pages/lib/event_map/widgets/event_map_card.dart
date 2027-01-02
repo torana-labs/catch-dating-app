@@ -95,7 +95,7 @@ class EventMapCard extends StatelessWidget {
                 )
               : CatchStack(
                   children: [
-                    about,
+                    if (shown.isNotEmpty) about,
                     if (failure case final failure?)
                       CatchNotice.inline(
                         tone: CatchNoticeTone.danger,

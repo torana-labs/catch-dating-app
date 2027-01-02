@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -313,9 +316,10 @@ void main() {
     });
   });
 
-  testWidgets('Next answer opens the next application in place', (
-    tester,
-  ) async {
+  Future<List<(String, Object?)>> openFirst(
+    WidgetTester tester, {
+    HostApplicationsController? applications,
+  }) async {
     final entries = [
       formEntry(id: 'a', name: 'A'),
       formEntry(id: 'b', name: 'B'),
@@ -334,6 +338,11 @@ void main() {
       ),
       routes: [
         GoRoute(
+          path: '/offer/:responseId',
+          name: Routes.hostResponseOfferScreen.name,
+          builder: (_, _) => const Text('the offer'),
+        ),
+        GoRoute(
           path: '/application/:applicationId',
           name: Routes.hostApplicationDetailScreen.name,
           builder: (context, state) {
@@ -351,11 +360,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (applications != null) ...[
+            hostApplicationsControllerProvider.overrideWithValue(applications),
+            for (final id in ['application-a', 'application-b'])
+              hostFormResponseDetailProvider(
+                organizerId: 'org-1',
+                responseId: 'response-$id',
+              ).overrideWith((_) async => _response(id)),
+          ],
           for (final id in ['application-a', 'application-b'])
-            hostApplicationDetailProvider(
-              'org-1',
-              id,
-            ).overrideWith((_) => Stream.value(_application(id))),
+            hostApplicationDetailProvider('org-1', id).overrideWith(
+              (_) => Stream.value(
+                _application(id, answered: applications != null),
+              ),
+            ),
           hostFormResponsesControllerProvider(
             request,
           ).overrideWith(() => _Responses(entries)),
@@ -370,6 +388,15 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
+    return opened;
+  }
+
+  Finder step(String way) => find.byKey(ValueKey('host-response-$way'));
+
+  testWidgets('Next answer opens the next application in place', (
+    tester,
+  ) async {
+    final opened = await openFirst(tester);
     final previous = tester.widget<CatchIconAction>(
       find.byKey(const ValueKey('host-response-previous')),
     );
@@ -384,7 +411,96 @@ void main() {
     );
     expect(next.onPressed, isNull);
   });
+
+  testWidgets('Next answer waits for the decision, and stays when it fails', (
+    tester,
+  ) async {
+    final applications = _Applications();
+    final opened = await openFirst(tester, applications: applications);
+    final l10n = tester.element(find.byType(HostResponseScreen)).l10n;
+    for (final (saved, page) in [
+      (false, 'application-a'),
+      (true, 'application-b'),
+    ]) {
+      await tester.tap(find.text(l10n.hostFormsReviewNotNow));
+      await tester.pump();
+      await tester.tap(step('next'));
+      await tester.pump();
+      expect(opened.last.$1, 'application-a');
+      applications.answer(saved: saved);
+      await pumpFeatureUi(tester);
+      expect(opened.last.$1, page);
+      expect(find.byType(CatchNotice), saved ? findsNothing : findsOneWidget);
+    }
+  });
+
+  testWidgets('an offer opens although Next answer was pressed meanwhile', (
+    tester,
+  ) async {
+    final applications = _Applications();
+    final opened = await openFirst(tester, applications: applications);
+    final l10n = tester.element(find.byType(HostResponseScreen)).l10n;
+    await tester.tap(find.text(l10n.hostFormsResponseOffer));
+    await tester.pump();
+    await tester.tap(step('next'));
+    applications.answer(saved: true);
+    await pumpFeatureUi(tester);
+    expect(find.text('the offer'), findsOneWidget);
+    expect(opened.last.$1, 'application-a');
+  });
 }
+
+HostFormResponseDetail _response(String applicationId) =>
+    HostFormResponseDetail(
+      applicationId: applicationId,
+      response: HostFormResponseSummary(
+        responseId: 'response-$applicationId',
+        formId: 'form-1',
+        formTitle: 'Form',
+        versionId: 'version-1',
+        version: 1,
+        status: HostFormResponseStatus.submitted,
+        identityKind: HostFormResponseIdentityKind.phoneVerified,
+        identity: const HostFormResponseIdentity(
+          displayName: 'Tara',
+          email: null,
+          phoneE164: null,
+          origin: HostFormDataOrigin.respondentGranted,
+        ),
+        sourceLinkId: null,
+        sourceLabel: null,
+        submittedAt: DateTime(2026, 9),
+        withdrawnAt: null,
+        highlights: const [],
+        conversionKinds: const {},
+      ),
+      contactId: 'person-1',
+      answers: const [],
+      consentVersion: 'v1',
+      completionMillis: 1,
+    );
+
+class _Applications extends Fake implements HostApplicationsController {
+  var _answer = Completer<HostApplicationReviewResult>();
+
+  void answer({required bool saved}) {
+    saved
+        ? _answer.complete(_Reviewed())
+        : _answer.completeError(StateError('offline'));
+    _answer = Completer();
+  }
+
+  @override
+  Future<HostApplicationReviewResult> reviewApplication({
+    required String organizerId,
+    required String applicationId,
+    required int expectedRevision,
+    required HostApplicationReviewStatus reviewStatus,
+    String? reviewNote,
+  }) => _answer.future;
+}
+
+class _Reviewed extends Fake implements HostApplicationReviewResult {}
 
 class _Responses extends HostFormResponsesController {
   _Responses(this.entries);
@@ -402,27 +518,29 @@ class _Responses extends HostFormResponsesController {
       );
 }
 
-HostApplicationDetail _application(String id) => HostApplicationDetail(
-  organizerId: 'org-1',
-  applicationId: id,
-  formId: 'form-1',
-  formVersionId: 'version-1',
-  targetKind: 'organizer',
-  targetId: null,
-  applicantDisplayName: id,
-  reviewStatus: HostApplicationReviewStatus.submitted,
-  answers: const [],
-  outreach: const HostApplicationOutreach(
-    phoneE164: null,
-    email: null,
-    instagramUrl: null,
-    linkedinUrl: null,
-  ),
-  reviewNote: null,
-  assignedReviewerUid: null,
-  submittedAt: DateTime(2026, 9),
-  reviewedAt: null,
-  revision: 2,
-  contactId: 'person-1',
-  dataAccessState: 'submittedFormResponse',
-);
+HostApplicationDetail _application(String id, {bool answered = false}) =>
+    HostApplicationDetail(
+      organizerId: 'org-1',
+      applicationId: id,
+      sourceResponseId: answered ? 'response-$id' : null,
+      formId: 'form-1',
+      formVersionId: 'version-1',
+      targetKind: 'organizer',
+      targetId: null,
+      applicantDisplayName: id,
+      reviewStatus: HostApplicationReviewStatus.submitted,
+      answers: const [],
+      outreach: const HostApplicationOutreach(
+        phoneE164: null,
+        email: null,
+        instagramUrl: null,
+        linkedinUrl: null,
+      ),
+      reviewNote: null,
+      assignedReviewerUid: null,
+      submittedAt: DateTime(2026, 9),
+      reviewedAt: null,
+      revision: 2,
+      contactId: 'person-1',
+      dataAccessState: 'submittedFormResponse',
+    );
