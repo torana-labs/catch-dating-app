@@ -47,8 +47,8 @@ class _EventManageBookingSheetState
     final booking = widget.booking;
     final event = booking.event;
     for (final mutation in [
-      EventBookingController.cancelMutation,
-      EventBookingController.leaveWaitlistMutation,
+      EventBookingController.cancelMutation(event.id),
+      EventBookingController.leaveWaitlistMutation(event.id),
     ]) {
       ref.listen(mutation, (previous, next) {
         if (previous?.isPending == true && next.isSuccess) {

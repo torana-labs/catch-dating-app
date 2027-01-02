@@ -35,7 +35,6 @@ HostFormPaymentSetupState _account(
   HostFormPaymentConnectionStatus? status, {
   HostFormPaymentConnectionAction? running,
 }) => HostFormPaymentSetupState(
-  pending: running != null,
   running: running,
   setup: HostFormPaymentSetup(
     available: true,

@@ -40,13 +40,13 @@ void main() {
 
     const again = 'Meeting the same person again';
     expect(_picked(again, 'Avoid repeats'), findsOneWidget);
-    await _pick(tester, again, 'Allow when rounds run long');
+    await _pick(tester, again, 'Repeat once everyone has met');
 
     expect(
       value.rotationRepeatStrategy,
       EventSuccessRotationRepeatStrategy.allowWhenExhausted,
     );
-    expect(_picked(again, 'Allow when rounds run long'), findsOneWidget);
+    expect(_picked(again, 'Repeat once everyone has met'), findsOneWidget);
 
     await _pick(tester, 'Skill', 'Spread evenly');
 

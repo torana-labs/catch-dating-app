@@ -4,7 +4,6 @@ import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
     show chooseRuntimeTime;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
@@ -22,6 +21,7 @@ import 'package:catch_live/domain/event_rehearsal_publication.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +108,16 @@ class _HostRehearsalLateJoinSheetState
       ref.watch(eventRehearsalAssistanceProvider(widget.sessionId)),
     );
     final editorState = ref.watch(_editor);
+    // What just went through is said over the sheet, wherever it is scrolled.
+    ref.listen(_editor, (before, now) {
+      if (now is RehearsalAssistanceForm &&
+          now.phase == RehearsalAssistancePhase.applied &&
+          (before is! RehearsalAssistanceForm ||
+              before.phase != RehearsalAssistancePhase.applied) &&
+          !_held(now)) {
+        showCatchNotice(context, l10n.hostEventRehearsalUpdatesSaved);
+      }
+    });
     final form = editorState is RehearsalAssistanceForm ? editorState : null;
     final fresh = pageState.value;
     final review = form?.review ?? fresh;
@@ -147,12 +157,20 @@ class _HostRehearsalLateJoinSheetState
             movement: movementState?.value,
             movementError: movementState?.error,
           );
+    HostRehearsalLateJoinForm? directions;
     final List<Widget> sections;
     if (snapshot == null || actor == null) {
       final error = pageState.error;
       sections = [
         if (error == null)
-          const EventAssistanceLoadingSection()
+          CatchSection(
+            more: CatchSectionMore(
+              label: l10n.hostEventsStillLoading,
+              status: CatchButtonStatus.loading,
+              onPressed: () {},
+            ),
+            children: const [],
+          )
         else
           CatchLocalizedErrorBanner(error, onRetry: _reloadReview),
       ];
@@ -175,7 +193,7 @@ class _HostRehearsalLateJoinSheetState
       final unanswered =
           form?.phase == RehearsalAssistancePhase.retryRequired ||
           form?.phase == RehearsalAssistancePhase.refreshRequired;
-      final directions = HostRehearsalLateJoinForm(
+      directions = HostRehearsalLateJoinForm(
         view: plan.view,
         onGroup: (id) => choose(choices.copyWith(groupId: id)),
         onPoint: (id) => choose(choices.copyWith(joiningPointId: id)),
@@ -282,18 +300,20 @@ class _HostRehearsalLateJoinSheetState
                   : null,
             ),
         ],
+        if (directions.notice(l10n) case final notice?)
+          CatchNotice.inline(tone: CatchNoticeTone.warning, body: notice),
       ];
     }
+    final error = _startError ?? plan?.view.error;
     return PopScope(
       canPop: editorState.canDismiss,
       child: CatchSheet.sections(
         sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
         subtitle: actor == null ? null : l10n.hostRehearsalLateJoinTitle,
-        error: switch (_startError) {
-          null => null,
-          final error => appErrorMessage(error, l10n: l10n),
-        },
+        error: error == null ? null : appErrorMessage(error, l10n: l10n),
+        action: directions?.save(context),
+        primary: directions?.primary(context),
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
           label: l10n.sharedActionDone,
@@ -326,7 +346,7 @@ class _HostRehearsalLateJoinSheetState
     RehearsalPublicationDraft? draft;
     HostRehearsalLateJoinPreviewKind? kind;
     String? previewText;
-    var previewError = movementError;
+    Object? previewError;
     var canPublish = false;
     var canSave = false;
     if (movement != null && fresh != null) {
@@ -399,7 +419,17 @@ class _HostRehearsalLateJoinSheetState
           RehearsalAssistancePhase.applied =>
             HostRehearsalLateJoinPhase.applied,
         },
+        running: form?.phase != RehearsalAssistancePhase.submitting
+            ? null
+            : switch (form?.change?.command) {
+                RehearsalPublishInstruction() =>
+                  HostRehearsalLateJoinCommand.publish,
+                RehearsalConfigureAutomation() =>
+                  HostRehearsalLateJoinCommand.save,
+                _ => HostRehearsalLateJoinCommand.other,
+              },
         error: form?.error ?? previewError,
+        pointsError: movementError,
       ),
     );
   }

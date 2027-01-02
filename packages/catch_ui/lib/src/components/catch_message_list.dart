@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart';
@@ -87,6 +88,7 @@ class CatchMessageList<T> extends StatelessWidget {
     );
     final header = this.header;
     final count = messages.length;
+    final gutter = CatchRootScope.gutterOf(context);
     return ListView.builder(
       key: storageKey,
       controller: controller,
@@ -94,12 +96,14 @@ class CatchMessageList<T> extends StatelessWidget {
       // Reversed, the newest message sits at the visual bottom; it ends clear
       // of whatever covers the page there, as every page scroll does, and the
       // oldest starts clear of a bar over the list.
-      padding: CatchInsets.pageBody.add(
-        EdgeInsets.only(
-          top: CatchFieldVisibilityScope.topObstructionOf(context),
-          bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
-        ),
-      ),
+      padding: CatchInsets.pageBody
+          .copyWith(left: gutter, right: gutter)
+          .add(
+            EdgeInsets.only(
+              top: CatchFieldVisibilityScope.topObstructionOf(context),
+              bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+            ),
+          ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: count + (header == null ? 0 : 1),
       itemBuilder: (context, index) {
