@@ -120,8 +120,8 @@ List<Widget> _avatars() => [
     borderWidth: 2,
     borderColor: Colors.black,
   ),
-  const CatchAvatar(
-    size: 56,
+  CatchAvatar.system(
+    size: CatchAvatarSize.xl,
     name: 'Host team',
     variant: CatchAvatarVariant.square,
   ),
