@@ -23,6 +23,8 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../support/live/formats_captures.dart';
+
 Event _event(
   String id,
   String name,
@@ -90,6 +92,7 @@ final _trekBack = HostFormatsRunState(
 
 List<Object> marketingTrekBackOverrides() => [
   hostFormatsRunControllerProvider(_trek).overrideWithValue(_trekBack),
+  hostSteppingCapture(_trek, step: 4),
 ];
 
 Widget marketingTrekBackCapture() => HostFormatsRunScreen(

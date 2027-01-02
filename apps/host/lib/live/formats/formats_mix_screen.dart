@@ -63,7 +63,6 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
       EventSuccessController.publishGroupsMutation,
     ]);
     final showError = failedMutationError(show);
-    final running = state.status == HostFormatsMixStatus.running;
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.games,
@@ -86,7 +85,8 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
               composition: hostFormatsMixControllerProvider(event),
             ),
           ),
-          dock: !running
+          // Nothing to do here once guests have what is on the page.
+          dock: !state.waiting || state.tables.isEmpty
               ? null
               : CatchDock(
                   header: showError == null
@@ -96,12 +96,10 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
                           context: AppErrorContext.event,
                         ),
                   primary: CatchDockAction(
-                    label: hostFormatsShowLabel(l10n, state),
+                    label: l10n.hostMatchesGroupsShow,
                     emphasis: CatchDockActionEmphasis.accent,
                     loading: show.isPending,
-                    onPressed: state.waiting && state.tables.isNotEmpty
-                        ? () => unawaited(_show(state))
-                        : null,
+                    onPressed: () => unawaited(_show(state)),
                   ),
                   secondary: CatchDockAction(
                     label: l10n.hostFormatsNotYet,

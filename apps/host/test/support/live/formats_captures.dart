@@ -19,9 +19,11 @@ import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_screen.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
+import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_close_out.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -162,6 +164,18 @@ HostFormatsSweepState get crawlSweep => hostFormatsSweepState(
   closeOut: _closeOutReady,
 );
 
+/// The steps of an event on [step], which its dock moves on from.
+Override hostSteppingCapture(Event event, {required int step}) =>
+    hostLiveControllerProvider(event).overrideWithValue(
+      hostLiveState(
+        event: event,
+        plan: EventSuccessPlan.defaultForEvent(
+          event,
+          now: event.startTime,
+        ).copyWith(status: EventSuccessPlanStatus.live, activeStepIndex: step),
+      ),
+    );
+
 /// Every formats controller answered with the fixture nights.
 List<Override> hostFormatsCaptureOverrides() => [
   hostFormatsCourtsControllerProvider(courtsEvent).overrideWithValue(
@@ -203,6 +217,8 @@ List<Override> hostFormatsCaptureOverrides() => [
     courtsEvent,
   ).overrideWithValue(hostFormatsRulesState(rulesPreview())),
   hostFormatsRunControllerProvider(runEvent).overrideWithValue(runState),
+  hostSteppingCapture(runEvent, step: 4),
+  hostSteppingCapture(crawlEvent, step: 2),
   hostFormatsSweepControllerProvider(runEvent).overrideWithValue(runSweep),
   hostFormatsSweepControllerProvider(crawlEvent).overrideWithValue(crawlSweep),
 ];

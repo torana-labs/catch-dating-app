@@ -873,7 +873,7 @@ List<Object> _hostReportCaptureOverrides() => [
         rows: [
           for (var index = 0; index < 26; index++)
             HostEventRosterInsight(
-              attendeeId: 'design-report-roster-$index',
+              attendeeId: 'design-report-attendee-$index',
               contactId: null,
               availability: HostRosterInsightAvailability.ready,
               signals: {
@@ -895,10 +895,11 @@ List<Object> _hostReportCaptureOverrides() => [
   ),
   watchEventAttendeesProvider(_hostReportEvent.id).overrideWith(
     (ref) => Stream.value([
-      for (final (index, name) in const [
+      for (final (index, name) in [
         'Rhea Kapoor',
         'Kabir Rao',
         'Ana Dsouza',
+        for (var guest = 4; guest <= 26; guest++) 'Guest $guest',
       ].indexed)
         EventAttendee(
           id: 'design-report-attendee-$index',
@@ -907,7 +908,7 @@ List<Object> _hostReportCaptureOverrides() => [
           displayName: name,
           searchName: name.toLowerCase(),
           source: EventAttendeeSource.catchBooking,
-          status: EventAttendeeStatus.registered,
+          status: EventAttendeeStatus.checkedIn,
           createdAt: _hostReportNow,
           updatedAt: _hostReportNow,
         ),

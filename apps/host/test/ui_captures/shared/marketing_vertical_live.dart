@@ -181,6 +181,10 @@ class MarketingVerticalNight {
       booked: booked,
       places: places,
       teams: units.length,
+      unitKind: EventSuccessPlan.defaultForEvent(
+        event,
+        now: now,
+      ).structureConfig.unitKind,
       needs: [
         if (helpName case final name?)
           HostLiveHelpNeed(_helpRequest(name, asked)),

@@ -112,7 +112,10 @@ class HostFormatsMixBody extends StatelessWidget {
                         people: state.seated,
                         teams: teams,
                       ),
-                    if (state.waiting) l10n.hostFormatsOnlyYouSee,
+                    if (state.waiting)
+                      l10n.hostFormatsOnlyYouSee
+                    else
+                      l10n.hostMatchesGroupsShown,
                   ].join(' '),
             action: CatchSectionAction(
               label: l10n.hostFormatsShuffleAgain,
@@ -158,9 +161,3 @@ class HostFormatsMixBody extends StatelessWidget {
     );
   }
 }
-
-/// What the dock's button does with the teams here, or that it is done.
-String hostFormatsShowLabel(AppLocalizations l10n, HostFormatsMixState state) =>
-    state.waiting || state.tables.isEmpty
-    ? l10n.hostMatchesGroupsShow
-    : l10n.hostMatchesGroupsShown;
