@@ -258,21 +258,22 @@ describe("a draft that can't go on", () => {
       } finally {vi.unstubAllGlobals();}
     });
 
-  it("sends without a turn where the browser gives none, and only once", async () => {
-    const request = vi.fn().mockRejectedValue(new DOMException("No storage", "SecurityError"));
-    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {request}}));
-    try {
-      const page = await ready();
-      await send(page);
-      expect(page.current.stage).toBe("complete");
-      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
-      request.mockImplementation((_name: string, _wait: unknown, run: () => Promise<unknown>) => run());
-      const other = await ready(() => window.localStorage.clear());
-      api.submitOrganizerFormResponse.mockClear().mockRejectedValueOnce(lost());
-      await send(other);
-      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
-    } finally {vi.unstubAllGlobals();}
-  });
+  it.each([["the browser refuses a turn", false], ["its turn came and the send was lost", true]])(
+    "sends once when %s", async (_what, turn) => {
+      const request = vi.fn(async (_name: string, _wait: unknown, run: () => Promise<unknown>) => {
+        if (!turn) throw new DOMException("No storage", "SecurityError");
+        return run();
+      });
+      vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {request}}));
+      try {
+        const page = await ready();
+        if (turn) api.submitOrganizerFormResponse.mockRejectedValueOnce(lost());
+        await send(page);
+        expect(request).toHaveBeenCalledOnce();
+        expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+        expect(page.current.stage).toBe(turn ? "review" : "complete");
+      } finally {vi.unstubAllGlobals();}
+    });
 
   it("tells the other tab's choices from its own lost save", async () => {
     api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(lost()).mockRejectedValueOnce(anotherTab());
