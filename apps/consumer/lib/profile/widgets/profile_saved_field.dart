@@ -130,8 +130,9 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
     _typing = true;
     _failed = null;
     _problem = null;
-    if (_status == CatchTextFieldStatus.saved)
+    if (_status == CatchTextFieldStatus.saved) {
       _status = CatchTextFieldStatus.idle;
+    }
   });
 
   void _onFocus(bool focused) {

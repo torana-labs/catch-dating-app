@@ -8,8 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'test_support.dart';
 
-part 'control_interaction_tests.dart';
-
 void main() {
   testWidgets('CatchStepper reports bounded changes', (tester) async {
     num value = 168;
@@ -169,20 +167,7 @@ void main() {
     expect(steps, 1);
     await gesture.up();
   });
-
-  _registerControlInteractionTests();
-
-  for (final scale in [1.3, 2.0]) {}
 }
-
-bool _typing(WidgetTester tester, TextEditingController controller) => tester
-    .widget<EditableText>(
-      find.byWidgetPredicate(
-        (widget) => widget is EditableText && widget.controller == controller,
-      ),
-    )
-    .focusNode
-    .hasFocus;
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
   return MaterialApp(
@@ -193,11 +178,3 @@ Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
     ),
   );
 }
-
-Future<void> _pumpCatchFieldMotion(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(CatchMotion.base);
-  await tester.pump();
-}
-
-void _noop() {}

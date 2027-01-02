@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'test_support.dart';
-
 void main() {
   testWidgets(
     'CatchField choice toggle and stepper atoms activate from hardware keys',
@@ -109,8 +107,6 @@ void main() {
       expect(visible, isTrue);
     },
   );
-
-  for (final scale in [1.3, 2.0]) {}
 }
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
@@ -121,10 +117,4 @@ Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
       child: Scaffold(body: Center(child: child)),
     ),
   );
-}
-
-Future<void> _pumpCatchFieldMotion(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(CatchMotion.base);
-  await tester.pump();
 }
