@@ -17,27 +17,8 @@ void main() {
       expect(EventFormatters.longDate(dateTime), 'Wednesday 23 Apr');
     });
 
-    test('formats times and time ranges', () {
-      final endTime = DateTime(2025, 4, 23, 7, 45);
-
+    test('formats times', () {
       expect(EventFormatters.time(dateTime), '6:30 AM');
-      expect(EventFormatters.timeRange(dateTime, endTime), '6:30 AM – 7:45 AM');
-      expect(
-        EventFormatters.timeRange(dateTime, endTime, separator: ' to '),
-        '6:30 AM to 7:45 AM',
-      );
-      // Past midnight is still the same night; a later day is named.
-      expect(
-        EventFormatters.timeRange(
-          DateTime(2025, 4, 23, 21),
-          DateTime(2025, 4, 24, 1),
-        ),
-        '9:00 PM – 1:00 AM',
-      );
-      expect(
-        EventFormatters.timeRange(dateTime, DateTime(2025, 4, 25, 17)),
-        '6:30 AM – Fri 25 Apr, 5:00 PM',
-      );
     });
 
     test('formats distances, prices, and durations', () {
@@ -77,8 +58,7 @@ void main() {
 
       expect(event.shortDateLabel, 'Wed 23 Apr');
       expect(event.longDateLabel, 'Wednesday 23 Apr');
-      expect(event.timeRangeLabel, '6:30 AM – 7:45 AM');
-      expect(event.compactTimeRangeLabel, '6:30 AM–7:45 AM');
+      expect(event.timeRangeLabel, '6:30 to 7:45 AM');
       expect(event.activitySummaryLabel, '5.5km · Easy');
     });
 

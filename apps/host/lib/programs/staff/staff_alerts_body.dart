@@ -202,7 +202,7 @@ class StaffLiveAlertRow extends StatelessWidget {
           ProgramAlertAction.reopen => l10n.hostStaffAlertsOpened,
           null => switch (action) {
             ProgramAlertAction.claim => l10n.hostStaffAlertsTake,
-            ProgramAlertAction.done => l10n.hostStaffAlertsMarkDone,
+            ProgramAlertAction.done => l10n.sharedActionDone,
             ProgramAlertAction.reopen => l10n.hostStaffAlertsReopen,
           },
         },

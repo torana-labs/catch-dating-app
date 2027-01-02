@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -90,10 +91,9 @@ String companionRoundTime(
   required DateTime endsAt,
 }) => l10n.companionRoundTime(
   round: round,
-  time: EventFormatters.timeRange(
+  time: AppTimeFormatters.timeSpan(
     event.localTime(startsAt),
     event.localTime(endsAt),
-    separator: '–',
   ),
 );
 

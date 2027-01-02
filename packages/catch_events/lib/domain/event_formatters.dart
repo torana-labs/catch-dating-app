@@ -25,19 +25,6 @@ class EventFormatters {
 
   static String time(DateTime dateTime) => AppTimeFormatters.time(dateTime);
 
-  /// The clock times. An event that ends another day names it; one that only
-  /// runs past midnight does not.
-  static String timeRange(
-    DateTime startTime,
-    DateTime endTime, {
-    String separator = ' – ',
-  }) {
-    final end = endsAnotherDay(startTime, endTime)
-        ? '${shortDate(endTime)}, ${time(endTime)}'
-        : time(endTime);
-    return '${time(startTime)}$separator$end';
-  }
-
   /// Whether the end needs its day: it falls at noon the next day or later.
   static bool endsAnotherDay(DateTime startTime, DateTime endTime) =>
       !endTime.isBefore(
@@ -84,7 +71,7 @@ extension GuestEventCardFormattingX on GuestEventCard {
 
   String get longDateLabel => EventFormatters.longDate(localStartTime);
   String get timeRangeLabel => switch (localEndTime) {
-    final end? => EventFormatters.timeRange(localStartTime, end),
+    final end? => AppTimeFormatters.timeSpan(localStartTime, end),
     null => EventFormatters.time(localStartTime),
   };
 }
@@ -103,9 +90,7 @@ extension EventFormattingX on Event {
   String get shortDateLabel => EventFormatters.shortDate(localStartTime);
   String get longDateLabel => EventFormatters.longDate(localStartTime);
   String get timeRangeLabel =>
-      EventFormatters.timeRange(localStartTime, localEndTime);
-  String get compactTimeRangeLabel =>
-      EventFormatters.timeRange(localStartTime, localEndTime, separator: '–');
+      AppTimeFormatters.timeSpan(localStartTime, localEndTime);
 
   String get activitySummaryLabel => eventFormat.isDistanceBased
       ? '${EventFormatters.distanceKm(distanceKm)} · ${pace.label}'

@@ -78,11 +78,8 @@ class _HostProgramStarterScheduleSheetState
                     'host-programme-starter-${function.choice.name}',
                   ),
                   title: function.choice.label(l10n),
-                  support: l10n.hostProgramFunctionWhen(
-                    day: AppTimeFormatters.weekdayDayMonth(function.startsAt),
-                    from: AppTimeFormatters.time(function.startsAt),
-                    to: AppTimeFormatters.time(function.endsAt),
-                  ),
+                  support:
+                      '${AppTimeFormatters.weekdayDayMonth(function.startsAt)} · ${AppTimeFormatters.timeSpan(function.startsAt, function.endsAt)}',
                   contractExemption: 'Whether the schedule gets this function.',
                   value: !_left.contains(function.choice),
                   onChanged: (on) => setState(

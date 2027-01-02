@@ -960,25 +960,6 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 16
   },
-  "hostEventReportWhen": "{date} · {start} to {end}",
-  "@hostEventReportWhen": {
-    "description": "Event report kicker: the event's date and its start and end times.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.event_report",
-    "x-max-chars": 48
-  },
   "hostEventReportFailed": "This report didn’t load",
   "@hostEventReportFailed": {"description": "Title of an event's report when it could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostEventReportHowItWent": "How it went",
@@ -3682,17 +3663,6 @@
   "eventPagePerPlace": "a place",
   "@eventPagePerPlace": {
     "description": "Event page: the note under a paid price, as in 499 a place.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
-  "eventPageTimeRange": "{start} to {end}",
-  "@eventPageTimeRange": {
-    "description": "Event page: the event's start and end time under the day.",
-    "placeholders": {
-      "start": {},
-      "end": {}
-    },
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "pages.event"
@@ -23131,8 +23101,6 @@
   "@hostProgramFunctionCancelBody": {"description": "Cancel function dialog body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramFunctionCancelConfirm": "Cancel it",
   "@hostProgramFunctionCancelConfirm": {"description": "Cancel function dialog confirm.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramFunctionWhen": "{day} · {from} to {to}",
-  "@hostProgramFunctionWhen": {"description": "Function spotlight kicker: day and times.", "placeholders": {"day": {}, "from": {}, "to": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestCount": "{count, plural, =1{1 guest} other{{count} guests}}",
   "@hostProgramGuestCount": {"description": "Household size.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramHouseholdCount": "{count, plural, =1{1 household} other{{count} households}}",
