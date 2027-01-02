@@ -3,9 +3,11 @@
  * the media 64px apart on an expanded page, the media on the band's bottom
  * edge, so the band drops its own vertical padding: the columns start 88px
  * down (the panel rhythm; 40px on phones) and the copy keeps 72px under it
- * (8px on phones). On a ground the band is an inset panel. The plan chip or
- * the cut-outs float over the media, turned slightly. Below 840px the media
- * hangs under the copy, never over it. Photo: a full-bleed photo at radius xl, at
+ * (8px on phones). Inset media, or a phone beside taller copy, stands in the
+ * middle of the panel instead. On a ground the band is an inset panel. The
+ * plan chip or the cut-outs float over the media, turned slightly. Once the
+ * band's own content is narrower than 840px the media hangs under the copy,
+ * never over it. Photo: a full-bleed photo at radius xl, at
  * least 620px tall (520 below 840px), the copy at its foot in the dark theme,
  * held to 860px.
  */
