@@ -131,6 +131,26 @@ void main() {
     expect(find.text('Sorry about the wait.'), findsOneWidget);
   });
 
+  testWidgets('words added while it posts go with the next try', (
+    tester,
+  ) async {
+    final reviews = _Reviews(_review);
+    await _open(tester, reviews);
+    await _type(tester, 'Sorry about the wait.');
+    await tester.tap(find.text('Post reply'));
+    await tester.pump();
+    await _type(tester, 'Sorry about the wait. Come again.');
+    reviews.answer.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    reviews.answer = Completer<void>()..complete();
+    await tester.tap(find.text('Post reply'));
+    await pumpFeatureUi(tester);
+    expect(reviews.sent, [
+      ('supper~guest', 'Sorry about the wait.'),
+      ('supper~guest', 'Sorry about the wait. Come again.'),
+    ]);
+  });
+
   testWidgets('a reply left half written comes back until it posts', (
     tester,
   ) async {

@@ -17,7 +17,6 @@ class HostPileChoiceRow extends StatelessWidget {
     final l10n = context.l10n;
     return CatchStack(
       direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
       equal: true,
       children: [
         for (final choice in hostSortChoices)

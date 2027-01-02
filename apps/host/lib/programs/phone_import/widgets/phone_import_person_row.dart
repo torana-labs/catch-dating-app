@@ -1,5 +1,5 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -11,13 +11,17 @@ class PhoneImportPersonRow extends StatelessWidget {
     super.key,
     required this.entry,
     required this.sharedPhone,
+    required this.sending,
     required this.onOpen,
     this.onAdd,
   });
 
   final PhoneImportEntry entry;
   final bool sharedPhone;
-  final VoidCallback? onOpen;
+
+  /// On the way to the guest list, so nothing about them changes now.
+  final bool sending;
+  final VoidCallback onOpen;
   final VoidCallback? onAdd;
 
   @override
@@ -28,11 +32,12 @@ class PhoneImportPersonRow extends StatelessWidget {
     return CatchPersonRow(
       name: name,
       support: _meta(l10n),
-      onTap: onOpen,
+      onTap: sending ? null : onOpen,
       action: entry.stage == PhoneImportEntryStage.ready && onAdd != null
           ? CatchRowEndAction(
               key: ValueKey<String>('phone-import-add-${entry.id}'),
               label: l10n.phoneImportAdd,
+              busy: sending,
               semanticLabel: l10n.phoneImportAddNamed(name: name),
               onPressed: onAdd,
             )
@@ -44,13 +49,11 @@ class PhoneImportPersonRow extends StatelessWidget {
     final phone = entry.phoneForImport ?? '';
     return switch (entry.stage) {
       PhoneImportEntryStage.ready when sharedPhone =>
-        l10n.phoneImportSharesNumber(phone: programPhoneShown(phone)),
+        l10n.phoneImportSharesNumber(phone: shownPhoneNumber(phone)),
       PhoneImportEntryStage.ready when entry.backupForImport != null =>
-        l10n.phoneImportWithBackup(phone: programPhoneShown(phone)),
+        l10n.phoneImportWithBackup(phone: shownPhoneNumber(phone)),
       PhoneImportEntryStage.ready =>
-        phone.isEmpty
-            ? l10n.phoneImportNoPhoneNeeded
-            : programPhoneShown(phone),
+        phone.isEmpty ? l10n.phoneImportNoPhoneNeeded : shownPhoneNumber(phone),
       PhoneImportEntryStage.chooseNumber => l10n.phoneImportNumberCount(
         count: entry.numbers.length,
       ),

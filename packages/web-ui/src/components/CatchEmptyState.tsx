@@ -9,7 +9,6 @@ export type CatchEmptyStateAnnouncement = "off" | "polite" | "assertive";
 export type CatchEmptyStateKind = "empty" | "done";
 
 export interface CatchEmptyStateProps {
-  icon?: ReactNode;
   title?: string;
   message?: string;
   /** Buttons for the empty state; two or more wrap 12px apart. */
@@ -18,7 +17,7 @@ export interface CatchEmptyStateProps {
   variant?: CatchEmptyStateVariant;
   /** Web only: announce the state as a status, such as after a search empties a list. */
   announce?: CatchEmptyStateAnnouncement;
-  /** done: a queue the person has cleared ("All caught up"), with a success mark when no icon is given. */
+  /** done: a queue the person has cleared ("All caught up"), with a success mark. */
   kind?: CatchEmptyStateKind;
 }
 
@@ -32,11 +31,10 @@ const doneGlyph = (
 
 /**
  * Flutter's CatchEmptyState: successful-empty content, stacked and centered
- * under its icon as CatchErrorState is, or inline with the icon in the title line, with
- * optional actions.
+ * as CatchErrorState is, or inline, with optional actions. Only a cleared queue has an icon: above
+ * the stacked title, or in the inline title line.
  */
 export function CatchEmptyState({
-  icon,
   title,
   message,
   actions,
@@ -45,7 +43,7 @@ export function CatchEmptyState({
   announce = "off",
   kind = "empty",
 }: CatchEmptyStateProps) {
-  icon = icon ?? (kind === "done" ? doneGlyph : undefined);
+  const icon = kind === "done" ? doneGlyph : null;
   const actionList = Children.toArray(actions);
   const stacked = variant === "stacked";
   return (
@@ -57,10 +55,10 @@ export function CatchEmptyState({
       data-variant={variant}
       role={announce === "off" ? undefined : "status"}
     >
-      {stacked && icon != null ? <CatchIconTile icon={icon} recipe="empty" variant="bubble" /> : null}
+      {stacked && icon ? <CatchIconTile icon={icon} recipe="empty" variant="bubble" /> : null}
       {title ? (
         <span className={styles.title}>
-          {!stacked && icon != null ? <span aria-hidden="true" className={styles.inlineIcon}>{icon}</span> : null}
+          {!stacked && icon ? <span aria-hidden="true" className={styles.inlineIcon}>{icon}</span> : null}
           <CatchText align={stacked ? "center" : undefined} tone="primary" variant={stacked ? "title-bar" : "title-row"}>{title}</CatchText>
         </span>
       ) : null}

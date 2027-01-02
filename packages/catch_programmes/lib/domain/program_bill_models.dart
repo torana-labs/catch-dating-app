@@ -35,7 +35,7 @@ class ProgramBillLineInput {
   };
 
   /// Reads pasted bill lines, one per line: the reference on the bill, then
-  /// a comma or tab and the amount in rupees (`T-041, 2,000`).
+  /// a comma or tab and the amount in rupees (`Gx41mRt9, 2,000`).
   /// Lines that do not parse are skipped.
   static List<ProgramBillLineInput> parse(String text) => [
     for (final raw in text.split('\n')) ?_parseLine(raw),

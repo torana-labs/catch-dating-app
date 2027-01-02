@@ -31,7 +31,6 @@ class CompanionArrivalSection extends StatelessWidget {
         : l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyWaitingForTheRoom;
     return CatchStack(
       direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
       align: CatchStackAlign.baseline,
       children: [
         CatchText(

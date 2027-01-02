@@ -178,6 +178,22 @@ void main() {
     expect(sent.single.$2, [11, 6]);
   });
 
+  testWidgets('keeps a score half typed when its match is called', (
+    tester,
+  ) async {
+    final waiting = matchBoardData();
+    (waiting['contests'] as List).cast<Map<String, dynamic>>().firstWhere(
+      (contest) => contest['id'] == 'pool-lob-feet',
+    )['status'] = 'scheduled';
+    await pump(
+      tester,
+      guestMatchesApp(guestMatches(EventContestBoard.fromData(waiting), 'lob')),
+    );
+    await tester.enterText(_score(0), '9');
+    await pump(tester, guestMatchesApp(guestMatches(matchBoard(), 'lob')));
+    expect(find.text('9'), findsOneWidget);
+  });
+
   testWidgets('confirms the score the other side sent', (tester) async {
     List<int>? sent;
     await pump(

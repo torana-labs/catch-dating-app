@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Which guests the door shows: still to come, in, waiting, or asking.
@@ -77,6 +78,9 @@ class DoorPayee {
   final String note;
 }
 
+/// Something at the door that did not go through, and the guest it was for.
+typedef DoorFailure = ({Object error, String? attendeeId});
+
 /// Everything the door body shows, as plain values.
 @immutable
 class DoorState {
@@ -96,6 +100,19 @@ class DoorState {
   });
 
   const DoorState.loading() : this(status: DoorStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = DoorState(
+    status: DoorStatus.content,
+    guests: [
+      for (var index = 0; index < 7; index++)
+        HostDoorGuest(
+          attendeeId: 'loading-$index',
+          name: CatchSkeleton.samplePersonName,
+          status: HostDoorGuestStatus.arriving,
+        ),
+    ],
+  );
 
   final DoorStatus status;
 
@@ -135,7 +152,21 @@ class DoorState {
 
   /// The guests under [filter], whatever the search and label.
   Iterable<HostDoorGuest> get listed =>
-      guests.where((guest) => guest.status == filter.guestStatus);
+      guests.where((guest) => guest.listedUnder == filter.guestStatus);
+
+  /// How many rows under [filter] are done and only keep their place.
+  int get done => listed.where((g) => g.status != filter.guestStatus).length;
+
+  /// The guest who came in last.
+  HostDoorGuest? get latest {
+    HostDoorGuest? latest;
+    for (final guest in guests) {
+      final at = guest.checkedInAt;
+      if (at == null || guest.status != HostDoorGuestStatus.checkedIn) continue;
+      if (latest == null || at.isAfter(latest.checkedInAt!)) latest = guest;
+    }
+    return latest;
+  }
 
   /// The guests under [filter] that match [query], or [label] while nothing
   /// is typed. A search looks past the label: somebody at the door must

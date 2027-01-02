@@ -218,7 +218,6 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
               label={isExporting ? "Exporting" : "Download PNG slides"}
               leadingIcon="download"
               onPressed={isExporting || previewUrls.length !== featureDropFrames ? null : () => void exportSlides()}
-              size="sm"
               variant="secondary"
             />
           </CatchStack>
@@ -340,6 +339,7 @@ function MarketingSlideImageEditor({
         <CatchFilePickerButton
           accept="image/*"
           label="Choose image"
+          size="sm"
           leading={<CatchIcon name="addPhoto" size={16} />}
           onChanged={(file) => void handleUpload(file)}
           semanticsLabel={`Choose image for ${slideId}`}

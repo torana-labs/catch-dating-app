@@ -9,6 +9,7 @@ import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
 import 'package:catch_pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_hours_sheet.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -55,6 +56,25 @@ class FixtureController extends EventChatParticipantsController {
   Future<EventChatParticipantsState> build(String eventId) async => fixture();
   @override
   void setForeground(bool value) {}
+}
+
+/// A room its host manages, with one guest in it.
+class _ManagedController extends FixtureController {
+  static final managed = <String>[];
+
+  @override
+  Future<EventChatParticipantsState> build(String eventId) async =>
+      EventChatParticipantsState(
+        uid: (await ref.watch(uidProvider.future))!,
+        access: (await RoomFixtureController().build(eventId)).access,
+        page: fixture().page,
+      );
+
+  @override
+  Future<bool> manageMember(EventChatParticipant person, String action) async {
+    managed.add('${person.uid}/$action');
+    return true;
+  }
 }
 
 class RoomFixtureController extends EventChatController {
@@ -265,7 +285,55 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
-  testWidgets('schedule picker keeps room authority through modal and saves', (
+  testWidgets(
+    'times that cannot be used say so in the sheet, and nothing is saved',
+    (tester) async {
+      ScheduleFixtureController._actions.clear();
+      final router = GoRouter(
+        initialLocation: '/room',
+        routes: [
+          GoRoute(
+            path: '/room',
+            builder: (_, _) => const EventChatScreen(eventId: 'event'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWith((_) => Stream.value('maya')),
+            eventChatControllerProvider(
+              'event',
+            ).overrideWith(ScheduleFixtureController.new),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(findByTooltip('Chat actions'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Set opening hours'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save hours'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.text(
+          'Choose an opening time that’s still to come, and a closing time '
+          'after it.',
+        ),
+        findsOneWidget,
+      );
+      expect(ScheduleFixtureController._actions, isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets('the hours sheet keeps the chat open under it and saves', (
     tester,
   ) async {
     ScheduleFixtureController._actions.clear();
@@ -275,28 +343,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/room',
-          builder: (_, _) => EventChatScreen(
-            eventId: 'event',
-            pickSchedule: (context) async {
-              await showDialog<void>(
-                context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: const Text('Fixture schedule picker'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Use schedule'),
-                    ),
-                  ],
-                ),
-              );
-              final opensAt = DateTime.now().add(const Duration(days: 1));
-              return (
-                opensAt: opensAt,
-                closesAt: opensAt.add(const Duration(hours: 2)),
-              );
-            },
-          ),
+          builder: (_, _) => const EventChatScreen(eventId: 'event'),
         ),
       ],
     );
@@ -320,11 +367,14 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Schedule room hours'));
+    await tester.tap(find.text('Set opening hours'));
     await pumpFeatureUi(tester);
-    expect(find.text('Fixture schedule picker'), findsOneWidget);
+    expect(find.byType(EventChatHoursSheet), findsOneWidget);
     expect(ScheduleFixtureController._foregroundStates, isNot(contains(false)));
-    await tester.tap(find.text('Use schedule'));
+    final opensAt = DateTime.now().add(const Duration(days: 1));
+    Navigator.of(
+      tester.element(find.byType(EventChatHoursSheet)),
+    ).pop((opensAt: opensAt, closesAt: opensAt.add(const Duration(hours: 2))));
     await pumpFeatureUi(tester);
     expect(ScheduleFixtureController._actions, [EventChatAction.schedule]);
     expect(tester.takeException(), isNull);
@@ -364,15 +414,15 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Archive room'));
+    await tester.tap(find.text('Close chat for good'));
     await pumpFeatureUi(tester);
     expect(ScheduleFixtureController._actions, isEmpty);
-    expect(find.textContaining('cannot reopen it'), findsOneWidget);
+    expect(find.textContaining('can’t open it again'), findsOneWidget);
     expect(ScheduleFixtureController._foregroundStates, isNot(contains(false)));
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Archive room'),
+        matching: find.widgetWithText(CatchButton, 'Close chat for good'),
       ),
     );
     await pumpFeatureUi(tester);
@@ -424,20 +474,86 @@ void main() {
             state: state,
             onOpen: opened.add,
             onLoadMore: () {},
-            onManage: (person, action) => managed.add('${person.uid}/$action'),
+            onManage: (person) => managed.add(person.uid),
           ),
         ),
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.textContaining('Removed from room'), findsOneWidget);
+    expect(find.textContaining('Removed from chat'), findsOneWidget);
     await tester.tap(find.text('Sara RSVP Demo'));
     expect(opened, isEmpty);
-    await tester.tap(findByTooltip('Member actions'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Allow rejoin'));
-    expect(managed, ['sara/reinstate']);
+    expect(managed, ['sara']);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('a host removes someone from the sheet their row opens', (
+    tester,
+  ) async {
+    _ManagedController.managed.clear();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('maya')),
+          eventChatParticipantsControllerProvider(
+            'event',
+          ).overrideWith(_ManagedController.new),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventChatParticipantsScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Sara RSVP Demo'));
+    await pumpFeatureUi(tester);
+    expect(find.text('View event profile'), findsOneWidget);
+    expect(find.text('Ban from chat'), findsOneWidget);
+    expect(find.text('Let them rejoin'), findsNothing);
+
+    await tester.tap(find.text('Remove from chat'));
+    await pumpFeatureUi(tester);
+    expect(_ManagedController.managed, isEmpty);
+    await tester.tap(find.widgetWithText(CatchButton, 'Remove from chat'));
+    await pumpFeatureUi(tester);
+    expect(_ManagedController.managed, ['sara/remove']);
+  });
+  testWidgets('the sheet about someone closes when the app is left', (
+    tester,
+  ) async {
+    _ManagedController.managed.clear();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('maya')),
+          eventChatParticipantsControllerProvider(
+            'event',
+          ).overrideWith(_ManagedController.new),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventChatParticipantsScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Sara RSVP Demo'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatMemberSheet), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(find.text('Sara RSVP Demo'), findsNothing);
+    await pumpFeatureUi(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatMemberSheet), findsNothing);
+    expect(find.text('Sara RSVP Demo'), findsOneWidget);
+    expect(_ManagedController.managed, isEmpty);
   });
   testWidgets(
     'empty filtered page preserves continuation instead of declaring the room empty',

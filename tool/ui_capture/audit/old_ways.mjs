@@ -8,7 +8,7 @@ const HELP = `Usage: node tool/ui_capture/audit/old_ways.mjs [--folder <path>] [
 
 Counts, per folder of screens, the uses of each kit piece or option that a new
 piece replaces. The list is tool/ui_capture/audit/old_ways.json. It reads the
-source and draws nothing, so it takes a second.
+source and draws nothing, so it takes a few seconds.
 
   --folder <path>  One folder, such as apps/host/lib/people, file by file.
   --json           The same numbers as JSON.

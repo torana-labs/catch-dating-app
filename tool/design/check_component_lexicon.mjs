@@ -130,9 +130,9 @@ for (const [key, componentId] of adapterComponentIds) {
 if (!surfacesOnly) {
   const apiInventory = collectComponentApi({repoRoot});
   if (knownBadApi) {
-    const input = apiInventory.classes?.find((row) => row.name === "CatchField")
-      ?.constructors.find((row) => row.name === "input");
-    if (!input) failures.push("API probe could not find the production Field.input constructor");
+    const input = apiInventory.classes?.find((row) => row.name === "CatchTextField")
+      ?.constructors.find((row) => row.name === "paragraph");
+    if (!input) failures.push("API probe could not find the production TextField.paragraph constructor");
     else input.parameters.push({name: "unreviewedFlag", type: "bool", kind: "value", named: true});
   }
   const apiProblems = componentApiProblems(apiInventory);

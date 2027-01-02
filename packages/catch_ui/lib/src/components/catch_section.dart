@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// There is one shape: a section title, then rows that start on the page's
 /// edge. The page body or the sheet sets the side margin, so a section takes no
-/// padding of its own; compose sections in `CatchSectionList` with no ad-hoc
+/// padding of its own; compose sections in `CatchPageBody.sections` with no ad-hoc
 /// gaps. Settings that a switch turns on follow the switch in the same section.
 class CatchSection extends StatelessWidget {
   const CatchSection({
@@ -23,10 +23,7 @@ class CatchSection extends StatelessWidget {
     this.action,
     this.dividers = CatchSectionPlacement.between,
     this.empty,
-    this.timeline = false,
     this.columns,
-    // Every section draws the same box. It goes with the last screen naming it.
-    CatchSectionVariant container = CatchSectionVariant.plain,
     this.more,
     this.footer,
     required this.children,
@@ -38,7 +35,6 @@ class CatchSection extends StatelessWidget {
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
   final String? empty;
-  final bool timeline;
   final int? columns;
 
   /// The rest of the list, as its last row; null when the list is all here.
@@ -68,7 +64,6 @@ class CatchSection extends StatelessWidget {
     action: action,
     dividers: dividers,
     empty: empty,
-    timeline: timeline,
     columns: columns,
     footer: footer,
     children: [

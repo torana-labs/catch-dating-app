@@ -7,7 +7,7 @@ const dart=read("../../../catch_ui/lib/src/components/catch_checkbox_input.dart"
 const ts=read("./CatchCheckboxInput.tsx"),css=read("./CatchCheckboxInput.module.css");
 describe("CatchCheckboxInput twin contract",()=>{
   it("shares the exact approved names and controlled/disabled contract",()=>{
-    for(const prop of ["value","onChanged","label","description","semanticLabel"]) {expect(dart).toContain(`this.${prop}`);expect(ts).toContain(prop);}
+    for(const prop of ["value","onChanged","label","description"]) {expect(dart).toContain(`this.${prop}`);expect(ts).toContain(prop);}
     expect(dart).toContain("ValueChanged<bool>? onChanged");expect(ts).toContain("((value: boolean) => void) | null");
     expect(dart).toContain("CheckboxListTile(");expect(ts).toContain('type="checkbox"');expect(ts).not.toContain('role="switch"');
   });
@@ -18,7 +18,7 @@ describe("CatchCheckboxInput twin contract",()=>{
     expect(ts).toContain('variant="body-small" tone="primary"');
     expect(dart).toContain("CatchTextStyles.bodyS(context)");expect(ts).toContain('variant="body-meta"');
     expect(dart).not.toContain("maxLines:");expect(ts).not.toContain("maxLines=");
-    expect(ts).toContain("aria-describedby=");expect(dart).toContain("checkboxSemanticLabel: semanticLabel");
+    expect(ts).toContain("aria-describedby=");
   });
   it("keeps the platform checkbox and canonical disabled/focus treatment",()=>{
     expect(dart).toContain("CatchOpacity.disabledControl");expect(css).toContain("opacity: 0.40");

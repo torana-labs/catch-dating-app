@@ -102,7 +102,7 @@
           "medium",
           "expanded"
         ],
-        "notes": "Omit (auto) to measure the viewport's own width: compact under 600, medium to 839, expanded from 840."
+        "notes": "Omit (auto) to measure the viewport's own width: compact under 600, medium to 839, expanded from 840. On the web only stories and tests set one."
       },
       {
         "name": "navigation",
@@ -124,7 +124,8 @@
         "type": "widget",
         "required": false,
         "dartType": "Widget?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "overlay",
@@ -208,7 +209,7 @@
         "quiet-register"
       ]
     },
-    "notes": "Design system v15 AppShell on the web: measures its own size class (600/840), lays out navigation, top bar, the scrolling body, dock and overlays, and provides size class, register and scroll state through useCatchViewport. Flutter's builder recipes have no web use yet."
+    "notes": "Design system v15 AppShell on the web: measures its own size class (600/840), lays out navigation, top bar, the scrolling body and overlays, and provides size class, register and scroll state through useCatchViewport. Flutter's builder recipes have no web use yet."
   },
   "system": {
     "name": "AppShell",

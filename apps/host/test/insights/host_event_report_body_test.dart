@@ -51,7 +51,6 @@ HostEventReportState _content({
   stayInTouch: stayInTouch,
   coach: coach,
   coachWithheld: coachWithheld,
-  people: const ['Rhea Kapoor', 'Kabir Rao', 'Ana Dsouza'],
   reviews: [
     _review('r1', 'Rhea K.', 5, 'Came alone, left with a team.'),
     _review('r2', 'Sameer S.', 4, 'Great host and a good crowd.'),
@@ -62,6 +61,7 @@ HostEventReportState _content({
 );
 
 class _Calls {
+  int retries = 0;
   int allReviews = 0;
   int inviteAll = 0;
   int choose = 0;
@@ -72,6 +72,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostEventReportState state, {
   List<HostEventReportDownload> downloads = HostEventReportDownload.values,
+  bool showsSales = true,
   Object? downloadError,
 }) async {
   tester.view.physicalSize = const Size(390, 2400);
@@ -86,9 +87,11 @@ Future<_Calls> _pump(
         child: CatchScreen(
           body: HostEventReportBody(
             state: state,
+            onRetry: () => calls.retries++,
             onAllReviews: () => calls.allReviews++,
             onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
+            showsSales: showsSales,
             downloads: downloads,
             onDownload: calls.downloads.add,
             downloadError: downloadError,
@@ -102,14 +105,12 @@ Future<_Calls> _pump(
 }
 
 void main() {
-  testWidgets('the report shows how it went, the stay-in-touch count, what '
+  testWidgets('the report shows the stats, the stay-in-touch count, what '
       'guests said, the spotlight and downloads in board order', (
     tester,
   ) async {
     final calls = await _pump(tester, _content());
 
-    expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('How it went'), findsOneWidget);
     expect(find.text('26'), findsOneWidget);
     expect(find.text('2 more than booked'), findsOneWidget);
     expect(find.text('₹12,974'), findsOneWidget);
@@ -119,13 +120,13 @@ void main() {
     expect(find.text('4.8'), findsOneWidget);
     expect(find.text('from 14 guests'), findsOneWidget);
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
-    expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
+    // Everybody in this list came to the event, so no row says it.
+    expect(find.text('Booked on ${Brand.name}'), findsNothing);
     expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Bring today’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('How it went'), lessThan(top('Came')));
     expect(top('Came'), lessThan(top('Bring today’s 26 back')));
     expect(
       top('Bring today’s 26 back'),
@@ -169,6 +170,15 @@ void main() {
 
     expect(find.text('CSV with check-ins'), findsOneWidget);
     expect(find.text('CSV with payments'), findsNothing);
+  });
+
+  testWidgets('a viewer who may not see sales reads no amount, not a 0', (
+    tester,
+  ) async {
+    await _pump(tester, _content(), showsSales: false);
+    expect(find.text('Ticket sales'), findsNothing);
+    expect(find.text('from 24 payments'), findsNothing);
+    expect(find.text('9'), findsOneWidget);
   });
 
   testWidgets('without matches, a next event or more reviews those parts '
@@ -218,10 +228,8 @@ void main() {
     expect(find.text('Check-in'), findsOneWidget);
     expect(find.text('Picked someone'), findsOneWidget);
     final recommendation = samplePostEventBrief.recommendations.first;
-    await tester.ensureVisible(
-      find.byKey(ValueKey<String>('host-event-coach-${recommendation.id}')),
-    );
     expect(find.text(recommendation.title), findsOneWidget);
+    expect(find.text(recommendation.rationale), findsOneWidget);
   });
 
   testWidgets('below the group-size floor the coach shows only why', (
@@ -278,12 +286,14 @@ void main() {
     );
     expect(
       tester.getBottomLeft(notice).dy,
-      lessThan(tester.getTopLeft(find.text('Downloads')).dy),
+      lessThan(tester.getTopLeft(find.text('Guest list')).dy),
     );
   });
 
-  testWidgets('loading keeps the heading over a skeleton', (tester) async {
-    await _pump(
+  testWidgets('loading has the shape of the report, with nothing to tap', (
+    tester,
+  ) async {
+    final calls = await _pump(
       tester,
       HostEventReportState(
         status: HostEventReportStatus.loading,
@@ -291,8 +301,31 @@ void main() {
       ),
     );
 
-    expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.byType(CatchSkeleton), findsOneWidget);
-    expect(find.text('Downloads'), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    await tester.tapAt(
+      tester.getCenter(
+        find.byKey(
+          const ValueKey<String>('host-event-report-download-guestList'),
+        ),
+      ),
+    );
+    expect(calls.downloads, isEmpty);
+  });
+
+  testWidgets('a report that did not load says so and can be tried again', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostEventReportState(
+        status: HostEventReportStatus.error,
+        event: _event,
+        error: StateError('no roster'),
+      ),
+    );
+
+    expect(find.text('This report didn’t load'), findsOneWidget);
+    await tester.tap(find.byType(CatchButton));
+    expect(calls.retries, 1);
   });
 }

@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
+import 'package:catch_host_app/onboarding/setup_find_body.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';
-import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_claims_repository.dart';
@@ -40,11 +42,11 @@ ProviderContainer _container() {
 class _ClaimsRepository extends Fake implements OrganizerClaimsRepository {
   _ClaimsRepository(this.found);
 
-  final ClaimableOrganizers found;
+  final Future<ClaimableOrganizers> found;
   final claims = <String>[];
 
   @override
-  Future<ClaimableOrganizers> findClaimableOrganizers() async => found;
+  Future<ClaimableOrganizers> findClaimableOrganizers() => found;
 
   @override
   Future<String> requestClaim({
@@ -59,12 +61,13 @@ class _ClaimsRepository extends Fake implements OrganizerClaimsRepository {
 
 Future<_ClaimsRepository> _pumpSetup(
   WidgetTester tester,
-  ClaimableOrganizers found,
-) async {
+  ClaimableOrganizers found, {
+  Future<ClaimableOrganizers>? search,
+}) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final repository = _ClaimsRepository(found);
+  final repository = _ClaimsRepository(search ?? Future.value(found));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -114,7 +117,7 @@ void main() {
       container.read(hostSetupControllerProvider.notifier)
         ..chooseClaim(_page)
         ..setClaimRole(OrganizerClaimRole.owner)
-        ..claimSent('claim-req-1')
+        ..claimSent('claim-req-1', _page)
         ..setClaimantName('Changed')
         ..cancelClaim();
       claim = container.read(hostSetupControllerProvider).claim;
@@ -136,39 +139,41 @@ void main() {
           );
       expect(container.read(hostSetupControllerProvider).claim.sent, isTrue);
     });
-
-    test('Not me starts a new page', () {
-      final container = _container();
-      container.read(hostSetupControllerProvider.notifier).dismissClaim();
-      final state = container.read(hostSetupControllerProvider);
-      expect(state.claim.dismissed, isTrue);
-      expect(state.step, HostSetupStep.start);
-    });
   });
 
   group('bodies', () {
-    testWidgets('found pages show why, open on tap and offer Not me', (
+    testWidgets('found pages show why, and one opens its claim', (
       tester,
     ) async {
       final calls = <String>[];
       await pumpOnboardingBody(
         tester,
-        HostSetupFoundBody(
+        HostSetupFindBody(
+          state: onboardingState(withDetails: false),
+          cities: const [],
+          onNameChanged: (_) {},
+          onCityChanged: (_) {},
+          onAreaChanged: (_) {},
           candidates: const [_page],
           onClaim: (page) => calls.add('claim:${page.organizerId}'),
-          onNotMe: () => calls.add('not-me'),
         ),
       );
 
-      expect(find.text('Lantern Lane Social'), findsOneWidget);
-      expect(find.text('Mumbai · Quiz nights'), findsOneWidget);
       expect(
-        find.text('${Brand.name}’s team confirmed your number'),
+        find.byKey(const ValueKey<String>('host-setup-found-org-lantern')),
         findsOneWidget,
       );
-      await tester.tap(find.text('Lantern Lane Social'));
-      await tester.tap(find.text('None of these, start a new page'));
-      expect(calls, ['claim:org-lantern', 'not-me']);
+      expect(
+        find.text(
+          'Mumbai · Quiz nights · '
+          '${Brand.name}’s team confirmed your number',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-setup-found-org-lantern')),
+      );
+      expect(calls, ['claim:org-lantern']);
     });
 
     testWidgets('sent shows what the page has, what it needs, and the check', (
@@ -210,7 +215,9 @@ void main() {
       );
 
       expect(find.text('Is this you?'), findsOneWidget);
-      await tester.tap(find.text('Lantern Lane Social'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-setup-found-org-lantern')),
+      );
       await pumpFeatureUi(tester);
 
       expect(find.text('Claim your page'), findsOneWidget);
@@ -247,15 +254,26 @@ void main() {
       expect(find.text('You add once it is yours'), findsOneWidget);
     });
 
-    testWidgets('Not me goes to Start your page', (tester) async {
-      await _pumpSetup(
-        tester,
+    testWidgets('a page found while the host types moves nothing', (
+      tester,
+    ) async {
+      final search = Completer<ClaimableOrganizers>();
+      await _pumpSetup(tester, ClaimableOrganizers.none, search: search.future);
+      final name = find.byKey(const ValueKey<String>('host-setup-name'));
+      await tester.enterText(
+        find.descendant(of: name, matching: find.byType(EditableText)),
+        'Moonmoth',
+      );
+      final stood = tester.getRect(name);
+
+      search.complete(
         const ClaimableOrganizers(enabled: true, candidates: [_page]),
       );
-
-      await tester.tap(find.text('None of these, start a new page'));
       await pumpFeatureUi(tester);
-      expect(find.text('Start your page'), findsOneWidget);
+
+      expect(find.text('Is this you?'), findsOneWidget);
+      expect(find.text('Moonmoth'), findsOneWidget);
+      expect(tester.getRect(name), stood);
     });
   });
 }

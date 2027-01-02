@@ -652,9 +652,8 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               <>
                 <CatchText as="h2" variant="display-sm">{copy.firstHelloBody}</CatchText>
                 <CatchStack align="start" direction="row" gap={8} wrap>
-                  <CatchButton label={copy.firstHelloStart} onPressed={() => void controller.startFirstHello()}
-                    size="sm" status={controller.pending ? "loading" : "idle"} />
-                  <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
+                  <CatchButton label={copy.firstHelloStart} onPressed={() => void controller.startFirstHello()} status={controller.pending ? "loading" : "idle"} />
+                  <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
                 </CatchStack>
               </>
             ) : (
@@ -666,7 +665,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
                   onSelect={(id) => void controller.completeFirstHello(id)} options={mission.answerOptions} />
                 {mission.status === "active" ? (
                   <CatchStack align="start">
-                    <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
+                    <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
                   </CatchStack>
                 ) : <CatchText tone="success" variant="body-small">{copy.firstHelloComplete}</CatchText>}
               </>
@@ -743,7 +742,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               <CatchText tone="secondary" variant="body-small">{copy.compatibilityBody}</CatchText>
             </CatchStack>
             <QuestionnaireQuestions controller={controller} />
-            <CatchButton label={copy.compatibilitySave} onPressed={() => void controller.saveCompatibilityAnswers()} size="sm" />
+            <CatchButton label={copy.compatibilitySave} onPressed={() => void controller.saveCompatibilityAnswers()} />
           </CatchStack>
         </CatchSurface>
       ) : null}
@@ -772,11 +771,10 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               {controller.wingmanCandidatesFailed ? copy.wingmanLoadFailed : copy.wingmanEmpty}
             </CatchText>}
             {controller.liveState.wingmanTargetUid ? (
-              <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()}
-                size="sm" variant="secondary" />
+              <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()} variant="secondary" />
             ) : (
               <CatchButton label={copy.wingmanSubmit}
-                onPressed={controller.wingmanTargetUid ? () => void controller.submitWingmanRequest() : null} size="sm" />
+                onPressed={controller.wingmanTargetUid ? () => void controller.submitWingmanRequest() : null} />
             )}
           </CatchStack>
         </CatchSurface>
@@ -801,7 +799,6 @@ function ShareTile({controller}: {controller: EventRuntimeController}) {
             label={controller.attendeeInviteLink ? copy.shareAction : copy.shareRetry}
             onPressed={() => controller.attendeeInviteLink ?
               void controller.shareEvent() : controller.retryAttendeeInviteLink()}
-            size="sm"
             status={controller.attendeeInviteLinkLoading ? "loading" : "idle"}
             variant="secondary"
           />
@@ -868,11 +865,9 @@ function ConversationTile({controller}: {controller: EventRuntimeController}) {
               ))}
             </CatchStack>
             <CatchStack direction="row" gap={8} wrap>
-              <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()}
-                size="sm" status={controller.pending ? "loading" : "idle"} />
+              <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()} status={controller.pending ? "loading" : "idle"} />
               <CatchButton label={copy.conversationSkip}
-                onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)}
-                size="sm" variant="secondary" />
+                onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)} variant="secondary" />
             </CatchStack>
           </>
         ) : graph ? (

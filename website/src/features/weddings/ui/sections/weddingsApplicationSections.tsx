@@ -177,7 +177,7 @@ function SentCard({application}: {application: WeddingsApplicationController}) {
         <CatchButton href="/weddings/" label={sent.back} />
         <CatchButton href="/weddings/#follow" label={sent.follow} variant="secondary" />
       </CatchStack>
-      <CatchStack align="start"><CatchButton label={sent.edit} onPressed={application.reopen} size="sm" variant="quiet" /></CatchStack>
+      <CatchStack align="start"><CatchButton label={sent.edit} onPressed={application.reopen} variant="quiet" /></CatchStack>
       </CatchStack>
     </CatchGroundCard>
   );
@@ -200,7 +200,7 @@ function StepTwoPage({application}: {application: WeddingsApplicationController}
         <CatchText variant="title-row">{stepTwoSummary(application.stepOne.draft)}</CatchText>
         <CatchText tone="secondary" variant="body-small">{stepTwoContact(application.stepOne.draft)}</CatchText>
         <CatchStack align="start">
-          <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} size="sm" variant="quiet" />
+          <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} variant="quiet" />
         </CatchStack>
       </CatchStack>
     </CatchGroundCard>

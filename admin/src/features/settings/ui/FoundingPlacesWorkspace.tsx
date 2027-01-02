@@ -31,7 +31,7 @@ function FoundingPlaces({controller}: {controller: FoundingPlacesController}) {
       {...(loadState === "ready" && unopenedCities.length ? {action: {label: "Open a city", onPressed: controller.startOpen}} : {})}>
       {loadState === "loading" ? <CatchText as="p" variant="body-small" tone="secondary">Loading founding places</CatchText> : null}
       {loadState === "error" ? <CatchEmptyState title="Founding places could not be loaded" message={controller.loadError ?? undefined}
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.refresh} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.refresh} />} /> : null}
       {loadState === "ready" && !offers.length ? <CatchEmptyState title="No city is open"
         message="New hosts everywhere get the standard trial." /> : null}
       {offers.map((offer) => <CatchIndexRow key={offer.marketId} density="regular" wrap title={marketLabel(offer.marketId)}

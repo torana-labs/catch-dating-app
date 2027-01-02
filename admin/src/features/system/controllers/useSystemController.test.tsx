@@ -19,10 +19,10 @@ describe("useSystemController", () => {
 
   it("words people's and agents' actions with their result", () => {
     const person = activityRow(record({}));
-    expect(person).toMatchObject({who: {title: "Owner", subtitle: "owner-1"}, automatic: false, result: {text: "Done"}});
+    expect(person).toMatchObject({activity: {subtitle: "Owner · owner-1"}, automatic: false, result: {text: "Done"}});
     expect(person.what).toContain("overview");
     const agent = activityRow(record({executionId: "e2", cliVersion: "1.2.0", status: "failed", errorCode: "permission-denied"}));
-    expect(agent).toMatchObject({who: {title: "Agent"}, automatic: true, problem: true, result: {text: "Failed", tone: "danger"}});
+    expect(agent).toMatchObject({activity: {subtitle: expect.stringContaining("Agent · command line")}, automatic: true, problem: true, result: {text: "Failed", tone: "danger"}});
   });
 
   it("treats an action whose result was lost as a problem, never as done", () => {

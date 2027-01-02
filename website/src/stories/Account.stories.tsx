@@ -149,7 +149,7 @@ export const Unavailable: Story = {args: {phase: "failed", account: undefined}};
 function SignInPreview({args, controller}: {args: AccountPageViewProps; controller: SignInSheetController}) {
   const {anchor, wrap} = useCatchAdaptiveSheetAnchor();
   return (
-    <SiteAccountActionProvider value={{bar: wrap(<CatchButton label={signInCopy.headerSignIn} leadingIcon="person" onPressed={noop} size="sm" variant="secondary" />),
+    <SiteAccountActionProvider value={{bar: wrap(<CatchButton label={signInCopy.headerSignIn} leadingIcon="person" onPressed={noop} variant="secondary" />),
       menu: {label: signInCopy.headerSignIn, onPressed: noop}}}>
       <AccountPageView {...args} />
       <SignInSheetView align="end" anchor={anchor} onClose={noop} open sheet={controller} />

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_people_section.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_person_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
+import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -91,6 +93,24 @@ void main() {
     await _tap(tester, 'phone-import-remove');
     expect(controller.entries, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a number shown whole can be added as it is', (tester) async {
+    final controller = await open(tester, [
+      _person('Priya', ['98765 43210']),
+    ]);
+    unawaited(
+      showCatchBottomSheet<bool>(
+        context: tester.element(find.text('Priya')),
+        builder: (_) => PhoneImportPersonSheet(
+          controller: controller,
+          entryId: controller.entries.single.id,
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'phone-import-person-add');
+    expect(controller.ready.single.phoneForImport, '+919876543210');
   });
 
   testWidgets('two of many numbers are kept, with what each is good for', (
@@ -192,26 +212,41 @@ void main() {
     });
   }
 
-  testWidgets('nothing can be pressed while the picker is open', (
-    tester,
-  ) async {
+  testWidgets('the open picker holds up nothing but itself', (tester) async {
     final picker = _Picker([])..pending = Completer();
     final controller = PhoneImportController(picker: picker)
       ..addHouseholdMember(name: 'Mira Rao');
     addTearDown(controller.dispose);
     await _mount(tester, controller);
     await _tap(tester, 'phone-import-pick', settle: false);
-    for (final key in ['phone-import-add-member', 'phone-import-discard']) {
-      expect(
-        tester.widget<CatchButton>(find.byKey(ValueKey(key))).onPressed,
-        isNull,
-      );
-    }
+    await _tap(tester, 'phone-import-pick', settle: false);
+    expect(picker.calls, 1);
+    await tester.tap(find.text('Mira Rao'));
+    await pumpFeatureUi(tester);
+    await _edit(tester, 'phone-import-name', 'Mira Sen');
     picker.pending!.complete(
       PhoneContactPickerResult(PhoneContactPickerStatus.cancelled),
     );
     await pumpFeatureUi(tester);
-    expect(controller.entries.single.displayName, 'Mira Rao');
+    expect(controller.entries.single.displayName, 'Mira Sen');
+  });
+
+  testWidgets('a side can be chosen and taken out again', (tester) async {
+    final controller = await open(tester, [
+      _person('Rhea', ['+1 2025550106']),
+    ]);
+    await tester.tap(find.text('Rhea'));
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'phone-import-family');
+    await tester.tap(find.text('Both sides'));
+    await pumpFeatureUi(tester);
+    expect(controller.entries.single.familySide, PhoneImportFamilySide.both);
+    await tester.tap(find.byTooltip('Clear Whose side'));
+    await pumpFeatureUi(tester);
+    expect(
+      controller.entries.single.familySide,
+      PhoneImportFamilySide.unassigned,
+    );
   });
 
   for (final scale in [1.0, 2.0]) {

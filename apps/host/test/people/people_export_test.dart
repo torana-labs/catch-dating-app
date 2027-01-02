@@ -74,7 +74,7 @@ void main() {
     expect(probe.customers.queries.single.search, isNull);
     final shared = probe.shared.single;
     expect(shared.subject, '${Brand.name} audience export');
-    expect(shared.text, '42 organizer contacts.');
+    expect(shared.text, '42 people.');
     expect(shared.fileNameOverrides, ['audience.csv']);
   });
 
@@ -101,7 +101,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(
       probe.shared.single.text,
-      'This export reached the 2,500-contact safety limit.',
+      'This file stops at 2,500 people, the most it can hold. '
+      'The rest aren’t in it.',
     );
   });
 

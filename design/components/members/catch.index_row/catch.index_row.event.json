@@ -2,11 +2,12 @@
   "id": "catch.index_row.event",
   "symbol": "CatchEventRow",
   "file": "packages/catch_ui/lib/src/components/catch_event_row.dart",
-  "summary": "One event in a list: its date tile, its name, a line about it, how full it is, and one status word.",
+  "summary": "One event in a list: its date tile, its name, a line about it, how full it is, and one status word or one small button.",
   "states": [
     "opens",
     "status",
     "meter",
+    "action",
     "selected",
     "read-only"
   ],

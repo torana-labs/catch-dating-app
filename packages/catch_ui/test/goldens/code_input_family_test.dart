@@ -48,12 +48,7 @@ void main() {
                 onSubmitted: (_) {},
               ),
               const SizedBox(height: 24),
-              const CatchCodeInputRow(
-                length: 4,
-                value: '12',
-                active: 3,
-                caret: false,
-              ),
+              const CatchCodeInputRow(length: 4, value: '12'),
             ],
           ),
         ),

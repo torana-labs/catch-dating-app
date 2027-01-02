@@ -56,8 +56,8 @@ class OrganizerEventsSection extends StatelessWidget {
   }
 }
 
-/// What it's like: their photos after the cover and past events', two across
-/// on a phone and four on a wide page.
+/// What it's like: their photos after the cover and past events'. Two across
+/// on a phone or in a column as narrow, and four where there is more room.
 class OrganizerPhotosSection extends StatelessWidget {
   const OrganizerPhotosSection({super.key, required this.page});
 
@@ -67,37 +67,38 @@ class OrganizerPhotosSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final photos = page.moments;
-    final perRow =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 4;
     return CatchSection(
       title: l10n.organizerPageMoments,
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            for (var start = 0; start < photos.length; start += perRow)
-              CatchStack.gridLine(
-                gap: CatchStackGap.g8,
-                children: [
-                  for (var index = start; index < start + perRow; index++)
-                    index < photos.length
-                        ? CatchNetworkImage(
-                            photos[index].url,
-                            aspect: 1,
-                            corner: CatchNetworkImageSize.lg,
-                            placeholder: organizerPageCoverColor(page),
-                            semanticLabel:
-                                photos[index].eventTitle ??
-                                l10n.organizerPageMomentAlt(
-                                  name: page.name,
-                                  index: photos[index].index!,
-                                ),
-                          )
-                        : const SizedBox.shrink(),
-                ],
-              ),
-          ],
+        CatchViewport.box(
+          builder: (context, box) {
+            final perRow = box.sizeClass == CatchWindowSize.compact ? 2 : 4;
+            return CatchStack(
+              children: [
+                for (var start = 0; start < photos.length; start += perRow)
+                  CatchStack.gridLine(
+                    children: [
+                      for (var index = start; index < start + perRow; index++)
+                        index < photos.length
+                            ? CatchNetworkImage(
+                                photos[index].url,
+                                aspect: 1,
+                                corner: CatchNetworkImageSize.lg,
+                                placeholder: organizerPageCoverColor(page),
+                                semanticLabel:
+                                    photos[index].eventTitle ??
+                                    l10n.organizerPageMomentAlt(
+                                      name: page.name,
+                                      index: photos[index].index!,
+                                    ),
+                              )
+                            : const SizedBox.shrink(),
+                    ],
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );

@@ -6,7 +6,9 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
-import 'package:country_code_picker/country_code_picker.dart';
+// The dialog of a package that has not moved to material_ui yet.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as sdk;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,17 +100,22 @@ void main() {
   });
 }
 
-/// A package that still draws its dialog with the SDK's Material widgets.
+/// Opens its dialog with the SDK's Material widgets, as some packages do.
 class _Picker extends StatelessWidget {
   const _Picker();
 
   @override
-  Widget build(BuildContext context) =>
-      CountryCodePicker(initialSelection: 'IN', onChanged: (_) {});
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => sdk.showDialog<void>(
+      context: context,
+      builder: (_) => const sdk.AlertDialog(title: Text('Select Country')),
+    ),
+    child: const Text('Open'),
+  );
 }
 
 Future<void> _openCountryList(WidgetTester tester) async {
-  await tester.tap(find.byType(CountryCodePicker));
+  await tester.tap(find.byType(_Picker));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
   expect(tester.takeException(), isNull);
@@ -116,7 +123,7 @@ Future<void> _openCountryList(WidgetTester tester) async {
 }
 
 Future<void> _closeCountryList(WidgetTester tester) async {
-  final dialogs = find.byType(Dialog).evaluate();
+  final dialogs = find.byType(sdk.Dialog).evaluate();
   if (dialogs.isEmpty) return;
   Navigator.of(dialogs.first, rootNavigator: true).pop();
   await pumpFeatureUi(tester);

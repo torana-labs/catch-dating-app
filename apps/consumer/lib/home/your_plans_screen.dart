@@ -7,8 +7,8 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,76 +57,65 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
     final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidState.value;
 
-    final Widget body;
-    // Today jumps the calendar, so it shows only where there is one.
-    var hasDays = false;
+    final CatchData<YourPlansState> data;
+    var organizerNames = const <String, String>{};
     if (uidState.hasError) {
-      body = CatchLocalizedErrorState(
+      data = catchDataFailed(
+        context,
         uidState.error!,
-        context: AppErrorContext.auth,
+        failed: l10n.dashboardPlansFailed,
+        errorContext: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null) {
       // Signed out there is nothing to read: the auth read is still going,
       // or the plans are empty.
-      body = YourPlansBody(
-        state: uidState.isLoading
-            ? const YourPlansState.loading()
-            : buildYourPlansState(
+      data = uidState.isLoading
+          ? const CatchData.loading()
+          : CatchData.ready(
+              buildYourPlansState(
                 signedUp: const <GuestEventCard>[],
                 savedCards: const <GuestEventCard>[],
                 attended: null,
                 now: widget.now,
               ),
-        onSelectDay: (_) {},
-        onOpenEvent: (_) {},
-        onAllSaved: () {},
-        onExplore: _openExplore,
-      );
+            );
     } else {
       final state = ref.watch(
         yourPlansStateProvider(uid: uid, now: widget.now),
       );
       final organizerIds = state.organizerIds;
-      final organizerNames = organizerIds.isEmpty
-          ? null
-          : catchAsyncStateFromAsyncValue(
+      if (organizerIds.isNotEmpty) {
+        organizerNames =
+            catchAsyncStateFromAsyncValue(
               ref.watch(
                 organizerNameLookupProvider(
                   OrganizerNameLookupQuery(organizerIds),
                 ),
               ),
-            ).value;
-      hasDays = state.status == YourPlansStatus.ready && !state.isEmpty;
-      body = state.status == YourPlansStatus.error
-          ? CatchLocalizedErrorState(
-              state.error!,
-              // The plans failed, not one event.
-              title: l10n.dashboardPlansFailed,
-              context: AppErrorContext.event,
-              onRetry: () {
-                ref.invalidate(watchSignedUpEventCardsProvider(uid));
-                ref.invalidate(watchSavedEventCardsProvider(uid));
-              },
-            )
-          : YourPlansBody(
-              state: state,
-              selectedDay: _selectedDay,
-              monthView: _monthView,
-              onMonthViewChanged: (month) => setState(() => _monthView = month),
-              month: _month,
-              onMonthChanged: (month) => setState(() => _month = month),
-              organizerNames: organizerNames ?? const <String, String>{},
-              onSelectDay: (day) => setState(() {
-                _selectedDay = _selectedDay == day ? null : day;
-                _month = null;
-              }),
-              onOpenEvent: _openEvent,
-              onAllSaved: () =>
-                  context.pushNamed(Routes.savedEventsScreen.name),
-              onExplore: _openExplore,
-            );
+            ).value ??
+            organizerNames;
+      }
+      data = switch (state.status) {
+        YourPlansStatus.loading => const CatchData.loading(),
+        YourPlansStatus.error => catchDataFailed(
+          context,
+          state.error!,
+          failed: l10n.dashboardPlansFailed,
+          errorContext: AppErrorContext.event,
+          onRetry: () {
+            ref.invalidate(watchSignedUpEventCardsProvider(uid));
+            ref.invalidate(watchSavedEventCardsProvider(uid));
+          },
+        ),
+        YourPlansStatus.ready => CatchData.ready(state),
+      };
     }
+    // Today jumps the calendar, so it shows only where there is one.
+    final hasDays = switch (data) {
+      CatchDataReady(:final value) => !value.isEmpty,
+      _ => false,
+    };
 
     return CatchRoot(
       child: CatchScreen(
@@ -145,7 +134,22 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
                   }),
                 ),
         ),
-        body: body,
+        body: YourPlansBody(
+          data: data,
+          selectedDay: _selectedDay,
+          monthView: _monthView,
+          onMonthViewChanged: (month) => setState(() => _monthView = month),
+          month: _month,
+          onMonthChanged: (month) => setState(() => _month = month),
+          organizerNames: organizerNames,
+          onSelectDay: (day) => setState(() {
+            _selectedDay = _selectedDay == day ? null : day;
+            _month = null;
+          }),
+          onOpenEvent: _openEvent,
+          onAllSaved: () => context.pushNamed(Routes.savedEventsScreen.name),
+          onExplore: _openExplore,
+        ),
       ),
     );
   }

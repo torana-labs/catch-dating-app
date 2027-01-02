@@ -1,13 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_bookings/data/event_participation_repository.dart';
-import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
-import 'package:catch_discovery/domain/saved_event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
@@ -20,6 +18,7 @@ import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,8 +50,8 @@ void main() {
   Future<GoRouter> pumpYou(
     WidgetTester tester, {
     Stream<UserProfile?>? profile,
-    List<EventParticipation> plans = const [],
-    List<SavedEvent> saved = const [],
+    List<Event> plans = const [],
+    List<Event> saved = const [],
     List<Payment> payments = const [],
     List<HostMembership> memberships = const [],
     bool settle = true,
@@ -111,12 +110,15 @@ void main() {
           watchUserProfileProvider.overrideWith(
             (ref) => profile ?? Stream.value(user),
           ),
-          watchEventParticipationsForUserProvider(
+          watchSignedUpEventCardsProvider(
             user.uid,
-          ).overrideWith((ref) => Stream.value(plans)),
-          watchSavedEventsForUserProvider(
+          ).overrideWith((ref) => Stream.value(guestEventCardsOf(plans))),
+          watchSavedEventCardsProvider(
             user.uid,
-          ).overrideWith((ref) => Stream.value(saved)),
+          ).overrideWith((ref) => Stream.value(guestEventCardsOf(saved))),
+          watchAttendedEventCardsProvider(
+            user.uid,
+          ).overrideWith((ref) => Stream.value(const [])),
           watchPaymentsForUserProvider(
             user.uid,
           ).overrideWith((ref) => Stream.value(payments)),
@@ -155,19 +157,23 @@ void main() {
   });
 
   testWidgets('each row says what is there', (tester) async {
+    DateTime inDays(int days) => DateTime.now().add(Duration(days: days));
     await pumpYou(
       tester,
+      // A plan that is over and one that was called off are not coming up.
       plans: [
-        buildEventParticipation(event: event, uid: user.uid),
-        buildEventParticipation(event: event, uid: user.uid),
+        buildEvent(id: 'next', startTime: inDays(2)),
+        buildEvent(id: 'later', startTime: inDays(9)),
+        buildEvent(id: 'over', startTime: inDays(-3)),
+        buildEvent(
+          id: 'off',
+          startTime: inDays(4),
+          status: EventLifecycleStatus.cancelled,
+        ),
       ],
       saved: [
-        SavedEvent(
-          id: 's1',
-          uid: user.uid,
-          eventId: event.id,
-          savedAt: DateTime(2026, 10, 2),
-        ),
+        buildEvent(id: 'saved', startTime: inDays(5)),
+        buildEvent(id: 'missed', startTime: inDays(-5)),
       ],
       payments: [
         payment('a', 99800, DateTime(2026, 10, 27), PaymentStatus.completed),
@@ -331,7 +337,9 @@ void main() {
       settle: false,
     );
 
-    expect(find.byType(YouSkeleton), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-plans')), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
+    expect(find.textContaining('Nothing booked').hitTestable(), findsNothing);
   });
 
   testWidgets('keeps the rows when the profile is not finished', (
@@ -339,7 +347,7 @@ void main() {
   ) async {
     await pumpYou(tester, profile: Stream<UserProfile?>.value(null));
 
-    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-row-payments')), findsOneWidget);
     expect(find.byKey(const ValueKey('you-settings')), findsOneWidget);
 
@@ -364,5 +372,16 @@ void main() {
       newest,
     );
     expect(youLastPayment(const []), isNull);
+  });
+
+  testWidgets('a refunded payment is not "No payments yet"', (tester) async {
+    await pumpYou(
+      tester,
+      payments: [
+        payment('a', 99800, DateTime(2026, 10, 27), PaymentStatus.refunded),
+      ],
+    );
+    expect(find.text('No payments yet'), findsNothing);
+    expect(find.textContaining('Last paid'), findsNothing);
   });
 }

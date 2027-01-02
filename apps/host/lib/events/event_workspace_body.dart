@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -42,7 +43,10 @@ class HostEventWorkspaceBody extends StatelessWidget {
     required this.onAction,
     required this.onRetry,
     this.cancelling = false,
+    this.deleting = false,
     this.unpublished = 0,
+    this.cancelError,
+    this.actionError,
   });
 
   final HostEventWorkspaceState state;
@@ -55,244 +59,230 @@ class HostEventWorkspaceBody extends StatelessWidget {
   /// The cancel command is on its way.
   final bool cancelling;
 
+  /// The event is being deleted, so it can't be cancelled.
+  final bool deleting;
+
   /// Changes waiting on this phone that guests do not see yet.
   final int unpublished;
+
+  /// Why the event was not canceled; it stands over the button.
+  final Object? cancelError;
+
+  /// Why something from the page's menu did not go through.
+  final Object? actionError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final event = state.event;
-    switch (state.status) {
-      case HostEventWorkspaceStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventWorkspaceStatus.missing:
-        return CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.eventUnavailable,
+    return CatchDataBody<HostEventWorkspaceState>(
+      data: switch (state.status) {
+        HostEventWorkspaceStatus.missing => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.noResults,
             title: l10n.hostEventsMissingTitle,
             message: l10n.hostEventsMissingBody,
           ),
-        );
-      case HostEventWorkspaceStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+        ),
+        HostEventWorkspaceStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsWorkspaceErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
+        ),
+        HostEventWorkspaceStatus.ready when state.event != null =>
+          CatchData.ready(state),
+        HostEventWorkspaceStatus.ready ||
+        HostEventWorkspaceStatus.loading => const CatchData.loading(),
+      },
+      sample: HostEventWorkspaceState.sample,
+      sectionsBuilder: (state) {
+        final event = state.event!;
+        final over = !event.endTime.isAfter(now);
+        final cancelled = event.status == EventLifecycleStatus.cancelled;
+        final canCancel = !over && !cancelled;
+        final door = state.doorNames;
+        final plan = _readyRowText(
+          read: state.plan,
+          title: state.planSet
+              ? l10n.hostEventsReadyPlanSet
+              : l10n.hostEventsReadyPlanMissing,
+          subtitle: state.planSet
+              ? l10n.hostEventsReadyPlanSteps(
+                  count: state.plan.value!,
+                  time: EventFormatters.time(event.localStartTime),
+                )
+              : l10n.hostEventsReadyPlanMissingBody,
+          loadingTitle: l10n.hostEventsLinkPlan,
+          loadingSubtitle: l10n.hostEventsStillLoading,
+          failedTitle: l10n.hostEventsLinkPlan,
+          l10n: l10n,
         );
-      case HostEventWorkspaceStatus.ready:
-        break;
-    }
-    if (event == null) {
-      return const CatchPageBody.screen(child: CatchLoadingIndicator());
-    }
-    final over = !event.endTime.isAfter(now);
-    final cancelled = event.status == EventLifecycleStatus.cancelled;
-    const done = CatchMarker(
-      variant: CatchMarkerVariant.check,
-      tone: CatchMarkerTone.success,
-    );
-    const todo = CatchMarker(variant: CatchMarkerVariant.ring);
-    final door = state.doorNames;
-    final plan = _readyRowText(
-      read: state.plan,
-      title: state.planSet
-          ? l10n.hostEventsReadyPlanSet
-          : l10n.hostEventsReadyPlanMissing,
-      subtitle: state.planSet
-          ? l10n.hostEventsReadyPlanSteps(
-              count: state.plan.value!,
-              time: EventFormatters.time(event.startTime),
-            )
-          : l10n.hostEventsReadyPlanMissingBody,
-      loadingTitle: l10n.hostEventsLinkPlan,
-      loadingSubtitle: l10n.hostEventsStillLoading,
-      failedTitle: l10n.hostEventsLinkPlan,
-      l10n: l10n,
-      onRetry: onRetry,
-    );
-    final team = _readyRowText(
-      read: state.door,
-      title: door.isNotEmpty
-          ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
-          : l10n.hostEventsReadyDoorNobody,
-      subtitle: door.isNotEmpty
-          ? l10n.hostEventsReadyDoorBody
-          : l10n.hostEventsReadyDoorNobodyBody,
-      loadingTitle: l10n.hostEventsReadyDoorChecking,
-      failedTitle: l10n.hostEventsTeam,
-      l10n: l10n,
-      onRetry: onRetry,
-    );
-    final ready = CatchSection(
-      title: l10n.hostEventsReadyTitle,
-      note: l10n.hostEventsReadyNote(
-        done: state.readyDone,
-        total: state.readyTotal,
-      ),
-      children: [
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-ready-plan'),
-          title: plan.title,
-          subtitle: plan.subtitle,
-          leading: plan.answered && state.planSet ? done : todo,
-          onTap: plan.retry == null
-              ? () => onAction(HostEventWorkspaceAction.plan)
-              : null,
-          end: plan.retry ?? const CatchRowEnd.opens(),
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-ready-door'),
-          title: team.title,
-          subtitle: team.subtitle,
-          leading: team.answered && door.isNotEmpty ? done : todo,
-          onTap: team.retry == null
-              ? () => onAction(HostEventWorkspaceAction.team)
-              : null,
-          end: team.retry ?? const CatchRowEnd.opens(),
-        ),
-        if (state.arrivalReady != null)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-event-ready-arrival'),
-            title: state.arrivalReady!
-                ? context.l10n.hostEventSettingsArrivalReady
-                : context.l10n.hostEventSettingsArrivalNotReady,
-            leading: state.arrivalReady! ? done : todo,
-            end: const CatchRowEnd.opens(),
-            onTap: () => onAction(HostEventWorkspaceAction.moments),
+        final team = _readyRowText(
+          read: state.door,
+          title: door.isNotEmpty
+              ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
+              : l10n.hostEventsReadyDoorNobody,
+          subtitle: door.isNotEmpty
+              ? l10n.hostEventsReadyDoorBody
+              : l10n.hostEventsReadyDoorNobodyBody,
+          loadingTitle: l10n.hostEventsReadyDoorChecking,
+          failedTitle: l10n.hostEventsTeam,
+          l10n: l10n,
+        );
+        final ready = CatchSection(
+          title: l10n.hostEventsReadyTitle,
+          note: l10n.hostEventsReadyNote(
+            done: state.readyDone,
+            total: state.readyTotal,
           ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-ready-practise'),
-          title: l10n.hostEventsReadyPractise,
-          subtitle: l10n.hostEventsReadyPractiseBody,
-          leading: todo,
-          onTap: null,
-          end: CatchRowEnd.action(
-            label: l10n.hostEventsReadyPractiseAction,
-            onPressed: () => onAction(HostEventWorkspaceAction.practise),
-          ),
-        ),
-      ],
-    );
-
-    final steps = state.plan.value;
-    final links = CatchSection(
-      children: [
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-link-plan'),
-          title: l10n.hostEventsLinkPlan,
-          subtitle: l10n.hostEventsLinkPlanBody,
-          end: CatchRowEnd.value(
-            steps == null || steps == 0
-                ? null
-                : l10n.hostEventsSteps(count: steps),
-          ),
-          onTap: () => onAction(HostEventWorkspaceAction.plan),
-        ),
-        if (event.setupRevision != null)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-event-link-publish'),
-            title: l10n.hostEventsLinkPublish,
-            subtitle: event.effectiveEventPolicy.usesInviteOnly
-                ? l10n.hostEventsPublishInvite
-                : event.listing == EventListing.link
-                ? context.l10n.hostEventSettingsLinkTitle
-                : l10n.hostEventsPublishEveryone,
-            end: const CatchRowEnd.opens(),
-            onTap: () => onAction(HostEventWorkspaceAction.publish),
-          ),
-        if (!cancelled)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-event-link-share'),
-            title: l10n.hostEventsLinkShare,
-            subtitle: event.effectiveEventPolicy.usesInviteOnly
-                ? l10n.hostEventsLinkShareInviteBody
-                : l10n.hostEventsLinkShareBody,
-            end: const CatchRowEnd.opens(),
-            onTap: () => onAction(HostEventWorkspaceAction.share),
-          ),
-        if (!cancelled)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-event-link-sources'),
-            title: l10n.hostEventsGuestSourcesTitle,
-            subtitle: l10n.hostEventsGuestSourcesBody,
-            end: const CatchRowEnd.opens(),
-            onTap: () => onAction(HostEventWorkspaceAction.sources),
-          ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-link-moments'),
-          title: context.l10n.hostMomentsManageEntryTitle,
-          subtitle: context.l10n.hostMomentsManageEntryBody,
-          end: const CatchRowEnd.opens(),
-          onTap: () => onAction(HostEventWorkspaceAction.moments),
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-link-close-out'),
-          title: l10n.hostEventsLinkCloseOut,
-          subtitle: l10n.hostEventsLinkCloseOutBody,
-          end: const CatchRowEnd.opens(),
-          onTap: () => onAction(HostEventWorkspaceAction.closeOut),
-        ),
-      ],
-    );
-
-    final sales = state.ticketSalesMinor;
-    final stats = CatchStack(
-      direction: CatchStackDirection.row,
-      equal: true,
-      children: [
-        CatchMetricTile.stat(
-          label: l10n.hostEventsBooked,
-          value: event.capacityLimit > 0
-              ? '${event.signedUpCount}/${event.capacityLimit}'
-              : '${event.signedUpCount}',
-          note: l10n.hostEventsOnWaitlist(count: event.waitlistCount),
-        ),
-        if (sales != null)
-          CatchMetricTile.stat(
-            label: l10n.hostEventsTicketSales,
-            value: formatMinorCurrency(
-              sales.round(),
-              currencyCode: event.currency,
+          children: [
+            HostEventReadyRow(
+              key: const ValueKey<String>('host-event-ready-plan'),
+              text: plan,
+              done: state.planSet,
+              onTap: () => onAction(HostEventWorkspaceAction.plan),
+              onRetry: onRetry,
             ),
-            note: state.ticketsSold == null
-                ? null
-                : context.l10n.hostEventSettingsTicketsSold(
-                    count: state.ticketsSold!,
-                  ),
-          ),
-      ],
-    );
+            HostEventReadyRow(
+              key: const ValueKey<String>('host-event-ready-door'),
+              text: team,
+              done: door.isNotEmpty,
+              onTap: () => onAction(HostEventWorkspaceAction.team),
+              onRetry: onRetry,
+            ),
+            if (state.arrivalReady case final arrival?)
+              CatchTaskRow(
+                key: const ValueKey<String>('host-event-ready-arrival'),
+                title: arrival
+                    ? l10n.hostEventSettingsArrivalReady
+                    : l10n.hostEventSettingsArrivalNotReady,
+                tone: arrival
+                    ? CatchIndexRowTone.success
+                    : CatchIndexRowTone.neutral,
+                onTap: () => onAction(HostEventWorkspaceAction.moments),
+              ),
+            CatchTaskRow.action(
+              key: const ValueKey<String>('host-event-ready-practise'),
+              title: l10n.hostEventsReadyPractise,
+              support: l10n.hostEventsReadyPractiseBody,
+              tone: CatchIndexRowTone.neutral,
+              action: CatchRowEndAction(
+                label: l10n.hostEventsReadyPractiseAction,
+                onPressed: () => onAction(HostEventWorkspaceAction.practise),
+              ),
+            ),
+          ],
+        );
 
-    final manage = CatchSection(
-      children: [
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-edit'),
-          title: l10n.hostEventsEdit,
-          subtitle: l10n.hostEventsEditBody,
-          end: const CatchRowEnd.opens(),
-          onTap: () => onAction(HostEventWorkspaceAction.edit),
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-team'),
-          title: l10n.hostEventsTeam,
-          subtitle: !state.door.hasData
-              ? null
-              : door.isEmpty
-              ? l10n.hostEventsTeamNobody
-              : l10n.hostEventsTeamDoor(names: door.map(_firstName).join(', ')),
-          end: const CatchRowEnd.opens(),
-          onTap: () => onAction(HostEventWorkspaceAction.team),
-        ),
-      ],
-    );
+        final steps = state.plan.value;
+        final links = CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-link-plan'),
+              title: l10n.hostEventsLinkPlan,
+              support: l10n.hostEventsLinkPlanBody,
+              value: steps == null || steps == 0
+                  ? null
+                  : l10n.hostEventsSteps(count: steps),
+              onTap: () => onAction(HostEventWorkspaceAction.plan),
+            ),
+            if (event.setupRevision != null)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-link-publish'),
+                title: l10n.hostEventsLinkPublish,
+                support: event.effectiveEventPolicy.usesInviteOnly
+                    ? l10n.hostEventsPublishInvite
+                    : event.listing == EventListing.link
+                    ? context.l10n.hostEventSettingsLinkTitle
+                    : l10n.hostEventsPublishEveryone,
+                onTap: () => onAction(HostEventWorkspaceAction.publish),
+              ),
+            if (!cancelled)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-link-share'),
+                title: l10n.hostEventsLinkShare,
+                support: event.effectiveEventPolicy.usesInviteOnly
+                    ? l10n.hostEventsLinkShareInviteBody
+                    : l10n.hostEventsLinkShareBody,
+                onTap: () => onAction(HostEventWorkspaceAction.share),
+              ),
+            if (!cancelled)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-link-sources'),
+                title: l10n.hostEventsGuestSourcesTitle,
+                support: l10n.hostEventsGuestSourcesBody,
+                onTap: () => onAction(HostEventWorkspaceAction.sources),
+              ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-link-moments'),
+              title: context.l10n.hostMomentsManageEntryTitle,
+              support: context.l10n.hostMomentsManageEntryBody,
+              onTap: () => onAction(HostEventWorkspaceAction.moments),
+            ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-link-close-out'),
+              title: l10n.hostEventsLinkCloseOut,
+              support: l10n.hostEventsLinkCloseOutBody,
+              onTap: () => onAction(HostEventWorkspaceAction.closeOut),
+            ),
+          ],
+        );
 
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+        final sales = state.ticketSalesMinor;
+        final stats = CatchStack(
+          direction: CatchStackDirection.row,
+          equal: true,
+          children: [
+            CatchMetricTile.stat(
+              label: l10n.hostEventsBooked,
+              value: event.capacityLimit > 0
+                  ? '${event.signedUpCount}/${event.capacityLimit}'
+                  : '${event.signedUpCount}',
+              note: l10n.hostEventsOnWaitlist(count: event.waitlistCount),
+            ),
+            if (sales != null)
+              CatchMetricTile.stat(
+                label: l10n.hostEventsTicketSales,
+                value: formatMinorCurrency(
+                  sales.round(),
+                  currencyCode: event.currency,
+                ),
+              ),
+          ],
+        );
+
+        final manage = CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-edit'),
+              title: l10n.hostEventsEdit,
+              support: l10n.hostEventsEditBody,
+              onTap: () => onAction(HostEventWorkspaceAction.edit),
+            ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-team'),
+              title: l10n.hostEventsTeam,
+              support: !state.door.hasData
+                  ? null
+                  : door.isEmpty
+                  ? l10n.hostEventsTeamNobody
+                  : l10n.hostEventsTeamDoor(
+                      names: door.map(_firstName).join(', '),
+                    ),
+              onTap: () => onAction(HostEventWorkspaceAction.team),
+            ),
+          ],
+        );
+
+        return [
+          // Without the button, a failed cancel is said where the rest is.
+          if (actionError ?? (canCancel ? null : cancelError) case final error?)
+            HostFailureBanner(
+              key: const ValueKey<String>('host-event-action-error'),
+              error: error,
+            ),
           HostEventPoster(event: event, now: now, newFaces: state.newFaces),
           if (unpublished > 0 && !over && !cancelled)
             CatchNotice.inline(
@@ -310,26 +300,82 @@ class HostEventWorkspaceBody extends StatelessWidget {
           links,
           stats,
           manage,
-          if (!over && !cancelled)
-            CatchButton(
-              label: l10n.hostEventsCancelEvent,
-              variant: CatchButtonVariant.danger,
-              fullWidth: true,
-              onPressed: cancelling
-                  ? null
-                  : () => onAction(HostEventWorkspaceAction.cancel),
+          if (canCancel)
+            CatchStack(
+              children: [
+                if (cancelError case final error?)
+                  HostFailureBanner(
+                    key: const ValueKey<String>('host-event-cancel-error'),
+                    error: error,
+                  ),
+                CatchButton(
+                  label: l10n.hostEventsCancelEvent,
+                  variant: CatchButtonVariant.danger,
+                  fullWidth: true,
+                  status: cancelling
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () {
+                    if (!deleting) onAction(HostEventWorkspaceAction.cancel);
+                  },
+                ),
+              ],
             ),
-        ],
-      ),
+        ];
+      },
     );
   }
+}
+
+/// What a ready row says over its own read.
+typedef HostEventReadyText = ({
+  String title,
+  String? support,
+  bool answered,
+  bool failed,
+});
+
+/// One thing to have ready for the event: done or not, a tap to see to it, and
+/// Try again when it could not be read.
+class HostEventReadyRow extends StatelessWidget {
+  const HostEventReadyRow({
+    super.key,
+    required this.text,
+    required this.done,
+    required this.onTap,
+    required this.onRetry,
+  });
+
+  final HostEventReadyText text;
+  final bool done;
+  final VoidCallback onTap;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => text.failed
+      ? CatchTaskRow.action(
+          title: text.title,
+          support: text.support,
+          tone: CatchIndexRowTone.neutral,
+          action: CatchRowEndAction(
+            label: context.l10n.hostEventsRetry,
+            onPressed: onRetry,
+          ),
+        )
+      : CatchTaskRow(
+          title: text.title,
+          support: text.support,
+          tone: text.answered && done
+              ? CatchIndexRowTone.success
+              : CatchIndexRowTone.neutral,
+          onTap: onTap,
+        );
 }
 
 /// What a ready-for-tonight row says over its own read: the answer once the
 /// read has one, a loading line before, and a failure with Try again after
 /// it failed, so a read that has not answered never states an answer.
-({String title, String? subtitle, bool answered, CatchRowEnd? retry})
-_readyRowText<T>({
+HostEventReadyText _readyRowText<T>({
   required CatchAsyncState<T> read,
   required String title,
   required String subtitle,
@@ -337,29 +383,21 @@ _readyRowText<T>({
   String? loadingSubtitle,
   required String failedTitle,
   required AppLocalizations l10n,
-  required VoidCallback onRetry,
-}) {
-  if (read.hasData) {
-    return (title: title, subtitle: subtitle, answered: true, retry: null);
-  }
-  if (read.hasError) {
-    return (
-      title: failedTitle,
-      subtitle: l10n.hostEventsErrorBody,
-      answered: false,
-      retry: CatchRowEnd.action(
-        label: l10n.hostEventsRetry,
-        onPressed: onRetry,
-      ),
-    );
-  }
-  return (
-    title: loadingTitle,
-    subtitle: loadingSubtitle,
-    answered: false,
-    retry: null,
-  );
-}
+}) => read.hasData
+    ? (title: title, support: subtitle, answered: true, failed: false)
+    : read.hasError
+    ? (
+        title: failedTitle,
+        support: l10n.hostEventsErrorBody,
+        answered: false,
+        failed: true,
+      )
+    : (
+        title: loadingTitle,
+        support: loadingSubtitle,
+        answered: false,
+        failed: false,
+      );
 
 String _firstName(String name) {
   final word = name.trim().split(RegExp(r'\s+')).first;

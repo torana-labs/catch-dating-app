@@ -18,7 +18,7 @@
   "absorbs": [
     "CatchBarIndicator"
   ],
-  "summary": "Progress, caps and steps on a rounded track.",
+  "summary": "Progress, steps and shares on a rounded track.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -67,12 +67,11 @@
         "tsType": "CatchMeterVariant",
         "values": [
           "progress",
-          "cap",
           "segments",
           "stack"
         ],
         "default": "progress",
-        "notes": "The system's kind."
+        "notes": "The system's kind. Apps only: stack."
       },
       {
         "name": "size",
@@ -81,12 +80,11 @@
         "dartType": "CatchMeterSize",
         "tsType": "CatchMeterSize",
         "values": [
-          "sm",
           "md",
           "lg"
         ],
         "default": "md",
-        "notes": "The system's thickness: 4, 6 or 8."
+        "notes": "The system's thickness: 6 or 8. Web only: 4."
       },
       {
         "name": "color",
@@ -97,26 +95,10 @@
         "values": [
           "ink",
           "format",
-          "success",
-          "warning",
-          "danger"
+          "warning"
         ],
         "default": "ink",
-        "notes": "The system's fill."
-      },
-      {
-        "name": "format",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchFormat?",
-        "tsType": "CatchFormat",
-        "values": [
-          "run",
-          "dinner",
-          "games",
-          "courts",
-          "nightsOut"
-        ]
+        "notes": "The system's fill. Web only: success and danger."
       },
       {
         "name": "showLabel",
@@ -127,24 +109,17 @@
         "default": false
       },
       {
-        "name": "limit",
-        "type": "number",
-        "required": false,
-        "dartType": "num?",
-        "tsType": "number"
-      },
-      {
         "name": "parts",
         "type": "list",
         "required": false,
         "dartType": "List<CatchMeterPart>",
         "tsType": "readonly CatchMeterPart[]",
-        "default": "const []"
+        "default": "const []",
+        "notes": "A share is ink, muted, courts or games. Apps only: no web page sets it."
       }
     ],
     "states": [
       "progress",
-      "cap",
       "segments",
       "stack",
       "on-colour",
@@ -152,7 +127,6 @@
     ],
     "slots": [],
     "tokens": [
-      "stroke.meterSm",
       "stroke.meterMd",
       "stroke.meterLg",
       "theme.light.color.track",
@@ -189,7 +163,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMeter is the system Meter. The track follows the ground: the nested block in a tile, translucent white in a format colour, where the fill turns ink. A stack meter takes CatchMeterPart shares and draws a legend with whole percentages. Absorbs CatchBarIndicator's single bar when its callers move; catch.distance_ring stays T3."
+      "CatchMeter is the system Meter. The track follows the ground: the nested block in a tile, translucent white in a format colour, where the fill turns ink. A stack meter takes CatchMeterPart shares and draws a legend with whole percentages. On the web it is the only single bar; catch.distance_ring stays T3."
     ]
   },
   "governance": {
@@ -215,17 +189,23 @@
       "exportName": "Contract",
       "states": [
         "progress",
-        "cap",
         "segments",
-        "stack",
         "thickness",
         "fills",
         "on-tile",
         "on-colour",
         "labelled"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "stack"
+          ],
+          "reason": "No web page shows shares of a whole."
+        }
       ]
     },
-    "notes": "React lands first under the record's name; the Dart port takes CatchMeter. Progress, cap, segments and stack, 4/6/8 thick; the track follows the ground (nested on a tile, white at the on-colour opacity on a format colour, where the fill turns ink). Absorbs CatchBarIndicator's single bar when its callers move."
+    "notes": "React lands first under the record's name; the Dart port takes CatchMeter. Progress and segments, 4/6/8 thick; the track follows the ground (nested on a tile, white at the on-colour opacity on a format colour, where the fill turns ink)."
   },
   "dart": {
     "symbol": "CatchMeter",
@@ -242,7 +222,7 @@
       "catch.mini_bar_chart",
       "catch.distance_ring"
     ],
-    "reason": "A known value against a maximum, a limit, equal steps or shares of a whole, on one track. CatchBarIndicator compares values across bars; the distance ring is a radial T3 measure."
+    "reason": "A known value against a maximum, equal steps or shares of a whole, on one track. CatchBarIndicator compares values across bars; the distance ring is a radial T3 measure."
   },
   "system": {
     "name": "Meter",

@@ -5,7 +5,6 @@ import 'package:catch_host_app/insights/widgets/host_photos_ready_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -50,7 +49,8 @@ class _HostEventReportPhotosSectionState
             ),
           HostPhotosReadyRow(
             notice: notice,
-            onTell: tell.isPending ? null : () => unawaited(_tell()),
+            telling: tell.isPending,
+            onTell: () => unawaited(_tell()),
           ),
         ],
       ],
@@ -62,7 +62,6 @@ class _HostEventReportPhotosSectionState
     final confirmed = await showCatchConfirmDialog(
       context: context,
       title: l10n.hostPhotosReadyConfirmTitle,
-      copy: catchDialogCopy(l10n),
       message: l10n.hostPhotosReadyConfirmBody,
       confirmLabel: l10n.hostPhotosReadySend,
       cancelLabel: l10n.hostPhotosReadyCancel,

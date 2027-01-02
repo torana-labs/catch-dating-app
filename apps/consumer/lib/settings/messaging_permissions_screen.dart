@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/settings/messaging_permissions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,26 +18,34 @@ class MessagingPermissionsScreen extends ConsumerWidget {
         title: context.l10n.messagingPermissionsTitle,
         back: const CatchTopBarBack(),
       ),
-      body: CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        child: CatchAsyncBoundary<MessagingPermissionsState>(
-          value: ref.watch(messagingPermissionsControllerProvider),
-          retainDataOn: const {},
-          onRetry: () => ref.invalidate(messagingPermissionsControllerProvider),
-          builder: (context, state) => MessagingPermissionsPageBody(
-            state: state,
-            onRefresh: () =>
-                ref.invalidate(messagingPermissionsControllerProvider),
-            onLoadMore: () => ref
-                .read(messagingPermissionsControllerProvider.notifier)
-                .loadMore(),
-            onWithdraw: (permission) => ref
-                .read(messagingPermissionsControllerProvider.notifier)
-                .withdraw(state.uid, permission),
-            onWithdrawPurpose: (permission, purpose) => ref
-                .read(messagingPermissionsControllerProvider.notifier)
-                .withdraw(state.uid, permission, purpose: purpose),
-          ),
+      body: CatchAsyncBoundary<MessagingPermissionsState>(
+        value: ref.watch(messagingPermissionsControllerProvider),
+        retainDataOn: const {},
+        onRetry: () => ref.invalidate(messagingPermissionsControllerProvider),
+        loadingBuilder: (_) =>
+            const MessagingPermissionsPageBody(data: CatchData.loading()),
+        errorBuilder: (context, error, _, onRetry) =>
+            MessagingPermissionsPageBody(
+              data: catchDataFailed(
+                context,
+                error,
+                failed: context.l10n.messagingPermissionsFailed,
+                onRetry: onRetry,
+              ),
+            ),
+        builder: (context, state) => MessagingPermissionsPageBody(
+          data: CatchData.ready(state),
+          onRefresh: () =>
+              ref.invalidate(messagingPermissionsControllerProvider),
+          onLoadMore: () => ref
+              .read(messagingPermissionsControllerProvider.notifier)
+              .loadMore(),
+          onWithdraw: (permission) => ref
+              .read(messagingPermissionsControllerProvider.notifier)
+              .withdraw(state.uid, permission),
+          onWithdrawPurpose: (permission, purpose) => ref
+              .read(messagingPermissionsControllerProvider.notifier)
+              .withdraw(state.uid, permission, purpose: purpose),
         ),
       ),
     ),
@@ -47,135 +55,147 @@ class MessagingPermissionsScreen extends ConsumerWidget {
 class MessagingPermissionsPageBody extends StatelessWidget {
   const MessagingPermissionsPageBody({
     super.key,
-    required this.state,
-    required this.onWithdraw,
+    required this.data,
+    this.onWithdraw,
     this.onWithdrawPurpose,
-    required this.onRefresh,
-    required this.onLoadMore,
+    this.onRefresh,
+    this.onLoadMore,
   });
-  final MessagingPermissionsState state;
-  final ValueChanged<MessagingPermission> onWithdraw;
+  final CatchData<MessagingPermissionsState> data;
+  final ValueChanged<MessagingPermission>? onWithdraw;
   final void Function(MessagingPermission, MessagingPermissionPurpose)?
   onWithdrawPurpose;
-  final VoidCallback onRefresh;
-  final VoidCallback onLoadMore;
+  final VoidCallback? onRefresh;
+  final VoidCallback? onLoadMore;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CatchText(l10n.messagingPermissionsDescription),
-        gapH24,
-        CatchSectionList(
-          emptyStateOmitted: true,
-          children: [
-            for (final permission in [
-              state.page.catchPermission,
-              ...state.page.organizers,
-            ])
-              CatchSection(
-                footer:
-                    permission.effectiveStatus ==
-                        MessagingPermissionStatus.optedOut
+    return CatchDataBody<MessagingPermissionsState>(
+      data: data,
+      sample: MessagingPermissionsState.sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (state) {
+        final error = state.error;
+        final failure = error == null
+            ? null
+            : CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                title: state.failedKey == null
                     ? null
-                    : CatchButton(
-                        key: ValueKey('withdraw-${permission.key}'),
-                        label: l10n.messagingPermissionsStop,
-                        variant: CatchButtonVariant.secondary,
-                        fullWidth: true,
-                        status: state.pendingKey == permission.key
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        onPressed: state.busy
-                            ? null
-                            : () => onWithdraw(permission),
-                      ),
-                children: [
-                  CatchField.content(
-                    copy: catchFieldCopy(l10n),
-                    key: ValueKey(permission.key),
-                    title: permission.organizerId == null
-                        ? l10n.messagingPermissionsCatch
-                        : permission.organizerName ??
-                              l10n.formProfilesOrganizerFallback,
-                    body: [
-                      switch (permission.effectiveStatus) {
-                        MessagingPermissionStatus.optedIn =>
-                          l10n.messagingPermissionsOn,
-                        MessagingPermissionStatus.optedOut =>
-                          l10n.messagingPermissionsOff,
-                        MessagingPermissionStatus.unknown =>
-                          l10n.messagingPermissionsUnknown,
-                      },
+                    : l10n.messagingPermissionsStopFailed,
+                body: appErrorMessage(error, l10n: l10n),
+                actions: [
+                  CatchNoticeAction(
+                    label: l10n.messagingPermissionsRefresh,
+                    onPressed: onRefresh,
+                  ),
+                ],
+              );
+        return [
+          CatchText(l10n.messagingPermissionsDescription),
+          for (final permission in [
+            state.page.catchPermission,
+            ...state.page.organizers,
+          ])
+            CatchSection(
+              children: [
+                if (state.failedKey == permission.key) ?failure,
+                CatchFactRow(
+                  key: ValueKey(permission.key),
+                  label: permission.organizerId == null
+                      ? l10n.messagingPermissionsCatch
+                      : permission.organizerName ??
+                            l10n.formProfilesOrganizerFallback,
+                  value: [
+                    _statusText(l10n, permission.effectiveStatus),
+                    // Its kinds of message follow with their own names.
+                    if (permission.purposes.isEmpty)
                       permission.organizerId == null
                           ? l10n.messagingPermissionsCatchHelp
                           : l10n.messagingPermissionsOrganizerHelp,
-                    ].join('\n'),
-                    titleMaxLines: 3,
-                    bodyMaxLines: 10,
-                  ),
-                  for (final purpose in MessagingPermissionPurpose.values)
-                    if (permission.purposes[purpose] case final decision?) ...[
-                      CatchField.content(
-                        copy: catchFieldCopy(l10n),
-                        key: ValueKey('${permission.key}-${purpose.name}'),
-                        title: switch (purpose) {
-                          MessagingPermissionPurpose.eventOperations =>
-                            l10n.messagingPermissionsOperations,
-                          MessagingPermissionPurpose.marketing =>
-                            permission.organizerId == null
-                                ? l10n.messagingPermissionsCatchMarketing
-                                : l10n.messagingPermissionsOrganizerMarketing,
-                        },
-                        body: switch (decision.status) {
-                          MessagingPermissionStatus.optedIn =>
-                            l10n.messagingPermissionsOn,
-                          MessagingPermissionStatus.optedOut =>
-                            l10n.messagingPermissionsOff,
-                          MessagingPermissionStatus.unknown =>
-                            l10n.messagingPermissionsUnknown,
-                        },
-                      ),
-                      if (decision.status ==
-                              MessagingPermissionStatus.optedIn &&
-                          onWithdrawPurpose != null)
-                        CatchField.action(
-                          copy: catchFieldCopy(l10n),
-                          key: ValueKey(
-                            'withdraw-${permission.key}-${purpose.name}',
-                          ),
-                          title: l10n.messagingPermissionsStopPurpose,
-                          onTap: state.busy
-                              ? null
-                              : () => onWithdrawPurpose!(permission, purpose),
+                  ].join('\n'),
+                  action:
+                      permission.effectiveStatus ==
+                          MessagingPermissionStatus.optedOut
+                      ? null
+                      : CatchRowEndAction(
+                          key: ValueKey('withdraw-${permission.key}'),
+                          label: permission.purposes.isEmpty
+                              ? l10n.messagingPermissionsStopShort
+                              : l10n.messagingPermissionsStopAll,
+                          semanticLabel: l10n.messagingPermissionsStop,
+                          busy: state.pendingKey == permission.key,
+                          onPressed: () {
+                            if (!state.busy) onWithdraw?.call(permission);
+                          },
                         ),
-                    ],
-                ],
-              ),
-          ],
-        ),
-        if (state.error case final error?) ...[
-          gapH24,
-          CatchLocalizedErrorState(
-            error,
-            mode: CatchErrorStateMode.compact,
-            onRetry: state.busy ? null : onRefresh,
-            retryLabel: l10n.messagingPermissionsRefresh,
-          ),
-        ],
-        if (state.page.nextCursor != null) ...[
-          gapH24,
-          CatchButton(
-            label: l10n.formProfilesLoadMore,
-            variant: CatchButtonVariant.secondary,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: state.busy ? null : onLoadMore,
-          ),
-        ],
-      ],
+                ),
+                for (final purpose in MessagingPermissionPurpose.values)
+                  if (permission.purposes[purpose] case final decision?) ...[
+                    if (state.failedKey ==
+                        MessagingPermissionsState.keyFor(permission, purpose))
+                      ?failure,
+                    CatchFactRow(
+                      key: ValueKey('${permission.key}-${purpose.name}'),
+                      label: switch (purpose) {
+                        MessagingPermissionPurpose.eventOperations =>
+                          l10n.messagingPermissionsOperations,
+                        MessagingPermissionPurpose.marketing =>
+                          permission.organizerId == null
+                              ? l10n.messagingPermissionsCatchMarketing
+                              : l10n.messagingPermissionsOrganizerMarketing,
+                      },
+                      value: _statusText(l10n, decision.status),
+                      action:
+                          decision.status !=
+                                  MessagingPermissionStatus.optedIn ||
+                              onWithdrawPurpose == null
+                          ? null
+                          : CatchRowEndAction(
+                              key: ValueKey(
+                                'withdraw-${permission.key}-${purpose.name}',
+                              ),
+                              label: l10n.messagingPermissionsStopShort,
+                              semanticLabel:
+                                  l10n.messagingPermissionsStopPurpose,
+                              busy:
+                                  state.pendingKey ==
+                                  MessagingPermissionsState.keyFor(
+                                    permission,
+                                    purpose,
+                                  ),
+                              onPressed: () {
+                                if (state.busy) return;
+                                onWithdrawPurpose!(permission, purpose);
+                              },
+                            ),
+                    ),
+                  ],
+              ],
+            ),
+          if (state.failedKey == null) ?failure,
+          if (state.page.nextCursor != null)
+            CatchButton(
+              label: l10n.messagingPermissionsMore,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              status: state.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: () {
+                if (!state.busy) onLoadMore?.call();
+              },
+            ),
+        ];
+      },
     );
   }
 }
+
+String _statusText(AppLocalizations l10n, MessagingPermissionStatus status) =>
+    switch (status) {
+      MessagingPermissionStatus.optedIn => l10n.messagingPermissionsOn,
+      MessagingPermissionStatus.optedOut => l10n.messagingPermissionsOff,
+      MessagingPermissionStatus.unknown => l10n.messagingPermissionsUnknown,
+    };

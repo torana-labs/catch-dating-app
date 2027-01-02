@@ -58,8 +58,8 @@ describe("the sample wedding page", {timeout: 30_000}, () => {
     expect(screen.getAllByText(String(haldi.coming))[0]).toBeTruthy();
     tab(copy.roles.guest.label);
     tab("Their reply");
-    const neel = screen.getAllByRole("radiogroup", {name: "Neel Kapoor"})[1];
-    fireEvent.click(within(neel).getByRole("radio", {name: "Coming"}));
+    const neel = screen.getAllByRole("group", {name: "Neel Kapoor"})[1];
+    fireEvent.click(within(neel).getByRole("button", {name: "Coming"}));
     press("Send our reply");
     expect(screen.getByText(copy.replySaved)).toBeTruthy();
     tab(copy.roles.family.label);
@@ -80,7 +80,7 @@ describe("the sample wedding page", {timeout: 30_000}, () => {
     press(copy.moments[1].next);
     expect(screen.getByText(/RJ 27 TB 9012/u)).toBeTruthy();
     tab(copy.roles.driver.label);
-    expect(screen.getByText(/Trip T-042/u)).toBeTruthy();
+    expect(screen.getByText(/RJ 27 TB 9012/u)).toBeTruthy();
     press(copy.moments[2].next);
     press(copy.startAgain);
     expect(screen.getByRole("heading", {name: copy.moments[0].title})).toBeTruthy();

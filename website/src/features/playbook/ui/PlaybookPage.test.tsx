@@ -325,8 +325,7 @@ describe("playbook page", () => {
     localStorage.clear();
     const safety = (await loadPlaybookPage(resolvePlaybookPage("/safety/")!))!;
     render(<PlaybookPage captures={{}} page={safety} />);
-    expect(document.getElementById("top")!.dataset.layout).toBe("split");
-    expect(screen.getByRole("img", {name: /shared table/u})).toBeTruthy();
+    expect(within(document.getElementById("top")!).getByRole("img", {name: /shared table/u})).toBeTruthy();
     expect(screen.getByRole("link", {name: "112"}).getAttribute("href")).toBe("tel:112");
     act(() => rememberCityChoice("indore", "picked"));
     expect(screen.getByRole("link", {name: /New to Indore/u}).getAttribute("href")).toBe("/new-to-indore/");

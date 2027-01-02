@@ -18,6 +18,22 @@ class HostOrganizerJourneySection extends StatelessWidget {
     this.titled = true,
   });
 
+  /// The first steps, for the outlines while they load.
+  static final sample = OrganizerJourney(
+    organizerId: '',
+    organizerName: CatchSkeleton.sampleRecordTitle,
+    waitingClaim: false,
+    steps: [
+      for (final kind in const [
+        OrganizerJourneyStepKind.listed,
+        OrganizerJourneyStepKind.claimed,
+        OrganizerJourneyStepKind.firstEvent,
+      ])
+        OrganizerJourneyStep(kind: kind, at: DateTime(2026), detail: null),
+    ],
+    next: null,
+  );
+
   final OrganizerJourney journey;
 
   /// Off on a screen whose bar already says it.
@@ -35,26 +51,17 @@ class HostOrganizerJourneySection extends StatelessWidget {
           )
         : -1;
     final next = journey.next;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
       children: [
-        if (journey.waitingClaim) ...[
+        if (journey.waitingClaim)
           CatchNotice.inline(
             title: l10n.hostJourneyWaitingTitle,
             body: l10n.hostJourneyWaitingBody,
           ),
-          const SizedBox(height: CatchSpacing.s4),
-        ],
         CatchSection(
           title: titled ? l10n.hostJourneyTitle : null,
           children: [
             CatchTimelineList(
-              copy: CatchTimelineListCopy(
-                done: l10n.hostRequestsStepDone,
-                current: l10n.hostRequestsStepNow,
-                next: l10n.hostRequestsStepNext,
-              ),
               steps: [
                 for (final (index, step) in steps.indexed)
                   CatchSectionStep(
@@ -104,7 +111,7 @@ class HostOrganizerJourneySection extends StatelessWidget {
                         l10n.hostJourneyRunPageBody,
                       OrganizerJourneyNext.firstEvent => null,
                     },
-                    meta: l10n.hostRequestsStepNext,
+                    meta: l10n.sharedStatusNext,
                     status: CatchSectionStepStatus.next,
                   ),
               ],

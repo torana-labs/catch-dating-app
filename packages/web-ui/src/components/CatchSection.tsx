@@ -1,4 +1,4 @@
-import {Children, type CSSProperties, type ReactNode} from "react";
+import {Children, type ReactNode} from "react";
 import {CatchGroundScope} from "./CatchGroundScope";
 import styles from "./CatchSection.module.css";
 
@@ -45,15 +45,13 @@ export interface CatchSectionProps {
   /** Shown instead of children when there are none. */
   empty?: ReactNode;
   footer?: ReactNode;
-  /** One list flowing down into 2 or 3 columns; columns separate the rows, so they draw no lines. */
-  columns?: 2 | 3;
   children?: ReactNode;
 }
 
 /**
  * Flutter's CatchSection on the web: a titled group of rows that owns the lines between them. A
  * list you pick from (one row selected, rule 12) drops its lines; a timeline joins the rows'
- * markers; a long list can flow into columns, which fold back to one on phones.
+ * markers.
  */
 export function CatchSection({
   title,
@@ -67,7 +65,6 @@ export function CatchSection({
   timeline,
   empty,
   footer,
-  columns,
   children,
 }: CatchSectionProps) {
   const steps = Array.isArray(timeline) ? (timeline as readonly CatchSectionStep[]) : undefined;
@@ -84,7 +81,6 @@ export function CatchSection({
       {step.meta ? <span className={styles.stepMeta}>{step.meta}</span> : null}
     </div>
   )) : Children.toArray(children);
-  const perColumn = columns ? Math.ceil(rows.length / columns) : undefined;
   const actionNode = action ? (
     action.href
       ? <a className={styles.action} href={action.href} onClick={action.onPressed}>{action.label}</a>
@@ -108,11 +104,9 @@ export function CatchSection({
       ) : null}
       <div
         className={styles.list}
-        data-columns={columns}
-        data-dividers={columns && dividers !== "spaced" ? "none" : dividers}
+        data-dividers={dividers}
         data-timeline={steps ? "" : timeline ? "rows" : undefined}
         role={steps ? "list" : undefined}
-        style={perColumn ? ({"--catch-section-rows": perColumn} as CSSProperties) : undefined}
       >
         <CatchGroundScope ground={container === "tile" ? "tile" : undefined}>{rows.length > 0 ? rows : empty}</CatchGroundScope>
       </div>

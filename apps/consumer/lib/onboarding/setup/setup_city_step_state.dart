@@ -27,7 +27,7 @@ class SetupCityState {
     required this.ticketReminders,
     required this.followedOrganizerUpdates,
     required this.isSaving,
-    required this.saveErrorMessage,
+    required this.saveError,
   });
 
   /// Lists [liveCities] (the configured list a profile can pick) before the
@@ -39,7 +39,7 @@ class SetupCityState {
     required bool ticketReminders,
     required bool followedOrganizerUpdates,
     required bool isSaving,
-    required String? saveErrorMessage,
+    required Object? saveError,
   }) {
     final live = [
       for (final city in liveCities)
@@ -71,7 +71,7 @@ class SetupCityState {
       ticketReminders: ticketReminders,
       followedOrganizerUpdates: followedOrganizerUpdates,
       isSaving: isSaving,
-      saveErrorMessage: saveErrorMessage,
+      saveError: saveError,
     );
   }
 
@@ -83,7 +83,7 @@ class SetupCityState {
   final bool ticketReminders;
   final bool followedOrganizerUpdates;
   final bool isSaving;
-  final String? saveErrorMessage;
+  final Object? saveError;
 
   /// The cities with events today, then the ones still to come.
   List<SetupCityOption> get open =>

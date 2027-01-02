@@ -22,11 +22,15 @@ HostSale _sale({
   int amountMinor = 120000,
   int refundedMinor = 0,
   HostSaleStatus status = HostSaleStatus.paid,
+  String currency = 'INR',
+  HostSalePurpose purpose = HostSalePurpose.publicEvent,
+  int refundPendingMinor = 0,
 }) => HostSale(
+  refundPendingMinor: refundPendingMinor,
   paymentId: id,
-  purpose: HostSalePurpose.publicEvent,
+  purpose: purpose,
   capturedAt: DateTime(2026, 12, 3, 18, 30),
-  currency: 'INR',
+  currency: currency,
   amountMinor: amountMinor,
   refundedMinor: refundedMinor,
   providerFeeMinor: 2832,
@@ -54,7 +58,9 @@ HostSalesState _state({
   HostSalesPage? page,
   HostSalesMonth month = _december,
   List<HostMembershipSales>? memberships,
+  List<HostSalesSummary> otherSales = const [],
 }) => HostSalesState(
+  otherSales: otherSales,
   memberships: memberships,
   currencyCode: 'INR',
   month: month,
@@ -123,10 +129,10 @@ void main() {
     expect(find.byKey(const ValueKey('host-sales-chart')), findsOneWidget);
     expect(find.text('Asha Verma'), findsOneWidget);
     expect(find.text('Guest'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
+    expect(find.textContaining('3 Dec, 6:30 PM'), findsNWidgets(2));
+    expect(find.textContaining('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
     expect(find.text('Razorpay fees'), findsOneWidget);
-    expect(find.text('₹3K'), findsOneWidget);
+    expect(find.text('₹3,000'), findsWidgets);
     expect(find.textContaining(Brand.name), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('host-sales-previous')));
@@ -398,12 +404,12 @@ void main() {
       expect(find.text('₹1,500'), findsOneWidget);
       expect(find.text(r'$49.99'), findsOneWidget);
       expect(find.text('₹200'), findsOneWidget);
-      expect(find.text('Asha Verma · Long Table Supper'), findsOneWidget);
-      expect(find.text('Offer'), findsOneWidget);
-      expect(find.text('Form fee'), findsOneWidget);
-      expect(find.text('Due for 3 days'), findsOneWidget);
-      expect(find.text('Due for 1 day'), findsOneWidget);
-      expect(find.text('Due today'), findsOneWidget);
+      expect(
+        find.text('Asha Verma · Long Table Supper · Due for 3 days'),
+        findsOneWidget,
+      );
+      expect(find.text('Offer · Due for 1 day'), findsOneWidget);
+      expect(find.text('Form fee · Due today'), findsOneWidget);
       expect(
         find.text(
           'Your payment service can’t send these for you. Refund each guest '
@@ -421,7 +427,10 @@ void main() {
     testWidgets('a host who sees sales reads the rows and who makes them, '
         'with nothing to press', (tester) async {
       await pumpRefunds(tester, refunds: [ticket], isOwner: false);
-      expect(find.text('Asha Verma · Long Table Supper'), findsOneWidget);
+      expect(
+        find.textContaining('Asha Verma · Long Table Supper'),
+        findsOneWidget,
+      );
       expect(
         find.text('Mira Shah makes these, then marks each one done.'),
         findsOneWidget,
@@ -497,7 +506,6 @@ void main() {
       tester,
       HostSaleScreen(
         sale: _sale(refundedMinor: 20000, status: HostSaleStatus.partRefunded),
-        currencyCode: 'INR',
       ),
     );
     expect(find.text('Asha Verma'), findsOneWidget);
@@ -508,5 +516,66 @@ void main() {
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
+  });
+
+  testWidgets('sales in a second currency have their own lines and net', (
+    tester,
+  ) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSalesBody(
+        state: _state(
+          page: const HostSalesPage(sales: [], hasMore: false),
+          otherSales: const [
+            HostSalesSummary(
+              month: _december,
+              currency: 'USD',
+              paymentCount: 1,
+              placeCount: 1,
+              amountMinor: 4000,
+              refundedMinor: 0,
+              providerFeeMinor: 100,
+            ),
+          ],
+        ),
+        onAction: (_) {},
+        onOpenSale: (_) {},
+      ),
+    );
+    expect(find.text('₹3,000'), findsWidgets);
+    final other = find.byKey(const ValueKey('host-sales-breakdown-USD'));
+    for (final text in [r'$40', r'−$1', r'$39']) {
+      expect(
+        find.descendant(of: other, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+  });
+
+  testWidgets('a refund still owed to the guest says so', (tester) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSaleScreen(sale: _sale(refundPendingMinor: 120000)),
+    );
+    expect(find.text('Refund pending'), findsOneWidget);
+  });
+
+  testWidgets('a form fee is not a ticket', (tester) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSaleScreen(sale: _sale(purpose: HostSalePurpose.form)),
+    );
+    expect(find.text('Quiz night'), findsOneWidget);
+    expect(find.textContaining('ticket'), findsNothing);
+  });
+
+  testWidgets('a sale keeps the currency it was paid in', (tester) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSaleScreen(sale: _sale(currency: 'NPR')),
+    );
+    expect(find.textContaining('₹'), findsNothing);
+    expect(find.textContaining('1,200'), findsOneWidget);
   });
 }

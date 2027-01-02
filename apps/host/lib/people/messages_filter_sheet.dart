@@ -68,7 +68,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
                 (
                   HostInboxScope.event(event.id),
                   event.title,
-                  '${event.shortDateLabel} · ${event.compactTimeRangeLabel}',
+                  '${event.shortDateLabel} · ${event.timeRangeLabel}',
                 ),
               for (final program in state.scopes.programs)
                 (
@@ -101,7 +101,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
       title: l10n.hostMessagesFilter,
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-messages-filter-done'),
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: onDone,
       ),
     );

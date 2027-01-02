@@ -169,8 +169,7 @@ function StartStep({controller, form, tool, placement}: {controller: TryItToolCo
       </CatchForm>
       {tool === "kit" && state.remembered ? (
         <CatchStack align="start">
-          <CatchButton label={fill(copy.tools.kit.useDraft, {name: state.remembered.name})} onPressed={state.busy ? null : () => void flow.useRemembered()}
-            size="sm" variant="quiet" />
+          <CatchButton label={fill(copy.tools.kit.useDraft, {name: state.remembered.name})} onPressed={state.busy ? null : () => void flow.useRemembered()} variant="quiet" />
         </CatchStack>
       ) : null}
       {(tool === "organizer" || tool === "form") && placement === "split" ? <CatchText as="p" tone="secondary" variant="body-small">{copy.tools[tool].chip}</CatchText> : null}

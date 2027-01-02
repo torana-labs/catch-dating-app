@@ -2,10 +2,11 @@
   "id": "catch.index_row.link",
   "symbol": "CatchLinkRow",
   "file": "packages/catch_ui/lib/src/components/catch_link_row.dart",
-  "summary": "A row that opens something: an optional icon, a title and support, then an optional value and a chevron.",
+  "summary": "A row that opens something: an optional icon, a title with at most one badge, and support, then an optional value and a chevron.",
   "states": [
     "default",
     "value",
+    "badge",
     "busy",
     "destructive",
     "unavailable"

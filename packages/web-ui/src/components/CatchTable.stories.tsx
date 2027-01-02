@@ -1,5 +1,4 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {useState} from "react";
 import {CatchRoot} from "./CatchRoot";
 import {CatchTable, type CatchTableColumn} from "./CatchTable";
 import {CatchViewport} from "./CatchViewport";
@@ -35,20 +34,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function Queue({size}: {size: "compact" | "expanded"}) {
-  const [checked, setChecked] = useState<string[]>(["brindle"]);
   return (
     <section aria-label={`Queue, ${size}`} style={{border: "var(--catch-stroke-hairline) solid var(--catch-theme-line2)", height: 320, width: size === "compact" ? 390 : 900}}>
       <CatchViewport fill="parent" register="quiet" sizeClass={size}>
         <CatchTable
-          bulk={[{label: "Assign", onPressed: () => undefined}, {label: "Approve", onPressed: () => undefined, variant: "primary"}]}
-          checked={checked}
           columns={columns}
           density="compact"
           label={`Inbox, ${size}`}
-          onChecked={setChecked}
           onRowPressed={() => undefined}
           rows={rows}
-          selectable
           selectedKey="moonmoth"
         />
       </CatchViewport>
@@ -76,7 +70,7 @@ function Cities() {
   );
 }
 
-/** catch.table on the web: title, badge, marker and number cells, selection with the bulk bar, the selected row, sort and compact density; folded into rows on a phone. */
+/** catch.table on the web: title, badge, marker and number cells, the selected row, sort and compact density; folded into rows on a phone. */
 export const Contract: Story = {
   render: () => (
     <div style={{display: "grid", gap: 24}}>

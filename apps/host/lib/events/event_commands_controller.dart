@@ -20,7 +20,6 @@ part 'event_commands_controller.g.dart';
 class HostEventCommands extends _$HostEventCommands {
   static final savePlanMutation = Mutation<void>();
   static final guestOptionsMutation = Mutation<void>();
-  static final publicationMutation = Mutation<void>();
   static final attendanceMutation = Mutation<void>();
   static final defaultsMutation = Mutation<void>();
 

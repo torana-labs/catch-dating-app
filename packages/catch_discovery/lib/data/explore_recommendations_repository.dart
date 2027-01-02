@@ -164,7 +164,7 @@ ExploreEventRecommendation _scoreRecommendation({
     }
   }
 
-  final eventTimeBucket = _EventTimeBucket.fromHour(event.startTime.hour);
+  final eventTimeBucket = _EventTimeBucket.fromHour(event.localStartTime.hour);
   if (timePreference != null && eventTimeBucket == timePreference) {
     score += 18;
     if (reason == ExploreRecommendationReason.followed) {
@@ -263,7 +263,7 @@ _EventTimeBucket? _timePreferenceFromEvents({
   final counts = <_EventTimeBucket, int>{};
   void addRun(GuestEventCard event, int weight) {
     if (event.startTime.isAfter(now)) return;
-    final bucket = _EventTimeBucket.fromHour(event.startTime.hour);
+    final bucket = _EventTimeBucket.fromHour(event.localStartTime.hour);
     counts[bucket] = (counts[bucket] ?? 0) + weight;
   }
 

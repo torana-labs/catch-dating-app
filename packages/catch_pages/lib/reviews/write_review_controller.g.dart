@@ -63,7 +63,7 @@ final class WriteReviewControllerProvider
 }
 
 String _$writeReviewControllerHash() =>
-    r'16fa1060a625dc4ad3563bb32fbffadfb1813031';
+    r'84e6565a9be66510242579bd0639c4449653e481';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_delivery_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_delivery_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -124,10 +124,7 @@ void main() {
           );
           await capture('queue');
           await tap(find.byKey(ValueKey('delivery.message.$id')));
-          expect(
-            find.byType(EventAssistanceDeliveryDecisionSection),
-            findsOneWidget,
-          );
+          expect(find.byType(EventAssistanceDeliveryForm), findsOneWidget);
           expect(find.text('May have arrived'), findsWidgets);
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
@@ -158,8 +155,14 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('You’ve taken this over'), findsOneWidget);
-          expect(find.text('May have arrived'), findsWidgets);
+          expect(
+            find.text(
+              'We’ve noted it. The guest may still answer, and the message may still arrive.',
+            ),
+            findsOneWidget,
+          );
+          expect(find.textContaining('You’re talking to them'), findsWidgets);
+          expect(find.textContaining('May have arrived'), findsWidgets);
           await tap(find.text('Done'));
           expect(find.text('Check this was saved'), findsNothing);
           if (practice) {

@@ -1,5 +1,6 @@
 import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,11 +12,17 @@ class HostTodaySetupSection extends StatelessWidget {
     required this.steps,
     required this.onOpen,
     required this.onHide,
+    this.hiding = false,
+    this.hideError,
   });
 
   final List<HostTodaySetupStep> steps;
   final ValueChanged<HostTodaySetupStep> onOpen;
   final VoidCallback onHide;
+  final bool hiding;
+
+  /// Why the steps could not be hidden.
+  final Object? hideError;
 
   @override
   Widget build(BuildContext context) {
@@ -24,25 +31,25 @@ class HostTodaySetupSection extends StatelessWidget {
       title: l10n.hostTodaySetupTitle,
       action: CatchSectionAction(
         label: l10n.hostTodaySetupHide,
+        busy: hiding,
         onPressed: onHide,
       ),
       children: [
+        if (hideError case final error?) CatchLocalizedErrorBanner(error),
         for (final step in steps)
-          CatchIndexRow(
+          CatchLinkRow(
             key: ValueKey<String>('host-today-setup-${step.name}'),
             title: switch (step) {
               HostTodaySetupStep.people => l10n.hostTodaySetupPeopleTitle,
               HostTodaySetupStep.practice => l10n.hostTodaySetupPracticeTitle,
               HostTodaySetupStep.page => l10n.hostTodaySetupPageTitle,
             },
-            subtitle: switch (step) {
+            support: switch (step) {
               HostTodaySetupStep.people => l10n.hostTodaySetupPeopleBody,
               HostTodaySetupStep.practice => l10n.hostTodaySetupPracticeBody,
               HostTodaySetupStep.page => l10n.hostTodaySetupPageBody,
             },
             onTap: () => onOpen(step),
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
           ),
       ],
     );

@@ -1,6 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,7 +64,6 @@ class _PhotoGradePanel extends StatelessWidget {
             WidgetbookFoundationMetricSpec('saturation', grade.saturation),
             WidgetbookFoundationMetricSpec('contrast', grade.contrast),
             WidgetbookFoundationMetricSpec('brightness', grade.brightness),
-            WidgetbookFoundationMetricSpec('grainOpacity', grade.grainOpacity),
           ],
         ),
         gapH12,
@@ -88,6 +86,10 @@ class _PhotoGradeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const sample = AspectRatio(
+      aspectRatio: CatchAspectRatio.portrait4x5,
+      child: _PhotoGradeSample(),
+    );
     final t = CatchTokens.of(context);
     return SizedBox(
       width: WidgetbookPreviewLayout.foundationPhotoGradeTileWidth,
@@ -96,13 +98,7 @@ class _PhotoGradeTile extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(CatchRadius.md),
-            child: CatchGradedImage(
-              enabled: enabled,
-              child: const AspectRatio(
-                aspectRatio: CatchAspectRatio.portrait4x5,
-                child: _PhotoGradeSample(),
-              ),
-            ),
+            child: enabled ? const CatchGradedImage(child: sample) : sample,
           ),
           gapH8,
           Text(label, style: CatchTextStyles.statusLabel(context)),
@@ -122,9 +118,7 @@ class _PhotoGradeSample extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final activity = ActivityPalette.of(
-      context,
-    ).getActivity(ActivityKind.dinner);
+    final activity = ActivityPalette.of(context).forKind(ActivityKind.dinner);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(

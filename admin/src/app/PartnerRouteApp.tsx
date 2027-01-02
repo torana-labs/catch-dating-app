@@ -53,6 +53,6 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
     <CatchPhoneCodeStep {...phoneCode.field} fieldCopy={phoneFieldCopy} pending={busyNow} />
     <CatchButton fill label="Sign in with Google" onPressed={busyNow ? null : () => {
       phoneCode.reset(); void run(signInWithGoogleAdmin);
-    }} size="md" variant="secondary" />
+    }} variant="secondary" />
   </CatchAdminEntryLayout>;
 }

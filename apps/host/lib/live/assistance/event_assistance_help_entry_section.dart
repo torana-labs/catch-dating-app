@@ -13,20 +13,19 @@ class EventAssistanceHelpEntrySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     children: [
-      CatchIndexRow(
-        title: context.l10n.eventAssistanceHelpTitle,
-        body: confirmationNeeded
-            ? context.l10n.eventAssistanceHelpPendingBody
-            : context.l10n.eventAssistanceHelpBody,
-        badge: confirmationNeeded
-            ? CatchIndexRowBadge(
-                label: context.l10n.eventAssistanceHelpPending,
-                tone: CatchBadgeTone.warning,
-              )
-            : null,
-        end: const CatchRowEnd.opens(),
-        onTap: onReview,
-      ),
+      if (confirmationNeeded)
+        CatchTaskRow(
+          title: context.l10n.eventAssistanceHelpTitle,
+          support: context.l10n.eventAssistanceHelpPendingBody,
+          tone: CatchIndexRowTone.warning,
+          onTap: onReview,
+        )
+      else
+        CatchLinkRow(
+          title: context.l10n.eventAssistanceHelpTitle,
+          support: context.l10n.eventAssistanceHelpBody,
+          onTap: onReview,
+        ),
     ],
   );
 }

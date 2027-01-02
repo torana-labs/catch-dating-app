@@ -3,6 +3,8 @@ library;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,27 +55,22 @@ class _Board extends StatelessWidget {
       CatchBadge(label: 'Live', tone: CatchBadgeTone.success, dot: true),
     ]),
     _wrap([
-      CatchChip.choice(
+      CatchChip.selectable(
         label: 'Everyone',
         selected: true,
-        mode: CatchChipMode.single,
-        onPressed: _noop,
-        size: CatchChipSize.sm,
+        onChanged: (_) => _noop(),
         count: 1284,
       ),
-      CatchChip.choice(
+      CatchChip.selectable(
         label: 'Trivia',
         selected: false,
-        mode: CatchChipMode.single,
-        onPressed: _noop,
-        size: CatchChipSize.sm,
+        onChanged: (_) => _noop(),
         dot: CatchFormat.games,
       ),
       CatchChip.filter(
         label: 'Add a tag',
         onPressed: _noop,
         leading: Icon(CatchIcons.add),
-        size: CatchChipSize.sm,
       ),
     ]),
     CatchNotice.inline(
@@ -84,7 +81,7 @@ class _Board extends StatelessWidget {
       ],
     ),
     _wrap([
-      for (final size in CatchAvatarSize.values.take(5))
+      for (final size in CatchAvatarSize.values.take(4))
         CatchAvatar.system(
           size: size,
           name: 'Lantern Lane',
@@ -126,7 +123,6 @@ class _Board extends StatelessWidget {
         label: 'Open Razorpay',
         onPressed: _noop,
         variant: CatchButtonVariant.quiet,
-        size: CatchButtonSize.sm,
         trailing: Icon(CatchIcons.openExternal),
       ),
     ),
@@ -203,12 +199,7 @@ class _Panes extends StatelessWidget {
           Expanded(
             child: CatchPaneHeader(
               title: 'People',
-              count: 1284,
-              trailing: CatchButton(
-                label: 'Message',
-                onPressed: _noop,
-                size: CatchButtonSize.sm,
-              ),
+              button: CatchTopBarAction(label: 'Message', onPressed: _noop),
             ),
           ),
           Expanded(

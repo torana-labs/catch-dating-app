@@ -1,5 +1,6 @@
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
@@ -43,7 +44,7 @@ HostEventPlanState hostEventPlanController(Ref ref, HostEventRequest request) {
     now: event.startTime,
   ).runOfShowSteps;
   final steps = <HostEventPlanStep>[];
-  var startsAt = event.startTime;
+  var startsAt = event.localStartTime;
   for (final step in runOfShow) {
     steps.add(HostEventPlanStep(step: step, startsAt: startsAt));
     startsAt = startsAt.add(Duration(minutes: step.durationMinutes));

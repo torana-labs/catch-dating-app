@@ -7,6 +7,7 @@
 // colors: every hex the kit stylesheets use, keyed by the hex, with one
 //   selector that shows its role. A kit hex with no row fails the check, and
 //   so does a row whose hex the kit no longer uses.
+// board-only colors: a kit hex that no page draws. It has a row but no token.
 // declarations: one kit declaration (file, selector, property, optionally the
 //   phone container block) and the token it sets. `pick.part` takes one
 //   whitespace-separated part of a shorthand; `pick.regex` takes its first
@@ -99,72 +100,40 @@ export const colorMap = [
   color("#4D4549", "website.color.inkList", ".pg .kgroup ul, .pg .cmp td", {
     description: "List and table body text on white.",
   }),
-  color("#6B6266", "website.color.inkMuted", ".pg .crumb, .pg .consent", {
-    description: "Breadcrumbs, consent lines and sources on white.",
-  }),
-  color("#A39A93", "website.color.inkFaint", ".pg .cmp td.na", {
-    description: "Not-applicable comparison cells.",
-  }),
-  color("#B5ACA5", "website.color.separator", ".pg .crumb span", {
-    description: "Breadcrumb separators.",
-  }),
   color("#D6CEC7", "website.color.controlLine", ".pg .in, .pg .chipsel button", {
     description: "Outline of fields, chips, steppers and choice buttons on white.",
-  }),
-  color("#CFC6BE", "website.color.protoLine", ".pg .proto", {
-    description: "The canvas prototype switch's rule. Canvas only.",
-  }),
-  color("#E3DAD1", "website.color.lineOnPaper", ".pg .ktoc a, .pg .kstory .stat", {
-    description: "Hairlines on paper.",
-  }),
-  color("#E6DFD9", "website.color.lineFaq", ".pg .q, .pg .ans", {
-    description: "Question rules in the FAQ.",
   }),
   color("#EEE7E1", "website.color.lineRow", ".pg .krow, .pg .cmp th", {
     description: "Row hairlines and quiet tags on white.",
   }),
-  color("#F1EBE5", "website.color.lineCell", ".pg .cmp td", {
-    description: "Table cell hairlines.",
-  }),
-  color("#EFE7DE", "website.color.placeholderStripe", ".pg .kperson .ph2", {
-    description: "The darker stripe of a photo placeholder.",
-  }),
-  color("#F3EEE9", "website.color.protoStripe", ".pg .proto", {
-    description: "The darker stripe of the canvas prototype switch. Canvas only.",
-  }),
-  color("#FBF8F5", "website.color.protoStripeLight", ".pg .proto", {
-    description: "The lighter stripe of the canvas prototype switch. Canvas only.",
-  }),
-  color("#F7CF6B", "website.color.bannerStripe", ".pg .kbanner", {
-    description: "The lighter stripe of the yellow notice banner.",
-  }),
-  color("#FCE3B5", "website.color.tagWarn", ".pg .ktag.warn, .pg .klabel", {
-    description: "Warning tags and labels inside product mocks.",
-  }),
-  color("#D6F2E6", "website.color.tagGood", ".pg .ktag.good", {
-    description: "Success tags inside product mocks.",
-  }),
-  color("#E3E6FC", "website.color.tagInfo", ".pg .ktag.info", {
-    description: "Information tags inside product mocks.",
-  }),
-  color("#EAF7F1", "website.color.compareUs", ".pg .cmp td.us", {
-    description: "Catch's column in comparison tables.",
-  }),
-  color("#0F3D2B", "website.color.compareUsInk", ".pg .cmp td.us", {
-    description: "Text in Catch's column of comparison tables.",
-  }),
-  color("#121013", "website.color.deviceBezel", ".pg .phone, .pg .tablet", {
-    description: "Phone and tablet frames.",
-  }),
   color("#25D366", "website.color.whatsapp", ".pg .mbar .b.wab", {
     description: "WhatsApp's brand green, on the phone action bar's chat button.",
   }),
-  color("#ECE5DD", "website.color.chatGround", ".pg .kchat", {
-    description: "A chat mock's ground.",
-  }),
-  color("#D9FDD3", "website.color.chatOwn", ".pg .kchat p.me", {
-    description: "The sender's own bubble in a chat mock.",
-  }),
+];
+
+// Kit colors that no page of the website draws, so no token carries them. They
+// stay listed so that a color the canvas adds still fails the check until
+// somebody decides about it. Move a row to colorMap when a page needs it.
+export const boardOnlyColors = [
+  {hex: "#6B6266", sample: ".pg .crumb, .pg .consent", role: "Breadcrumbs, consent lines and sources on white."},
+  {hex: "#A39A93", sample: ".pg .cmp td.na", role: "Not-applicable comparison cells."},
+  {hex: "#B5ACA5", sample: ".pg .crumb span", role: "Breadcrumb separators."},
+  {hex: "#CFC6BE", sample: ".pg .proto", role: "The canvas prototype switch's rule. Canvas only."},
+  {hex: "#E3DAD1", sample: ".pg .ktoc a, .pg .kstory .stat", role: "Hairlines on paper."},
+  {hex: "#E6DFD9", sample: ".pg .q, .pg .ans", role: "Question rules in the FAQ."},
+  {hex: "#F1EBE5", sample: ".pg .cmp td", role: "Table cell hairlines."},
+  {hex: "#EFE7DE", sample: ".pg .kperson .ph2", role: "The darker stripe of a photo placeholder."},
+  {hex: "#F3EEE9", sample: ".pg .proto", role: "The darker stripe of the canvas prototype switch. Canvas only."},
+  {hex: "#FBF8F5", sample: ".pg .proto", role: "The lighter stripe of the canvas prototype switch. Canvas only."},
+  {hex: "#F7CF6B", sample: ".pg .kbanner", role: "The lighter stripe of the yellow notice banner."},
+  {hex: "#FCE3B5", sample: ".pg .ktag.warn, .pg .klabel", role: "Warning tags and labels inside product mocks."},
+  {hex: "#D6F2E6", sample: ".pg .ktag.good", role: "Success tags inside product mocks."},
+  {hex: "#E3E6FC", sample: ".pg .ktag.info", role: "Information tags inside product mocks."},
+  {hex: "#EAF7F1", sample: ".pg .cmp td.us", role: "Catch's column in comparison tables."},
+  {hex: "#0F3D2B", sample: ".pg .cmp td.us", role: "Text in Catch's column of comparison tables."},
+  {hex: "#121013", sample: ".pg .phone, .pg .tablet", role: "Phone and tablet frames."},
+  {hex: "#ECE5DD", sample: ".pg .kchat", role: "A chat mock's ground."},
+  {hex: "#D9FDD3", sample: ".pg .kchat p.me", role: "The sender's own bubble in a chat mock."},
 ];
 
 const decl = (file, selector, property, token, extra = {}) => ({file, selector, property, token, ...extra});
@@ -209,9 +178,6 @@ export const declarationMap = [
   }),
   P(".pg .lead", "font-size", "typography.role.bodyLead.size"),
   P(".pg .lead", "line-height", "typography.role.bodyLead.lineHeight", match),
-  P(".pg .lead", "font-size", "website.type.lead.compactSize", {
-    ...onPhone, description: "A lead paragraph on phones.",
-  }),
   P(".pg .body", "font-size", "typography.role.body.size", match),
   P(".pg .body", "line-height", "website.type.body.lineHeight", {
     description: "Website body copy's leading. App body copy keeps typography.role.body.lineHeight.",
@@ -244,9 +210,6 @@ export const declarationMap = [
   }),
   P(".pg .bigwm", "font-size", "website.wordmark.footer.compactSizeFluid", {
     ...onPhone, description: "The footer wordmark's size on phones, as a share of the page width.",
-  }),
-  P(".pg .bigwm", "letter-spacing", "website.wordmark.footer.tracking", {
-    description: "The footer wordmark's tracking.",
   }),
   P(".pg .bigwm", "line-height", "website.wordmark.footer.lineHeight", {
     description: "The footer wordmark's leading.",
@@ -287,9 +250,6 @@ export const declarationMap = [
   // Buttons.
   P(".pg .b", "border-radius", "radius.sm", {...match, roles: ["radius.button"]}),
   P(".pg .b", "height", "size.controlLg", match),
-  P(".pg .b", "padding", "website.button.lg.padding", {
-    pick: {part: 1}, description: "A large button's side padding.",
-  }),
   P(".pg .b", "font", "typography.role.labelButton.size", {...match, pick: {regex: "(\\d+px)/"}}),
   P(".pg .b", "border", "stroke.control", {...match, pick: {part: 0}}),
   P(".pg .b.sm", "height", "website.button.sm.height", {description: "A small button's height, such as the header's action."}),
@@ -432,13 +392,7 @@ export const declarationMap = [
   P(".pg .fld label", "margin-bottom", "space.micro6", match),
 
   // The phone (device) frame.
-  P(".pg .phone", "border-radius", "website.radius.device", {
-    description: "A phone frame's outer corners.",
-  }),
   P(".pg .phone", "padding", "space.s2", match),
-  P(".pg .phone", "box-shadow", "website.shadow.device", {
-    description: "The shadow under a phone frame.",
-  }),
   P(".pg .phone>img", "border-radius", "radius.panel", match),
 
   // The phone action bar (.mbar), shown on phones only.
@@ -654,8 +608,6 @@ export const declarationMap = [
   // The host landing's night timeline (.tl).
   S(".tl", "margin", "space.s8", {...match, pick: {part: 0}}),
   S(".tl", "border-left", "website.color.timelineLine", {pick: {regex: "(rgba\\([^)]*\\))"}, description: "The line the night timeline runs down, on the ink ground."}),
-  S(".tl li", "grid-template-columns", "website.timeline.timeWidth", {pick: {part: 0}, description: "The night timeline's time column."}),
-  S(".tl li", "grid-template-columns", "website.timeline.compactTimeWidth", {...onPhone, pick: {part: 0}, description: "The night timeline's time column on phones."}),
   S(".tl li", "gap", "space.s3", match),
   S(".tl li", "font-size", "typography.role.bodySmall.size", match),
   S(".tl li.on b", "font-size", "website.timeline.onTitleSize", {description: "The chosen moment's title in the night timeline."}),

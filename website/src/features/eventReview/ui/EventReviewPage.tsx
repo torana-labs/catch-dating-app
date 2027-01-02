@@ -56,11 +56,11 @@ export function EventReviewView(props: EventReviewController) {
           {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {phase === "signedOut" ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start">
-              <SignInButton label={copy.signedOut.action} size="md" variant="primary" />
+              <SignInButton label={copy.signedOut.action} variant="primary" />
             </CatchStack>
           </CatchGroundCard> : null}
           {phase === "failed" ? <CatchStack align="start">
-            <CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />
+            <CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />
           </CatchStack> : null}
           {ready ? <ReviewSections {...ready} /> : null}
         </CatchFlowLayout>
@@ -126,9 +126,9 @@ function PlaceSection(props: Ready) {
               <CatchField errorText={missing ? copy.place.required : null} inputHint={copy.place.hint} labelMode="visible" onChanged={setQuery}
                 recipe="input" title={copy.place.field} value={typed} />
               <CatchStack direction="row" gap={8} wrap>
-                <CatchButton label={copy.place.search} onPressed={noop} size="md" status={search.busy ? "loading" : "idle"} type="submit"
+                <CatchButton label={copy.place.search} onPressed={noop} status={search.busy ? "loading" : "idle"} type="submit"
                   variant="secondary" />
-                {current !== null ? <CatchButton label={copy.place.keep} onPressed={() => setChanging(null)} size="md" variant="quiet" /> : null}
+                {current !== null ? <CatchButton label={copy.place.keep} onPressed={() => setChanging(null)} variant="quiet" /> : null}
               </CatchStack>
               {search.failed ? <Alert>{copy.place.failed}</Alert> : null}
               {search.results?.length === 0 ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{copy.place.none}</CatchText> : null}
@@ -189,7 +189,7 @@ function OrganizerSection(props: Ready) {
             <CatchField errorText={required(fields.area)} inputHint={copy.organizer.areaHint} inputMode={inputMode} labelMode="visible"
               maxLength={120} onChanged={setArea} recipe="input" required title={copy.organizer.area} value={area} />
             <CatchStack align="start">
-              <CatchButton label={copy.organizer.action} onPressed={noop} size="md" status={makingPublic ? "loading" : "idle"} type="submit"
+              <CatchButton label={copy.organizer.action} onPressed={noop} status={makingPublic ? "loading" : "idle"} type="submit"
                 variant="secondary" />
             </CatchStack>
             {publicFailed ? <Alert>{copy.organizer.failed}</Alert> : null}
@@ -227,7 +227,7 @@ function PublishSection(props: Ready) {
         {canPublish || publishing || settling ? reach : plan.editing ? copy.publish.editing : copy.publish.blocked}
       </CatchText>
       <CatchStack align="start">
-        <CatchButton label={copy.publish.action} onPressed={canPublish ? props.publish : null} size="md"
+        <CatchButton label={copy.publish.action} onPressed={canPublish ? props.publish : null}
           status={publishing ? "loading" : "idle"} variant="primary" />
       </CatchStack>
       {settling && !publishing ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{copy.saving}</CatchText> : null}
@@ -243,14 +243,14 @@ function PublishedSection(props: Ready) {
   return (
     <>
       <CatchStack align="start">
-        <CatchButton href={`/events/${encodeURIComponent(event.eventId)}/`} label={words.view} size="md"
+        <CatchButton href={`/events/${encodeURIComponent(event.eventId)}/`} label={words.view}
           variant={booking && !booking.open && !booking.byForm ? "secondary" : "primary"} />
       </CatchStack>
       {booking ? <CatchSection dividers="none" title={words.title}>
         <CatchStack gap={8}>
           <CatchText as="p" tone="secondary" variant="body">{booking.open ? words.open : booking.byForm ? words.form : words.closed}</CatchText>
           {!booking.open && !booking.byForm ? <CatchStack align="start">
-            <CatchButton label={words.action} onPressed={props.openBooking} size="md"
+            <CatchButton label={words.action} onPressed={props.openBooking}
               status={props.openingBooking ? "loading" : "idle"} variant="primary" />
           </CatchStack> : null}
           {bookingFailed ? <Alert>{words[bookingFailed]}</Alert> : null}

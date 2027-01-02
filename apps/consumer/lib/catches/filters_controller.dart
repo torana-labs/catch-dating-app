@@ -1,5 +1,6 @@
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
@@ -17,7 +18,7 @@ part 'filters_controller.g.dart';
 class FiltersController extends _$FiltersController {
   static final saveFiltersMutation = Mutation<void>();
 
-  Future<void>? _saveInFlight;
+  final _saves = WritesInTurn<void>();
 
   @override
   void build() {}
@@ -28,23 +29,20 @@ class FiltersController extends _$FiltersController {
     required int maxAgePreference,
     required List<String> interestedInGenders,
   }) {
-    final existingRequest = _saveInFlight;
-    if (existingRequest != null) return existingRequest;
-
-    late final Future<void> trackedRequest;
-    trackedRequest =
-        _saveFilters(
-          uid: uid,
-          minAgePreference: minAgePreference,
-          maxAgePreference: maxAgePreference,
-          interestedInGenders: interestedInGenders,
-        ).whenComplete(() {
-          if (identical(_saveInFlight, trackedRequest)) {
-            _saveInFlight = null;
-          }
-        });
-    _saveInFlight = trackedRequest;
-    return trackedRequest;
+    return _saves.run(
+      () => _saveFilters(
+        uid: uid,
+        minAgePreference: minAgePreference,
+        maxAgePreference: maxAgePreference,
+        interestedInGenders: interestedInGenders,
+      ),
+      action: (
+        uid,
+        minAgePreference,
+        maxAgePreference,
+        interestedInGenders.join(' '),
+      ),
+    );
   }
 
   Future<void> _saveFilters({

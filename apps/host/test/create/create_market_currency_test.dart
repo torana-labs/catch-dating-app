@@ -198,7 +198,7 @@ void main() {
           problems: {CreateProblem.priceTooHigh},
         ),
       );
-      expect(find.text('The highest price is ₹10,00,000'), findsOneWidget);
+      expect(find.text('Enter ₹10,00,000 or less'), findsOneWidget);
     });
   });
 

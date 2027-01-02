@@ -8,24 +8,18 @@ import 'widgetbook_frame.dart';
 void widgetbookNoop() {}
 
 void widgetbookIgnoreString(String value) {}
+void widgetbookIgnoreBool(bool value) {}
 
 final widgetbookContractTabItems = [
   CatchTabBarItem<String>(
     id: 'explore',
     icon: CatchIcons.home,
-    activeIcon: CatchIcons.home,
     label: 'Explore',
   ),
-  CatchTabBarItem<String>(
-    id: 'clubs',
-    icon: CatchIcons.people,
-    activeIcon: CatchIcons.people,
-    label: 'Clubs',
-  ),
+  CatchTabBarItem<String>(id: 'clubs', icon: CatchIcons.people, label: 'Clubs'),
   CatchTabBarItem<String>(
     id: 'matches',
     icon: CatchIcons.chat,
-    activeIcon: CatchIcons.chat,
     label: 'Chats',
     badgeCount: 3,
   ),

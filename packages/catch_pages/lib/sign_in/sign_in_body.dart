@@ -191,7 +191,11 @@ class SignInBody extends StatelessWidget {
           ),
         ),
         if (sendError case final error?)
-          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+          CatchNotice.inline(
+            title: l10n.authSendCodeFailed,
+            body: error,
+            tone: CatchNoticeTone.danger,
+          ),
       ],
     );
 
@@ -206,7 +210,6 @@ class SignInBody extends StatelessWidget {
       label: l10n.authChangeNumberAction,
       onPressed: onChangeNumber,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
     final minutes = secondsUntilResend ~/ 60;
     final seconds = (secondsUntilResend % 60).toString().padLeft(2, '0');
@@ -222,40 +225,37 @@ class SignInBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchText(
-          l10n.authPhoneFieldLabel,
-          variant: CatchTextVariant.labelAction,
-        ),
-        gapH8,
-        // The number, read-only on the grey block, at the field's height.
-        CatchSurface(
-          padding: CatchSurfacePadding.none,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: CatchField.mdControlHeight,
-            ),
-            child: Padding(
-              padding: CatchInsets.signInSentToRow,
-              child: reflow
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [number, change],
-                    )
-                  : Row(
-                      children: [
-                        Expanded(child: number),
-                        change,
-                      ],
-                    ),
+        // The number, read-only on the grey block, where its field stood.
+        CatchControlField(
+          label: l10n.authPhoneFieldLabel,
+          child: CatchSurface(
+            padding: CatchSurfacePadding.none,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: CatchControlMetrics.mdMinHeight,
+              ),
+              child: Padding(
+                padding: CatchInsets.signInSentToRow,
+                child: reflow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [number, change],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: number),
+                          change,
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
-        gapH16,
+        gapH8,
         CatchCodeInput(
           semanticsLabel: l10n.coreCatchOtpCodeFieldSemanticLabel,
           inputKey: AuthFormKeys.otpField,
-          contract: CatchContractConstraints.mobileFormStateAuthOtpCode,
           controller: codeController,
           autofocus: true,
           status: verifyError == null
@@ -274,7 +274,11 @@ class SignInBody extends StatelessWidget {
         ],
         if (resendError case final error?) ...[
           gapH8,
-          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+          CatchNotice.inline(
+            title: l10n.authSendCodeFailed,
+            body: error,
+            tone: CatchNoticeTone.danger,
+          ),
         ],
         gapH12,
         Align(
@@ -285,7 +289,6 @@ class SignInBody extends StatelessWidget {
                   label: l10n.authResendCodeAction,
                   onPressed: canResend ? onResend : null,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                 )
               : CatchText(
                   status,
@@ -322,7 +325,6 @@ class SignInBody extends StatelessWidget {
           : l10n.authLookAroundAction,
       onPressed: onHeaderAction,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
 
     // A new host reads what the app does and that it starts free. It stays

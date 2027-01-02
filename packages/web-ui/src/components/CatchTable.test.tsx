@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {CatchRoot} from "./CatchRoot";
 import {CatchTable, type CatchTableColumn} from "./CatchTable";
 import {CatchViewport} from "./CatchViewport";
 
@@ -41,26 +42,6 @@ describe("CatchTable", () => {
     expect(onRowPressed).toHaveBeenCalledWith(rows[1]);
   });
 
-  it("checks rows, selects all, and shows the bulk bar while rows are checked", () => {
-    const onChecked = vi.fn();
-    const approve = vi.fn();
-    const {rerender} = render(
-      <CatchTable bulk={[{label: "Approve", onPressed: approve, variant: "primary"}]} checked={[]} columns={columns} label="Inbox" onChecked={onChecked} rows={rows} selectable />,
-    );
-    expect(screen.queryByRole("toolbar")).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", {name: "Select all"}));
-    expect(onChecked).toHaveBeenLastCalledWith(["moonmoth", "harbor"]);
-    rerender(
-      <CatchTable bulk={[{label: "Approve", onPressed: approve, variant: "primary"}]} checked={["harbor"]} columns={columns} label="Inbox" onChecked={onChecked} rows={rows} selectable />,
-    );
-    expect((screen.getByRole("checkbox", {name: "Select all"}) as HTMLInputElement).indeterminate).toBe(true);
-    expect(screen.getByRole("toolbar", {name: "1 selected"})).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: "Approve"}));
-    expect(approve).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getAllByRole("checkbox", {name: "Select row"})[1]!);
-    expect(onChecked).toHaveBeenLastCalledWith([]);
-  });
-
   it("folds into list rows on phones", () => {
     render(<CatchViewport sizeClass="compact"><CatchTable columns={columns} label="Inbox" onRowPressed={() => undefined} rows={rows} /></CatchViewport>);
     expect(screen.queryByRole("table")).toBeNull();
@@ -68,6 +49,32 @@ describe("CatchTable", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getByText("Moonmoth")).toBeTruthy();
     expect(within(list).getByText("Weekly social nights")).toBeTruthy();
+  });
+
+  it("scrolls on a website page too narrow for it, and keeps its column names", () => {
+    const wide = [...columns, {key: "more", label: "More"}, {key: "most", label: "Most"}] as typeof columns;
+    const scrolls = (size: "compact" | "expanded") => {
+      cleanup();
+      render(<CatchRoot size={size} theme="day"><CatchTable columns={wide} label="Rooms" rows={rows} /></CatchRoot>);
+      expect(screen.getByRole("table")).toBeTruthy();
+      return screen.getByRole("region").hasAttribute("data-scrolls");
+    };
+    expect([scrolls("compact"), scrolls("expanded")]).toEqual([true, false]);
+  });
+
+  it("lets a column choose its place in a phone's row, and marks no row there", () => {
+    const placed = [
+      {key: "event", label: "Event", kind: "title"}, {key: "when", label: "When", onPhone: "line"},
+      {key: "status", label: "Status", onPhone: "end"}, {key: "city", label: "City"},
+    ] as const;
+    const {container} = render(<CatchViewport sizeClass="compact"><CatchTable columns={placed} label="Events" onRowPressed={() => undefined}
+      rows={[{id: "a", event: {title: "Padel mixer", subtitle: "Harbour Padel"}, when: {text: "Wed, 7:00 PM"}, status: {text: "Full"}, city: "Mumbai"}]}
+      selectedKey="a" /></CatchViewport>);
+    const row = screen.getByRole("listitem");
+    expect(row.textContent).toContain("Harbour Padel · Wed, 7:00 PM");
+    expect(row.textContent).toContain("Full");
+    expect(row.textContent).not.toContain("Mumbai");
+    expect(container.querySelector("[aria-current], [aria-selected='true']")).toBeNull();
   });
 
   it("keeps the second of two columns on phones when the title has its own second line", () => {

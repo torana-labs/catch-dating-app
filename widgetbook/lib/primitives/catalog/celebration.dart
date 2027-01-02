@@ -31,16 +31,8 @@ Widget catchCelebrationScreenCatalogStates(BuildContext context) {
             title: 'Spot booked',
             message: 'We saved your place for Bandra easy 5K.',
             details: [
-              CelebrationDetail(
-                label: 'When',
-                value: 'Tonight at 7:30 PM',
-                icon: CatchIcons.addToCalendar,
-              ),
-              CelebrationDetail(
-                label: 'Where',
-                value: 'Carter Road promenade',
-                icon: CatchIcons.location,
-              ),
+              CelebrationDetail(label: 'When', value: 'Tonight at 7:30 PM'),
+              CelebrationDetail(label: 'Where', value: 'Carter Road promenade'),
             ],
             note: 'Matching opens after check-in.',
             primaryAction: CelebrationAction(
@@ -142,7 +134,6 @@ class _ImmersiveCelebrationFrame extends StatelessWidget {
 final _whenCelebrationDetail = CelebrationDetail(
   label: 'When',
   value: 'Sun 22 Jun - 6:30 AM',
-  icon: CatchIcons.date,
 );
 
 const _hostCelebrationDetail = CelebrationDetail(
@@ -152,10 +143,6 @@ const _hostCelebrationDetail = CelebrationDetail(
 
 final _celebrationDetails = [
   _whenCelebrationDetail,
-  CelebrationDetail(
-    label: 'Where',
-    value: 'Carter Road jetty',
-    icon: CatchIcons.location,
-  ),
+  CelebrationDetail(label: 'Where', value: 'Carter Road jetty'),
   _hostCelebrationDetail,
 ];
