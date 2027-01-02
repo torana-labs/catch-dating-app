@@ -12,9 +12,8 @@ const sample = {
 
 const media = (
   <CatchScreenPreview
-    buttons={[{label: "Sample action"}, {label: "Other", variant: "secondary"}]}
     rows={[{title: "A sample question", subtitle: "A sample answer"}]}
-    semanticsLabel="A sample screen with a question and two buttons"
+    semanticsLabel="A sample screen with a question and its answer"
     title="Sample screen"
   />
 );
@@ -54,7 +53,6 @@ export const Contract: Story = {
         {...sample}
         flush
         ground="ink"
-        kickerTone="warning"
         media={<CatchScreenPreview kind="tablet" semanticsLabel="A sample tablet screen" />}
         steps={steps}
         title="The timeline: time-marked steps beside flush media"
@@ -69,7 +67,6 @@ export const Contract: Story = {
           {title: "Fourth check", body: "A sample line."},
         ]}
         ground="paper"
-        kickerTone="success"
         title="The checklist"
       />
       <CatchSplitSection {...sample} align="start" checks={["First", "Second", "Third", "Fourth", "Fifth", "Sixth"].map((name) => ({title: `${name} check`, body: "A sample line."}))} ground="white" title="The checklist on white" />

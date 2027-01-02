@@ -4,6 +4,7 @@ import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_messaging/data/chat_repository.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,7 +153,7 @@ void main() {
       firestore = FakeFirebaseFirestore();
       repository = FirestoreConversationRepository(
         chatRepository: ChatRepository(firestore),
-        matchRepository: MatchRepository(firestore),
+        matchRepository: MatchRepository(firestore, const AppClock()),
       );
     });
 

@@ -102,3 +102,14 @@ String hostDefaultSurvivorId(HostContactMergeCandidate pair) =>
         .firstOrNull
         ?.contactId ??
     pair.contacts.first.contactId;
+
+/// What a host decides about a pair: one person, two people, or back to the
+/// review.
+enum HostDuplicateDecision { merge, different, reopen }
+
+/// A decision on its way, or one that did not go through and why.
+typedef HostDuplicateAttempt = ({
+  String pairId,
+  HostDuplicateDecision decision,
+  Object? error,
+});

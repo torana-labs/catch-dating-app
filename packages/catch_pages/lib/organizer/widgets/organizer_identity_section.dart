@@ -4,7 +4,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
-import 'package:catch_pages/organizer/organizer_transition_tags.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -24,18 +23,16 @@ class OrganizerFollowHandlers {
   final VoidCallback? onFollow;
   final VoidCallback? onUnfollow;
   final VoidCallback? onSignIn;
-  final VoidCallback? onToggleNotifications;
+  final ValueChanged<bool>? onToggleNotifications;
 }
 
 /// The page's cover: a past night's photo, or the organizer's format color
 /// until there is one. It bleeds to the edges on a phone in the board's
 /// shape. On wider screens it runs rounded across the page at the website's
-/// cover height, lower below the expanded size class. It keeps the explore
-/// card's hero tag, so the card's picture grows into it.
+/// cover height, lower below the expanded size class.
 class OrganizerPageCover extends StatelessWidget {
   OrganizerPageCover.of(OrganizerPage page, {super.key, required this.bleed})
-    : organizerId = page.organizerId,
-      name = page.name,
+    : name = page.name,
       imageUrl = page.coverUrl,
       color = organizerPageCoverColor(page);
 
@@ -45,12 +42,10 @@ class OrganizerPageCover extends StatelessWidget {
     Organizer organizer, {
     super.key,
     required this.bleed,
-  }) : organizerId = organizer.id,
-       name = organizer.name,
+  }) : name = organizer.name,
        imageUrl = organizer.primaryOrganizerPhotoUrl,
        color = CatchNetworkImageColor.tile;
 
-  final String organizerId;
   final String name;
   final String? imageUrl;
 
@@ -72,17 +67,13 @@ class OrganizerPageCover extends StatelessWidget {
     );
     final expanded =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    return Hero(
-      tag: organizerInteractionHeroTag(organizerId),
-      child: bleed
-          ? image
-          : SizedBox(
-              width: double.infinity,
-              height: expanded
-                  ? GeneratedCatchWebsiteTokens.profileCoverHeight
-                  : GeneratedCatchWebsiteTokens.profileCompactCoverHeight,
-              child: image,
-            ),
+    if (bleed) return image;
+    return SizedBox(
+      width: double.infinity,
+      height: expanded
+          ? GeneratedCatchWebsiteTokens.profileCoverHeight
+          : GeneratedCatchWebsiteTokens.profileCompactCoverHeight,
+      child: image,
     );
   }
 }
@@ -120,27 +111,22 @@ class OrganizerPageHeader extends StatelessWidget {
             imageUrl: logo,
             variant: CatchAvatarVariant.square,
           ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              organizerPageKicker(page),
-              variant: CatchTextVariant.labelKicker,
-            ),
-            CatchScreenTitleMarker(
-              child: CatchText(
-                page.name,
-                variant: CatchTextVariant.pageTitle,
-                trailing: page.verified
-                    ? CatchIcon(
-                        CatchIcons.verified,
-                        size: CatchIconSize.lg,
-                        label: context.l10n.organizerPageVerified,
-                      )
-                    : null,
-              ),
-            ),
-          ],
+        CatchText(
+          organizerPageKicker(page),
+          variant: CatchTextVariant.labelKicker,
+        ),
+        CatchScreenTitleMarker(
+          child: CatchText(
+            page.name,
+            variant: CatchTextVariant.pageTitle,
+            trailing: page.verified
+                ? CatchIcon(
+                    CatchIcons.verified,
+                    size: CatchIconSize.lg,
+                    label: context.l10n.organizerPageVerified,
+                  )
+                : null,
+          ),
         ),
       ],
     );
@@ -169,13 +155,45 @@ class OrganizerHeroImage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (page.coverUrl != null) return OrganizerPageCover.of(page, bleed: bleed);
     final format = organizerPageFormat(page);
-    final color = CatchSurfaceColor.values.firstWhere(
-      (color) => color.format == format,
+    return OrganizerColorHeader(
+      page: page,
+      color: CatchSurfaceColor.values.firstWhere(
+        (color) => color.format == format,
+      ),
+      bleed: bleed,
+      preview: preview,
     );
+  }
+}
+
+/// The heading of a page without a photo, on [color]: the organizer's, or grey
+/// until it is known.
+class OrganizerColorHeader extends StatelessWidget {
+  const OrganizerColorHeader({
+    super.key,
+    required this.page,
+    required this.color,
+    required this.bleed,
+    this.preview = false,
+  });
+
+  final OrganizerPage page;
+  final CatchSurfaceColor color;
+
+  /// Runs to the edges and up under the bar, as on a phone.
+  final bool bleed;
+
+  /// See [OrganizerPageHeader.preview].
+  final bool preview;
+
+  @override
+  Widget build(BuildContext context) {
     final heading = OrganizerPageHeader(page: page, preview: preview);
     if (!bleed) {
       return CatchSurface(
-        block: CatchSurfaceBlock.spotlight,
+        block: color == CatchSurfaceColor.tile
+            ? CatchSurfaceBlock.tile
+            : CatchSurfaceBlock.spotlight,
         color: color,
         child: heading,
       );
@@ -183,10 +201,8 @@ class OrganizerHeroImage extends StatelessWidget {
     return CatchSurface(
       block: CatchSurfaceBlock.band,
       color: color,
-      padding: CatchSurfacePadding.lg,
       // The color runs up under the status bar and the floating top bar.
       child: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           SizedBox(
             height:
@@ -238,7 +254,7 @@ class OrganizerIdentitySection extends StatelessWidget {
         if (page.headline case final headline? when headline.isNotEmpty)
           CatchText(headline),
         if (stats.isNotEmpty)
-          CatchText(stats, variant: CatchTextVariant.labelAction),
+          CatchText(stats, variant: CatchTextVariant.bodySmall),
       ],
     );
   }
@@ -251,11 +267,15 @@ class OrganizerFollowSection extends StatelessWidget {
     super.key,
     required this.state,
     required this.handlers,
+    this.failed = false,
     this.showsNote = true,
   });
 
   final OrganizerDetailFollowState state;
   final OrganizerFollowHandlers handlers;
+
+  /// The last change did not go through; the page says why under this.
+  final bool failed;
 
   /// False when the empty calendar under it already says what Follow does.
   final bool showsNote;
@@ -267,7 +287,6 @@ class OrganizerFollowSection extends StatelessWidget {
     final follows = state.isAuthenticated && state.isMember;
     final status = busy ? CatchButtonStatus.loading : CatchButtonStatus.idle;
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         if (!state.isAuthenticated)
           CatchButton(
@@ -296,9 +315,9 @@ class OrganizerFollowSection extends StatelessWidget {
         if (follows)
           OrganizerNotificationsRow(
             enabled: state.pushNotificationsEnabled,
-            onToggle: busy || state.isPushMutating
-                ? null
-                : handlers.onToggleNotifications,
+            busy: busy || state.isPushMutating,
+            failed: failed,
+            onToggle: handlers.onToggleNotifications,
           )
         else if (showsNote)
           CatchText(
@@ -312,34 +331,56 @@ class OrganizerFollowSection extends StatelessWidget {
 }
 
 /// The follower's switch for a phone notification when a new date opens.
-class OrganizerNotificationsRow extends StatelessWidget {
+class OrganizerNotificationsRow extends StatefulWidget {
   const OrganizerNotificationsRow({
     super.key,
     required this.enabled,
     required this.onToggle,
+    this.busy = false,
+    this.failed = false,
   });
 
   final bool enabled;
 
-  /// Null while a change is on its way, which locks the switch.
-  final VoidCallback? onToggle;
+  /// Null locks the switch.
+  final ValueChanged<bool>? onToggle;
+
+  /// A change is on its way, so a tap now is ignored.
+  final bool busy;
+  final bool failed;
+
+  @override
+  State<OrganizerNotificationsRow> createState() =>
+      _OrganizerNotificationsRowState();
+}
+
+class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
+  /// What the switch was set to, until the saved choice arrives with it or the
+  /// change fails.
+  bool? _asked;
+
+  @override
+  void didUpdateWidget(OrganizerNotificationsRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.failed ||
+        (!widget.busy && widget.enabled != oldWidget.enabled)) {
+      _asked = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final title = context.l10n.organizerPageNotifications;
-    final toggle = onToggle;
-    return CatchIndexRow(
-      title: title,
-      density: CatchIndexRowSize.compact,
-      end: CatchRowEnd.control(
-        CatchToggleInput(
-          value: enabled,
-          onChanged: toggle == null ? null : (_) => toggle(),
-          semanticLabel: title,
-          contractExemption: 'Organizer notifications on or off.',
-        ),
-      ),
-      onTap: toggle,
+    final toggle = widget.onToggle;
+    return CatchSettingRow(
+      title: context.l10n.organizerPageNotifications,
+      value: _asked ?? widget.enabled,
+      busy: widget.busy,
+      onChanged: toggle == null
+          ? null
+          : (value) {
+              setState(() => _asked = value);
+              toggle(value);
+            },
     );
   }
 }

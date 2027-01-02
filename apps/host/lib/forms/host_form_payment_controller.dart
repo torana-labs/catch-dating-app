@@ -2,6 +2,7 @@ import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_form_payment_controller.g.dart';
@@ -9,16 +10,22 @@ part 'host_form_payment_controller.g.dart';
 class HostFormPaymentSetupState {
   const HostFormPaymentSetupState({
     required this.setup,
-    this.pending = false,
+    this.running,
     this.error,
   });
   final HostFormPaymentSetup setup;
-  final bool pending;
+
+  /// The command on its way, so only its own row shows it.
+  final HostFormPaymentConnectionAction? running;
   final Object? error;
+
+  bool get pending => running != null;
 }
 
 @riverpod
 class HostFormPaymentController extends _$HostFormPaymentController {
+  final _commands = WritesInTurn<void>();
+
   @override
   Future<HostFormPaymentSetupState> build(String organizerId) async =>
       HostFormPaymentSetupState(
@@ -30,37 +37,54 @@ class HostFormPaymentController extends _$HostFormPaymentController {
             ),
       );
 
-  Future<void> refresh([String? selectedConnectionId]) {
-    final setup = state.asData?.value.setup;
-    final ready = setup?.connections.where((connection) => connection.ready);
-    final selected =
-        ready
-            ?.where(
-              (connection) => connection.connectionId == selectedConnectionId,
+  Future<void> refresh([String? selectedConnectionId]) => _inTurn(
+    ('refresh', selectedConnectionId),
+    () {
+      final setup = state.asData?.value.setup;
+      final ready = setup?.connections.where((connection) => connection.ready);
+      final selected =
+          ready
+              ?.where(
+                (connection) => connection.connectionId == selectedConnectionId,
+              )
+              .firstOrNull ??
+          ready?.firstOrNull;
+      return setup?.available == true && selected != null
+          ? _run(
+              HostFormPaymentConnectionAction.refresh,
+              connectionId: selected.connectionId,
             )
-            .firstOrNull ??
-        ready?.firstOrNull;
-    return setup?.available == true && selected != null
-        ? _run(
-            HostFormPaymentConnectionAction.refresh,
-            connectionId: selected.connectionId,
-          )
-        : _run(HostFormPaymentConnectionAction.list);
-  }
+          : _run(HostFormPaymentConnectionAction.list);
+    },
+  );
 
-  Future<void> connect() => _run(HostFormPaymentConnectionAction.begin);
+  Future<void> connect() =>
+      _inTurn('connect', () => _run(HostFormPaymentConnectionAction.begin));
 
   /// Replaces connections that can no longer take payments with a fresh one.
   /// The stale ones are disconnected first, so the organizer keeps a single
   /// Razorpay account for events, forms and memberships.
-  Future<void> reconnect() => _run(
-    HostFormPaymentConnectionAction.begin,
-    replacing: state.asData?.value.setup.staleConnectionIds ?? const [],
+  Future<void> reconnect() => _inTurn(
+    'reconnect',
+    () => _run(
+      HostFormPaymentConnectionAction.begin,
+      replacing: state.asData?.value.setup.staleConnectionIds ?? const [],
+    ),
   );
-  Future<void> disconnect(String connectionId) => _run(
-    HostFormPaymentConnectionAction.disconnect,
-    connectionId: connectionId,
+  Future<void> disconnect(String connectionId) => _inTurn(
+    ('disconnect', connectionId),
+    () => _run(
+      HostFormPaymentConnectionAction.disconnect,
+      connectionId: connectionId,
+    ),
   );
+
+  /// One command at a time: another waits for it, also when the page closes
+  /// meanwhile, and reads the accounts as the one before it left them.
+  Future<void> _inTurn(Object action, Future<void> Function() command) {
+    final open = ref.keepAlive();
+    return _commands.run(command, action: action).whenComplete(open.close);
+  }
 
   Future<void> _run(
     HostFormPaymentConnectionAction action, {
@@ -69,7 +93,6 @@ class HostFormPaymentController extends _$HostFormPaymentController {
   }) async {
     final current = state.asData?.value;
     if (current == null ||
-        current.pending ||
         (action != HostFormPaymentConnectionAction.list &&
             !current.setup.available)) {
       return;
@@ -77,7 +100,7 @@ class HostFormPaymentController extends _$HostFormPaymentController {
     final repository = ref.read(hostFormsRepositoryProvider);
     final links = ref.read(externalLinkControllerProvider);
     state = AsyncData(
-      HostFormPaymentSetupState(setup: current.setup, pending: true),
+      HostFormPaymentSetupState(setup: current.setup, running: action),
     );
     try {
       for (final staleId in replacing) {

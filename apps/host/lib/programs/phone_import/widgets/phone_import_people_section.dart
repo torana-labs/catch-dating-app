@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_person_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
@@ -11,7 +12,7 @@ class PhoneImportPeopleSection extends StatefulWidget {
     super.key,
     required this.title,
     required this.entries,
-    required this.sharesPhone,
+    required this.controller,
     required this.onOpen,
     this.onAdd,
   });
@@ -19,11 +20,8 @@ class PhoneImportPeopleSection extends StatefulWidget {
   final String title;
   final List<PhoneImportEntry> entries;
 
-  /// Whether someone else in the pile would be added with the same number.
-  final bool Function(PhoneImportEntry entry) sharesPhone;
-
-  /// Null while people are being added.
-  final ValueChanged<PhoneImportEntry>? onOpen;
+  final PhoneImportController controller;
+  final ValueChanged<PhoneImportEntry> onOpen;
 
   /// Adds one person. Null leaves the way in as the only action.
   final ValueChanged<PhoneImportEntry>? onAdd;
@@ -61,10 +59,9 @@ class _PhoneImportPeopleSectionState extends State<PhoneImportPeopleSection> {
           PhoneImportPersonRow(
             key: ValueKey<String>('phone-import-person-${entry.id}'),
             entry: entry,
-            sharedPhone: widget.sharesPhone(entry),
-            onOpen: widget.onOpen == null
-                ? null
-                : () => widget.onOpen!.call(entry),
+            sharedPhone: widget.controller.sharesPhone(entry),
+            sending: widget.controller.sending(entry),
+            onOpen: () => widget.onOpen(entry),
             onAdd: widget.onAdd == null ? null : () => widget.onAdd!(entry),
           ),
       ],

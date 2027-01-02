@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_case_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_change.dart';
@@ -89,7 +90,7 @@ void main() {
       final second = editor.submit();
       expect(identical(first, second), isTrue);
       expect(repository.writes, hasLength(1));
-      expect(form().phase, AssistanceCaseEditorPhase.submitting);
+      expect(form().phase, EventAssistancePhase.submitting);
       expect(form().canDismiss, isFalse);
       expect(form().canReload, isFalse);
       expect(form().canSelect, isFalse);
@@ -109,7 +110,7 @@ void main() {
       final result = await first;
       await second;
       await container.pump();
-      expect(form().phase, AssistanceCaseEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(form().result, same(result));
       expect(form().canSubmit, isFalse);
       expect(
@@ -142,7 +143,7 @@ void main() {
       );
       await expectedFailure;
       final original = repository.writes.single.change;
-      expect(form().phase, AssistanceCaseEditorPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       expect(form().canSubmit, isFalse);
       expect(form().canRetry, isTrue);
       expect(form().canSelect, isFalse);
@@ -157,7 +158,7 @@ void main() {
       repeated.result.complete(caseResult(original, outcome: 'replayed'));
       final result = await retry;
       expect(result.outcome, AssistanceCaseChangeOutcome.replayed);
-      expect(form().phase, AssistanceCaseEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
 
@@ -181,7 +182,7 @@ void main() {
         ),
       );
       await failure;
-      expect(form().phase, AssistanceCaseEditorPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       expect(form().canSubmit, isFalse);
       expect(form().canReload, isTrue);
       await expectLater(editor.submit(), throwsA(isA<ValidationException>()));

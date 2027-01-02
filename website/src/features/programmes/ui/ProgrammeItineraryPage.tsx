@@ -89,7 +89,7 @@ function ItineraryReady({credential, view}: {credential: ProgrammeLinkCredential
         <CatchSurface block="tile">
           <CatchText as="h2" variant="title-row">{copy.nothingYet}</CatchText>
           <CatchText tone="secondary" variant="body-small">{copy.nothingYetBody}</CatchText>
-          {replyHref ? <CatchStack align="start"><CatchButton href={replyHref} label={copy.reply} size="sm" /></CatchStack> : null}
+          {replyHref ? <CatchStack align="start"><CatchButton href={replyHref} label={copy.reply} /></CatchStack> : null}
         </CatchSurface>
       )}
       {itinerary.departures.length > 0 ? (

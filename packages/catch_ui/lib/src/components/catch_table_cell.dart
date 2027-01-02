@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart';
 /// figures or a [badge].
 enum CatchTableCellVariant { text, title, number, badge }
 
-/// The colour of a text cell: [secondary] for quiet values, the status tones
-/// for a value that needs a look ("2 missing").
-enum CatchTableCellTone { secondary, success, warning, danger }
+/// The colour of a text cell: [secondary] for quiet values.
+enum CatchTableCellTone { secondary }
 
 /// One data cell of a [CatchTableRow.cells] row, as the system Table cell.
 @immutable

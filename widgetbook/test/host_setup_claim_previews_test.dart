@@ -1,4 +1,5 @@
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
+import 'package:catch_host_app/onboarding/setup_find_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,8 +10,8 @@ void main() {
   for (final scale in [1.0, 2.0]) {
     for (final (name, builder, type, count)
         in <(String, WidgetBuilder, Type, int)>[
-          ('found pages', hostSetupFoundStates, HostSetupFoundBody, 1),
-          ('claim form', hostSetupClaimFormStates, HostSetupClaimFormBody, 2),
+          ('found pages', hostSetupFoundStates, HostSetupFindBody, 1),
+          ('claim form', hostSetupClaimFormStates, HostSetupClaimFormBody, 1),
           ('claim sent', hostSetupClaimSentStates, HostSetupClaimSentBody, 1),
         ]) {
       testWidgets('$name previews fit at text scale $scale', (tester) async {

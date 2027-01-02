@@ -55,8 +55,8 @@ export interface StakeholderHouseholdRow {
 export interface FunctionAttendanceCounts {
   functionId: string;
   status: FunctionStatus;
-  // Invited guests: every program guest for allGuests functions, else the
-  // functionGuests rows marked invited.
+  // Invited guests: every program guest for allGuests functions, except those
+  // whose row says otherwise (walk-ins), else the rows marked invited.
   invitedCount: number;
   // RSVP histogram over invited guests. Guests without a functionGuests row
   // (possible on allGuests functions) count as pending.
@@ -108,10 +108,10 @@ export function computeStakeholderCounts(params: {
   const functions = params.functions.map((fn) => {
     const rows = functionRowsByFunction.get(fn.functionId) ?? [];
     const allGuests = (fn.invitationMode ?? "allGuests") === "allGuests";
-    const invitedGuests = allGuests ?
-      params.guests :
-      params.guests.filter((guest) => rows.some(
-        (row) => row.guestId === guest.guestId && row.invited));
+    const rowOf = new Map(rows.map((row) => [row.guestId, row]));
+    // A walk-in's row says they weren't invited, also where everyone is.
+    const invitedGuests = params.guests.filter((guest) =>
+      rowOf.get(guest.guestId)?.invited ?? allGuests);
     const counts: FunctionAttendanceCounts = {
       functionId: fn.functionId,
       status: fn.status,
@@ -125,7 +125,7 @@ export function computeStakeholderCounts(params: {
       noShowCount: 0,
     };
     for (const guest of invitedGuests) {
-      const row = rows.find((r) => r.guestId === guest.guestId);
+      const row = rowOf.get(guest.guestId);
       // allGuests guests may have no row until they respond; they read as
       // pending. A selectedGuests row with invited=false still carries its
       // response state for reconciliation.
@@ -135,6 +135,10 @@ export function computeStakeholderCounts(params: {
       else if (rsvp === "maybe") counts.rsvpMaybe += 1;
       else counts.rsvpPending += 1;
       if (rsvp === "attending") counts.expectedHeads += row?.partySize ?? 1;
+    }
+    // Whoever is in the room counts, invited or not, as at the door.
+    for (const guest of params.guests) {
+      const row = rowOf.get(guest.guestId);
       if (row?.attendanceStatus === "checkedIn") {
         counts.checkedInHeads += row.partySize ?? 1;
       }

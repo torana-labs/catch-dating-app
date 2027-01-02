@@ -112,9 +112,9 @@ function PolicyDecision({policy, model, onClose}: {
         <CatchField recipe="input" title="Decision note" maxLines={3} maxLength={1000} value={note} onChanged={setNote}
           helperText="Why, in at least ten characters." />
         <CatchStack gap={8} direction="row">
-          <CatchButton label="Hold" variant="secondary" size="sm"
+          <CatchButton label="Hold" variant="secondary"
             onPressed={noted && !model.isDeciding ? () => void decide("hold") : null} />
-          <CatchButton label="Reject" variant="secondary" size="sm"
+          <CatchButton label="Reject" variant="secondary"
             onPressed={noted && !model.isDeciding ? () => void decide("reject") : null} />
         </CatchStack>
       </CatchStack>
@@ -215,7 +215,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
           onChanged={(value) => setCity(value ?? "")} />
         <CatchField recipe="input" title={`${brand.name} account id`} maxLength={128} value={uid} onChanged={setUid}
           helperText="The staff or partner account their nominations are credited to." />
-        {model.myUid ? <CatchButton label="Use my account" variant="secondary" size="sm"
+        {model.myUid ? <CatchButton label="Use my account" variant="secondary"
           onPressed={() => setUid(model.myUid ?? "")} /> : null}
         <CatchField onChanged={setActive} recipe="toggle" title="Can nominate" value={active} />
       </CatchStack>

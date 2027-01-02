@@ -98,7 +98,7 @@ void main() {
         child: const SavedEventsScreen(),
       );
 
-      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
+      expect(find.text('Your saved events didn’t load'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('No saved events yet'), findsNothing);
     });

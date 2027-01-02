@@ -33,15 +33,12 @@ class HostInsightsSourcesSection extends StatelessWidget {
           if (state.hasSearches)
             ('searches', l10n.hostInsightsSearches, state.searchAppearances),
         ])
-          CatchIndexRow(
+          CatchFactRow(
             key: ValueKey<String>('host-insights-$key'),
-            title: title,
-            onTap: null,
-            end: CatchRowEnd.value(
-              NumberFormat.decimalPattern(
-                Localizations.localeOf(context).toLanguageTag(),
-              ).format(count),
-            ),
+            label: title,
+            value: NumberFormat.decimalPattern(
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(count),
           ),
       ],
     );

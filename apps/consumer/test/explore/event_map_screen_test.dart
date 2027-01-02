@@ -26,16 +26,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('distance-ring geography projects a northern radius edge', () {
-    final north = eventMapCoordinateNorthOf(
-      const LocationCoordinate(22.72, 75.86),
-      distanceMeters: 1000,
-    );
-
-    expect(north.latitude, closeTo(22.728993, 0.00001));
-    expect(north.longitude, 75.86);
-  });
-
   test('distance-ring geography exposes all camera-fit bounds', () {
     final bounds = eventMapRingBoundsCoordinates(
       const LocationCoordinate(22.72, 75.86),
@@ -102,10 +92,9 @@ void main() {
     expect(find.byType(EventMapLoadingBody), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('No events on the map yet'), findsNothing);
   });
 
-  testWidgets('shows an empty state when no map events are available', (
+  testWidgets('without events the map and distance ring stay visible', (
     tester,
   ) async {
     await pumpEventsTestApp(
@@ -113,28 +102,7 @@ void main() {
       const EventMap(
         viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
         enableNetworkTiles: false,
-      ),
-      overrides: [
-        deviceLocationProvider.overrideWith(() => _FakeDeviceLocation(null)),
-        selectedExploreCityProvider.overrideWithValue(_mumbai),
-      ],
-    );
-
-    expect(find.text('No events on the map yet'), findsOneWidget);
-    expect(find.text('Nearby events'), findsNothing);
-  });
-
-  testWidgets('preserveCanvasWhenEmpty keeps map and distance ring visible', (
-    tester,
-  ) async {
-    await pumpEventsTestApp(
-      tester,
-      const EventMap(
-        viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
-        enableNetworkTiles: false,
-        preserveCanvasWhenEmpty: true,
         distanceRingRadiusKm: 3,
-        distanceRingLabel: 'WITHIN 3 KM',
       ),
       overrides: [
         deviceLocationProvider.overrideWith(
@@ -146,7 +114,6 @@ void main() {
 
     expect(find.byType(EventPinsFallbackMap), findsOneWidget);
     expect(find.byType(CatchDistanceOverlay), findsOneWidget);
-    expect(find.text('No events on the map yet'), findsNothing);
   });
 
   testWidgets('selecting a map marker makes its pin the camera target', (
@@ -410,26 +377,22 @@ void main() {
   testWidgets('explicit fixture is neutral and composes the distance ring', (
     tester,
   ) async {
-    var ringTaps = 0;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: EventPinsMap(
+        home: const EventPinsMap(
           enableNetworkTiles: false,
-          items: const <EventMapItem>[],
-          initialCenter: const LocationCoordinate(22.72, 75.86),
-          userLocation: const LocationCoordinate(22.72, 75.86),
+          items: <EventMapItem>[],
+          initialCenter: LocationCoordinate(22.72, 75.86),
+          userLocation: LocationCoordinate(22.72, 75.86),
           distanceRingRadiusKm: 3,
-          distanceRingLabel: 'Within 3 km · tap to change',
-          onDistanceRingTapped: () => ringTaps += 1,
         ),
       ),
     );
 
     expect(find.byType(CatchDistanceOverlay), findsOneWidget);
-    expect(find.text('Within 3 km · tap to change'), findsOneWidget);
-    await tester.tap(find.text('Within 3 km · tap to change'));
-    expect(ringTaps, 1);
+    // The distance button says how far it is; the ring is only drawn.
+    expect(find.byType(Text), findsNothing);
   });
 
   testWidgets('native map wrapper supports byte-backed marker icons', (
@@ -622,17 +585,14 @@ void main() {
   testWidgets('event pin maps expose user dot and distance ring circles', (
     tester,
   ) async {
-    var ringTaps = 0;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: EventPinsMap(
-          items: const <EventMapItem>[],
-          initialCenter: const LocationCoordinate(22.72, 75.86),
-          userLocation: const LocationCoordinate(22.72, 75.86),
+        home: const EventPinsMap(
+          items: <EventMapItem>[],
+          initialCenter: LocationCoordinate(22.72, 75.86),
+          userLocation: LocationCoordinate(22.72, 75.86),
           distanceRingRadiusKm: 3,
-          distanceRingLabel: 'WITHIN 3 KM · TAP TO CHANGE',
-          onDistanceRingTapped: () => ringTaps += 1,
         ),
       ),
     );
@@ -647,13 +607,6 @@ void main() {
     expect(circleIds, contains('event-map-distance-ring'));
     expect(googleMap.rotateGesturesEnabled, isFalse);
     expect(googleMap.tiltGesturesEnabled, isFalse);
-
-    googleMap.circles
-        .singleWhere(
-          (circle) => circle.circleId.value == 'event-map-distance-ring',
-        )
-        .onTap!();
-    expect(ringTaps, 1);
   });
 
   testWidgets('event pin maps report initial and moved camera centers', (

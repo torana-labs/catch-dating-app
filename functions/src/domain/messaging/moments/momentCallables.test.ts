@@ -215,6 +215,16 @@ test("arming replans inline; pausing supersedes without a sweep",
       `organizerMomentRuns/${armed.moment.momentId}_7_1100000`).get();
     assert.equal((paused.data() as Record<string, unknown>).status,
       "superseded");
+    // Resuming plans the same occurrence again, and so does a repeated tap.
+    const params = {actorUid: "mgr", scope: programScope,
+      momentId: armed.moment.momentId};
+    await resumeOrganizerMomentHandler(deps, params);
+    await assert.rejects(resumeOrganizerMomentHandler(deps, params),
+      (error) => (error as {code?: string}).code === "failed-precondition");
+    const resumed = await db.doc(
+      `organizerMomentRuns/${armed.moment.momentId}_7_1100000`).get();
+    assert.equal((resumed.data() as Record<string, unknown>).status,
+      "planned");
   });
 
 test("editing an armed moment drops it back to draft", async () => {
@@ -320,6 +330,16 @@ test("runOrganizerMomentHandler requires armed + requestKey, fires once",
       momentId: created.moment.momentId, requestKey: "r1",
     });
     assert.equal(retry.runId, run.runId);
+    // Somebody paused it before the retry: the send that went out still
+    // answers, so the app has no reason to start another. A new tap is
+    // refused.
+    await pauseOrganizerMomentHandler(deps, {actorUid: "mgr",
+      scope: programScope, momentId: created.moment.momentId});
+    const tap = (requestKey: string) => runOrganizerMomentHandler(deps,
+      runner, {actorUid: "mgr", scope: programScope,
+        momentId: created.moment.momentId, requestKey});
+    assert.equal((await tap("r1")).runId, run.runId);
+    await assert.rejects(tap("r2"), /armed/);
     await assert.rejects(
       runOrganizerMomentHandler(deps, runner, {
         actorUid: "mgr", scope: programScope,

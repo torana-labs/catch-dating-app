@@ -6,6 +6,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,11 +30,13 @@ Future<void> _pump(
       home: Scaffold(
         body: SingleChildScrollView(
           child: YourPlansBody(
-            state: buildYourPlansState(
-              signedUp: signedUp,
-              savedCards: saved,
-              attended: null,
-              now: _now,
+            data: CatchData.ready(
+              buildYourPlansState(
+                signedUp: signedUp,
+                savedCards: saved,
+                attended: null,
+                now: _now,
+              ),
             ),
             onSelectDay: (_) {},
             onOpenEvent: (_) {},

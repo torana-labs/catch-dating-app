@@ -131,7 +131,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Round 1 · 7:00 PM–7:20 PM'), findsOneWidget);
+    expect(find.text('Round 1 · 7:00 to 7:20 PM'), findsOneWidget);
   });
 
   testWidgets('the bench says to mix in the common area', (tester) async {

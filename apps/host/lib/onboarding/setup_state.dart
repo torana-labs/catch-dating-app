@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 
 /// Where organiser setup is: start the page, check its details, offer
 /// payouts and end on Done. When Catch found a page for the number, step one
-/// first asks "Is this you?" (see [HostSetupState.claim]).
+/// offers to claim it (see [HostSetupState.claim]).
 enum HostSetupStep { start, details, payments, done }
 
 /// The five things a page says it runs, in board order, each with the
@@ -28,8 +28,8 @@ enum HostSetupFormat {
 /// being filled in, whether a logo was picked and, once the page exists,
 /// its id.
 /// Claiming a page Catch found for the number, inside step one: which page
-/// "This is me" picked, the claimant's name and role, and, once sent, the
-/// claim request's id. "Not me" sets [dismissed] and setup starts a page.
+/// was picked, the claimant's name and role, and, once sent, the claim
+/// request's id.
 @immutable
 class HostSetupClaim {
   const HostSetupClaim({
@@ -37,7 +37,6 @@ class HostSetupClaim {
     this.claimantName = '',
     this.role,
     this.requestId,
-    this.dismissed = false,
   });
 
   final ClaimableOrganizer? organizer;
@@ -46,9 +45,6 @@ class HostSetupClaim {
 
   /// Set once the claim is sent; review comes next.
   final String? requestId;
-
-  /// The host said none of the pages is theirs.
-  final bool dismissed;
 
   /// The page was claimed earlier and is already waiting for review.
   bool get alreadyPending => organizer?.claimPending ?? false;

@@ -51,6 +51,59 @@ void main() {
     expect(saver.errorMessage, isNull);
   });
 
+  testWidgets('typing is saved once it rests, and when the page closes', (
+    tester,
+  ) async {
+    final writes = <OrganizerHostDefaults>[];
+    final saver = HostOrganizerDefaultsSaver(
+      initial: const OrganizerHostDefaults(),
+      writer: (defaults) async => writes.add(defaults),
+      errorMessageFor: (_) => 'save failed',
+      pause: const Duration(milliseconds: 600),
+    );
+    void age(int value) => saver.apply(
+      (current) => current.copyWith(
+        eventPolicy: current.eventPolicy.copyWith(minAge: value),
+      ),
+    );
+    age(21);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+    age(22);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+    expect(writes, isEmpty);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+    expect(writes.single.eventPolicy.minAge, 22);
+
+    age(23);
+    saver.dispose();
+    await tester.pump();
+    expect(writes.last.eventPolicy.minAge, 23);
+  });
+
+  test('a change made during a write is saved after the page closed', () async {
+    final first = Completer<void>();
+    final writes = <OrganizerHostDefaults>[];
+    final saver = HostOrganizerDefaultsSaver(
+      initial: const OrganizerHostDefaults(),
+      writer: (defaults) async {
+        writes.add(defaults);
+        if (writes.length == 1) await first.future;
+      },
+      errorMessageFor: (_) => 'save failed',
+    );
+    for (final age in [21, 22]) {
+      saver.apply(
+        (current) => current.copyWith(
+          eventPolicy: current.eventPolicy.copyWith(minAge: age),
+        ),
+      );
+    }
+    saver.dispose();
+    first.complete();
+    await _drainQueue();
+    expect(writes.last.eventPolicy.minAge, 22);
+  });
+
   test(
     'reverts to the last confirmed defaults after a terminal failure',
     () async {

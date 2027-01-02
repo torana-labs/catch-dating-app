@@ -6,7 +6,6 @@
     "match_chat_context",
     "match_chat_messages_loading",
     "match_chat_messages_error",
-    "match_chat_offline",
     "match_chat_empty_thread",
     "match_chat_event_context_fallback",
     "match_chat_unavailable",
@@ -18,7 +17,6 @@
     "match_chat_composer_states",
     "match_chat_keyboard_multiline",
     "match_chat_send_failure_snackbar",
-    "match_chat_report_failure_snackbar",
     "match_chat_block_confirm_dialog",
     "match_chat_text_scale_2",
     "match_chat_reduced_motion"

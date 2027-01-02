@@ -94,8 +94,7 @@
       "source": "Routed guests with no live stay list the suggested block and open the assign sheet.",
       "nextAction": "Review against program design references when they land.",
       "previewIds": [
-        "ProgramHotelRoomsScreen/Screen states",
-        "ProgramUnplacedGuestRow/Row states"
+        "ProgramHotelRoomsScreen/Screen states"
       ]
     },
     {
@@ -105,7 +104,7 @@
       "source": "Stay rows show guest, room label, block and lifecycle status with desk marks.",
       "nextAction": "Review against program design references when they land.",
       "previewIds": [
-        "ProgramStayRow/Row states"
+        "ProgramHotelRoomsScreen/Screen states"
       ]
     },
     {
@@ -115,7 +114,7 @@
       "source": "Room blocks show live capacity remaining out of the reserved total.",
       "nextAction": "Review against program design references when they land.",
       "previewIds": [
-        "ProgramRoomBlockRow/Row states"
+        "ProgramHotelRoomsScreen/Screen states"
       ]
     },
     {
@@ -177,9 +176,6 @@
         "migration": "Keep the room board provider-free and scoped to the hotel.",
         "previewIds": [
           "ProgramHotelRoomsScreen/Screen states",
-          "ProgramUnplacedGuestRow/Row states",
-          "ProgramStayRow/Row states",
-          "ProgramRoomBlockRow/Row states",
           "ProgramStaySheet/Sheet states"
         ]
       }

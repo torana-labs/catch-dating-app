@@ -1,7 +1,7 @@
 import 'package:catch_ui/src/components/catch_choice_field.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A length of time people pick from [steps] that make sense for it.
@@ -19,7 +19,6 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
     required this.onChanged,
     this.help,
     this.error,
-    this.optional = false,
   });
 
   final String label;
@@ -28,12 +27,10 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
   /// The lengths to pick from, in minutes.
   final List<int> steps;
 
-  /// Null locks the field. It hears null only when an [optional] length is
-  /// taken out.
+  /// Null locks the field.
   final ValueChanged<int?>? onChanged;
   final String? help;
   final String? error;
-  final bool optional;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +46,7 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
       onChanged: onChanged,
       help: help,
       error: error,
-      optional: optional,
+      ordered: true,
     );
   }
 }

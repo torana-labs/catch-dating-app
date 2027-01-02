@@ -80,9 +80,10 @@ export const OptionalFields: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: "Half-marathon training: 15K"})).toBeVisible();
     for (const name of ["You won’t be running alone.", "The plan for the morning", "Getting there", "Good to know",
-      "27 going", "What people say", "More from this organizer"]) {
+      "What people say", "More from this organizer"]) {
       await expect(canvas.getByRole("heading", {name})).toBeVisible();
     }
+    await expect(canvas.getByText("27 going")).toBeVisible();
   },
 };
 

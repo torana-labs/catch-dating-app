@@ -29,7 +29,7 @@ function LongSection({title, rows, first}: {title: string; rows: ReactNode[]; fi
       <CatchSection title={title}>{shown}</CatchSection>
       {shown.length < rows.length ? (
         <CatchStack align="start">
-          <CatchButton label={guestMatchesCopy.showAll(rows.length)} onPressed={() => setAll(true)} size="sm" variant="quiet" />
+          <CatchButton label={guestMatchesCopy.showAll(rows.length)} onPressed={() => setAll(true)} variant="quiet" />
         </CatchStack>
       ) : null}
     </CatchStack>

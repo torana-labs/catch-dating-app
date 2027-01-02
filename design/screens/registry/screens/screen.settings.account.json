@@ -132,11 +132,6 @@
       "notes": "Settings Account fixture with profile provider error values and inline retry surface."
     },
     {
-      "id": "settings_profile_offline",
-      "status": "captured",
-      "notes": "Settings Account fixture with profile provider offline error values and shared offline retry copy."
-    },
-    {
       "id": "settings_profile_missing",
       "status": "captured",
       "notes": "Settings Account fixture with missing profile fallback values and inline account-unavailable surface."
@@ -160,11 +155,6 @@
       "id": "settings_blocked_list",
       "status": "captured",
       "notes": "Settings Account fixture with resolved and fallback blocked-account rows."
-    },
-    {
-      "id": "settings_preference_pending",
-      "status": "captured",
-      "notes": "Settings Account fixture with notification preference mutation held pending."
     },
     {
       "id": "settings_preference_error",
@@ -347,7 +337,7 @@
       "status": "captured",
       "source": "Preference toggles optimistically update local CatchToggleInput state and persist through SettingsController.savePreference; any settings mutation freezes every settings action plus route exit, while SettingsController deduplicates overlapping preference, unblock, and delete calls.",
       "captureIds": [
-        "settings_preference_pending"
+        "settings_account"
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
@@ -500,7 +490,7 @@
       "status": "captured",
       "source": "Settings Account uses the shared obviousOfflineException/appErrorDescriptor copy for provider retry surfaces and mutation feedback instead of a Settings-specific offline copy.",
       "captureIds": [
-        "settings_profile_offline",
+        "settings_profile_error",
         "settings_blocked_offline",
         "settings_preference_offline",
         "settings_delete_offline",

@@ -46,7 +46,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     <CatchText as="p" tone="secondary" variant="body-small">Introduce an organizer, review the preparation, and keep the next action clear.</CatchText>
     {unresolvedOutreach && <CatchText tone="secondary" as="p" variant="body-small">A preparation action is unconfirmed. Refresh access to reconcile it, or sign out to leave this session. Signing out discards local retry details.</CatchText>}
     {c.error && <CatchNotice body={c.error} recipe="inline" tone="danger" />}
-    {c.needsRetry && <CatchStack direction="row"><CatchButton label="Retry interrupted save" onPressed={pending || c.workspace.isFetching ? null : () => void c.retry()} size="sm" variant="secondary" /></CatchStack>}
+    {c.needsRetry && <CatchStack direction="row"><CatchButton label="Retry interrupted save" onPressed={pending || c.workspace.isFetching ? null : () => void c.retry()} variant="secondary" /></CatchStack>}
     {c.notice && <CatchNotice body={c.notice} recipe="inline" tone="success" />}
     {c.workspace.isLoading && <CatchSkeleton label="Checking your workspace" shape="rows" />}
     {membershipRequired ? <CatchSection dividers="none" title="Accept a bounded referral role"><CatchStack gap={12}>
@@ -61,7 +61,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
           onChanged={setDisplayName}
           inputMode={pending ? "inactive" : "editable"}
         />
-        <CatchStack direction="row"><CatchButton label="Accept referral role" onPressed={pending || !displayName.trim() ? null : submitForm} type="submit" size="sm" /></CatchStack>
+        <CatchStack direction="row"><CatchButton label="Accept referral role" onPressed={pending || !displayName.trim() ? null : submitForm} type="submit" /></CatchStack>
       </CatchStack></CatchForm>
     </CatchStack></CatchSection> : c.workspace.error ? <CatchNotice body={errorText(c.workspace.error, "Your workspace could not be loaded. Refresh partner access to try again.")} recipe="inline" tone="danger" /> : null}
     {data && <>
@@ -99,7 +99,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
             onChanged={setRelationship}
             inputMode={pending ? "inactive" : "editable"}
           />
-          <CatchStack direction="row"><CatchButton label="Submit for review" onPressed={pending || !name.trim() || !city.trim() || !url.trim() ? null : submitForm} type="submit" size="sm" /></CatchStack>
+          <CatchStack direction="row"><CatchButton label="Submit for review" onPressed={pending || !name.trim() || !city.trim() || !url.trim() ? null : submitForm} type="submit" /></CatchStack>
         </CatchStack></CatchForm>
       </CatchStack></CatchSection>
       <CatchSection title="Your nominations">
@@ -158,10 +158,10 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
         {...selectOptions([{value: "whatsapp", label: "WhatsApp"}, {value: "email", label: "Email"}, {value: "other", label: "Other"}])}
       />
       <CatchStack direction="row" gap={8} wrap>
-        <CatchButton label="Accept lead" onPressed={pending ? null : submitForm} type="submit" size="sm" variant="secondary" />
+        <CatchButton label="Accept lead" onPressed={pending ? null : submitForm} type="submit" variant="secondary" />
         <CatchButton label="Decline" onPressed={pending ? null : () => void save("decide", {
         organizerId: lead.organizer.organizerId, expectedRevision: lead.assignment.revision,
-        decision: "decline", channel: null, relationshipContext: relationship.trim() || null})} size="sm" variant="secondary" />
+        decision: "decline", channel: null, relationshipContext: relationship.trim() || null})} variant="secondary" />
       </CatchStack>
     </CatchStack></CatchForm>}
     {lead.assignment.status === "accepted" && <CatchForm onSubmit={(e) => {
@@ -202,7 +202,7 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
         inputMode={pending ? "inactive" : "editable"}
         keyboardType="datetime"
       />
-      <CatchStack direction="row"><CatchButton label="Save private next step" onPressed={pending || !nextAction.trim() || !reviewAt ? null : submitForm} type="submit" size="sm" variant="secondary" /></CatchStack>
+      <CatchStack direction="row"><CatchButton label="Save private next step" onPressed={pending || !nextAction.trim() || !reviewAt ? null : submitForm} type="submit" variant="secondary" /></CatchStack>
       <CatchText tone="secondary" as="p" variant="body-small">Saving context or a next step does not send outreach, claim or publish this organizer.</CatchText>
     </CatchStack></CatchForm>}
     </CatchStack></CatchSection>}

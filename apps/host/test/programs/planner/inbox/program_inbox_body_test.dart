@@ -63,6 +63,8 @@ void main() {
         onSavedReplies: () {},
         onCanned: (reply) => canned = reply,
         onSend: (text) => sent = text,
+        handlingError: 'That didn’t change.',
+        replyError: 'That reply wasn’t sent.',
         onRetry: () {},
       ),
       size: plannerDesktop,
@@ -73,7 +75,15 @@ void main() {
       find.textContaining('Aditi’s side', findRichText: true),
       findsOneWidget,
     );
-    expect(find.text('Passed to you'), findsWidgets);
+    // Said once, in the open conversation.
+    expect(find.text('Passed to you'), findsOneWidget);
+    final box = find.byKey(
+      const ValueKey<String>('host-programme-inbox-composer'),
+    );
+    final top = tester.getTopLeft(find.text('That didn’t change.')).dy;
+    final over = tester.getTopLeft(find.text('That reply wasn’t sent.')).dy;
+    expect(top, lessThan(over));
+    expect(over, lessThan(tester.getTopLeft(box).dy));
     expect(
       find.text('The assistant · from their itinerary · Hindi'),
       findsOneWidget,

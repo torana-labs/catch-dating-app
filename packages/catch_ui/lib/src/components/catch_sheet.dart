@@ -1,15 +1,15 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
-import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
-import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -21,24 +21,20 @@ import 'package:material_ui/material_ui.dart';
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  bool isScrollControlled = true,
-  bool useSafeArea = true,
   bool useRootNavigator = true,
-  bool isDismissible = true,
-  bool enableDrag = true,
-  RouteSettings? routeSettings,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     builder: builder,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: useSafeArea,
+    isScrollControlled: true,
+    useSafeArea: true,
     useRootNavigator: useRootNavigator,
-    // The sheet draws its own ground.
+    // The sheet draws its own ground and shadow.
     backgroundColor: Colors.transparent,
-    isDismissible: isDismissible,
-    enableDrag: enableDrag,
-    routeSettings: routeSettings,
+    elevation: 0,
+    sheetAnimationStyle: prefersCupertinoControls()
+        ? CatchMotion.iosSheet
+        : null,
     // The SDK's sheet fell back to black54 when no theme set a barrier;
     // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
     barrierColor: CatchTokens.editorialBlack.withValues(
@@ -66,8 +62,8 @@ class CatchSheet extends StatelessWidget {
   /// The [primary] button fills the row. Beside it a [secondary] is text at
   /// the start edge. A sheet that saves as you go has only a secondary, such
   /// as Done. What went wrong with either ([error]) stands above them. While
-  /// one of them loads, the rest keeps its look and takes no taps, so a screen
-  /// switches nothing off by hand.
+  /// one of them loads, the rest keeps its look and takes no taps, and the
+  /// sheet can't be swiped away, so a screen switches nothing off by hand.
   ///
   /// It also works as a `CatchScreen`'s overlay: there it dims the page and
   /// stands on its bottom edge, as on a route.
@@ -84,33 +80,6 @@ class CatchSheet extends StatelessWidget {
        child = null,
        trailing = null,
        footer = null,
-       glyph = null,
-       badge = null,
-       badgeTone = CatchBadgeTone.neutral,
-       kicker = null,
-       tone = CatchSheetTone.standard,
-       scrim = true,
-       overMap = false,
-       _contained = false,
-       _page = false;
-
-  /// A sheet whose screen spaces its parts and draws its buttons by hand.
-  /// [CatchSheet.sections] replaces it.
-  const CatchSheet.standard({
-    super.key,
-    required Widget this.child,
-    this.title,
-    this.subtitle,
-    this.footer,
-    this.glyph,
-    this.badge,
-    this.badgeTone = CatchBadgeTone.neutral,
-    this.trailing,
-  }) : _sections = null,
-       action = null,
-       primary = null,
-       secondary = null,
-       error = null,
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
@@ -140,9 +109,6 @@ class CatchSheet extends StatelessWidget {
        secondary = null,
        error = null,
        subtitle = null,
-       glyph = null,
-       badge = null,
-       badgeTone = CatchBadgeTone.neutral,
        trailing = null,
        _contained = true,
        _page = false;
@@ -164,9 +130,6 @@ class CatchSheet extends StatelessWidget {
        secondary = null,
        error = null,
        subtitle = null,
-       glyph = null,
-       badge = null,
-       badgeTone = CatchBadgeTone.neutral,
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
@@ -208,12 +171,9 @@ class CatchSheet extends StatelessWidget {
   /// What went wrong, in a sentence that says what to do next.
   final String? error;
 
-  /// The content of every sheet but [CatchSheet.sections].
+  /// What a contained or a page sheet shows.
   final Widget? child;
   final Widget? footer;
-  final IconData? glyph;
-  final String? badge;
-  final CatchBadgeTone badgeTone;
   final Widget? trailing;
 
   @override
@@ -265,7 +225,15 @@ class CatchSheet extends StatelessWidget {
                       padding: CatchInsets.pageBody.copyWith(
                         top: CatchSpacing.s2,
                       ),
-                      child: footer,
+                      child: Align(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: GeneratedCatchLayoutTokens.paneLane,
+                          ),
+                          child: footer,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -274,62 +242,38 @@ class CatchSheet extends StatelessWidget {
         ),
       );
     }
-    final sections = _sections;
-    if (sections != null) {
-      final sheet = CatchSheetLayout(
-        busy: CatchActionRow.isBusy(primary, secondary),
-        header: CatchSheetHeader(
-          title: title,
-          subtitle: subtitle,
-          action: action,
-        ),
-        error: error,
-        footer: primary == null && secondary == null
-            ? null
-            : CatchActionRow(primary: primary, secondary: secondary),
-        child: CatchSectionsLayout.column(children: sections),
-      );
-      if (!CatchOverlayScope.of(context)) return sheet;
-      // A route dims the page, holds the sheet to the bottom edge and names
-      // it to a screen reader. In its page's overlay the sheet does all three.
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: ColoredBox(color: CatchTokens.of(context).scrim),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Semantics(
-              scopesRoute: true,
-              namesRoute: true,
-              explicitChildNodes: true,
-              label: title,
-              child: sheet,
-            ),
-          ),
-        ],
-      );
-    }
-    final badge = this.badge;
-    final end = badge == null || badge.isEmpty
-        ? trailing
-        : CatchBadge(label: badge, tone: badgeTone);
-    final glyph = this.glyph;
-    final hasHeader =
-        (title?.isNotEmpty ?? false) || glyph != null || end != null;
-    return CatchSheetLayout(
-      header: !hasHeader
+    final sheet = CatchSheetLayout(
+      busy: CatchActionRow.isBusy(primary, secondary),
+      header: CatchSheetHeader(
+        title: title,
+        subtitle: subtitle,
+        action: action,
+      ),
+      error: error,
+      footer: primary == null && secondary == null
           ? null
-          : glyph == null
-          ? CatchSheetHeader(title: title, subtitle: subtitle, trailing: end)
-          : CatchSheetHeader.branded(
-              glyph: glyph,
-              title: title,
-              subtitle: subtitle,
-              trailing: end,
-            ),
-      footer: footer,
-      child: child!,
+          : CatchActionRow(primary: primary, secondary: secondary),
+      child: CatchSectionsLayout.column(children: _sections!),
+    );
+    if (!CatchOverlayScope.of(context)) return sheet;
+    // A route dims the page, holds the sheet to the bottom edge and names
+    // it to a screen reader. In its page's overlay the sheet does all three.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ColoredBox(color: CatchTokens.of(context).scrim),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: title,
+            child: sheet,
+          ),
+        ),
+      ],
     );
   }
 

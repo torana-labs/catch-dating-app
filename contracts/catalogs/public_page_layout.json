@@ -14,14 +14,14 @@
         "price": "booking",
         "placesLeft": "booking",
         "arrivalNote": "gettingThere",
-        "bookedCount": "going",
+        "bookedCount": "facts",
         "cancellation": "goodToKnow"
       },
       "alsoInBooking": ["when", "cancellation"],
       "sections": {
         "heading": {"note": "The kind of event, its name and its women-led label, inside the format's color when there is no photo."},
         "status": {"note": "How the event stands for this reader: booked, waitlisted, ended or cancelled."},
-        "facts": {"note": "Who hosts it, when and where: a row each."},
+        "facts": {"note": "Who hosts it, when, where, and how many are going: a row each."},
         "yourBooking": {
           "note": "What a guest with a place can open or change.",
           "on": ["app"],
@@ -65,11 +65,6 @@
           "heading": "Good to know",
           "arb": "eventsEventDetailOverviewSectionTitleGoodToKnow"
         },
-        "going": {
-          "note": "How many are going.",
-          "heading": "{count} going",
-          "arb": "eventPageGoingTitle"
-        },
         "reviews": {
           "note": "The organizer's latest reviews.",
           "heading": "What people say",
@@ -87,7 +82,7 @@
           "intro": ["heading", "status", "facts"],
           "body": [
             "yourBooking", "description", "welcome", "plan", "gettingThere",
-            "goodToKnow", "going", "reviews", "more", "report"
+            "goodToKnow", "reviews", "more", "report"
           ]
         },
         "over": {

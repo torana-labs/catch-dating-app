@@ -181,8 +181,8 @@ export function accountActionFacts(action: AccountAction):
   if (action.kind === "suspend" || action.kind === "ban") {
     const {cancelled, needsOrganizer} = action.bookings;
     facts.push({label: "Bookings", value: needsOrganizer > 0 ?
-      `${cancelled} cancelled · ${needsOrganizer} for the organizer to ` +
-        "refund" : `${cancelled} cancelled`,
+      `${cancelled} canceled · ${needsOrganizer} for the organizer to ` +
+        "refund" : `${cancelled} canceled`,
     tone: needsOrganizer > 0 ? "warning" : undefined});
   }
   if (action.kind === "ban") {

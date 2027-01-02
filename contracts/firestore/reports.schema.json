@@ -8,7 +8,7 @@
   "x-firestore-collection": "reports",
   "x-firestore-path": "reports/{reportId}",
   "x-document-id-field": "id",
-  "x-owner": "reportUser and reportGuest callables",
+  "x-owner": "reportUser, reportGuest and actOnEventChatMessage callables",
   "required": [
     "reporterUserId",
     "targetUserId",

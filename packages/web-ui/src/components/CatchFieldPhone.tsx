@@ -42,12 +42,13 @@ function nationalPart(value: string, dialCode: string): string {
   return value.startsWith(dialCode) ? value.slice(dialCode.length).trimStart() : value;
 }
 
+/** The list names its countries in the website's English. */
+const locale = "en-IN";
+
 const startsInternational = (typed: string) => /^\s*(\+|00)/u.test(typed);
 
 export interface CatchFieldPhoneLaneProps {
   id: string;
-  name?: string;
-  form?: string;
   required?: boolean;
   autoFocus?: boolean;
   autoComplete?: string;
@@ -58,7 +59,6 @@ export interface CatchFieldPhoneLaneProps {
   readOnly: boolean;
   copy: CatchFieldPhoneCopy;
   countryCode: CatchPhoneCountryCode;
-  locale: string;
   value: string;
   onValue: (value: string) => void;
   onProblem: (problem: string | null) => void;
@@ -76,14 +76,14 @@ export interface CatchFieldPhoneLaneProps {
  * focuses the field, or when it opens with a number.
  */
 export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
-  const {copy, locale, value, onValue, onProblem} = props;
+  const {copy, value, onValue, onProblem} = props;
   const lane = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [country, setCountry] = useState<CatchPhoneCountryCode>(() => catchPhoneCountryOf(value) ?? props.countryCode);
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState<number | undefined>(undefined);
   const [problemShown, setProblemShown] = useState(false);
-  const countries = useMemo(() => catchPhoneCountries(locale), [locale]);
+  const countries = useMemo(() => catchPhoneCountries(locale), []);
   const dialCode = catchPhoneDialCode(country);
   const countryName = countries.find((item) => item.countryCode === country)?.name ?? country;
   const inactive = props.disabled || props.readOnly;
@@ -157,7 +157,6 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
         autoFocus={props.autoFocus}
         className={styles.control}
         disabled={props.disabled}
-        form={props.form}
         id={props.id}
         inputMode="tel"
         onBlur={(event: FocusEvent<HTMLInputElement>) => {
@@ -178,8 +177,6 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
         type="tel"
         value={nationalPart(value, dialCode)}
       />
-      {/* A form read through FormData gets the whole number under the field's name. */}
-      {props.name ? <input form={props.form} name={props.name} type="hidden" value={value} /> : null}
       <CatchAdaptiveSheet
         anchor={lane}
         closeLabel={copy.close}

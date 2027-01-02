@@ -416,6 +416,16 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       status: current.admitted
           ? PaymentStatus.completed
           : _returnLinkStatus(payment.status),
+      returnOutcome: current.admitted
+          ? null
+          : switch (payment.status) {
+              'refundPending' => PaymentReturnOutcome.refundPending,
+              'refunded' => PaymentReturnOutcome.refunded,
+              // Canceled too late for a refund: a due one is refundPending.
+              'cancelled' => PaymentReturnOutcome.noRefund,
+              'reviewRequired' => PaymentReturnOutcome.needsReview,
+              _ => null,
+            },
     );
   }
 

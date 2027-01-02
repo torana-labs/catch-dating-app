@@ -6,13 +6,15 @@ import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
@@ -20,8 +22,10 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -81,7 +85,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('+91 9876543210'), findsOneWidget);
+    expect(find.text('+91 98765 43210'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),
@@ -157,6 +161,10 @@ void main() {
 
     // Empty, and in its place, until the number is known.
     expect(find.byKey(SettingsKeys.phoneRow), findsOneWidget);
+    // No switch says off before the answer is known.
+    expect(find.byKey(SettingsKeys.eventRemindersSwitch), findsOneWidget);
+    expect(find.byType(CupertinoSwitch), findsNothing);
+    expect(find.byType(Switch), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),
@@ -178,7 +186,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    final failed = find.textContaining('We couldn’t load your account');
+    final failed = find.textContaining('Your account didn’t load');
     expect(failed, findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.byKey(SettingsKeys.phoneRow), findsNothing);
@@ -206,6 +214,58 @@ void main() {
     );
   });
 
+  for (final (:form, :opens) in [
+    (form: true, opens: Routes.formProfilesScreen),
+    (form: false, opens: Routes.onboardingScreen),
+  ]) {
+    testWidgets('setting up a profile opens ${opens.name}, form: $form', (
+      tester,
+    ) async {
+      final container = _settingsContainer(
+        user: buildUser(),
+        profileStream: Stream.value(null),
+        blockedUsers: const [],
+        forms: _Forms(form: form),
+      );
+      addTearDown(container.dispose);
+      String? opened;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                const _SettingsTestPrimer(child: SettingsScreen()),
+          ),
+          for (final route in [
+            Routes.formProfilesScreen,
+            Routes.onboardingScreen,
+          ])
+            GoRoute(
+              path: route.path,
+              builder: (_, state) {
+                opened = state.uri.path;
+                return const SizedBox();
+              },
+            ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(SettingsKeys.setupRow));
+      await pumpFeatureUi(tester);
+      expect(opened, opens.path);
+    });
+  }
+
   testWidgets('preference switches write through SettingsController', (
     tester,
   ) async {
@@ -223,6 +283,76 @@ void main() {
 
     expect(userRepository.updatedUid, 'runner-1');
     expect(userRepository.updatedFields, {'prefsEventReminders': true});
+  });
+
+  testWidgets('two switches changed quickly are both saved, and one that fails '
+      'goes back alone', (tester) async {
+    final gate = Completer<void>();
+    final userRepository = _FakeSettingsUserProfileRepository(
+      throwOnUpdate: true,
+    )..gate = gate;
+    final container = _settingsContainer(
+      user: buildUser().copyWith(
+        prefsEventReminders: false,
+        prefsWeeklyDigest: false,
+      ),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+    final weekly = find.byKey(SettingsKeys.weeklyRoundupSwitch);
+    for (final row in [reminders, weekly]) {
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+    }
+    userRepository.gate = null;
+    gate.complete();
+    await pumpFeatureUi(tester);
+
+    expect(tester.widget<CatchSettingRow>(reminders).value, isFalse);
+    expect(tester.widget<CatchSettingRow>(weekly).value, isTrue);
+    expect(userRepository.updatedFields, {'prefsWeeklyDigest': true});
+    expect(
+      find.widgetWithText(
+        CatchNotice,
+        'That wasn’t saved. Something went wrong. Try again.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a switch tapped twice goes back to what is saved when both '
+      'fail', (tester) async {
+    final gate = Completer<void>();
+    final userRepository = _FakeSettingsUserProfileRepository(
+      throwOnUpdate: true,
+    )..gate = gate;
+    final container = _settingsContainer(
+      user: buildUser().copyWith(prefsEventReminders: false),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+    await tester.tap(reminders);
+    await tester.pump();
+    await tester.tap(reminders);
+    await tester.pump();
+    userRepository
+      ..gate = null
+      ..throwOnUpdate = true;
+    gate.complete();
+    await pumpFeatureUi(tester);
+
+    expect(tester.widget<CatchSettingRow>(reminders).value, isFalse);
+    expect(find.textContaining('That wasn’t saved.'), findsOneWidget);
   });
 
   testWidgets('a guest can turn on the weekly round-up', (tester) async {
@@ -282,7 +412,7 @@ void main() {
     // Over the switch it is about, and still there later.
     final notice = find.widgetWithText(
       CatchNotice,
-      'Something went wrong. Try again.',
+      'That wasn’t saved. Something went wrong. Try again.',
     );
     await pumpFeatureUiFor(tester, const Duration(seconds: 30));
     expect(notice, findsOneWidget);
@@ -303,68 +433,61 @@ void main() {
     expect(notice, findsNothing);
   });
 
-  testWidgets('pending settings write freezes the whole settings surface', (
-    tester,
-  ) async {
-    final pendingWrite = Completer<void>();
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: [
-        BlockedUser(
-          uid: 'blocked-1',
-          source: 'chat',
-          createdAt: DateTime(2026, 5),
+  testWidgets(
+    'nothing else starts while a setting saves, and nothing else changes',
+    (tester) async {
+      final pendingWrite = Completer<void>();
+      final authRepository = _FakeSettingsAuthRepository();
+      final container = _settingsContainer(
+        user: buildUser(),
+        userRepository: _FakeSettingsUserProfileRepository()
+          ..gate = pendingWrite,
+        authRepository: authRepository,
+        blockedUsers: [
+          BlockedUser(
+            uid: 'blocked-1',
+            source: 'chat',
+            createdAt: DateTime(2026, 5),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await _pumpSettings(tester, container);
+      await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
+      await tester.pump();
+
+      // Everything keeps its look; a tap that would leave the page is ignored.
+      for (final row in [
+        SettingsKeys.launchAccessRow,
+        SettingsKeys.deleteAccountRow,
+        SettingsKeys.blockedRow,
+      ]) {
+        final link = find.byKey(row);
+        expect(tester.widget<CatchLinkRow>(link).onTap, isNotNull);
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SettingsScreen).hitTestable(), findsOneWidget);
+      }
+      final signOut = find.byKey(SettingsKeys.signOutButton);
+      await tester.ensureVisible(signOut);
+      await tester.tap(signOut);
+      await tester.pump();
+      expect(authRepository.signOutCallCount, 0);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is PopScope && !widget.canPop,
         ),
-      ],
-    );
-    addTearDown(container.dispose);
+        findsOneWidget,
+      );
 
-    await _pumpSettings(tester, container);
-    final write = SettingsController.savePreferenceMutation.run(
-      container,
-      (_) => pendingWrite.future,
-    );
-    await tester.pump();
-
-    expect(
-      tester
-          .widget<CatchSettingRow>(
-            find.byKey(SettingsKeys.eventRemindersSwitch),
-          )
-          .onChanged,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.launchAccessRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.deleteAccountRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester.widget<CatchLinkRow>(find.byKey(SettingsKeys.blockedRow)).onTap,
-      isNull,
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
-      findsOneWidget,
-    );
-
-    pendingWrite.complete();
-    await write;
-    await tester.pump();
-  });
+      pendingWrite.complete();
+      await pumpFeatureUi(tester);
+    },
+  );
 
   testWidgets('blocked account rows use profile data and unblock controller', (
     tester,
@@ -405,6 +528,40 @@ void main() {
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
     expect(find.text('Unblocked.'), findsOneWidget);
+  });
+
+  testWidgets('two people unblocked one after the other are both unblocked', (
+    tester,
+  ) async {
+    final safety = _FakeSettingsSafetyRepository()
+      ..unblockGate = Completer<void>();
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: safety,
+      blockedUsers: [
+        for (final uid in ['blocked-1', 'blocked-2'])
+          BlockedUser(uid: uid, source: 'chat', createdAt: DateTime(2026, 5)),
+      ],
+      publicProfiles: {
+        'blocked-1': buildPublicProfile(uid: 'blocked-1', name: 'Riya'),
+        'blocked-2': buildPublicProfile(uid: 'blocked-2', name: 'Tara'),
+      },
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
+
+    for (final uid in ['blocked-1', 'blocked-2']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SettingsKeys.unblockButton(uid)),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await tester.pump();
+    }
+    safety.unblockGate!.complete();
+    await pumpFeatureUi(tester);
+    expect(safety.unblocked, ['blocked-1', 'blocked-2']);
   });
 
   testWidgets('a failed unblock says so on the page and stays there', (
@@ -449,7 +606,7 @@ void main() {
       (Stream.value(const <BlockedUser>[]), 'You haven’t blocked anyone'),
       (
         Stream<List<BlockedUser>>.error(StateError('blocked failed')),
-        'We couldn’t load the people you blocked',
+        'The people you blocked didn’t load',
       ),
     ]) {
       final container = _settingsContainer(
@@ -544,9 +701,11 @@ ProviderContainer _settingsContainer({
   AuthRepository? authRepository,
   ExternalUrlLauncher? externalUrlLauncher,
   Map<String, PublicProfile> publicProfiles = const {},
+  FormProfileRepository? forms,
 }) {
   final container = ProviderContainer(
     overrides: [
+      if (forms != null) formProfileRepositoryProvider.overrideWithValue(forms),
       uidProvider.overrideWith((ref) => Stream.value(user.uid)),
       watchMyHostMembershipsProvider(
         user.uid,
@@ -621,6 +780,9 @@ class _FakeSettingsUserProfileRepository extends Fake
   _FakeSettingsUserProfileRepository({this.throwOnUpdate = false});
 
   bool throwOnUpdate;
+
+  /// Holds the next update, which then fails if asked to.
+  Completer<void>? gate;
   String? updatedUid;
   Map<String, dynamic>? updatedFields;
 
@@ -630,9 +792,12 @@ class _FakeSettingsUserProfileRepository extends Fake
     required UpdateUserProfilePatch patch,
     String action = 'update profile',
   }) async {
-    if (throwOnUpdate) {
-      throw Exception('update failed');
+    final fails = throwOnUpdate;
+    if (gate case final held?) {
+      throwOnUpdate = false;
+      await held.future;
     }
+    if (fails) throw Exception('update failed');
     updatedUid = uid;
     updatedFields = Map<String, dynamic>.from(patch.toFieldsJson());
   }
@@ -641,7 +806,11 @@ class _FakeSettingsUserProfileRepository extends Fake
 class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
+  final unblocked = <String>[];
   Object? unblockError;
+
+  /// Holds an unblock until the test lets it go.
+  Completer<void>? unblockGate;
 
   @override
   Future<void> requestAccountDeletion() async {
@@ -650,8 +819,10 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
 
   @override
   Future<void> unblockUser({required String targetUserId}) async {
+    await unblockGate?.future;
     if (unblockError case final error?) throw error;
     unblockedUserId = targetUserId;
+    unblocked.add(targetUserId);
   }
 }
 
@@ -662,4 +833,28 @@ class _FakeSettingsAuthRepository extends Fake implements AuthRepository {
   Future<void> signOut() async {
     signOutCallCount += 1;
   }
+}
+
+class _Forms extends Fake implements FormProfileRepository {
+  _Forms({required this.form});
+
+  final bool form;
+
+  @override
+  Future<FormProfilePage> list(String uid, {String? cursor}) async =>
+      FormProfilePage(
+        items: [
+          if (form)
+            FormProfileSummary(
+              responseId: 'sunday-run',
+              organizerId: 'lantern-lane',
+              formTitle: 'Join the Sunday run',
+              organizerName: 'Lantern Lane Social',
+              submittedAt: DateTime(2026, 11, 2),
+              claimedAt: null,
+              cardFieldCount: 0,
+            ),
+        ],
+        nextCursor: null,
+      );
 }

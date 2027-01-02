@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_departure_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_movement_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart';
@@ -23,7 +23,7 @@ import 'event_departure_preview_repositories.dart';
 const _path = '[P1 product surfaces]/Event Success assistance';
 @widgetbook.UseCase(
   name: 'Shared progressive departure form',
-  type: EventAssistanceDepartureSection,
+  type: EventAssistanceDepartureForm,
   path: _path,
 )
 Widget assistanceDepartureStates(BuildContext context) =>

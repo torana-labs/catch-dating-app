@@ -5,18 +5,19 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
-import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_unavailable_state.dart';
+import 'package:catch_consumer_app/cross_paths/widgets/cross_paths_invitation_action_row.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -27,6 +28,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// An invitation with everything its page shows.
+typedef _Invited = ({
+  CrossPathsInvitation invitation,
+  PublicProfile profile,
+  Event event,
+  String uid,
+  CrossPathsPairHold? pairHold,
+});
+
 class CrossPathsInvitationScreen extends ConsumerWidget {
   const CrossPathsInvitationScreen({super.key, required this.invitationId});
 
@@ -34,9 +44,89 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final invitationAsync = ref.watch(
-      watchCrossPathsInvitationProvider(invitationId),
+    final saving = catchAsyncStateFromAsyncValue(
+      ref.watch(crossPathsInvitationControllerProvider),
     );
+    final busy = saving.isFetching;
+    final answers = ref.read(crossPathsInvitationControllerProvider.notifier);
+    final analytics = ref.read(appAnalyticsProvider);
+    CatchData<_Invited?> read() {
+      final invitationRead = watchCrossPathsInvitationProvider(invitationId);
+      final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+      final invited = catchAsyncStateFromAsyncValue(ref.watch(invitationRead));
+      CatchData<_Invited?> failed(Object error, VoidCallback onRetry) =>
+          catchDataFailed(
+            context,
+            error,
+            failed: context.l10n.crossPathsInvitationScreenFailedTitle,
+            onRetry: onRetry,
+          );
+      // Until the account is known, nothing says whose invitation this is.
+      if (uid.isLoading) return const CatchData.loading();
+      if (uid.error case final error? when uid.hasError) {
+        return failed(error, () => ref.invalidate(uidProvider));
+      }
+      // The rules refuse an invitation that is gone or someone else's, also
+      // one that was open on this page: then nothing of it stays.
+      if (invited.error case final error?) {
+        if (isPermissionDenied(error)) return _unavailable(context);
+        if (!invited.isFetching) {
+          return failed(error, () => ref.invalidate(invitationRead));
+        }
+      }
+      if (!invited.hasData) return const CatchData.loading();
+      final invitation = invited.value;
+      final viewer = uid.value;
+      if (invitation == null ||
+          viewer == null ||
+          !invitation.participantIds.contains(viewer)) {
+        return _unavailable(context);
+      }
+      final profileRead = watchPublicProfileProvider(
+        invitation.senderUid == viewer
+            ? invitation.recipientUid
+            : invitation.senderUid,
+      );
+      final eventRead = watchEventProvider(invitation.eventId);
+      final holdRead = switch (invitation.pairHoldId) {
+        final id? => watchCrossPathsPairHoldProvider(id),
+        null => null,
+      };
+      final profile = catchAsyncStateFromAsyncValue(ref.watch(profileRead));
+      final event = catchAsyncStateFromAsyncValue(ref.watch(eventRead));
+      final hold = holdRead == null
+          ? null
+          : catchAsyncStateFromAsyncValue(ref.watch(holdRead));
+      // A person who blocked the viewer, or is gone, can't be read either.
+      if ([
+        profile,
+        event,
+        ?hold,
+      ].any((read) => read.error != null && isPermissionDenied(read.error!))) {
+        return _unavailable(context);
+      }
+      if (profile.isLoading || event.isLoading || (hold?.isLoading ?? false)) {
+        return const CatchData.loading();
+      }
+      if (profile.hasError || event.hasError || (hold?.hasError ?? false)) {
+        return failed(profile.error ?? event.error ?? hold!.error!, () {
+          ref.invalidate(profileRead);
+          ref.invalidate(eventRead);
+          if (holdRead != null) ref.invalidate(holdRead);
+        });
+      }
+      return switch ((profile.value, event.value)) {
+        (final profile?, final event?) => CatchData.ready((
+          invitation: invitation,
+          profile: profile,
+          event: event,
+          uid: viewer,
+          pairHold: hold?.value,
+        )),
+        _ => _unavailable(context),
+      };
+    }
+
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
@@ -44,204 +134,135 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
           title: context.l10n.crossPathsInvitationScreenTitle,
           back: const CatchTopBarBack(),
         ),
-        body: CatchPageBody.screen(
-          child: invitationAsync.when(
-            loading: () => const CatchLoadingIndicator(),
-            // The rules refuse an invitation that is gone or someone else's.
-            error: (error, _) => isPermissionDenied(error)
-                ? const CrossPathsInvitationUnavailableState()
-                : CatchLocalizedErrorState(
-                    error,
-                    onRetry: () => ref.invalidate(
-                      watchCrossPathsInvitationProvider(invitationId),
+        body: CatchDataBody<_Invited?>(
+          data: read(),
+          lane: CatchPageBodySize.reading,
+          // No stand-in for a person and an event: the builder draws the
+          // usual shape itself.
+          sample: null,
+          sectionsBuilder: (shown) => [
+            CatchPolaroid(
+              media: switch (shown?.profile.primaryPhotoThumbnailUrl) {
+                final photo? => CatchNetworkImage(photo),
+                null => CatchImageFallbackSurface(icon: CatchIcons.person),
+              },
+              kicker: context.l10n.crossPathsExploreCardLabelCrossPaths,
+              name: shown == null
+                  ? CatchSkeleton.samplePersonName
+                  : '${shown.profile.name}, ${shown.profile.age}',
+              meta: shown == null
+                  ? CatchSkeleton.sampleDescriptionText
+                  : _statusCopy(context, shown),
+              showArrow: true,
+              onTap: shown == null
+                  ? null
+                  : () => context.pushNamed(
+                      Routes.publicProfileScreen.name,
+                      pathParameters: {'uid': shown.profile.uid},
+                      extra: shown.profile,
+                    ),
+            ),
+            CatchSection(
+              children: [
+                if (shown == null)
+                  const CatchEventRow(
+                    title: CatchSkeleton.sampleRecordTitle,
+                    date: CatchIndexRowDate(day: 'Jun', date: '12'),
+                    support: CatchSkeleton.sampleSupportingText,
+                    onTap: null,
+                  )
+                else
+                  CatchEventRow(
+                    key: const ValueKey('cross-paths-invitation-event'),
+                    title: shown.event.title,
+                    date: CatchIndexRowDate(
+                      day: EventFormatters.shortMonth(
+                        shown.event.localStartTime,
+                      ),
+                      date: '${shown.event.localStartTime.day}',
+                      format: catchFormatForActivity(shown.event.activityKind),
+                    ),
+                    support:
+                        '${EventFormatters.shortWeekday(shown.event.localStartTime)}, '
+                        '${EventFormatters.time(shown.event.localStartTime)} · '
+                        '${shown.event.meetingPoint}',
+                    onTap: () => context.pushNamed(
+                      Routes.eventDetailScreen.name,
+                      pathParameters: shown.event.detailRouteParameters,
+                      extra: shown.event,
                     ),
                   ),
-            data: (invitation) => invitation == null
-                ? const CrossPathsInvitationUnavailableState()
-                : _InvitationDetail(invitation: invitation),
-          ),
+              ],
+            ),
+            if (shown != null && shown.pairHold != null)
+              _PairHoldPanel(
+                hold: shown.pairHold!,
+                event: shown.event,
+                currentUid: shown.uid,
+              ),
+            if (shown != null)
+              CatchStack(
+                children: [
+                  if (saving.error case final error? when !busy)
+                    CatchLocalizedErrorBanner(
+                      writeFailure(error),
+                      context: AppErrorContext.explore,
+                    ),
+                  CrossPathsInvitationActionRow(
+                    invitation: shown.invitation,
+                    isRecipient: shown.invitation.recipientUid == shown.uid,
+                    loading: busy,
+                    onRespond: (accept) => _respond(
+                      context,
+                      shown.invitation,
+                      answers,
+                      analytics,
+                      accept: accept,
+                    ),
+                    onCancel: () =>
+                        _cancel(shown.invitation, answers, analytics),
+                    onOpenPlan: switch (shown.invitation.conversationId) {
+                      final conversation? => () => context.pushNamed(
+                        Routes.chatScreen.name,
+                        pathParameters: {'matchId': conversation},
+                      ),
+                      null => null,
+                    },
+                  ),
+                ],
+              ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _InvitationDetail extends ConsumerWidget {
-  const _InvitationDetail({required this.invitation});
+  /// An invitation that is gone, or that belongs to someone else.
+  CatchData<_Invited?> _unavailable(BuildContext context) => CatchData.empty(
+    CatchEmptyState(
+      icon: CatchIcons.noResults,
+      title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
+      message: context.l10n.crossPathsInvitationScreenUnavailableBody,
+      actions: const [CatchErrorBackButton()],
+    ),
+  );
 
-  final CrossPathsInvitation invitation;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final uidAsync = ref.watch(uidProvider);
-    final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
-    if (uid == null || !invitation.participantIds.contains(uid)) {
-      return const CrossPathsInvitationUnavailableState();
-    }
-    final otherUid = invitation.senderUid == uid
-        ? invitation.recipientUid
-        : invitation.senderUid;
-    final profileAsync = ref.watch(watchPublicProfileProvider(otherUid));
-    final eventAsync = ref.watch(watchEventProvider(invitation.eventId));
-    final pairHoldAsync = invitation.pairHoldId == null
-        ? const AsyncValue<CrossPathsPairHold?>.data(null)
-        : ref.watch(watchCrossPathsPairHoldProvider(invitation.pairHoldId!));
-    final profileState = catchAsyncStateFromAsyncValue(profileAsync);
-    final eventState = catchAsyncStateFromAsyncValue(eventAsync);
-    final pairHoldState = catchAsyncStateFromAsyncValue(pairHoldAsync);
-    if (profileState.isLoading ||
-        eventState.isLoading ||
-        pairHoldState.isLoading) {
-      return const CatchLoadingIndicator();
-    }
-    if (profileState.hasError ||
-        eventState.hasError ||
-        pairHoldState.hasError) {
-      return CatchLocalizedErrorState(
-        profileState.error ?? eventState.error ?? pairHoldState.error!,
-        onRetry: () {
-          ref.invalidate(watchPublicProfileProvider(otherUid));
-          ref.invalidate(watchEventProvider(invitation.eventId));
-          if (invitation.pairHoldId != null) {
-            ref.invalidate(
-              watchCrossPathsPairHoldProvider(invitation.pairHoldId!),
-            );
-          }
-        },
-      );
-    }
-    final profile = profileState.value;
-    final event = eventState.value;
-    if (profile == null || event == null) {
-      return const CrossPathsInvitationUnavailableState();
-    }
-    return _InvitationDetailBody(
-      invitation: invitation,
-      profile: profile,
-      event: event,
-      currentUid: uid,
-      pairHold: pairHoldState.value,
-    );
-  }
-}
-
-class _InvitationDetailBody extends ConsumerWidget {
-  const _InvitationDetailBody({
-    required this.invitation,
-    required this.profile,
-    required this.event,
-    required this.currentUid,
-    required this.pairHold,
-  });
-
-  final CrossPathsInvitation invitation;
-  final PublicProfile profile;
-  final Event event;
-  final String currentUid;
-  final CrossPathsPairHold? pairHold;
-
-  bool get isRecipient => invitation.recipientUid == currentUid;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mutation = ref.watch(crossPathsInvitationControllerProvider);
-    final invitationController = ref.read(
-      crossPathsInvitationControllerProvider.notifier,
-    );
-    final analytics = ref.read(appAnalyticsProvider);
-    final photo = profile.primaryPhotoThumbnailUrl;
-    return CatchSectionList.responsive(
-      emptyStateOmitted: true,
-      sectionGap: CatchSpacing.s4,
-      items: [
-        CatchSectionListItem(
-          child: CatchPolaroid(
-            media: photo == null
-                ? CatchImageFallbackSurface(icon: CatchIcons.person)
-                : CatchNetworkImage(photo),
-            kicker: context.l10n.crossPathsExploreCardLabelCrossPaths,
-            name: '${profile.name}, ${profile.age}',
-            meta: _statusCopy(context),
-            showArrow: true,
-            onTap: () => context.pushNamed(
-              Routes.publicProfileScreen.name,
-              pathParameters: {'uid': profile.uid},
-              extra: profile,
-            ),
-          ),
-        ),
-        CatchSectionListItem(
-          child: CatchSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  event.title,
-                  variant: CatchTextVariant.titleBar,
-                  tone: CatchTextTone.primary,
-                ),
-                gapH4,
-                CatchText(
-                  '${EventFormatters.shortDate(event.startTime)} · '
-                  '${EventFormatters.time(event.startTime)} · '
-                  '${event.meetingPoint}',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (pairHold != null)
-          CatchSectionListItem(
-            child: _PairHoldPanel(
-              hold: pairHold!,
-              event: event,
-              currentUid: currentUid,
-            ),
-          ),
-        CatchSectionListItem(
-          child: CatchStack(
-            children: [
-              if (mutation.error case final error? when !mutation.isLoading)
-                CatchLocalizedErrorBanner(
-                  writeFailure(error),
-                  context: AppErrorContext.explore,
-                ),
-              _InvitationActions(
-                invitation: invitation,
-                isRecipient: isRecipient,
-                loading: mutation.isLoading,
-                onRespond: (accept) => _respond(
-                  context,
-                  invitationController,
-                  analytics,
-                  accept: accept,
-                ),
-                onCancel: () =>
-                    _cancel(context, invitationController, analytics),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _statusCopy(BuildContext context) => switch (invitation.status) {
-    CrossPathsInvitationStatus.pending =>
-      isRecipient
-          ? context.l10n.crossPathsInvitationScreenIncomingBody
-          : context.l10n.crossPathsInvitationScreenOutgoingBody,
-    CrossPathsInvitationStatus.accepted =>
-      pairHold?.status == CrossPathsPairHoldStatus.active
-          ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
-          : context.l10n.crossPathsInvitationScreenAcceptedBody,
-    _ => context.l10n.crossPathsInvitationStatusClosed,
-  };
+  String _statusCopy(BuildContext context, _Invited shown) =>
+      switch (shown.invitation.status) {
+        CrossPathsInvitationStatus.pending =>
+          shown.invitation.recipientUid == shown.uid
+              ? context.l10n.crossPathsInvitationScreenIncomingBody
+              : context.l10n.crossPathsInvitationScreenOutgoingBody,
+        CrossPathsInvitationStatus.accepted =>
+          shown.pairHold?.status == CrossPathsPairHoldStatus.active
+              ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
+              : context.l10n.crossPathsInvitationScreenAcceptedBody,
+        _ => context.l10n.crossPathsInvitationStatusClosed,
+      };
 
   Future<void> _respond(
     BuildContext context,
+    CrossPathsInvitation invitation,
     CrossPathsInvitationController invitationController,
     AppAnalytics analytics, {
     required bool accept,
@@ -269,7 +290,7 @@ class _InvitationDetailBody extends ConsumerWidget {
   }
 
   Future<void> _cancel(
-    BuildContext context,
+    CrossPathsInvitation invitation,
     CrossPathsInvitationController invitationController,
     AppAnalytics analytics,
   ) async {
@@ -282,86 +303,6 @@ class _InvitationDetailBody extends ConsumerWidget {
     } on Object {
       // The notice over the buttons says why.
     }
-  }
-}
-
-class _InvitationActions extends StatelessWidget {
-  const _InvitationActions({
-    required this.invitation,
-    required this.isRecipient,
-    required this.loading,
-    required this.onRespond,
-    required this.onCancel,
-  });
-
-  final CrossPathsInvitation invitation;
-  final bool isRecipient;
-  final bool loading;
-  final ValueChanged<bool> onRespond;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    if (invitation.status == CrossPathsInvitationStatus.pending &&
-        isRecipient) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionAccept,
-            fullWidth: true,
-            status: (loading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: () => onRespond(true),
-          ),
-          gapH10,
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionDecline,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            onPressed: loading ? null : () => onRespond(false),
-          ),
-        ],
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.pending) {
-      return CatchButton(
-        label: context.l10n.crossPathsInvitationActionCancel,
-        fullWidth: true,
-        status: (loading) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        variant: CatchButtonVariant.secondary,
-        onPressed: onCancel,
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.accepted) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationActionOpenPlan,
-            fullWidth: true,
-            onPressed: invitation.conversationId == null
-                ? null
-                : () => context.pushNamed(
-                    Routes.chatScreen.name,
-                    pathParameters: {'matchId': invitation.conversationId!},
-                  ),
-          ),
-          gapH10,
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionCancelPlan,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            status: (loading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: onCancel,
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
   }
 }
 
@@ -407,27 +348,27 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
     final isRequester = hold.requesterUid == widget.currentUid;
     final active = hold.status.isActive && remaining > Duration.zero;
     return CatchSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
           CatchText(
             active
                 ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
+                : hold.status == CrossPathsPairHoldStatus.confirmed
+                ? context.l10n.crossPathsPairInventoryStatusBooked
                 : context.l10n.crossPathsPairInventoryStatusNoLongerHeld,
             variant: CatchTextVariant.titleBar,
             tone: CatchTextTone.primary,
           ),
-          gapH8,
-          CatchText(
-            active
-                ? context.l10n.crossPathsPairInventoryHoldCountdown(
-                    minutes: minutes,
-                  )
-                : context.l10n.crossPathsPairInventoryHoldEndedBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          gapH8,
+          if (hold.status != CrossPathsPairHoldStatus.confirmed)
+            CatchText(
+              active
+                  ? context.l10n.crossPathsPairInventoryHoldCountdown(
+                      minutes: minutes,
+                    )
+                  : context.l10n.crossPathsPairInventoryHoldEndedBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
               viewerStatus: _bookingStatusLabel(
@@ -447,13 +388,11 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             tone: CatchTextTone.secondary,
           ),
           if (active && isRequester) ...[
-            gapH12,
             if (_bookingError case final error?) ...[
               CatchLocalizedErrorBanner(
                 error,
                 context: AppErrorContext.explore,
               ),
-              gapH12,
             ],
             CatchButton(
               key: const ValueKey('cross-paths-pair-complete-booking'),
@@ -465,14 +404,12 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
               onPressed: _completeBooking,
             ),
           ] else if (active) ...[
-            gapH8,
             CatchText(
               context.l10n.crossPathsPairInventoryWaitingForRequester,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
           ] else ...[
-            gapH12,
             CatchButton(
               label: context.l10n.crossPathsExploreCardActionSeeEvent,
               fullWidth: true,

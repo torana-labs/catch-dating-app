@@ -11,6 +11,31 @@ const _frameKey = ValueKey('loading-frame');
 const _actionKey = ValueKey('loading-action');
 
 void main() {
+  testWidgets('a keyboard cannot get into a field that is still loading', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    Widget page({required bool loading}) => MaterialApp(
+      theme: CatchTheme.light,
+      home: Scaffold(
+        body: CatchSkeleton.content(
+          enabled: loading,
+          child: TextField(focusNode: focus),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(loading: true));
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isFalse);
+
+    await tester.pumpWidget(page(loading: false));
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+  });
+
   for (final brightness in Brightness.values) {
     for (final manual in [true, false]) {
       for (final reduceMotion in [false, true]) {

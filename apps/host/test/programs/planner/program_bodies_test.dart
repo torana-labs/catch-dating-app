@@ -10,6 +10,7 @@ import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,9 +36,14 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('Aditi and Kabir’s wedding'), findsOneWidget);
+    // The name is in the bar above.
+    expect(find.text('Aditi and Kabir’s wedding'), findsNothing);
+    expect(find.textContaining('312 guests · 118 households'), findsOneWidget);
     expect(find.text('Sat 12 Dec'), findsOneWidget);
-    expect(find.text('9 of 14 coming · 3 not replied'), findsOneWidget);
+    expect(
+      find.textContaining('9 of 14 coming · 3 not replied'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Sangeet'));
     expect(opened, 'sangeet');
     await tester.tap(find.text('3 households haven’t replied'));
@@ -77,6 +83,30 @@ void main() {
 
     await pumpPlannerBody(tester, body(plannerState));
     expect(starter, findsNothing);
+  });
+
+  testWidgets('a loading workspace draws its outlines, and nothing in them can '
+      'be tapped', (tester) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramBody(
+        state: const HostProgramState.loading(),
+        onOpenFunction: (_) => fail('an outline opened'),
+        onAddFunction: null,
+        onWaiting: () {},
+        onRetry: () {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('Check your schedule'), findsNothing);
+    final days = tester.widgetList(find.byType(CatchTimelineList)).toList();
+    expect(days, isNotEmpty);
+    for (final day in days) {
+      await tester.tapAt(
+        tester.getTopLeft(find.byWidget(day)) + const Offset(40, 20),
+      );
+    }
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {
@@ -186,7 +216,10 @@ void main() {
       ),
     );
     expect(find.text('Kamla Mehra'), findsOneWidget);
-    expect(find.text('Replied for everyone'), findsOneWidget);
+    expect(
+      find.textContaining('4 guests · Replied for everyone'),
+      findsOneWidget,
+    );
     await tester.tap(
       find.byKey(const ValueKey('host-programme-household-link')),
     );
@@ -233,7 +266,10 @@ void main() {
     // Dev has not answered for one function; the rest of his family has.
     final dev = find.byKey(const ValueKey('host-programme-guest-dev'));
     expect(dev, findsOneWidget);
-    expect(find.text('The Kapoor family · Kabir’s side'), findsOneWidget);
+    expect(
+      find.text('No reply: Mehendi\nThe Kapoor family · Kabir’s side'),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('host-programme-guest-anita')),
       findsNothing,
@@ -380,13 +416,46 @@ void main() {
       size: plannerDesktop,
     );
     await tester.tap(
-      find.byKey(const ValueKey('host-programme-free-ground-0')),
+      find.descendant(
+        of: find.byKey(const ValueKey('host-programme-free-ground')),
+        matching: find.text('Place here'),
+      ),
     );
     expect(placed, 'ground');
-    await tester.tap(
-      find.byKey(const ValueKey('host-programme-rooms-suggest')),
-    );
+    await tester.tap(find.text('Place them'));
     expect(suggested, 1);
+  });
+
+  testWidgets('a phone leaves a guest it was finding a room for', (
+    tester,
+  ) async {
+    final picked = <ProgramUnplacedGuest?>[];
+    await pumpPlannerBody(
+      tester,
+      HostProgramRoomsBody(
+        state: plannerRooms,
+        selectedGuestId: 'priya',
+        onBack: () {},
+        onHotel: (_) {},
+        onSelectGuest: picked.add,
+        onPlace: (_) {},
+        onSuggestAll: () {},
+        onHotelDetails: () {},
+        onOpenGuest: (_) {},
+        onRetry: () {},
+        notPlaced: const [
+          (
+            guestId: 'priya',
+            name: 'Priya Shah',
+            roomBlockId: 'ground',
+            message: 'Not saved',
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Not saved'), findsOneWidget);
+    await tester.tap(findByTooltip('Rooms'));
+    expect(picked, [null]);
   });
 
   testWidgets('trips filter to the ones that need a look', (tester) async {
@@ -398,20 +467,19 @@ void main() {
         now: plannerNow,
         filter: const HostProgramTripFilter.needsLook(),
         onFilter: (value) => filter = value,
-        onExport: () {},
         onOpenTrip: (_) {},
         onRetry: () {},
       ),
       size: plannerDesktop,
     );
     expect(
-      find.byKey(const ValueKey('host-programme-trip-T-043')),
+      find.byKey(const ValueKey('host-programme-trip-T-045')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('host-programme-trip-T-041')),
-      findsNothing,
-    );
+    // It arrived, and one that doesn't count needs nobody.
+    for (final trip in ['T-041', 'T-043']) {
+      expect(find.byKey(ValueKey('host-programme-trip-$trip')), findsNothing);
+    }
     await tester.tap(find.widgetWithText(CatchChip, 'Salt Air Cabs'));
     expect(filter, const HostProgramTripFilter.vendor('Salt Air Cabs'));
   });

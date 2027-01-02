@@ -1239,6 +1239,7 @@
   "AdminRecordMarketingReviewDecisionCallableResponse",
   "AdminListCrossPathsShowcaseCandidatesCallableResponse",
   "AdminSetCrossPathsShowcaseEligibilityCallableResponse",
+  "GrantBookingMessagesPermissionCallablePayload",
   "JoinWaitlistHTTPRequest",
   "JoinWaitlistHTTPResponse",
   "GuestReceiptDocument",

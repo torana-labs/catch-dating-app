@@ -234,7 +234,7 @@
       "id": "search_empty",
       "kind": "empty",
       "status": "captured",
-      "source": "ChatsListDisplayState maps a non-empty source with no visible query results to ChatsEmptyState.noSearchResults.",
+      "source": "ChatsListDisplayState maps a non-empty source with no visible query results to a CatchEmptyState that says so.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
@@ -250,7 +250,7 @@
       "id": "no_matches_empty",
       "kind": "empty",
       "status": "captured",
-      "source": "ChatsListDisplayState maps no visible matches to ChatsEmptyState default consumer copy.",
+      "source": "ChatsListDisplayState maps no visible matches to a CatchEmptyState that leads to events.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
@@ -465,11 +465,11 @@
           "NewMatchMarker"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
-          "symbol": "CatchIndexRow"
+          "file": "packages/catch_ui/lib/src/components/catch_person_row.dart",
+          "symbol": "CatchPersonRow"
         },
-        "currentOwner": "CatchIndexRow",
-        "targetOwner": "CatchIndexRow: avatar, last message, time, and an unread count or New badge.",
+        "currentOwner": "CatchPersonRow",
+        "targetOwner": "CatchPersonRow: avatar, last message, time, and an unread count or New badge.",
         "dependencies": [
           "catch.index_row",
           "catch.section"
@@ -492,12 +492,12 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ChatsEmptyState",
+          "CatchEmptyState",
           "NoSearchResults"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/inbox/widgets/chats_empty_state.dart",
-          "symbol": "ChatsEmptyState"
+          "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
+          "symbol": "CatchEmptyState"
         },
         "currentOwner": "ChatsListScreen",
         "targetOwner": "provider-free chats empty section",

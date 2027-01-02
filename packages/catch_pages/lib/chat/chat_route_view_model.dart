@@ -79,7 +79,9 @@ ChatRouteState chatRouteState(Ref ref, ChatRouteStateArgs args) {
     suvbotActionsAsync: suvbotActionsState,
     profile: profile,
     hostProfile: lookupState.hostProfile,
-    blockUserPending: ref.watch(ChatController.blockUserMutation).isPending,
+    blockUserPending: ref
+        .watch(ChatController.blockUserMutation(args.matchId))
+        .isPending,
   );
 
   return ChatRouteState(
@@ -93,8 +95,12 @@ ChatRouteState chatRouteState(Ref ref, ChatRouteStateArgs args) {
     suvbotActionsAsync: suvbotActionsState,
     share: ref.watch(externalShareControllerProvider),
     suvbotPending: ref.watch(SuvbotController.requestMutation).isPending,
-    sendMessagePending: ref.watch(ChatController.sendMessageMutation).isPending,
-    sendImagePending: ref.watch(ChatController.sendImageMutation).isPending,
+    sendMessagePending: ref
+        .watch(ChatController.sendMessageMutation(args.matchId))
+        .isPending,
+    sendImagePending: ref
+        .watch(ChatController.sendImageMutation(args.matchId))
+        .isPending,
   );
 }
 

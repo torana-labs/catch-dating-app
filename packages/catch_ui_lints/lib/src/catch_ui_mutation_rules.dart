@@ -134,13 +134,7 @@ class _MutationErrorSurfaceVisitor extends RecursiveAstVisitor<void> {
       _addMutationExpression(argument.argumentExpression);
     }
 
-    if (node.methodName.name == 'listenToCatchMutationErrors') {
-      for (final argument in node.argumentList.arguments) {
-        if (argument is NamedArgument && argument.name.lexeme == 'mutations') {
-          _addMutationExpressionsFromArgument(argument);
-        }
-      }
-    } else if (_isMutationErrorHelperName(node.methodName.name)) {
+    if (_isMutationErrorHelperName(node.methodName.name)) {
       for (final argument in node.argumentList.arguments) {
         _addMutationExpressionsFromArgument(argument);
       }

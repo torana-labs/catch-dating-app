@@ -5,7 +5,7 @@ import {CatchAvatar} from "./CatchAvatar";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchText} from "./CatchText";
 import {useCatchSizeSwitch} from "./catchSizeSwitch";
-import type {Ground, SharedGround} from "./palette";
+import type {Ground} from "./palette";
 import styles from "./CatchProfileHeader.module.css";
 
 /** One figure in the stats line, read as "<value> <label>", such as "2,140 followers". */
@@ -42,15 +42,10 @@ export interface CatchProfileHeaderProps {
   logoUrl?: string | null;
   /** What they are and where, over the name: "Run club · Bandra West, Mumbai". */
   kicker?: string;
-  /** A line under the headline, such as the area and handle. */
-  meta?: string;
-  /** Defaults to the first letters of the name. */
+  /** The monogram's letters, on white; defaults to the first letters of the name. */
   monogram?: string;
-  /** The monogram's ground; defaults to white. */
-  monogramGround?: SharedGround;
+  /** The page's h1. */
   name: string;
-  /** The name's element, by document outline; defaults to h1. */
-  nameElement?: "h1" | "h2";
   /** The one-line description under the name. */
   headline?: string;
   stats?: readonly CatchProfileHeaderStat[];
@@ -67,8 +62,8 @@ const monogramRing = 4;
 
 /**
  * Website v2 profile header: a cover with the logo or monogram over its foot, the
- * name with an optional verified seal, a tag, any badges, the headline, a
- * meta line and a stats line, then the caller's actions: under the copy in
+ * name with an optional verified seal, a tag, any badges, the headline
+ * and a stats line, then the caller's actions: under the copy in
  * the rail layout, across from it in the hero.
  */
 export function CatchProfileHeader({
@@ -80,11 +75,8 @@ export function CatchProfileHeader({
   layout = "rail",
   logoUrl,
   kicker,
-  meta,
   monogram,
-  monogramGround = "white",
   name,
-  nameElement = "h1",
   headline,
   stats = [],
   tag,
@@ -107,9 +99,9 @@ export function CatchProfileHeader({
     <>
       {kicker ? <CatchText as="p" variant="label-kicker">{kicker}</CatchText> : null}
       <span className={styles.nameRow}>
-        {hero ? <CatchText as={nameElement} trailing={seal} variant="display-hero">{name}</CatchText> : (
+        {hero ? <CatchText as="h1" trailing={seal} variant="display-hero">{name}</CatchText> : (
           <>
-            <CatchText as={nameElement} tone="primary" variant="display-title">{name}</CatchText>
+            <CatchText as="h1" tone="primary" variant="display-title">{name}</CatchText>
             {seal}
           </>
         )}
@@ -122,7 +114,6 @@ export function CatchProfileHeader({
       {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
       {badges ? <div className={styles.badges}>{badges}</div> : null}
       {headline ? <CatchText as="p" tone="primary" variant="body-input">{headline}</CatchText> : null}
-      {meta ? <CatchText as="p" tone="secondary" variant="body-small">{meta}</CatchText> : null}
       {hero && stats.length ? (
         <CatchText as="p" variant="label-action">{stats.map((stat) => `${stat.value} ${stat.label}`.replaceAll(" ", "\u00a0")).join(" · ")}</CatchText>
       ) : stats.length ? (
@@ -150,7 +141,7 @@ export function CatchProfileHeader({
     <CatchAvatar
       borderColor="var(--catch-palette-white)"
       borderWidth={monogramRing}
-      ground={monogramGround}
+      ground="white"
       initials={monogram}
       name={name}
       recipe="monogram"

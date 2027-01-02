@@ -12,12 +12,6 @@ const _counts = [
   CatchMetricValue(value: '9', label: 'New faces'),
 ];
 
-const _people = [
-  CatchPersonAvatarItem(name: 'Aanya Mehta'),
-  CatchPersonAvatarItem(name: 'Kabir Rao'),
-  CatchPersonAvatarItem(name: 'Ishaan Sen'),
-];
-
 @widgetbook.UseCase(
   name: 'Contract states',
   type: CatchEventCard,
@@ -29,7 +23,7 @@ Widget catchEventCardContractStates(BuildContext context) {
     contractId: 'catch.event_card',
     states: const [
       'poster',
-      'poster-no-people',
+      'poster-two-counts',
       'poster-no-counts',
       'poster-night',
       'cover',
@@ -41,7 +35,7 @@ Widget catchEventCardContractStates(BuildContext context) {
       for (final (label, description, night, card) in [
         (
           'poster',
-          'Tonight on Today: the when badge, the format, counts and faces.',
+          'Tonight on Today: the when badge, the format and three counts.',
           false,
           CatchEventCard(
             format: CatchFormat.games,
@@ -50,14 +44,12 @@ Widget catchEventCardContractStates(BuildContext context) {
             title: 'Tuesday Trivia Night',
             place: 'Harbour Room, Bandra West',
             counts: _counts,
-            people: _people,
-            peopleTotal: 26,
             onTap: widgetbookNoop,
           ),
         ),
         (
-          'poster-no-people',
-          'Nobody has booked yet: the counts alone.',
+          'poster-two-counts',
+          'Two counts share the card equally.',
           false,
           const CatchEventCard(
             format: CatchFormat.run,
@@ -97,14 +89,12 @@ Widget catchEventCardContractStates(BuildContext context) {
               CatchMetricValue(value: '9', label: 'Booked'),
               CatchMetricValue(value: '7', label: 'Left'),
             ],
-            people: _people,
-            peopleTotal: 9,
             onTap: widgetbookNoop,
           ),
         ),
         (
           'cover',
-          'Feeds and grids: the title on the format colour without a photo, the time and a flag over it, price and faces under it.',
+          'Feeds and grids: the title on the format colour without a photo, the time and a flag over it, price under it.',
           false,
           CatchEventCard(
             variant: CatchEventCardVariant.cover,
@@ -115,8 +105,6 @@ Widget catchEventCardContractStates(BuildContext context) {
             title: 'Long Table Supper',
             place: 'The Pantry, Kala Ghoda',
             price: '₹1,200',
-            people: _people,
-            peopleTotal: 18,
             onTap: widgetbookNoop,
           ),
         ),
@@ -148,8 +136,6 @@ Widget catchEventCardContractStates(BuildContext context) {
             title: 'Tuesday Trivia Night',
             place: 'Harbour Room',
             price: '₹500',
-            people: _people,
-            peopleTotal: 26,
             onTap: widgetbookNoop,
           ),
         ),

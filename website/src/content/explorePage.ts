@@ -56,7 +56,7 @@ export const explorePageCopy = {
   },
   /** The open city's next plans, on the page of a city not open yet. */
   meanwhile: {kicker: "Meanwhile", title: "What’s on in {city}"},
-  search: {label: "Search plans and organizers", placeholder: "A plan, an organizer or a place", clear: "Clear {query}", close: "Close search"},
+  search: {label: "Search plans and organizers", placeholder: "A plan, an organizer or a place", clear: "Clear {query}"},
   view: {label: "Show", plans: "Plans", organizers: "Organizers"},
   when: {label: "When", any: "Next two weeks", today: "Today", weekend: "This weekend", week: "Next 7 days"},
   formats: {label: "Format", everything: "Everything"},

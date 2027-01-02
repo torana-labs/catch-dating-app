@@ -12,15 +12,11 @@ class CatchMetaRow extends StatelessWidget {
     required this.icon,
     required this.label,
     this.color,
-    this.labelColor,
-    this.maxLines = 1,
   });
 
   final IconData icon;
   final String label;
   final Color? color;
-  final Color? labelColor;
-  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +28,9 @@ class CatchMetaRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            maxLines: maxLines,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: CatchTextStyles.statusLabel(
-              context,
-              color: labelColor ?? t.ink2,
-            ),
+            style: CatchTextStyles.statusLabel(context, color: t.ink2),
           ),
         ),
       ],

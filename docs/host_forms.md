@@ -953,8 +953,9 @@ missing payment proof return a typed precondition error requiring fresh review.
 The response inbox remains the default Host view, including review status queues
 and version filters. For a selected published form without external search or
 contact scope, **Filter by answers** opens the typed query workspace for that
-published version across all review statuses. Returning to **Review inbox**
-clears query selection and preserves inbox filters. This read-only query surface
+published version across all review statuses, as a page over the answers. Going
+back closes it, drops its picks and leaves the answers and their filters as
+they were. This read-only query surface
 is available independently of the private-event and offer rollout gates.
 
 `previewOrganizerFormAdmission` executes the same transaction preparation as

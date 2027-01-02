@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
@@ -21,19 +22,11 @@ final class _RehearsalAccountabilityReview {
   AuthenticatedSession get account => session.account;
 }
 
-enum RehearsalAccountabilityPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalAccountabilityEditorState {
   const RehearsalAccountabilityEditorState();
   bool get canDismiss => switch (this) {
     RehearsalAccountabilityForm(:final phase) =>
-      phase != RehearsalAccountabilityPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     RehearsalAccountabilityIdle() ||
     RehearsalAccountabilityUnavailable() => true,
   };
@@ -54,7 +47,7 @@ final class RehearsalAccountabilityForm
     extends RehearsalAccountabilityEditorState {
   const RehearsalAccountabilityForm._(
     this._review, {
-    this.phase = RehearsalAccountabilityPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
@@ -62,17 +55,17 @@ final class RehearsalAccountabilityForm
   final _RehearsalAccountabilityReview _review;
   RehearsalAssistanceReview get review => _review.session;
   RehearsalActionableAccountability get visit => _review.visit;
-  final RehearsalAccountabilityPhase phase;
+  final EventAssistancePhase phase;
   final RehearsalAssistanceChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
-  bool get canResolve => phase == RehearsalAccountabilityPhase.ready;
-  bool get canRetry => phase == RehearsalAccountabilityPhase.retryRequired;
+  bool get canResolve => phase == EventAssistancePhase.ready;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalAccountabilityPhase.ready ||
-      phase == RehearsalAccountabilityPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   RehearsalAccountabilityForm _after(
-    RehearsalAccountabilityPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalAssistanceChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -259,10 +252,7 @@ class EventRehearsalAccountabilityController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(
-      RehearsalAccountabilityPhase.submitting,
-      change: change,
-    );
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -333,11 +323,7 @@ class EventRehearsalAccountabilityController
       _clearPending();
       _refresh(form.review.account);
       _publish(
-        form._after(
-          RehearsalAccountabilityPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -362,8 +348,8 @@ class EventRehearsalAccountabilityController
         _publish(
           form._after(
             definitive
-                ? RehearsalAccountabilityPhase.refreshRequired
-                : RehearsalAccountabilityPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

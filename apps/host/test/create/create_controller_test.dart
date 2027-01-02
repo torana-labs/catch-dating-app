@@ -198,8 +198,27 @@ void main() {
       ..setStart(21, 0)
       ..setEnd(2, 0);
     expect(state().multiDay, isFalse);
+    // An end picked by mistake adds no day to the one picked after it.
+    controller()
+      ..setStart(20, 0)
+      ..setEnd(12, 0)
+      ..setEnd(23, 0);
+    expect(state().draft.durationMinutes, 3 * 60);
     controller().edit((draft) => draft.copyWith(durationMinutes: 40 * 60));
     expect(state().multiDay, isTrue);
+  });
+
+  test('an event saved under a day long keeps the day it ends on', () {
+    // As it opens: Friday 6 PM to Saturday 5 PM, and no answer given yet.
+    controller().edit(
+      (draft) => draft.copyWith(
+        eventLocalDate: '2026-11-06',
+        eventLocalStartTime: '18:00',
+        durationMinutes: 23 * 60,
+      ),
+    );
+    controller().setEnd(18, 30);
+    expect(state().draft.durationMinutes, Duration.minutesPerDay + 30);
   });
 
   test('plan steps start where the one before ends', () {

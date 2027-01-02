@@ -19,6 +19,17 @@ describe("CatchButton", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("draws a quiet button as words without a box, except where it fills its width or ends a row", () => {
+    render(<>
+      <CatchButton label="Alone" onPressed={() => undefined} variant="quiet" />
+      <CatchButton fullWidth label="Wide" onPressed={() => undefined} variant="quiet" />
+      <CatchButton label="Boxed" onPressed={() => undefined} variant="secondary" />
+      <CatchIndexRow title="Web address" trailing={<CatchButton label="Row" onPressed={() => undefined} variant="quiet" />} />
+    </>);
+    expect(["Alone", "Wide", "Boxed", "Row"].map((name) => screen.getByRole("button", {name}).dataset.bare))
+      .toEqual(["true", undefined, undefined, undefined]);
+  });
+
   it("disables a null action and keeps a loading button focusable but inert", () => {
     const pressed = vi.fn();
     render(<><CatchButton label="Book" onPressed={null} /><CatchButton label="Booking" onPressed={pressed} status="loading" /></>);
@@ -58,19 +69,8 @@ describe("CatchButton", () => {
     expect(screen.getByRole("button", {name: "Cancel"}).dataset.variant).toBe("secondary");
   });
 
-  it("pairs an accent with white and applies colour overrides as variables", () => {
-    render(<CatchButton accentColor="#B5451F" label="Book" onPressed={() => undefined} />);
-    const style = screen.getByRole("button").style;
-    expect(style.getPropertyValue("--catch-button-bg")).toBe("#B5451F");
-    expect(style.getPropertyValue("--catch-button-fg")).toBe("var(--catch-palette-white)");
-  });
-
-  it("draws the floating recipe's value and clamped count, and a static label when not interactive", () => {
-    render(<><CatchButton count={120} label="Filters" onPressed={() => undefined} recipe="floating" value="Run clubs" />
-      <CatchButton isInteractive={false} label="Booked" onPressed={() => undefined} /></>);
-    const floating = screen.getByRole("button", {name: /Filters/});
-    expect(floating.textContent).toContain("Run clubs");
-    expect(floating.textContent).toContain("99+");
+  it("draws a static label when not interactive", () => {
+    render(<CatchButton isInteractive={false} label="Booked" onPressed={() => undefined} />);
     expect(screen.queryByRole("button", {name: "Booked"})).toBeNull();
     expect(screen.getByText("Booked").closest("[data-static]")).toBeTruthy();
   });
@@ -90,7 +90,7 @@ describe("CatchButton at the end of a row", () => {
       <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "Actions", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
     </>);
     for (const name of ["Copy", "Open the row", "Open the line"]) {
-      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({place: "row", size: "sm", variant: "secondary"});
+      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({size: "sm", variant: "secondary"});
     }
   });
 
@@ -99,9 +99,8 @@ describe("CatchButton at the end of a row", () => {
       <CatchIndexRow title="Terms" trailing={<CatchButton label="Read" onPressed={() => undefined} recipe="text" />} />
       <CatchButton label="Save" onPressed={() => undefined} />
     </>);
-    expect(screen.getByRole("button", {name: "Read"}).dataset.place).toBeUndefined();
+    expect(screen.getByRole("button", {name: "Read"}).dataset).toMatchObject({recipe: "text"});
     expect(screen.getByRole("button", {name: "Save"}).dataset).toMatchObject({size: "lg"});
-    expect(screen.getByRole("button", {name: "Save"}).dataset.place).toBeUndefined();
   });
 });
 

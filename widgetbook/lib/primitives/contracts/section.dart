@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -14,10 +12,9 @@ import '../../preview_layout_contracts.dart';
   path: '[Core primitives]/Sections',
 )
 Widget catchSectionContractStates(BuildContext context) {
-  final copy = catchFieldCopy(context.l10n);
   List<Widget> fields() => [
-    CatchField.input(copy: copy, title: 'Guest name', initialValue: 'Asha Rao'),
-    CatchField.input(copy: copy, title: 'Household', initialValue: 'Rao'),
+    CatchTextField(label: 'Guest name', value: 'Asha Rao', onChanged: (_) {}),
+    CatchTextField(label: 'Household', value: 'Rao', onChanged: (_) {}),
   ];
   return WidgetbookContractFrame(
     title: 'CatchSection',
@@ -33,6 +30,7 @@ Widget catchSectionContractStates(BuildContext context) {
       'keyboard-focus',
       'tile',
       'link',
+      'link-busy',
     ],
     children: [
       for (final (label, description, section) in [
@@ -42,17 +40,10 @@ Widget catchSectionContractStates(BuildContext context) {
           CatchSection(
             title: 'Account',
             children: [
-              CatchField.read(
-                copy: copy,
-                icon: CatchIcons.phone,
-                title: 'Phone',
-                body: '+91 98765 43210',
-              ),
-              CatchField.nav(
-                copy: copy,
-                icon: CatchIcons.locked,
+              CatchFactRow(label: 'Phone', value: '+91 98765 43210'),
+              CatchLinkRow(
                 title: 'Privacy',
-                body: 'Private',
+                value: 'Private',
                 onTap: widgetbookNoop,
               ),
             ],
@@ -64,23 +55,20 @@ Widget catchSectionContractStates(BuildContext context) {
           CatchSection(
             title: 'Event policy',
             children: [
-              CatchField.toggle(
-                copy: copy,
+              CatchSettingRow(
                 title: 'Separate caps',
-                body: 'Set the most places each group can take.',
+                support: 'Set the most places each group can take.',
                 value: true,
                 onChanged: (_) {},
               ),
-              CatchField.nav(
-                copy: copy,
+              CatchLinkRow(
                 title: 'First group',
-                body: '15 places',
+                value: '15 places',
                 onTap: widgetbookNoop,
               ),
-              CatchField.nav(
-                copy: copy,
+              CatchLinkRow(
                 title: 'Second group',
-                body: '15 places',
+                value: '15 places',
                 onTap: widgetbookNoop,
               ),
             ],
@@ -97,8 +85,8 @@ Widget catchSectionContractStates(BuildContext context) {
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-              CatchField.read(copy: copy, title: 'Name', body: 'Asha Rao'),
-              CatchField.read(copy: copy, title: 'City', body: 'Mumbai'),
+              CatchFactRow(label: 'Name', value: 'Asha Rao'),
+              CatchFactRow(label: 'City', value: 'Mumbai'),
             ],
           ),
         ),
@@ -112,9 +100,7 @@ Widget catchSectionContractStates(BuildContext context) {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            children: [
-              CatchField.read(copy: copy, title: 'Ages', body: '18 to 99'),
-            ],
+            children: [CatchFactRow(label: 'Ages', value: '18 to 99')],
           ),
         ),
         (
@@ -122,25 +108,18 @@ Widget catchSectionContractStates(BuildContext context) {
           'A field with its own box gets no line beside it.',
           CatchSection(
             children: [
-              CatchField.input(
-                copy: copy,
-                title: 'Display name',
-                initialValue: 'Asha',
-                icon: CatchIcons.person,
+              CatchTextField(
+                label: 'Display name',
+                value: 'Asha',
+                onChanged: (_) {},
               ),
-              CatchField.input(
-                copy: copy,
-                title: 'Invite code',
-                initialValue: 'ABC',
-                icon: CatchIcons.key,
+              CatchTextField(
+                label: 'Invite code',
+                value: 'ABC',
                 error: 'Use a six character invite code.',
+                onChanged: (_) {},
               ),
-              CatchField.add(
-                copy: copy,
-                title: 'Add another time',
-                icon: CatchIcons.add,
-                onTap: widgetbookNoop,
-              ),
+              CatchLinkRow(title: 'Add another time', onTap: widgetbookNoop),
             ],
           ),
         ),
@@ -148,14 +127,7 @@ Widget catchSectionContractStates(BuildContext context) {
           'single-field',
           'One row needs no lines.',
           CatchSection(
-            children: [
-              CatchField.read(
-                copy: copy,
-                title: 'Event type',
-                body: 'Dinner',
-                icon: CatchIcons.activityDinner,
-              ),
-            ],
+            children: [CatchFactRow(label: 'Event type', value: 'Dinner')],
           ),
         ),
         (
@@ -165,13 +137,11 @@ Widget catchSectionContractStates(BuildContext context) {
             title: 'Select an attendee, then choose a destination',
             note: 'Nobody is moved until you confirm',
             children: [
-              CatchField.read(
-                copy: copy,
-                title: 'Seating',
-                body:
+              CatchFactRow(
+                label: 'Seating',
+                value:
                     'Practice moving someone to another table. No real '
                     'seats change.',
-                bodyMaxLines: 4,
               ),
             ],
           ),
@@ -182,11 +152,11 @@ Widget catchSectionContractStates(BuildContext context) {
           CatchSection(
             title: 'Profile',
             children: [
-              CatchField.input(
-                copy: copy,
-                title: 'Public name',
-                initialValue: 'Asha',
+              CatchTextField(
+                label: 'Public name',
+                value: 'Asha',
                 autofocus: true,
+                onChanged: (_) {},
               ),
             ],
           ),
@@ -210,17 +180,33 @@ Widget catchSectionContractStates(BuildContext context) {
           'A link to the full list is gray with a chevron, like the rows.',
           CatchSection(
             title: 'This week',
+            note: 'With an action, the note stands under the title',
             action: const CatchSectionAction.opens(
               label: 'All events',
               onPressed: widgetbookNoop,
             ),
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 title: 'Long table supper',
-                subtitle: '8:00 PM · 14 of 14 booked',
+                support: '8:00 PM · 14 of 14 booked',
                 onTap: widgetbookNoop,
-                end: const CatchRowEnd.value('Full'),
+                value: 'Full',
               ),
+            ],
+          ),
+        ),
+        (
+          'link-busy',
+          'While a link that acts here is being done, a spinner takes its place.',
+          CatchSection(
+            title: 'This week',
+            action: const CatchSectionAction(
+              label: 'Refresh',
+              busy: true,
+              onPressed: widgetbookNoop,
+            ),
+            children: [
+              CatchLinkRow(title: 'Long table supper', onTap: widgetbookNoop),
             ],
           ),
         ),
@@ -246,12 +232,7 @@ Widget catchStepRowsLayoutContractStates(BuildContext context) {
       dividers: CatchSectionPlacement.between,
       children: [
         for (var guest = 1; guest <= count; guest++)
-          CatchIndexRow(
-            title: 'Guest $guest',
-            density: CatchIndexRowSize.regular,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
+          CatchPersonRow(name: 'Guest $guest'),
       ],
     ),
   );

@@ -54,7 +54,7 @@ export function MessageChargesSection(props: MessageChargesController) {
           <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
         </CatchStack> : null}
         {state === "failed" ? <CatchEmptyState message={copy.failed} variant="inline"
-          actions={<CatchButton label={hostBillingCopy.retry} onPressed={props.retry} size="md" variant="secondary" />} /> : null}
+          actions={<CatchButton label={hostBillingCopy.retry} onPressed={props.retry} variant="secondary" />} /> : null}
         {state === "ready" && charges ? charges.count > 0 ? <Charges charges={charges} /> :
           <CatchEmptyState message={period === "last" && charges.fromMillis === null ? copy.noBill : copy.empty}
             variant="inline" /> : null}

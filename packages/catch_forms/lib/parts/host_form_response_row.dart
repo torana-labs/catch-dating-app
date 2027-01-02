@@ -44,28 +44,21 @@ String? hostFormAnswerText(Object? answer) {
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// Where an answer came from: the application's source, the response's
-/// link label, or the form's direct link.
-String hostFormEntrySource(AppLocalizations l10n, HostFormInboxEntry entry) {
+/// Where an answer came from, when it isn't simply the form: an import or a
+/// connected tool, or the name of the link an answer nobody reviews came by.
+String? hostFormEntrySource(AppLocalizations l10n, HostFormInboxEntry entry) {
   if (entry.application case final application?) {
-    return hostApplicationSourceText(l10n, application.sourceKind);
+    return switch (application.sourceKind) {
+      HostApplicationSourceKind.native => null,
+      HostApplicationSourceKind.tabularImport =>
+        l10n.hostApplicationsSourceImport,
+      HostApplicationSourceKind.connector =>
+        l10n.hostApplicationsSourceConnector,
+    };
   }
-  final label = entry.response?.sourceLabel?.trim();
-  return label == null || label.isEmpty
-      ? l10n.hostFormResponseDirectSource
-      : label;
+  final link = entry.response?.sourceLabel?.trim() ?? '';
+  return link.isEmpty ? null : link;
 }
-
-/// How an application reached the host: their form, an import or a
-/// connected tool.
-String hostApplicationSourceText(
-  AppLocalizations l10n,
-  HostApplicationSourceKind source,
-) => switch (source) {
-  HostApplicationSourceKind.native => l10n.hostApplicationsSourceNative,
-  HostApplicationSourceKind.tabularImport => l10n.hostApplicationsSourceImport,
-  HostApplicationSourceKind.connector => l10n.hostApplicationsSourceConnector,
-};
 
 /// How long ago an answer arrived, in words up to a week and then by its date.
 String hostFormAgo(AppLocalizations l10n, DateTime at, DateTime now) {
@@ -77,8 +70,8 @@ String hostFormAgo(AppLocalizations l10n, DateTime at, DateTime now) {
   return l10n.hostFormsAgoDays(count: age.inDays);
 }
 
-/// One answer in Responses: the person, their highlighted answers, when they
-/// sent it and from where, and where it stands.
+/// One answer in a list: the person, where they stand, their highlighted
+/// answers and how long ago they sent them.
 class HostFormResponseRow extends StatelessWidget {
   const HostFormResponseRow({
     super.key,
@@ -86,17 +79,18 @@ class HostFormResponseRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     this.action,
+    this.showStatus = true,
   }) : waiting = false;
 
-  /// One person waiting in Applications: how long they have waited ends the
-  /// row. Everyone listed waits, so only someone already in review wears a
-  /// badge.
+  /// One person waiting in Applications. Everyone listed waits, so only
+  /// someone already in review wears a badge.
   const HostFormResponseRow.waiting({
     super.key,
     required this.entry,
     required this.now,
     required this.onTap,
   }) : action = null,
+       showStatus = true,
        waiting = true;
 
   final HostFormInboxEntry entry;
@@ -109,44 +103,37 @@ class HostFormResponseRow extends StatelessWidget {
   final CatchRowEndAction? action;
   final bool waiting;
 
+  /// Whether the row says where they stand; a list of one status says it once.
+  final bool showStatus;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = hostFormEntryName(entry);
-    final review = entry.application?.reviewStatus;
-    final withdrawn =
-        entry.response?.status == HostFormResponseStatus.withdrawn;
     final answers = hostFormEntryAnswers(entry);
-    return CatchIndexRow(
-      title: name ?? l10n.hostFormsAnonymous,
-      onTap: onTap,
-      density: CatchIndexRowSize.compact,
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
-      subtitle: answers.isEmpty ? null : answers,
-      meta: action == null && !waiting
-          ? '${hostFormAgo(l10n, entry.submittedAt, now)} · '
-                '${hostFormEntrySource(l10n, entry)}'
-          : null,
+    final plain = action == null && !waiting;
+    final review =
+        entry.application?.reviewStatus ??
+        (entry.response?.status == HostFormResponseStatus.withdrawn
+            ? HostApplicationReviewStatus.withdrawn
+            : null);
+    return CatchPersonRow(
+      name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
+      support: [
+        if (answers.isNotEmpty) answers,
+        if (plain) ?hostFormEntrySource(l10n, entry),
+      ].join(' · '),
       badge:
-          action != null ||
-              waiting && review != HostApplicationReviewStatus.inReview
-          ? null
-          : review != null
+          review != null &&
+              (plain && showStatus ||
+                  waiting && review == HostApplicationReviewStatus.inReview)
           ? CatchIndexRowBadge(
               label: hostFormReviewText(l10n, review),
               tone: hostFormReviewTone(review),
             )
-          : withdrawn
-          ? CatchIndexRowBadge(
-              label: hostFormReviewText(
-                l10n,
-                HostApplicationReviewStatus.withdrawn,
-              ),
-            )
           : null,
-      end: waiting
-          ? CatchRowEnd.value(hostFormAgo(l10n, entry.submittedAt, now))
-          : action ?? const CatchRowEnd.opens(),
+      value: action == null ? hostFormAgo(l10n, entry.submittedAt, now) : null,
+      action: action,
+      onTap: onTap,
     );
   }
 }

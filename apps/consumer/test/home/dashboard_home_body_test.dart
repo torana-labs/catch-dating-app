@@ -125,7 +125,7 @@ void main() {
       );
       final groupChat = find.byKey(DashboardHomeBody.actionKey('groupChat'));
       expect(groupChat, findsOneWidget);
-      expect(find.text('Group chat'), findsOneWidget);
+      expect(find.text('Event chat'), findsOneWidget);
 
       await tester.tap(groupChat);
       expect(actions.calls, ['group chat chat-event']);
@@ -575,7 +575,7 @@ Future<void> _pumpBody(
         size: size,
         child: CatchScreen(
           body: DashboardHomeBody(
-            viewModel: viewModel,
+            data: CatchData.ready(viewModel),
             now: _now,
             actions: (actions ?? _RecordingActions()).actions,
             organizerNames: organizerNames,

@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,13 +12,14 @@ import 'package:flutter/widgets.dart';
 /// or Didn't come. Two to four buttons of one width stand side by side, and the
 /// given answer is filled.
 ///
-/// A list row takes the same options as its end, `CatchRowEnd.answer`. A chip
+/// A list row takes the same options as its end, `CatchRowEndAnswer`. A chip
 /// filters a list or picks several, and a segmented control switches views.
 ///
 /// Where the buttons get a fixed width, such as in a `CatchControlField`, they
 /// share it. Labels that don't fit side by side go two to a line, and one to a
 /// line where even that would cut a word.
-class CatchAnswerInput<T extends Object> extends StatelessWidget {
+class CatchAnswerInput<T extends Object> extends StatelessWidget
+    implements CatchRowControl {
   const CatchAnswerInput({
     super.key,
     required this.options,
@@ -25,7 +27,20 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
     required this.onChanged,
     this.onGivenPressed,
     this.optionKeyBuilder,
-  });
+  }) : _reactions = false;
+
+  /// A reaction to one message: up to six emoji, each as wide as it needs, and
+  /// the reader's own filled. They flow onto the next line.
+  const CatchAnswerInput.reactions({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.onGivenPressed,
+    this.optionKeyBuilder,
+  }) : _reactions = true;
+
+  final bool _reactions;
 
   /// The answers. An option's `semanticLabel` is what a screen reader says,
   /// such as "Put Asha in Maybe" for "Maybe".
@@ -52,7 +67,9 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(
-      options.length >= 2 && options.length <= 4,
+      _reactions
+          ? options.length <= 6
+          : options.length >= 2 && options.length <= 4,
       'A question has two to four answers; more are a CatchChoiceField.',
     );
     return LayoutBuilder(
@@ -77,13 +94,15 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
             : word + edges <= share(2)
             ? 2
             : 1;
-        final natural = math.max(
+        double natural(double label) => math.max(
           CatchPlatformTokens.minimumInteractiveExtent,
           label + CatchButtonTokens.rowPaddingX * 2,
         );
-        final width = constraints.hasTightWidth
+        final width = _reactions
+            ? full
+            : constraints.hasTightWidth
             ? share(perLine)
-            : math.min(natural, share(perLine));
+            : math.min(natural(label), share(perLine));
         final faceHeight = !wraps
             ? CatchButtonTokens.rowHeight
             : options
@@ -114,11 +133,13 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
             children: [
               for (final option in options)
                 SizedBox(
-                  width: width,
+                  width: _reactions
+                      ? natural(_labelSize(context, option.label).width)
+                      : width,
                   child: Semantics(
                     container: true,
                     button: true,
-                    enabled: onChanged != null && option.enabled,
+                    enabled: onChanged != null,
                     selected: option.value == value,
                     label: option.semanticLabel ?? option.label,
                     onTap: _press(option),
@@ -165,7 +186,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
 
   VoidCallback? _press(CatchOption<T> option) {
     final onChanged = this.onChanged;
-    if (onChanged == null || !option.enabled) return null;
+    if (onChanged == null) return null;
     return option.value == value
         ? onGivenPressed
         : () => onChanged(option.value);

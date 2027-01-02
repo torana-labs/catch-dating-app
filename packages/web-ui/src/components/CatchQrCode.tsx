@@ -8,12 +8,7 @@ import styles from "./CatchQrCode.module.css";
  */
 export type CatchQrCodeSize = "s" | "m" | "l";
 
-/** QR error correction: L 7%, M 15%, Q 25%, H 30% of the code can be lost. */
-export type CatchQrCodeErrorCorrection = "L" | "M" | "Q" | "H";
-
 export interface CatchQrCodeProps {
-  /** Defaults to M. */
-  errorCorrection?: CatchQrCodeErrorCorrection;
   /** The accessible name, such as "QR code for driftwoodbayrunners.example". */
   label: string;
   /** Defaults to m. */
@@ -21,6 +16,9 @@ export interface CatchQrCodeProps {
   /** The text to encode, usually a URL. */
   value: string;
 }
+
+// Error correction M: 15% of the code can be lost.
+const errorCorrection = "M";
 
 // Two modules of quiet zone, which phone cameras read reliably at these sizes.
 const quietZone = 2;
@@ -31,7 +29,7 @@ function utf8ByteString(value: string) {
 }
 
 /** One SVG path for the dark modules, joining horizontal runs. */
-export function qrModulePath(value: string, errorCorrection: CatchQrCodeErrorCorrection = "M") {
+export function qrModulePath(value: string) {
   const code = qrcode(0, errorCorrection);
   code.addData(utf8ByteString(value), "Byte");
   code.make();
@@ -52,8 +50,8 @@ export function qrModulePath(value: string, errorCorrection: CatchQrCodeErrorCor
  * A scannable QR code drawn as one SVG path in ink on white, with a quiet zone
  * and rounded corners. It reads as one image with the caller's label.
  */
-export function CatchQrCode({errorCorrection = "M", label, size = "m", value}: CatchQrCodeProps) {
-  const {extent, path} = qrModulePath(value, errorCorrection);
+export function CatchQrCode({label, size = "m", value}: CatchQrCodeProps) {
+  const {extent, path} = qrModulePath(value);
   return (
     <svg
       aria-label={label}

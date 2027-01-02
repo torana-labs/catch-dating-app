@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_programmes/programmes.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// One program read beside the program itself.
@@ -59,3 +60,74 @@ class HostProgramShareState {
           ?.name ??
       hotelId;
 }
+
+/// The shape of the attendance page while it loads, never shown as text.
+final hostProgramAttendanceSample = ProgramAttendanceReport(
+  programId: '',
+  serverTime: DateTime(2026),
+  accessExpiresAt: null,
+  programGuests: 200,
+  programInvitedGuests: 200,
+  programAttendingGuests: 180,
+  programCheckedInGuests: 160,
+  programNoShowGuests: 20,
+  functions: [
+    for (final id in _sampleFunctions)
+      ProgramFunctionAttendance(
+        functionId: id,
+        invitedGuests: 200,
+        respondedGuests: 190,
+        attendingGuests: 180,
+        attendingHeads: 180,
+        maybeGuests: 0,
+        declinedGuests: 10,
+        noResponseGuests: 10,
+        checkedInGuests: 160,
+        checkedInHeads: 160,
+        noShowGuests: 20,
+        expectedGuests: 180,
+        walkInGuests: 0,
+        walkInHeads: 0,
+        exceptions: const ProgramAttendanceExceptions(
+          invitedNoResponseGuestIds: [],
+          declinedCheckedInGuestIds: [],
+          noShowGuestIds: [],
+          walkInGuestIds: [],
+        ),
+      ),
+  ],
+);
+
+/// The shape of the shared numbers while they load, never shown as text.
+final hostProgramShareSample = HostProgramShareState(
+  counts: ProgramStakeholderCounts(
+    programId: '',
+    serverTime: DateTime(2026),
+    accessExpiresAt: null,
+    guestCount: 200,
+    householdCount: 80,
+    functions: [
+      for (final id in _sampleFunctions)
+        ProgramFunctionCounts(
+          functionId: id,
+          status: ProgramFunctionStatus.scheduled,
+          invitedCount: 200,
+          rsvpPending: 0,
+          rsvpAttending: 180,
+          rsvpDeclined: 20,
+          rsvpMaybe: 0,
+          expectedHeads: 190,
+          checkedInHeads: 0,
+          noShowCount: 0,
+        ),
+    ],
+    hotels: const [],
+  ),
+);
+
+/// Three different ids, since a function with no name shows its id.
+const _sampleFunctions = [
+  CatchSkeleton.sampleRecordTitle,
+  CatchSkeleton.sampleMetadataText,
+  CatchSkeleton.sampleLocationText,
+];

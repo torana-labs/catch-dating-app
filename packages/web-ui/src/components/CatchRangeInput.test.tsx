@@ -24,8 +24,9 @@ describe("CatchRangeInput", () => {
   });
 
   it("keeps its own value when uncontrolled", () => {
-    render(<CatchRangeInput defaultValue={30} label="Distance" />);
+    render(<CatchRangeInput label="Distance" />);
     const input = screen.getByRole("slider") as HTMLInputElement;
+    expect(input.value).toBe("50");
     fireEvent.change(input, {target: {value: "70"}});
     expect(input.value).toBe("70");
   });

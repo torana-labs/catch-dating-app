@@ -37,9 +37,8 @@ The app currently uses:
   in production; its explicit `enableNetworkTiles: false` branch is a neutral
   deterministic fixture for tests, Widgetbook, and captures, never painted
   substitute geography.
-- Explore's native distance circle owns metre-accurate map geometry while the
-  projected `CatchDistanceOverlay.label` keeps the handoff typography and tap
-  target attached to its visible edge.
+- Explore's native distance circle owns metre-accurate map geometry;
+  `CatchDistanceOverlay` draws the ring only where no map provider does.
 - `DeviceLocation.build()` is passive: it may reuse an already granted
   permission, but never opens the system prompt. Explore's `Use my location`
   control is the explicit prompt boundary; denial leaves the map usable at
@@ -138,8 +137,7 @@ labels at rest.
 - Native circles, projected branded ring labels, user-location dots, custom
   activity pins, app-owned cluster counts, and overview camera fitting share
   the same coordinate model.
-- The Explore feed opens the map through a reduced-motion-aware paper-veil
-  reveal rather than a generic horizontal push.
+- The Explore feed opens the map as the phone opens any page.
 - Internal and reviewed external event supply share the map-pin contract;
   external pins keep their own identity and open their source instead of being
   fabricated as Catch events.

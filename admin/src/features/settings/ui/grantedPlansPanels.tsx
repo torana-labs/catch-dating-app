@@ -133,7 +133,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
         </CatchText>
         <CatchStack align="end" direction="row" gap={12}>
           <CatchField onChanged={controller.setOrganizerId} recipe="input" title="Organizer ID" value={controller.organizerId} />
-          <CatchButton label={controller.isLoading ? "Loading" : "Load"} onPressed={controller.isLoading ? null : () => void controller.load()} size="sm" variant="secondary" />
+          <CatchButton label={controller.isLoading ? "Loading" : "Load"} onPressed={controller.isLoading ? null : () => void controller.load()} variant="secondary" />
         </CatchStack>
         {entitlement ? (
           <CatchSection count={entitlement.grants.length} note={`ledger revision ${entitlement.revision}`} title="Their plans">
@@ -163,9 +163,8 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
               <CatchButton
                 label={controller.isRevoking ? "Revoking" : controller.pendingRevoke ? "Retry the revocation" : "Revoke"}
                 onPressed={controller.revokeDisabledReason || controller.isRevoking ? null : () => void controller.revoke()}
-                size="sm"
               />
-              <CatchButton label="Keep it" onPressed={() => controller.setRevokeTargetGrantId(null)} size="sm" variant="secondary" />
+              <CatchButton label="Keep it" onPressed={() => controller.setRevokeTargetGrantId(null)} variant="secondary" />
             </CatchStack>
           </CatchSection>
         ) : null}
@@ -191,7 +190,6 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
           <CatchButton
             label={controller.isGranting ? "Recording" : controller.pendingGrant ? "Retry the grant" : "Grant the plan"}
             onPressed={controller.grantDisabledReason || controller.isGranting ? null : () => void controller.grant()}
-            size="sm"
           />
         </CatchSection>
       </CatchStack>
@@ -221,7 +219,7 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
           <Select onChanged={(value) => controller.setScope("routeId", value)} options={routeOptions} title="Route" value={controller.scope.routeId} />
           <CatchField onChanged={(value) => controller.setScope("senderId", value)} recipe="input" title="Sender ID" value={controller.scope.senderId} />
           <Select onChanged={(value) => controller.setScope("purpose", value)} options={purposeOptions} title="Message purpose" value={controller.scope.purpose} />
-          <CatchButton label={controller.isReviewing ? "Reviewing" : "Review the setup"} onPressed={controller.isReviewing ? null : () => void controller.review()} size="sm" />
+          <CatchButton label={controller.isReviewing ? "Reviewing" : "Review the setup"} onPressed={controller.isReviewing ? null : () => void controller.review()} />
         </CatchSection>
         {review ? (
           <CatchSection title="What is set up">
@@ -252,7 +250,6 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
             <CatchButton
               label={controller.isDeciding ? "Recording" : "Record the decision"}
               onPressed={controller.decisionDisabledReason || controller.isDeciding ? null : () => void controller.decide()}
-              size="sm"
             />
           </CatchSection>
         ) : null}
@@ -263,7 +260,6 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
             <CatchButton
               label={controller.isStaging ? "Staging" : "Stage paused ceilings"}
               onPressed={controller.stageDisabledReason || controller.isStaging ? null : () => void controller.stage()}
-              size="sm"
             />
           </CatchSection>
         ) : null}

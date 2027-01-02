@@ -8,7 +8,7 @@
   dueAtMillis:ASCENDING
 ) */
 import {createHash} from "node:crypto";
-import {FieldPath, type Firestore, type Query} from
+import {FieldPath, type Firestore, type Query, type Transaction} from
   "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {
@@ -37,6 +37,7 @@ import {
   type SuppressionReason,
 } from "./momentPolicy";
 import {
+  manualRunId,
   nominalDueAtMillis,
   planRun,
   planManualRun,
@@ -279,20 +280,10 @@ export async function replanMoment(
   const plan = replan(moment, facts, runs, now,
     {travel, travelLeadMinutes, travelPlanHash});
   for (const runId of plan.supersede) {
-    await db.collection(MOMENT_RUNS_COLLECTION).doc(runId)
-      .update({status: "superseded"});
-    counts.superseded += 1;
+    if (await supersedeRun(db, runId, now)) counts.superseded += 1;
   }
-  if (plan.create !== null) {
-    // Create-only: a deterministic run id may already exist as a
-    // completed (dispatched/skipped/superseded) journal entry and must
-    // never be resurrected into a second fire.
-    const runRef =
-      db.collection(MOMENT_RUNS_COLLECTION).doc(plan.create.runId);
-    if (!(await runRef.get()).exists) {
-      await runRef.set({...plan.create});
-      counts.created += 1;
-    }
+  if (plan.create !== null && await planOccurrence(db, moment, plan.create)) {
+    counts.created += 1;
   }
   for (const change of plan.reschedule) {
     await db.collection(MOMENT_RUNS_COLLECTION).doc(change.runId)
@@ -302,6 +293,68 @@ export async function replanMoment(
     counts.rescheduled += 1;
   }
   return counts;
+}
+
+/** Why a run withdrawn once its time had come stays closed. */
+const WITHDRAWN_WHILE_DUE = "withdrawnWhileDue";
+
+/** Withdraws a run that is still waiting. One that went out meanwhile keeps
+ *  its own outcome. */
+function supersedeRun(db: Firestore, runId: string,
+  now: number): Promise<boolean> {
+  const ref = db.collection(MOMENT_RUNS_COLLECTION).doc(runId);
+  return db.runTransaction(async (tx) => {
+    const run = (await tx.get(ref)).data();
+    if (run?.status !== "planned") return false;
+    // A sweep sends only runs whose time has come, so one that is due may be
+    // going out right now, before its first send is on record.
+    tx.update(ref, {status: "superseded",
+      ...(run.dueAtMillis <= now ? {reason: WITHDRAWN_WHILE_DUE} : {})});
+    return true;
+  });
+}
+
+/**
+ * Writes an occurrence's run, once. The run id is the occurrence's name, so
+ * a run that was dispatched, skipped or failed must never fire again. Only
+ * one withdrawn before its time came and before it reached anybody (a pause,
+ * or an edit that was taken back) is planned again. A run that reached some
+ * guests stays closed: a send is on record per recipient, and who counts as
+ * one recipient changes with the household setting. The moment is read again
+ * with it: a sweep holding an older copy must not revive what the host has
+ * just paused.
+ */
+function planOccurrence(db: Firestore, moment: MomentDefinition,
+  run: RunRecord): Promise<boolean> {
+  const ref = db.collection(MOMENT_RUNS_COLLECTION).doc(run.runId);
+  const momentRef = db.collection(MOMENTS_COLLECTION).doc(moment.momentId);
+  return db.runTransaction(async (tx) => {
+    const [existing, current] = await Promise.all([
+      tx.get(ref), tx.get(momentRef)]);
+    if (current.data()?.status !== "armed" ||
+        current.data()?.revision !== moment.revision) return false;
+    if (existing.exists && (existing.data()?.status !== "superseded" ||
+        existing.data()?.reason === WITHDRAWN_WHILE_DUE ||
+        await reachedAnybody(tx, db, run.runId))) return false;
+    tx.set(ref, {...run});
+    return true;
+  });
+}
+
+/** Whether a run sent to anyone. Its send rows are named after it. */
+async function reachedAnybody(tx: Transaction, db: Firestore,
+  runId: string): Promise<boolean> {
+  const prefix = `${runId}_`;
+  const pageSize = 100;
+  const rows = db.collection(MOMENT_SENDS_COLLECTION)
+    .orderBy(FieldPath.documentId()).limit(pageSize);
+  for (let after = prefix; ;) {
+    const page = (await tx.get(rows.startAfter(after))).docs;
+    const own = page.filter((row) => row.id.startsWith(prefix));
+    if (own.some((row) => row.data().decision !== "suppressed")) return true;
+    if (own.length < pageSize) return false;
+    after = own[own.length - 1].id;
+  }
 }
 
 /**
@@ -618,6 +671,14 @@ export async function dispatchMomentRun(
       {reason: "missingScopeFacts"}) ? "skipped" : "deferred";
   }
   return dispatchRun(db, deps, moment, run, facts, deps.nowMillis());
+}
+
+/** The run this request key already made, or null. */
+export async function earlierManualRun(db: Firestore, momentId: string,
+  requestKey: string): Promise<{runId: string} | null> {
+  const runId = manualRunId(momentId, requestKey);
+  const run = await db.collection(MOMENT_RUNS_COLLECTION).doc(runId).get();
+  return run.exists ? {runId} : null;
 }
 
 /** Fires a manual moment once per caller-supplied request key. */

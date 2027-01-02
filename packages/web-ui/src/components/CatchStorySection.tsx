@@ -2,7 +2,6 @@
 
 import {useId, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandColor, catchBandFootnoteMark, catchBandKickerAccent, type CatchBandFootnote, type CatchBandLink} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchAvatar} from "./CatchAvatar";
 import {useCatchBandKicker, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
@@ -35,12 +34,7 @@ export interface CatchStorySectionMetric {
 export interface CatchStorySectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
   /** Who tells the story, such as an organizer's name: the band's headline. Resolved copy. */
   title: string;
-  /** Defaults to 2. */
-  level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A color ground takes its secondary ink. */
-  kickerAccent?: CatchKickerAccent;
   /** A line under the name, such as what they run and where. */
   meta?: string;
   avatar?: CatchStorySectionAvatar;
@@ -61,8 +55,8 @@ export interface CatchStorySectionProps extends Omit<HTMLAttributes<HTMLElement>
  * ground of the band it renders in (an ink band takes the night accent), not
  * the ground outside the section.
  */
-function StoryKicker({children, accent, tone}: {children: string; accent: CatchKickerAccent; tone?: CatchTextTone}) {
-  return <CatchText {...useCatchBandKicker({accent, tone})}>{children}</CatchText>;
+function StoryKicker({children, accent}: {children: string; accent: CatchKickerAccent}) {
+  return <CatchText {...useCatchBandKicker({accent})}>{children}</CatchText>;
 }
 
 /**
@@ -73,11 +67,11 @@ function StoryKicker({children, accent, tone}: {children: string; accent: CatchK
  * beside a photo slot. The columns stack below 840px. The band is a section
  * named by its headline.
  */
-export function CatchStorySection({title, level = 2, kicker, kickerTone, kickerAccent, meta, avatar, quote, metrics, media, link, ground, ...rest}: CatchStorySectionProps) {
+export function CatchStorySection({title, kicker, meta, avatar, quote, metrics, media, link, ground, ...rest}: CatchStorySectionProps) {
   const titleId = `${useId()}-title`;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
-      {kicker ? <StoryKicker accent={catchBandKickerAccent(kickerAccent, ground, "pink")} tone={kickerTone}>{kicker}</StoryKicker> : null}
+      {kicker ? <StoryKicker accent={catchBandKickerAccent(ground, "pink")}>{kicker}</StoryKicker> : null}
       <div className={styles.who}>
         {avatar ? (
           avatar.image
@@ -85,7 +79,7 @@ export function CatchStorySection({title, level = 2, kicker, kickerTone, kickerA
             : <CatchAvatar ground={avatar.ground ?? "coral"} initials={avatar.initials} name={title} recipe="monogram" size={56} />
         ) : null}
         <span className={styles.name}>
-          <CatchText as={level === 1 ? "h1" : "h2"} id={titleId} variant="title-bar">{title}</CatchText>
+          <CatchText as="h2" id={titleId} variant="title-bar">{title}</CatchText>
           {meta ? <CatchText as="p" tone="secondary" variant="body-small">{meta}</CatchText> : null}
         </span>
       </div>

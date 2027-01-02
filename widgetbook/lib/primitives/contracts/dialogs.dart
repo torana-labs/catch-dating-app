@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -21,15 +19,11 @@ Widget catchDialogContractStates(BuildContext context) {
       'two-actions',
       'multi-action-stack',
       'adaptive-material',
-      'short-form',
-      'multiline-form',
-      'actions',
-      'no-actions',
     ],
     children: [
       WidgetbookContractStateCard(
         label: 'default',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Join this event?',
           message: 'The host will review your request.',
           actions: _contractDialogActions,
@@ -37,7 +31,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'destructive',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Leave club?',
           message: 'You will stop receiving member-only updates.',
           actions: const [
@@ -48,7 +42,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'no-message',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Confirm?',
           message: '',
           actions: _contractDialogActions,
@@ -56,7 +50,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'two-actions',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Save changes?',
           message: 'This updates your public event page.',
           actions: _contractDialogActions,
@@ -64,7 +58,7 @@ Widget catchDialogContractStates(BuildContext context) {
       ),
       const WidgetbookContractStateCard(
         label: 'multi-action-stack',
-        child: CatchDialog<String>.confirmation(
+        child: CatchDialog<String>(
           title: 'Chat actions',
           message: 'Choose how to handle this conversation.',
           actions: [
@@ -82,55 +76,10 @@ Widget catchDialogContractStates(BuildContext context) {
         label: 'adaptive-material',
         description:
             'Runtime presentation should go through showCatchAdaptiveDialog.',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Material fallback',
           message: 'This is the non-Cupertino dialog body.',
           actions: _contractDialogActions,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'short-form',
-        child: CatchDialog(
-          title: 'Create invite link',
-          actions: [
-            CatchButton(
-              label: 'Cancel',
-              variant: CatchButtonVariant.secondary,
-              onPressed: widgetbookNoop,
-            ),
-            CatchButton(label: 'Create', onPressed: widgetbookNoop),
-          ],
-          child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Invite name',
-            initialValue: 'Early access friends',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'multiline-form',
-        child: CatchDialog(
-          title: 'Host note',
-          actions: [CatchButton(label: 'Save note', onPressed: widgetbookNoop)],
-          child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Arrival note',
-            initialValue: 'Meet beside the cafe entrance at 7:20 PM.',
-            minLines: 3,
-            maxLines: 4,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'no-actions',
-        child: CatchDialog(
-          title: 'Read-only form',
-          actions: const [],
-          child: CatchField.read(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Club',
-            body: 'Harbour Line Social Run',
-          ),
         ),
       ),
     ],
@@ -141,18 +90,9 @@ Widget catchAdaptivePickerBehaviorStates(BuildContext context) {
   return const CatchAdaptivePickerHarness();
 }
 
-const CatchDialogCopy _contractDialogCopy = CatchDialogCopy(
-  cancelLabel: 'Cancel',
-  confirmLabel: 'Confirm',
-);
-
-final _contractDialogActions = [
-  CatchDialogAction(label: _contractDialogCopy.cancelLabel, value: false),
-  CatchDialogAction(
-    label: _contractDialogCopy.confirmLabel,
-    value: true,
-    isDefault: true,
-  ),
+const _contractDialogActions = [
+  CatchDialogAction(label: 'Cancel', value: false),
+  CatchDialogAction(label: 'Confirm', value: true, isDefault: true),
 ];
 
 class CatchAdaptivePickerHarness extends StatefulWidget {
@@ -201,19 +141,17 @@ class _CatchAdaptivePickerHarnessState
               const SizedBox(height: CatchSpacing.s4),
               CatchSection(
                 children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Date',
-                    body: date == null
+                  CatchFactRow(
+                    label: 'Date',
+                    value: date == null
                         ? 'No date selected'
                         : MaterialLocalizations.of(
                             context,
                           ).formatShortDate(date),
                   ),
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Time',
-                    body: time == null
+                  CatchFactRow(
+                    label: 'Time',
+                    value: time == null
                         ? 'No time selected'
                         : time.format(context),
                   ),
@@ -228,7 +166,6 @@ class _CatchAdaptivePickerHarnessState
 
   Future<void> _pickDate(BuildContext context) async {
     final result = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: _selectedDate ?? DateTime(2026, 6, 26),
       firstDate: DateTime(2026),
@@ -241,7 +178,6 @@ class _CatchAdaptivePickerHarnessState
 
   Future<void> _pickTime(BuildContext context) async {
     final result = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: _selectedTime ?? const TimeOfDay(hour: 19, minute: 30),
       title: 'Event time',

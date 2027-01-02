@@ -49,15 +49,15 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
           {salesMessageText(text)}
         </>}
         <CatchStack direction="row" gap={8} wrap>
-          {text === undefined ? null : <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />}
-          <CatchButton label="I sent it" size="sm"
+          {text === undefined ? null : <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" onPressed={() => void copy()} />}
+          <CatchButton label="I sent it"
             onPressed={controller.isSaving ? null : () => void controller.report(item, "sent")} />
         </CatchStack>
         <CatchField recipe="select" title="Didn't send it?" value={reason ?? ""}
           onChanged={(value) => setReason(value ? value as OutreachNotSentReason : null)}
           {...selectChoices([{value: "", label: "Pick why"}, ...(Object.entries(notSentLabels) as Array<[OutreachNotSentReason, string]>)
             .map(([value, label]) => ({value, label}))])} />
-        {reason ? <CatchButton label="Mark not sent" variant="secondary" size="sm"
+        {reason ? <CatchButton label="Mark not sent" variant="secondary"
           onPressed={controller.isSaving ? null : () => void controller.report(item, "not_sent", reason)} /> : null}
       </CatchStack>
     </CatchSection>
@@ -78,9 +78,9 @@ function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachCo
           The sender didn't report back, so it may have gone out. Look at the conversation before you choose. Nothing else goes
           to this host until you do.
         </CatchText>
-        <CatchButton label="It was sent" size="sm" onPressed={settle("sent")} />
-        <CatchButton label="It wasn't, send it again" variant="secondary" size="sm" onPressed={settle("send_again")} />
-        <CatchButton label="It wasn't, don't send it" variant="secondary" size="sm" onPressed={settle("not_sent")} />
+        <CatchButton label="It was sent" onPressed={settle("sent")} />
+        <CatchButton label="It wasn't, send it again" variant="secondary" onPressed={settle("send_again")} />
+        <CatchButton label="It wasn't, don't send it" variant="secondary" onPressed={settle("not_sent")} />
       </CatchStack>
     </CatchSection>
   );
@@ -215,7 +215,7 @@ export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachC
       <CatchSection title="In hand" {...(status.data ? {count: items.length} : {})} dividers="none"
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach…</CatchText> : null}
         {status.data ? <CatchText as="p" variant="body-small" tone="secondary" role="status">{outreachStatusLine(status.data)}</CatchText> : null}
         {held ? <CatchText as="p" variant="body-small" tone="secondary">{held}</CatchText> : null}
@@ -237,7 +237,7 @@ export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOut
     <>
       <CatchSection title="Outreach rules" container="tile">
         {status.isError ? <CatchEmptyState title="Outreach rules could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach rules…</CatchText> : null}
         {status.data ? <CatchStack gap={12}>
           <CatchIndexRow title="Daily outreach limits" titleVariant="body-small"

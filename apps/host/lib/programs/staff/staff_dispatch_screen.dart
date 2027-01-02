@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_dispatch_sheet.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
@@ -64,7 +65,16 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
   String? _classId;
   String? _vendorId;
   final Set<String> _held = {};
-  bool _busy = false;
+  final _kept = StaffKeptRows<TransportGroupSuggestion>();
+
+  /// The suggested cars sent from here.
+  final Set<String> _sent = {};
+
+  /// The cars that are being sent; another one's sheet may be open by then.
+  final _saving = <TransportGroupSuggestion>{};
+
+  /// Why a car whose sheet was closed meanwhile could not be sent.
+  Object? _leftError;
   Object? _error;
   bool _openCarUsed = false;
 
@@ -86,33 +96,46 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
       ),
     );
-    final roster = catchAsyncStateFromAsyncValue(
+    final arrivals = catchAsyncStateFromAsyncValue(
       ref.watch(
         programArrivalsRosterViewProvider(
           widget.programId,
           widget.pickupPointId,
         ),
       ),
-    ).value?.value;
+    );
+    final roster = arrivals.value?.value;
     final access = catchAsyncStateFromAsyncValue(
       ref.watch(programWorkEntryProvider(widget.programId, null)),
     ).value?.value;
     final vehicleClasses = [
       ...(access?.vehicleClasses ?? const <ProgramVehicleClass>[]),
     ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    _sent.removeWhere(
+      (car) => staffRefusedLegs(operations.outbox).any(car.split('-').contains),
+    );
     final state = switch (plan) {
+      // A car without its parties would grow as they come.
+      _ when roster == null && arrivals.isLoading =>
+        const StaffDispatchState.loading(),
       CatchAsyncState(hasData: true, :final value?) =>
         StaffDispatchState.fromPlan(
           value.value,
           outbox: operations.outbox,
           vehicleClasses: vehicleClasses,
           roster: roster,
+          kept: _kept,
+          sent: _sent,
           savedAt: value.snapshotAt,
         ),
       CatchAsyncState(hasError: true) => const StaffDispatchState.error(),
       _ => const StaffDispatchState.loading(),
     };
-    final errorMessage = operationsErrorMessage(operations);
+    final notices = operationsNotices(
+      operations,
+      savedAt: state.savedAt,
+      errorInSheet: _sending != null && _error != null,
+    );
     final suggested =
         plan.value?.value.groups ?? const <TransportGroupSuggestion>[];
     final openCar = widget.openCar;
@@ -207,9 +230,8 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         canDispatch:
             _plate.trim().isNotEmpty &&
             roster != null &&
-            operations.accountId != null &&
-            !operations.busy,
-        busy: _busy,
+            operations.accountId != null,
+        busy: _saving.contains(sending),
         error: switch (_error) {
           final error? => appErrorMessage(error, l10n: l10n),
           null => null,
@@ -242,23 +264,10 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
         body: StaffDispatchBody(
           state: state,
-          busy: operations.busy,
-          notices:
-              StaffOperationsNoticeList.shows(
-                outbox: operations.outbox,
-                savedAt: state.savedAt,
-                errorMessage: errorMessage,
-              )
-              ? StaffOperationsNoticeList(
-                  savedAt: state.savedAt,
-                  outbox: operations.outbox,
-                  busy: operations.busy,
-                  errorMessage: errorMessage,
-                  onSync: () => syncOperations(operations),
-                  onReview: () => reviewOperations(operations),
-                  onSaveCopy: saveCopyOf(operations),
-                )
-              : null,
+          onUpdate: () => setState(() {
+            _kept.clear();
+            _sent.clear();
+          }),
           onDispatch: (group) => setState(() {
             _openCarUsed = true;
             _sending = group;
@@ -276,6 +285,25 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           ),
         ),
         overlay: sheet,
+        dock: notices == null && state.unplaced.isEmpty && _leftError == null
+            ? null
+            : CatchDock.custom(
+                child: CatchStack(
+                  children: [
+                    if (state.unplaced.isNotEmpty)
+                      StaffUnplacedNotice(
+                        key: const ValueKey<String>('staff-dispatch-unplaced'),
+                        reasons: state.unplaced,
+                      ),
+                    if (_leftError case final error?)
+                      CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: appErrorMessage(error, l10n: l10n),
+                      ),
+                    if (notices != null) StaffOperationsNoticeList(notices),
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -286,10 +314,14 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
     ProgramWorkAccess access,
     String? accountId,
   ) async {
-    if (_busy || accountId == null) return;
+    if (accountId == null || !_saving.add(group)) return;
+    // The sheet may hold another car's answers by the time this one is sent.
+    final plate = _plate.trim();
+    final classId = _classId ?? group.vehicleClassId;
+    final vendorId = _vendorId;
     setState(() {
-      _busy = true;
       _error = null;
+      _leftError = null;
     });
     try {
       final generation = ref.read(
@@ -338,34 +370,44 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           await operationsController(accountId)?.dispatch(
             roster: view.value,
             pickupPointId: widget.pickupPointId,
-            vehicleClassId: _classId ?? group.vehicleClassId,
-            plateDisplay: _plate.trim(),
+            vehicleClassId: classId,
+            plateDisplay: plate,
             legIds: [
               ...group.legIds,
               for (final candidate in held) ...candidate.legIds,
             ],
             destinationHotelId: group.destinationHotelId,
             destinationLabel: group.destinationLabel,
-            vendorId: _vendorId,
+            vendorId: vendorId,
           ) ??
           false;
       if (!mounted) return;
       if (accepted) {
         setState(() {
-          _sending = null;
+          if (identical(_sending, group)) _sending = null;
           _openCarUsed = true;
+          _sent.addAll([
+            for (final left in [group, ...held]) left.legIds.join('-'),
+          ]);
         });
       } else {
         final current = ref
             .read(programOperationsStateProvider(widget.programId))
             .asData
             ?.value;
-        setState(() => _error = current?.error);
+        if (identical(_sending, group)) {
+          setState(() => _error = current?.error);
+        }
       }
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(
+          () =>
+              identical(_sending, group) ? _error = error : _leftError = error,
+        );
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _saving.remove(group));
     }
   }
 

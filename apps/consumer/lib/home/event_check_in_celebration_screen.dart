@@ -22,24 +22,20 @@ class EventCheckInCelebrationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CelebrationScreen(
       kind: CelebrationMomentKind.eventCheckedIn,
-      eyebrow: context.l10n.eventsEventCheckInCelebrationScreenEyebrowCheckedIn,
       title: context.l10n.eventsEventCheckInCelebrationScreenTitleCheckedIn,
       message:
           context.l10n.eventsEventCheckInCelebrationScreenMessageYouReOnThe,
       icon: CatchIcons.location,
       details: [
         CelebrationDetail(
-          icon: CatchIcons.activity,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelEvent,
           value: event.title,
         ),
         CelebrationDetail(
-          icon: CatchIcons.time,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelStarts,
           value: event.timeRangeLabel,
         ),
         CelebrationDetail(
-          icon: CatchIcons.location,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelMeetPoint,
           value: event.locationName,
         ),

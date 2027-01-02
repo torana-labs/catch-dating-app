@@ -12,7 +12,6 @@ abstract final class CatchStroke {
 
   /// Selected choice cards and avatar rings.
   static const double selected = GeneratedCatchStrokeTokens.selected;
-  static const double meterSm = GeneratedCatchStrokeTokens.meterSm;
   static const double meterMd = GeneratedCatchStrokeTokens.meterMd;
   static const double meterLg = GeneratedCatchStrokeTokens.meterLg;
 

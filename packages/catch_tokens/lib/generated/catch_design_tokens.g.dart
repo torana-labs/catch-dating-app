@@ -373,7 +373,6 @@ abstract final class GeneratedCatchWebsiteTokens {
   static const double panelPadInline = 72.0;
   static const double radiusField = 14.0;
   static const double radiusSquare = 12.0;
-  static const double radiusDevice = 44.0;
   static const double radiusCard = 22.0;
   static const double radiusTile = 18.0;
   static const double heroTextPadBottom = 72.0;
@@ -416,8 +415,6 @@ abstract final class GeneratedCatchWebsiteTokens {
   static const double routeCardTallMinHeight = 300.0;
   static const double routeCardTallTitleSize = 21.0;
   static const double routeCardMediaHeight = 110.0;
-  static const double timelineTimeWidth = 84.0;
-  static const double timelineCompactTimeWidth = 64.0;
   static const double timelineOnTitleSize = 18.0;
 }
 
@@ -870,8 +867,6 @@ abstract final class GeneratedCatchMotionTokens {
   static const Duration base = Duration(milliseconds: 240);
   @Deprecated('Alias of duration.emphasized; P7 deletes it.')
   static const Duration pageStep = Duration(milliseconds: 360);
-  @Deprecated('Alias of duration.emphasized; P7 deletes it.')
-  static const Duration calendarScroll = Duration(milliseconds: 360);
   @Deprecated('Alias of duration.slow; P7 deletes it.')
   static const Duration slow = Duration(milliseconds: 500);
   static const Duration spinnerPeriod = Duration(milliseconds: 800);
@@ -956,7 +951,6 @@ abstract final class GeneratedCatchOpacityTokens {
   static const double hover = 0.04;
   static const double pressed = 0.08;
   static const double onColour = 0.55;
-  static const double guestTicketSpentCode = 0.35;
   @Deprecated('Alias of opacity.hover; P7 deletes it.')
   static const double controlOverlayHover = 0.04;
   static const double activityArtworkPattern = 0.22;

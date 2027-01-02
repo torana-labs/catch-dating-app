@@ -6,15 +6,16 @@
   "captureIds": [
     "host_organizer_payments_phone",
     "host_clubs_payout_loading",
-    "host_clubs_payout_ready",
     "host_clubs_payout_restricted",
     "host_clubs_payout_error",
     "host_clubs_payout_offline",
     "host_clubs_payout_setup_pending",
     "host_clubs_payout_setup_error",
-    "host_clubs_payout_setup_offline",
     "host_clubs_payout_refresh_pending",
     "host_clubs_payout_refresh_error",
-    "host_clubs_payout_refresh_offline"
+    "host_organizer_payments_key",
+    "host_organizer_payments_key_live",
+    "host_organizer_payments_key_checking",
+    "host_organizer_payments_key_error"
   ]
 }

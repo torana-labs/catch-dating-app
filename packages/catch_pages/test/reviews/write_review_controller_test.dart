@@ -53,47 +53,35 @@ void main() {
     expect(repository.updatedReview?.comment, 'Updated');
   });
 
-  test('submit deduplicates an active review write snapshot', () async {
+  test('a corrected review waits for the first and is sent too', () async {
     final pendingWrite = Completer<void>();
     final repository = _FakeReviewsRepository()..writeCompleter = pendingWrite;
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
+    container.listen(writeReviewControllerProvider, (_, _) {});
     final controller = container.read(writeReviewControllerProvider.notifier);
-
-    final first = controller.submit(
+    Future<void> submit(int rating, String comment) => controller.submit(
       organizerId: 'club-1',
       eventId: 'event-1',
       reviewerUserId: 'runner-1',
       reviewerName: 'Runner One',
-      rating: 4,
-      comment: 'Frozen comment',
-    );
-    final duplicate = controller.submit(
-      organizerId: 'club-1',
-      eventId: 'event-1',
-      reviewerUserId: 'runner-1',
-      reviewerName: 'Runner One',
-      rating: 1,
-      comment: 'Must not replace the request',
+      rating: rating,
+      comment: comment,
     );
 
-    expect(identical(first, duplicate), isTrue);
+    final first = submit(4, 'First words');
+    final same = submit(4, 'First words');
+    final corrected = submit(1, 'Corrected words');
+    await pumpEventQueue();
+
+    expect(identical(first, same), isTrue);
     expect(repository.addCallCount, 1);
-    pendingWrite.complete();
-    await Future.wait([first, duplicate]);
-    expect(repository.addedReview?.rating, 4);
-    expect(repository.addedReview?.comment, 'Frozen comment');
 
-    repository.writeCompleter = null;
-    await controller.submit(
-      organizerId: 'club-1',
-      eventId: 'event-1',
-      reviewerUserId: 'runner-1',
-      reviewerName: 'Runner One',
-      rating: 5,
-      comment: 'Next write',
-    );
+    pendingWrite.complete();
+    await Future.wait([first, same, corrected]);
     expect(repository.addCallCount, 2);
+    expect(repository.addedReview?.rating, 1);
+    expect(repository.addedReview?.comment, 'Corrected words');
   });
 
   test('submit rejects invalid ratings', () async {

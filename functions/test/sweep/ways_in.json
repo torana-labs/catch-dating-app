@@ -238,6 +238,7 @@
 "getUserAnalytics": {"person":"owner","reaches":"outside","payload":"required only","steps":[]},
 "getTryItDrafts": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "getWalkthroughSlots": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
+"grantBookingMessagesPermission": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"payload":{"expectedReceiptId":null}}]},
 "grantEventStaff": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "grantProgramStaff": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "heartbeatEventStaffPresence": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},

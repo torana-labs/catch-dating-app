@@ -55,16 +55,14 @@ function DecisionFooter({
         <CatchButton
           label={inFlight ? "Saving" : "Approve"}
           onPressed={approvalBlocked ? null : decide("approve")}
-          size="sm"
         />
-        <CatchButton label="Needs changes" onPressed={inFlight ? null : decide("needs_changes")} size="sm" variant="secondary" />
-        <CatchButton label="Hold" onPressed={inFlight ? null : decide("hold")} size="sm" variant="secondary" />
-        <CatchButton label="Reject" onPressed={inFlight ? null : decide("reject")} size="sm" variant="secondary" />
+        <CatchButton label="Needs changes" onPressed={inFlight ? null : decide("needs_changes")} variant="secondary" />
+        <CatchButton label="Hold" onPressed={inFlight ? null : decide("hold")} variant="secondary" />
+        <CatchButton label="Reject" onPressed={inFlight ? null : decide("reject")} variant="secondary" />
         {showExportReady ? (
           <CatchButton
             label="Export ready"
             onPressed={approvalBlocked ? null : decide("export_ready")}
-            size="sm"
             variant="secondary"
           />
         ) : null}

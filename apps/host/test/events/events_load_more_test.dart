@@ -112,10 +112,7 @@ void main() {
     return repository;
   }
 
-  // By its label, which the button keeps while it shows a spinner.
-  final loadMore = find.byWidgetPredicate(
-    (widget) => widget is CatchButton && widget.label == 'Load more events',
-  );
+  final loadMore = find.text('Load more events');
 
   testWidgets('Load more events reads the older past and cancelled events', (
     tester,
@@ -133,9 +130,7 @@ void main() {
 
     await tester.tap(loadMore);
     await tester.pump();
-    final button = tester.widget<CatchButton>(loadMore);
-    expect(button.status, CatchButtonStatus.loading);
-    expect(button.onPressed, isNull);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     // The events already listed stay, and the list is not loading again.
     expect(find.text('Sunday Social Run'), findsOneWidget);
     expect(find.text('Still loading'), findsNothing);
@@ -181,19 +176,19 @@ void main() {
       size: const Size(320, 1600),
       textScale: 2,
     );
-    await tester.tap(loadMore);
-    await pumpFeatureUi(tester);
-    for (final text in [
-      'Load more events',
-      'We couldn’t load more.',
-      'Try again',
-    ]) {
+    void readsWhole(String text) {
       final paragraph = tester.renderObject<RenderParagraph>(
         find.descendant(of: find.text(text), matching: find.byType(RichText)),
       );
       expect(paragraph.didExceedMaxLines, isFalse, reason: text);
       expect(paragraph.textScaler.scale(10), greaterThan(10), reason: text);
     }
+
+    readsWhole('Load more events');
+    await tester.tap(loadMore);
+    await pumpFeatureUi(tester);
+    readsWhole('We couldn’t load more.');
+    readsWhole('Try again');
     expect(tester.takeException(), isNull);
   });
 }

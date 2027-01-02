@@ -1,13 +1,12 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
-import {CatchChoiceInput, type CatchChoiceInputVariant} from "./CatchChoiceInput";
+import {CatchChoiceInput} from "./CatchChoiceInput";
 import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
 const values = ["Morning", "Afternoon", "Evening"];
 const itemLabelBuilder = (value: string) => value;
 const noop = () => {};
-const copy = {optionalLabel: "Optional", optionalSuffix: " (optional)", optionalSemantics: (label: string) => `${label}, optional`};
 const meta = {title: "Web UI/CatchChoiceInput", component: CatchChoiceInput,
   args: {values, selected: new Set(["Morning"]), mode: "single", itemLabelBuilder, onChanged: noop},
 } satisfies Meta<typeof CatchChoiceInput<string>>;
@@ -21,16 +20,6 @@ function States() {
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])} mode="single" onChanged={null} />
     <CatchChoiceInput recipe="described" values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])}
       itemSubtitleBuilder={(value) => `${value} activities include the complete supporting explanation, including changes to the venue.`} onChanged={noop} />
-    {(["label", "mono", "operational", "summary"] as CatchChoiceInputVariant[]).map((variant) => <CatchChoiceInput
-      key={variant} recipe="segmented" variant={variant} options={values.map((value) => ({value, label: `${value} activities`}))}
-      selected="Morning" onChanged={noop} />)}
-    <CatchChoiceInput recipe="segmented" variant="operational" selected="Morning" onChanged={noop} accent="pickleball"
-      options={[{value: "Morning", label: "Morning"}, {value: "Afternoon", label: "Afternoon", enabled: false, disabledReason: "Full"}]}
-      trailing={<CatchText tone="secondary" variant="body-small">2 sessions</CatchText>} />
-    <CatchChoiceInput recipe="form" label="Preferred time" copy={copy} isOptional values={values} itemLabelBuilder={itemLabelBuilder}
-      selected={new Set<string>()} mode="single" onChanged={noop} />
-    <CatchChoiceInput recipe="form" label={null} copy={copy} values={values} itemLabelBuilder={itemLabelBuilder}
-      selected={new Set(["Evening"])} mode="single" onChanged={noop} />
     <CatchChoiceInput recipe="described" values={values.slice(0, 1)} itemLabelBuilder={itemLabelBuilder} selected={new Set<string>()}
       itemSubtitleBuilder={() => "Not offered this week"} onChanged={null} />
   </CatchStack>;
@@ -40,8 +29,6 @@ export const Single: Story = {};
 export const Multiple: Story = {args: {mode: "multiple", selected: new Set(["Morning", "Evening"])}};
 export const Disabled: Story = {args: {onChanged: null}};
 export const Described: Story = {args: {recipe: "described", itemSubtitleBuilder: (value) => `${value}: full supporting copy stays inside this target`}};
-export const Segmented: Story = {render: () => <CatchChoiceInput recipe="segmented" options={values.map((value) => ({value, label: value}))} selected="Afternoon" onChanged={noop} />};
-export const LongCopy: Story = {render: () => <CatchChoiceInput recipe="segmented" options={values.map((value) => ({value, label: `${value} activities with a long and complete explanation`}))} selected="Evening" onChanged={noop} />};
 function InteractiveChoices() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["Morning"]));
   return <CatchChoiceInput values={values} selected={selected} mode="single" itemLabelBuilder={itemLabelBuilder} onChanged={setSelected} />;

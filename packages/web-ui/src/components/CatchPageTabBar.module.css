@@ -68,6 +68,8 @@
 
 .item[aria-selected="true"] { color: var(--catch-theme-surface); }
 .item[aria-selected="true"]:not([data-sliding]) { background: var(--catch-theme-ink); }
+.item[aria-checked="true"] { background: var(--catch-theme-ink); color: var(--catch-theme-surface); }
+.item:disabled { cursor: default; opacity: 0.4; }
 .item:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: 2px; }
 .count { font-variant-numeric: tabular-nums; opacity: 0.66; }
 
@@ -95,6 +97,23 @@
 
   .bar[data-wrap][data-size="sm"] .item { height: 32px; }
   .bar[data-wrap] .item[aria-selected="true"] { background: var(--catch-theme-ink); }
+}
+
+/* answer: one to a line, each its own pill, where the words need more than a row. */
+/* Its long words never widen what it stands in, so they stack instead. */
+.bar[data-answer] { width: 100%; contain: inline-size; }
+.bar[data-stack] {
+  flex-direction: column;
+  height: auto;
+  border-radius: var(--catch-radius-lg);
+}
+
+.bar[data-stack] .item {
+  flex: none;
+  min-width: 0;
+  min-height: 40px;
+  padding-block: var(--catch-space-s2);
+  white-space: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,11 +1,6 @@
 class CatchMetricValue {
-  const CatchMetricValue({
-    required this.value,
-    required this.label,
-    this.unit = '',
-  });
+  const CatchMetricValue({required this.value, required this.label});
 
   final String value;
-  final String unit;
   final String label;
 }

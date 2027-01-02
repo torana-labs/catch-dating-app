@@ -16,6 +16,45 @@ class HostFormDefinition {
 
   final Map<String, Object?> _json;
 
+  /// The form without the spaces around each text, as it is saved. What is
+  /// being typed keeps them, or the cursor would jump.
+  HostFormDefinition get trimmed =>
+      HostFormDefinition._(formDefinitionDeepStringMap(_trim(_json)));
+
+  static Object? _trim(Object? value) => switch (value) {
+    final String text => text.trim(),
+    final List<Object?> items => [for (final item in items) _trim(item)],
+    final Map<Object?, Object?> map => {
+      for (final MapEntry(:key, :value) in map.entries) key: _trim(value),
+    },
+    _ => value,
+  };
+
+  /// A text the server needs is empty, or the link is not one yet: someone is
+  /// in the middle of typing, and saving now would be refused.
+  bool get isHalfTyped =>
+      !completionLinkFits ||
+      [
+        title,
+        consentCopy,
+        consentVersion,
+        retentionCopy,
+        completionTitle,
+        for (final section in sections) ...[
+          section.title,
+          for (final question in section.questions) ...[
+            question.label,
+            for (final option in question.options) option.label,
+          ],
+        ],
+      ].any((text) => text.trim().isEmpty);
+
+  /// Whether the button after the form has a full link, or none yet.
+  bool get completionLinkFits => switch (completionActionUrl) {
+    null => true,
+    final link => Uri.tryParse(link)?.hasScheme ?? false,
+  };
+
   String get title => formDefinitionDraftText(_json['title']);
   String? get description => formDefinitionNullableString(_json['description']);
   HostFormPurpose get purpose => formDefinitionEnumByName(
