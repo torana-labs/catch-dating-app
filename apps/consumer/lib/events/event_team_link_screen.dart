@@ -42,11 +42,22 @@ class EventTeamLinkScreen extends ConsumerWidget {
         extra: event,
       );
     });
+    // The event's own page in gray shapes, which the link goes on to.
+    final bar = CatchTopBar(
+      variant: CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+          ? CatchTopBarVariant.subject
+          : CatchTopBarVariant.tool,
+      back: CatchTopBarBack(
+        label: context.l10n.eventPageBack,
+        onPressed: () => context.go(Routes.dashboardScreen.path),
+      ),
+    );
     return CatchAsyncBoundary<Event?>(
       value: ref.watch(link),
       errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(link),
-      loadingBuilder: (_) => const _EventOpening(),
+      loadingBuilder: (_) =>
+          CatchScreen(topBar: bar, body: const EventDetailLoadingBody()),
       errorBuilder: (context, error, _, onRetry) => CatchLocalizedErrorScaffold(
         error,
         context: AppErrorContext.event,
@@ -62,28 +73,10 @@ class EventTeamLinkScreen extends ConsumerWidget {
       ),
       builder: (_, event) => event == null
           ? const RouteNotFoundScreen(isHostApp: false)
-          : _EventOpening(event: event),
+          : CatchScreen(
+              topBar: bar,
+              body: EventDetailLoadingBody(opening: event),
+            ),
     );
   }
-}
-
-/// The event's own page in gray shapes, which the link goes on to.
-class _EventOpening extends StatelessWidget {
-  const _EventOpening({this.event});
-
-  final Event? event;
-
-  @override
-  Widget build(BuildContext context) => CatchScreen(
-    topBar: CatchTopBar(
-      variant: CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-          ? CatchTopBarVariant.subject
-          : CatchTopBarVariant.tool,
-      back: CatchTopBarBack(
-        label: context.l10n.eventPageBack,
-        onPressed: () => context.go(Routes.dashboardScreen.path),
-      ),
-    ),
-    body: EventDetailLoadingBody(opening: event),
-  );
 }
