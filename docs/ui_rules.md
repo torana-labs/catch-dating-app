@@ -193,12 +193,10 @@ builds a text style.
 | `body` | 15 / 400 | Sentences, values at the end of a row |
 | `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message, the line in the top bar about the whole app |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
-| `label-button` | 15 / 600 | Large buttons, the title of a message over the page |
-| `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
-| `label-kicker` | 13 / 600 | Kickers, tile labels |
+| `label-action` | 15 / 600 | What you press, in every size: buttons, chips, text links; field labels, the title of a message over the page |
+| `label-kicker` | 13 / 600 | Small marks: kickers, tile labels, badges, counts |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
 | `body-top-bar-status` | 13 / 400 | The status line under the bar title |
-| `label-badge` | 12 / 700 | Badges, counts, tab bar labels |
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
@@ -461,7 +459,7 @@ Filter go, by eye.
 
 ## R8. Badges
 
-- 22 tall pill, `label-badge`, pale tint, no outline. The neutral badge takes
+- 22 tall pill, `label-kicker`, pale tint, no outline. The neutral badge takes
   its fill from what it sits on, so it stays visible on a tile and on color.
 - One meaning per tone. Neutral: a plain fact. Success: done or good. Warning:
   needs a look. Danger: failed or stopped. Info: on its way, or from elsewhere.

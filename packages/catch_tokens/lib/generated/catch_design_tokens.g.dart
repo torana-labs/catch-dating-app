@@ -517,8 +517,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     fieldLabel: TextStyle(
-      fontSize: 14.0,
-      height: 18.2 / 14.0,
+      fontSize: 15.0,
+      height: 19.5 / 15.0,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
@@ -609,8 +609,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     fieldLabel: TextStyle(
-      fontSize: 14.0,
-      height: 18.2 / 14.0,
+      fontSize: 15.0,
+      height: 19.5 / 15.0,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
@@ -745,7 +745,7 @@ abstract final class GeneratedCatchTypeRoleTokens {
     letterSpacing: 0.0,
   );
   static const TextStyle labelAction = TextStyle(
-    fontSize: 14.0,
+    fontSize: 15.0,
     height: 1.3,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.0,
@@ -763,9 +763,9 @@ abstract final class GeneratedCatchTypeRoleTokens {
     letterSpacing: 0.0,
   );
   static const TextStyle labelBadge = TextStyle(
-    fontSize: 12.0,
-    height: 1.2,
-    fontWeight: FontWeight.w700,
+    fontSize: 13.0,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
     letterSpacing: 0.0,
   );
   static const TextStyle labelCode = TextStyle(

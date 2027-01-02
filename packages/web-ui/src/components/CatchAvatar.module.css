@@ -20,7 +20,7 @@
 
 /* Flutter CatchAvatarSize: the extent and the initials' size, from the tokens. */
 .avatar[data-size="sm"] { --catch-avatar-size: var(--catch-size-avatar-sm); --catch-avatar-initials: var(--catch-space-s3); }
-.avatar[data-size="md"] { --catch-avatar-size: var(--catch-size-avatar-md); --catch-avatar-initials: var(--catch-space-micro14); }
+.avatar[data-size="md"] { --catch-avatar-size: var(--catch-size-avatar-md); --catch-avatar-initials: var(--catch-typography-role-label-action-size); }
 .avatar[data-size="lg"] { --catch-avatar-size: var(--catch-size-avatar-lg); --catch-avatar-initials: var(--catch-space-s4); }
 .avatar[data-size="xl"] { --catch-avatar-size: var(--catch-size-avatar-xl); --catch-avatar-initials: var(--catch-space-s6); }
 .avatar[data-size="xxl"] { --catch-avatar-size: var(--catch-size-avatar-xxl); --catch-avatar-initials: var(--catch-space-s10); }

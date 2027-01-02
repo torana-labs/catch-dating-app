@@ -264,7 +264,7 @@ recipes, inspect fresh renders, then deliberately update affected baselines.
 
 ### 5.1 The type roles and readable records
 
-Nineteen roles set all type (blueprint D22). Nothing is set below 12px. Archivo's
+Seventeen roles set all type (blueprint D22). Nothing is set below 12px. Archivo's
 floor is 20px (`display-xs`). Each role carries its own weight, and 760 is display
 only. Tracking is in em, so it scales with the size.
 
@@ -286,11 +286,9 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page |
-| `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
-| `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
+| `label-action` | 15px | 1.3 | 600 | 0 | Button labels of every size, chips, text links, field labels, the title of a message over the page |
+| `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, small grey labels, badges and counts |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
-| `label-badge` | 12px | 1.2 | 700 | 0 | Badges and counts |
 | `label-code` | 13px | 1.35 | 500 | 0.12em | Ticket and join codes |
 
 Three responsive variants resolve to a role by size class. Medium starts at
@@ -322,8 +320,8 @@ values for now, and P2.1 moves `CatchText` onto the roles above:
 | Reading body | 16 / 24 / 400 | 16 / 24 / 400 | `body-input` |
 | Secondary metadata | 14 / 20 / 400 | 14 / 20 / 400 | `body-small` |
 | Record context | 13 / 18 / 400 | 12 / 16 / 400 | `body-meta` |
-| Command | 15 / 20 / 400 | 14 / 20 / 400 | `label-button` |
-| Sentence-case status | 12 / 16 / 600 | 12 / 16 / 600 | `label-badge` |
+| Command | 15 / 20 / 400 | 14 / 20 / 400 | `label-action` |
+| Sentence-case status | 12 / 16 / 600 | 12 / 16 / 600 | `label-kicker` |
 | Prominent quantity | 24 / 30 / 600 | 24 / 32 / 600 | None yet |
 | Editable field value | 16 / 24 / 500 | 16 / 24 / 500 | `body-input` |
 | Field caption/support | 13 / 18 / 500 | 12 / 16 / 500 | `label-kicker` |

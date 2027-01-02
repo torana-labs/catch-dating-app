@@ -24,7 +24,8 @@ enum CatchAvatarStatus { none, online, checkedIn, away }
 /// From xl up the initials take the display voice.
 enum CatchAvatarSize {
   sm(GeneratedCatchSizeTokens.avatarSm, CatchSpacing.s3),
-  md(GeneratedCatchSizeTokens.avatarMd, CatchSpacing.micro14),
+  // In a list the initials are as large as the small button at its end.
+  md(GeneratedCatchSizeTokens.avatarMd, 15),
   lg(GeneratedCatchSizeTokens.avatarLg, CatchSpacing.s4),
   xl(GeneratedCatchSizeTokens.avatarXl, CatchSpacing.s6),
   xxl(GeneratedCatchSizeTokens.avatarXxl, CatchSpacing.s10);
