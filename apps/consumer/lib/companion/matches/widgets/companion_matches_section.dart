@@ -378,6 +378,10 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
     final contest = task.contest;
     final other = contestSide(l10n, board, contest.sides[1 - task.side]);
     final theirs = task.theirs;
+    // Gray is too faint on the event's own color.
+    final noteTone = widget.inCard
+        ? CatchTextTone.inherit
+        : CatchTextTone.secondary;
     final List<Widget> children;
     if (_editing) {
       children = [
@@ -389,7 +393,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
         CatchText(
           l10n.guestMatchesEnterNote(name: other),
           variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
+          tone: noteTone,
         ),
         if (widget.error case final error?)
           CatchLocalizedErrorBanner(
@@ -423,7 +427,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
         CatchText(
           l10n.guestMatchesConfirmNote(name: other),
           variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
+          tone: noteTone,
         ),
         CatchSection(
           children: [

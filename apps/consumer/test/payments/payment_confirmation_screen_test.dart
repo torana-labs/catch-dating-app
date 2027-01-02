@@ -178,7 +178,6 @@ void main() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Your payment isn’t finished'), findsOneWidget);
       expect(find.textContaining('Finish paying in Stripe'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
       expect(findByTooltip('Back to event'), findsOneWidget);

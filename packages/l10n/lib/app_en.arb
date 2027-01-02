@@ -4984,20 +4984,8 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenLabelFailed": "Failed",
-  "@paymentsPaymentConfirmationScreenLabelFailed": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentConfirmationScreenLabelPending": "Pending",
-  "@paymentsPaymentConfirmationScreenLabelPending": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
+  "paymentsBookingFailedToLoad": "Your booking didn’t load",
+  "@paymentsBookingFailedToLoad": {"description": "After paying: over why the booked event did not load. It says nothing about the payment.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments"},
   "paymentsReturnUnreadTitle": "We couldn’t check your payment",
   "@paymentsReturnUnreadTitle": {
     "description": "Title when a guest comes back from paying and the app can’t read whether the payment went through.",
@@ -18758,6 +18746,10 @@
   "@messagingPermissionsTitle": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsFailed": "Your WhatsApp permissions didn’t load",
   "@messagingPermissionsFailed": {"description": "WhatsApp permissions: over why the page did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
+  "messagingPermissionsStopFailed": "Updates weren’t stopped",
+  "@messagingPermissionsStopFailed": {"description": "WhatsApp permissions: over why stopping a sender did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
+  "messagingPermissionsMore": "Show more organizers",
+  "@messagingPermissionsMore": {"description": "WhatsApp permissions: button that lists further organizers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
   "messagingPermissionsDescription": "Choose who can send you WhatsApp updates. Outmore and each organizer are separate. Turning updates off here doesn’t stop messages about a form you sent, a booking or an event you joined. Replying STOP stops every WhatsApp message from that number.",
   "@messagingPermissionsDescription": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsCatch": "Outmore",
@@ -20882,6 +20874,8 @@
   "@membershipsEmptyBody": {"description": "My memberships empty state body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsFailed": "Your memberships didn’t load",
   "@membershipsFailed": {"description": "My memberships: over why the list did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "memberships"},
+  "membershipsUpdateFailed": "We couldn’t update your membership",
+  "@membershipsUpdateFailed": {"description": "My memberships: over why a pause, resume, cancellation or renewal did not work. It promises nothing about a payment.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedTitle": "Saved so far",
   "@membershipsTotalSavedTitle": {"description": "Total savings across memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedBody": "What you’d have paid at regular prices, minus what you paid.",
@@ -27382,7 +27376,7 @@
   "@guestMatchesConfirmNote": {"description": "Matches in the guest app: who sent the score.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"name": {"type": "String"}}},
   "guestMatchesConfirm": "Confirm",
   "@guestMatchesConfirm": {"description": "Matches in the guest app: button that agrees with a score.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
-  "guestMatchesWrong": "It''s wrong",
+  "guestMatchesWrong": "It’s wrong",
   "@guestMatchesWrong": {"description": "Matches in the guest app: button that opens entering another score.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
   "guestMatchesEnterTitle": "Enter the score",
   "@guestMatchesEnterTitle": {"description": "Matches in the guest app: heading of the score form.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},

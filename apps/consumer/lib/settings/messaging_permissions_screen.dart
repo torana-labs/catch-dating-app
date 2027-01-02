@@ -81,6 +81,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
             ? null
             : CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
+                title: state.failedKey == null
+                    ? null
+                    : l10n.messagingPermissionsStopFailed,
                 body: appErrorMessage(error, l10n: l10n),
                 actions: [
                   CatchNoticeAction(
@@ -95,90 +98,94 @@ class MessagingPermissionsPageBody extends StatelessWidget {
             state.page.catchPermission,
             ...state.page.organizers,
           ])
-            CatchSection(
-              footer:
-                  permission.effectiveStatus ==
-                      MessagingPermissionStatus.optedOut
-                  ? null
-                  : CatchStack(
-                      children: [
-                        if (state.failedKey == permission.key) ?failure,
-                        CatchButton(
-                          key: ValueKey('withdraw-${permission.key}'),
-                          label: l10n.messagingPermissionsStop,
-                          variant: CatchButtonVariant.secondary,
-                          fullWidth: true,
-                          status: state.pendingKey == permission.key
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
-                          onPressed: () {
-                            if (!state.busy) onWithdraw?.call(permission);
+            CatchStack(
+              children: [
+                CatchSection(
+                  children: [
+                    CatchFactRow(
+                      key: ValueKey(permission.key),
+                      label: permission.organizerId == null
+                          ? l10n.messagingPermissionsCatch
+                          : permission.organizerName ??
+                                l10n.formProfilesOrganizerFallback,
+                      value: [
+                        _statusText(l10n, permission.effectiveStatus),
+                        permission.organizerId == null
+                            ? l10n.messagingPermissionsCatchHelp
+                            : l10n.messagingPermissionsOrganizerHelp,
+                      ].join('\n'),
+                    ),
+                    for (final purpose in MessagingPermissionPurpose.values)
+                      if (permission.purposes[purpose]
+                          case final decision?) ...[
+                        if (state.failedKey ==
+                            MessagingPermissionsState.keyFor(
+                              permission,
+                              purpose,
+                            ))
+                          ?failure,
+                        CatchFactRow(
+                          key: ValueKey('${permission.key}-${purpose.name}'),
+                          label: switch (purpose) {
+                            MessagingPermissionPurpose.eventOperations =>
+                              l10n.messagingPermissionsOperations,
+                            MessagingPermissionPurpose.marketing =>
+                              permission.organizerId == null
+                                  ? l10n.messagingPermissionsCatchMarketing
+                                  : l10n.messagingPermissionsOrganizerMarketing,
                           },
+                          value: _statusText(l10n, decision.status),
+                          action:
+                              decision.status !=
+                                      MessagingPermissionStatus.optedIn ||
+                                  onWithdrawPurpose == null
+                              ? null
+                              : CatchRowEndAction(
+                                  key: ValueKey(
+                                    'withdraw-${permission.key}-${purpose.name}',
+                                  ),
+                                  label: l10n.messagingPermissionsStopShort,
+                                  semanticLabel:
+                                      l10n.messagingPermissionsStopPurpose,
+                                  busy:
+                                      state.pendingKey ==
+                                      MessagingPermissionsState.keyFor(
+                                        permission,
+                                        purpose,
+                                      ),
+                                  onPressed: () {
+                                    if (state.busy) return;
+                                    onWithdrawPurpose!(permission, purpose);
+                                  },
+                                ),
                         ),
                       ],
-                    ),
-              children: [
-                CatchFactRow(
-                  key: ValueKey(permission.key),
-                  label: permission.organizerId == null
-                      ? l10n.messagingPermissionsCatch
-                      : permission.organizerName ??
-                            l10n.formProfilesOrganizerFallback,
-                  value: [
-                    _statusText(l10n, permission.effectiveStatus),
-                    permission.organizerId == null
-                        ? l10n.messagingPermissionsCatchHelp
-                        : l10n.messagingPermissionsOrganizerHelp,
-                  ].join('\n'),
-                ),
-                for (final purpose in MessagingPermissionPurpose.values)
-                  if (permission.purposes[purpose] case final decision?) ...[
-                    if (state.failedKey ==
-                        MessagingPermissionsState.keyFor(permission, purpose))
-                      ?failure,
-                    CatchFactRow(
-                      key: ValueKey('${permission.key}-${purpose.name}'),
-                      label: switch (purpose) {
-                        MessagingPermissionPurpose.eventOperations =>
-                          l10n.messagingPermissionsOperations,
-                        MessagingPermissionPurpose.marketing =>
-                          permission.organizerId == null
-                              ? l10n.messagingPermissionsCatchMarketing
-                              : l10n.messagingPermissionsOrganizerMarketing,
-                      },
-                      value: _statusText(l10n, decision.status),
-                      action:
-                          decision.status !=
-                                  MessagingPermissionStatus.optedIn ||
-                              onWithdrawPurpose == null
-                          ? null
-                          : CatchRowEndAction(
-                              key: ValueKey(
-                                'withdraw-${permission.key}-${purpose.name}',
-                              ),
-                              label: l10n.messagingPermissionsStopShort,
-                              semanticLabel:
-                                  l10n.messagingPermissionsStopPurpose,
-                              busy:
-                                  state.pendingKey ==
-                                  MessagingPermissionsState.keyFor(
-                                    permission,
-                                    purpose,
-                                  ),
-                              onPressed: () {
-                                if (state.busy) return;
-                                onWithdrawPurpose!(permission, purpose);
-                              },
-                            ),
-                    ),
                   ],
+                ),
+                if (permission.effectiveStatus !=
+                    MessagingPermissionStatus.optedOut) ...[
+                  if (state.failedKey == permission.key) ?failure,
+                  CatchButton(
+                    key: ValueKey('withdraw-${permission.key}'),
+                    label: l10n.messagingPermissionsStop,
+                    variant: CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    status: state.pendingKey == permission.key
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: () {
+                      if (!state.busy) onWithdraw?.call(permission);
+                    },
+                  ),
+                ],
               ],
             ),
           if (state.failedKey == null) ?failure,
           if (state.page.nextCursor != null)
             CatchButton(
-              label: l10n.formProfilesLoadMore,
+              label: l10n.messagingPermissionsMore,
               variant: CatchButtonVariant.secondary,
+              fullWidth: true,
               status: state.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
