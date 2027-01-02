@@ -466,10 +466,10 @@
         ],
         "flutter": {
           "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
-          "symbol": "CatchIndexRow"
+          "symbol": "CatchPersonRow"
         },
-        "currentOwner": "CatchIndexRow",
-        "targetOwner": "CatchIndexRow: avatar, last message, time, and an unread count or New badge.",
+        "currentOwner": "CatchPersonRow",
+        "targetOwner": "CatchPersonRow: avatar, last message, time, and an unread count or New badge.",
         "dependencies": [
           "catch.index_row",
           "catch.section"

@@ -149,6 +149,7 @@ void main() {
     ].map(top).toList();
     expect(order, [...order]..sort());
 
+    expect(find.text('28 people'), findsOneWidget);
     // The kind of audience is a badge; Followers' own name says it.
     expect(
       tester
@@ -161,7 +162,7 @@ void main() {
             ),
           )
           .map((badge) => badge.label),
-      ['Guests · 28 people', '143 people', 'Saved group'],
+      ['Guests', 'Saved group'],
     );
     // No words the app cannot read; the words it can.
     expect(find.text('You sent an announcement'), findsOneWidget);
@@ -178,7 +179,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Tuesday Trivia Night, Guests · 28 people, You sent an announcement, '
+        'Tuesday Trivia Night, Guests, You sent an announcement, 28 people, '
         '6:20 PM',
       ),
       findsOneWidget,

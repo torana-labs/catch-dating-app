@@ -229,21 +229,20 @@ class HostMessagesBody extends StatelessWidget {
               for (final group in shown.groups)
                 (
                   group.latest.at,
-                  // Everything sent to one audience is one row; its badge says
-                  // who that is and how many people got the last message.
+                  // Everything sent to one audience is one row.
                   CatchPersonRow(
                     key: ValueKey<String>('host-message-${group.id}'),
                     square: true,
                     name: hostGroupThreadTitle(l10n, group),
-                    badge: switch ([
-                      ?hostGroupThreadKind(l10n, group),
-                      if (group.latest.people case final people?)
-                        l10n.hostSendsRecipients(count: people),
-                    ]) {
-                      [] => null,
-                      final who => CatchIndexRowBadge(label: who.join(' · ')),
+                    badge: switch (hostGroupThreadKind(l10n, group)) {
+                      final kind? => CatchIndexRowBadge(label: kind),
+                      null => null,
                     },
                     preview: hostGroupMessageSummary(l10n, group.latest),
+                    support: switch (group.latest.people) {
+                      final people? => l10n.hostSendsRecipients(count: people),
+                      null => null,
+                    },
                     value: AppTimeFormatters.chatTimestamp(
                       group.latest.at,
                       now: now,
