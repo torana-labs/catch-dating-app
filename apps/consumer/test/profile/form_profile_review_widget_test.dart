@@ -225,11 +225,11 @@ void main() {
     await tester.tap(find.text('Save these details'));
     await pumpFeatureUi(tester);
     expect(saved, isEmpty);
-    expect(find.text('Enter a valid value.'), findsOneWidget);
+    expect(find.text('Add or check this answer.'), findsOneWidget);
     expect(find.textContaining('is required'), findsNothing);
   });
   for (final (answer, message) in [
-    ('1994-02-31', 'Enter a valid value.'),
+    ('1994-02-31', 'Add or check this answer.'),
     ('2024-06-15', 'You must be 18 or older.'),
   ]) {
     testWidgets('a date of birth of $answer is not saved', (tester) async {

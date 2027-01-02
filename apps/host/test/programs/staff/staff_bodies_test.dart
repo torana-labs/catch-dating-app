@@ -653,7 +653,7 @@ void main() {
           ),
         );
         await tester.tap(
-          find.text(guest.isCheckedIn ? 'Undo check-in' : 'Did not come'),
+          find.text(guest.isCheckedIn ? 'Undo check-in' : 'Didn’t come'),
         );
       }
       expect(pressed, ['undo', 'noShow']);

@@ -427,7 +427,9 @@ void main() {
     expect(find.byKey(const ValueKey('host-offer-create-event')), findsNothing);
     expect(find.text('Loading offer…'), findsOneWidget);
     expect(
-      find.text('Offers recorded. Sending and admission are separate steps.'),
+      find.text(
+        'Offers saved. You still need to send them, and they don’t hold a place.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text('Change event'));
@@ -474,8 +476,8 @@ void main() {
     );
     expect(
       find.text(
-        'Opens WhatsApp with editable text. You review and press Send; '
-        '${Brand.name} cannot track delivery or replies.',
+        'Opens WhatsApp with a message you can change. Only you can press '
+        'Send, and we can’t see whether it arrives or what they reply.',
       ),
       findsOneWidget,
     );

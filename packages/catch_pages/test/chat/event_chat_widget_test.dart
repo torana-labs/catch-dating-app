@@ -174,7 +174,7 @@ void main() {
       addTearDown(scroll.dispose);
       await pumpRoom(tester, fixture(roomStatus: room), draft, scroll);
       expect(find.text('This chat has closed'), findsOneWidget);
-      expect(find.text('The chat is not open yet'), findsNothing);
+      expect(find.text('The chat isn’t open yet'), findsNothing);
       expect(find.textContaining('can open an event chat'), findsNothing);
     });
   }
