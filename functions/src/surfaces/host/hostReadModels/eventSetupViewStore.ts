@@ -2,7 +2,9 @@ import {bookingPayments} from "../../../domain/payments/bookingPayments";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import type {HostEventSetupViewDocument} from
+import {retainedCheckoutAmount, retainedNativePaymentAmount} from
+  "../../../domain/payments/paymentAmounts";
+import type {HostEventSetupViewDocument, PaymentDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {
   hasEventCommitment,
@@ -28,8 +30,6 @@ export const eventSetupViewsCollection = "hostEventSetupViews";
 
 export type EventSetupFacts = NonNullable<HostEventSetupViewDocument["facts"]>;
 
-const capturedCheckout = new Set(["captured", "admitted"]);
-
 /** Whole minor units, never negative. */
 function minor(value: unknown): number {
   return typeof value === "number" && Number.isSafeInteger(value) &&
@@ -38,8 +38,8 @@ function minor(value: unknown): number {
 
 /** What the workspace states about the night: places booked, money taken
  * for it, and whether the arrival message (the event-start reminder moment)
- * is armed. Gross counts completed app payments and captured or admitted
- * checkout and offer payments, less what they refunded. Pure.
+ * is armed. Gross counts what app, checkout and offer payments left the
+ * organizer, so refunds are off it and a late cancellation is not. Pure.
  */
 export function projectEventSetupFacts(params: {
   event: FirebaseFirestore.DocumentData;
@@ -47,14 +47,10 @@ export function projectEventSetupFacts(params: {
   checkoutPayments: FirebaseFirestore.DocumentData[];
   arrivalMoment: FirebaseFirestore.DocumentData | undefined;
 }): EventSetupFacts {
-  const appGross = params.payments
-    .filter((payment) => payment.status === "completed")
-    .reduce((sum, payment) =>
-      sum + minor(payment.amountMinor ?? payment.amount), 0);
-  const checkoutGross = params.checkoutPayments
-    .filter((payment) => capturedCheckout.has(payment.status))
-    .reduce((sum, payment) => sum + Math.max(0,
-      minor(payment.amountPaise) - minor(payment.refundedAmountPaise)), 0);
+  const appGross = params.payments.reduce((sum, payment) =>
+    sum + minor(retainedNativePaymentAmount(payment as PaymentDocument)), 0);
+  const checkoutGross = params.checkoutPayments.reduce((sum, payment) =>
+    sum + minor(retainedCheckoutAmount(payment)), 0);
   return {
     ticketsSold: minor(params.event.bookedCount),
     grossMinor: appGross + checkoutGross,
