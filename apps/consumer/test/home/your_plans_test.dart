@@ -68,6 +68,27 @@ void main() {
       expect(state.next?.eventId, 'run');
     });
 
+    test('an event that is on is still a plan, checked in or not', () {
+      final late = buildEvent(
+        id: 'late',
+        startTime: _now.subtract(const Duration(minutes: 10)),
+        endTime: _now.add(const Duration(hours: 1)),
+      );
+      final there = buildEvent(
+        id: 'there',
+        startTime: _now.subtract(const Duration(minutes: 30)),
+        endTime: _now.add(const Duration(hours: 1)),
+      );
+      final plans = buildYourPlansState(
+        signedUp: guestEventCardsOf([late]),
+        savedCards: const [],
+        attended: guestEventCardsOf([there]),
+        now: _now,
+      );
+      expect(plans.booked.map((event) => event.eventId), ['there', 'late']);
+      expect(plans.history, isEmpty);
+    });
+
     test('lets a day gone by be picked only when it holds a booking', () {
       final yesterday = state.dayFor(_now.subtract(const Duration(days: 1)));
       final twoDaysAgo = state.dayFor(_now.subtract(const Duration(days: 2)));
@@ -108,7 +129,7 @@ void main() {
         uid: AsyncError<String?>(Exception('auth failed'), StackTrace.empty),
       );
 
-      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
+      expect(find.text('Your plans didn’t load'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
     });
 

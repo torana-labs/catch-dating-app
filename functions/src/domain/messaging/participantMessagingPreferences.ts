@@ -13,6 +13,7 @@ import type {WithdrawParticipantMessagingPermissionCallableResponse as Result}
 import {validateWithdrawParticipantMessagingPermissionCallablePayload} from
   "../../platform/generated/validators/withdrawParticipantMessagingPermissionInput";
 import {
+  catchWhatsappKeys,
   contactPermissionReceiptRef,
   organizerWhatsappKeys,
   type ContactGrantKey,
@@ -25,7 +26,14 @@ import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../profiles/contactPermissions";
 import {BRAND} from "../../platform/generated/brand";
-import {signedIn} from "../../platform/callables/policies";
+import {catchBookingConsentCopyHash} from
+  "../../platform/contact/catchBookingConsent";
+import {validateGrantBookingMessagesPermissionCallablePayload} from
+  "../../platform/generated/validators/grantBookingMessagesPermissionInput";
+import {bridgeConfig} from "./transactional/config";
+import {CATCH_ENDPOINT_STOPS} from "./catchMessaging/whatsappEndpointStops";
+import {catchEndpointHash, catchStopId} from "./catchMessaging/whatsappReply";
+import {signedIn, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 
 interface Deps {
@@ -52,10 +60,6 @@ export async function withdrawParticipantMessagingPermissionHandler(
   if ((data.scope === "catch") !== (data.organizerId === null)) {
     throw new HttpsError("invalid-argument", "Choose one messaging sender.");
   }
-  if (data.scope === "catch" && data.purpose === "eventOperations") {
-    throw new HttpsError("invalid-argument",
-      `${BRAND.name} has no event-operations permission here.`);
-  }
   const db = deps.db();
   await deps.rateLimit(db, uid, "withdrawParticipantMessagingPermission", {
     maxRequests: 30, windowMs: 60 * 1000,
@@ -75,7 +79,7 @@ export async function withdrawParticipantMessagingPermissionHandler(
   // WhatsApp purpose the sender may hold.
   const keys: readonly ContactGrantKey[] = purpose ?
     [`whatsapp:${purpose}` as ContactGrantKey] :
-    scope === "catch" ? ["whatsapp:marketing"] : organizerWhatsappKeys;
+    scope === "catch" ? catchWhatsappKeys : organizerWhatsappKeys;
   return transact(db, async (tx) => {
     await assertActiveAccount(db, tx, uid);
     const [contact, replay] = await Promise.all([
@@ -131,6 +135,96 @@ export async function withdrawParticipantMessagingPermissionHandler(
     return {preference: row.preference, replayed: false};
   });
 }
+
+const bookingKey = "whatsapp:eventOperations";
+
+/**
+ * Records a yes to booking messages from our own WhatsApp number, for the
+ * phone number the person signed in with. It says nothing about offers.
+ */
+export async function grantBookingMessagesPermissionHandler(
+  request: CallableRequest<unknown>,
+  deps: Deps & {whatsappScope: () =>
+    {wabaId: string; phoneNumberId: string} | null} =
+  {...defaults, whatsappScope: () => bridgeConfig().catchWhatsapp},
+): Promise<Result> {
+  const uid = requireAuth(request);
+  const data = validateCallableWithAjv(request,
+    validateGrantBookingMessagesPermissionCallablePayload);
+  const phone = request.auth?.token.phone_number;
+  if (typeof phone !== "string" || !/^\+[1-9][0-9]{6,14}$/u.test(phone)) {
+    throw new HttpsError("failed-precondition",
+      "Confirm your phone number first.");
+  }
+  const db = deps.db();
+  await deps.rateLimit(db, uid, "grantBookingMessagesPermission", {
+    maxRequests: 30, windowMs: 60 * 1000,
+  });
+  const receiptId = "pmpr_" + createHash("sha256").update(JSON.stringify(
+    ["booking-grant-v1", uid, data.requestId])).digest("hex").slice(0, 48);
+  const receiptRef = contactPermissionReceiptRef(db, receiptId);
+  const scope = deps.whatsappScope();
+  return transact(db, async (tx) => {
+    await assertActiveAccount(db, tx, uid);
+    const [contact, replay, stop] = await Promise.all([
+      readContactPermissionState(db, tx, {uid, sender: {kind: "catch"}}),
+      tx.get(receiptRef),
+      scope ? tx.get(db.collection(CATCH_ENDPOINT_STOPS)
+        .doc(catchStopId(scope, catchEndpointHash(phone)))) : null,
+    ]);
+    if (replay.exists) {
+      const receipt = replay.data() as ContactPermissionReceipt;
+      if (receipt.uid !== uid || receipt.decision !== "optedIn" ||
+          receipt.termsVersion !== data.termsVersion ||
+          receipt.endpointE164 !== phone ||
+          receipt.supersedesReceiptId !== data.expectedReceiptId) {
+        throw new HttpsError("already-exists",
+          "This request was used with different messaging settings.");
+      }
+      // A later no stays a no: this shows what holds now.
+      return {preference: guestPermissionSummary(contact.existing, "catch"),
+        replayed: true};
+    }
+    const current = contact.existing?.grants[bookingKey];
+    if ((current?.receiptId ?? null) !== data.expectedReceiptId) {
+      throw new HttpsError("aborted",
+        "Your messaging settings changed. Review them again.");
+    }
+    if (stop?.exists) {
+      throw new HttpsError("failed-precondition",
+        `This number sent STOP to ${BRAND.name} on WhatsApp, so we can't ` +
+        "message it there. Write to support to start again.");
+    }
+    const now = deps.now();
+    const decidedAt = Timestamp.fromMillis(Math.max(now.toMillis(),
+      (current?.updatedAt.toMillis() ?? -1) + 1));
+    const receipt: ContactPermissionReceipt = {
+      senderKind: "catch", senderId: "catch", uid, channel: "whatsapp",
+      purpose: "eventOperations", endpointE164: phone, decision: "optedIn",
+      evidenceStatus: "complete", termsVersion: data.termsVersion,
+      consentCopyHash: catchBookingConsentCopyHash(data.termsVersion),
+      source: "participantSettings", sourceEventId: null, sourceFormId: null,
+      sourceResponseId: null, sourceOrganizerId: null,
+      sourceProviderEventId: null, actorClass: "participant", actorUid: uid,
+      identityStrength: "phoneVerified", grantedAt: decidedAt, revokedAt: null,
+      supersedesReceiptId: data.expectedReceiptId, createdAt: now};
+    const row = writeContactPermissionState(tx, contact, {
+      next: nextContactPermission(contact, {
+        [bookingKey]: grantFromReceipt(receipt, receiptId, decidedAt)}, now),
+      receipts: [{id: receiptId, document: receipt}]});
+    return {preference: row.preference, replayed: false};
+  });
+}
+
+export const grantBookingMessagesPermission = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "grantBookingMessagesPermission",
+    policy: withPhone(signedIn),
+    input: validateGrantBookingMessagesPermissionCallablePayload,
+    handler: (request) => grantBookingMessagesPermissionHandler(request),
+  },
+);
 
 export const withdrawParticipantMessagingPermission = callableWithLimits(
   {timeoutSeconds: 30, maxInstances: 20},

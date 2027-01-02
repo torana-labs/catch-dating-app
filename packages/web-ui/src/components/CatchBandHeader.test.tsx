@@ -14,8 +14,8 @@ describe("CatchBandHeader", () => {
     // Outside a root the size class is compact: page-title resolves to display-title (38px).
     expect(heading.dataset.variant).toBe("display-title");
     expect(container.querySelectorAll("p")).toHaveLength(0);
-    const header = container.querySelector<HTMLElement>("[data-direction]")!;
-    expect(header.dataset).toMatchObject({align: "start", direction: "column"});
+    const header = container.firstElementChild as HTMLElement;
+    expect(header.dataset.align).toBe("start");
     expect(header.dataset.ground).toBeUndefined();
     expect(header.hasAttribute("data-catch-theme")).toBe(false);
   });
@@ -33,7 +33,6 @@ describe("CatchBandHeader", () => {
   it("shows the kicker above the headline and the lead in the secondary ink", () => {
     const {container} = render(<CatchBandHeader kicker="Sample kicker" lead="A sample lead sentence." title="Sample headline" />);
     const kicker = screen.getByText("Sample kicker");
-    const heading = screen.getByRole("heading", {name: "Sample headline"});
     const lead = screen.getByText("A sample lead sentence.");
     expect(kicker.dataset).toMatchObject({variant: "label-kicker", tone: "secondary"});
     expect(lead.tagName).toBe("P");
@@ -47,31 +46,12 @@ describe("CatchBandHeader", () => {
     expect(screen.getByText("Sample kicker").dataset.tone).toBe("warning");
   });
 
-  it("centres a column header and its parts", () => {
+  it("centres the header and its parts", () => {
     const {container} = render(<CatchBandHeader align="center" kicker="Kicker" lead="Lead." title="Headline" />);
-    expect(container.querySelector<HTMLElement>("[data-direction]")!.dataset.align).toBe("center");
+    expect((container.firstElementChild as HTMLElement).dataset.align).toBe("center");
     for (const text of ["Kicker", "Headline", "Lead."]) {
       expect(screen.getByText(text).dataset.align).toBe("center");
     }
-  });
-
-  it("sets a row's lead across from the headline on a wide page and starts it at the edge", () => {
-    const {container} = render(
-      <CatchRoot size="expanded" theme="day">
-        <CatchBandHeader align="center" direction="row" lead="Lead." title="Headline" />
-      </CatchRoot>,
-    );
-    const header = container.querySelector<HTMLElement>("[data-direction]")!;
-    expect(header.dataset).toMatchObject({align: "start", direction: "row"});
-    const row = header.firstElementChild as HTMLElement;
-    expect(row.dataset).toMatchObject({direction: "row", equal: ""});
-    expect(screen.getByText("Lead.").dataset.align).toBeUndefined();
-  });
-
-  it("stacks a row on a compact page", () => {
-    const {container} = render(<CatchBandHeader direction="row" lead="Lead." title="Headline" />);
-    const row = container.querySelector<HTMLElement>("[data-direction]")!.firstElementChild as HTMLElement;
-    expect(row.dataset.direction).toBe("column");
   });
 
   it("names the headline for the band's aria-labelledby and passes id and labels to the header", () => {
@@ -97,7 +77,7 @@ describe("CatchBandHeader", () => {
 
   it("takes a given ground's inks and the dark theme on ink, without a fill of its own", () => {
     const {container, rerender} = render(<CatchBandHeader ground="ink" title="Headline" />);
-    const header = () => container.querySelector<HTMLElement>("[data-direction]")!;
+    const header = () => container.firstElementChild as HTMLElement;
     expect(header().dataset).toMatchObject({ground: "ink", catchTheme: "dark"});
     rerender(<CatchBandHeader ground="mint" title="Headline" />);
     expect(header().dataset).toMatchObject({ground: "mint", catchTheme: "light"});
@@ -139,6 +119,6 @@ describe("CatchBandHeader", () => {
     );
     const heading = screen.getByRole("heading", {name: "Night headline"});
     expect(heading.closest("[data-catch-theme]")!.getAttribute("data-catch-theme")).toBe("dark");
-    expect(heading.closest("[data-direction]")!.hasAttribute("data-catch-theme")).toBe(false);
+    expect(heading.closest("[data-align]:not([data-variant])")!.hasAttribute("data-catch-theme")).toBe(false);
   });
 });

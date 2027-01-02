@@ -35,12 +35,8 @@
       "anyOf": [
         {
           "type": "string",
-          "enum": [
-            "harassment",
-            "spam",
-            "inappropriate",
-            "other"
-          ]
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "description": "A reason from the list reportUser takes. Earlier apps send inappropriate, which is filed as inappropriate_content."
         },
         {
           "type": "null"

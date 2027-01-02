@@ -51,7 +51,7 @@ export function SalesMessagesScreen({approvals, proposals, outreach, view, onVie
         onClose={() => onSelect(null)} onSelect={onSelect} /> :
         selectedDraftId ? <>
           <CatchWorkspaceHeader title="Message" kicker="Messages" back={{label: "Back to messages", onPressed: () => onSelect(null), close: true}} />
-          {failed.length ? <CatchEmptyState title="This message could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm"
+          {failed.length ? <CatchEmptyState title="This message could not be loaded" actions={<CatchButton label="Try again" variant="secondary"
             onPressed={() => failed.forEach((list) => void list.refetch())} />} /> :
             !loaded ? <CatchSkeleton label="Loading this message" shape="rows" /> : approvals.moreWaiting ? <CatchEmptyState title="This message isn't in the oldest 25" message="It opens here once the older ones are decided, unless someone already decided it." /> :
             <CatchEmptyState title="This message isn't waiting any more" message="It was approved, sent back or replaced." />}

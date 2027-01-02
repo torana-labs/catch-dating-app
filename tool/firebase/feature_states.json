@@ -177,6 +177,19 @@
       ]
     },
     {
+      "id": "host-follower-allowance",
+      "title": "Hosts see how many updates still fit on WhatsApp before they send one",
+      "for": "hosts",
+      "state": "unfinished",
+      "gates": [
+        "callable:getFollowerUpdateAllowance"
+      ],
+      "why": "The Host app shows it in its own change, after the backend is released.",
+      "next": "Remove this entry when that Host app change calls it.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
+    },
+    {
       "id": "ask-outmore",
       "title": "Hosts ask the website a question and an AI answers from its pages",
       "for": "hosts",
@@ -556,6 +569,19 @@
       "state": "on",
       "gates": [],
       "code": "apps/host/lib/programs/planner/program_alert_screen.dart"
+    },
+    {
+      "id": "program-whatsapp-confirmation",
+      "title": "A host confirms once that the guests of a wedding or event agreed to WhatsApp",
+      "for": "hosts",
+      "state": "unfinished",
+      "gates": [
+        "callable:confirmProgramWhatsapp"
+      ],
+      "why": "The Host app asks in its own change, after the backend is released.",
+      "next": "Remove this entry when that Host app change calls it.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     },
     {
       "id": "event-chat-alerts",
@@ -1026,6 +1052,19 @@
       "for": "hosts",
       "state": "on",
       "code": "apps/host/lib/live/matches"
+    },
+    {
+      "id": "booking-whatsapp-yes",
+      "title": "Guests choose WhatsApp messages about their bookings apart from offers",
+      "for": "guests",
+      "state": "unfinished",
+      "gates": [
+        "callable:grantBookingMessagesPermission"
+      ],
+      "why": "Booking messages on WhatsApp are off, and no screen asks the question yet.",
+      "next": "Ask it in Settings once its words are approved, then remove this entry.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     }
   ]
 }

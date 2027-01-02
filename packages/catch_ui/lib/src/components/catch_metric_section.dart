@@ -54,7 +54,7 @@ class CatchMetricSection extends MultiChildRenderObjectWidget {
 
   bool _stacked(BuildContext context) =>
       _scale(context) > 1 &&
-      CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+      CatchRootScope.paneClassOf(context) == CatchWindowSize.compact;
 
   /// How much wider each tile must be than at the usual text size. From 1.6 a
   /// share of a phone's line cuts words in half.

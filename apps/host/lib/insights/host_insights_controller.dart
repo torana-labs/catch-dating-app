@@ -1,10 +1,10 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_coach.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
@@ -164,17 +164,14 @@ HostInsightsState hostInsightsStateFor(
   required String currencyCode,
   int? refreshFailedMinutes,
 }) {
-  final cards = {for (final card in report.summaryCards) card.id: card};
   HostInsightsStat? stat(
     String id,
     HostInsightsStatKind kind, {
     String? currencyCode,
     HostAnalyticsFigure? figure,
   }) {
-    final card = cards[id];
-    if (card == null || card.status == HostAnalyticsMetricStatus.missing) {
-      return null;
-    }
+    final card = report.metric(id);
+    if (card == null) return null;
     return HostInsightsStat(
       kind: kind,
       value: card.value,
@@ -201,7 +198,7 @@ HostInsightsState hostInsightsStateFor(
       ?stat(
         HostAnalyticsMetricIds.revenue,
         HostInsightsStatKind.ticketSales,
-        currencyCode: currencyCode,
+        currencyCode: report.moneyCurrency(market: currencyCode),
       ),
       ?stat(
         HostAnalyticsMetricIds.cameBackRate,
@@ -307,7 +304,7 @@ class HostEventReportRequest {
   /// payments land) to today (when reviews do), within the callable's
   /// year-long limit.
   HostAnalyticsQuery get query {
-    final day = DateUtils.dateOnly(event.startTime);
+    final day = DateUtils.dateOnly(event.localStartTime);
     final start = day.subtract(const Duration(days: 90));
     final today = DateUtils.dateOnly(now);
     final latest = start.add(const Duration(days: 365));
@@ -337,7 +334,7 @@ class HostEventReportRequest {
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
-/// the attendees (the faces), the reviews, the organizer's coming events,
+/// the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
 /// with the event's playbook. A failed or pending report leaves those
@@ -368,9 +365,6 @@ HostEventReportState hostEventReportController(
   }
   final insights = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventRosterInsightsProvider(event.id)),
-  ).value;
-  final attendees = catchAsyncStateFromAsyncValue(
-    ref.watch(watchEventAttendeesProvider(event.id)),
   ).value;
   final reviews = catchAsyncStateFromAsyncValue(
     ref.watch(watchReviewsForEventProvider(event.id)),
@@ -443,15 +437,14 @@ HostEventReportState hostEventReportController(
     coachWithheld: coach?.status == HostEventCoachStatus.withheld
         ? coach?.caption
         : null,
-    people: [
-      for (final attendee in (attendees ?? const []).take(3))
-        attendee.displayName,
-    ],
     reviews: reviews == null ? null : List.unmodifiable(reviews.take(2)),
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,
     tonight:
-        DateUtils.isSameDay(event.startTime, request.now) ||
-        DateUtils.isSameDay(event.endTime, request.now),
+        DateUtils.isSameDay(
+          event.localStartTime,
+          event.localTime(request.now),
+        ) ||
+        DateUtils.isSameDay(event.localEndTime, event.localTime(request.now)),
   );
 }

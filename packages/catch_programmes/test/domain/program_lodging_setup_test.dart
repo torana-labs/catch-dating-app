@@ -135,6 +135,30 @@ void main() {
     expect(value.rows('labels').single['roomLabel'], isNull);
   });
 
+  test('a villa keeps no part whose last booking is removed', () {
+    final part = inventory(draft(), physicalRoomId: 'part', label: '101');
+    final value = part
+        .withInventory(
+          id: 'villa-unit',
+          contractId: 'block',
+          zoneId: 'wing-a',
+          roomType: 'villa',
+          beds: 2,
+          maxOccupants: 2,
+          physicalRoomId: 'villa',
+          roomLabel: 'Villa',
+          resourceIds: ['part'],
+          availability: [
+            {'arrival': '2026-10-01', 'departure': '2026-10-03'},
+          ],
+        )
+        .withoutInventory('unit');
+    expect(
+      value.rows('rooms').singleWhere((r) => r['id'] == 'villa')['resourceIds'],
+      ['villa'],
+    );
+  });
+
   test('checked-in dates and confirmed sharing membership stay unchanged', () {
     final json = setupCatalogJson();
     json['activeStays'] = [

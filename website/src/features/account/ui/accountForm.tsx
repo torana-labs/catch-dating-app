@@ -41,7 +41,7 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
     onResend={() => void account.resendCode()}
     onSend={(event) => void account.handleSubmit(event)}
     onVerify={(event) => void account.handleSubmit(event)}
-    otherWays={account.uid ? null : <SignInButton label={accountCopy.otherWays} size="md" />}
+    otherWays={account.uid ? null : <SignInButton label={accountCopy.otherWays} />}
     pending={account.pending}
     phone={account.phoneNumber}
     phoneVerified={account.verified}

@@ -44,6 +44,16 @@ describe("CatchIndexRow parity", () => {
     expect(ts).toContain("titleMaxLines = 1,");
   });
 
+  it("draws a chosen row in a box white, 4 in from the box's sides, as Flutter does", () => {
+    expect(row).toContain("selectedColor: selected ? t.nested : null,");
+    expect(row).toContain("band.outsets - const EdgeInsets.all(CatchSpacing.s1)");
+    expect(css).toContain('.row[data-density][data-on="tile"][aria-current] { background: var(--catch-theme-nested); }');
+    // The box keeps 16 at its sides and the chosen row reaches 12 of them.
+    const section = read("./CatchSection.module.css");
+    expect(section).toContain('.section[data-container="tile"] > .list {\n  padding: var(--catch-space-s1) var(--catch-space-s4);');
+    expect(section).toContain("--catch-row-inset: var(--catch-row-bleed, var(--catch-space-s3));");
+  });
+
   it("draws the design system's selected block, which Flutter only announces", () => {
     expect(row).toContain("selected: selected,");
     expect(css).toMatch(/\.row\[aria-current\] \{[^}]*background: var\(--catch-theme-bg\);/);

@@ -103,10 +103,10 @@ export function OperatorSessionScreen() {
       <CatchText tone="secondary" as="p" variant="body-small">Runtime fingerprint: {initial.runtime.executionSha256}.</CatchText>
       <CatchField recipe="input" title="Selected profile configuration — never enter tokens, passwords or secret payloads" maxLines={12} value={configuration} onChanged={setConfiguration}
         inputMode={pending || cancelled || consumed ? "inactive" : initial.profile || request ? "readOnly" : "editable"} />
-      <CatchButton label="Validate configuration" onPressed={pending || cancelled || Boolean(request) ? null : () => void configure()} fill size="md" variant="secondary" /></> : null}
+      <CatchButton label="Validate configuration" onPressed={pending || cancelled || Boolean(request) ? null : () => void configure()} fill variant="secondary" /></> : null}
     {request ? <CatchText tone="secondary" as="p" variant="body-small">Project: {request.projectId}. Google account: {request.actorUid}. Endpoint scope: {request.scopeSha256}.</CatchText> : null}
-    <CatchButton label="Save my current Google session" onPressed={!request || pending || consumed || cancelled || !alive.current ? null : () => void transfer()} fill size="md" variant="secondary" />
-    <CatchButton label="Cancel" onPressed={!initial || cancelled || !alive.current ? null : () => void cancel()} fill size="md" variant="secondary" />
+    <CatchButton label="Save my current Google session" onPressed={!request || pending || consumed || cancelled || !alive.current ? null : () => void transfer()} fill variant="secondary" />
+    <CatchButton label="Cancel" onPressed={!initial || cancelled || !alive.current ? null : () => void cancel()} fill variant="secondary" />
     <CatchText tone="secondary" as="p" variant="body-small">This creates no plan, approval or Admin grant. Sign in only through {brand.name}’s normal Google UI.</CatchText>
   </CatchAdminEntryLayout>;
 }

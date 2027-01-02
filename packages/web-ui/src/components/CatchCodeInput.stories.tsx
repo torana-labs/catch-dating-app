@@ -28,8 +28,8 @@ function Labelled({label, ...props}: Partial<CatchCodeInputProps> & {label: stri
 }
 
 /**
- * catch.code_input on the web: empty with the caret, partial, complete, four
- * digits, no caret, and the error outline, on light and dark.
+ * catch.code_input on the web: empty with the caret, partial, complete
+ * and the error outline, on light and dark.
  */
 export const Contract: Story = {
   render: () => {
@@ -38,8 +38,6 @@ export const Contract: Story = {
         <Labelled label="Empty code" />
         <Labelled label="Partly typed code" value="482" />
         <Labelled label="Complete code" value="482913" />
-        <Labelled label="4-digit code" length={4} value="12" />
-        <Labelled caret={false} label="Code without caret" value="4" />
         <Labelled label="Code that did not match" status="error" value="482913" />
       </CatchStack>
     );

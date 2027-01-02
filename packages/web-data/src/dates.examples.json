@@ -1,5 +1,5 @@
 {
-  "about": "One list of dates and how the apps and the website write them. packages/web-data/src/dates.test.ts holds the website to it, packages/platform/test/time/time_formatters_test.dart the apps. Each date is the time on the clock where it is read.",
+  "about": "One list of dates and how the apps and the website write them. packages/web-data/src/dates.test.ts holds the website to it, packages/platform/test/time/time_formatters_test.dart the apps. Each date is the time on the clock where it is read. A span's end names its day, except a night that ends by 6:00 AM the next morning and lasts less than 12 hours.",
   "examples": [
     {
       "at": "2026-12-12T18:30:00",
@@ -29,5 +29,16 @@
       "monthDayTime": "29 Feb, 9:07 AM", "monthDayYear": "29 Feb 2028", "time": "9:07 AM", "clock": "9:07",
       "dateTime": "29 Feb 2028 · 9:07 AM"
     }
+  ],
+  "spans": [
+    {"start": "2026-12-12T09:00:00", "end": "2026-12-12T09:20:00", "written": "9:00 to 9:20 AM"},
+    {"start": "2026-12-12T11:30:00", "end": "2026-12-12T13:00:00", "written": "11:30 AM to 1:00 PM"},
+    {"start": "2026-12-12T20:00:00", "end": "2026-12-13T01:00:00", "written": "8:00 PM to 1:00 AM"},
+    {"start": "2026-12-12T20:00:00", "end": "2026-12-13T06:00:00", "written": "8:00 PM to 6:00 AM"},
+    {"start": "2026-12-12T20:00:00", "end": "2026-12-13T06:01:00", "written": "8:00 PM to Sun 13 Dec, 6:01 AM"},
+    {"start": "2026-12-12T18:00:00", "end": "2026-12-13T06:00:00", "written": "6:00 PM to Sun 13 Dec, 6:00 AM"},
+    {"start": "2026-12-12T09:00:00", "end": "2026-12-13T08:00:00", "written": "9:00 AM to Sun 13 Dec, 8:00 AM"},
+    {"start": "2026-12-12T20:00:00", "end": "2026-12-14T01:00:00", "written": "8:00 PM to Mon 14 Dec, 1:00 AM"},
+    {"start": "2026-12-31T22:00:00", "end": "2027-01-01T02:30:00", "written": "10:00 PM to 2:30 AM"}
   ]
 }

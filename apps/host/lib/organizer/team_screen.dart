@@ -42,20 +42,19 @@ class OrganizerTeamScreen extends ConsumerWidget {
           : null;
       // A failed read leaves the people without what they can do; each
       // one's own screen says so and offers to try again.
-      body = access != null && access.value == null && !access.hasError
-          ? const CatchPageBody(child: CatchLoadingIndicator())
-          : OrganizerTeamBody(
-              state: OrganizerTeamState(
-                organizer: organizer,
-                currentUid: scope.uid,
-                access: access?.value,
-              ),
-              onHost: (host) => context.pushNamed(
-                Routes.hostOrganizerHostAccessScreen.name,
-                pathParameters: {'hostId': host.uid},
-                queryParameters: {'organizerId': organizer.id},
-              ),
-            );
+      body = OrganizerTeamBody(
+        state: OrganizerTeamState(
+          organizer: organizer,
+          currentUid: scope.uid,
+          access: access?.value,
+        ),
+        loading: access != null && access.value == null && !access.hasError,
+        onHost: (host) => context.pushNamed(
+          Routes.hostOrganizerHostAccessScreen.name,
+          pathParameters: {'hostId': host.uid},
+          queryParameters: {'organizerId': organizer.id},
+        ),
+      );
     }
     return CatchRoot(
       child: CatchScreen(

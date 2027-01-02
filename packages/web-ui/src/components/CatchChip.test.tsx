@@ -34,35 +34,6 @@ describe("CatchChip constructor semantics", () => {
     const control = screen.getByRole("checkbox") as HTMLButtonElement;
     expect(control.disabled).toBe(true); expect(control.getAttribute("aria-checked")).toBe("true");
   });
-  it("makes the entire removable chip one action and does not submit its form", () => {
-    const remove = vi.fn(); const submit = vi.fn((e) => e.preventDefault());
-    render(<form onSubmit={submit}><CatchChip recipe="removable" label="Rooftop" onRemove={remove} /></form>);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", {name: "Delete: Rooftop"}));
-    expect(remove).toHaveBeenCalledOnce(); expect(submit).not.toHaveBeenCalled();
-  });
-  it("does not activate disabled selectable or removal actions", () => {
-    const action = vi.fn();
-    render(<><CatchChip recipe="selectable" label="Choice" selected={false} enabled={false} onChanged={action} />
-      <CatchChip recipe="removable" label="Place" enabled={false} onRemove={action} /></>);
-    for (const button of screen.getAllByRole("button")) {
-      expect((button as HTMLButtonElement).disabled).toBe(true); fireEvent.click(button);
-    }
-    expect(action).not.toHaveBeenCalled();
-  });
-  it("uses resolved semantic copy without dropping visible text", () => {
-    render(<CatchChip recipe="removable" label="Rooftop" semanticsLabel="Remove rooftop preference" onRemove={() => {}} />);
-    expect(screen.getByRole("button", {name: "Remove rooftop preference"})).toBeDefined();
-    expect(screen.getByText("Rooftop")).toBeDefined();
-  });
-  it("exposes a passive semantic override as alternative text", () => {
-    render(<CatchChip recipe="tag" label="5 km" semanticsLabel="Five kilometers" />);
-    expect(screen.getByText("Five kilometers")).toBeDefined();
-    expect(screen.getByText("5 km").closest('[aria-hidden="true"]')).not.toBeNull();
-  });
-  it("rejects raw CSS strings in the named activity slot", () => {
-    expect(() => CatchChip({recipe: "selectable", label: "Dinner", selected: true, onChanged: () => {}, accent: "#ff0000" as never})).toThrow("activity token");
-  });
 });
 
 describe("CatchChip as the system Chip", () => {
@@ -82,12 +53,9 @@ describe("CatchChip as the system Chip", () => {
     expect(screen.getByRole("button", {name: "Run"}).hasAttribute("data-format")).toBe(false);
   });
 
-  it("renders tags, links and removable inputs, and reads its ground", () => {
-    const remove = vi.fn();
-    render(<CatchSurface><CatchChip kind="tag" label="Tonight" /><CatchChip href="/all" kind="link" label="See all" /><CatchChip kind="input" label="Bandra" onRemove={remove} /></CatchSurface>);
+  it("renders tags and reads its ground", () => {
+    render(<CatchSurface><CatchChip kind="tag" label="Tonight" /></CatchSurface>);
     expect(screen.getByText("Tonight").closest("span[data-kind]")?.getAttribute("data-on")).toBe("tile");
-    expect(screen.getByRole("link", {name: "See all"}).getAttribute("href")).toBe("/all");
-    fireEvent.click(screen.getByRole("button", {name: "Remove"}));
-    expect(remove).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

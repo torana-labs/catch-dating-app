@@ -32,7 +32,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: state,
+            data: CatchData.ready(state),
             now: testNow,
             onAction: (_, action) => actions.add(action),
           ),
@@ -72,7 +72,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: state,
+            data: CatchData.ready(state),
             now: testNow,
             pendingChange: (
               membershipId: testMembershipId,
@@ -89,9 +89,42 @@ void main() {
       );
       expect(button('pause').status, CatchButtonStatus.loading);
       expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
-      expect(button('pause').onPressed, isNull);
-      expect(button('cancelAtPeriodEnd').onPressed, isNull);
+      // The other button keeps its look, and a tap on it waits.
+      expect(button('cancelAtPeriodEnd').onPressed, isNotNull);
+      for (final action in ['pause', 'cancelAtPeriodEnd']) {
+        final key = ValueKey('host-membership-$action-$testMembershipId');
+        await tester.ensureVisible(find.byKey(key));
+        await tester.tap(find.byKey(key));
+        await tester.pump();
+      }
       expect(actions, isEmpty);
+    });
+
+    testWidgets('a change that failed says so with its own membership', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          MyMembershipsList(
+            data: CatchData.ready(
+              MyMembershipsState.from(
+                memberships: [testMembership(savedInPaise: 50000)],
+              ),
+            ),
+            now: testNow,
+            error: StateError('synthetic'),
+            failedId: testMembershipId,
+            onAction: (_, _) {},
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      final notice = find.byType(CatchNotice);
+      expect(notice, findsOneWidget);
+      expect(
+        tester.getTopLeft(notice).dy,
+        greaterThan(tester.getTopLeft(find.text('Sunday Runners')).dy),
+      );
     });
 
     testWidgets('explains a host billing pause and offers no actions', (
@@ -107,30 +140,43 @@ void main() {
       );
       await tester.pumpWidget(
         _wrap(
-          MyMembershipsList(state: state, now: testNow, onAction: (_, _) {}),
+          MyMembershipsList(
+            data: CatchData.ready(state),
+            now: testNow,
+            onAction: (_, _) {},
+          ),
         ),
       );
       await pumpFeatureUi(tester);
       expect(find.text('Paused by organizer'), findsOneWidget);
+      // The paid period still runs, so it has not ended.
+      expect(find.textContaining('Paid through'), findsOneWidget);
+      expect(find.textContaining('Period ended'), findsNothing);
       expect(find.text('Billing paused by the organizer'), findsOneWidget);
       expect(find.text('Resume membership'), findsNothing);
     });
 
-    testWidgets('renders an empty state', (tester) async {
+    testWidgets('renders an empty state that leads to events', (tester) async {
+      var found = 0;
       await tester.pumpWidget(
         _wrap(
           SizedBox(
             height: 600,
             child: MyMembershipsList(
-              state: MyMembershipsState.from(memberships: const []),
+              data: CatchData.ready(
+                MyMembershipsState.from(memberships: const []),
+              ),
               now: testNow,
               onAction: (_, _) {},
+              onFindEvents: () => found++,
             ),
           ),
         ),
       );
       await pumpFeatureUi(tester);
       expect(find.text('No memberships yet'), findsOneWidget);
+      await tester.tap(find.text('Find events'));
+      expect(found, 1);
     });
   });
 

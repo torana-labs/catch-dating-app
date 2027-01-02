@@ -16,6 +16,7 @@ import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import type {
   MoneyIssueResolutionDocument,
   OrganizerBillDocument,
+  PaymentDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {AdminManagePaymentIssuesCallablePayload as Payload} from
   "../../../platform/generated/adminManagePaymentIssuesCallablePayload";
@@ -29,7 +30,21 @@ import {validateMoneyIssueResolutionDocument} from
   "../../../platform/generated/validators/moneyIssueResolutionDocument";
 import {moneyRoles} from "../../../domain/payments/money/moneySettings";
 import {organizerBillsCollection} from "../../../domain/payments/money/organizerBills";
+import {razorpayKeySecret} from "../../../domain/payments/razorpay";
 import {stripeSecretKey} from "../../../domain/payments/stripe";
+import {NativeCancellationRefundProvider} from
+  "../../../domain/payments/legacyRefunds/provider";
+import {publicPaymentLedger} from
+  "../../../domain/payments/publicEventPayments";
+import {cancelPaidEventAdmission} from
+  "../../../domain/bookings/eventCheckout/eventPaymentCancellation";
+import {pastDeletionRefunds, startPastDeletionRefund,
+  type PastDeletionRefund} from
+  "../../../domain/bookings/pastDeletionRefunds";
+import {readPublicPaidAdmission} from
+  "../../../domain/bookings/publicRegistration/admissionProof";
+import {cancelPaidOfferForCancelledEvent} from
+  "../../../domain/forms/offerPayments/offerPaymentCancellation";
 import {
   callableWithSecrets,
   type CallableContext,
@@ -85,6 +100,12 @@ export function refundDueSinceMillis(data: Raw): number | null {
     millisOf(data.updatedAt);
 }
 
+/** Someone is waiting to delete their account and only staff can help. */
+const deletionBlockedTitle = "Booking blocks account deletion";
+
+const blocksDeletion = (data: Raw) =>
+  millisOf(data.deletionBlockedAtMillis) !== null && data.userDeleted !== true;
+
 /**
  * A website, offer or membership checkout as an issue, or null when nothing waits.
  * @param {CheckoutSource} source Guest payment purpose.
@@ -118,6 +139,10 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   } else if (status === "reviewRequired") {
     kind = "review";
     title = `${money} payment needs a look`;
+  } else if (blocksDeletion(data) && status === "admitted" &&
+      !data.cancellation) {
+    kind = "review";
+    title = deletionBlockedTitle;
   } else {
     return null;
   }
@@ -132,7 +157,8 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
     organizerName: null, amountMinor: amount, currency,
     waitingSinceMillis: kind === "payment" ? captured! :
-      kind === "refund" ? refundDue : updated, status,
+      kind === "refund" ? refundDue : status === "admitted" ?
+        millisOf(data.deletionBlockedAtMillis) ?? updated : updated, status,
     lastErrorCode: typeof data.lastErrorCode === "string" ?
       data.lastErrorCode : null,
     providerPaymentId: typeof data.providerPaymentId === "string" ?
@@ -141,41 +167,88 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     canConfirmBooking: kind === "payment",
     canSendRefund: kind === "refund",
     // A membership period that was applied is never taken back.
-    canRecordRefund: kind !== "payment" && !(membership && fulfilled) &&
+    canRecordRefund: kind !== "payment" && status !== "admitted" && !(membership && fulfilled) &&
       Number(data.refundedAmountPaise) === 0 &&
       typeof data.providerPaymentId === "string",
     resolution: null};
 }
 
 /**
- * A native app payment that charged a guest without a booking, or whose
- * refund failed. These came through Catch's own account (now retired) and
+ * A native app payment that charged a guest without a booking, whose refund
+ * failed or is a day late, or whose booking could not be cancelled for an
+ * account deletion. These came through Catch's own account (now retired) and
  * are handled in that provider's dashboard, then closed here.
  * @param {string} id Payment id.
  * @param {Raw} data Payment record.
+ * @param {number} nowMillis Now.
  * @return {Issue|null} Issue.
  */
-export function nativeIssue(id: string, data: Raw): Issue | null {
-  const refundFailed = data.status === "refundFailed";
-  if (!refundFailed && data.signUpFailed !== true) return null;
-  const amount = Number(data.amountMinor ?? data.amount) || 0;
+export function nativeIssue(id: string, data: Raw, nowMillis: number):
+  Issue | null {
+  const refund = data.cancellationRefund as
+    PaymentDocument["cancellationRefund"] | undefined;
+  // The job gives up on a refund the provider turned down, and keeps trying
+  // one it cannot match to its order. Both end with a person.
+  const refundStuck = refund?.state === "reviewRequired";
+  const refundLate = refund?.state === "pending" &&
+    nowMillis - refund.requestedAtMillis >= refundGraceMillis;
+  const refundFailed = data.status === "refundFailed" || refundStuck;
+  const noBooking = data.signUpFailed === true;
+  const waitsForDeletion = !refund && data.status === "completed" &&
+    blocksDeletion(data);
+  if (!refundFailed && !refundLate && !noBooking && !waitsForDeletion) {
+    return null;
+  }
+  const paid = Number(data.amountMinor ?? data.amount) || 0;
+  const amount = refund && (refundStuck || refundLate) ?
+    refund.targetAmountMinor - refund.confirmedAmountMinor : paid;
   const currency = currencyOf(data.currency);
-  return {issueId: `payments:${id}`, kind: refundFailed ? "refund" : "payment",
+  return {issueId: `payments:${id}`,
+    kind: refundFailed || refundLate ? "refund" :
+      noBooking ? "payment" : "review",
     source: "payments", targetId: id,
     title: refundFailed ? "Refund failed" :
-      `${formatMinorAmount(amount, currency)} paid in the app, ` +
-        "no booking",
+      refundLate ? "Refund asked, not sent" :
+        noBooking ? `${formatMinorAmount(amount, currency)} paid in the ` +
+          "app, no booking" : deletionBlockedTitle,
     subtitle: `App payment · ${String(data.eventId ?? "an event")}`
       .slice(0, 200),
     organizerId: null, organizerName: null, amountMinor: amount, currency,
-    waitingSinceMillis: millisOf(data.updatedAt) ??
-      millisOf(data.createdAt) ?? 0,
-    status: String(data.status), lastErrorCode: null,
+    waitingSinceMillis: (refundStuck || refundLate ?
+      refund.requestedAtMillis : waitsForDeletion && !noBooking ?
+        millisOf(data.deletionBlockedAtMillis) : null) ??
+      millisOf(data.updatedAt) ?? millisOf(data.createdAt) ?? 0,
+    // A late refund that is then turned down is a new issue once closed.
+    status: refundStuck ? "reviewRequired" : refundLate ? "refundPending" :
+      String(data.status),
+    lastErrorCode: refund?.lastErrorCode ?? null,
     providerPaymentId: typeof data.paymentId === "string" ?
       data.paymentId : id,
     eventId: typeof data.eventId === "string" ? data.eventId : null,
     canConfirmBooking: false, canSendRefund: false, canRecordRefund: false,
     resolution: null};
+}
+
+/**
+ * A paid booking someone still had when their account was deleted, before
+ * deletions refunded them. Nothing is sent until staff send it here.
+ * @param {PastDeletionRefund} refund What the event's rules give back.
+ * @return {Issue} Issue.
+ */
+export function pastDeletionIssue(refund: PastDeletionRefund): Issue {
+  return {issueId: `${refund.source}:${refund.paymentId}`,
+    kind: refund.unclear ? "review" : "refund", source: refund.source,
+    targetId: refund.paymentId,
+    title: refund.unclear ? "Account deleted, needs a look" :
+      "Account deleted, not refunded",
+    subtitle: `Deleted guest · ${refund.eventName ?? refund.eventId}`
+      .slice(0, 200),
+    organizerId: refund.organizerId, organizerName: null,
+    amountMinor: refund.refundMinor, currency: currencyOf(refund.currency),
+    waitingSinceMillis: refund.deletedAtMillis, status: refund.status,
+    lastErrorCode: null, providerPaymentId: refund.providerPaymentId,
+    eventId: refund.eventId, canConfirmBooking: false,
+    canSendRefund: !refund.unclear, canRecordRefund: false, resolution: null};
 }
 
 /**
@@ -232,7 +305,8 @@ export function overCapWithholdingIssue(bill: OrganizerBillDocument):
  */
 export async function openIssues(db: FirebaseFirestore.Firestore,
   nowMillis: number): Promise<Issue[]> {
-  const [checkouts, signUpFailed, refundFailed, bills, overCap] =
+  const [checkouts, signUpFailed, refundFailed, refundsDue, blocked,
+    pastDeletions, bills, overCap] =
     await Promise.all([
       Promise.all(checkoutSources.map(async (source) => (await db
         .collection(GUEST_PAYMENTS).where("purpose", "==", source)
@@ -248,14 +322,27 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
         .get(),
       bookingPayments(db).where("status", "==", "refundFailed")
         .limit(100).get(),
+      bookingPayments(db)
+        .where("cancellationRefund.state", "in",
+          ["pending", "reviewRequired"])
+        .orderBy("cancellationRefund.nextAttemptAtMillis").limit(300).get(),
+      db.collection(GUEST_PAYMENTS).where("deletionBlockedAtMillis", ">", 0)
+        .limit(300).get(),
+      pastDeletionRefunds(db),
       db.collection(organizerBillsCollection).where("status", "==", "sent")
         .limit(1000).get(),
       db.collection(organizerBillsCollection)
         .where("commission.overCapWithheldMinor", ">", 0).limit(200).get(),
     ]);
   const issues = [...checkouts.flat(),
-    ...[...signUpFailed.docs, ...refundFailed.docs].map((doc) =>
-      nativeIssue(doc.id, doc.data())),
+    ...[...signUpFailed.docs, ...refundFailed.docs, ...refundsDue.docs,
+      ...blocked.docs].map((doc) => {
+      const source = checkoutSources.find((entry) =>
+        entry === doc.get("purpose"));
+      return source ? checkoutIssue(source, doc.id, doc.data(), nowMillis) :
+        nativeIssue(doc.id, doc.data(), nowMillis);
+    }),
+    ...pastDeletions.map(pastDeletionIssue),
     ...bills.docs.map((doc) => billIssue(doc.data() as OrganizerBillDocument,
       nowMillis)),
     ...overCap.docs.map((doc) =>
@@ -332,11 +419,41 @@ async function recordCheckoutRefund(db: FirebaseFirestore.Firestore,
   return after.status;
 }
 
+/**
+ * Saves the refund of one booking of a deleted account; the payment jobs pay
+ * it out.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {Issue} issue The issue staff saw, with its amount.
+ * @param {number} nowMillis Now.
+ * @return {Promise<string>} Status afterwards.
+ */
+async function sendPastDeletionRefund(db: FirebaseFirestore.Firestore,
+  issue: Issue, nowMillis: number): Promise<string> {
+  const refund = (await pastDeletionRefunds(db)).find((entry) =>
+    entry.source === issue.source && entry.paymentId === issue.targetId &&
+    entry.refundMinor === issue.amountMinor);
+  if (!refund) {
+    throw new HttpsError("failed-precondition",
+      "This issue is no longer open. Reload Money.");
+  }
+  const provider = new NativeCancellationRefundProvider();
+  await startPastDeletionRefund({db, refund, nowMillis}, {
+    authorizeRazorpayRefund: (payment) =>
+      provider.authorizeRazorpayRefund(payment),
+    cancelPaidAdmission: {
+      publicEvent: (input) => cancelPaidEventAdmission({...input,
+        ledger: publicPaymentLedger, readAdmission: readPublicPaidAdmission}),
+      offer: cancelPaidOfferForCancelledEvent,
+    }});
+  return "refundPending";
+}
+
 interface Dependencies {
   db: () => FirebaseFirestore.Firestore;
   now: () => number;
   reconcile: typeof reconcileCheckout;
   recordRefund: typeof recordCheckoutRefund;
+  sendPastDeletionRefund?: typeof sendPastDeletionRefund;
 }
 const defaults: Dependencies = {db: () => admin.firestore(), now: Date.now,
   reconcile: reconcileCheckout, recordRefund: recordCheckoutRefund};
@@ -415,9 +532,14 @@ async function adminManagePaymentIssuesWork(
         throw new HttpsError("failed-precondition",
           "Only a refund that is due can be sent here.");
       }
-      statusAfter = await recheck();
+      // A booking that was never cancelled: this starts its refund.
+      const begins = issue.source === "payments" ||
+        issue.status === "admitted";
+      statusAfter = begins ? await (deps.sendPastDeletionRefund ??
+        sendPastDeletionRefund)(db, issue, deps.now()) : await recheck();
       outcome = {issueId: issue.issueId, statusAfter,
-        result: statusAfter === "refunded" ? "refunded" : "stillWaiting"};
+        result: begins ? "refunding" :
+          statusAfter === "refunded" ? "refunded" : "stillWaiting"};
       action = "sentRefund";
       // A refund still on its way, or one that failed into review, stays
       // open (or opens as a review issue) instead of being closed here.
@@ -492,7 +614,7 @@ async function adminManagePaymentIssuesWork(
 }
 
 // Retrying a payment issue runs the payment's saved route, which may be
-// Stripe.
+// Stripe. Refunding an app booking first proves its Razorpay order.
 export const adminManagePaymentIssues = callableWithSecrets(
-  [stripeSecretKey], {timeoutSeconds: 120, maxInstances: 5},
+  [stripeSecretKey, razorpayKeySecret], {timeoutSeconds: 120, maxInstances: 5},
   adminManagePaymentIssuesSpec());

@@ -1,3 +1,4 @@
+import {dayFirst} from "../../../platform/messaging/dayFirst";
 import {leadFirstName} from "../catchMessaging/catchTemplates";
 import {pastDueGraceMillis} from "../../payments/hostMemberships/entitlement";
 import {
@@ -44,8 +45,7 @@ export function hostPausedOf(program: HostMembershipProgramDocument | null):
 }
 
 function formatDate(millis: number, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {timeZone, day: "numeric",
-    month: "long", year: "numeric"}).format(new Date(millis));
+  return dayFirst(millis, timeZone, {year: true});
 }
 
 /**

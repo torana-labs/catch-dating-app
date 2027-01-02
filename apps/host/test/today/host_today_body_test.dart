@@ -427,7 +427,7 @@ void main() {
     expect(find.text('Open the door'), findsNothing);
     expect(find.text('Nothing needs you right now.'), findsOneWidget);
     expect(find.text('Nothing else on this week.'), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsOneWidget);
+    expect(find.text('These numbers aren’t ready yet.'), findsOneWidget);
     // New event is the top bar's.
     expect(
       find.byWidgetPredicate(
@@ -467,7 +467,7 @@ void main() {
     await _pump(tester, _content(statsPending: true));
 
     expect(find.byType(CatchSkeleton), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsNothing);
+    expect(find.text('These numbers aren’t ready yet.'), findsNothing);
   });
 
   testWidgets('loading draws the board shape from the real components', (
@@ -475,15 +475,17 @@ void main() {
   ) async {
     await _pump(tester, const HostTodayState.loading());
 
-    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchEventCard), findsOneWidget);
+    expect(find.byType(CatchEventRow), findsNWidgets(2));
+    final week = HostTodayState.sample.thisWeek;
+    expect({for (final event in week) event.id}, hasLength(week.length));
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a desktop lays the body out as a feed with the work beside '
-      'the week', (tester) async {
+  testWidgets('a desktop lays the work out beside the week', (tester) async {
     await _pump(tester, _content(), size: const Size(1440, 1200));
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
     final week = tester.getTopLeft(find.text('This week'));
     final needsYou = tester.getTopLeft(find.text('Needs you'));
     expect(needsYou.dx, greaterThan(week.dx));

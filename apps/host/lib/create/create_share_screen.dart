@@ -13,11 +13,15 @@ class CreateShareScreen extends StatelessWidget {
     required this.state,
     required this.handlers,
     required this.link,
+    this.shareError,
   });
 
   final CreateFlowState state;
   final CreateHandlers handlers;
   final String link;
+
+  /// Why the link was not copied or shared.
+  final Object? shareError;
 
   // A brand moment: the event has just gone live, so the step speaks in the
   // brand voice inside quiet Host.
@@ -29,20 +33,20 @@ class CreateShareScreen extends StatelessWidget {
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
         action: CatchTopBarAction(
-          label: context.l10n.hostCreateDone,
+          label: context.l10n.sharedActionDone,
           onPressed: handlers.onDone,
         ),
       ),
-      body: CatchPageBody(
-        child: CreateShareBody(
+      body: CatchPageBody.sections([
+        CreateShareBody(
           state: state,
           link: link,
           onCopyLink: handlers.onCopyLink,
-          onPrint: handlers.onPrint,
-          onShareStory: handlers.onShareStory,
-          onShareWhatsApp: handlers.onShareWhatsApp,
+          onDoorPoster: handlers.onDoorPoster,
+          onShareLink: handlers.onShareLink,
+          shareError: shareError,
         ),
-      ),
+      ], lane: CatchPageBodySize.reading),
     ),
   );
 }

@@ -34,15 +34,21 @@
         "default",
         "selected",
         "focused",
-        "disabled-by-null-action",
-        "row",
-        "tile",
-        "day",
-        "trailing",
-        "add",
-        "format",
-        "attention",
-        "vacant"
+        "disabled-by-null-action"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "tile",
+            "day",
+            "trailing",
+            "add",
+            "format",
+            "attention",
+            "vacant"
+          ],
+          "reason": "Apps only: web pages choose from leading-radio tiles, never from a grid, a date strip or an add card."
+        }
       ]
     },
     "notes": "One checked choice drawn as a tile: a button with role radio and aria-checked, its title and subtitle naming and describing it. The caller groups tiles in role radiogroup with a label. A null onTap disables the tile, as in Flutter."
@@ -106,7 +112,7 @@
           "day",
           "add"
         ],
-        "notes": "Required in Flutter, which draws an answer in a list as a CatchChoiceRow. React keeps row and, without a variant, the leading-radio tile until it has that row."
+        "notes": "Required in Flutter, which draws an answer in a list as a CatchChoiceRow. React draws only the leading-radio tile until it has that row. Apps only: no web page sets it."
       },
       {
         "name": "format",
@@ -120,21 +126,24 @@
           "games",
           "courts",
           "nightsOut"
-        ]
+        ],
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "icon",
         "type": "object",
         "required": false,
         "dartType": "IconData?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "meta",
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "trailing",
@@ -142,7 +151,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "A small mark, such as a CatchMarker: under a day's date, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink."
+        "notes": "A small mark, such as a CatchMarker: under a day's date, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink. Apps only: no web page sets it."
       },
       {
         "name": "emphasis",
@@ -155,7 +164,7 @@
           "vacant"
         ],
         "default": "regular",
-        "notes": "A system card at rest: attention draws the games yellow ring (needs the host), vacant a dashed edge (a free slot). The selected outline and focus ring win.",
+        "notes": "A system card at rest: attention draws the games yellow ring (needs the host), vacant a dashed edge (a free slot). The selected outline and focus ring win. Apps only: no web page sets it.",
         "tsType": "CatchChoiceTileEmphasis"
       }
     ],
@@ -253,11 +262,11 @@
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height and the ground fallback, so it is neither the detail hero nor a text style. It draws no caller-formatted metric (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, and the text. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     }
   ],
   "system": {

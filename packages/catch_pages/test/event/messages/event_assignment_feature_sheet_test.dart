@@ -135,11 +135,16 @@ void main() {
     store.writes.single.completeError(StateError('write failed'));
     await tester.pump();
     expect(store.reads, hasLength(2));
+    // The answers stay in view while they are read again.
+    expect(find.textContaining('Easy pace'), findsOneWidget);
     store.reads.last.complete(
       const EventAssignmentFeatureChoices('event-1', [_choice]),
     );
     await tester.pump();
     expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(find.text('We couldn’t confirm your choice'), findsOneWidget);
+    // The choice itself is the way to try again.
+    expect(find.text('Try again'), findsNothing);
     expect(find.textContaining('Easy pace'), findsOneWidget);
     expect(find.text('Your choice is saved for this event.'), findsNothing);
   });

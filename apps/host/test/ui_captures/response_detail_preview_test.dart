@@ -24,8 +24,8 @@ void main() {
             ? (tester) async {
                 final note = find.byWidgetPredicate(
                   (widget) =>
-                      widget is CatchField &&
-                      widget.title == 'Private review note',
+                      widget is CatchTextField &&
+                      widget.label == 'Private review note',
                 );
                 expect(find.text('Save review note'), findsNothing);
                 await tester.ensureVisible(note);

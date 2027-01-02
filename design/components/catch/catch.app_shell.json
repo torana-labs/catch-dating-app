@@ -68,14 +68,6 @@
         "dartType": "Widget",
         "tsType": "ReactNode",
         "notes": "The screen, usually the router's navigator."
-      },
-      {
-        "name": "overlay",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode",
-        "notes": "Drawn over the navigation and the screen: a switcher sheet, a toast."
       }
     ],
     "states": [
@@ -95,10 +87,6 @@
       {
         "name": "child",
         "kind": "required-content-widget"
-      },
-      {
-        "name": "overlay",
-        "kind": "optional-overlay"
       }
     ],
     "tokens": [

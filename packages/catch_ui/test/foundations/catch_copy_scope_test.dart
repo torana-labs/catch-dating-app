@@ -2,33 +2,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/french_words.dart';
 import '../support/pump_helpers.dart';
 import '../support/tooltip_finder.dart';
-
-String _clear(String label) => 'Effacer $label';
-String _count(int count) => 'Filtrer, $count';
-
-final _french = CatchCopy(
-  field: CatchCopy.english.field.copyWith(doneLabel: 'Terminé'),
-  search: const CatchSearchFieldCopy(
-    searchLabel: 'Rechercher',
-    clearTooltip: _clear,
-    closeSearchLabel: 'Fermer la recherche',
-    filterLabel: 'Filtrer',
-    filterCountLabel: _count,
-  ),
-  datePicker: const CatchPickerCopy(
-    title: 'Choisir une date',
-    cancelLabel: 'Annuler',
-    doneLabel: 'OK',
-  ),
-  timePicker: CatchCopy.english.timePicker,
-  fewer: CatchCopy.english.fewer,
-  more: CatchCopy.english.more,
-  noMatches: CatchCopy.english.noMatches,
-  duration: CatchCopy.english.duration,
-  noName: 'Sans nom',
-);
 
 Widget _app(Widget child, {CatchCopy? copy}) => MaterialApp(
   theme: CatchTheme.light,
@@ -45,7 +21,7 @@ void main() {
       await tester.pumpWidget(_app(search, copy: CatchCopy.english));
       expect(findByTooltip('Clear Search'), findsOneWidget);
 
-      await tester.pumpWidget(_app(search, copy: _french));
+      await tester.pumpWidget(_app(search, copy: frenchWords));
       await pumpUi(tester);
       expect(findByTooltip('Effacer Rechercher'), findsOneWidget);
     },
@@ -55,13 +31,15 @@ void main() {
     final form = GlobalKey<FormState>();
     await tester.pumpWidget(
       _app(
-        Form(
-          key: form,
-          child: const CatchField.input(
-            title: 'Name',
-            contract: CatchContractFieldConstraints(
-              path: 'name',
-              required: true,
+        CatchFormScope(
+          limits: const {'name': CatchFieldLimits(required: true)},
+          child: Form(
+            key: form,
+            child: CatchTextField(
+              label: 'Name',
+              field: 'name',
+              value: '',
+              onChanged: (_) {},
             ),
           ),
         ),
@@ -72,14 +50,35 @@ void main() {
     expect(find.text('Name is required'), findsOneWidget);
   });
 
-  testWidgets('words passed to one piece win over the scope', (tester) async {
+  testWidgets('a schedule says the scope\'s words to a screen reader', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       _app(
-        CatchSearchField(copy: CatchCopy.english.search, value: 'Taylor'),
-        copy: _french,
+        const CatchTimelineList(
+          steps: [
+            CatchSectionStep(
+              title: 'Arrivals',
+              status: CatchSectionStepStatus.done,
+            ),
+            CatchSectionStep(
+              title: 'Dinner',
+              status: CatchSectionStepStatus.current,
+            ),
+            CatchSectionStep(
+              title: 'Dancing',
+              status: CatchSectionStepStatus.next,
+            ),
+          ],
+        ),
+        copy: frenchWords,
       ),
     );
-    expect(findByTooltip('Clear Search'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fait: Arrivals'), findsOneWidget);
+    expect(find.bySemanticsLabel('Maintenant: Dinner'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ensuite: Dancing'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('a picker takes its words from above the navigator', (
@@ -98,7 +97,7 @@ void main() {
             child: const Text('Open'),
           ),
         ),
-        copy: _french,
+        copy: frenchWords,
       ),
     );
     await tester.tap(find.text('Open'));

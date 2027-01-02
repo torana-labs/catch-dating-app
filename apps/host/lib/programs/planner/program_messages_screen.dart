@@ -44,18 +44,12 @@ class HostProgramMessagesScreen extends ConsumerWidget {
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program.program?.title,
           title: l10n.hostProgramMessagesTitle,
-          actions: [
-            CatchIconAction.toolbar(
-              key: const ValueKey<String>('host-programme-open-inbox'),
-              icon: CatchIcons.conversations,
-              tooltip: l10n.hostProgramInboxOpen,
-              onPressed: () => openHostProgramPage(
-                context,
-                programId,
-                HostProgramPage.inbox,
-              ),
-            ),
-          ],
+          action: CatchTopBarAction(
+            key: const ValueKey<String>('host-programme-open-inbox'),
+            label: l10n.hostProgramInboxShort,
+            onPressed: () =>
+                openHostProgramPage(context, programId, HostProgramPage.inbox),
+          ),
         ),
         body: HostProgramMessagesBody(
           status: status,

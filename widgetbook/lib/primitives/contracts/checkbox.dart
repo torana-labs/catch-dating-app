@@ -19,7 +19,6 @@ Widget catchCheckboxInputContractStates(
     'disabled',
     'disabled-checked',
     'description',
-    'semantic-labelled',
     'long-copy',
     'mark',
   ],
@@ -53,15 +52,6 @@ Widget catchCheckboxInputContractStates(
         onChanged: (_) {},
         label: 'Confirm attendee details',
         description: 'This applies to everyone in the booking.',
-      ),
-    ),
-    WidgetbookContractStateCard(
-      label: 'semantic-labelled',
-      child: CatchCheckboxInput(
-        value: true,
-        onChanged: (_) {},
-        label: 'Agree',
-        semanticLabel: 'Acknowledge venue rules',
       ),
     ),
     WidgetbookContractStateCard(

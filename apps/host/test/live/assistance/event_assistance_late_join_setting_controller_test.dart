@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_settings.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
@@ -183,7 +184,7 @@ void main() {
       await container.pump();
       expect(
         (container.read(editor) as LateJoinSettingForm).phase,
-        LateJoinSettingEditorPhase.saved,
+        EventAssistancePhase.saved,
       );
       expect(await notifier.submit(), same(receipt));
       expect(repository.writes, hasLength(1));
@@ -213,7 +214,7 @@ void main() {
       await failed;
       expect(
         (container.read(editor) as LateJoinSettingForm).phase,
-        LateJoinSettingEditorPhase.retryRequired,
+        EventAssistancePhase.retryRequired,
       );
       notifier.select(LateJoinConfigured(lateJoinTemplate()));
       final retry = notifier.retry();
@@ -250,7 +251,7 @@ void main() {
     await failed;
     expect(
       (container.read(editor) as LateJoinSettingForm).phase,
-      LateJoinSettingEditorPhase.refreshRequired,
+      EventAssistancePhase.refreshRequired,
     );
     await expectLater(notifier.submit(), throwsA(isA<ValidationException>()));
     expect(repository.writes, hasLength(1));

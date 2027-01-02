@@ -204,7 +204,7 @@ void main() {
     );
     // The kicker is the one place the event is named.
     expect(find.textContaining('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('Group chat'), findsOneWidget);
+    expect(find.text('Event chat'), findsOneWidget);
     expect(find.byKey(SwipeKeys.afterEventGroupChat), findsOneWidget);
     expect(find.text('Stay in touch'), findsOneWidget);
     expect(find.text('Your team · Harbour Lights'), findsOneWidget);

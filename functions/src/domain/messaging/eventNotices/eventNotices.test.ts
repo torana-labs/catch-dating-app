@@ -127,17 +127,17 @@ test("a cancelled event reaches everyone with a place once, one way each",
     const h = setup();
     assert.equal(await h.cancel(), 3);
     const [mail] = h.emails;
-    assert.equal(mail.subject, "Event cancelled: Lantern Supper");
-    assert.match(mail.text, /^Hi Dev,\n\nYour Lantern Supper from Harbour Hall has been cancelled\./u);
+    assert.equal(mail.subject, "Event canceled: Lantern Supper");
+    assert.match(mail.text, /^Hi Dev,\n\nYour Lantern Supper from Harbour Hall has been canceled\./u);
     assert.deepEqual(h.pushes[0], {type: "eventCancelled",
-      title: "Event cancelled",
-      body: "Your Lantern Supper from Harbour Hall has been cancelled.",
+      title: "Event canceled",
+      body: "Your Lantern Supper from Harbour Hall has been canceled.",
       eventId: "event", organizerId: "org", token: "phone-app"});
     // Not Mira, whom the host brought, nor Isha, who had already left.
     assert.deepEqual(h.heard(),
       ["dev@example.com", "phone-app", "phone-waiting"]);
     assert.equal(h.store.read("notifications/app/items/eventCancelled_event")
-      ?.title, "Event cancelled");
+      ?.title, "Event canceled");
     for (const record of h.records()) {
       assert.ok(validRecord(record), JSON.stringify(validRecord.errors));
     }
@@ -196,7 +196,7 @@ test("a web booking is confirmed by email, and again if booked again",
     assert.equal(h.emails[0].subject, "You're booked: Lantern Supper");
     assert.match(h.emails[0].text, /Your Lantern Supper from Harbour Hall is confirmed\./u);
     assert.match(h.emails[0].text, /Places: 3/u);
-    assert.match(h.emails[0].text, /When: Mon, January 11, 1:30 PM GMT\+5:30/u);
+    assert.match(h.emails[0].text, /When: Mon 11 Jan, 1:30 PM GMT\+5:30/u);
     const left = {...booked, status: "cancelled"};
     assert.equal(await book(booked, left), 0);
     assert.equal(await book(left, {...booked, updatedAt: at(NOW + HOUR)}), 1);
@@ -287,8 +287,9 @@ test("WhatsApp comes before email only with a yes, and never after a no",
     const phone = "+919800000001";
     const grant = (status: string) => ({senderKind: "catch",
       senderId: "catch", granted: status === "optedIn" ?
-        ["whatsapp:marketing"] : [], grants: {"whatsapp:marketing": {status,
-        endpointE164: phone, receiptId: null}}});
+        ["whatsapp:eventOperations"] : [], grants: {
+        "whatsapp:eventOperations": {status,
+          endpointE164: phone, receiptId: null}}});
     const run = async (prepare: (h: ReturnType<typeof setup>) => void) => {
       const h = setup({whatsapp: true});
       prepare(h);

@@ -50,12 +50,12 @@ test("groupFunctionsByDay buckets by the program timezone", () => {
   assert.deepEqual(groupFunctionsByDay(functions, KOLKATA), [
     {
       dayKey: "2026-05-01",
-      label: "Friday, May 1, 2026",
+      label: "Fri 1 May 2026",
       functions: [functions[1]],
     },
     {
       dayKey: "2026-05-02",
-      label: "Saturday, May 2, 2026",
+      label: "Sat 2 May 2026",
       functions: [functions[2], functions[0]],
     },
   ]);

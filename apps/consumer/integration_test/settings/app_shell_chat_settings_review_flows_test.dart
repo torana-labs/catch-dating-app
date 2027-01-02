@@ -1,5 +1,6 @@
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_safety/data/safety_repository.dart';
@@ -105,13 +106,19 @@ void main() {
 
     expect(safetyRepository.reportedUserId, profile.uid);
     expect(safetyRepository.reportContextId, match.id);
-    expect(find.text('Report submitted for Taylor.'), findsOneWidget);
+    expect(
+      find.text('Report about Taylor sent to ${Brand.name}.'),
+      findsOneWidget,
+    );
 
     // The notice temporarily covers the top-bar action; close it before
     // opening the next menu, just as a person would in the app.
     await tester.tap(findByTooltip('Dismiss'));
     await pumpAppShellFrames(tester);
-    expect(find.text('Report submitted for Taylor.'), findsNothing);
+    expect(
+      find.text('Report about Taylor sent to ${Brand.name}.'),
+      findsNothing,
+    );
 
     await tester.tap(findByTooltip('Chat actions'));
     await pumpAppShellFrames(tester);

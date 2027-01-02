@@ -1,149 +1,91 @@
+import 'dart:async';
+
+import 'package:catch_host_app/live/assistance/assignments/event_success_assignment_profiles.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_rotation_override_draft.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// One round's pairs, guest by guest: who each is with. Tapping a guest gives
+/// them another partner.
 class EventSuccessRotationOverrideRoundSection extends StatelessWidget {
   const EventSuccessRotationOverrideRoundSection({
     super.key,
     required this.round,
-    required this.participantUids,
-    required this.participantLabel,
+    required this.guests,
     required this.onChanged,
-    required this.onAddPair,
-    required this.onRemovePair,
+    this.titled = false,
   });
 
+  /// Changed in place; [onChanged] says that it was.
   final RotationOverrideRoundDraft round;
-  final List<String> participantUids;
-  final String Function(String uid) participantLabel;
+  final List<EventSuccessAssignmentGuest> guests;
   final VoidCallback onChanged;
-  final VoidCallback onAddPair;
-  final ValueChanged<RotationOverridePairDraft> onRemovePair;
+
+  /// Says which round it is, where there are several.
+  final bool titled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSurface(
-      padding: CatchSurfacePadding.md,
-      child: CatchStack(
-        children: [
-          CatchText(
-            l10n.eventSuccessEventSuccessHostOverridesTextRoundValue1(
+    return CatchSection(
+      title: titled
+          ? l10n.eventSuccessEventSuccessHostOverridesTextRoundValue1(
               value1: round.roundIndex + 1,
-            ),
-            variant: CatchTextVariant.titleBar,
-          ),
-          if (round.pairings.isEmpty)
-            CatchText(
-              l10n.eventSuccessEventSuccessHostOverridesTextNoPairsInThis,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
             )
-          else
-            for (final pair in round.pairings)
-              EventSuccessRotationPairFieldLanes(
-                pair: pair,
-                participantUids: participantUids,
-                participantLabel: participantLabel,
-                onChanged: onChanged,
-                onRemove: () => onRemovePair(pair),
-              ),
-          CatchButton(
-            label: l10n.eventSuccessEventSuccessHostOverridesLabelAddPair,
-            leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-            onPressed: onAddPair,
+          : null,
+      children: [
+        for (final guest in guests)
+          CatchPersonRow(
+            key: ValueKey('overrides.pair.${round.roundIndex}.${guest.uid}'),
+            name: guest.name,
+            imageUrl: guest.photoUrl,
+            support: _with(l10n, guest.uid),
+            onTap: () => unawaited(_choose(context, guest)),
           ),
-        ],
-      ),
+      ],
     );
   }
-}
 
-class EventSuccessRotationPairFieldLanes extends StatelessWidget {
-  const EventSuccessRotationPairFieldLanes({
-    super.key,
-    required this.pair,
-    required this.participantUids,
-    required this.participantLabel,
-    required this.onChanged,
-    required this.onRemove,
-  });
+  String _name(AppLocalizations l10n, EventSuccessAssignmentGuest guest) =>
+      guest.name ?? l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee;
 
-  final RotationOverridePairDraft pair;
-  final List<String> participantUids;
-  final String Function(String uid) participantLabel;
-  final VoidCallback onChanged;
-  final VoidCallback onRemove;
+  String _with(AppLocalizations l10n, String uid) {
+    final partner = round.partnerOf(uid);
+    if (partner == null) return l10n.eventSuccessOverridesNobody;
+    return l10n.eventSuccessOverridesWith(
+      name: _name(l10n, guests.firstWhere((guest) => guest.uid == partner)),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.center,
-      children: [
-        Expanded(
-          child: CatchFieldLanes.single(
-            child: CatchField<String>.select(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee,
-              contract: CatchContractConstraints
-                  .overrideEventSuccessRotationsCallablePayloadRoundsItemsPairingsItemsUidA,
-              contractValueBuilder: (value) => value,
-              values: participantUids,
-              value: pair.uidA,
-              itemLabelBuilder: participantLabel,
-              hintText: context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesHinttextAttendee,
-              showLabel: false,
-              onChanged: (value) {
-                pair.uidA = value;
-                onChanged();
-              },
+  Future<void> _choose(
+    BuildContext context,
+    EventSuccessAssignmentGuest guest,
+  ) async {
+    final l10n = context.l10n;
+    const nobody = '';
+    final picked = await showCatchSelectionSheet<String>(
+      context: context,
+      title: _name(l10n, guest),
+      value: round.partnerOf(guest.uid) ?? nobody,
+      items: [
+        for (final other in guests)
+          if (other.uid != guest.uid)
+            CatchSelectionMenuItem(
+              value: other.uid,
+              label: _name(l10n, other),
+              sublabel: round.partnerOf(other.uid) == guest.uid
+                  ? null
+                  : _with(l10n, other.uid),
             ),
-          ),
-        ),
-        Expanded(
-          child: CatchFieldLanes.single(
-            child: CatchField<String>.select(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee,
-              contract: CatchContractConstraints
-                  .overrideEventSuccessRotationsCallablePayloadRoundsItemsPairingsItemsUidB,
-              contractValueBuilder: (value) => value,
-              values: participantUids,
-              value: pair.uidB,
-              itemLabelBuilder: participantLabel,
-              hintText: context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesHinttextPartner,
-              showLabel: false,
-              onChanged: (value) {
-                pair.uidB = value;
-                onChanged();
-              },
-            ),
-          ),
-        ),
-        CatchIconAction.icon(
-          tooltip: context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesTooltipRemovePair,
-          icon: CatchIcons.delete,
-          onPressed: onRemove,
+        CatchSelectionMenuItem(
+          value: nobody,
+          label: l10n.eventSuccessOverridesNobody,
         ),
       ],
     );
+    if (picked == null || !context.mounted) return;
+    round.pair(guest.uid, picked == nobody ? null : picked);
+    onChanged();
   }
 }

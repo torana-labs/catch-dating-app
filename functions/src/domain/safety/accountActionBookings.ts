@@ -2,6 +2,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {AccountSafetyActionDocument} from
   "../../platform/generated/firestoreAdminTypes";
+import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {millisOf} from "./safetyPolicy";
 
 export type SafetyBookingOutcome = AccountSafetyActionDocument["bookings"];
@@ -78,6 +79,7 @@ export async function cancelFutureBookingsForSafety(
           /payment details/u.test(error.message)) {
         outcome.needsOrganizerEventIds.push(eventId);
       } else {
+        logHiddenCause("cancelling an account's booking", error);
         outcome.failedEventIds.push(eventId);
       }
     }

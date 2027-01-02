@@ -60,7 +60,7 @@ final class EventEntryControllerProvider
 }
 
 String _$eventEntryControllerHash() =>
-    r'36ffd0496520e515739d9d00f6dac9b850d2b9da';
+    r'9fa7359f2b8f18e286b57734435a8c9f8aef9e10';
 
 /// A booked guest's pair or team, and the one a link invited them to
 /// ([invitedTo]). Every change answers with the new state, so nothing reads it

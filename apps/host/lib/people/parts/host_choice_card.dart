@@ -50,17 +50,17 @@ class HostChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     children: [
-      CatchIndexRow(
-        title: title,
-        subtitle: body,
-        icon: icon,
-        onTap: loading ? null : onTap,
-        end: loading
-            ? const CatchRowEnd.opens(busy: true)
-            : onTap == null
-            ? const CatchRowEnd.none()
-            : const CatchRowEnd.opens(),
-      ),
+      // A link row keeps its chevron; an answer that can't start has none.
+      if (onTap == null && !loading)
+        CatchFactRow(label: title, value: null, support: body, icon: icon)
+      else
+        CatchLinkRow(
+          title: title,
+          support: body,
+          icon: icon,
+          busy: loading,
+          onTap: loading ? null : onTap,
+        ),
     ],
   );
 }

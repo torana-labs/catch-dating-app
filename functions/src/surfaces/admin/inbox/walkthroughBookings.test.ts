@@ -79,7 +79,7 @@ test("the task follows the booking: a confirmation closes it, a move reopens it,
   await manageWalkthroughBookingHandler(h.call({bookingId: BOOKING_ID, action: "cancel", manageToken: TOKEN, reason: "Found another time"}), h.deps);
   const cancelled = project();
   assert.deepEqual([cancelled.lifecycle, cancelled.state.code, cancelled.closedAt], ["closed", "cancelled", "2026-11-16T04:30:00.000Z"]);
-  assert.deepEqual(cancelled.journey.at(-1), {stepId: "cancelled", occurredAt: "2026-11-16T04:30:00.000Z", title: "Cancelled by the host",
+  assert.deepEqual(cancelled.journey.at(-1), {stepId: "cancelled", occurredAt: "2026-11-16T04:30:00.000Z", title: "Canceled by the host",
     detail: "Found another time", actorUid: null, tone: "muted"});
   assert.equal(nextInboxItem(widened(cancelled), reopened, now).status, "done");
 });

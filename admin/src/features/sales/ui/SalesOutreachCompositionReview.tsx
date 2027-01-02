@@ -229,9 +229,9 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
         ]} />
       </CatchStack> : null}
       {refusal ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{`This can't be drafted yet: ${refusal}`}</CatchText> : null}
-      <CatchButton variant="secondary" size="sm" label="Check the facts first" status={checking ? "loading" : "idle"}
+      <CatchButton variant="secondary" label="Check the facts first" status={checking ? "loading" : "idle"}
         onPressed={request && !interactionBlocked ? () => void checkFacts(request) : null} />
-      <CatchButton size="sm" label={submitting ? "Submitting composition plan" : "Review plan and prepare private draft"} onPressed={canSubmit ? () => void submit() : null} />
+      <CatchButton label={submitting ? "Submitting composition plan" : "Review plan and prepare private draft"} onPressed={canSubmit ? () => void submit() : null} />
     </CatchStack>
     {notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{notice}</CatchText> : null}
     {error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{error}</CatchText> : null}

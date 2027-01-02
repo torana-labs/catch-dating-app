@@ -1,3 +1,4 @@
+import {dayFirst} from "../../../platform/messaging/dayFirst";
 import {leadFirstName} from "../catchMessaging/catchTemplates";
 import {offerCollectionMethod} from
   "../../formats/eventSetupPreferences/offerCollectionMethod";
@@ -82,9 +83,8 @@ export function howToPay(
 
 function formatMoment(millis: number, timeZone: string): string | null {
   try {
-    return new Intl.DateTimeFormat("en-US", {timeZone, weekday: "short",
-      month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
-      timeZoneName: "short"}).format(new Date(millis));
+    return dayFirst(millis, timeZone,
+      {weekday: true, time: true, zone: true});
   } catch {
     return null;
   }

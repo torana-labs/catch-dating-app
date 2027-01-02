@@ -2,6 +2,7 @@ part of 'event_detail_screen.dart';
 
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
   String? _viewedEventId;
+  bool _calendarFailed = false;
 
   /// This page's own address, with every invite it was opened with, so a
   /// detour through sign-in or the profile comes back to the same page.
@@ -137,6 +138,37 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
         pathParameters: {'matchId': matchId},
       ),
     );
+  }
+
+  /// Calendar is an icon in the bar or a button in the status, so a calendar
+  /// that does not open is said in the dock, as a failed save is.
+  Future<void> _addEventToCalendar(
+    Event event,
+    EventCalendarController calendar,
+  ) async {
+    final l10n = context.l10n;
+    final logError = ref.read(errorLoggerProvider);
+    setState(() => _calendarFailed = false);
+    var opened = false;
+    try {
+      opened = await calendar.addToCalendar(event);
+    } on Object catch (error, stackTrace) {
+      app_ops.logAppError(
+        ExternalActionException(
+          l10n.eventsEventDetailScreenVisiblecopyFailedToAddEvent,
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+        stackTrace: stackTrace,
+        context: app_ops.AppErrorContext(
+          operation: app_ops.AppOperation.plugin,
+          action: l10n.eventsEventDetailScreenVisiblecopyAddEventToCalendar,
+          resource: l10n.eventsEventDetailScreenVisiblecopyCalendarLink,
+        ),
+        logError: logError,
+      );
+    }
+    if (mounted && !opened) setState(() => _calendarFailed = true);
   }
 
   void _openOrganizer(String organizerId, bool isHostApp) => unawaited(
@@ -314,49 +346,6 @@ Future<void> _shareEvent(
     inviteCode: inviteCode,
     inviteLinkId: inviteLinkId,
   );
-}
-
-Future<void> _addEventToCalendar(
-  BuildContext context,
-  Event event,
-  EventCalendarController calendar,
-) async {
-  try {
-    final opened = await calendar.addToCalendar(event);
-    if (!context.mounted || opened) return;
-    showCatchNotice(
-      context,
-      context.l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
-    );
-  } on Object catch (error, stackTrace) {
-    final actionError = ExternalActionException(
-      context.l10n.eventsEventDetailScreenVisiblecopyFailedToAddEvent,
-      cause: error,
-      stackTrace: stackTrace,
-    );
-
-    if (context.mounted) {
-      app_ops.logAppError(
-        actionError,
-        stackTrace: stackTrace,
-        context: app_ops.AppErrorContext(
-          operation: app_ops.AppOperation.plugin,
-          action:
-              context.l10n.eventsEventDetailScreenVisiblecopyAddEventToCalendar,
-          resource: context.l10n.eventsEventDetailScreenVisiblecopyCalendarLink,
-        ),
-        logError: ProviderScope.containerOf(
-          context,
-          listen: false,
-        ).read(errorLoggerProvider),
-      );
-
-      showCatchNotice(
-        context,
-        context.l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
-      );
-    }
-  }
 }
 
 Review? _ownReview(List<Review> reviews, String uid) =>

@@ -1,5 +1,5 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/phone_import_number.dart';
@@ -50,7 +50,7 @@ class PhoneImportNumberRow extends StatelessWidget {
     return CatchCheckboxInput(
       value: ticked,
       label: read.kind == PhoneImportNumberKind.usable
-          ? programPhoneShown(read.e164!)
+          ? shownPhoneNumber(read.e164!)
           : number.value,
       description: about.isEmpty ? null : about,
       onChanged: offered ? (_) => onTick() : null,

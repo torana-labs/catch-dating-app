@@ -108,6 +108,7 @@ class HostSale {
     required this.itemName,
     required this.guestName,
     required this.providerPaymentId,
+    this.refundPendingMinor = 0,
   });
 
   /// The view as the server writes it; throws on any other shape.
@@ -147,6 +148,11 @@ class HostSale {
       itemName: text('itemName'),
       guestName: text('guestName'),
       providerPaymentId: text('providerPaymentId'),
+      // Absent from servers that don't send it and when nothing is owed.
+      refundPendingMinor: switch (data['refundPendingMinor']) {
+        final int value when value > 0 => value,
+        _ => 0,
+      },
     );
   }
 
@@ -177,6 +183,9 @@ class HostSale {
   /// The provider's payment id, as the organizer's own dashboard shows it.
   final String? providerPaymentId;
 
+  /// Owed back to the guest and not returned yet; not in [refundedMinor].
+  final int refundPendingMinor;
+
   @override
   bool operator ==(Object other) =>
       other is HostSale &&
@@ -193,7 +202,8 @@ class HostSale {
       other.eventId == eventId &&
       other.itemName == itemName &&
       other.guestName == guestName &&
-      other.providerPaymentId == providerPaymentId;
+      other.providerPaymentId == providerPaymentId &&
+      other.refundPendingMinor == refundPendingMinor;
 
   @override
   int get hashCode => Object.hash(
@@ -211,6 +221,7 @@ class HostSale {
     itemName,
     guestName,
     providerPaymentId,
+    refundPendingMinor,
   );
 }
 
@@ -224,7 +235,29 @@ class HostSalesSummary {
     required this.amountMinor,
     required this.refundedMinor,
     required this.providerFeeMinor,
+    this.currency,
+    this.byCurrency = const [],
   });
+
+  /// The month from its totals in each currency, as the server adds them up.
+  factory HostSalesSummary.ofCurrencies(
+    HostSalesMonth month,
+    List<HostSalesSummary> totals,
+  ) => totals.length == 1
+      ? totals.single
+      : HostSalesSummary(
+          month: month,
+          paymentCount: totals.fold(
+            0,
+            (sum, total) => sum + total.paymentCount,
+          ),
+          placeCount: totals.fold(0, (sum, total) => sum + total.placeCount),
+          // Two currencies have no sum; [inCurrency] has the amounts.
+          amountMinor: 0,
+          refundedMinor: 0,
+          providerFeeMinor: 0,
+          byCurrency: totals,
+        );
 
   final HostSalesMonth month;
   final int paymentCount;
@@ -233,8 +266,37 @@ class HostSalesSummary {
   final int refundedMinor;
   final int providerFeeMinor;
 
+  /// What the amounts are in; null when the server didn't say, or when they
+  /// are in several currencies.
+  final String? currency;
+
+  /// The month's total in each currency when it sold in several.
+  final List<HostSalesSummary> byCurrency;
+
   /// What reached the organizer's provider account.
   int get netMinor => amountMinor - refundedMinor - providerFeeMinor;
+
+  /// The currencies the month is known to have sold in.
+  List<String> get currencies => [
+    ?currency,
+    for (final total in byCurrency) ?total.currency,
+  ];
+
+  /// The month's total in one currency; zero when it sold nothing in it. A
+  /// total whose currency isn't known stands for every one.
+  HostSalesSummary inCurrency(String code) {
+    if (currencies.isEmpty || currency == code) return this;
+    return byCurrency.where((total) => total.currency == code).firstOrNull ??
+        HostSalesSummary(
+          month: month,
+          paymentCount: 0,
+          placeCount: 0,
+          amountMinor: 0,
+          refundedMinor: 0,
+          providerFeeMinor: 0,
+          currency: code,
+        );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -244,7 +306,10 @@ class HostSalesSummary {
       other.placeCount == placeCount &&
       other.amountMinor == amountMinor &&
       other.refundedMinor == refundedMinor &&
-      other.providerFeeMinor == providerFeeMinor;
+      other.providerFeeMinor == providerFeeMinor &&
+      other.currency == currency &&
+      other.byCurrency.length == byCurrency.length &&
+      byCurrency.indexed.every((item) => other.byCurrency[item.$1] == item.$2);
 
   @override
   int get hashCode => Object.hash(
@@ -254,6 +319,8 @@ class HostSalesSummary {
     amountMinor,
     refundedMinor,
     providerFeeMinor,
+    currency,
+    Object.hashAll(byCurrency),
   );
 }
 

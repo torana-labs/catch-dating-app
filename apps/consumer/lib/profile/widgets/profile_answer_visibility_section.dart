@@ -1,10 +1,6 @@
-import 'dart:async';
-
-import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_saved_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// (#2493, FIX-8). Organizers never see these answers, so the switches speak
 /// only of guests. A switch shows its answer when on; the stored field is its
 /// hide switch, so [SettingsPreference.patch] inverts it.
-class ProfileAnswerVisibilitySection extends StatefulWidget {
+class ProfileAnswerVisibilitySection extends StatelessWidget {
   const ProfileAnswerVisibilitySection({
     super.key,
     required this.user,
@@ -24,84 +20,53 @@ class ProfileAnswerVisibilitySection extends StatefulWidget {
   final ProfileFieldSaver saver;
 
   @override
-  State<ProfileAnswerVisibilitySection> createState() =>
-      _ProfileAnswerVisibilitySectionState();
-}
-
-class _ProfileAnswerVisibilitySectionState
-    extends State<ProfileAnswerVisibilitySection>
-    with InlineSaveState<ProfileAnswerVisibilitySection> {
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final user = widget.user;
-    final answers =
-        <
-          (
-            String,
-            CatchContractFieldConstraints,
-            String,
-            SettingsPreference,
-            bool,
-          )
-        >[
+    return CatchSection(
+      title: l10n.safetySettingsScreenTitleProfileAnswers,
+      children: [
+        for (final (id, title, preference, shown) in [
           (
             'religion',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideReligion,
             l10n.safetySettingsScreenTitleProfileAnswerReligion,
             SettingsPreference.showReligion,
             !user.prefsHideReligion,
           ),
           (
             'relationshipGoal',
-            CatchContractConstraints
-                .updateUserProfilePatchPrefsHideRelationshipGoal,
             l10n.safetySettingsScreenTitleProfileAnswerRelationshipGoal,
             SettingsPreference.showRelationshipGoal,
             !user.prefsHideRelationshipGoal,
           ),
           (
             'drinking',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideDrinking,
             l10n.safetySettingsScreenTitleProfileAnswerDrinking,
             SettingsPreference.showDrinking,
             !user.prefsHideDrinking,
           ),
           (
             'smoking',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideSmoking,
             l10n.safetySettingsScreenTitleProfileAnswerSmoking,
             SettingsPreference.showSmoking,
             !user.prefsHideSmoking,
           ),
           (
             'children',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideChildren,
             l10n.safetySettingsScreenTitleProfileAnswerChildren,
             SettingsPreference.showChildren,
             !user.prefsHideChildren,
           ),
-        ];
-    final copy = catchFieldCopy(l10n);
-    return CatchSection(
-      title: l10n.safetySettingsScreenTitleProfileAnswers,
-      children: [
-        for (final (id, contract, title, preference, shown) in answers)
-          CatchField.toggle(
+        ])
+          ProfileSavedRow<bool>(
             key: ValueKey<String>('profile-answer-visibility-$id'),
-            copy: copy,
-            title: title,
-            contract: contract,
             value: shown,
-            onChanged: isSaving
-                ? null
-                : (value) => unawaited(
-                    saveWith(
-                      () => widget.saver.saveFields(preference.patch(value)),
-                    ),
-                  ),
+            onSave: (shown) => saver.saveFields(preference.patch(shown)),
+            builder: (_, saved) => CatchSettingRow(
+              title: title,
+              value: saved.value,
+              onChanged: saved.pick,
+            ),
           ),
-        ?buildSaveError(),
         CatchText(
           l10n.safetySettingsScreenBodyProfileAnswers,
           variant: CatchTextVariant.bodySmall,

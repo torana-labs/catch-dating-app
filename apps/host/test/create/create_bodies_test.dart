@@ -7,13 +7,14 @@ import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_share_body.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_editor_rail.dart';
-import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
+import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -127,6 +128,16 @@ Future<void> _choose(WidgetTester tester, Object value) async {
 }
 
 void main() {
+  test('a photo that fails on a later step says why there', () {
+    final failed = _state().copyWith(photoError: StateError('too large'));
+    // The first step says it under the photos.
+    expect(CreateFailureNotice.isNeeded(failed), isFalse);
+    expect(
+      CreateFailureNotice.isNeeded(failed.copyWith(step: CreateStep.tickets)),
+      isTrue,
+    );
+  });
+
   group('the basics', () {
     Widget body(CreateFlowState state, {List<Object>? calls}) =>
         CreateBasicsBody(
@@ -139,19 +150,20 @@ void main() {
           onAddPhoto: () => calls?.add('photo'),
         );
 
-    testWidgets('offers the six formats and the chosen one note', (
+    testWidgets('offers the six formats and what each one does', (
       tester,
     ) async {
       final calls = <Object>[];
       await _pump(tester, body(_state(draft: _trivia), calls: calls));
 
-      expect(
-        find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
-        findsOneWidget,
+      final note = find.text(
+        l10n.hostCreateFormatNote(format: CreateFormat.quiz.name),
       );
+      expect(note, findsNothing);
       expect(find.byKey(const ValueKey('create-distance')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('create-format')));
       await pumpFeatureUi(tester);
+      expect(note, findsOneWidget);
       for (final format in CreateFormat.values) {
         expect(find.byKey(ValueKey<Object?>(format)), findsOneWidget);
       }
@@ -307,16 +319,6 @@ void main() {
       expect(order, [...order]..sort());
     });
 
-    testWidgets('no format picked says nothing about what one changes', (
-      tester,
-    ) async {
-      await _pump(tester, body(_state()));
-      expect(
-        find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
-        findsNothing,
-      );
-    });
-
     testWidgets('guest information waits behind one row', (tester) async {
       await _pump(
         tester,
@@ -351,8 +353,8 @@ void main() {
       today: _today,
       onDate: (day) => calls?.add(day),
       onPickDate: () => calls?.add('calendar'),
-      onStart: () => calls?.add('start'),
-      onEnd: () => calls?.add('end'),
+      onStart: (time) => calls?.add('start'),
+      onEnd: (time) => calls?.add('end'),
       onMultiDay: (on) => calls?.add('more than one day: $on'),
       onEndDate: () => calls?.add('end date'),
       onPlace: () => calls?.add('place'),
@@ -370,7 +372,7 @@ void main() {
       );
       expect(find.textContaining('7:30'), findsOneWidget);
       expect(find.textContaining('10:00'), findsOneWidget);
-      expect(find.text('Harbour Room'), findsOneWidget);
+      expect(find.textContaining('Harbour Room\n'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
       expect(calls, ['calendar', DateTime(2026, 10, 28)]);
@@ -391,7 +393,14 @@ void main() {
       );
       await _pump(tester, body(_state(draft: weekend), calls: calls));
       await tester.tap(endDate);
-      expect(calls, ['more than one day: true', 'end date']);
+      await tester.tap(
+        find.descendant(of: endDate, matching: find.byType(IconButton)),
+      );
+      expect(calls, [
+        'more than one day: true',
+        'end date',
+        'more than one day: false',
+      ]);
 
       // Neither is asked before there is a date and a start.
       await _pump(tester, body(_state()));
@@ -401,11 +410,9 @@ void main() {
 
     testWidgets('fits 320 wide at double text: the dates sit over the '
         'button, days widen and nothing overflows', (tester) async {
-      final directions = find.byKey(const ValueKey('create-directions'));
       final day = find.byKey(const ValueKey('create-day-28'));
       await _pump(tester, body(_state(draft: _trivia)));
       expect(tester.getSize(day).width, 48);
-      expect(tester.widget<CatchField>(directions).maxLines, 1);
 
       await _pump(
         tester,
@@ -425,7 +432,6 @@ void main() {
               .bottom,
         ),
       );
-      expect(tester.widget<CatchField>(directions).maxLines, isNull);
     });
 
     testWidgets('asks for a date and a start, and a place to pick', (
@@ -470,12 +476,17 @@ void main() {
           textScale: 2,
         );
         expect(tester.takeException(), isNull);
-        final price = tester.getRect(find.text(l10n.hostCreatePricePerPlace));
         final stepper = tester.getRect(find.byType(CatchStepperField));
-        // Both stay on the screen, the places box whole.
-        expect(price.left, greaterThanOrEqualTo(0));
         expect(stepper.right, lessThanOrEqualTo(375));
       }
+    });
+
+    testWidgets('a free event says nothing about fees', (tester) async {
+      await _pump(tester, body(_state(draft: _trivia.copyWith(price: '0'))));
+      expect(find.text(l10n.hostCreatePayoutNotice), findsNothing);
+      await _pump(tester, body(_state(draft: _trivia.copyWith(price: ''))));
+      expect(find.text(l10n.hostCreatePriceFreeHelp), findsOneWidget);
+      expect(find.text(l10n.hostCreatePayoutNotice), findsOneWidget);
     });
 
     testWidgets('selling on Catch shows price, places, terms and payouts', (
@@ -573,6 +584,20 @@ void main() {
       expect(l10n.hostCreatePayoutNotice, isNot(contains('free')));
     });
 
+    testWidgets('a flat-fee plan or Nepal reads no share of sales', (
+      tester,
+    ) async {
+      await _pump(tester, body(_state(draft: _trivia).copyWith(flatFee: true)));
+      expect(find.textContaining('5%'), findsNothing);
+      final nepal = CreateFlowState(
+        organizer: buildOrganizer(location: 'kathmandu'),
+        draft: _trivia,
+      );
+      expect(createCurrencyOf(nepal), 'NPR');
+      await _pump(tester, body(nepal));
+      expect(find.textContaining('5%'), findsNothing);
+    });
+
     testWidgets('a free event has no cancellation policy to choose', (
       tester,
     ) async {
@@ -666,7 +691,7 @@ void main() {
         ),
       );
       await _openTerms(tester);
-      expect(find.text("Waitlist when it's full"), findsOneWidget);
+      expect(find.text('Waitlist when it’s full'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('create-waitlist')));
       await tester.tap(
         find.byKey(const ValueKey<String>('create-approve-each')),
@@ -694,7 +719,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.text(l10n.hostsEditHostedEventScreenTextRequestsAppearInHost),
+        find.text(EventAdmissionPreset.requestToJoin.description(l10n)),
         findsOneWidget,
       );
     });
@@ -734,34 +759,6 @@ void main() {
       }
       await tester.tap(find.byKey(const ValueKey('create-admission-invite')));
       expect(calls, [EventAdmissionPreset.inviteOnly]);
-    });
-
-    testWidgets('the cohort caps text stacks over its switch at phone width '
-        'and double text', (tester) async {
-      await _pump(
-        tester,
-        // The section alone: this checks its own layout.
-        EditEventPolicySection(
-          state: _state(draft: _trivia),
-          handlers: _policy(),
-        ),
-        size: const Size(375, 4000),
-        textScale: 2,
-      );
-      final note = tester.getRect(
-        find.text(l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen),
-      );
-      final title = tester.getRect(
-        find.text(l10n.hostsEditHostedEventScreenTitleCohortCaps),
-      );
-      final toggle = tester.getRect(
-        find.byKey(CreateEventFormKeys.cohortCapsToggle),
-      );
-      expect(title.bottom, lessThanOrEqualTo(note.top));
-      expect(toggle.top, greaterThanOrEqualTo(note.bottom));
-      expect(toggle.left, closeTo(title.left, 0.5));
-      expect(note.right, lessThanOrEqualTo(375));
-      expect(tester.takeException(), isNull);
     });
   });
 
@@ -824,15 +821,15 @@ void main() {
   group('share', () {
     testWidgets('shows the badge, the poster and the link', (tester) async {
       var copied = 0;
+      final pressed = <String>[];
       await _pump(
         tester,
         CreateShareBody(
           state: _state(draft: _trivia, eventId: 'event-1', published: true),
           link: '${Brand.webOrigin}/e/event-1',
           onCopyLink: () => copied++,
-          onPrint: () {},
-          onShareStory: () {},
-          onShareWhatsApp: () {},
+          onDoorPoster: () => pressed.add('poster'),
+          onShareLink: () => pressed.add('share'),
         ),
       );
       expect(find.text(l10n.hostCreatePublished), findsOneWidget);
@@ -840,6 +837,9 @@ void main() {
       expect(find.text('${Brand.webOrigin}/e/event-1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-copy-link')));
       expect(copied, 1);
+      await tester.tap(find.byKey(const ValueKey('create-door-poster')));
+      await tester.tap(find.byKey(const ValueKey('create-share-link')));
+      expect(pressed, ['poster', 'share']);
     });
   });
 

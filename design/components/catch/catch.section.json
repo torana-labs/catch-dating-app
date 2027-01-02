@@ -9,7 +9,7 @@
     "vehicle": "plugin",
     "placement": {
       "allowedParents": [
-        "CatchSectionList"
+        "CatchPageBody"
       ],
       "slot": "children"
     },
@@ -71,7 +71,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "A fact at the end of the title line, as CatchSectionAction.fact says it. It drops under a title it would squeeze, and reads there as supporting text."
+        "notes": "A fact at the end of the title line, as CatchSectionAction.fact says it. It drops under a title it would squeeze, and stands there too beside an action, and reads there as supporting text."
       },
       {
         "name": "action",
@@ -79,7 +79,7 @@
         "required": false,
         "dartType": "CatchSectionAction?",
         "tsType": "CatchSectionAction",
-        "notes": "The one thing at the end of the title line, in one size. CatchSectionAction.opens goes somewhere and ends in a chevron; the plain one acts in place; .fact is only read. What can be tapped is ink, what can't is grey. It wins over note."
+        "notes": "The one thing at the end of the title line, in one size. CatchSectionAction.opens goes somewhere and ends in a chevron; the plain one acts in place; .fact is only read. What can be tapped is ink, what can't is grey. A note then stands under the title."
       },
       {
         "name": "dividers",
@@ -109,29 +109,28 @@
         "type": "bool",
         "required": false,
         "default": false,
-        "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Joins the rows as steps in time."
+        "notes": "Web only: joins the rows as steps in time. The apps use CatchTimelineList."
       },
       {
         "name": "columns",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "container",
         "type": "enum",
         "required": false,
         "default": "plain",
-        "dartType": "CatchSectionVariant",
-        "tsType": "CatchSectionVariant",
+        "tsType": "\"plain\" | \"tile\"",
         "values": [
           "plain",
           "tile"
         ],
-        "notes": "plain is for every section: it boxes its rows under a heading in line with their text. tile is for the web: one small form that repeats down a page; the apps put that section inside a CatchSurface. In the apps menu draws as plain does and goes once no screen names it."
+        "notes": "Web only: plain boxes the rows under a heading in line with their text, as every section in the apps does. tile is one small form that repeats down a page; the apps put that section inside a CatchSurface."
       },
       {
         "name": "more",
@@ -169,7 +168,7 @@
       "keyboard-focus",
       "tile",
       "link",
-      "system-timeline",
+      "link-busy",
       "system-columns",
       "system-kicker"
     ],
@@ -198,19 +197,15 @@
       "theme.light.color.ink2"
     ],
     "dartRoles": [
-      "CatchField",
       "CatchFieldTokens",
       "CatchIndexRow",
       "CatchDividerVariant.section",
       "CatchDividerVariant.fieldRow",
       "CatchSectionPlacement",
-      "CatchSectionVariant",
       "CatchSurface"
     ],
     "goldens": [
       "section_system_family",
-      "index_row_board_family",
-      "index_row_scores_expanded",
       "wave2_board_family"
     ],
     "members": [],
@@ -282,7 +277,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     },
     {
       "entry": "website:shared_split_section",
@@ -304,7 +299,6 @@
         "pick-list",
         "contained-section",
         "timeline",
-        "columns",
         "kicker",
         "long-copy"
       ],
@@ -327,15 +321,9 @@
         },
         {
           "states": [
-            "system-timeline"
-          ],
-          "drawnBy": "timeline"
-        },
-        {
-          "states": [
             "system-columns"
           ],
-          "drawnBy": "columns"
+          "reason": "No web page lets a list flow into columns."
         },
         {
           "states": [
@@ -353,13 +341,14 @@
         },
         {
           "states": [
-            "link"
+            "link",
+            "link-busy"
           ],
           "reason": "Only the apps have links to a list's full screen and lists that load on a tap; a web section keeps the plain and tile containers until a web page needs them."
         }
       ]
     },
-    "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps; columns that fold to one on phones. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
+    "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
   },
   "system": {
     "name": "Section",

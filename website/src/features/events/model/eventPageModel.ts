@@ -1,4 +1,4 @@
-import {clock, dayKey, dayOfMonth, hourOfDay, isTimeZone, shortMonth, shortWeekday, time, weekdayDayMonth,
+import {clock, dayOfMonth, hourOfDay, isTimeZone, shortMonth, shortWeekday, time, timeSpan, weekdayDayMonth,
   weekdayDayMonthTime} from "@catch/web-data/dates";
 import {catchFormatOf, type CatchFormat} from "@catch/web-ui";
 import {eventPageCopy as copy} from "../../../content/events";
@@ -142,7 +142,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       rating: organizer.rating !== null && organizer.reviewCount > 0 ?
         copy.rating(organizer.rating.toFixed(1), organizer.reviewCount) : null,
     },
-    when: start ? {value: weekdayDayMonth(start.millis, start.zone), note: timeRange(start, end)} : {value: event.date},
+    when: start ? {value: weekdayDayMonth(start.millis, start.zone), note: end ? timeSpan(start.millis, end.millis, start.zone) : time(start.millis, start.zone)} : {value: event.date},
     where: placeFact(event.location, catchEvent?.meetingLocation),
     description: event.summary.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean),
     welcome: welcome.length ? {heading: eventPageHeadings.welcome[welcomeFor(event.activityKind)], moments: welcome} : null,
@@ -325,15 +325,6 @@ const validZone = (zone: string | undefined): string | null => zone && isTimeZon
 function zonedMoment(iso: string, zone: string): ZonedMoment | null {
   const millis = Date.parse(iso);
   return Number.isFinite(millis) ? {millis, zone} : null;
-}
-
-/** "5:45 to 8:30 AM", "11:00 AM to 1:00 PM", or the start alone. */
-function timeRange({millis: start, zone}: ZonedMoment, last: ZonedMoment | null): string {
-  if (!last) return time(start, zone);
-  const end = last.millis;
-  if (dayKey(end, zone) !== dayKey(start, zone)) return copy.timeRange(time(start, zone), weekdayDayMonthTime(end, zone));
-  const sameHalf = hourOfDay(start, zone) < 12 === hourOfDay(end, zone) < 12;
-  return copy.timeRange(sameHalf ? clock(start, zone) : time(start, zone), time(end, zone));
 }
 
 function partOfDay(hour: number): "morning" | "afternoon" | "evening" {

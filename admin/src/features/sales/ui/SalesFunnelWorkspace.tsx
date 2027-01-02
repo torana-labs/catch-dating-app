@@ -50,7 +50,7 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
           Archived and privacy-restricted hosts are excluded.</CatchText>
         {report.isPending ? <CatchText as="p" tone="secondary" variant="body-small">Loading company totals…</CatchText> : null}
         {report.isError ? <CatchEmptyState title="Company totals couldn't be loaded" message="Check your connection and try again."
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void report.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void report.refetch()} />} /> : null}
         {value ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.
         {" "}As of {monthDayTime(value.asOf, readerTimeZone)}.</CatchText>

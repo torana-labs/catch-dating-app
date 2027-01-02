@@ -170,6 +170,7 @@
     "ConfigureEventRegistrationCallableResponse",
     "ConfirmEventAssistanceDepartureCallablePayload",
     "ConfirmOrganizerClaimVerificationCallablePayload",
+    "ConfirmProgramWhatsappCallablePayload",
     "ConnectOrganizerLumaProviderCallablePayload",
     "ControlEventRehearsalCallablePayload",
     "ControlEventRehearsalSpatialCallablePayload",
@@ -827,6 +828,7 @@
     "GetOrganizerMessageChargesCallableResponse",
     "OrganizerMessageChargeDocument",
     "GetEventGroupDutiesCallablePayload",
+    "GetFollowerUpdateAllowanceCallablePayload",
     "EventGroupDutiesCallableResponse",
     "AdminPreviewSalesPartnerMarketingCallablePayload",
     "AdminApproveSalesPartnerMarketingCallablePayload",
@@ -840,6 +842,7 @@
     "AnswerOrganizerApplicationsCallablePayload",
     "SortEventRequestsCallablePayload",
     "AnswerEventRequestsCallablePayload",
+    "GrantBookingMessagesPermissionCallablePayload",
     "PublishEventSeriesCallablePayload"
   ],
   "types": [
@@ -1080,6 +1083,7 @@
     "TellEventGuestsPhotosReadyCallableResponse",
     "SaveEventSuccessPlanSetupCallableResponse",
     "GetAgentConnectionCallableResponse",
+    "GetFollowerUpdateAllowanceCallableResponse",
     "DecideAgentConnectionCallableResponse",
     "ListAgentConnectionsCallableResponse",
     "ListAgentActivityCallableResponse",

@@ -152,6 +152,31 @@ class HostMessagesState {
   /// Set in a program scope.
   final HostMessagesProgram? program;
 
+  /// The sources together: what the list's last row offers.
+  HostMessagesMore get more {
+    final sources = {moreCatch, moreWhatsapp, moreSends};
+    return [
+      HostMessagesMore.loading,
+      HostMessagesMore.failed,
+      HostMessagesMore.more,
+    ].firstWhere(sources.contains, orElse: () => HostMessagesMore.none);
+  }
+
+  /// The program this is narrowed to is still being checked.
+  bool get checkingProgram =>
+      (program?.loading ?? false) && program?.error == null;
+
+  /// Nothing was ever written, so there is nothing to search or filter.
+  bool get neverWritten =>
+      status == HostMessagesStatus.ready &&
+      program == null &&
+      threads.isEmpty &&
+      groups.isEmpty &&
+      filtersOn == 0 &&
+      query.trim().isEmpty &&
+      !partial &&
+      more == HostMessagesMore.none;
+
   /// How many filters are away from their default: what to show, and which
   /// event.
   int get filtersOn =>

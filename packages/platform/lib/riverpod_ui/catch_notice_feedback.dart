@@ -4,7 +4,6 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 int _feedbackSequence = 0;
@@ -69,25 +68,4 @@ void showCatchNoticeError(
           dedupeKey: errorDedupeKey,
         ),
       );
-}
-
-/// Subscribe during the Consumer build branch that owns these mutations.
-/// Existing failures are never replayed after rebuilds.
-void listenToCatchMutationErrors(
-  BuildContext context,
-  WidgetRef ref, {
-  required List<Mutation<dynamic>> mutations,
-  AppErrorContext errorContext = AppErrorContext.generic,
-}) {
-  for (final mutation in mutations.toSet()) {
-    ref.listen(mutation, (previous, current) {
-      if (previous?.isPending == true && current is MutationError) {
-        showCatchNoticeError(
-          context,
-          writeFailure(current.error),
-          errorContext: errorContext,
-        );
-      }
-    });
-  }
 }

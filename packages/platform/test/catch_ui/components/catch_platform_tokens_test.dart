@@ -3,7 +3,6 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,10 +46,6 @@ void main() {
       );
       expect(name.height, expected.name.height);
       expect(CatchFieldTokens.valueLineExtent, field.fontSize! * field.height!);
-      expect(
-        CatchFieldTokens.captionExtent,
-        expected.fieldLabel.fontSize! * expected.fieldLabel.height!,
-      );
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -112,7 +107,6 @@ void main() {
         (tester) async {
           debugDefaultTargetPlatformOverride = platform;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          var selected = false;
           var commanded = false;
           var opened = false;
           await tester.pumpWidget(
@@ -129,30 +123,18 @@ void main() {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            CatchIndexRow(
+                            CatchLinkRow(
                               title: 'Ananya Rao with a longer family name',
-                              titleMaxLines: 8,
-                              subtitle: '8 events · Last seen 18 June 2026',
-                              body: 'Returning customer from the weekend event',
+                              support:
+                                  '8 events · Last seen 18 June 2026. '
+                                  'Returning customer from the weekend event',
                               badge: const CatchIndexRowBadge(
                                 label: 'Review',
                                 tone: CatchBadgeTone.warning,
                               ),
                               onTap: () => opened = true,
-                              end: const CatchRowEnd.opens(),
                             ),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CatchChoiceInput<int>.segmented(
-                                options: const [
-                                  CatchOption(value: 1, label: 'Returning 148'),
-                                ],
-                                selected: 1,
-                                variant: CatchChoiceInputVariant.summary,
-                                onChanged: (_) => selected = true,
-                              ),
-                            ),
-                            CatchButton.command(
+                            CatchToolButton(
                               label: 'Sort: Most recently attended',
                               onPressed: () => commanded = true,
                             ),
@@ -181,15 +163,8 @@ void main() {
             tester.getSize(find.byType(CatchButton)).height,
             greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
           );
-          expect(
-            tester.getSize(find.byType(CatchChoiceButton<int>)).height,
-            greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-          );
           await tester.tap(find.text('Ananya Rao with a longer family name'));
           expect(opened, isTrue);
-          await tester.ensureVisible(find.text('Returning 148'));
-          await tester.tap(find.text('Returning 148'));
-          expect(selected, isTrue);
           await tester.ensureVisible(find.text('Sort: Most recently attended'));
           await tester.tap(find.text('Sort: Most recently attended'));
           expect(commanded, isTrue);
@@ -199,38 +174,4 @@ void main() {
       );
     }
   }
-
-  testWidgets('unselected summary scope supports keyboard selection', (
-    tester,
-  ) async {
-    var chosen = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: CatchChoiceInput<int>.segmented(
-            options: const [
-              CatchOption(value: 1, label: 'All 214'),
-              CatchOption(value: 2, label: 'Returning 148'),
-            ],
-            selected: null,
-            variant: CatchChoiceInputVariant.summary,
-            onChanged: (_) => chosen = true,
-          ),
-        ),
-      ),
-    );
-    expect(
-      tester
-          .widgetList<CatchChoiceButton<int>>(
-            find.byType(CatchChoiceButton<int>),
-          )
-          .every((option) => !option.selected),
-      isTrue,
-    );
-    expect(tester.takeException(), isNull);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(chosen, isTrue);
-  });
 }

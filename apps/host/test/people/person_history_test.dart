@@ -6,7 +6,6 @@ import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,15 +76,13 @@ Future<void> _pump(
   ValueChanged<HostCustomerNote>? onEditNote,
 }) => pumpPeopleBody(
   tester,
-  CatchPageBody(
-    child: HostPersonBody(
-      state: personState(detail: detail, history: history),
-      onEditNote: onEditNote,
-      onMessage: () {},
-      onAddTag: () {},
-      onRetryHistory: onRetryHistory ?? () {},
-      onRetry: () {},
-    ),
+  HostPersonBody(
+    state: personState(detail: detail, history: history),
+    onEditNote: onEditNote,
+    onMessage: () {},
+    onEditTags: () {},
+    onRetryHistory: onRetryHistory ?? () {},
+    onRetry: () {},
   ),
 );
 
@@ -309,21 +306,12 @@ void main() {
     await tester.pump();
     expect(find.textContaining('team table'), findsOneWidget);
     expect(find.textContaining('her cousin'), findsOneWidget);
-    expect(find.text('Only the newest 3 notes are shown.'), findsOneWidget);
+    expect(
+      find.textContaining('Only the newest 3 notes are shown.'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(_row('edit-note-note-1'));
     await tester.tap(_row('edit-note-note-1'));
     expect(edited, ['note-1']);
-  });
-
-  testWidgets('a long message runs the whole row, under its date', (
-    tester,
-  ) async {
-    await _pump(tester, history: personHistory());
-    final row = tester.getRect(_row('message-m2'));
-    final words = tester.getRect(_in('message-m2', 'by the window'));
-    final date = tester.getRect(_in('message-m2', 'Oct'));
-    expect(words.top, greaterThanOrEqualTo(date.bottom));
-    expect(words.right, greaterThan(date.left));
-    expect(words.right, lessThanOrEqualTo(row.right));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:catch_host_app/live/assistance/assignments/event_success_assignment_profiles.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_draft.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_round_section.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_sheet.dart';
@@ -9,6 +10,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/widgetbook_harness.dart';
+
+final List<EventSuccessAssignmentGuest> _guests = [
+  (
+    uid: EventSuccessCompanionFixtures.viewerUid,
+    name: EventSuccessCompanionFixtures.viewer.name,
+    photoUrl: null,
+  ),
+  for (final peer in EventSuccessCompanionFixtures.peers)
+    (uid: peer.uid, name: peer.name, photoUrl: null),
+];
 
 @widgetbook.UseCase(
   name: 'Ready',
@@ -69,84 +80,26 @@ Widget eventSuccessStrictGroupOverrideRoundEditor(BuildContext context) =>
               ),
             ],
           ),
-          participantUids: [
-            EventSuccessCompanionFixtures.viewerUid,
-            ...EventSuccessCompanionFixtures.peers.map((p) => p.uid),
-          ],
-          participantLabel: (uid) =>
-              uid == EventSuccessCompanionFixtures.viewerUid
-              ? EventSuccessCompanionFixtures.viewer.name
-              : EventSuccessCompanionFixtures.peers
-                    .firstWhere((p) => p.uid == uid)
-                    .name,
+          guests: _guests,
           onChanged: () {},
-          onAddGroup: () {},
-          onRemoveGroup: (_) {},
-          onAddMember: (_) {},
-          onRemoveMember: (_, _) {},
         ),
       ],
     );
 
 @widgetbook.UseCase(
   name: 'Ready',
-  type: EventSuccessGroupOverrideFieldLanes,
+  type: EventSuccessGroupMembersSection,
   path: '[P1 product surfaces]/Event Success/Assignment components',
 )
-Widget eventSuccessStrictGroupOverrideUnitEditor(BuildContext context) =>
+Widget eventSuccessStrictGroupOverrideMembers(BuildContext context) =>
     WidgetbookCatalogFrame(
-      title: 'EventSuccessGroupOverrideFieldLanes',
+      title: 'EventSuccessGroupMembersSection',
       catalogId: 'Event Success assignments',
       children: [
-        EventSuccessGroupOverrideFieldLanes(
-          group: GroupOverrideUnitDraft(
-            label: 'Pod A',
-            memberUids: [
-              EventSuccessCompanionFixtures.viewerUid,
-              EventSuccessCompanionFixtures.peerUid,
-            ],
-          ),
-          participantUids: [
-            EventSuccessCompanionFixtures.viewerUid,
-            ...EventSuccessCompanionFixtures.peers.map((p) => p.uid),
-          ],
-          participantLabel: (uid) =>
-              uid == EventSuccessCompanionFixtures.viewerUid
-              ? EventSuccessCompanionFixtures.viewer.name
-              : EventSuccessCompanionFixtures.peers
-                    .firstWhere((p) => p.uid == uid)
-                    .name,
-          onChanged: () {},
-          onAddMember: () {},
-          onRemoveGroup: () {},
-          onRemoveMember: (_) {},
-        ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Ready',
-  type: EventSuccessGroupMemberField,
-  path: '[P1 product surfaces]/Event Success/Assignment components',
-)
-Widget eventSuccessStrictGroupOverrideMemberEditor(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'EventSuccessGroupMemberField',
-      catalogId: 'Event Success assignments',
-      children: [
-        EventSuccessGroupMemberField(
-          value: EventSuccessCompanionFixtures.peerUid,
-          participantUids: [
-            EventSuccessCompanionFixtures.viewerUid,
-            ...EventSuccessCompanionFixtures.peers.map((p) => p.uid),
-          ],
-          participantLabel: (uid) =>
-              uid == EventSuccessCompanionFixtures.viewerUid
-              ? EventSuccessCompanionFixtures.viewer.name
-              : EventSuccessCompanionFixtures.peers
-                    .firstWhere((p) => p.uid == uid)
-                    .name,
-          onChanged: (_) {},
+        EventSuccessGroupMembersSection(
+          title: 'Pod A',
+          guests: _guests,
+          onGuest: (_) {},
           onRemove: () {},
         ),
       ],
@@ -172,50 +125,8 @@ Widget eventSuccessStrictRotationOverrideRoundEditor(BuildContext context) =>
               ),
             ],
           ),
-          participantUids: [
-            EventSuccessCompanionFixtures.viewerUid,
-            ...EventSuccessCompanionFixtures.peers.map((p) => p.uid),
-          ],
-          participantLabel: (uid) =>
-              uid == EventSuccessCompanionFixtures.viewerUid
-              ? EventSuccessCompanionFixtures.viewer.name
-              : EventSuccessCompanionFixtures.peers
-                    .firstWhere((p) => p.uid == uid)
-                    .name,
+          guests: _guests,
           onChanged: () {},
-          onAddPair: () {},
-          onRemovePair: (_) {},
-        ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Ready',
-  type: EventSuccessRotationPairFieldLanes,
-  path: '[P1 product surfaces]/Event Success/Assignment components',
-)
-Widget eventSuccessStrictRotationOverridePairEditor(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'EventSuccessRotationPairFieldLanes',
-      catalogId: 'Event Success assignments',
-      children: [
-        EventSuccessRotationPairFieldLanes(
-          pair: RotationOverridePairDraft(
-            uidA: EventSuccessCompanionFixtures.viewerUid,
-            uidB: EventSuccessCompanionFixtures.peerUid,
-          ),
-          participantUids: [
-            EventSuccessCompanionFixtures.viewerUid,
-            ...EventSuccessCompanionFixtures.peers.map((p) => p.uid),
-          ],
-          participantLabel: (uid) =>
-              uid == EventSuccessCompanionFixtures.viewerUid
-              ? EventSuccessCompanionFixtures.viewer.name
-              : EventSuccessCompanionFixtures.peers
-                    .firstWhere((p) => p.uid == uid)
-                    .name,
-          onChanged: () {},
-          onRemove: () {},
         ),
       ],
     );

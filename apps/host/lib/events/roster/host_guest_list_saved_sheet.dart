@@ -38,7 +38,7 @@ class HostGuestListSavedSheet extends StatelessWidget {
       title: l10n.hostsOperationalRosterImportSavedTitle,
       subtitle: fileName,
       secondary: CatchDockAction(
-        label: l10n.hostsOperationalRosterImportResultDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

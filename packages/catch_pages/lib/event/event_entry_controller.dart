@@ -12,7 +12,11 @@ part 'event_entry_controller.g.dart';
 /// twice. [booked] is part of the key because a booking changes the answer.
 @Riverpod(retry: _noEntryRetry)
 class EventEntryController extends _$EventEntryController {
+  // Keyed by the event, so what failed for one is not said for another.
   static final changeMutation = Mutation<void>();
+
+  /// Opening the phone's share sheet with the team's link.
+  static final shareMutation = Mutation<void>();
 
   EventEntryRepository get _entries => ref.read(eventEntryRepositoryProvider);
 

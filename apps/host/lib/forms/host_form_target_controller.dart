@@ -9,8 +9,7 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
 
   int get _generation;
   set _generation(int value);
-  List<HostFormDefinition> get _undoStack;
-  List<HostFormDefinition> get _redoStack;
+  void _forgetEdits();
   void _mutate(
     HostFormDefinition Function(HostFormDefinition definition) transform,
   );
@@ -21,8 +20,7 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
     _generation++;
     _targetMutationAccountId = null;
     _editorAccountId = null;
-    _undoStack.clear();
-    _redoStack.clear();
+    _forgetEdits();
     state = const AsyncLoading();
     // The old request now has a superseded serial and cannot update state.
     // Let it finish before reading the authoritative draft revision.
@@ -61,7 +59,13 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
 
   void _scheduleSave() {
     _saveTimer?.cancel();
-    _saveTimer = Timer(CatchMotion.searchDebounce, () => unawaited(saveNow()));
+    _saveTimer = Timer(CatchMotion.searchDebounce, () {
+      final draft = state.asData?.value;
+      if (draft == null || draft.editor.definition.isHalfTyped) return;
+      // A save now would move the revision the running command names.
+      if (draft.operationInProgress) return _scheduleSave();
+      unawaited(saveNow());
+    });
   }
 
   String? _settledAccountId() {
@@ -114,6 +118,8 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
 
   bool _currentTargetActor(String accountId) => editorBoundTo(accountId);
 
+  /// Saves the draft as it is now. True once that is saved, whatever is typed
+  /// in the meantime.
   Future<bool> saveNow() async {
     if (!ref.mounted) return false;
     _saveTimer?.cancel();
@@ -132,6 +138,10 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
           await reload();
           return false;
         }
+      }
+      // What was typed meanwhile is not in the save that just ended.
+      if (state.asData?.value.saveState == HostFormSaveState.dirty) {
+        return saveNow();
       }
       return state.asData?.value.saveState == HostFormSaveState.saved;
     }
@@ -161,7 +171,7 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
             organizerId: organizerId,
             formId: formId,
             expectedRevision: expectedRevision,
-            definition: definition,
+            definition: definition.trimmed,
           );
       if (!ref.mounted) return false;
       // A newer reload owns state. Never refresh over edits made since it.
@@ -181,7 +191,7 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
         // Undo and redo remain bound to this editor's account until reload.
         state = AsyncData(
           latest.copyWith(
-            editor: saved,
+            editor: saved.copyWith(definition: definition),
             saveState: HostFormSaveState.saved,
             clearError: true,
           ),
@@ -196,7 +206,8 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
         );
         _scheduleSave();
       }
-      return generation == _generation;
+      // What was typed meanwhile waits for its own save; this one went through.
+      return true;
     } on Object catch (error) {
       if (!ref.mounted) return false;
       // A newer reload owns state. Never refresh over edits made since it.

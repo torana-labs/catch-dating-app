@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:catch_host_app/events/rehearsal_body.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
+import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -53,27 +56,44 @@ class HostRehearsalScreen extends ConsumerWidget {
           ),
           body: HostRehearsalBody(
             state: state,
-            ending: end.isPending,
-            endError: failedMutationError(end),
-            onOpenDoor: () => context.pushNamed(
-              Routes.hostEventRehearsalPracticeScreen.name,
-              pathParameters: {
-                'organizerId': organizerId,
-                'sessionId': sessionId,
-              },
-            ),
-            onEnd: () => unawaited(
-              EventRehearsalController.completeMutation
-                  .run(
-                    ref,
-                    (tx) => tx
-                        .get(eventRehearsalControllerProvider.notifier)
-                        .complete(sessionId),
-                  )
-                  .then<void>((_) {}, onError: (Object _) {}),
-            ),
             onRetry: () => ref.invalidate(eventRehearsalProvider(sessionId)),
           ),
+          dock: state.status != HostRehearsalStatus.running
+              ? null
+              : CatchDock(
+                  placement: CatchDockPlacement.bar,
+                  header: switch (failedMutationError(end)) {
+                    null => null,
+                    final error => CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.event,
+                    ),
+                  },
+                  primary: CatchDockAction(
+                    label: context.l10n.hostEventsRehearsalOpenDoor,
+                    onPressed: () => context.pushNamed(
+                      Routes.hostEventRehearsalPracticeScreen.name,
+                      pathParameters: {
+                        'organizerId': organizerId,
+                        'sessionId': sessionId,
+                      },
+                    ),
+                  ),
+                  secondary: CatchDockAction(
+                    label: context.l10n.hostEventsRehearsalEnd,
+                    loading: end.isPending,
+                    onPressed: () => unawaited(
+                      EventRehearsalController.completeMutation
+                          .run(
+                            ref,
+                            (tx) => tx
+                                .get(eventRehearsalControllerProvider.notifier)
+                                .complete(sessionId),
+                          )
+                          .then<void>((_) {}, onError: (Object _) {}),
+                    ),
+                  ),
+                ),
         ),
       ),
     );

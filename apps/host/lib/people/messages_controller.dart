@@ -7,6 +7,7 @@ import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -160,7 +161,8 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
         ).bookedIds.toSet();
   final tonight = <String>{
     for (final event in events ?? const <Event>[])
-      if (!event.isCancelled && _sameDay(event.startTime, request.day))
+      if (!event.isCancelled &&
+          _sameDay(event.localStartTime, event.localTime(request.day)))
         event.id,
   };
   final inScope = composeHostMessageThreads(

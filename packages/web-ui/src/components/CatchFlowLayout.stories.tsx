@@ -6,7 +6,6 @@ import {CatchNotice} from "./CatchNotice";
 import {CatchPageTabBar} from "./CatchPageTabBar";
 import {CatchRoot} from "./CatchRoot";
 import {CatchScreenPreview} from "./CatchScreenPreview";
-import {CatchText} from "./CatchText";
 
 const labels: Record<CatchFormStepListStatus, string> = {complete: "Done", needsInformation: "To do", optional: "Optional"};
 const steps = (
@@ -34,8 +33,6 @@ const block = (title: string) => (
   />
 );
 
-const fine = <CatchText as="p" tone="secondary" variant="body-meta">Sample fine print under the content.</CatchText>;
-
 const meta = {
   title: "Web UI/CatchFlowLayout",
   component: CatchFlowLayout,
@@ -45,17 +42,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: the step rail with a block and fine print; the wide frame with tabs and a banner; and the head alone. */
+/** Every state: the step rail with a block; the wide frame with tabs and a banner; and the head alone. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
-      <CatchFlowLayout footer={fine} kicker="Sample kicker" lead="A sample lead about this step." navigation={steps} title="Review the sample">
+      <CatchFlowLayout kicker="Sample kicker" lead="A sample lead about this step." navigation={steps} title="Review the sample">
         {block("First block")}
         <CatchButton label="Continue" onPressed={() => undefined} />
       </CatchFlowLayout>
       <CatchFlowLayout
         banner={<CatchNotice body="A sample notice above the flow." recipe="inline" tone="warning" />}
-        level={2}
         navigation={<CatchPageTabBar label="Sample tabs" onChanged={() => undefined} options={[{value: "one", label: "First"}, {value: "two", label: "Second"}]} selected="one" />}
         title="A wide frame with tabs"
         wide
@@ -63,7 +59,7 @@ export const Contract: Story = {
         {block("First block")}
         {block("Second block")}
       </CatchFlowLayout>
-      <CatchFlowLayout level={2} title="The head alone" />
+      <CatchFlowLayout title="The head alone" />
     </CatchRoot>
   ),
 };
@@ -72,7 +68,7 @@ export const Contract: Story = {
 export const Compact: Story = {
   render: () => (
     <CatchRoot size="compact" theme="day">
-      <CatchFlowLayout footer={fine} navigation={steps} title="Review the sample" wide>
+      <CatchFlowLayout navigation={steps} title="Review the sample" wide>
         {block("First block")}
         {block("Second block")}
       </CatchFlowLayout>

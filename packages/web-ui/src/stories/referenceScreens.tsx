@@ -1,5 +1,5 @@
 import type {CSSProperties, ReactNode} from "react";
-import {inertProps} from "../components/inert";
+import {inertProps} from "./inert";
 
 /**
  * Story support for the Website v2 components: the approved board captures in

@@ -19,6 +19,7 @@ void main() {
   late ProgramOperationOutboxStore journal;
   late String account;
   late bool offline;
+  late ProviderSubscription<Object?> watched;
   late Future<CommandJournalStorage> Function() openStorage;
   final provider = programOperationsControllerProvider('program-1', 'acct');
 
@@ -50,7 +51,10 @@ void main() {
         ),
       ],
     );
-    container.listen(programOperationsStateProvider('program-1'), (_, _) {});
+    watched = container.listen(
+      programOperationsStateProvider('program-1'),
+      (_, _) {},
+    );
     addTearDown(container.dispose);
   });
 
@@ -157,6 +161,226 @@ void main() {
     },
   );
 
+  for (final (reason, code) in [
+    (
+      ProgramDoorRejectionReason.functionCheckInDisabled,
+      'door-check-in-closed',
+    ),
+    (ProgramDoorRejectionReason.invalidTransition, 'door-not-saved'),
+    // Somebody else checked them in first: they are in, as wanted.
+    (ProgramDoorRejectionReason.alreadyCheckedIn, null),
+  ]) {
+    test('a door change the server refuses says why: ${reason.name}', () async {
+      offline = false;
+      update();
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      Future<bool> record(String action) => controller.doorAction(
+        functionId: 'function-1',
+        guestId: 'guest-1',
+        action: action,
+      );
+      mutator.doorRefusal = reason;
+      expect(await record('checkIn'), code == null);
+      final state = container.read(provider).requireValue;
+      expect((state.error as AppException?)?.code, code);
+      expect(
+        state.outbox
+            .refusedForDoorGuest('function-1', 'guest-1')
+            .map((entry) => entry.lastErrorCode),
+        [?code],
+      );
+      // The next try takes its place.
+      expect(await record('markNoShow'), isTrue);
+      final after = container.read(provider).requireValue;
+      expect(after.error, isNull);
+      expect(after.outbox.entries, isEmpty);
+    });
+  }
+
+  test('what one door refused holds nobody up at the next', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> checkIn(String functionId) => controller.doorAction(
+      functionId: functionId,
+      guestId: 'guest-1',
+      action: 'checkIn',
+    );
+    // Asked for offline, and refused once the phone is back.
+    expect(await checkIn('function-1'), isTrue);
+    mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+    await controller.sync();
+    final refused = container
+        .read(provider)
+        .requireValue
+        .outbox
+        .refusedForDoorGuest('function-1', 'guest-1');
+    expect(refused.single.doorRefusalCode, 'door-check-in-closed');
+    offline = false;
+    update();
+    await container.pump();
+    expect(await checkIn('function-2'), isTrue);
+    expect(mutator.calls.last, 'door:guest-1:checkIn');
+    expect(
+      container
+          .read(provider)
+          .requireValue
+          .outbox
+          .refusedForDoorGuest('function-2', 'guest-1'),
+      isEmpty,
+    );
+  });
+
+  test('a change that an interrupted send left behind and the server then '
+      'refuses does not take the next one with it', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> change(String action) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: action,
+    );
+    expect(await change('checkIn'), isTrue);
+    offline = false;
+    mutator
+      ..error = StateError('the answer was lost')
+      ..failOnce = true;
+    update();
+    await container.pump();
+    await waitUntil(() => container.read(provider).asData?.value.error != null);
+    expect(container.read(provider).requireValue.outbox.pendingCount, 1);
+    mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+    expect(await change('markNoShow'), isTrue);
+    expect(container.read(provider).requireValue.outbox.entries, isEmpty);
+  });
+
+  test('a refused number of people is not passed over by the check-in after '
+      'it', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> change(String action, [int? party]) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: action,
+      partySize: party,
+    );
+    expect(await change('partySizeAdjust', 4), isTrue);
+    offline = false;
+    mutator
+      ..error = StateError('the answer was lost')
+      ..failOnce = true;
+    update();
+    await container.pump();
+    await waitUntil(() => container.read(provider).asData?.value.error != null);
+    mutator.doorRefusal = ProgramDoorRejectionReason.invalidTransition;
+    expect(await change('checkIn'), isFalse);
+    expect(container.read(provider).requireValue.outbox.needsReviewCount, 2);
+  });
+
+  test(
+    'taking a settled change away keeps what went wrong elsewhere',
+    () async {
+      offline = false;
+      update();
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+      await controller.doorAction(
+        functionId: 'function-1',
+        guestId: 'guest-1',
+        action: 'checkIn',
+      );
+      final refused = container
+          .read(provider)
+          .requireValue
+          .outbox
+          .entries
+          .single;
+      await controller.dismissReview(
+        refused.clientOperationId,
+        keepsError: true,
+      );
+      final state = container.read(provider).requireValue;
+      expect(state.outbox.entries, isEmpty);
+      expect(state.error, isA<ValidationException>());
+    },
+  );
+
+  test('a walk-in that was refused holds up no other', () async {
+    offline = false;
+    update();
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> walkIn(String name) =>
+        controller.walkIn(functionId: 'function-1', displayName: name);
+    mutator
+      ..error = const ValidationException('closed')
+      ..failOnce = true;
+    expect(await walkIn('Anita Kapoor'), isFalse);
+    expect(await walkIn('Dev Kapoor'), isTrue);
+    expect(container.read(provider).requireValue.outbox.needsReviewCount, 1);
+  });
+
+  test('a second tap while the first is being saved waits its turn', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final first = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: 'checkIn',
+    );
+    final second = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-2',
+      action: 'checkIn',
+    );
+    expect(await Future.wait([first, second]), [true, true]);
+    final outbox = container.read(provider).requireValue.outbox;
+    expect(outbox.forDoorGuest('function-1', 'guest-1'), isNotNull);
+    expect(outbox.forDoorGuest('function-1', 'guest-2'), isNotNull);
+  });
+
+  test('a failure stays while the next guest is saved, and goes with the next '
+      'try', () async {
+    offline = false;
+    update();
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> checkIn(String guestId) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: guestId,
+      action: 'checkIn',
+    );
+    mutator
+      ..error = const ValidationException('conflict')
+      ..failOnce = true;
+    expect(await Future.wait([checkIn('guest-1'), checkIn('guest-2')]), [
+      false,
+      true,
+    ]);
+    expect(container.read(provider).requireValue.error, isNotNull);
+    expect(await checkIn('guest-3'), isTrue);
+    expect(container.read(provider).requireValue.error, isNull);
+  });
+
+  test('a tap that waits is saved although its page is left', () async {
+    final page = container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final saved = Future.wait([
+      for (final guestId in ['guest-1', 'guest-2'])
+        controller.doorAction(
+          functionId: 'function-1',
+          guestId: guestId,
+          action: 'checkIn',
+        ),
+    ]);
+    watched.close();
+    page.close();
+    await container.pump();
+    expect(await saved, [true, true]);
+  });
+
   test(
     'account switch hides saved work and blocks callbacks from the old screen',
     () async {
@@ -240,7 +464,9 @@ void main() {
       release.complete();
       expect(await pending, isTrue);
       await waitUntil(
-        () => container.read(provider).asData?.value.busy == false,
+        () =>
+            container.read(provider).asData?.value.outbox.entries.isEmpty ??
+            false,
       );
       expect(container.read(provider).requireValue.outbox.entries, isEmpty);
       expect(mutator.calls.length, 1);

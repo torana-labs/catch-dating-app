@@ -290,6 +290,7 @@ void main() {
         onNameChanged: (_) {},
         onCityChanged: (_) {},
         onAreaChanged: (_) {},
+        onClaim: (_) {},
         searchError: offline,
         onRetrySearch: () => retried++,
       ),

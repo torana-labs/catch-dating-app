@@ -68,21 +68,11 @@
           "lg"
         ],
         "notes": "md in a ticket, lg where someone holds a phone up to the screen."
-      },
-      {
-        "name": "spent",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Fades a code that no longer works."
       }
     ],
     "states": [
       "large",
       "medium",
-      "spent",
       "night"
     ],
     "slots": [],

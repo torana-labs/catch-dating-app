@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.multi_choice",
+  "symbol": "CatchMultiChoiceField",
+  "summary": "Several choices at once. Up to 8 stay in view as chips; a longer list opens in a sheet of checkboxes from a box that names the chosen ones. Unless it is optional, the last choice stays.",
+  "states": [
+    "in-view",
+    "long-list",
+    "empty",
+    "error",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_multi_choice_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "MultiChoice",
+    "comparedWith": [
+      "catch.field.choice",
+      "catch.field.labeled_control"
+    ],
+    "reason": "ChoiceField is for one value, which a tap replaces. MultiChoiceField holds a set, and a tap puts one in or takes it out. ControlField gives any control a label; this one decides how a set is shown."
+  }
+}

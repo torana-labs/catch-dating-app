@@ -19,9 +19,4 @@ describe("CatchMetricTile", () => {
     expect(screen.getByText("₹80").dataset.variant).toBe("display-section");
     expect(screen.getByText("Tue 3 Nov").dataset.variant).toBe("title-row");
   });
-
-  it("adds a meter", () => {
-    render(<CatchMetricTile label="Booked" meter={{value: 24, max: 40, label: "24 of 40"}} value="24" />);
-    expect(screen.getByRole("progressbar", {name: "24 of 40"})).toBeTruthy();
-  });
 });

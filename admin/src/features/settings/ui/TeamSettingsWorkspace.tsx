@@ -47,7 +47,7 @@ export function TeamSettingsWorkspace({
           ) : team.loadState === "error" ? (
             <CatchEmptyState
               actions={<CatchButton label="Try again"
-                onPressed={team.retry ?? null} size="sm" variant="secondary" />}
+                onPressed={team.retry ?? null} variant="secondary" />}
               title="The team could not be loaded"
             />
           ) : team.members.map((member) => (
@@ -75,7 +75,6 @@ export function TeamSettingsWorkspace({
             label="Choose their job"
             onPressed={inviteUid.trim() ?
               () => onOpenPerson(inviteUid.trim()) : null}
-            size="sm"
             variant="secondary"
           />
         </CatchStack>

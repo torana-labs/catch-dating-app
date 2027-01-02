@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
@@ -6,6 +7,8 @@ import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
+import 'package:catch_host_app/events/host_event_booking_controller.dart';
+import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -56,6 +59,7 @@ void main() {
     DateTime? now,
     HostEventGuestsState? guests,
     List<OrganizerGuestBlock> blocked = const [],
+    List<Object> overrides = const [],
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
@@ -114,6 +118,7 @@ void main() {
           organizerGuestBlocksProvider(
             organizer.id,
           ).overrideWith((ref) async => blocked),
+          ...overrides.cast(),
         ],
         child: MaterialApp.router(
           theme: AppTheme.light,
@@ -129,6 +134,93 @@ void main() {
 
   Uri location(GoRouter router) =>
       router.routerDelegate.currentConfiguration.uri;
+
+  testWidgets(
+    'a guest who was not let in says so over their row until the next '
+    'try',
+    (tester) async {
+      final calls = _Calls();
+      await mount(
+        tester,
+        location: '$manage?section=guests',
+        guests: const HostEventGuestsState(
+          status: HostEventGuestsStatus.ready,
+          lists: {
+            HostEventGuestList.asked: [
+              HostEventGuest(id: 'a', name: 'Aanya Sharma', uid: 'u-a'),
+              HostEventGuest(id: 'b', name: 'Dev Patel', uid: 'u-b'),
+            ],
+          },
+        ),
+        overrides: [
+          hostEventBookingControllerProvider.overrideWith(
+            () => _Booking(calls),
+          ),
+        ],
+      );
+      await tester.tap(find.text('Asked'));
+      await pumpFeatureUi(tester);
+      Finder row(String id) => find.byKey(ValueKey('host-event-guest-$id'));
+      final letIn = find.descendant(
+        of: row('b'),
+        matching: find.text('Let in'),
+      );
+      await tester.tap(letIn);
+      await pumpFeatureUi(tester);
+      final why = find.byKey(const ValueKey('host-event-guest-error-b'));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+      expect(
+        tester.getTopLeft(why).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(row('a')).dy),
+      );
+      expect(
+        tester.getBottomLeft(why).dy,
+        lessThanOrEqualTo(tester.getTopLeft(row('b')).dy),
+      );
+
+      // Away from their row it still says so, and who it is about.
+      await tester.tap(find.text('Booked'));
+      await pumpFeatureUi(tester);
+      expect(row('b'), findsNothing);
+      expect(
+        find.descendant(of: why, matching: find.text('Dev Patel')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Asked'));
+      await pumpFeatureUi(tester);
+
+      calls.fail = false;
+      await tester.tap(letIn);
+      await pumpFeatureUi(tester);
+      expect(why, findsNothing);
+      expect(calls.letIn, ['u-b', 'u-b']);
+    },
+  );
+
+  testWidgets('an event that was not canceled says so over the button', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      location: manage,
+      overrides: [
+        hostEventManageActionsProvider.overrideWithValue(_Uncancelled()),
+      ],
+    );
+    final button = find.text('Cancel this event');
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Cancel event'));
+    await pumpFeatureUi(tester);
+    final why = find.byKey(const ValueKey('host-event-cancel-error'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+    expect(
+      tester.getBottomLeft(why).dy,
+      lessThanOrEqualTo(tester.getTopLeft(button).dy),
+    );
+  });
 
   testWidgets('a guests link opens the Guests view', (tester) async {
     await mount(tester, location: '$manage?section=guests');
@@ -283,4 +375,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+class _Calls {
+  bool fail = true;
+  final letIn = <String>[];
+}
+
+class _Booking extends HostEventBookingController {
+  _Booking(this._calls);
+
+  final _Calls _calls;
+
+  @override
+  Future<void> approveJoinRequest({
+    required String eventId,
+    required String userId,
+  }) async {
+    _calls.letIn.add(userId);
+    if (_calls.fail) throw StateError('offline');
+  }
+}
+
+class _Uncancelled extends Fake implements HostEventManageActions {
+  @override
+  Future<void> cancelHostedEvent({required Event event}) async =>
+      throw StateError('offline');
 }

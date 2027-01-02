@@ -16,7 +16,7 @@ void _ignore(Object? value) {}
 Widget catchTextFieldContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchTextField',
-    contractId: 'catch.field.text',
+    contractId: 'catch.field',
     states: ['line', 'paragraph', 'optional', 'help', 'error', 'locked'],
     children: [
       WidgetbookContractStateCard(
@@ -91,13 +91,23 @@ Widget catchNumberFieldContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchNumberField',
     contractId: 'catch.field.number',
-    states: const ['empty', 'filled', 'decimal', 'error', 'locked'],
+    states: const ['empty', 'filled', 'decimal', 'signed', 'error', 'locked'],
     children: [
       WidgetbookContractStateCard(label: 'empty', child: field(null)),
       WidgetbookContractStateCard(label: 'filled', child: field(12)),
       WidgetbookContractStateCard(
         label: 'decimal',
         child: field(5.5, decimals: 1),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'signed',
+        child: CatchNumberField(
+          label: 'Temperature',
+          unit: '°C',
+          signed: true,
+          value: -4,
+          onChanged: _ignore,
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'error',

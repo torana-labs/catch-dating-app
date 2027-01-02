@@ -24,14 +24,10 @@ void main() {
           home: CelebrationScreen(
             kind: CelebrationMomentKind.eventJoined,
             eyebrow: 'Booking confirmed',
-            title: "You're in.",
+            title: 'You’re in.',
             message: 'Your spot is confirmed.',
-            details: [
-              CelebrationDetail(
-                icon: CatchIcons.location,
-                label: 'Where',
-                value: 'Carter Road',
-              ),
+            details: const [
+              CelebrationDetail(label: 'Where', value: 'Carter Road'),
             ],
             note: 'Arrive by the meeting time.',
             primaryAction: CelebrationAction(
@@ -50,14 +46,13 @@ void main() {
 
     expect(effects.playedKinds, [CelebrationMomentKind.eventJoined]);
     expect(find.text('Booking confirmed'), findsOneWidget);
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
     expect(find.text('Your spot is confirmed.'), findsOneWidget);
     expect(find.text('Where'), findsOneWidget);
     expect(find.text('Carter Road'), findsOneWidget);
     expect(find.text('Arrive by the meeting time.'), findsOneWidget);
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
-    expect(find.byIcon(CatchIcons.location), findsOneWidget);
-    expect(find.byIcon(CatchIcons.instant), findsOneWidget);
+    expect(find.byIcon(CatchIcons.info), findsOneWidget);
 
     // The actions sit in the dock, so they stay on screen.
     await tester.tap(find.text('View event'));
@@ -120,7 +115,7 @@ void main() {
           home: CelebrationScreen(
             kind: CelebrationMomentKind.eventJoined,
             eyebrow: 'Booking confirmed',
-            title: "You're in.",
+            title: 'You’re in.',
             message: 'Your spot is confirmed for a longer event name.',
             details: const [
               CelebrationDetail(label: 'When', value: 'Thursday evening'),
@@ -152,7 +147,7 @@ void main() {
     expect(find.text('Back to home').hitTestable(), findsOneWidget);
     await tester.dragUntilVisible(
       find.text('Invite a friend'),
-      find.text("You're in."),
+      find.text('You’re in.'),
       const Offset(0, -220),
     );
     await tester.pump();

@@ -22,9 +22,7 @@ class HostTrackingSettingsScreen extends StatelessWidget {
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
           title: l10n.hostsTrackingSettingsTitle,
         ),
-        body: CatchPageBody.screen(
-          child: HostTrackingSettingsSection(organizerId: organizerId),
-        ),
+        body: HostTrackingSettingsSection(organizerId: organizerId),
       ),
     );
   }

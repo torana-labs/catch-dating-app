@@ -121,7 +121,7 @@ export async function heartbeatEventSuccessPresenceHandler(
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition", "This event was cancelled.");
+    throw new HttpsError("failed-precondition", "This event was canceled.");
   }
   if (participant?.status !== "attended") {
     throw new HttpsError(
