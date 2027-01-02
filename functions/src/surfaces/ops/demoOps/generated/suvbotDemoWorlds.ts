@@ -1469,7 +1469,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
               "host_script",
               "micro_pods"
             ],
-            "hostGoal": "Help attendees meet at least two new people."
+            "hostGoal": "Help guests meet at least two new people."
           },
           "capacity": 20,
           "priceInPaise": 1400,
@@ -1495,7 +1495,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
               "live_reveal",
               "social_missions"
             ],
-            "hostGoal": "Help attendees meet at least two new people."
+            "hostGoal": "Help guests meet at least two new people."
           },
           "capacity": 20,
           "priceInPaise": 1400,
@@ -1625,7 +1625,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
               "live_reveal",
               "social_missions"
             ],
-            "hostGoal": "Help attendees meet at least two new people."
+            "hostGoal": "Help guests meet at least two new people."
           },
           "capacity": 20,
           "priceInPaise": 1400,
