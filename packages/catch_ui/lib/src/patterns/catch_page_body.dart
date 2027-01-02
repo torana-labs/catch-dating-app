@@ -29,15 +29,18 @@ class CatchPageBody extends StatelessWidget {
   /// gap, and no caller sets one. What belongs together goes in one section.
   ///
   /// From 960 px [aside] stands beside the [children] in a 360 px column, and the
-  /// two columns keep the phone's rhythm; under that it follows them. [lane]
-  /// caps a page of reading or a form at the 600 reading lane.
+  /// two columns keep the phone's rhythm; under that it follows them, unless
+  /// [stacked] lists the whole page in another order. So a page never asks how
+  /// wide it is. [lane] caps a page of reading or a form at the 600 reading
+  /// lane.
   const CatchPageBody.sections(
     List<Widget> children, {
     super.key,
     List<Widget> aside = const [],
+    List<Widget>? stacked,
     CatchPageBodySize lane = CatchPageBodySize.full,
   }) : _inset = null,
-       _sections = (children: children, aside: aside),
+       _sections = (children: children, aside: aside, stacked: stacked),
        _screen = (
          child: null,
          children: null,
@@ -83,7 +86,8 @@ class CatchPageBody extends StatelessWidget {
        );
 
   final ({Widget child, EdgeInsetsGeometry padding})? _inset;
-  final ({List<Widget> children, List<Widget> aside})? _sections;
+  final ({List<Widget> children, List<Widget> aside, List<Widget>? stacked})?
+  _sections;
   final ({
     Widget? child,
     List<Widget>? children,
@@ -124,7 +128,7 @@ class CatchPageBody extends StatelessWidget {
                     },
                     children: screen.children!,
                   )
-            : sections.aside.isEmpty
+            : sections.aside.isEmpty && sections.stacked == null
             ? CatchSectionsLayout(children: sections.children)
             : LayoutBuilder(
                 builder: (context, constraints) {
@@ -132,8 +136,13 @@ class CatchPageBody extends StatelessWidget {
                   final width = constraints.maxWidth + padding.horizontal;
                   if (!hasAsideAt(width)) {
                     return CatchSectionsLayout(
-                      children: [...sections.children, ...sections.aside],
+                      children:
+                          sections.stacked ??
+                          [...sections.children, ...sections.aside],
                     );
+                  }
+                  if (sections.aside.isEmpty) {
+                    return CatchSectionsLayout(children: sections.children);
                   }
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
