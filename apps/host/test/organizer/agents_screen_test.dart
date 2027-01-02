@@ -641,13 +641,13 @@ void main() {
       agents.decided.completeError(
         const BackendOperationException(
           code: AgentApprovalErrorCodes.gone,
-          message: 'Not waiting any more.',
+          message: 'Not waiting anymore.',
           context: _answering,
         ),
       );
       await tester.tap(_approve());
       await pumpFeatureUi(tester);
-      expect(_inNotice('This request isn’t waiting any more.'), findsOneWidget);
+      expect(_inNotice('This request isn’t waiting anymore.'), findsOneWidget);
       expect(_approve(), findsNothing);
 
       agents.decided = Completer()

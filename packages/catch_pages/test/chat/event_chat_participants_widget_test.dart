@@ -321,7 +321,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Schedule room hours'));
+    await tester.tap(find.text('Chat opening times'));
     await pumpFeatureUiFor(tester, const Duration(seconds: 30));
     expect(ScheduleFixtureController._actions, isEmpty);
     expect(
@@ -392,7 +392,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Schedule room hours'));
+    await tester.tap(find.text('Chat opening times'));
     await pumpFeatureUi(tester);
     expect(find.text('Fixture schedule picker'), findsOneWidget);
     expect(ScheduleFixtureController._foregroundStates, isNot(contains(false)));
@@ -436,15 +436,15 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Archive room'));
+    await tester.tap(find.text('Close chat for good'));
     await pumpFeatureUi(tester);
     expect(ScheduleFixtureController._actions, isEmpty);
-    expect(find.textContaining('cannot reopen it'), findsOneWidget);
+    expect(find.textContaining('can’t open it again'), findsOneWidget);
     expect(ScheduleFixtureController._foregroundStates, isNot(contains(false)));
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Archive room'),
+        matching: find.widgetWithText(CatchButton, 'Close chat for good'),
       ),
     );
     await pumpFeatureUi(tester);
@@ -502,7 +502,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.textContaining('Removed from room'), findsOneWidget);
+    expect(find.textContaining('Removed from chat'), findsOneWidget);
     await tester.tap(find.text('Sara RSVP Demo'));
     expect(opened, isEmpty);
     expect(managed, ['sara']);
@@ -532,13 +532,13 @@ void main() {
     await tester.tap(find.text('Sara RSVP Demo'));
     await pumpFeatureUi(tester);
     expect(find.text('View event profile'), findsOneWidget);
-    expect(find.text('Ban from room'), findsOneWidget);
+    expect(find.text('Ban from chat'), findsOneWidget);
     expect(find.text('Allow rejoin'), findsNothing);
 
-    await tester.tap(find.text('Remove from room'));
+    await tester.tap(find.text('Remove from chat'));
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, isEmpty);
-    await tester.tap(find.widgetWithText(CatchButton, 'Remove from room'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Remove from chat'));
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, ['sara/remove']);
   });

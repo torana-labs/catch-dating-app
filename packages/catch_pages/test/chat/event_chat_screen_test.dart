@@ -192,10 +192,10 @@ void main() {
           'Mute this chat',
           'Leave chat',
           'Close event chat',
-          'Schedule room hours',
+          'Chat opening times',
           'Pause posting',
           'Announcements only',
-          'Archive room',
+          'Close chat for good',
         ],
       );
       await tester.tap(find.text('Pause posting'));
@@ -210,7 +210,7 @@ void main() {
     await tester.tap(_menu);
     await pumpFeatureUi(tester);
     expect(find.byType(CatchMenuRow<VoidCallback>), findsNWidgets(3));
-    expect(find.text('Archive room'), findsNothing);
+    expect(find.text('Close chat for good'), findsNothing);
     expect(findByTooltip('Send as an announcement'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
