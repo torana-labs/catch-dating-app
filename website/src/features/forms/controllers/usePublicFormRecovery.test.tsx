@@ -236,6 +236,28 @@ describe("a draft that can't go on", () => {
     expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
   });
 
+  it.each([["a form", "person-1"], ["a form without sign-in", null]])(
+    "makes one response when two tabs send %s at once", async (_what, uid) => {
+      if (!uid) {
+        signedIn(null);
+        const open = {...form, definition: {...form.definition, identityPolicy: "anonymous"}};
+        api.getPublicOrganizerForm.mockResolvedValue(open);
+        api.beginOrganizerFormResponse.mockResolvedValue({...draft(open), identityKind: "anonymous", draftToken: "token"});
+        api.submitOrganizerFormResponse.mockResolvedValue({...receipt, withdrawalToken: "take-back"});
+      }
+      let last: Promise<unknown> = Promise.resolve();
+      vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {
+        request: (_name: string, run: () => Promise<unknown>) => (last = last.then(run, run)),
+      }}));
+      try {
+        const [one, two] = [await ready(), await ready()];
+        await act(async () => {await Promise.all([one.current.submit(), two.current.submit()]);});
+        expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+        expect(one.current.stage).toBe("complete");
+        expect(two.current).toMatchObject({stage: "complete", status: {message: publicFormsCopy.sentFromOtherTab}});
+      } finally {vi.unstubAllGlobals();}
+    });
+
   it("tells the other tab's choices from its own lost save", async () => {
     api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(lost()).mockRejectedValueOnce(anotherTab());
     const page = await ready();
