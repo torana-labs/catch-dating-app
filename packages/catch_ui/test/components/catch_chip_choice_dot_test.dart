@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 const _chip = ValueKey<String>('chip');
 
 Future<void> _pump(
@@ -60,8 +62,8 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byKey(_chip), warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(find.byKey(_chip)));
+      await pumpUi(tester);
       return tester
           .widget<AnimatedOpacity>(
             find.descendant(
