@@ -512,7 +512,8 @@ async function requireConnection(
   const connection = doc?.data() as
     OrganizerSenderConnectionDocument | undefined;
   if (!doc || !connection || connection.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "WhatsApp sender is not connected.");
+    throw new HttpsError("not-found",
+      "This WhatsApp number isn't connected. Connect it first.");
   }
   return {connectionId: doc.id, connection};
 }

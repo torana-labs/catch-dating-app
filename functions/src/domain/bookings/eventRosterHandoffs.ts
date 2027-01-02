@@ -90,7 +90,8 @@ export async function createEventRosterHandoffHandler(
   });
   const eventSnap = await db.collection("events").doc(payload.eventId).get();
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   if (event.status === "cancelled") {

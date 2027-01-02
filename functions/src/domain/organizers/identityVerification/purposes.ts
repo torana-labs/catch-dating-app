@@ -86,7 +86,8 @@ const claim: VerificationPurpose = {
     let stageApproval: () => void;
     try {
       if (!organizerSnap.exists) {
-        throw new HttpsError("not-found", "Organizer listing not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that organizer. It may have been removed.");
       }
       stageApproval = await prepareOrganizerClaimApproval(tx, db, {
         requestId,

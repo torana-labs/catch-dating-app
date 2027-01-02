@@ -77,7 +77,8 @@ export async function upsertProgramWhatsappCannedReplyHandler(
     requireProgramMutable(access.program);
     const current = (await tx.get(ref)).data() as CannedReply | undefined;
     if (current && current.programId !== data.programId) {
-      throw new HttpsError("not-found", "Saved reply not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that saved reply. It may have been removed.");
     }
     if (current && current.lastRequestId === data.requestId) {
       if (current.lastRequestHash !== requestHash) {

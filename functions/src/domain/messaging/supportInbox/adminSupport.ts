@@ -218,7 +218,8 @@ export async function adminGetSupportConversationHandler(
   const snap = await db.collection(SUPPORT_CONVERSATIONS)
     .doc(payload.conversationId).get();
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Conversation not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that conversation. It may have been removed.");
   }
   const conversation = snap.data() as Conversation;
   const messages = (await db.collection(
@@ -287,12 +288,13 @@ export async function adminUpdateSupportConversationHandler(
       ...paths.map((path) => tx.get(db.doc(path))),
     ]);
     if (!snap.exists) {
-      throw new HttpsError("not-found", "Conversation not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     const missing = linked.findIndex((doc) => !doc.exists);
     if (missing >= 0) {
       throw new HttpsError("not-found",
-        `Linked record not found: ${paths[missing]}.`);
+        "We couldn't find that. It may have been removed.");
     }
     const before = snap.data() as Conversation;
     const closing = payload.status === "closed" && before.status !== "closed";
@@ -363,7 +365,8 @@ export async function adminRecordSupportMessageHandler(
       .doc(payload.conversationId).get();
     const conversation = snap.data() as Conversation | undefined;
     if (!conversation || conversation.channel !== payload.channel) {
-      throw new HttpsError("not-found", "Conversation not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     contactAddress = conversation.contactAddress;
   } else if (payload.channel !== "email" || payload.direction !== "inbound") {
@@ -379,7 +382,8 @@ export async function adminRecordSupportMessageHandler(
     const reply = await db.collection(SUPPORT_SAVED_REPLIES)
       .doc(payload.savedReplyId).get();
     if (!reply.exists) {
-      throw new HttpsError("not-found", "Saved reply not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that saved reply. It may have been removed.");
     }
   }
   const result = await recordSupportMessage(deps, {
@@ -454,7 +458,8 @@ export async function adminUpsertSupportSavedReplyHandler(
   await db.runTransaction(async (tx) => {
     const existing = await tx.get(ref);
     if (payload.replyId && !existing.exists) {
-      throw new HttpsError("not-found", "Saved reply not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that saved reply. It may have been removed.");
     }
     tx.set(ref, {
       schemaVersion: 1,

@@ -63,7 +63,8 @@ export function eventDoorPaymentSpec(
         const eventSnap = await tx.get(
           db.collection("events").doc(data.eventId));
         if (!eventSnap.exists) {
-          throw new HttpsError("not-found", "Event not found.");
+          throw new HttpsError("not-found",
+            "We couldn't find that event. It may have been removed.");
         }
         const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
         const organizer = requireEventOrganizer(
@@ -76,7 +77,8 @@ export function eventDoorPaymentSpec(
           requireDoc<EventAttendeeDocument>(attendeeSnap,
             "EventAttendeeDocument") : null;
         if (attendee?.eventId !== data.eventId) {
-          throw new HttpsError("not-found", "Attendee not found.");
+          throw new HttpsError("not-found",
+            "We couldn't find that person. They may have been removed.");
         }
         const prepared = await prepareDoorPaymentIn({db, tx,
           subject: {kind: "eventDoor", attendeeId: data.attendeeId,

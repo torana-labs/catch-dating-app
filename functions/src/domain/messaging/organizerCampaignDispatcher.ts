@@ -134,7 +134,8 @@ export async function dispatchCampaign(params: {
     const snapshot = await tx.get(campaignRef);
     const campaign = snapshot.data() as OrganizerCampaignDocument | undefined;
     if (!campaign || campaign.organizerId !== params.organizerId) {
-      throw new HttpsError("not-found", "Campaign not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that campaign. It may have been removed.");
     }
     assertOutboundContentAllowed(
       Object.values(campaign.templateVariables),

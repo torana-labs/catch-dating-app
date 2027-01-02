@@ -235,7 +235,8 @@ async function loadConversationGraphContext(params: {
     Promise.all(assignmentRefs.map((ref) => ref.get())),
   ]);
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireScheduledEvent(
     requireDoc<EventDocument>(eventSnap, "EventDocument"));

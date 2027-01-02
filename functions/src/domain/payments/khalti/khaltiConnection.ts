@@ -219,7 +219,8 @@ function ownedKhaltiConnection(snap: FirebaseFirestore.DocumentSnapshot,
   const value = snap.data();
   if (!snap.exists || !value || value.provider !== "khalti" ||
       value.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Khalti connection not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment account. It may have been removed.");
   }
   return value;
 }

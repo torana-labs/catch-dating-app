@@ -772,7 +772,8 @@ export async function getOrganizerContactDetailHandler(
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.identityState === "merged" ||
       !traits || traits.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Audience contact not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
   const eventDocuments = eventSnap.docs.slice(0, maxDetailEvents)
     .map((doc) => doc.data() as OrganizerContactEventEdgeDocument);
@@ -1790,7 +1791,8 @@ export async function mutateOrganizerContactHandler(
     const contact = contactSnap.data() as OrganizerContactDocument | undefined;
     if (!contact || contact.organizerId !== data.organizerId ||
         contact.deletedAt !== null || contact.identityState === "merged") {
-      throw new HttpsError("not-found", "Audience contact not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     if (contact.revision !== data.expectedRevision) {
       throw new HttpsError(
@@ -2022,7 +2024,8 @@ export async function mutateOrganizerContactNoteHandler(
     const note = noteSnap.data() as OrganizerContactNoteDocument | undefined;
     if (!note || note.organizerId !== data.organizerId ||
         note.contactId !== data.contactId) {
-      throw new HttpsError("not-found", "Contact note not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that note. It may have been removed.");
     }
     if (note.revision !== data.expectedRevision) {
       throw new HttpsError(
@@ -2820,7 +2823,8 @@ function assertActiveOrganizerContact(
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.identityState === "merged") {
-    throw new HttpsError("not-found", "Audience contact not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
 }
 
@@ -2860,7 +2864,8 @@ function activeIdentityState(
   state: OrganizerContactDocument["identityState"]
 ): "unlinked" | "verified" | "ambiguous" {
   if (state === "merged") {
-    throw new HttpsError("not-found", "Audience contact not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
   return state;
 }

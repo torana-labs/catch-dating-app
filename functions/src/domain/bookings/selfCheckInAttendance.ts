@@ -101,7 +101,8 @@ export async function selfCheckInAttendanceHandler(
       prepareMarkBookingAttended({db, tx, eventId, uid: userId}),
     ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = eventSnap.data() as EventDocument;
     if (event.status === "cancelled") {

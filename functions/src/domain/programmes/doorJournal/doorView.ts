@@ -67,11 +67,12 @@ async function loadFunction(
   const snap = await db.collection("events").doc(functionId).get();
   const fn = programFunctionOf(snap.data());
   if (!fn) {
-    throw new HttpsError("not-found", "Function not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that function. It may have been removed.");
   }
   if (fn.programId !== programId) {
     throw new HttpsError(
-      "not-found", "Function not found in this program.");
+      "not-found", "We couldn't find that function. It may have been removed.");
   }
   return fn;
 }
@@ -122,7 +123,8 @@ export async function createProgramWalkInHandler(
     if (guestSnap.exists) {
       const existing = guestSnap.data() as ProgramGuestDocument;
       if (existing.programId !== data.programId) {
-        throw new HttpsError("not-found", "Guest not found in this program.");
+        throw new HttpsError("not-found",
+          "We couldn't find that guest. They may have been removed.");
       }
       return {
         entityId: guestId,

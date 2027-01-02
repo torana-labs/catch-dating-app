@@ -112,7 +112,8 @@ export async function markEventAttendanceHandler(
   const eventSnap = await eventRef.get();
 
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
 
   const event = eventSnap.data() as EventDocument;

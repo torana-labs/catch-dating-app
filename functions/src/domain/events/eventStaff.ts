@@ -193,7 +193,8 @@ export async function revokeEventStaffHandler(
     const snap = await tx.get(ref);
     const grant = snap.data() as EventStaffGrantDocument | undefined;
     if (!grant || grant.eventId !== data.eventId) {
-      throw new HttpsError("not-found", "Event staff member not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     if (grant.revision !== data.expectedRevision) {
       throw new HttpsError(
@@ -287,7 +288,8 @@ async function requireEventManager(
   const eventRef = db.collection("events").doc(eventId);
   const eventSnap = transaction ? await transaction.get(eventRef) :
     await eventRef.get();
-  if (!eventSnap.exists) throw new HttpsError("not-found", "Event not found.");
+  if (!eventSnap.exists) throw new HttpsError("not-found",
+    "We couldn't find that event. It may have been removed.");
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerRef = eventOrganizerRef(db, event);
   const organizer = requireEventOrganizer(transaction ?

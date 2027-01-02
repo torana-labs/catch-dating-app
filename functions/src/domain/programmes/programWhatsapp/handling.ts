@@ -42,7 +42,8 @@ export async function setProgramWhatsappThreadHandlingHandler(
     requireInboxAccess(access);
     const thread = readThread(await tx.get(ref), data.programId);
     if (!thread || thread.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "WhatsApp thread not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     if (thread.revision !== data.expectedRevision) {
       throw new HttpsError("aborted", "Someone else changed this thread.",

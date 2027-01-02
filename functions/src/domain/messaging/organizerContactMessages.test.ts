@@ -90,7 +90,7 @@ test("event updates carry their words, reach and how they landed", async () => {
 test("a WhatsApp sender nobody has named was sent nothing", async () => {
   assert.deepEqual(await read({}, {contactId: `unknown_${"a".repeat(40)}`}),
     {organizerId: "org-1", messages: [], partial: false});
-  await assert.rejects(read({}, {contactId: "nobody"}), /not found/u);
+  await assert.rejects(read({}, {contactId: "nobody"}), /find that person/u);
 });
 
 test("a campaign is listed once it went out, by name", async () => {

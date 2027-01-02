@@ -148,7 +148,8 @@ export async function createOrganizerFormAutomationHandler(
     | OrganizerFormAutomationRuleDocument
     | undefined;
   if (prior && prior.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Automation not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that automation. It may have been removed.");
   }
   const actions = data.actions.map((action) => {
     const existing = prior?.actions.find(
@@ -184,7 +185,8 @@ export async function createOrganizerFormAutomationHandler(
       | OrganizerFormAutomationRuleDocument
       | undefined;
     if (existing && existing.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Automation not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that automation. It may have been removed.");
     }
     const previousFormRef =
       existing?.formId && existing.formId !== data.formId ?
@@ -221,7 +223,8 @@ export async function createOrganizerFormAutomationHandler(
       }
     }
     if (form.ref && currentForm?.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Form not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that form. It may have been removed.");
     }
     if (
       data.trigger === "answerMatches" &&
@@ -328,7 +331,8 @@ async function automationFormContext(
     }
   }
   if (!form || form.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   if (!form.activeVersionId) {
     throw new HttpsError(
@@ -347,7 +351,8 @@ async function automationFormContext(
     version.organizerId !== organizerId ||
     version.formId !== formId
   ) {
-    throw new HttpsError("not-found", "Published form version not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that version of the form. It may have been removed.");
   }
   return {ref, version, versionId: form.activeVersionId};
 }
@@ -378,7 +383,8 @@ export async function setOrganizerFormAutomationStateHandler(
     | OrganizerFormAutomationRuleDocument
     | undefined;
   if (!current || current.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Automation not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that automation. It may have been removed.");
   }
   const form = data.enabled ?
     await automationFormContext(

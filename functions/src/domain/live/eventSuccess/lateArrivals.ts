@@ -304,7 +304,8 @@ export async function resolveEventSuccessLateArrivalHandler(
     loadEventSuccessRosterParticipant(db, payload.eventId, payload.uid),
   ]);
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();

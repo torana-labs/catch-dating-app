@@ -71,7 +71,8 @@ export async function upsertProgramTravelLegHandler(
     if ((data.legId && !existing) ||
         (existing && (existing.programId !== data.programId ||
           existing.organizerId !== access.program.organizerId))) {
-      throw new HttpsError("not-found", "Leg not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that journey. It may have been removed.");
     }
     assertRevision(existing?.revision ?? 0, snap.exists ?
       data.expectedRevision : undefined);

@@ -98,7 +98,8 @@ export async function manageEventMembershipRulesHandler(
   const eventRef = db.collection("events").doc(data.eventId);
   const eventSnap = await eventRef.get();
   if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerId = event.organizerId;

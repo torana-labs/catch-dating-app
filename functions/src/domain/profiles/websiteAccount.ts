@@ -88,7 +88,8 @@ export async function manageWebsiteAccountHandler(
       throw new HttpsError("permission-denied", "Account is unavailable.");
     }
     if (eventSnapshot && !eventSnapshot.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = eventSnapshot ?
       deps.requirePublicEvent(eventSnapshot.data() as EventDocument) :

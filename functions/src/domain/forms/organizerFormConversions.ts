@@ -254,14 +254,16 @@ async function conversionContext(
   const responseSnap = await read(db.collection("organizerFormResponses")
     .doc(data.responseId));
   if (!responseSnap.exists) {
-    throw new HttpsError("not-found", "Form response not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that answer. It may have been removed.");
   }
   const response = requireDoc<OrganizerFormResponseDocument>(
     responseSnap,
     "OrganizerFormResponseDocument"
   );
   if (response.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Form response not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that answer. It may have been removed.");
   }
   const [formSnap, versionSnap, receiptSnap] = await Promise.all([
     read(db.collection("organizerForms").doc(response.formId)),
@@ -286,7 +288,8 @@ async function conversionContext(
   if (form.organizerId !== data.organizerId ||
       version.organizerId !== data.organizerId ||
       version.formId !== response.formId) {
-    throw new HttpsError("not-found", "Form response not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that answer. It may have been removed.");
   }
   const fields = reviewedFields ??
     conversionFields(response, version, data.overrides);

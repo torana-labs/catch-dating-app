@@ -123,7 +123,8 @@ export async function unfollowOrganizerHandler(
       tx.get(followRef),
     ]);
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const organizer = requireDoc<OrganizerDocument>(
       organizerSnap,
@@ -187,10 +188,12 @@ function assertCanFollow(
   deletedUserSnap: FirebaseFirestore.DocumentSnapshot
 ) {
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   if (!userSnap.exists) {
-    throw new HttpsError("not-found", "User profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
   if (deletedUserSnap.exists) {
     throw new HttpsError(

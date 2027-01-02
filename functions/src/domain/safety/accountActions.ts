@@ -189,7 +189,8 @@ export async function takeAccountSafetyAction(
     db.collection("deletedUsers").doc(input.uid).get(),
   ]);
   if (!userSnap.exists || deletedSnap.exists) {
-    throw new HttpsError("not-found", "Account not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that account. It may have been removed.");
   }
 
   await db.runTransaction(async (tx) => {
@@ -199,7 +200,8 @@ export async function takeAccountSafetyAction(
       caseRef ? tx.get(caseRef) : Promise.resolve(null),
     ]);
     if (caseRef && !caseSnap?.exists) {
-      throw new HttpsError("not-found", "Safety case not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that decision. It may have been removed.");
     }
     const caseData = caseSnap?.data() ?? {};
     const action: ActionDoc = {
@@ -390,7 +392,8 @@ export async function endAccountSafetyAction(
     ended = null;
     const snap = await tx.get(actionRef);
     if (!snap.exists) {
-      throw new HttpsError("not-found", "Account action not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that decision. It may have been removed.");
     }
     const action = snap.data() as ActionDoc;
     if (action.status !== "active") return;

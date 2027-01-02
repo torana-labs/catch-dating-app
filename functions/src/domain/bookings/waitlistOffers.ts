@@ -153,7 +153,8 @@ export async function createEventWaitlistOffersHandler(
     const eventRef = db.collection("events").doc(eventId);
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = await readEventWithCohortCounts(tx, db, eventId,
       requireDoc<EventDocument>(eventSnap, "EventDocument"));
@@ -423,7 +424,8 @@ export async function acceptEventWaitlistOfferHandler(
         readOfferRoster(db, tx, eventId, uid),
       ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (!offerSnap.exists) {
       throw new HttpsError(
@@ -432,7 +434,8 @@ export async function acceptEventWaitlistOfferHandler(
       );
     }
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "User profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,

@@ -101,7 +101,8 @@ export class ProgramLodgingStore {
         const proposalSnap = await tx.get(this.proposalRef(
           workflow.approvedProposalId));
         if (!proposalSnap.exists) {
-          throw new HttpsError("not-found", "No approved proposal.");
+          throw new HttpsError("not-found",
+            "We couldn't find that room plan. It may have been removed.");
         }
         const saved = proposalSnap.data() as StoredProposal;
         this.assertStoredProposal(saved, access, programId,
@@ -202,7 +203,8 @@ export class ProgramLodgingStore {
       const [proposalSnap, workflowSnap, receiptSnap] = await tx.getAll(
         this.proposalRef(command.proposalId), workflowRef, receiptRef);
       if (!proposalSnap.exists) {
-        throw new HttpsError("not-found", "No proposal.");
+        throw new HttpsError("not-found",
+          "We couldn't find that room plan. It may have been removed.");
       }
       const storedProposal = proposalSnap.data() as StoredProposal;
       this.assertStoredProposal(storedProposal, access, programId,
@@ -266,7 +268,8 @@ export class ProgramLodgingStore {
       if (!hotel || hotel.programId !== programId ||
           hotel.organizerId !== access.program.organizerId ||
           typeof hotel.name !== "string" || !hotel.name) {
-        throw new HttpsError("not-found", "Hotel not found in this program.");
+        throw new HttpsError("not-found",
+          "We couldn't find that hotel. It may have been removed.");
       }
       const hotelLabel = hotel.name.slice(0, 200);
       if (!state.exists) return {hotelLabel, rows: []};
@@ -286,7 +289,8 @@ export class ProgramLodgingStore {
       const proposalSnap = await tx.get(this.proposalRef(
         stored.workflow.approvedProposalId));
       if (!proposalSnap.exists) {
-        throw new HttpsError("not-found", "No proposal.");
+        throw new HttpsError("not-found",
+          "We couldn't find that room plan. It may have been removed.");
       }
       const proposal = proposalSnap.data() as StoredProposal;
       this.assertStoredProposal(proposal, access, programId,

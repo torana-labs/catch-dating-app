@@ -71,7 +71,8 @@ export class AttentionSourceInvalidError extends HttpsError {
 /** The organizer document is gone; its open rows resolve. */
 export class AttentionOrganizerMissingError extends HttpsError {
   constructor() {
-    super("not-found", "Organizer not found.");
+    super("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
 }
 

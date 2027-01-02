@@ -262,7 +262,8 @@ export async function unmergeOrganizerContactsHandler(
       OrganizerContactMergeReceiptDocument & Partial<MergeSeatEvidence>;
     if (mergeReceipt.organizerId !== data.organizerId ||
         mergeReceipt.operation !== "merge") {
-      throw new HttpsError("not-found", "Merge receipt not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that. It may have been removed.");
     }
     if (reversalSnap.exists) {
       const receipt = receiptDocument(reversalSnap);
@@ -411,7 +412,8 @@ function activeContact(
   const contact = snap.data() as OrganizerContactDocument | undefined;
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.identityState === "merged") {
-    throw new HttpsError("not-found", "Audience contact not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
   return contact;
 }
@@ -475,7 +477,8 @@ function receiptDocument(
   snap: FirebaseFirestore.DocumentSnapshot
 ): OrganizerContactMergeReceiptDocument {
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Merge receipt not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that. It may have been removed.");
   }
   const receipt = snap.data();
   if (!validateOrganizerContactMergeReceiptDocument(receipt)) {

@@ -486,7 +486,8 @@ async function tripActionHandler(
     const trip = tripSnap.data() as TransportTripDocument | undefined;
     if (!trip || trip.programId !== data.programId ||
         trip.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "Trip not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that trip. It may have been removed.");
     }
     if (access.role !== "manager") {
       if (action === "markArrived") {

@@ -103,7 +103,8 @@ export async function ensureProviderPrices(deps: HostMembershipCallableDeps,
   const ref = db.collection(collections.plans).doc(planId);
   const plan = (await ref.get()).data();
   if (!validateHostMembershipPlanDocument(plan)) {
-    throw new HttpsError("not-found", "Plan not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that plan. It may have been removed.");
   }
   const program = await db.runTransaction((tx) =>
     readProgram(db, tx, plan.organizerId));
@@ -206,7 +207,8 @@ export async function manageHostMembershipPlansHandler(
             `An organizer can have up to ${maxPlansPerOrganizer} plans.`);
         }
       } else if (!existing || existing.organizerId !== data.organizerId) {
-        throw new HttpsError("not-found", "Plan not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that plan. It may have been removed.");
       } else if (existing.revision !== data.expectedRevision) {
         throw new HttpsError("aborted",
           "This plan changed. Reload it before saving.");
@@ -243,7 +245,8 @@ export async function manageHostMembershipPlansHandler(
         readProgram(db, tx, data.organizerId),
       ]);
       if (!plan || plan.organizerId !== data.organizerId) {
-        throw new HttpsError("not-found", "Plan not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that plan. It may have been removed.");
       }
       if (action === "archive") {
         if (plan.status !== "archived") {

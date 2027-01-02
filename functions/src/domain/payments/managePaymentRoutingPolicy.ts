@@ -97,7 +97,8 @@ async function managePaymentRoutingPolicyWork(
     }
     if (data.organizerId !== null && !(await tx.get(
       db.collection("organizers").doc(data.organizerId))).exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     // An operator client that predates memberships omits the field; that
     // keeps the stored membership route instead of clearing it.

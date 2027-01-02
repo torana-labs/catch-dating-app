@@ -280,7 +280,8 @@ export async function sendOrganizerWhatsappReplyHandler(
       OrganizerWhatsappThreadDocument | undefined;
     if (!thread || thread.organizerId !== data.organizerId ||
         thread.expiresAt.toMillis() <= now.toMillis()) {
-      throw new HttpsError("not-found", "WhatsApp thread not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     if (thread.lastInboundAt.toMillis() !==
         data.expectedLastInboundAtMillis) {
@@ -468,7 +469,8 @@ export async function sendOrganizerWhatsappReplyHandler(
       const liveThread = liveThreadSnapshot.data() as
         OrganizerWhatsappThreadDocument | undefined;
       if (!liveThread || liveThread.organizerId !== data.organizerId) {
-        throw new HttpsError("not-found", "WhatsApp thread not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that conversation. It may have been removed.");
       }
       const isLatest = now.toMillis() >= liveThread.lastMessageAt.toMillis();
       tx.create(messageRef, message);

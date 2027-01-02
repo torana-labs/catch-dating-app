@@ -104,7 +104,8 @@ export async function upsertProgramPhotoHandler(
     const fn = programFunctionOf(functionSnap?.data());
     if (functionSnap && (!fn || fn.programId !== data.programId ||
         fn.organizerId !== access.program.organizerId)) {
-      throw new HttpsError("not-found", "Function not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that function. It may have been removed.");
     }
     if (!current && !asset) {
       throw new HttpsError("failed-precondition",

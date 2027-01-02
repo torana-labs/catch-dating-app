@@ -54,7 +54,8 @@ export async function detachProgramTravelLegHandler(
       ProgramTravelLegDocument | undefined;
     if (!leg || leg.programId !== data.programId ||
         leg.organizerId !== organizerId) {
-      throw new HttpsError("not-found", "Journey not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that journey. It may have been removed.");
     }
     assertRevision(leg.revision, data.expectedRevision);
     requireMutableTravelLeg(leg);

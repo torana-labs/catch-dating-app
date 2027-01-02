@@ -68,7 +68,8 @@ export async function balanceOrganizerApplicationsHandler(
     const form = (await tx.get(formRef)).data() as
       OrganizerFormDocument | undefined;
     if (!form || form.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Form not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that form. It may have been removed.");
     }
     const versionSnap = form.activeVersionId ? await tx.get(
       db.collection("organizerFormVersions").doc(form.activeVersionId)) : null;

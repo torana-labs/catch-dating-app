@@ -253,12 +253,14 @@ export class OrganizerRazorpayConnectionService {
     await this.authorize(organizerId, actorUid);
     const snap = await this.connectionRef(connectionId).get();
     if (!snap.exists) {
-      throw new HttpsError("not-found", "Connection not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that payment account. It may have been removed.");
     }
     const connection = requireDoc<Connection>(snap,
       "OrganizerPaymentConnectionDocument");
     if (connection.organizerId !== organizerId) {
-      throw new HttpsError("not-found", "Connection not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that payment account. It may have been removed.");
     }
     return connection;
   }

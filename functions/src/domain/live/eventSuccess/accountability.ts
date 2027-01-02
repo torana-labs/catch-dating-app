@@ -127,7 +127,8 @@ export async function setEventSuccessAccountabilityResolutionHandler(
   await db.runTransaction(async (transaction) => {
     const attendeeSnap = await transaction.get(attendeeRef);
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Event attendee not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(
       attendeeSnap,
@@ -167,7 +168,8 @@ async function requireEventManager(
 ): Promise<EventDocument> {
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();

@@ -89,5 +89,6 @@ export const getEventAssistanceParticipantContext = callable({
   handler: (request) => getEventAssistanceParticipantContextHandler(request),
 });
 function unavailable(): HttpsError {
-  return new HttpsError("not-found", "Event identity unavailable.");
+  return new HttpsError("not-found",
+    "We couldn't find that. It may have been removed.");
 }

@@ -60,7 +60,8 @@ export async function setProgramTravelReadinessHandler(
     const leg = legSnap.data() as ProgramTravelLegDocument | undefined;
     if (!leg || leg.programId !== data.programId ||
         leg.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "Leg not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that journey. It may have been removed.");
     }
     // Re-check duty scope inside the transaction against the stored leg.
     if (access.role !== "manager" &&

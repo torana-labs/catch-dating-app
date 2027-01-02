@@ -210,7 +210,8 @@ export function organizerManager<P>(select: (data: P) => string,
       const snap = await firestore().collection("organizers")
         .doc(organizerId).get();
       if (!snap.exists) {
-        throw new HttpsError("not-found", "Organizer not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that organizer. It may have been removed.");
       }
       const organizer = requireDoc<OrganizerDocument>(snap,
         "OrganizerDocument");

@@ -157,7 +157,8 @@ export async function upsertProgramGuestGroupHandler(
     if (snap.exists &&
         (existing!.programId !== data.programId ||
          existing!.organizerId !== access.program.organizerId)) {
-      throw new HttpsError("not-found", "Group not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that group. It may have been removed.");
     }
     if (!snap.exists && data.expectedRevision !== undefined) {
       throw new HttpsError(
@@ -273,7 +274,8 @@ export async function deleteProgramGuestGroupHandler(
     const existing = snap.data() as ProgramGuestGroupDocument | undefined;
     if (!existing || existing.programId !== data.programId ||
         existing.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "Group not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that group. It may have been removed.");
     }
     assertRevision(existing.revision, data.expectedRevision);
     deletedRevision = existing.revision;

@@ -184,7 +184,8 @@ export async function issueProgramHouseholdRsvpLinkHandler(
   if (!householdSnap.exists ||
       (householdSnap.data() as ProgramHouseholdDocument).programId !==
         data.programId) {
-    throw new HttpsError("not-found", "Household not found in this program.");
+    throw new HttpsError("not-found",
+      "We couldn't find that household. It may have been removed.");
   }
   const expiresAtMillis = data.expiresAtMillis ??
     staffTimestampMillis(access.program.endsAt);
@@ -213,7 +214,8 @@ async function loadHouseholdBundle(
   const programSnap = await read(
     db.collection("organizerPrograms").doc(programId));
   if (!programSnap.exists) {
-    throw new HttpsError("not-found", "Program not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that program. It may have been removed.");
   }
   const program = programSnap.data() as OrganizerProgramDocument;
   // A family's link closes with the program, as every other link does.
@@ -226,7 +228,8 @@ async function loadHouseholdBundle(
   if (!householdSnap.exists ||
       (householdSnap.data() as ProgramHouseholdDocument).programId !==
         programId) {
-    throw new HttpsError("not-found", "Household not found in this program.");
+    throw new HttpsError("not-found",
+      "We couldn't find that household. It may have been removed.");
   }
   const household = householdSnap.data() as ProgramHouseholdDocument;
   const memberIds = household.memberGuestIds;
@@ -452,7 +455,7 @@ export async function submitProgramHouseholdRsvpHandler(
       const guest = guests.get(response.guestId);
       if (!guest) {
         throw new HttpsError("not-found",
-          "Guest not found in this household.");
+          "We couldn't find that guest. They may have been removed.");
       }
       const memberRows = rowsByGuest.get(response.guestId) ?? [];
       const fn = functions.get(response.functionId);
@@ -533,7 +536,7 @@ export async function submitProgramHouseholdRsvpHandler(
       }
       if (!guests.has(guestId)) {
         throw new HttpsError("not-found",
-          "Guest not found in this household.");
+          "We couldn't find that guest. They may have been removed.");
       }
       foodNeeds.set(guestId, needs);
     }
@@ -554,7 +557,7 @@ export async function submitProgramHouseholdRsvpHandler(
         }
         if (!guests.has(block.guestId)) {
           throw new HttpsError("not-found",
-            "Guest not found in this household.");
+            "We couldn't find that guest. They may have been removed.");
         }
         const reason = rsvpTravelBlockRejection(block);
         if (reason === "missingDestination") {

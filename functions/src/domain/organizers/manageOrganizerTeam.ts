@@ -95,7 +95,8 @@ export async function addOrganizerManagerHandler(
     ]);
     assertOwner(organizerSnap, callerDeletedSnap, callerUid);
     if (!targetUserSnap.exists && !targetHostProfileSnap.exists) {
-      throw new HttpsError("not-found", "Manager profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
     if (targetDeletedSnap.exists) {
       throw new HttpsError(
@@ -308,7 +309,8 @@ export async function transferOrganizerOwnershipHandler(
     assertOwner(organizerSnap, callerDeletedSnap, callerUid);
     if (callerUid === data.uid) return;
     if (!targetUserSnap.exists && !targetHostProfileSnap.exists) {
-      throw new HttpsError("not-found", "Manager profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
     if (targetDeletedSnap.exists) {
       throw new HttpsError(
@@ -398,7 +400,8 @@ function assertOwner(
     );
   }
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = requireDoc<OrganizerDocument>(
     organizerSnap,

@@ -107,7 +107,8 @@ export async function requestOrganizerClaimHandler(
       );
     }
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer listing not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const organizer = requireDoc<OrganizerDocument>(
       organizerSnap,
@@ -215,7 +216,8 @@ export async function adminDecideOrganizerClaimHandler(
       .doc(data.requestId);
     const requestSnap = await tx.get(requestRef);
     if (!requestSnap.exists) {
-      throw new HttpsError("not-found", "Organizer claim request not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that request. It may have been removed.");
     }
     const claimRequest = requireDoc<OrganizerClaimRequestDocument>(
       requestSnap,
@@ -301,7 +303,8 @@ export async function adminDecideOrganizerClaimHandler(
     }
 
     if (!organizer) {
-      throw new HttpsError("not-found", "Organizer listing not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     // Ownership has one writer: verified claims approve through it too.
     const stageApproval = await prepareOrganizerClaimApproval(tx, db, {

@@ -697,7 +697,8 @@ export async function cancelOrganizerCampaignHandler(
     const snap = await tx.get(ref);
     const campaign = snap.data() as OrganizerCampaignDocument | undefined;
     if (!campaign || campaign.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Campaign not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that campaign. It may have been removed.");
     }
     assertExpectedRevision(campaign, data.expectedRevision ?? null);
     if (
@@ -790,7 +791,8 @@ async function campaignContext(
     .get();
   const campaign = campaignSnap.data() as OrganizerCampaignDocument | undefined;
   if (!campaign || campaign.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Campaign not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that campaign. It may have been removed.");
   }
   const [
     connectionSnap,

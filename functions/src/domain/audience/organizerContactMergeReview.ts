@@ -382,7 +382,8 @@ async function assertActiveContacts(
     if (!contact || contact.organizerId !== organizerId ||
         contact.deletedAt !== null || contact.hiddenAt != null ||
         contact.identityState === "merged") {
-      throw new HttpsError("not-found", "Audience contact not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
   }
 }

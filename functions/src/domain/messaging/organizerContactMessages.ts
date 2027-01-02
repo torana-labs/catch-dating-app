@@ -125,7 +125,7 @@ async function resolvePerson(
       contact = await read(contactId);
     }
     if (!contact) {
-      throw new HttpsError("not-found", "This person was not found.");
+      throw new HttpsError("not-found", "We couldn't find that person. They may have been removed.");
     }
     return {contactId, uid: contact.linkedUid ?? null};
   }

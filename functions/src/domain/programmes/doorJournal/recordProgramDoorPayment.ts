@@ -66,7 +66,7 @@ export function programDoorPaymentSpec(
         const fn = programFunctionOf(functionSnap.data());
         if (fn?.programId !== data.programId) {
           throw new HttpsError("not-found",
-            "Function not found in this program.");
+            "We couldn't find that function. It may have been removed.");
         }
         const row = rowSnap.data() as
           ProgramFunctionGuestDocument | undefined;

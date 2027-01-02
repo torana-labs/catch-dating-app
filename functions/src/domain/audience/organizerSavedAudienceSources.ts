@@ -87,14 +87,16 @@ export async function assertSavedAudienceSources(
         db.collection("organizerApplicationForms").doc(predicate.formId).get(),
       ]);
       if (!snapshots.some((s) => s.data()?.organizerId === organizerId)) {
-        throw new HttpsError("not-found", "Application form is unavailable.");
+        throw new HttpsError("not-found",
+          "We couldn't find that form. It may have been removed.");
       }
     } else if (predicate.kind === "attendedEvent") {
       const event = (await db.collection("events").doc(predicate.eventId)
         .get()).data() as EventDocument | undefined;
       if (!event || isProgramEvent(event) ||
           event.organizerId !== organizerId) {
-        throw new HttpsError("not-found", "Audience event is unavailable.");
+        throw new HttpsError("not-found",
+          "We couldn't find that event. It may have been removed.");
       }
     }
   }

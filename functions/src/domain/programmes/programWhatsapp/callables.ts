@@ -86,7 +86,8 @@ export async function markProgramWhatsappThreadReadHandler(
     requireInboxAccess(access);
     const live = readThread(await tx.get(ref), data.programId);
     if (!live || live.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "WhatsApp thread not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     if (live.unreadCount === 0 || access.program.status === "archived") {
       return live;

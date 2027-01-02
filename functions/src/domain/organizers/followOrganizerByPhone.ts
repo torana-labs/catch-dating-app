@@ -89,7 +89,8 @@ export async function followOrganizerByPhoneHandler(
         readContactPermissionState(db, tx, {uid, sender}),
       ]);
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     if (deletedSnap.exists) {
       throw new HttpsError("failed-precondition",

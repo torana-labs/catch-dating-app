@@ -63,7 +63,8 @@ async function guestMembership(deps: ProgramDataDeps, programId: string,
       ScopedMembershipGuest | undefined;
     if (!guest || guest.programId !== programId ||
         guest.organizerId !== access.program.organizerId) {
-      throw new HttpsError("not-found", "Guest not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that guest. They may have been removed.");
     }
     if (!Number.isSafeInteger(guest.revision) || guest.revision < 1 ||
         typeof guest.displayName !== "string") {

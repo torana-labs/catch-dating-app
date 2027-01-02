@@ -40,7 +40,8 @@ export async function resolveStaticAudienceSelection(
       for (const snap of snapshots) {
         const contact = snap.data() as OrganizerContactDocument | undefined;
         if (contact && contact.organizerId !== organizerId) {
-          throw new HttpsError("not-found", "Selected person is unavailable.");
+          throw new HttpsError("not-found",
+            "We couldn't find that person. They may have been removed.");
         }
         if (contact) records.set(snap.id, contact);
         if (contact?.mergedIntoContactId) {

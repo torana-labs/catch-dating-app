@@ -76,7 +76,8 @@ export function preparePracticeRequiredDataRequest(
     throw closed();
   }
   if (command.attendeeId !== actor.actorId) {
-    throw new HttpsError("not-found", "Practice guest not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that guest. They may have been removed.");
   }
   const state = practiceRequiredDataState(actor);
   const review = practiceRequiredDataReview(session, actor);

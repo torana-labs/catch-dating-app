@@ -165,7 +165,8 @@ export async function applyProgramFunctionInvitationsHandler(
     const functionSnap = await tx.get(functionRef);
     const fn = programFunctionOf(functionSnap.data());
     if (fn?.programId !== data.programId) {
-      throw new HttpsError("not-found", "Function not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that function. It may have been removed.");
     }
     assertRevision(fn.revision, data.expectedRevision);
     if (fn.status === "cancelled") {
@@ -335,12 +336,14 @@ export async function recordProgramFunctionRsvpHandler(
       ]);
     const fn = programFunctionOf(functionSnap.data());
     if (fn?.programId !== data.programId) {
-      throw new HttpsError("not-found", "Function not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that function. It may have been removed.");
     }
     if (!guestSnap.exists ||
         (guestSnap.data() as ProgramGuestDocument).programId !==
           data.programId) {
-      throw new HttpsError("not-found", "Guest not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that guest. They may have been removed.");
     }
     const guest = requireDoc<ProgramGuestDocument>(
       guestSnap, "ProgramGuestDocument");

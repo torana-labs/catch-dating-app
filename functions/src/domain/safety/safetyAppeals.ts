@@ -137,7 +137,8 @@ async function adminDecideSafetyAppealWork(
   const ref = db.collection(ACCOUNT_SAFETY_ACTIONS).doc(payload.actionId);
   const snap = await ref.get();
   const action = snap.data() as ActionDoc | undefined;
-  if (!action) throw new HttpsError("not-found", "Account action not found.");
+  if (!action) throw new HttpsError("not-found",
+    "We couldn't find that decision. It may have been removed.");
   if (action.appeal?.status !== "open") {
     throw new HttpsError("failed-precondition", "No appeal is waiting.");
   }

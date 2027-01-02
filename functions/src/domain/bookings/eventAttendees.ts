@@ -327,7 +327,8 @@ export async function importEventAttendeesForHost(
   return db.runTransaction(async (tx) => {
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
@@ -591,7 +592,8 @@ export async function markEventAttendeeAttendanceHandler(
     moved = null;
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
@@ -611,7 +613,8 @@ export async function markEventAttendeeAttendanceHandler(
     });
     const attendeeSnap = await tx.get(attendeeRef);
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Attendee not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(
       attendeeSnap,
@@ -714,7 +717,8 @@ export async function setEventAttendeeAttendanceHandler(
       tx.get(receiptRef),
     ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
@@ -760,7 +764,8 @@ export async function setEventAttendeeAttendanceHandler(
     }
     const attendeeSnap = await tx.get(attendeeRef);
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Attendee not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(
       attendeeSnap,
@@ -888,7 +893,8 @@ export async function registerPublicEventHandler(
   return db.runTransaction(async (tx) => {
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const candidate = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (!isEventPubliclyAccessible(candidate)) {

@@ -92,7 +92,8 @@ export const supportReplyOperationId = (
 function refusal(error: SupportReplyRefused): HttpsError {
   switch (error.reason) {
   case "notFound":
-    return new HttpsError("not-found", "Conversation not found.");
+    return new HttpsError("not-found",
+      "We couldn't find that conversation. It may have been removed.");
   case "notWhatsapp":
     return new HttpsError("failed-precondition",
       `Only WhatsApp conversations can be answered from ${BRAND.name}'s ` +
@@ -177,7 +178,8 @@ export async function sendSupportConversationReply(
     const saved = await db.collection(SUPPORT_SAVED_REPLIES)
       .doc(data.savedReplyId).get();
     if (!saved.exists) {
-      throw new HttpsError("not-found", "Saved reply not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that saved reply. It may have been removed.");
     }
   }
   const messageId = supportReplyOperationId(config, data.conversationId,

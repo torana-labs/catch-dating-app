@@ -91,7 +91,7 @@ test("organizer overrides are sparse and need a known organizer",
       expectedRevision: 0, reason: "Pilot rate",
       terms: {commission: {rateBasisPoints: 250}}};
     await assert.rejects(manage(request(override), deps),
-      /Organizer not found/);
+      /find that organizer/);
     store.records.set("organizers/org", {});
     const saved = await manage(request(override), deps);
     assert.equal(saved.termsId, organizerCommercialTermsId("org"));

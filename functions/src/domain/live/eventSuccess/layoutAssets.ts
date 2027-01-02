@@ -284,7 +284,8 @@ async function applySpatialActionTransaction(params: {
       (doc) => doc.data().uid === params.payload.uid
     );
     if (!assignmentDoc) {
-      throw new HttpsError("not-found", "Attendee assignment not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that. It may have been removed.");
     }
 
     let planFields: Pick<

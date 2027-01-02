@@ -138,7 +138,8 @@ export async function configureEventOfferPreferences(params:
         event.organizerId !== command.organizerId ||
         event.organizerId !== undefined &&
         event.organizerId !== command.organizerId) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (!validateEventDocument(event)) {
       throw new HttpsError("failed-precondition",

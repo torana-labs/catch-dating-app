@@ -119,7 +119,8 @@ export async function upsertProgramStayHandler(
     if ((data.stayId && !existing) ||
         (existing && (existing.programId !== data.programId ||
           existing.organizerId !== access.program.organizerId))) {
-      throw new HttpsError("not-found", "Stay not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that guest's stay. It may have been removed.");
     }
     if (existing && data.expectedRevision === undefined) {
       throw new HttpsError("failed-precondition",
@@ -338,7 +339,7 @@ export async function upsertProgramRoomBlockHandler(
         (existing && (existing.programId !== data.programId ||
           existing.organizerId !== access.program.organizerId))) {
       throw new HttpsError("not-found",
-        "Room block not found in this program.");
+        "We couldn't find that group of rooms. It may have been removed.");
     }
     if (existing && data.expectedRevision === undefined) {
       throw new HttpsError("failed-precondition",

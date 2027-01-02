@@ -227,7 +227,8 @@ export async function reconcileProgramVendorBillHandler(
     vendor!.programIds as unknown[] : [];
   if (!vendor || vendor.organizerId !== organizerId ||
       !programIds.includes(data.programId)) {
-    throw new HttpsError("not-found", "Vendor not found in this programme.");
+    throw new HttpsError("not-found",
+      "We couldn't find that vendor. It may have been removed.");
   }
   const vendorName = String(vendor.name ?? "");
   const ref = db.collection(PROGRAM_VENDOR_BILLS_COLLECTION)

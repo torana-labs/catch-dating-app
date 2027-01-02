@@ -619,7 +619,8 @@ export async function checkInEventRuntimeHandler(
         tx.get(redemptionRef),
       ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireRuntimeVenueEvent(
       requireDoc<EventDocument>(eventSnap, "EventDocument"));
@@ -724,7 +725,8 @@ export async function approveEventRuntimeClaimHandler(
   return db.runTransaction(async (tx) => {
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireRuntimeVenueEvent(
       requireDoc<EventDocument>(eventSnap, "EventDocument"));
@@ -750,7 +752,8 @@ export async function approveEventRuntimeClaimHandler(
       payload.uid
     );
     if (!claimSnap.exists) {
-      throw new HttpsError("not-found", "Runtime claim not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that. It may have been removed.");
     }
     const claim = requireDoc<EventRuntimeClaimRequestDocument>(
       claimSnap,
@@ -790,7 +793,8 @@ export async function approveEventRuntimeClaimHandler(
     const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
     const attendeeSnap = await tx.get(attendeeRef);
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Attendee not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(
       attendeeSnap,
@@ -848,7 +852,8 @@ export async function resolveRuntimeEvent(
     .limit(2)
     .get();
   if (snapshot.empty) {
-    throw new HttpsError("not-found", "Event runtime not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   if (snapshot.size !== 1) {
     throw new HttpsError("internal", "Event runtime identity is not unique.");
@@ -861,7 +866,8 @@ export async function resolveRuntimeEvent(
     event.runtimeAccess?.enabled !== true ||
     event.runtimeAccess.publicRuntimeId !== publicRuntimeId
   ) {
-    throw new HttpsError("not-found", "Event runtime not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   return {eventId: eventSnap.id, event};
 }

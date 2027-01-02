@@ -111,7 +111,8 @@ export async function loadProgramBundle(params: {
   const programSnap = params.transaction ?
     await params.transaction.get(programRef) : await programRef.get();
   if (!programSnap.exists) {
-    throw new HttpsError("not-found", "Program not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that program. It may have been removed.");
   }
   const program = requireDoc<OrganizerProgramDocument>(
     programSnap, "OrganizerProgramDocument");

@@ -536,7 +536,8 @@ export async function controlEventRehearsalHandler(
       const target = actorSnaps.docs.find((doc) =>
         doc.data().actorId === command.attendeeId);
       if (!target) {
-        throw new HttpsError("not-found", "Practice guest not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that guest. They may have been removed.");
       }
       const actor = requireDoc<EventRehearsalActorDocument>(target,
         "EventRehearsalActorDocument");
@@ -639,7 +640,7 @@ export async function controlEventRehearsalHandler(
         doc.data().actorId === command.actorId);
       if (!target) {
         throw new HttpsError("not-found",
-          "Practice guest not found.");
+          "We couldn't find that guest. They may have been removed.");
       }
       const actor = requireDoc<EventRehearsalActorDocument>(target,
         "EventRehearsalActorDocument");
@@ -1136,7 +1137,8 @@ export async function submitEventRehearsalGuestActionHandler(
       );
     }
     if (!actorSnap.exists) {
-      throw new HttpsError("not-found", "Practice guest not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that guest. They may have been removed.");
     }
     const actor = requireDoc<EventRehearsalActorDocument>(
       actorSnap,
@@ -1197,7 +1199,8 @@ export async function submitEventRehearsalGuestActionHandler(
     actorId = existingAction.actorId;
   }
   if (!actorId) {
-    throw new HttpsError("not-found", "Practice guest not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that guest. They may have been removed.");
   }
   const actorSnap = await db.collection(actors)
     .doc(actorDocumentId(resolved.id, actorId)).get();
@@ -1456,7 +1459,8 @@ async function sourceSetup(
 ): Promise<{setup: RehearsalSetup; organizerId: string; revision: string}> {
   const snap = await db.collection("events").doc(eventId).get();
   if (!snap.exists || isProgramEvent(snap.data())) {
-    throw new HttpsError("not-found", "Source event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(snap, "EventDocument");
   const eventOrganizerId = event.organizerId;
@@ -1625,7 +1629,8 @@ function requireSession(
   snap: FirebaseFirestore.DocumentSnapshot
 ): EventRehearsalDocument {
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Dress rehearsal not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that dress rehearsal. It may have been removed.");
   }
   return requireDoc<EventRehearsalDocument>(snap, "EventRehearsalDocument");
 }
@@ -1913,11 +1918,13 @@ async function resolvePublicSession(
   const snaps = await db.collection(sessions)
     .where("publicRehearsalId", "==", publicRehearsalId).limit(1).get();
   if (snaps.empty) {
-    throw new HttpsError("not-found", "Dress rehearsal link not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that dress rehearsal. It may have been removed.");
   }
   const snap = snaps.docs[0];
   if (!snap) {
-    throw new HttpsError("not-found", "Dress rehearsal link not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that dress rehearsal. It may have been removed.");
   }
   const session = requireSession(snap);
   if (session.expiresAt.toMillis() <= Date.now()) {

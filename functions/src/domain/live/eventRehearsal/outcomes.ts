@@ -70,7 +70,8 @@ export function preparePracticeOutcome(
   }
   const unitIds = currentUnitIds(actors);
   if (!unitIds.includes(command.unitId)) {
-    throw new HttpsError("not-found", "Practice unit not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that practice group. It may have been removed.");
   }
   validateOutcome(unitOutcome, command.outcome, unitIds.length);
 

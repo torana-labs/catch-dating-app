@@ -146,7 +146,8 @@ export async function submitProgramGuestIdHandler(
     const household = householdSnap.data() as Record<string, unknown> |
       undefined;
     const guest = guestSnap.data() as Record<string, unknown> | undefined;
-    if (!program) throw new HttpsError("not-found", "Programme not found.");
+    if (!program) throw new HttpsError("not-found",
+      "We couldn't find that program. It may have been removed.");
     requireProgramMutable(program as {status: "active"});
     const members = Array.isArray(household?.memberGuestIds) ?
       household!.memberGuestIds as unknown[] : [];
@@ -286,7 +287,8 @@ export async function decideProgramGuestIdHandler(
     const current = (await tx.get(ref)).data() as ProgramGuestIdDocument |
       undefined;
     if (!current || current.programId !== data.programId) {
-      throw new HttpsError("not-found", "No ID was sent for this guest.");
+      throw new HttpsError("not-found",
+        "This guest hasn't sent their identification yet.");
     }
     if (current.lastRequestId === data.requestId) {
       if (current.lastRequestHash !== requestHash) {

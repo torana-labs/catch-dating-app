@@ -136,7 +136,8 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   // Read only: the send is recorded in the Support thread and the audit log.
   const intent = (await db.collection("salesInboundIntents")
     .doc(data.intentId).get()).data();
-  if (!intent) throw new HttpsError("not-found", "Lead not found.");
+  if (!intent) throw new HttpsError("not-found",
+    "We couldn't find that request. It may have been removed.");
   const phone = typeof intent.phone === "string" &&
     /^\+[1-9][0-9]{6,14}$/u.test(intent.phone) ? intent.phone : null;
   const hostLead = intent.source === "meta_lead_ad" ||

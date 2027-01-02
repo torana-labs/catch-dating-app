@@ -94,7 +94,8 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
     db.collection("eventSuccessPlans").doc(eventId).get(),
   ]);
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   if (!planSnap.exists) {
     throw new HttpsError("failed-precondition",

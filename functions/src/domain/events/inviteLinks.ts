@@ -159,7 +159,8 @@ export async function createEventInviteLinkHandler(
       } | undefined;
       if (!contact || contact.organizerId !== organizerId ||
           contact.deletedAt != null || contact.identityState === "merged") {
-        throw new HttpsError("not-found", "Audience contact not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that person. They may have been removed.");
       }
     } else if (intendedRecipientContactId) {
       throw new HttpsError(
@@ -223,7 +224,8 @@ export async function authorizeInviteLinkManager(
 ): Promise<{event: EventDocument; organizerId: string}> {
   const eventSnap = await tx.get(eventRef);
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
@@ -442,12 +444,14 @@ export async function getEventInviteLinkTokenHandler(
       tx.get(secretRef),
     ]);
     if (!linkSnap.exists || !eventSnap.exists) {
-      throw new HttpsError("not-found", "Invite link not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     const link = linkSnap.data() as EventInviteLinkDocument;
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (link.eventId !== payload.eventId) {
-      throw new HttpsError("not-found", "Invite link not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
@@ -506,7 +510,8 @@ export async function disableEventInviteLinkHandler(
         .doc(payload.inviteLinkId)),
     ]);
     if (!linkSnap.exists) {
-      throw new HttpsError("not-found", "Invite link not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     const link = linkSnap.data() as Partial<EventInviteLinkDocument>;
     if (link.eventId !== payload.eventId) {
@@ -519,7 +524,8 @@ export async function disableEventInviteLinkHandler(
       payload.eventId
     ));
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
@@ -668,7 +674,8 @@ export async function resolveEventInviteLandingHandler(
   const token = await ownInviteToken(db, payload.inviteToken);
   const resolved = await resolveVersionedInviteToken({db, token});
   if (!resolved) {
-    throw new HttpsError("not-found", "Invitation not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that invitation. It may have been removed.");
   }
   const linkRef = db.collection("eventInviteLinks").doc(resolved.inviteLinkId);
   const eventRef = db.collection("events").doc(resolved.link.eventId!);
@@ -771,7 +778,8 @@ export async function recordEventShareIntentHandler(
         .doc(payload.inviteLinkId)),
     ]);
     if (!linkSnap.exists) {
-      throw new HttpsError("not-found", "Invite link not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     const link = linkSnap.data() as EventInviteLinkDocument;
     if (link.eventId !== payload.eventId || link.disabledAt != null) {

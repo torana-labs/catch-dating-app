@@ -183,7 +183,8 @@ export async function issueProgramWebLinkHandler(
       undefined;
     if (!trip || trip.programId !== data.programId ||
         trip.organizerId !== organizerId || trip.status === "voided") {
-      throw new HttpsError("not-found", "Trip not found in this programme.");
+      throw new HttpsError("not-found",
+        "We couldn't find that trip. It may have been removed.");
     }
     expiresAtMillis = now + DRIVER_LINK_MILLIS;
   } else if (data.kind === "hotelHandover" || data.kind === "hamperPorter") {
@@ -196,7 +197,8 @@ export async function issueProgramWebLinkHandler(
       undefined;
     if (!hotel || hotel.programId !== data.programId ||
         hotel.organizerId !== organizerId) {
-      throw new HttpsError("not-found", "Hotel not found in this programme.");
+      throw new HttpsError("not-found",
+        "We couldn't find that hotel. It may have been removed.");
     }
     const programEnd = staffTimestampMillis(access.program.endsAt) + DAY;
     expiresAtMillis = data.kind === "hamperPorter" ?
@@ -227,7 +229,7 @@ export async function issueProgramWebLinkHandler(
     if (!vendor || vendor.organizerId !== organizerId ||
         !programIds.includes(data.programId)) {
       throw new HttpsError("not-found",
-        "Vendor not found in this programme.");
+        "We couldn't find that vendor. It may have been removed.");
     }
     const programEnd = staffTimestampMillis(access.program.endsAt) + DAY;
     expiresAtMillis = Math.min(Math.max(programEnd, now + DAY),

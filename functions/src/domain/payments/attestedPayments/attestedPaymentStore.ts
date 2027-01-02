@@ -80,7 +80,8 @@ export function resolveAttestedPaymentDecision(
   stored: AttestedPayment | null, organizerId: string,
   decision: AttestedDecisionInput, now: Timestamp): AttestedPayment {
   if (stored === null || stored.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Payment record not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment. It may have been removed.");
   }
   return decideAttestedPayment(stored, decision, now);
 }

@@ -184,7 +184,8 @@ function assertCanUpdateOrganizer(
     );
   }
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = requireDoc<OrganizerDocument>(
     organizerSnap,

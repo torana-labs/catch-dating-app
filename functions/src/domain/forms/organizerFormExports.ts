@@ -132,7 +132,8 @@ export async function requestOrganizerFormExportHandler(
     const form = formSnap.exists ? requireDoc<OrganizerFormDocument>(
       formSnap, "OrganizerFormDocument") : null;
     if (!form || form.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Form not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that form. It may have been removed.");
     }
     if (data.versionId && !typedQuery) {
       const versionSnap = await tx.get(db.collection("organizerFormVersions")
@@ -140,7 +141,8 @@ export async function requestOrganizerFormExportHandler(
       const version = versionSnap.data();
       if (!version || version.organizerId !== data.organizerId ||
           version.formId !== data.formId) {
-        throw new HttpsError("not-found", "Form version not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that version of the form. It may have been removed.");
       }
     }
     // Persist a typed command before resolving mutable query metadata. The

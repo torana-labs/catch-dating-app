@@ -89,7 +89,7 @@ export async function resolvePracticeHelp(db: Firestore, tx: Transaction,
   const [snap, open] = await Promise.all([tx.get(ref), tx.get(query)]);
   if (!snap.exists) {
     throw new HttpsError("not-found",
-      "Practice help request not found.");
+      "We couldn't find that request. It may have been removed.");
   }
   const value = readPracticeCase(snap.data(), snap.id, session, actor);
   if (hash([value, actor.displayName]) !== expectedSourceHash) {

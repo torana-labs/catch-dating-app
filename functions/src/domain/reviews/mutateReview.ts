@@ -361,7 +361,8 @@ export async function setReviewResponseHandler(
   await db.runTransaction(async (tx) => {
     const reviewSnap = await tx.get(reviewRef);
     if (!reviewSnap.exists) {
-      throw new HttpsError("not-found", "Review not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that review. It may have been removed.");
     }
     const review = requireDoc<ReviewDocument>(
       reviewSnap,
@@ -462,10 +463,12 @@ function assertCanWriteReview(
     );
   }
   if (!userSnap.exists) {
-    throw new HttpsError("not-found", "User profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
 
   const event = requireDoc<EventDocument>(
@@ -513,7 +516,8 @@ function assertCanReceivePublicReview(
   submittedFromPath: string | null
 ) {
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = requireDoc<OrganizerDocument>(
     organizerSnap,
@@ -562,7 +566,8 @@ function assertOwnsReview(
   reviewerUserId: string
 ) {
   if (!reviewSnap.exists) {
-    throw new HttpsError("not-found", "Review not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that review. It may have been removed.");
   }
   const review = requireDoc<ReviewDocument>(
     reviewSnap,
@@ -589,10 +594,12 @@ function assertCanRespondToReview(
     );
   }
   if (!userSnap.exists) {
-    throw new HttpsError("not-found", "User profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const canRespond = organizerCan(
     requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"),

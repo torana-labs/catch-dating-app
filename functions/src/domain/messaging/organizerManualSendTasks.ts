@@ -362,7 +362,8 @@ export async function replanOrganizerManualSendTasksHandler(
   const tasks = taskSnapshots.map((snapshot) => {
     const task = snapshot.data() as OrganizerManualSendTaskDocument | undefined;
     if (!task || task.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Manual send task not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that message. It may have been removed.");
     }
     return task;
   });
@@ -626,7 +627,8 @@ function activeOrganizerContact(
     contact.hiddenAt != null ||
     contact.identityState === "merged"
   ) {
-    throw new HttpsError("not-found", "Customer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
   return contact;
 }
@@ -638,7 +640,8 @@ function activeManualTask(
   now: FirebaseFirestore.Timestamp,
 ): OrganizerManualSendTaskDocument {
   if (!task || task.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Manual send task not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that message. It may have been removed.");
   }
   if (task.revision !== expectedRevision) {
     throw new HttpsError(

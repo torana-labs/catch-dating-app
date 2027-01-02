@@ -16,7 +16,10 @@ const readerRule = path.resolve(functionsRoot,
 /** Codes that mean the request was understood and turned down. The others are
  * for requests an app should never send, or for something breaking. */
 const REFUSALS = new Set(["failed-precondition", "already-exists",
-  "resource-exhausted", "aborted"]);
+  "resource-exhausted", "aborted", "not-found"]);
+
+/** "Event not found." names a record and leaves the person where they were. */
+const ONLY_A_NAME = /\bnot found\b/iu;
 
 /** Read only by our own staff, who also see the error's code. */
 const STAFF_ONLY = ["src/domain/sales/", "src/domain/supply/",
@@ -69,7 +72,10 @@ function refusals(file, text) {
         REFUSALS.has(messageText(node.arguments[0]))) {
       const message = messageText(node.arguments[1]);
       const {line} = source.getLineAndCharacterOfPosition(node.getStart());
-      if (message !== null) found.push({file, line: line + 1, message});
+      if (message !== null) {
+        found.push({file, line: line + 1, message,
+          code: messageText(node.arguments[0])});
+      }
     }
     ts.forEachChild(node, visit);
   })(source);
@@ -104,6 +110,19 @@ test("every refusal people can meet is a sentence written for them", () => {
   const messages = new Set(all.map(({message}) => message));
   assert.deepEqual([...NOT_SHOWN.keys()].filter((key) => !messages.has(key)),
     [], "These exceptions are no longer needed. Remove them.");
+});
+
+test("what isn't there any more is said in a sentence for the person", () => {
+  const named = sourceFiles(path.join(functionsRoot, "src"))
+    .map((file) => path.relative(functionsRoot, file))
+    .filter((file) => !STAFF_ONLY.some((folder) => file.startsWith(folder)))
+    .flatMap((file) => refusals(file,
+      fs.readFileSync(path.join(functionsRoot, file), "utf8")))
+    .filter(({code, message}) =>
+      code === "not-found" && ONLY_A_NAME.test(message));
+  assert.deepEqual(named.map(({file, line, message}) =>
+    `${file}:${line} ${message}`), [],
+  "Write for example \"We couldn't find that event. It may have been removed.\"");
 });
 
 test("the check reads joined and filled-in messages", () => {

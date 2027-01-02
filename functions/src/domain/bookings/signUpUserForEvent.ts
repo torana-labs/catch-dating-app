@@ -145,13 +145,15 @@ export async function signUpUserForEvent(
         eventId, userId, paymentId}) : null;
 
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (deletionGuard.exists) {
       throw new HttpsError("failed-precondition", "Account is unavailable.");
     }
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "User profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,

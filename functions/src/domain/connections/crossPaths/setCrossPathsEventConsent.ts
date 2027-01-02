@@ -106,7 +106,8 @@ export async function setCrossPathsEventConsentHandler(
 
     if (data.enabled) {
       if (!userSnap.exists) {
-        throw new HttpsError("not-found", "User profile not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that profile. It may have been removed.");
       }
       const user = requireDoc<UserProfileDocument>(
         userSnap,
@@ -119,7 +120,8 @@ export async function setCrossPathsEventConsentHandler(
         );
       }
       if (!eventSnap.exists) {
-        throw new HttpsError("not-found", "Event not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that event. It may have been removed.");
       }
       const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
       if (

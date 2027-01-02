@@ -189,7 +189,8 @@ export async function updatePrivateEventBasics(params: {
     );
     const event = eventSnap.data() as Record<string, unknown> | undefined;
     if (!event || event.organizerId !== command.organizerId) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (receiptSnap.exists) {
       const receipt = receiptSnap.data() as Record<string, unknown>;
@@ -355,7 +356,8 @@ export function authorizeSetupManager(
       "This account cannot manage events.");
   }
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = requireDoc<OrganizerDocument>(organizerSnap,
     "OrganizerDocument");

@@ -99,10 +99,11 @@ export function firestoreResponseQuerySource(scope: Scope,
         ]);
         if (!versionSnap.exists) {
           throw new HttpsError("not-found",
-            "Published form version not found.");
+            "We couldn't find that version of the form. It may have been removed.");
         }
         if (!formSnap.exists) {
-          throw new HttpsError("not-found", "Form not found.");
+          throw new HttpsError("not-found",
+            "We couldn't find that form. It may have been removed.");
         }
         const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
           "OrganizerFormVersionDocument");
@@ -112,7 +113,7 @@ export function firestoreResponseQuerySource(scope: Scope,
             version.formId !== scope.formId ||
             form.organizerId !== scope.organizerId) {
           throw new HttpsError("not-found",
-            "Published form version not found.");
+            "We couldn't find that version of the form. It may have been removed.");
         }
         const metadata = {formTitle: form.title, version: version.version,
           definition: version.definition};
@@ -213,13 +214,15 @@ async function prepare(scope: Scope, input: unknown) {
   const versionSnap = await scope.db.collection("organizerFormVersions")
     .doc(scope.versionId).get();
   if (!versionSnap.exists) {
-    throw new HttpsError("not-found", "Published form version not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that version of the form. It may have been removed.");
   }
   const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
     "OrganizerFormVersionDocument");
   if (version.organizerId !== scope.organizerId ||
       version.formId !== scope.formId) {
-    throw new HttpsError("not-found", "Published form version not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that version of the form. It may have been removed.");
   }
   const query = compileResponseQuery(input, version.definition);
   if (query.spec.organizerId !== scope.organizerId ||

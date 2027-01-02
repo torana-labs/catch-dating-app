@@ -395,7 +395,8 @@ export async function revokeProgramStaffHandler(
     const grant = snap.data() as ProgramStaffGrantDocument | undefined;
     if (!grant || grant.programId !== data.programId ||
         grant.organizerId !== program.organizerId || grant.uid !== data.uid) {
-      throw new HttpsError("not-found", "Program staff member not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     if (grant.revision !== data.expectedRevision) {
       throw new HttpsError(

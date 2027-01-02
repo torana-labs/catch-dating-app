@@ -110,7 +110,8 @@ export async function updateEventMediaRecovery(params: {
     authorizeSetupManager(organizerSnap, deletedSnap, actorUid);
     const event = eventSnap.data();
     if (!event || event.organizerId !== identity.organizerId) {
-      throw new HttpsError("not-found", "Event is unavailable.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (receiptSnap.exists) {
       const receipt = receiptSnap.data();

@@ -177,7 +177,8 @@ export async function applyPracticeHostCommand(db: Firestore, tx: Transaction,
     const message = history.find((m) =>
       m.record.messageId === command.payload.deliveryId);
     if (!message) {
-      throw new HttpsError("not-found", "Practice message not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that message. It may have been removed.");
     }
     const updated = repairPracticeDelivery(session, actor, message, command,
       authority.organizer, authority.actorUid, authority.operationId);
@@ -212,7 +213,7 @@ export async function applyPracticeHostCommand(db: Firestore, tx: Transaction,
       m.record.messageId === command.messageId);
     if (!message) {
       throw new HttpsError("not-found",
-        "Practice message not found.");
+        "We couldn't find that message. It may have been removed.");
     }
     const context = practiceContext(session, actor);
     const now = session.virtualNow.toMillis();
@@ -242,7 +243,7 @@ export async function applyPracticeGuestReply(db: Firestore, tx: Transaction,
     m.record.messageId === submission.messageId);
   if (!message) {
     throw new HttpsError("not-found",
-      "Practice message not found.");
+      "We couldn't find that message. It may have been removed.");
   }
   const departures = await readPracticeDepartures(db, tx, actor.sessionId,
     session, [message.plan,

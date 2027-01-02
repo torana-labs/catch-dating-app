@@ -95,7 +95,8 @@ async function tagSeriesSource(params: {
     authorizeSetupManager(organizerSnap, deletedSnap, actorUid);
     const event = eventSnap.data();
     if (!event || event.organizerId !== organizerId) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (event.seriesId === seriesId && event.seriesIndex === 0) return;
     if (event.seriesId !== undefined) {

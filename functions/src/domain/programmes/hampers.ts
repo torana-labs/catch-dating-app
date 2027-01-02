@@ -114,7 +114,8 @@ export async function upsertProgramHamperHandler(
       typeof stay.hotelId !== "string" ||
       (porterHotelId !== null && stay.hotelId !== porterHotelId) ||
       !allowedHotel(stay.hotelId)) {
-    throw new HttpsError("not-found", "Room not found at this hotel.");
+    throw new HttpsError("not-found",
+      "We couldn't find that room. It may have been removed.");
   }
   const hotelId = stay.hotelId;
   const roomLabel = (stay.roomLabel as string | null | undefined) ?? null;
@@ -137,7 +138,8 @@ export async function upsertProgramHamperHandler(
     const program = programSnap.data() as Record<string, unknown> |
       undefined;
     if (!program || stay.organizerId !== program.organizerId) {
-      throw new HttpsError("not-found", "Programme not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that program. It may have been removed.");
     }
     requireProgramMutable(program as {status: "active"});
     const current = currentSnap.data() as ProgramHamperDocument | undefined;

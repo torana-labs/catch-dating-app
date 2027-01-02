@@ -315,7 +315,8 @@ async function transition(
   const ref = db.collection(MOMENTS_COLLECTION).doc(params.momentId);
   const snap = await ref.get();
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Moment not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that message. It may have been removed.");
   }
   const current = momentFromDocument(snap.data() as Record<string, unknown>);
   if (current === null) {
@@ -386,7 +387,8 @@ export async function runOrganizerMomentHandler(
   const current = snap.exists ?
     momentFromDocument(snap.data() as Record<string, unknown>) : null;
   if (current === null || !sameScope(current.scope, params.scope)) {
-    throw new HttpsError("not-found", "Moment not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that message. It may have been removed.");
   }
   if (current.status !== "armed") {
     throw new HttpsError(

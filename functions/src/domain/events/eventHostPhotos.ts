@@ -175,7 +175,8 @@ export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   const eventSnap = await db.collection("events").doc(eventId).get();
   const event = eventSnap.data() as EventDocument | undefined;
   if (!event || isProgramEvent(event)) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   const organizerId = event.organizerId;
   if (!organizerId) {
@@ -184,7 +185,8 @@ export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
   const organizer = organizerSnap.data() as OrganizerDocument | undefined;
-  if (!organizer) throw new HttpsError("not-found", "Organizer not found.");
+  if (!organizer) throw new HttpsError("not-found",
+    "We couldn't find that organizer. It may have been removed.");
   return {event, organizer, organizerId,
     isHost: organizerCan(organizer, uid, ["events", "page"])};
 }

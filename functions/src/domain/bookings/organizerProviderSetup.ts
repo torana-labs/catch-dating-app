@@ -511,7 +511,8 @@ export async function disconnectOrganizerProviderHandler(
   if (!connection || connection.organizerId !== data.organizerId ||
       !mapping || mapping.connectionId !== data.connectionId ||
       mapping.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Provider connection not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that connection. It may have been removed.");
   }
   const siblingMappings = await db.collection("externalEventMappings")
     .where("connectionId", "==", data.connectionId).limit(100).get();
@@ -857,7 +858,8 @@ async function requireScopedEvent(
   const snap = await db.collection("events").doc(eventId).get();
   const event = snap.data() as EventDocument | undefined;
   if (!event || (event.organizerId) !== organizerId) {
-    throw new HttpsError("not-found", "Event not found for this organizer.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   if (expectedProvider &&
       (event.eventOrigin?.mode !== "externalCompanion" ||
@@ -997,7 +999,7 @@ function providerHttpsError(error: unknown): HttpsError {
     }
     if (error.code === "notFound") {
       return new HttpsError(
-        "not-found", "Luma did not return the selected event."
+        "not-found", "We couldn't find that event on Luma. It may have been removed."
       );
     }
   }

@@ -254,7 +254,8 @@ export async function beginOrganizerFormResponseHandler(
       }) : null;
       if (!proof || proof.source.organizerId !== resolved.form.organizerId ||
           proof.source.formId !== resolved.formId) {
-        throw new HttpsError("not-found", "Form response unavailable.");
+        throw new HttpsError("not-found",
+          "We couldn't find that answer. It may have been removed.");
       }
       const candidates = organizerFormAnswerSuggestions({
         sourceDefinition: proof.version.definition,
@@ -964,7 +965,8 @@ export async function withdrawOrganizerFormResponseHandler(
       deps.prepareSummaryRedaction(tx, db, data.responseId),
     ]);
     if (!snapshot.exists) {
-      throw new HttpsError("not-found", "Form response not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that answer. It may have been removed.");
     }
     const current = requireDoc<OrganizerFormResponseDocument>(
       snapshot,
@@ -1088,7 +1090,8 @@ async function resolvePublicForm(
     .limit(2)
     .get();
   if (snapshot.size !== 1) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   const formSnap = snapshot.docs[0];
   const form = requireDoc<OrganizerFormDocument>(
@@ -1096,7 +1099,8 @@ async function resolvePublicForm(
     "OrganizerFormDocument"
   );
   if (!form.activeVersionId || form.publishedVersion < 1) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   const [versionSnap, presentation] = await Promise.all([
     db.collection("organizerFormVersions").doc(form.activeVersionId).get(),
@@ -1108,7 +1112,8 @@ async function resolvePublicForm(
   );
   if (version.formId !== formSnap.id ||
       version.organizerId !== form.organizerId) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   const now = deps.timestamp();
   let availability = availabilityFor(form, version, now);
@@ -1251,7 +1256,8 @@ function requireActiveDraft(
   deps: OrganizerFormResponseDeps
 ): OrganizerFormResponseDraftDocument {
   if (!snapshot.exists) {
-    throw new HttpsError("not-found", "Response draft not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that draft. It may have been removed.");
   }
   const draft = requireDoc<OrganizerFormResponseDraftDocument>(
     snapshot,
@@ -1620,13 +1626,15 @@ function requireOwnedPublishedForm(
   snapshot: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerFormDocument {
-  if (!snapshot.exists) throw new HttpsError("not-found", "Form not found.");
+  if (!snapshot.exists) throw new HttpsError("not-found",
+    "We couldn't find that form. It may have been removed.");
   const form = requireDoc<OrganizerFormDocument>(
     snapshot,
     "OrganizerFormDocument"
   );
   if (form.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   if (!form.activeVersionId || form.publishedVersion < 1 ||
       form.status === "archived") {

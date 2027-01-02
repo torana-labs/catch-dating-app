@@ -130,10 +130,12 @@ export async function joinEventWaitlistHandler(
         tx.get(db.collection("eventPrivateAccess").doc(eventId)),
       ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "User profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
     await assertAccountMayBook(tx, db, userId,
       eventSnap.data()?.organizerId ?? null, Date.now());
@@ -321,7 +323,8 @@ export async function leaveEventWaitlistHandler(
       tx.get(offerRef),
     ]);
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     await requireEventSeatLedger({db, tx, eventId});
 

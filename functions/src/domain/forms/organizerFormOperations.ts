@@ -116,25 +116,29 @@ export async function listOrganizerFormResponsesHandler(
       const importedSnap = await db.collection("organizerApplicationForms")
         .doc(data.formId).get();
       if (!importedSnap.exists) {
-        throw new HttpsError("not-found", "Form not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that form. It may have been removed.");
       }
       const imported = requireDoc<OrganizerApplicationFormDocument>(
         importedSnap, "OrganizerApplicationFormDocument");
       if (imported.organizerId !== data.organizerId) {
-        throw new HttpsError("not-found", "Form not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that form. It may have been removed.");
       }
       if (data.versionId) {
         const versionSnap = await db
           .collection("organizerApplicationFormVersions")
           .doc(data.versionId).get();
         if (!versionSnap.exists) {
-          throw new HttpsError("not-found", "Form version not found.");
+          throw new HttpsError("not-found",
+            "We couldn't find that version of the form. It may have been removed.");
         }
         const version = requireDoc<OrganizerApplicationFormVersionDocument>(
           versionSnap, "OrganizerApplicationFormVersionDocument");
         if (version.organizerId !== data.organizerId ||
             version.formId !== data.formId) {
-          throw new HttpsError("not-found", "Form version not found.");
+          throw new HttpsError("not-found",
+            "We couldn't find that version of the form. It may have been removed.");
         }
       }
     } else {
@@ -302,14 +306,16 @@ export async function getOrganizerFormResponseDetailHandler(
   const responseSnap = await db.collection("organizerFormResponses")
     .doc(data.responseId).get();
   if (!responseSnap.exists) {
-    throw new HttpsError("not-found", "Form response not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that answer. It may have been removed.");
   }
   const response = requireDoc<OrganizerFormResponseDocument>(
     responseSnap,
     "OrganizerFormResponseDocument"
   );
   if (response.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Form response not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that answer. It may have been removed.");
   }
   const [formSnap, versionSnap, sourceSnap, conversionKinds] =
     await Promise.all([
@@ -665,13 +671,15 @@ function requireOwnedForm(
   snapshot: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerFormDocument {
-  if (!snapshot.exists) throw new HttpsError("not-found", "Form not found.");
+  if (!snapshot.exists) throw new HttpsError("not-found",
+    "We couldn't find that form. It may have been removed.");
   const form = requireDoc<OrganizerFormDocument>(
     snapshot,
     "OrganizerFormDocument"
   );
   if (form.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   return form;
 }
@@ -682,14 +690,16 @@ function requireOwnedVersion(
   formId: string
 ): OrganizerFormVersionDocument {
   if (!snapshot.exists) {
-    throw new HttpsError("not-found", "Form version not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that version of the form. It may have been removed.");
   }
   const version = requireDoc<OrganizerFormVersionDocument>(
     snapshot,
     "OrganizerFormVersionDocument"
   );
   if (version.organizerId !== organizerId || version.formId !== formId) {
-    throw new HttpsError("not-found", "Form version not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that version of the form. It may have been removed.");
   }
   return version;
 }

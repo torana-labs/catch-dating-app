@@ -22,7 +22,8 @@ export async function requireOrganizerAccess(params: {
   const organizerSnap = params.transaction ?
     await params.transaction.get(ref) : await ref.get();
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer =
     requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument");

@@ -250,7 +250,8 @@ const spec = (deps: ExportEventReportDeps):
     const event = (await db.collection("events").doc(eventId).get()).data();
     if (!event || isProgramEvent(event) ||
         event.organizerId !== organizerId) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const clock = eventClock(event.eventTimezone);
     const {rows, rowCount} = await (report === "guests" ?

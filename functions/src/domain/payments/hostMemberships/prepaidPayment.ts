@@ -88,7 +88,8 @@ function needsReconciliation(): never {
 export function parseMembershipPayment(raw: unknown, paymentId: string):
   MembershipPayment {
   if (raw === undefined || raw === null) {
-    throw new HttpsError("not-found", "Payment not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment. It may have been removed.");
   }
   if (!validateHostMembershipPaymentDocument(raw)) needsReconciliation();
   const p = raw as unknown as MembershipPayment;

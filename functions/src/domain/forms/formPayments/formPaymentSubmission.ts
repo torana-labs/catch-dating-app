@@ -66,7 +66,7 @@ export async function reserveFormPayment(params: {
     }
     if (!draftSnap.exists) {
       throw new HttpsError("not-found",
-        "Response draft not found.");
+        "We couldn't find that draft. It may have been removed.");
     }
     const draft = requireDoc<Draft>(draftSnap,
       "OrganizerFormResponseDraftDocument");

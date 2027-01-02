@@ -94,7 +94,8 @@ export async function prepareOrganizerClaimApproval(
     tx.get(deletedUserRef),
   ]);
   if (!requesterSnap.exists) {
-    throw new HttpsError("not-found", "Requesting user profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
   if (deletedUserSnap.exists) {
     throw new HttpsError(

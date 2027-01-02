@@ -16,7 +16,8 @@ export type EventOrganizerDocument = OrganizerDocument;
  */
 export function eventOrganizerId(event: EventDocument): string {
   if (isProgramEvent(event)) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   if (!event.organizerId) {
     throw new HttpsError("failed-precondition", "Event has no organizer.");
@@ -38,7 +39,8 @@ export function requireEventOrganizer(
   event: EventDocument
 ): EventOrganizerDocument {
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   eventOrganizerId(event);
   return requireDoc<OrganizerDocument>(snap, "OrganizerDocument");

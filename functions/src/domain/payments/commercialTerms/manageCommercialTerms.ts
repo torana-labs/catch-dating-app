@@ -113,7 +113,8 @@ async function manageCommercialTermsWork(
     }
     if (!platformScope && !(await tx.get(
       db.collection("organizers").doc(data.organizerId!))).exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const reason = data.reason!.trim();
     const mutationHash = createHash("sha256").update(JSON.stringify([

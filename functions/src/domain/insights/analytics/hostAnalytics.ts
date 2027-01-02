@@ -829,7 +829,8 @@ async function resolveOrganizers(
   if (payload.eventId) {
     const eventSnap = await db.collection("events").doc(payload.eventId).get();
     if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = eventSnap.data() as EventDocument;
     const eventOwnerId = event.organizerId;
@@ -894,7 +895,8 @@ async function resolveEvents(
   if (payload.eventId) {
     const snap = await db.collection("events").doc(payload.eventId).get();
     if (!snap.exists || isProgramEvent(snap.data())) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = snap.data() as EventDocument;
     if (!organizers.some((organizer) =>
@@ -1027,7 +1029,8 @@ async function getOrganizerRecord(
   const organizerSnap = await db.collection("organizers").doc(
     organizerId).get();
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   return {id: organizerSnap.id,
     data: organizerSnap.data() as OrganizerDocument};

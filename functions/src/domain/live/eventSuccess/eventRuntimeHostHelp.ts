@@ -123,7 +123,8 @@ export async function requestEventRuntimeHostHelpHandler(
     const attendeeSnap = await tx.get(
       db.collection("eventAttendees").doc(attendeeId));
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Guest-list entry not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that person. They may have been removed.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(attendeeSnap,
       "EventAttendeeDocument");

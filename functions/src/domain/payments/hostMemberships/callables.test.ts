@@ -115,7 +115,7 @@ test("members pause, resume and cancel at period end", async () => {
   assert.deepEqual(provider.calls.map((call) => call.method).slice(-3),
     ["pause", "resume", "cancelAtPeriodEnd"]);
   await assert.rejects(manageMyHostMembershipHandler(callable("member-2",
-    {action: "pause", membershipId}), deps), /not found/);
+    {action: "pause", membershipId}), deps), /find that membership/);
 });
 
 test("a host billing pause pauses members and resumes only its own",

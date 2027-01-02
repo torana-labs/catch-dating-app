@@ -221,7 +221,8 @@ async function refresh(deps: HostMembershipCallableDeps, uid: string,
   const checkout = await db.runTransaction((tx) =>
     readCheckout(db, tx, checkoutId));
   if (!checkout || checkout.uid !== uid) {
-    throw new HttpsError("not-found", "Checkout not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment. It may have been removed.");
   }
   if (checkout.paymentId) {
     return refreshPrepaid(deps, checkoutId, checkout, checkout.paymentId);
@@ -233,7 +234,8 @@ async function refresh(deps: HostMembershipCallableDeps, uid: string,
   const program = checkout.payment ? null : await db.runTransaction((tx) =>
     readProgram(db, tx, checkout.organizerId));
   const payment = checkout.payment ?? program?.payment;
-  if (!payment) throw new HttpsError("not-found", "Checkout not found.");
+  if (!payment) throw new HttpsError("not-found",
+    "We couldn't find that payment. It may have been removed.");
   const provider = await providerFor(deps, checkout.organizerId,
     bindingOf(payment));
   const snapshot = await provider.fetchSubscription(

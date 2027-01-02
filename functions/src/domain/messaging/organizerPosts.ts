@@ -164,7 +164,8 @@ export async function createOrganizerPostHandler(
       );
     }
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const organizer = requireDoc<OrganizerDocument>(
       organizerSnap,
@@ -178,7 +179,8 @@ export async function createOrganizerPostHandler(
     }
     if (data.eventId) {
       if (!eventSnap?.exists) {
-        throw new HttpsError("not-found", "Linked event not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that event. It may have been removed.");
       }
       const rawEvent = eventSnap.data();
       if (!rawEvent || !isEventPubliclyAccessible(rawEvent)) {

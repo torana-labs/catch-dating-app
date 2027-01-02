@@ -193,7 +193,7 @@ test("hotel board is empty until an allocation is approved", async () => {
   assert.deepEqual(result, {kind: "hotelBoard",
     hotelLabel: "Harbourview Palace", rows: []});
   await assert.rejects(h.call({action: "hotelBoard", hotelId: "missing"},
-    "manager-1"), /Hotel not found/);
+    "manager-1"), /find that hotel/);
 });
 
 async function approvedManualSetup() {

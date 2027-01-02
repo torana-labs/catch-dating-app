@@ -178,10 +178,12 @@ export async function cancelEventSignUpHandler(
     ]);
 
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "User profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,

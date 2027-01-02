@@ -79,7 +79,8 @@ export async function applyHostRosterIntake(params: {
   const runtime = deps ?? defaultHostRosterIntakeApplyDeps();
   const draft = await runtime.store.get({sessionId: params.sessionId,
     hostUid: params.hostUid}, runtime.authorize);
-  if (!draft) throw new HttpsError("not-found", "Roster intake not found.");
+  if (!draft) throw new HttpsError("not-found",
+    "We couldn't find that guest list. It may have been removed.");
 
   let payload: ImportEventAttendeesCallablePayload;
   let expectedReviewHash: string;
@@ -192,7 +193,8 @@ function managerAuthorizer(db: Firestore): AuthorizeHostRosterSession {
   return async ({tx, hostUid, organizerId, eventId}) => {
     const eventSnap = await tx.get(db.collection("events").doc(eventId));
     if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if ((event.organizerId) !== organizerId ||

@@ -188,7 +188,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
       undefined;
     const thread = readThread(threadSnap, input.programId);
     if (!program || !thread || thread.organizerId !== program.organizerId) {
-      throw new HttpsError("not-found", "WhatsApp thread not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that conversation. It may have been removed.");
     }
     if (program.status !== "active" && program.status !== "draft") {
       throw new HttpsError("failed-precondition",

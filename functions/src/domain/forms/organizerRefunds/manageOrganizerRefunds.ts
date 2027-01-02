@@ -101,7 +101,8 @@ export function organizerRefundsPolicy(
       const snap = await firestore().collection("organizers")
         .doc(data.organizerId).get();
       if (!snap.exists) {
-        throw new HttpsError("not-found", "Organizer not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that organizer. It may have been removed.");
       }
       const organizer = requireDoc<OrganizerDocument>(snap,
         "OrganizerDocument");

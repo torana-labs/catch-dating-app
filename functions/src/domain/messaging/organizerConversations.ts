@@ -173,7 +173,8 @@ async function startOrganizerConversationCore(
       );
     }
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const hostUserIds = organizerManagerUserIds(requireDoc<OrganizerDocument>(
       organizerSnap,
@@ -187,7 +188,8 @@ async function startOrganizerConversationCore(
     }
     if (eventRef) {
       if (!eventSnap?.exists) {
-        throw new HttpsError("not-found", "Event not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that event. It may have been removed.");
       }
       const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
       if (isProgramEvent(event) || event.organizerId !== data.organizerId) {

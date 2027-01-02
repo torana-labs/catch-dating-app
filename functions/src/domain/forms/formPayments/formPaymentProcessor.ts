@@ -123,7 +123,8 @@ function formCheckoutPort(db: FirebaseFirestore.Firestore,
 
 function parseFormPayment(raw: unknown): Payment {
   if (raw === undefined || raw === null) {
-    throw new HttpsError("not-found", "Payment not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment. It may have been removed.");
   }
   const payment = raw as Payment;
   if (payment.routing) {

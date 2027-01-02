@@ -56,7 +56,8 @@ export async function resolveGuestListTarget(
     const eventSnap = await db.collection("events").doc(params.eventId).get();
     const organizerId = eventSnap.data()?.organizerId;
     if (!eventSnap.exists || typeof organizerId !== "string") {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     return {eventId: params.eventId, organizerId, source: "event"};
   }

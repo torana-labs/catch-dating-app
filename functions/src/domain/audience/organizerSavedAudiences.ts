@@ -294,7 +294,8 @@ export async function archiveOrganizerSavedAudienceHandler(
     const snap = await tx.get(ref);
     const audience = snap.data() as OrganizerSavedAudienceDocument | undefined;
     if (!audience || audience.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Saved audience not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that saved audience. It may have been removed.");
     }
     assertAudienceRevision(audience, data.expectedRevision);
     if (audience.status !== "archived") {
@@ -510,7 +511,8 @@ function assertActiveAudience(
   organizerId: string,
 ): void {
   if (!audience || audience.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Saved audience not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that saved audience. It may have been removed.");
   }
   if (audience.scope !== "organizerCrm" || audience.status !== "active") {
     throw new HttpsError(

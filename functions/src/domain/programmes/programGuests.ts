@@ -127,7 +127,8 @@ export async function upsertProgramGuestHandler(
     const existing = snap.data() as ScopedProgramGuest | undefined;
     if (snap.exists &&
         existing!.programId !== data.programId) {
-      throw new HttpsError("not-found", "Guest not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that guest. They may have been removed.");
     }
     assertRevision(existing?.revision ?? 0, snap.exists ?
       data.expectedRevision : undefined);
@@ -298,7 +299,8 @@ export async function upsertProgramHouseholdHandler(
     const existing = snap.data() as ScopedProgramHousehold | undefined;
     if (existing && (existing.programId !== data.programId ||
         existing.organizerId !== access.program.organizerId)) {
-      throw new HttpsError("not-found", "Household not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that household. It may have been removed.");
     }
     if (!existing && data.expectedRevision !== undefined) {
       throw new HttpsError("failed-precondition",

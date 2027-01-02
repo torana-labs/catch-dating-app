@@ -69,7 +69,8 @@ export function customerApplicationAccountUid(
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.identityState === "merged") {
-    throw new HttpsError("not-found", "Customer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that person. They may have been removed.");
   }
   return contact.identityState === "verified" ? contact.linkedUid : null;
 }
@@ -157,12 +158,13 @@ export async function reviewOrganizerApplicationHandler(
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) {
       throw new HttpsError("not-found",
-        "Application not found.");
+        "We couldn't find that application. It may have been removed.");
     }
     const application = requireDoc<OrganizerApplicationDocument>(
       snapshot, "OrganizerApplicationDocument");
     if (application.organizerId !== data.organizerId) {
-      throw new HttpsError("not-found", "Application not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that application. It may have been removed.");
     }
     const access = await organizerApplicationAccess({
       db, applicationId: data.applicationId, application, transaction: tx,

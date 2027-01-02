@@ -59,7 +59,7 @@ test("organizer existence and purpose isolation", async () => {
   await manage(request(change), deps);
   const override = {...change, organizerId: "org", formFee: null,
     eventAdmission: {...route, route: "razorpayOAuth"}};
-  await assert.rejects(manage(request(override), deps), /Organizer not found/);
+  await assert.rejects(manage(request(override), deps), /find that organizer/);
   store.records.set("organizers/org", {});
   const saved = await manage(request(override), deps);
   assert.match(saved.policyId, /^org_[a-f0-9]{64}$/u);

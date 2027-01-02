@@ -101,7 +101,8 @@ export async function createStripeHostOnboardingLinkHandler(
     findOnboardedConnection(db, organizerId, "stripe", mode),
   ]);
   if (!userSnap.exists) {
-    throw new HttpsError("not-found", "User profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
 
   const user = requireDoc<UserProfileDocument>(

@@ -80,7 +80,8 @@ export async function updateUserProfileHandler(
     ]);
 
     if (!userSnap.exists) {
-      throw new HttpsError("not-found", "User profile not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that profile. It may have been removed.");
     }
     if (deletedUserSnap.exists) {
       throw new HttpsError(

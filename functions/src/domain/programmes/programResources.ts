@@ -94,7 +94,8 @@ export async function upsertProgramFunctionHandler(
       // Only a server-made id may name a function: an id that isn't stored
       // here belongs to a deleted function or to something else.
       if (data.functionId && !doc) {
-        throw new HttpsError("not-found", "Function not found.");
+        throw new HttpsError("not-found",
+          "We couldn't find that function. It may have been removed.");
       }
       // Keep what the form doesn't send, and what it never edits: the
       // invitation mode and the counts.
@@ -253,7 +254,7 @@ export async function upsertTransportVendorHandler(
     const existing = snap.data() as TransportVendorDocument | undefined;
     if (snap.exists && existing!.organizerId !== data.organizerId) {
       throw new HttpsError(
-        "not-found", "Vendor not found for this organizer.");
+        "not-found", "We couldn't find that vendor. It may have been removed.");
     }
     if (!snap.exists && data.expectedRevision !== undefined) {
       throw new HttpsError("failed-precondition", "Vendor does not exist yet.");
@@ -323,7 +324,8 @@ async function runUpsert(
     const existing = snap.data();
     if (existing && (existing.programId !== programId ||
         existing.organizerId !== organizerId)) {
-      throw new HttpsError("not-found", "Record not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that. It may have been removed.");
     }
     if (!snap.exists && expectedRevision !== undefined) {
       throw new HttpsError("failed-precondition", "Record does not exist yet.");

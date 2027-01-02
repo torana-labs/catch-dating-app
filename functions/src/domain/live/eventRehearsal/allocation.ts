@@ -119,7 +119,7 @@ export function preparePracticeAllocation(
     proposal.proposalId === command.proposalId);
   if (proposalIndex < 0) {
     throw new HttpsError("not-found",
-      "Practice allocation proposal not found.");
+      "We couldn't find that. It may have been removed.");
   }
   const proposal = state.proposals[proposalIndex];
   const priorDecision = state.proposals.find((candidate) =>
@@ -195,7 +195,8 @@ function validatePlacement(
 ): void {
   const units = new Set(currentUnitIds(actors));
   if (!units.has(targetUnitId)) {
-    throw new HttpsError("not-found", "Practice target unit not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that practice group. It may have been removed.");
   }
   if (new Set(attendeeIds).size !== attendeeIds.length) {
     throw new HttpsError("invalid-argument",
@@ -204,7 +205,8 @@ function validatePlacement(
   const byId = new Map(actors.map((actor) => [actor.actorId, actor]));
   const selected = attendeeIds.map((id) => byId.get(id));
   if (selected.some((actor) => !actor)) {
-    throw new HttpsError("not-found", "Practice guest not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that guest. They may have been removed.");
   }
   const guests = selected as Actor[];
   if (guests.every((actor) => actor.layoutUnitId === targetUnitId)) {

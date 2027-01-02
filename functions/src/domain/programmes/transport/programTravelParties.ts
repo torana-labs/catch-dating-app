@@ -46,7 +46,8 @@ export async function upsertProgramTravelPartyHandler(
     if ((data.partyId && !existing) ||
         (existing && (existing.programId !== data.programId ||
           existing.organizerId !== access.program.organizerId))) {
-      throw new HttpsError("not-found", "Party not found in this program.");
+      throw new HttpsError("not-found",
+        "We couldn't find that travel party. It may have been removed.");
     }
     if (existing && !Array.isArray(existing.legIds)) {
       throw new HttpsError("failed-precondition",
@@ -70,7 +71,8 @@ export async function upsertProgramTravelPartyHandler(
       const leg = snap.data() as ProgramTravelLegDocument | undefined;
       if (!leg || leg.programId !== data.programId ||
           leg.organizerId !== access.program.organizerId) {
-        throw new HttpsError("not-found", "Journey not found in this program.");
+        throw new HttpsError("not-found",
+          "We couldn't find that journey. It may have been removed.");
       }
       requireMutableTravelLeg(leg);
       if (leg.partyId && leg.partyId !== ref.id) {

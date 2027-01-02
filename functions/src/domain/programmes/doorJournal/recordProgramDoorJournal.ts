@@ -136,11 +136,12 @@ export async function recordProgramDoorJournalHandler(
       ]);
     const fn = programFunctionOf(functionSnap.data());
     if (!fn) {
-      throw new HttpsError("not-found", "Function not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that function. It may have been removed.");
     }
     if (fn.programId !== data.programId) {
       throw new HttpsError("not-found",
-        "Function not found in this program.");
+        "We couldn't find that function. It may have been removed.");
     }
     if (fn.status === "cancelled") {
       throw new HttpsError("failed-precondition",

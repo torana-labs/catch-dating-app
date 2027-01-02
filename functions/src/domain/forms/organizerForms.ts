@@ -1608,7 +1608,8 @@ function requireOwnedFormAndDraft(params: {
 }): {form: OrganizerFormDocument; draft: OrganizerFormDraftDocument} {
   const form = requireOwnedForm(params.formSnap, params.organizerId);
   if (!params.draftSnap.exists) {
-    throw new HttpsError("not-found", "Form draft not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that draft. It may have been removed.");
   }
   const draft = requireDoc<OrganizerFormDraftDocument>(
     params.draftSnap,
@@ -1616,7 +1617,8 @@ function requireOwnedFormAndDraft(params: {
   );
   if (draft.organizerId !== params.organizerId ||
       draft.formId !== params.formSnap.id) {
-    throw new HttpsError("not-found", "Form draft not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that draft. It may have been removed.");
   }
   return {form, draft};
 }
@@ -1626,14 +1628,16 @@ function requireOwnedForm(
   organizerId: string
 ): OrganizerFormDocument {
   if (!snapshot.exists) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   const form = requireDoc<OrganizerFormDocument>(
     snapshot,
     "OrganizerFormDocument"
   );
   if (form.organizerId !== organizerId) {
-    throw new HttpsError("not-found", "Form not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
   }
   return form;
 }

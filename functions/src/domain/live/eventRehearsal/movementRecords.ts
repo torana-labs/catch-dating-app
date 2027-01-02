@@ -123,7 +123,8 @@ export async function readPracticeMovements(db: Firestore, tx: Transaction,
     const snap = await tx.get(db.collection(rehearsalMovements).doc(
       practiceMovementId(source, scope.progressRevision)));
     if (!snap.exists) {
-      throw new HttpsError("not-found", "Recorded departure not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that. It may have been removed.");
     }
     selected = read(snap);
     if (selected.progressRevision !== scope.progressRevision || !current ||

@@ -81,7 +81,7 @@ test("groups from another program are invisible and immovable", async () => {
   const list = await listProgramGuestGroupsHandler(request({
     programId: "program-1"}, "manager-1"), deps(db));
   await assert.rejects(groupEdit(db, {groupId: "company-b",
-    label: "Other", dimension: "delegation"}), /not found/);
+    label: "Other", dimension: "delegation"}), /find that group/);
   assert.equal(list.groups.length, 1);
   assert.equal(list.groups[0].groupId, "side-a");
 });
@@ -133,7 +133,7 @@ test("deleting a group scrubs member groupIds in bounded pages", async () => {
   assert.deepEqual(db.getDoc("programGuests/guest-2")!.groupIds, []);
   await assert.rejects(deleteProgramGuestGroupHandler(request({
     programId: "program-1", groupId: "side-a"}, "manager-1"), deps(db)),
-  /not found/);
+  /find that group/);
 });
 
 test("group deletion retires choice pointers before the next guest edit",

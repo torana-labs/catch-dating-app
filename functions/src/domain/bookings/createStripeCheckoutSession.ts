@@ -119,10 +119,12 @@ export async function createStripeCheckoutSessionHandler(
   ]);
 
   if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
   }
   if (!userSnap.exists) {
-    throw new HttpsError("not-found", "User profile not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that profile. It may have been removed.");
   }
 
   const event = await fetchEventWithCohortCounts(db, eventId,
@@ -278,7 +280,8 @@ export async function createStripeCheckoutSessionHandler(
     }),
   ]);
   if (!organizerSnap.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const hostUserId = organizerOwnerUserId(requireDoc<OrganizerDocument>(
     organizerSnap,

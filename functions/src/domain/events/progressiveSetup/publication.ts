@@ -89,7 +89,8 @@ export async function setEventPublication(params: {
       actorUid);
     const event = eventSnap.data();
     if (!event || event.organizerId !== command.organizerId) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     // The discovery projection needs the cohort totals, which are kept
     // off the event (#2493).

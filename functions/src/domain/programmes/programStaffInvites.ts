@@ -227,7 +227,8 @@ export async function claimProgramStaffInviteHandler(
     const snap = await tx.get(inviteRef);
     const invite = snap.data() as ProgramStaffInviteDocument | undefined;
     if (!invite) {
-      throw new HttpsError("not-found", "Staff invite not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     await requireActiveProgramActor({db, actorUid: uid, transaction: tx});
     if (invite.revokedAt != null || invite.revokedBy != null) {
@@ -395,7 +396,8 @@ export async function revokeProgramStaffInviteHandler(
     const invite = snap.data() as ProgramStaffInviteDocument | undefined;
     if (!invite || invite.programId !== data.programId ||
         invite.organizerId !== program.organizerId) {
-      throw new HttpsError("not-found", "Staff invite not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that invitation. It may have been removed.");
     }
     if (invite.status !== "pending") {
       return {

@@ -152,7 +152,8 @@ async function assertOrganizerScope(
     eventRef ? eventRef.get() : Promise.resolve(null),
   ]);
   if (!organizerSnapshot.exists) {
-    throw new HttpsError("not-found", "Organizer not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = organizerSnapshot.data() as OrganizerDocument;
   const eventPage = payload.eventId ?
@@ -175,7 +176,8 @@ async function assertOrganizerScope(
       await db.collection("externalEvents").doc(payload.eventId!).get() : null;
     const snapshot = eventSnapshot.exists ? eventSnapshot : externalSnapshot!;
     if (!snapshot.exists) {
-      throw new HttpsError("not-found", "Event not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that event. It may have been removed.");
     }
     const ownerId = eventSnapshot.exists ?
       snapshot.get("organizerId") :

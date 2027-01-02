@@ -160,7 +160,8 @@ export async function getOrganizerClaimVerificationOptionsHandler(
     optionsLimit);
   const snap = await db.collection("organizers").doc(data.organizerId).get();
   if (!snap.exists) {
-    throw new HttpsError("not-found", "Organizer listing not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
   }
   const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
   const purpose = verificationPurpose(data.purpose);
@@ -228,7 +229,8 @@ export async function startOrganizerClaimVerificationHandler(
         "This account cannot claim organizer listings.");
     }
     if (!organizerSnap.exists) {
-      throw new HttpsError("not-found", "Organizer listing not found.");
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
     }
     const organizer = requireDoc<OrganizerDocument>(organizerSnap,
       "OrganizerDocument");
@@ -523,7 +525,8 @@ export async function confirmOrganizerClaimVerificationHandler(
     requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
       "OrganizerClaimVerificationDocument") : null;
   if (!attempt || attempt.requesterUid !== uid) {
-    throw new HttpsError("not-found", "Claim attempt not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that request. It may have been removed.");
   }
   const method = verificationMethod(attempt.method);
   if (method.completion !== "pageCheck") {

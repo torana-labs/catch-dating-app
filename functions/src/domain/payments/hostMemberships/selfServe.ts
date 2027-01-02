@@ -57,7 +57,8 @@ export async function manageMyHostMembershipHandler(
     return {membership, program};
   });
   if (!membership || membership.uid !== uid) {
-    throw new HttpsError("not-found", "Membership not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that membership. It may have been removed.");
   }
   if (membership.billing === "prepaid") {
     return managePrepaidMembership(data, membership, program, deps);
