@@ -84,7 +84,7 @@ export function applyPlanStepEdit(
     const step = requireStep(payload.step);
     if (steps.some((existing) => existing.stepId === step.stepId)) {
       throw new HttpsError("already-exists",
-        "A step with this id is already in the plan.");
+        "This step is already in the plan.");
     }
     if (steps.length >= MAX_STEPS) {
       throw new HttpsError("failed-precondition",

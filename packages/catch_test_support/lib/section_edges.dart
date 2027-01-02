@@ -16,15 +16,12 @@ List<String> sectionsOffTheirEdge(WidgetTester tester) {
   final found = <String>{};
   for (final element in find.byType(CatchSection).evaluate()) {
     Element? holder;
-    var inField = false;
     element.visitAncestorElements((above) {
-      if (above.widget is CatchField) inField = true;
       if (above.widget is CatchSheet || above.widget is CatchSurface) {
         holder = above;
       }
-      return !inField && holder == null;
+      return holder == null;
     });
-    if (inField) continue;
     final left = _leftOf(element);
     final edge = holder == null ? 0.0 : _leftOf(holder!);
     if (left == null || edge == null) continue;

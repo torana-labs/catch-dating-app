@@ -99,7 +99,7 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
   String _key = '';
 
   void _connect() {
-    if (widget.state.running != null || _key.trim().isEmpty) return;
+    if (_key.trim().isEmpty) return;
     final key = _key;
     setState(() => _key = '');
     widget.onConnect(key);
@@ -245,7 +245,6 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     String provider,
     String id,
   ) async {
-    if (widget.state.running != null) return;
     final l10n = context.l10n;
     final confirmed = await showCatchAdaptiveDialog<bool>(
       context: context,

@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -293,7 +294,7 @@ DashboardHomeLiveState dashboardHomeLiveStateFor(
   }
   if (viewModel.arrivalAction != null ||
       viewModel.upcomingEvents.any(
-        (event) => _isSameLocalDay(event.startTime, now),
+        (event) => _isSameLocalDay(event.localStartTime, event.localTime(now)),
       )) {
     return DashboardHomeLiveState.eventDay;
   }
@@ -405,13 +406,13 @@ DashboardFullViewModel buildDashboardFullViewModel({
           attendedEventsSection.data!,
           now: effectiveNow,
         );
-  final reviewedEventIds =
-      reviewsByUserState.value
-          ?.map((review) => review.eventId)
-          .whereType<String>()
-          .toSet() ??
-      const <String>{};
-  final pendingReviewEvent = attendedEventsSection.data == null
+  final reviewedEventIds = reviewsByUserState.value
+      ?.map((review) => review.eventId)
+      .whereType<String>()
+      .toSet();
+  // Until the guest's reviews are read nobody knows which one is missing.
+  final pendingReviewEvent =
+      attendedEventsSection.data == null || reviewedEventIds == null
       ? null
       : _latestUnreviewedAttendedEvent(
           attendedEventsSection.data!,

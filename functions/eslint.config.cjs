@@ -118,4 +118,13 @@ module.exports = [
       "catch/no-direct-message-send": "error",
     },
   },
+  {
+    // An error put in a log's object as it is comes out as {}.
+    files: ["src/**/*.ts"],
+    ignores: ["src/**/*.test.ts"],
+    plugins: {logs: {rules: {"no-lost-error": require("./scripts/lint/no-lost-error.cjs")}}},
+    rules: {
+      "logs/no-lost-error": "error",
+    },
+  },
 ];

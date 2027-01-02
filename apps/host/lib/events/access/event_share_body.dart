@@ -35,6 +35,7 @@ class HostEventShareBody extends StatelessWidget {
     this.onCopyInvite,
     this.onTurnOff,
     this.pending = false,
+    this.workingLinkId,
     this.creating = false,
     this.shareError,
     this.inviteError,
@@ -76,6 +77,9 @@ class HostEventShareBody extends StatelessWidget {
 
   /// An invite link command is on its way.
   final bool pending;
+
+  /// The named link whose Copy or Turn off it is.
+  final String? workingLinkId;
 
   /// The new link is being made.
   final bool creating;
@@ -190,6 +194,7 @@ class HostEventShareBody extends StatelessWidget {
                   key: ValueKey<String>('host-event-invite-${invite.id}'),
                   invite: invite,
                   pending: pending,
+                  busy: workingLinkId == invite.id,
                   onCopy: onCopyInvite,
                   onTurnOff: onTurnOff,
                 ),
@@ -253,6 +258,7 @@ class HostEventInviteLinkRow extends StatelessWidget {
     super.key,
     required this.invite,
     required this.pending,
+    this.busy = false,
     this.onCopy,
     this.onTurnOff,
   });
@@ -261,6 +267,9 @@ class HostEventInviteLinkRow extends StatelessWidget {
 
   /// An invite link command is on its way; a tap waits for it.
   final bool pending;
+
+  /// The command is one of this link's own.
+  final bool busy;
   final ValueChanged<EventInviteLink>? onCopy;
   final ValueChanged<EventInviteLink>? onTurnOff;
 
@@ -280,6 +289,7 @@ class HostEventInviteLinkRow extends StatelessWidget {
     return CatchLinkRow(
       title: invite.label,
       support: counts,
+      busy: busy,
       onTap: () async {
         if (pending) return;
         final command = await showCatchBottomSheet<HostInviteLinkCommand>(

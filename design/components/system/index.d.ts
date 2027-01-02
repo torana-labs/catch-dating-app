@@ -830,7 +830,7 @@ export interface ChipProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonEle
     href?: string;
 }
 /**
- * Small round labels you tap: filters, choices, removable inputs, links. On a grey tile they turn
+ * Small round labels you tap to filter a list or to pick several; docs/ui_rules.md R7 names the control for everything else. On a grey tile they turn
  * white without an outline; on night they use the night look.
  */
 export declare function Chip({ label, kind, selected, size, dot, leadingIcon, leading, count, colourWhenSelected, onPressed, onClick, onRemove, href, className, disabled, ...rest }: ChipProps): React.JSX.Element;

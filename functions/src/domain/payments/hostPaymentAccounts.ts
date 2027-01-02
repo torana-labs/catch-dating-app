@@ -140,7 +140,7 @@ export function stripeModeFromKey(key: string): PaymentMode {
   const match = /^(?:sk|rk)_(test|live)_/u.exec(key.trim());
   if (!match) {
     throw new HttpsError("failed-precondition",
-      "Stripe payments are not configured.");
+      "Stripe payments aren’t available yet.");
   }
   return match[1] as PaymentMode;
 }
@@ -150,7 +150,7 @@ export function razorpayModeFromKeyId(keyId: string): PaymentMode {
   const match = /^rzp_(test|live)_/u.exec(keyId.trim());
   if (!match) {
     throw new HttpsError("failed-precondition",
-      "Razorpay payments are not configured.");
+      "Razorpay payments aren’t available yet.");
   }
   return match[1] as PaymentMode;
 }

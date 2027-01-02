@@ -79,10 +79,9 @@
   "naming": {
     "useCase": "FormStep",
     "comparedWith": [
-      "catch.field.form_row_list",
       "catch.journey_steps"
     ],
-    "reason": "Resumes a form section through a caller callback or sheet result and shows each section completion status using canonical navigation fields and badges. FormList edits values and coordinates patch saves; StepList presents passive numbered instructions without navigation or completion status."
+    "reason": "Resumes a form section through a caller callback or sheet result and shows each section completion status using canonical navigation fields and badges. StepList presents passive numbered instructions without navigation or completion status."
   },
   "react": {
     "symbol": "CatchFormStepList",

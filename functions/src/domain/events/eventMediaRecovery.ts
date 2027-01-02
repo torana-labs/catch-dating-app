@@ -34,7 +34,7 @@ export function eventMediaFingerprint(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "Invalid current event media."
+      "This event’s photos couldn’t be read. Contact support."
     );
   }
   return sha([event.photoUrl ?? null, photos.map(mediaTuple)]);
@@ -126,7 +126,8 @@ export async function updateEventMediaRecovery(params: {
       ) {
         throw new HttpsError(
           "already-exists",
-          "Request ID was already used for different work."
+          "This was already saved with different details. Refresh and try " +
+            "again."
         );
       }
       // Reconcile before checking the current gallery/status. A later edit or
@@ -291,7 +292,7 @@ function mediaTuple(photo: unknown): unknown[] {
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "Invalid current event media."
+      "This event’s photos couldn’t be read. Contact support."
     );
   }
   return [photo.id, photo.url, photo.storagePath, photo.position];

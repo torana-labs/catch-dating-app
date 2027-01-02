@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_edit.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
@@ -416,7 +417,8 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     ).value;
     return [
       for (final event in events ?? const <Event>[])
-        if (event.id != widget.event.id) DateUtils.dateOnly(event.startTime),
+        if (event.id != widget.event.id)
+          DateUtils.dateOnly(event.localStartTime),
     ];
   }
 

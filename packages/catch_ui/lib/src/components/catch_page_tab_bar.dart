@@ -30,7 +30,8 @@ enum CatchPageTabBarSize {
 ///   a pill track: a period, a list or a map. All its words are one size. Where
 ///   they don't fit side by side, as at large text, a label takes a second line
 ///   between its words. Where that would still cut a word, an even number of
-///   items stands two to a line, and otherwise one to a line.
+///   items stands two to a line, and otherwise one to a line. On a wide window
+///   it stops at the reading lane.
 ///
 /// Neither filters a list. Numbers over the list do (`CatchMetricPicker`),
 /// else chips, else Filter in the search field. Moving around the app belongs
@@ -247,7 +248,11 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
       label: label,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final width = constraints.maxWidth - _inset * 2;
+          final trackWidth = math.min(
+            constraints.maxWidth,
+            CatchLayout.maxContentWidth,
+          );
+          final width = trackWidth - _inset * 2;
           final (:widths, :perLine, :wraps, height: itemHeight) = _arrange(
             context,
             width: width,
@@ -287,8 +292,8 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
             ),
           );
 
-          return SizedBox(
-            width: constraints.maxWidth,
+          final track = SizedBox(
+            width: trackWidth,
             height: height,
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -323,6 +328,13 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
               ),
             ),
           );
+          return trackWidth == constraints.maxWidth
+              ? track
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: track,
+                );
         },
       ),
     );

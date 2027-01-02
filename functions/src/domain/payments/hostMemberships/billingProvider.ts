@@ -6,6 +6,8 @@
  * implements the same contract without reshaping plans, memberships or the
  * state machine.
  */
+import {OutsideServiceError} from
+  "../../../platform/callables/outsideService";
 export type HostMembershipProviderName = "razorpay";
 
 export type ProviderSubscriptionStatus =
@@ -87,11 +89,11 @@ export interface HostMembershipBillingProvider {
     ProviderSubscriptionEvent | null;
 }
 
-export class HostMembershipProviderError extends Error {
+export class HostMembershipProviderError extends OutsideServiceError {
   constructor(message: string,
     readonly disposition: "requestNotSent" | "rejected" | "outcomeUnknown",
     readonly httpStatus: number | null = null) {
-    super(message);
+    super(message, "The payment service", disposition === "rejected");
     this.name = "HostMembershipProviderError";
   }
 }

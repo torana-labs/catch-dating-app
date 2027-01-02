@@ -137,6 +137,7 @@ import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
@@ -1004,7 +1005,6 @@ enum _HostOrganizersMutationCaptureMode {
   inlinePending,
   inlineError,
   inlineOffline,
-  teamPending,
   teamError,
   teamOffline,
 }
@@ -1064,9 +1064,6 @@ class _HostOrganizersMutationCaptureState
         break;
       case _HostOrganizersMutationCaptureMode.inlineOffline:
         _runError(_pageSave, obviousOfflineException());
-        break;
-      case _HostOrganizersMutationCaptureMode.teamPending:
-        _runPending(_removal);
         break;
       case _HostOrganizersMutationCaptureMode.teamError:
         _runError(_removal, StateError('Capture host team update failed'));
@@ -3670,6 +3667,27 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
   ),
   ScreenCaptureEntry(
+    id: 'host_clubs_payout_offline',
+    routeIds: const <String>['hostOrganizerPaymentsScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: [
+      captureOfflineProvider.overrideWithValue(true),
+      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
+      ...hostOperationsProviderOverrides(
+        hostedOrganizers: [organizerCaptureOrganizer],
+        ownedOrganizers: [organizerCaptureOrganizer],
+      ),
+      ...organizerCaptureOverrides(
+        payment: AsyncError<HostFormPaymentSetupState>(
+          StateError('Capture payout status failed'),
+          StackTrace.empty,
+        ),
+      ),
+    ],
+    builder: (context) =>
+        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
+  ),
+  ScreenCaptureEntry(
     id: 'host_clubs_payout_setup_pending',
     routeIds: const <String>['hostOrganizerPaymentsScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -3753,19 +3771,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ],
     builder: (context) =>
         AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_pending',
-    routeIds: const <String>['hostOrganizerHostAccessScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamPending,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerHostAccessCapture(),
-      ),
-    ),
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_team_error',
@@ -4705,6 +4710,18 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: hostPeopleCaptureOverrides(
       messages: messagesErrorState(StateError('Capture host inbox failed')),
     ),
+    builder: (context) => hostMessagesCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_inbox_offline',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: [
+      ...hostPeopleCaptureOverrides(
+        messages: messagesErrorState(StateError('Capture host inbox failed')),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
     builder: (context) => hostMessagesCapture(),
   ),
   ScreenCaptureEntry(

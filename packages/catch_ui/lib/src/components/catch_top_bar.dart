@@ -274,12 +274,17 @@ class CatchTopBar extends StatelessWidget {
     final titleMayWrap =
         !titleWaits && !(carded && collapse != null) && subBrand == null;
     final titleWraps = titleMayWrap && enlarged;
-    final lineLines = enlarged && !wide ? 2 : 1;
     final titleLines = titleWraps
         ? CatchTopBarTokens.largeTextTitleLines
         : titleMayWrap && !wide
         ? 2
         : 1;
+    // The lines beside it wrap as it does before they are cut.
+    final lineLines = wide
+        ? 1
+        : enlarged
+        ? CatchTopBarTokens.largeTextTitleLines
+        : 2;
     Widget? titleText = title == null
         ? null
         : Semantics(
@@ -457,13 +462,8 @@ class CatchTopBar extends StatelessWidget {
       final revealed = variant == CatchTopBarVariant.subject
           ? scope?.collapse
           : collapse;
-      if (revealed != null) {
-        if (!floating) {
-          titles = CatchTopBarRevealTransition(
-            collapse: revealed,
-            child: titles,
-          );
-        }
+      if (revealed != null && !floating) {
+        titles = CatchTopBarRevealTransition(collapse: revealed, child: titles);
       }
     }
     final identity = this.identity;
@@ -475,6 +475,9 @@ class CatchTopBar extends StatelessWidget {
               ? CatchTopBarTokens.labelPadding
               : CatchTopBarTokens.avatarInset,
           end: CatchTopBarTokens.labelPadding,
+          // A title of more lines keeps clear of the capsule's edge.
+          top: CatchSpacing.s1,
+          bottom: CatchSpacing.s1,
         ),
         child: identity == null
             ? titles
@@ -636,6 +639,7 @@ class CatchTopBar extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
+                spacing: CatchTopBarTokens.controlGap,
                 children: [
                   rows[own < 0 ? rows.length - 1 : trailingRows.length + own],
                   titles,

@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
@@ -56,8 +57,10 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
               support: source == null
                   ? sourceDescription
                   : l10n.hostRehearsalSourceDetails(
-                      date: AppTimeFormatters.weekdayDayMonth(source.startTime),
-                      time: AppTimeFormatters.time(source.startTime),
+                      date: AppTimeFormatters.weekdayDayMonth(
+                        source.localStartTime,
+                      ),
+                      time: AppTimeFormatters.time(source.localStartTime),
                       venue: source.locationName,
                       count:
                           configuration.sourceGuestCount ??

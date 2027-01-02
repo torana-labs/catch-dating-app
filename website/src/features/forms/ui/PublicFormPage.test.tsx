@@ -300,9 +300,9 @@ describe("public form payment", () => {
     expect(screen.getByText(/This does not start another payment/u)).not.toBeNull();
   });
   function renderPayment(status: string, checkout = true) {
-    const pay = vi.fn();
-    const refresh = vi.fn();
-    usePublicFormController.mockReturnValue({stage: "payment",
+    const pay = vi.fn(() => new Promise<void>(() => {}));
+    const refresh = vi.fn(async () => {});
+    const controller = {stage: "payment",
       form: {organizer: {name: "RSVP"}, definition: {sections: [],
         appearance: {preset: "minimal"}, payment: {amountPaise: 20000, currency: "INR",
           refundPolicy: "Refunded if cancelled"}}},
@@ -310,9 +310,14 @@ describe("public form payment", () => {
       payments: {pay, refresh, pending: false, status: {message: "", tone: ""},
         payment: {status, checkout: checkout ? {} : null, mode: "test",
           amountPaise: 20000, currency: "INR", refundPolicy: "Refunded if cancelled"}},
-    });
-    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
-    return {pay, refresh};
+    };
+    usePublicFormController.mockReturnValue(controller);
+    const {rerender} = render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    const work = () => {
+      usePublicFormController.mockReturnValue({...controller, payments: {...controller.payments, pending: true}});
+      rerender(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    };
+    return {pay, refresh, work};
   }
 
   it("shows the fee, refund policy and admission boundary before checkout", () => {
@@ -322,6 +327,15 @@ describe("public form payment", () => {
     expect(screen.getByText(/Test checkout/u)).not.toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Pay ₹200 and submit"}));
     expect(pay).toHaveBeenCalledWith("RSVP");
+  });
+
+  it("shows the work only on the payment button that was pressed", () => {
+    const {refresh, work} = renderPayment("checkoutReady");
+    fireEvent.click(screen.getByRole("button", {name: "Pay ₹200 and submit"}));
+    work();
+    expect(screen.getAllByRole("button", {name: "Checking payment"})).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", {name: "Check payment status"}));
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("withholds payment and completion controls while verification is uncertain", () => {

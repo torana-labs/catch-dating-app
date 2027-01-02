@@ -38,12 +38,6 @@ class CatchFieldLabelText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOptional = mode.isOptional && CatchFormScope.saysOptional(context);
-    if (!mode.showsLabel) {
-      return Semantics(
-        label: isOptional ? copy.optionalSemantics(label) : label,
-        child: const SizedBox.shrink(),
-      );
-    }
     final lines = catchFieldTextLines(context, maxLines);
     final suffixLines = catchFieldTextLines(context, 1);
     final labelText = Text(
