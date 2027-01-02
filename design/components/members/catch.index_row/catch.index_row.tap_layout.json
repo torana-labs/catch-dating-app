@@ -1,7 +1,7 @@
 {
-  "id": "catch.index_row.tap_margin",
-  "symbol": "CatchRowTapMargin",
-  "file": "packages/catch_ui/lib/src/primitives/catch_row_tap_area.dart",
+  "id": "catch.index_row.tap_layout",
+  "symbol": "CatchRowTapLayout",
+  "file": "packages/catch_ui/lib/src/primitives/catch_row_tap_layout.dart",
   "summary": "Hands a tap in the margin of a section's box to the row beside it.",
   "states": [
     "margin"
@@ -10,11 +10,11 @@
     "conceptRole": "member",
     "conceptId": "catch.index_row",
     "parentConceptId": "catch.index_row",
-    "qualifier": "margin",
+    "qualifier": "layout",
     "decisionRef": "contract-family:catch.index_row"
   },
-  "level": "L3",
-  "roleNoun": "Margin",
+  "level": "L2",
+  "roleNoun": "Layout",
   "naming": {
     "useCase": "RowTap",
     "comparedWith": [

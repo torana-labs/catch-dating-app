@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
-import 'package:catch_ui/src/primitives/catch_row_tap_area.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a row's hover, pressed and selected band paints: how far it reaches
@@ -172,7 +172,7 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
         );
         if (!_enabled) return stack;
 
-        return CatchRowTapArea(
+        return CatchRowTapMarker(
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
             onEnter: (_) => _setHovered(true),

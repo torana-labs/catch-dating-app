@@ -23,8 +23,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'ring',
       'status-dot',
       'square',
-      'monogram',
-      'monogram-display',
       'editable',
     ],
     children: [
@@ -63,22 +61,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           size: 56,
           name: 'Host team',
           variant: CatchAvatarVariant.square,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram',
-        child: CatchAvatar.monogram(
-          size: 36,
-          name: 'Riya S.',
-          ground: CatchBandGround.pink,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'monogram-display',
-        child: CatchAvatar.monogram(
-          size: 88,
-          name: 'Driftwood Bay Runners',
-          ground: CatchBandGround.coral,
         ),
       ),
       WidgetbookContractStateCard(

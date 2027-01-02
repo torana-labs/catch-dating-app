@@ -19,7 +19,7 @@ import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
-import 'package:catch_ui/src/primitives/catch_row_tap_area.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -268,13 +268,13 @@ Widget catchRowTextLayoutContractStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchRowTapArea,
+  type: CatchRowTapMarker,
   path: '[Core primitives]/Rows',
 )
-Widget catchRowTapAreaContractStates(BuildContext context) =>
+Widget catchRowTapMarkerContractStates(BuildContext context) =>
     WidgetbookContractFrame(
-      title: 'CatchRowTapArea',
-      contractId: 'catch.index_row.tap_area',
+      title: 'CatchRowTapMarker',
+      contractId: 'catch.index_row.tap_marker',
       states: const ['row'],
       children: [
         WidgetbookContractStateCard(
@@ -293,13 +293,13 @@ Widget catchRowTapAreaContractStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchRowTapMargin,
+  type: CatchRowTapLayout,
   path: '[Core primitives]/Rows',
 )
-Widget catchRowTapMarginContractStates(BuildContext context) =>
+Widget catchRowTapLayoutContractStates(BuildContext context) =>
     WidgetbookContractFrame(
-      title: 'CatchRowTapMargin',
-      contractId: 'catch.index_row.tap_margin',
+      title: 'CatchRowTapLayout',
+      contractId: 'catch.index_row.tap_layout',
       states: const ['margin'],
       children: [
         WidgetbookContractStateCard(

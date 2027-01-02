@@ -2,17 +2,17 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks the part of a row that takes its taps, so a [CatchRowTapMargin] around
+/// Marks the part of a row that takes its taps, so a [CatchRowTapLayout] around
 /// the row can hand it the taps that land beside it.
-class CatchRowTapArea extends SingleChildRenderObjectWidget {
-  const CatchRowTapArea({super.key, required Widget super.child});
+class CatchRowTapMarker extends SingleChildRenderObjectWidget {
+  const CatchRowTapMarker({super.key, required Widget super.child});
 
   @override
-  RenderCatchRowTapArea createRenderObject(BuildContext context) =>
-      RenderCatchRowTapArea();
+  RenderCatchRowTapMarker createRenderObject(BuildContext context) =>
+      RenderCatchRowTapMarker();
 }
 
-class RenderCatchRowTapArea extends RenderProxyBox {
+class RenderCatchRowTapMarker extends RenderProxyBox {
   /// Adds the row's own listeners, and nothing that stands inside the row: a
   /// tap beside a row's button opens the row, as one on the row does.
   void addTo(BoxHitTestResult result, Offset position) {
@@ -28,8 +28,8 @@ class RenderCatchRowTapArea extends RenderProxyBox {
 
 /// A box whose rows stand [inset] in from its sides. A tap in that margin is a
 /// tap on the row beside it, which also fills the margin while it is pressed.
-class CatchRowTapMargin extends SingleChildRenderObjectWidget {
-  const CatchRowTapMargin({
+class CatchRowTapLayout extends SingleChildRenderObjectWidget {
+  const CatchRowTapLayout({
     super.key,
     required this.inset,
     required Widget super.child,
@@ -38,18 +38,18 @@ class CatchRowTapMargin extends SingleChildRenderObjectWidget {
   final double inset;
 
   @override
-  RenderCatchRowTapMargin createRenderObject(BuildContext context) =>
-      RenderCatchRowTapMargin(inset);
+  RenderCatchRowTapLayout createRenderObject(BuildContext context) =>
+      RenderCatchRowTapLayout(inset);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    RenderCatchRowTapMargin renderObject,
+    RenderCatchRowTapLayout renderObject,
   ) => renderObject.inset = inset;
 }
 
-class RenderCatchRowTapMargin extends RenderProxyBox {
-  RenderCatchRowTapMargin(this.inset);
+class RenderCatchRowTapLayout extends RenderProxyBox {
+  RenderCatchRowTapLayout(this.inset);
 
   double inset;
 
@@ -66,7 +66,7 @@ class RenderCatchRowTapMargin extends RenderProxyBox {
     super.hitTestChildren(beside, position: Offset(inside, position.dy));
     final row = beside.path
         .map((entry) => entry.target)
-        .whereType<RenderCatchRowTapArea>()
+        .whereType<RenderCatchRowTapMarker>()
         .firstOrNull;
     if (row == null) return false;
     return result.addWithPaintTransform(

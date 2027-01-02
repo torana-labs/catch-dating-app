@@ -2,7 +2,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
-import 'package:catch_ui/src/primitives/catch_row_tap_area.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_layout.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:flutter/widgets.dart';
 
@@ -27,7 +27,7 @@ class CatchSectionSurface extends StatelessWidget {
       borderRadius: corners ?? CatchSurface.tileCornersOf(context),
       child: CatchRowClipScope(
         clips: true,
-        child: CatchRowTapMargin(
+        child: CatchRowTapLayout(
           inset: inset,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: inset),
