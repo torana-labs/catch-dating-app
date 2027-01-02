@@ -43,7 +43,7 @@ function PublicClaimPage({routeState}: {routeState: ClaimRouteState}) {
               aside={<ClaimGuidance />}
               main={
                 claimUrlState ? (
-                  <ClaimUrlStateSection lookup={controller.claimLookup} listing={listing} requestId={controller.activeRequestId} state={claimUrlState} />
+                  <ClaimUrlStateSection lookup={controller.claimLookup} listing={listing} state={claimUrlState} />
                 ) : (
                   <CatchStack gap={24}>
                     <ClaimHeroSection listing={null} />

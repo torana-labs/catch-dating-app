@@ -1,8 +1,8 @@
-import {CatchButton, CatchField, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchField, CatchMoneyField, CatchNumberField, CatchStack, CatchText, CatchTimeField} from "@catch/web-ui";
 import {useState} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
-import {majorAmount, parseMajorAmount} from "../../../content/markets/money";
+import {fieldCurrency} from "../../../content/markets/money";
 import type {EventRunPlan} from "../../../shared/firebase/firebase";
 import type {EventPlanController} from "../controllers/useEventPlanController";
 import {answersOf, changedFields, contestsOf, newQuestion, progressionAs, questionDrafts, questionsChange, resultFor, ruleChoices, ruleFor, withRule,
@@ -12,36 +12,31 @@ import {NumberRow, PlanEditor, SwitchField} from "./EventPlanEditor";
 
 type PartProps = {plan: EventPlanController; run: EventRunPlan};
 
-const wholeNumber = (text: string, min: number, max: number): number | null => {
-  const value = /^\d+$/u.test(text.trim()) ? Number(text) : null;
-  return value !== null && value >= min && value <= max ? value : null;
-};
+/** An empty number keeps what the event has. */
+const within = (value: number | null, min: number, max: number): boolean => value === null || (value >= min && value <= max);
 const policies = ["flexible", "standard", "strict"] as const;
 
 /** The name, time, price and words. The exact place has its own section. */
 export function EventEditor({event, plan}: {event: ReviewedEvent; plan: EventPlanController}) {
   const {details} = copy;
   const {terms} = event;
-  const currency = currencyOf(event);
   const [name, setName] = useState(event.name);
-  const [date, setDate] = useState(event.localDate);
-  const [time, setTime] = useState(event.localStartTime);
-  const [length, setLength] = useState(event.durationMinutes === null ? "" : String(event.durationMinutes));
+  const [date, setDate] = useState<string | null>(event.localDate);
+  const [time, setTime] = useState<string | null>(event.localStartTime);
+  const [minutes, setMinutes] = useState(event.durationMinutes);
   const [activity, setActivity] = useState(event.activity);
-  const [price, setPrice] = useState(terms ? majorAmount(terms.priceMinor, currency) : "");
-  const [places, setPlaces] = useState(terms ? String(terms.capacity) : "");
+  const [priceMinor, setPriceMinor] = useState(terms?.priceMinor ?? null);
+  const [capacity, setCapacity] = useState(terms?.capacity ?? null);
   const [policy, setPolicy] = useState<(typeof policies)[number] | null>(policies.find((item) => item === terms?.policy) ?? null);
   const [description, setDescription] = useState(event.description ?? "");
   const [tried, setTried] = useState(false);
-  const minutes = wholeNumber(length, 15, 4320);
-  const capacity = wholeNumber(places, 1, 1000);
-  const priceMinor = parseMajorAmount(price, currency);
-  const wrong = (text: string, value: number | null) => tried && text.trim() && value === null ? details.invalid : null;
-  const needed = (text: string) => tried && !text.trim() ? details.required : null;
+  const lengthFits = within(minutes, 15, 4320);
+  const placesFit = within(capacity, 1, 1000);
+  const wrong = (fits: boolean) => tried && !fits ? details.invalid : null;
+  const needed = (text: string | null) => tried && !text?.trim() ? details.required : null;
   const change = (): PlanChange | null => {
     setTried(true);
-    if (!name.trim() || !date || !time) return null;
-    if ((length.trim() && minutes === null) || (places.trim() && capacity === null) || (price.trim() && priceMinor === null)) return null;
+    if (!name.trim() || !date || !time || !lengthFits || !placesFit) return null;
     return changedFields({name: name.trim(), localDate: date, localStartTime: time, description: description.trim(),
       ...(minutes === null ? {} : {durationMinutes: minutes}),
       ...(activity ? {activity: activity as NonNullable<PlanChange["activity"]>} : {}),
@@ -53,16 +48,14 @@ export function EventEditor({event, plan}: {event: ReviewedEvent; plan: EventPla
   };
   return <PlanEditor change={change} plan={plan} title={details.title}>
     <CatchField errorText={needed(name)} maxLength={120} onChanged={setName} recipe="input" required title={details.name} value={name} />
-    <CatchField errorText={needed(date)} keyboardType="date" onChanged={setDate} recipe="input" required title={details.date} value={date} />
-    <CatchField errorText={needed(time)} keyboardType="time" onChanged={setTime} recipe="input" required title={details.time} value={time} />
-    <CatchField errorText={wrong(length, minutes)} keyboardType="number" onChanged={setLength} recipe="input" suffixText={details.lengthUnit}
-      title={details.length} value={length} />
+    <CatchDateField error={needed(date)} label={details.date} onChanged={setDate} required value={date} />
+    <CatchTimeField error={needed(time)} label={details.time} onChanged={setTime} required value={time} />
+    <CatchNumberField error={wrong(lengthFits)} label={details.length} onChanged={setMinutes} unit={details.lengthUnit} value={minutes} />
     <CatchField hintText={details.choose} itemLabelBuilder={(item: string) => copy.activities[item as keyof typeof copy.activities]}
       onChanged={setActivity} recipe="select" title={details.activity} value={activity} values={Object.keys(copy.activities)} />
-    <CatchField errorText={wrong(price, priceMinor)} helperText={details.priceHint} keyboardType="decimal" onChanged={setPrice}
-      prefixText={currency} recipe="input" title={details.priceEach} value={price} />
-    <CatchField errorText={wrong(places, capacity)} helperText={details.placesHint} keyboardType="number" onChanged={setPlaces} recipe="input"
-      title={details.places} value={places} />
+    <CatchMoneyField amount={priceMinor} currency={fieldCurrency(currencyOf(event))} help={details.priceHint} label={details.priceEach}
+      onChanged={setPriceMinor} />
+    <CatchNumberField error={wrong(placesFit)} help={details.placesHint} label={details.places} onChanged={setCapacity} value={capacity} />
     {priceMinor ? <CatchField hintText={details.choose} itemLabelBuilder={(item: (typeof policies)[number]) => copy.refunds[item]}
       onChanged={setPolicy} recipe="select" title={details.refunds} value={policy} values={policies} /> : null}
     <CatchField maxLength={2000} maxLines={8} minLines={3} onChanged={setDescription} recipe="input" title={details.description}

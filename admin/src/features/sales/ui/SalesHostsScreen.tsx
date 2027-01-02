@@ -6,18 +6,19 @@ import {
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
-  CatchSkeleton,
-  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
+  CatchMomentField,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
   CatchSheet,
+  CatchSkeleton,
+  CatchStack,
   CatchTable,
+  type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
-  type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -49,8 +50,6 @@ import {
   hostActivityTypes,
   messageLogEffect,
   replyLogEffect,
-  isoFrom,
-  localInput,
   movableStages,
   researchLabels,
   stageLabel,
@@ -123,7 +122,7 @@ const nextStepKinds: SalesTaskKind[] = ["follow_up", "reply", "demo", "pilot", "
 function tomorrowMorning(): string {
   const at = new Date(Date.now() + 86_400_000);
   at.setHours(10, 0, 0, 0);
-  return localInput(at);
+  return at.toISOString();
 }
 
 /** In a form, why there is nothing to choose: the list failed or is still loading. Null once it is there. */
@@ -145,8 +144,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   const [type, setType] = useState<typeof hostActivityTypes[number]["value"]>("note");
   const [channel, setChannel] = useState<"email" | "whatsapp" | "instagram_dm" | "other">("whatsapp");
   const [note, setNote] = useState("");
-  const [when, setWhen] = useState(() => localInput(new Date()));
-  const occurredAt = isoFrom(when);
+  const [occurredAt, setOccurredAt] = useState<string | null>(() => new Date().toISOString());
   const manual = type === "outreach_sent_manual";
   const submit = async () => {
     if (await model.logActivity({type, note: note.trim(), ...(occurredAt ? {occurredAt} : {}), ...(manual ? {channel, attestation: "sent_elsewhere_by_actor" as const} : {})})) onClose();
@@ -163,7 +161,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", instagram_dm: "Instagram DM", email: "Email", other: "Somewhere else"})[value] ?? value}
           helperText={`You're saying you sent this outside ${brand.name}. ${brand.name} can't confirm it arrived.`}
           onChanged={(value) => setChannel((value ?? "whatsapp") as typeof channel)} /> : null}
-        <CatchField recipe="input" title="When" value={when} onChanged={setWhen} keyboardType="datetime" />
+        <CatchMomentField label="When" value={occurredAt} onChanged={setOccurredAt} />
         <CatchField recipe="input" title="What should the team know?" maxLines={3} value={note} onChanged={setNote} />
       </CatchStack>
     </CatchSheet>
@@ -173,9 +171,8 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
 function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () => void}) {
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<SalesTaskKind>("follow_up");
-  const [due, setDue] = useState(tomorrowMorning);
+  const [dueAt, setDueAt] = useState<string | null>(tomorrowMorning);
   const [contactId, setContactId] = useState("");
-  const dueAt = isoFrom(due);
   // Following up or arranging a demo needs someone reviewed for drafts; the server checks that again when saving.
   const outbound = kind === "follow_up" || kind === "demo";
   const reviewed = model.contacts.filter((contact) => contact.relationship.contactabilityStatus === "draft_reviewed");
@@ -199,7 +196,7 @@ function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () =>
         ) : peopleProblem(model) ?? <CatchText as="p" variant="body-small" role="alert">
           {model.canEditResearch ? "Nobody here is reviewed for drafts yet. Review someone under People, or choose another kind." :
             "Nobody here is reviewed for drafts yet. Ask a reviewer, or choose another kind."}</CatchText>) : null}
-        <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
+        <CatchMomentField label="Due" value={dueAt} onChanged={setDueAt} />
       </CatchStack>
     </CatchSheet>
   );
@@ -211,9 +208,8 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
   const [owner, setOwner] = useState(deal?.ownerUid ?? model.uid ?? "");
   const [stage, setStage] = useState(deal?.stage ?? "new_enquiry");
   const [nextStep, setNextStep] = useState(deal?.nextStep ?? "");
-  const [due, setDue] = useState(deal?.nextStepAt ? localInput(new Date(deal.nextStepAt)) : tomorrowMorning());
+  const [nextStepAt, setNextStepAt] = useState<string | null>(() => deal?.nextStepAt ?? tomorrowMorning());
   const [reason, setReason] = useState("");
-  const nextStepAt = isoFrom(due);
   const needsReason = stage === "closed_lost" || deal?.stage === "closed_lost";
   const won = deal?.stage === "closed_won";
   const ready = !won && owner && nextStep.trim() && nextStepAt && (!needsReason || reason.trim());
@@ -233,7 +229,7 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
           helperText={won ? "A won deal is closed by its payment." : "Closing as won needs a recorded payment, under Payment and close."}
           onChanged={(value) => setStage(value ?? stage)} />
         <CatchField recipe="input" title="Next step" value={nextStep} onChanged={setNextStep} />
-        <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
+        <CatchMomentField label="Due" value={nextStepAt} onChanged={setNextStepAt} />
         {needsReason ? <CatchField recipe="input" title="Why it closed, or why it's reopening" maxLines={3} value={reason} onChanged={setReason} /> : null}
       </CatchStack>
     </CatchSheet>
@@ -408,19 +404,18 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   const [signalId, setSignalId] = useState("");
   const [sourceType, setSourceType] = useState<SourceType>("human_note");
   const [sourceRef, setSourceRef] = useState("");
-  const [observedAt, setObservedAt] = useState(() => localInput(new Date()));
+  const [observedAt, setObservedAt] = useState<string | null>(() => new Date().toISOString());
   const [confidence, setConfidence] = useState<Confidence>("medium");
   const [learned, setLearned] = useState("");
   const [excerpt, setExcerpt] = useState("");
-  const observed = isoFrom(observedAt);
   const signals = model.evidenceSignals.filter((signal) => signal.claimKey === claimKey);
   const ruleSignal = signals.some((signal) => signal.signalId === signalId) ? signalId : "";
-  const ready = sourceRef.trim().length > 0 && observed !== null && (claimKey !== "operation" || signalId.trim().length > 0);
+  const ready = sourceRef.trim().length > 0 && observedAt !== null && (claimKey !== "operation" || signalId.trim().length > 0);
   const submit = async () => {
     if (!ready) return;
     const saved = await model.addEvidence({contactId: contactId || null, claimKey,
       ...(ruleSignal || claimKey === "operation" ? {signalId: signalId.trim()} : {}),
-      sourceType, sourceRef: sourceRef.trim(), observedAt: observed, confidence,
+      sourceType, sourceRef: sourceRef.trim(), observedAt, confidence,
       normalizedValue: learned.trim() || null, excerpt: excerpt.trim() || null});
     if (saved) onClose();
   };
@@ -439,7 +434,7 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           onChanged={(value) => setSourceType((value ?? sourceType) as SourceType)} />
         <CatchField recipe="input" title="Source" maxLength={320} value={sourceRef} onChanged={setSourceRef}
           helperText="A link, or where someone can find it." />
-        <CatchField recipe="input" keyboardType="datetime" title="Seen on" value={observedAt} onChanged={setObservedAt} />
+        <CatchMomentField label="Seen on" value={observedAt} onChanged={setObservedAt} />
         <CatchField recipe="select" title="Confidence" value={confidence} values={keysOf(evidenceConfidenceLabels)}
           itemLabelBuilder={(value) => evidenceConfidenceLabels[value as Confidence]}
           onChanged={(value) => setConfidence((value ?? confidence) as Confidence)} />

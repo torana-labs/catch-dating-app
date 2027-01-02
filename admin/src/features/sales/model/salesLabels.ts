@@ -172,17 +172,6 @@ export const evidenceSourceLabels: Record<SalesEvidence["sourceType"], string> =
 export const evidenceConfidenceLabels: Record<SalesEvidence["confidence"], string> = {high: "High", medium: "Medium", low: "Low"};
 export const holdLabels: Record<SalesHoldStatus, string> = {clear: "None", held: "On hold", suppressed: "Suppressed"};
 
-/** What a datetime field shows: local wall-clock time, not UTC. */
-export function localInput(at: Date): string {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
-}
-
-export const isoFrom = (local: string): string | null => {
-  const at = new Date(local);
-  return Number.isNaN(at.getTime()) ? null : at.toISOString();
-};
-
 /** A deal's pilot, quote and collection, in the words on the host page. */
 export const pilotStatusLabels: Record<CommercialStatus, string> = {
   draft: "Draft", reviewed: "Reviewed", active: "Running", completed: "Finished", cancelled: "Canceled",

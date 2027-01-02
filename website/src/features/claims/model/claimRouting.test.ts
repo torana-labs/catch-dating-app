@@ -33,7 +33,6 @@ describe("claim routing", () => {
   it("does not let query parameters forge a pending claim state", () => {
     const route = claimRouteStateForLocation(
       {pathname: "/claim/", search: "?listing=listing-1&claimStatus=pending&requestId=forged"}, [listed("closed")]);
-    expect(route.requestId).toBe("forged");
     expect(route.urlState).toBe("claimUnavailable");
   });
 

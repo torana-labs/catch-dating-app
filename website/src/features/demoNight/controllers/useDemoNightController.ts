@@ -69,7 +69,7 @@ export function useDemoNightController() {
       setNight(next);
       flow.startOver();
       flow.setFormat(next.format);
-      flow.setGuests(String(next.guests));
+      flow.setGuests(next.guests);
       void flow.submit();
     },
     leave() {

@@ -19,7 +19,7 @@ describe("useNoShowCalculator", () => {
     expect(result.current.figures.target).toBe(20);
     act(() => result.current.setRate([0, 8]));
     expect([result.current.figures.rate, result.current.figures.target]).toEqual([8, 8]);
-    act(() => result.current.setPlaces(""));
+    act(() => result.current.setPlaces(null));
     expect(result.current.figures.costPerMonth).toBe(0);
   });
 });

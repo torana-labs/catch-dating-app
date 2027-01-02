@@ -28,9 +28,7 @@ const istOffset = "+05:30";
 
 /** A picked day as a moment: 10 in the morning in India, or 6 in the evening for today. */
 export function followUpMoment(day: string, now: number = Date.now()): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) return null;
   const morning = Date.parse(`${day}T10:00:00${istOffset}`);
-  if (Number.isNaN(morning)) return null;
   const at = morning > now ? morning : Date.parse(`${day}T18:00:00${istOffset}`);
   return at > now ? new Date(at).toISOString() : null;
 }

@@ -5,7 +5,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import type {AdminReviewEventMessagingBudgetCallableResponse} from
   "../../../generated/contracts/adminReviewEventMessagingBudgetCallableResponse";
 import {
-  parseMajorUnitsToMicros,
+  microsOf,
   useMessagingBudgetController,
 } from "./useMessagingBudgetController";
 
@@ -220,11 +220,9 @@ describe("useMessagingBudgetController", () => {
   });
 });
 
-describe("parseMajorUnitsToMicros", () => {
-  it("parses decimal limits exactly and rejects invalid precision", () => {
-    expect(parseMajorUnitsToMicros("12.345678")).toBe(12_345_678);
-    expect(parseMajorUnitsToMicros("0.000001")).toBe(1);
-    expect(parseMajorUnitsToMicros("12.3456789")).toBeNull();
-    expect(parseMajorUnitsToMicros("0")).toBeNull();
+describe("microsOf", () => {
+  it("counts a currency's smallest coin in millionths", () => {
+    expect(microsOf(1_234, "INR")).toBe(12_340_000);
+    expect(microsOf(1_234, "JPY")).toBe(1_234_000_000);
   });
 });

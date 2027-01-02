@@ -22,11 +22,11 @@ export const messagesAloneMinimumMinor = 10_000;
 
 /** Calendar dates as a date field holds them, YYYY-MM-DD; both days are included. */
 export interface ChargeDates {
-  from: string;
-  to: string;
+  from: string | null;
+  to: string | null;
 }
 
-const dayStart = (date: string): number => Date.parse(`${date}T00:00:00${indiaOffset}`);
+const dayStart = (date: string | null): number => Date.parse(`${date}T00:00:00${indiaOffset}`);
 
 /** The day in India an instant falls in, as a date field holds it. */
 export function dateValue(atMillis: number): string {
@@ -44,7 +44,7 @@ export function chargesRequest(organizerId: string, period: ChargePeriod,
   if (period !== "dates") return {organizerId, period};
   const fromMillis = dayStart(dates.from);
   const toMillis = dayStart(dates.to) + dayMillis;
-  // Written so that a date still being typed (NaN) fails it.
+  // Written so that an empty date (NaN) fails it.
   if (!(toMillis > fromMillis && toMillis - fromMillis <= longestRangeDays * dayMillis)) return null;
   return {organizerId, period, fromMillis, toMillis};
 }

@@ -30,6 +30,8 @@ export const claimFlowCopy = {
     sendCode: "Text me a code",
   },
   choose: {title: "Prove it’s yours"},
+  /** Somebody has asked for this page, and our team is still checking. */
+  pending: {body: "We’re checking that this page belongs to the person who asked for it. The host tools, reviews and events open once that’s done."},
   instagramCode: {
     title: "Send us this code",
     body: "From @{handle} on Instagram. When it arrives, the page is yours. No review, no waiting.",

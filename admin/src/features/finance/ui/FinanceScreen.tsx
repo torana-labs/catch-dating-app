@@ -6,24 +6,24 @@ import {
   CatchDialog,
   CatchEmptyState,
   CatchField,
-  CatchStack,
   CatchIndexRow,
+  type CatchMetricData,
   CatchMetricSection,
+  CatchMoneyField,
   CatchPaneLayout,
   CatchSection,
+  CatchStack,
   CatchText,
   CatchWorkspaceHeader,
-  type CatchMetricData,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
-import {currencyExponent, currencySymbol, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
+import {currencyExponent, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import type {CostCategory, FinanceMonth} from "../api/financeMonthRepository";
 import type {FinanceMonthController} from "../controllers/useFinanceMonthController";
 
 type CostLine = FinanceMonth["costs"]["lines"][number];
 
 const india = "Asia/Kolkata";
-const homeSymbol = currencySymbol(homeCurrency).trim();
 
 const costTitles: Record<CostLine["category"], string> = {
   whatsapp: "WhatsApp messages",
@@ -216,15 +216,15 @@ export function FinanceScreen({
     <CatchStack gap={28}>
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
-          label={`${brand.name} earned each month, ${homeSymbol} thousand`}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: point.earnedMinor, text: formatCompactHomeAmount(point.earnedMinor), partial: point.partial}))}
+          label={`${brand.name} earned each month`}
           recipe="chart"
         />
       </CatchSection>
       <CatchSection dividers="none" title="Ticket sales each month">
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
-          label={`Ticket sales through ${brand.name} each month, ${homeSymbol} lakh`}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: point.salesMinor, text: formatCompactHomeAmount(point.salesMinor), partial: point.partial}))}
+          label={`Ticket sales through ${brand.name} each month`}
           recipe="chart"
         />
       </CatchSection>
@@ -260,17 +260,15 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
   line: CostLine;
   month: string;
   isSaving: boolean;
-  onSave: (rupees: number | null, note: string | null) => Promise<void>;
+  onSave: (amountMinor: number | null, note: string | null) => Promise<void>;
   onClose: () => void;
 }) {
-  const [amount, setAmount] = useState(line.source === "estimate" || line.source === "recorded" ? "" : String(Math.round(line.amountMinor / 100)));
+  const [amount, setAmount] = useState(line.source === "estimate" || line.source === "recorded" ? null : line.amountMinor);
   const [note, setNote] = useState(line.note ?? "");
-  const value = amount.trim() === "" ? null : Number(amount.replace(homeSymbol, "").replace(/[,\s]/gu, ""));
-  const invalid = value !== null && (!Number.isFinite(value) || value < 0);
   return (
     <CatchDialog
       cancel={{label: "Cancel", onPressed: onClose}}
-      confirm={{label: value === null ? "Clear" : "Save", onPressed: isSaving || invalid ? null : () => void onSave(value, note)}}
+      confirm={{label: amount === null ? "Clear" : "Save", onPressed: isSaving ? null : () => void onSave(amount, note)}}
       message={line.category === "whatsapp" ?
         "Enter the invoice total. Until then Finance shows what was recorded for each message, or an upper bound for a month with none recorded." :
         "Enter the month's total from the provider's invoice. Leave it empty to clear it."}
@@ -279,15 +277,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
       title={`${costTitles[line.category]} for ${monthName(month)}`}
     >
       <CatchStack gap={12}>
-        <CatchField
-          errorText={invalid ? "Enter an amount, like 4600." : undefined}
-          keyboardType="decimal"
-          onChanged={setAmount}
-          prefixText={homeSymbol}
-          recipe="input"
-          title="Amount"
-          value={amount}
-        />
+        <CatchMoneyField amount={amount} currency={fieldCurrency(homeCurrency)} label="Amount" onChanged={setAmount} />
         <CatchField maxLength={200} onChanged={setNote} recipe="input" title="Note" value={note} />
       </CatchStack>
     </CatchDialog>

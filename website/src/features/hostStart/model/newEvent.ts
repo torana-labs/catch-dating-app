@@ -4,11 +4,11 @@ import type {HostStartFormat} from "../../../content/hostStart";
 export interface NewEventFields {
   readonly format: HostStartFormat | null;
   readonly name: string;
-  readonly date: string;
-  readonly time: string;
+  readonly date: string | null;
+  readonly time: string | null;
   readonly place: string;
 }
-export const emptyNewEvent: NewEventFields = {format: null, name: "", date: "", time: "", place: ""};
+export const emptyNewEvent: NewEventFields = {format: null, name: "", date: null, time: null, place: ""};
 
 export type NewEventProblem = "formatRequired" | "nameRequired" | "dateRequired" | "datePast" | "timeRequired";
 export type NewEventProblems = Partial<Record<keyof NewEventFields, NewEventProblem>>;
@@ -26,8 +26,8 @@ export function newEventProblems({format, name, date, time}: NewEventFields, now
   return {
     ...(format ? {} : {format: "formatRequired" as const}),
     ...(name.trim() ? {} : {name: "nameRequired" as const}),
-    ...(!/^\d{4}-\d{2}-\d{2}$/u.test(date) ? {date: "dateRequired" as const} : date < localDay(now) ? {date: "datePast" as const} : {}),
-    ...(/^\d{2}:\d{2}$/u.test(time) ? {} : {time: "timeRequired" as const}),
+    ...(!date ? {date: "dateRequired" as const} : date < localDay(now) ? {date: "datePast" as const} : {}),
+    ...(time ? {} : {time: "timeRequired" as const}),
   };
 }
 

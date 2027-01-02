@@ -6,49 +6,26 @@ import {
   formatShowUpRate,
   lastEventInputLimits,
   lastEventReport,
-  parseLastEventNumber,
   type LastEventInputs,
 } from "./lastEventReportModel";
 
-const event = (patch: Partial<LastEventInputs> = {}): LastEventInputs => ({sold: "52", price: "400", came: "46", feePercent: "", feePerTicket: "", ...patch});
-
-describe("parseLastEventNumber", () => {
-  it("reads whole numbers, ignoring spaces, commas and a leading ₹", () => {
-    expect(parseLastEventNumber("1,20,000", 1_000_000)).toEqual({kind: "value", value: 120_000});
-    expect(parseLastEventNumber(" ₹400 ", 1_000)).toEqual({kind: "value", value: 400});
-    expect(parseLastEventNumber("400.00", 1_000)).toEqual({kind: "value", value: 400});
-    expect(parseLastEventNumber("", 1_000)).toEqual({kind: "empty"});
-  });
-
-  it("refuses negatives, letters, fractions where whole numbers are asked, and more than the maximum", () => {
-    expect(parseLastEventNumber("-5", 1_000)).toEqual({kind: "problem", problem: "notNumber"});
-    expect(parseLastEventNumber("forty", 1_000)).toEqual({kind: "problem", problem: "notNumber"});
-    expect(parseLastEventNumber("4.5", 1_000)).toEqual({kind: "problem", problem: "notWhole"});
-    expect(parseLastEventNumber("1001", 1_000)).toEqual({kind: "problem", problem: "tooLarge"});
-  });
-
-  it("takes up to two decimals where they are allowed", () => {
-    expect(parseLastEventNumber("2.5", 100, 2)).toEqual({kind: "value", value: 2.5});
-    expect(parseLastEventNumber("3.99", 100, 2)).toEqual({kind: "value", value: 3.99});
-    expect(parseLastEventNumber("3.999", 100, 2)).toEqual({kind: "problem", problem: "notNumber"});
-  });
-});
+const event = (patch: Partial<LastEventInputs> = {}): LastEventInputs => ({sold: 52, price: 40_000, came: 46, feePercent: null, feePerTicket: null, ...patch});
 
 describe("currentToolFee", () => {
   it("adds the percentage of sales to the amount on each ticket, rounded to the rupee", () => {
     expect(currentToolFee(20_800, 52, 2.5, 0)).toBe(520);
-    expect(currentToolFee(20_800, 52, 0, 10)).toBe(520);
-    expect(currentToolFee(20_800, 52, 2.5, 10)).toBe(1_040);
+    expect(currentToolFee(20_800, 52, 0, 1_000)).toBe(520);
+    expect(currentToolFee(20_800, 52, 2.5, 1_000)).toBe(1_040);
     expect(currentToolFee(999, 3, 3.33, 0)).toBe(33);
-    expect(currentToolFee(0, 0, 10, 10)).toBe(0);
+    expect(currentToolFee(0, 0, 10, 1_000)).toBe(0);
   });
 });
 
 describe("lastEventReport", () => {
   it("works out the sales, the show-up rate and both fees from the host's numbers", () => {
-    const {problems, figures} = lastEventReport(event({feePercent: "8"}));
+    const {problems, figures} = lastEventReport(event({feePercent: 8}));
     expect(problems).toEqual({});
-    expect(figures).toMatchObject({sold: 52, price: 400, came: 46, sales: 20_800, free: false, currentFee: 1_664});
+    expect(figures).toMatchObject({sold: 52, price: 40_000, came: 46, sales: 20_800, free: false, currentFee: 1_664});
     expect(figures?.showUpRate).toBeCloseTo((46 / 52) * 100);
     expect(figures?.catchQuote).toEqual(hostFeeQuote(20_800));
     expect(figures?.catchQuote.fee).toBe(Math.floor((20_800 * hostPricing.rateBasisPoints) / 10_000));
@@ -56,32 +33,32 @@ describe("lastEventReport", () => {
   });
 
   it("shows nothing until the three event numbers are entered, and no current fee until its fee is", () => {
-    expect(lastEventReport(event({came: ""}))).toEqual({problems: {}, figures: null});
+    expect(lastEventReport(event({came: null}))).toEqual({problems: {}, figures: null});
     const {figures} = lastEventReport(event());
     expect(figures?.currentFee).toBeNull();
     expect(figures?.difference).toBeNull();
   });
 
   it("refuses more who came than tickets sold", () => {
-    expect(lastEventReport(event({came: "53"}))).toEqual({problems: {came: "cameMoreThanSold"}, figures: null});
-    expect(lastEventReport(event({came: "52"})).figures?.showUpRate).toBe(100);
+    expect(lastEventReport(event({came: 53}))).toEqual({problems: {came: "cameMoreThanSold"}, figures: null});
+    expect(lastEventReport(event({came: 52})).figures?.showUpRate).toBe(100);
   });
 
-  it("refuses a negative or oversized number in any field", () => {
-    expect(lastEventReport(event({price: "-400"})).problems).toEqual({price: "notNumber"});
-    expect(lastEventReport(event({sold: String(lastEventInputLimits.sold + 1)})).problems.sold).toBe("tooLarge");
-    expect(lastEventReport(event({feePercent: "101"}))).toEqual({problems: {feePercent: "tooLarge"}, figures: null});
-    expect(lastEventReport(event({feePerTicket: String(lastEventInputLimits.feePerTicket + 1)})).problems).toEqual({feePerTicket: "tooLarge"});
+  it("refuses an oversized number in any field", () => {
+    expect(lastEventReport(event({price: lastEventInputLimits.price + 1})).problems).toEqual({price: "tooLarge"});
+    expect(lastEventReport(event({sold: lastEventInputLimits.sold + 1})).problems.sold).toBe("tooLarge");
+    expect(lastEventReport(event({feePercent: 101}))).toEqual({problems: {feePercent: "tooLarge"}, figures: null});
+    expect(lastEventReport(event({feePerTicket: lastEventInputLimits.feePerTicket + 1})).problems).toEqual({feePerTicket: "tooLarge"});
   });
 
   it("handles an event with no tickets sold: no sales, no fee, no show-up rate", () => {
-    const {figures} = lastEventReport(event({sold: "0", came: "0", feePercent: "5", feePerTicket: "20"}));
+    const {figures} = lastEventReport(event({sold: 0, came: 0, feePercent: 5, feePerTicket: 2_000}));
     expect(figures).toMatchObject({sales: 0, showUpRate: null, currentFee: 0, difference: 0});
     expect(figures?.catchQuote.fee).toBe(0);
   });
 
   it("charges nothing on a free event, while a per-ticket fee the host entered still counts", () => {
-    const {figures} = lastEventReport(event({price: "0", feePerTicket: "15"}));
+    const {figures} = lastEventReport(event({price: 0, feePerTicket: 1_500}));
     expect(figures).toMatchObject({free: true, sales: 0, currentFee: 780, difference: 780});
     expect(figures?.catchQuote).toEqual({sales: 0, fee: 0, effectiveRate: hostPricing.rateBasisPoints / 100, capped: false});
   });
@@ -89,15 +66,19 @@ describe("lastEventReport", () => {
   it("stops the fee at the cap once an event's sales reach it", () => {
     const sold = 500;
     const price = hostFeeCapReachedAt / 100;
-    const {figures} = lastEventReport(event({sold: String(sold), price: String(price), came: "480", feePercent: "6"}));
+    const {figures} = lastEventReport(event({sold, price: price * 100, came: 480, feePercent: 6}));
     expect(figures?.catchQuote).toMatchObject({fee: hostPricing.cap, capped: true});
     expect(figures?.currentFee).toBe((sold * price * 6) / 100);
     expect(figures?.difference).toBe((sold * price * 6) / 100 - hostPricing.cap);
-    expect(lastEventReport(event({sold: "1", price: String(hostFeeCapReachedAt - 1), came: "1"})).figures?.catchQuote.capped).toBe(false);
+    expect(lastEventReport(event({sold: 1, price: (hostFeeCapReachedAt - 1) * 100, came: 1})).figures?.catchQuote.capped).toBe(false);
+  });
+
+  it("counts the paise of a ticket price", () => {
+    expect(lastEventReport(event({sold: 10, price: 49_950, came: 9})).figures?.sales).toBe(4_995);
   });
 
   it("gives a negative difference when the host's current fee is lower than this one", () => {
-    expect(lastEventReport(event({feePercent: "1"})).figures?.difference).toBe(208 - hostFeeQuote(20_800).fee);
+    expect(lastEventReport(event({feePercent: 1})).figures?.difference).toBe(208 - hostFeeQuote(20_800).fee);
   });
 });
 

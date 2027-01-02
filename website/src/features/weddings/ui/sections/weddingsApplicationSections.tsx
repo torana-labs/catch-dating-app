@@ -1,9 +1,11 @@
 import {
   CatchButton,
   CatchChip,
+  CatchDateField,
   CatchField,
   CatchFlowLayout,
   CatchFormStepList,
+  type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
   CatchMeter,
@@ -15,7 +17,6 @@ import {
   CatchSurface,
   CatchText,
   CatchTopBar,
-  type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -99,7 +100,7 @@ export function StepOneCard({stepOne, onContinue, continueHref, idPrefix, titleA
       <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={errors.phone} inputHint={one.phone.hint}
         onChanged={(value) => update("phone", value)} recipe="phone" title={one.phone.label} value={draft.phone} />
       <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
-        <CatchField errorText={errors.date} keyboardType="date" onChanged={(value) => update("date", value)} recipe="input" title={one.date.label} value={draft.date} />
+        <CatchDateField error={errors.date} label={one.date.label} onChanged={(value) => update("date", value ?? "")} value={draft.date} />
         <CatchField errorText={errors.destination} inputHint={one.destination.hint} onChanged={(value) => update("destination", value)} recipe="input"
           title={one.destination.label} value={draft.destination} />
       </CatchStack>

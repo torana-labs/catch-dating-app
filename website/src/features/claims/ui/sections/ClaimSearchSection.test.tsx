@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const listings = hostListings.slice(0, 2).map((listing) => directoryOrganizerOf(listing));
 const controller = (overrides: Partial<ClaimFlowController> = {}) => ({
-  activeRequestId: null, claimLookup: null, claimUrlState: null, clearListing: vi.fn(), listing: null,
+  claimLookup: null, claimUrlState: null, clearListing: vi.fn(), listing: null,
   listingFromLink: false, markClaimStarted: vi.fn(), query: "", searchResults: listings, selectListing: vi.fn(),
   setQuery: vi.fn(), ...overrides,
 }) as ClaimFlowController;
