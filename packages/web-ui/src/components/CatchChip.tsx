@@ -57,7 +57,9 @@ function SystemChip({label, kind = "filter", selected, dot, count, colourWhenSel
   };
   const body = (
     <>
-      {dot ? <span aria-hidden="true" className={styles.dot} data-dot={dot} /> : null}
+      {dot ? <span aria-hidden="true" className={styles.dot} data-dot={dot}>
+        {shared["data-format"] ? <svg focusable="false" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg> : null}
+      </span> : null}
       <span>{label}</span>
       {count != null ? <span className={styles.count}>{count}</span> : null}
     </>

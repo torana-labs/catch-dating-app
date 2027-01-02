@@ -134,6 +134,20 @@
   background: var(--catch-system-chip-accent);
 }
 
+/* On the format's own color the dot would vanish: a check stands there, no wider than it. */
+.dot > svg {
+  display: block;
+  width: 16px;
+  max-width: none;
+  height: 16px;
+  margin: -4px;
+  fill: none;
+  stroke: var(--catch-theme-on-format);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
 .system[data-selected]:not([data-format]) .dot { box-shadow: 0 0 0 1.5px var(--catch-theme-on-primary); }
 
 .system[data-format="run"], .dot[data-dot="run"] { --catch-system-chip-accent: var(--catch-format-run-accent); }
