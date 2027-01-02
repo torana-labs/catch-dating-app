@@ -4,7 +4,6 @@ import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -121,13 +120,13 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
       ),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
+        facts: [
           if (profile.occupation case final occupation?)
-            ProfileFact(icon: CatchIcons.work, text: occupation),
+            (label: 'Job title', value: occupation),
           if (profile.height case final height?)
-            ProfileFact(icon: CatchIcons.measure, text: '$height cm'),
+            (label: 'Height', value: '$height cm'),
           if (profile.company case final company?)
-            ProfileFact(icon: CatchIcons.business, text: company),
+            (label: 'Company', value: company),
         ],
         reaction: _target(
           'details',
@@ -226,20 +225,17 @@ ProfileView _denseLongProfileView() {
       ),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
-          ProfileFact(
-            icon: CatchIcons.work,
-            text: 'Urban planner focused on walkable neighborhoods',
+        facts: const [
+          (
+            label: 'Job title',
+            value: 'Urban planner focused on walkable neighborhoods',
           ),
-          ProfileFact(
-            icon: CatchIcons.business,
-            text: 'Designs safer street pilots with community groups',
+          (
+            label: 'Company',
+            value: 'Designs safer street pilots with community groups',
           ),
-          ProfileFact(icon: CatchIcons.measure, text: '168 cm'),
-          ProfileFact(
-            icon: CatchIcons.education,
-            text: 'Masters in urban design',
-          ),
+          (label: 'Height', value: '168 cm'),
+          (label: 'Education', value: 'Masters in urban design'),
         ],
         reaction: _target(
           'details-dense',
@@ -252,13 +248,13 @@ ProfileView _denseLongProfileView() {
 }
 
 ProfileView _missingPhotoProfileView() {
-  return ProfileView(
+  return const ProfileView(
     name: 'Maya Shah',
     age: 29,
     kicker: 'Was at · neighborhood 5K',
     metaLine: 'Product lead · Bandra · Prefers morning runs',
     sections: <ProfileSectionData>[
-      const ProfileCompatibilitySectionData(
+      ProfileCompatibilitySectionData(
         title: 'Why you might click',
         reasons: <String>[
           'Both of you use events for relaxed, in-person introductions.',
@@ -266,21 +262,21 @@ ProfileView _missingPhotoProfileView() {
         ],
         confidence: <String>['Shared event', 'Current run preferences'],
       ),
-      const ProfilePromptSectionData(
+      ProfilePromptSectionData(
         question: 'My perfect event looks like',
         answer:
             'A friendly 5K where people wait at turns and nobody treats the first kilometer like a race.',
       ),
-      const ProfilePhotoSectionData(
+      ProfilePhotoSectionData(
         imageUrl: null,
         caption:
             'Photo caption remains readable when the image fallback shows.',
       ),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
-          ProfileFact(icon: CatchIcons.work, text: 'Product lead'),
-          ProfileFact(icon: CatchIcons.measure, text: '162 cm'),
+        facts: [
+          (label: 'Job title', value: 'Product lead'),
+          (label: 'Height', value: '162 cm'),
         ],
       ),
     ],

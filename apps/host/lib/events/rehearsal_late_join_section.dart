@@ -1,5 +1,6 @@
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -32,38 +33,24 @@ class HostRehearsalLateJoinSection extends StatelessWidget {
         final rank = _rank(a).compareTo(_rank(b));
         return rank != 0 ? rank : a.displayName.compareTo(b.displayName);
       });
-    return CatchStack(
+    return EventAssistancePeopleSection(
       key: const ValueKey<String>('host-rehearsal-late-join-section'),
-      gap: CatchStackGap.g8,
-      children: [
-        CatchText(
-          l10n.hostRehearsalLateJoinTitle,
-          variant: CatchTextVariant.sectionTitle,
-        ),
-        CatchText(
-          l10n.hostRehearsalLateJoinBody,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchSection(
-          empty: l10n.eventAssistanceGroupNoGuests,
-          children: [
-            for (final actor in actors)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-rehearsal-late-join-${actor.actorId}',
-                ),
-                title: actor.displayName,
-                subtitle: _subtitle(l10n, actor),
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.sm,
-                  name: actor.displayName,
-                ),
-                onTap: () => onOpen(actor.actorId),
-                end: const CatchRowEnd.opens(),
+      title: l10n.hostRehearsalLateJoinTitle,
+      about: l10n.hostRehearsalLateJoinBody,
+      empty: l10n.eventAssistanceGroupNoGuests,
+      people: [
+        for (final actor in actors)
+          (
+            name: actor.displayName,
+            row: CatchPersonRow(
+              key: ValueKey<String>(
+                'host-rehearsal-late-join-${actor.actorId}',
               ),
-          ],
-        ),
+              name: actor.displayName,
+              support: _subtitle(l10n, actor),
+              onTap: () => onOpen(actor.actorId),
+            ),
+          ),
       ],
     );
   }

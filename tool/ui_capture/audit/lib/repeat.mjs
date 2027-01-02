@@ -131,7 +131,7 @@ export function repeatedFacts(d, rules, copy) {
   // cards it is in, the innermost first.
   const runs = [];
   for (const t of d.texts) {
-    if (t.hid || !(t.r[2] > 0 && t.r[3] > 0)) continue;
+    if (!(t.r[2] > 0 && t.r[3] > 0)) continue;
     const up = chain(t.o);
     if (up.some(p => R.skipPieces.includes(p.n))) continue;
     const boxes = up.filter(p => R.records.includes(p.n));
@@ -140,7 +140,7 @@ export function repeatedFacts(d, rules, copy) {
     runs.push({
       t,
       text: fold(t.t),
-      layer: up.find(p => R.layers.includes(p.n))?.i ?? -1,
+      layer: up.find(p => rules.pieces.layers.includes(p.n))?.i ?? -1,
       boxes: boxes.map(p => p.i),
       row: boxes[0]?.i ?? null,
       list: above.find(p => R.lists.includes(p.n))?.i ?? null,

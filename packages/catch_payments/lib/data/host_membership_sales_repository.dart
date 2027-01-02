@@ -24,7 +24,33 @@ class HostMembershipSalesRepository {
   Future<List<HostMembershipSales>> month({
     required String organizerId,
     required HostSalesMonth month,
-  }) => withBackendErrorContext(
+  }) => _read(
+    organizerId,
+    month,
+    (data) => hostMembershipSalesFromCallableData(
+      data,
+      organizerId: organizerId,
+      month: month,
+    ),
+  );
+
+  /// The month's sales, kept apart per currency; null from a server that
+  /// doesn't add them up, or for a month with too many.
+  Future<HostSalesSummary?> sales({
+    required String organizerId,
+    required HostSalesMonth month,
+  }) => _read(
+    organizerId,
+    month,
+    (data) =>
+        hostSalesFromCallableData(data, organizerId: organizerId, month: month),
+  );
+
+  Future<T> _read<T>(
+    String organizerId,
+    HostSalesMonth month,
+    T Function(Object? data) parse,
+  ) => withBackendErrorContext(
     () async {
       final result = await _functions
           .httpsCallable(_callable)
@@ -34,11 +60,7 @@ class HostMembershipSalesRepository {
               month: month.key,
             ).toJson(),
           );
-      return hostMembershipSalesFromCallableData(
-        result.data,
-        organizerId: organizerId,
-        month: month,
-      );
+      return parse(result.data);
     },
     context: const BackendErrorContext(
       service: BackendService.functions,
@@ -88,6 +110,48 @@ List<HostMembershipSales> hostMembershipSalesFromCallableData(
     ]);
   }
   throw const FormatException('Invalid membership sales response.');
+}
+
+/// Parses the sales of the same answer; null when it carries none.
+HostSalesSummary? hostSalesFromCallableData(
+  Object? data, {
+  required String organizerId,
+  required HostSalesMonth month,
+}) {
+  if (data case {
+    'organizerId': final String answeredFor,
+    'month': final String answeredMonth,
+  } when answeredFor == organizerId && answeredMonth == month.key) {
+    return switch (data['sales']) {
+      null => null,
+      final List<Object?> totals => HostSalesSummary.ofCurrencies(month, [
+        for (final total in totals)
+          switch (total) {
+            {
+              'currency': final String currency,
+              'paymentCount': final int paymentCount,
+              'placeCount': final int placeCount,
+              'amountMinor': final int amountMinor,
+              'refundedMinor': final int refundedMinor,
+              'providerFeeMinor': final int providerFeeMinor,
+            }
+                when _currency.hasMatch(currency) =>
+              HostSalesSummary(
+                month: month,
+                currency: currency,
+                paymentCount: paymentCount,
+                placeCount: placeCount,
+                amountMinor: amountMinor,
+                refundedMinor: refundedMinor,
+                providerFeeMinor: providerFeeMinor,
+              ),
+            _ => throw const FormatException('Invalid sales total.'),
+          },
+      ]),
+      _ => throw const FormatException('Invalid sales totals.'),
+    };
+  }
+  throw const FormatException('Invalid sales response.');
 }
 
 @riverpod

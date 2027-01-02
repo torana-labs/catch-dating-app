@@ -87,7 +87,7 @@ function whoCanJoin(event: AdminEventDetails): string {
 
 const loadFailure = (title: string, editor: EventPageEditorController) => (
   <CatchEmptyState title={title}
-    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={editor.retry} />} />
+    actions={<CatchButton label="Try again" variant="secondary" onPressed={editor.retry} />} />
 );
 
 /** The form: what guests read and the format; the organizer's own terms are shown, not edited. */

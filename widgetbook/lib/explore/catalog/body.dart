@@ -43,6 +43,7 @@ ExploreState _state({
 
 Widget _body(ExploreState state) => CatchScreen(
   body: ExploreBody(
+    onRetry: () {},
     state: state,
     now: widgetbookExploreNow,
     onQueryChanged: (_) {},

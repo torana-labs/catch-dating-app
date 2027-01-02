@@ -87,7 +87,7 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
         {header}
         <CatchPaneLayout
           main={controller.loadState === "error" ? <CatchEmptyState title="Interest by city could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading interest by city</CatchText>}
           pattern="feed"
         />

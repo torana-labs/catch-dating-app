@@ -78,8 +78,7 @@ void main() {
       ]);
       expect(sheetState.areaOptions, ['Bandra', 'Khar']);
       expect(sheetState.activeCount, 1);
-      expect(sheetState.actionLabel, 'Show 0 events');
-      expect(sheetState.actionLoading, isFalse);
+      expect(sheetState.actionLabel, 'Show events');
     });
 
     test('ExploreFilterSheetState keeps cursor counts honest', () {
@@ -91,7 +90,6 @@ void main() {
       );
 
       expect(state.actionLabel, 'Show 0+ events');
-      expect(state.actionLoading, isFalse);
 
       final loading = ExploreFilterSheetState.from(
         filters: const ExploreFilterSelection(highRatedOnly: true),
@@ -100,7 +98,6 @@ void main() {
         l10n: _l10n,
       );
       expect(loading.actionLabel, 'Updating events');
-      expect(loading.actionLoading, isTrue);
       expect(loading.activeCount, 1);
     });
 

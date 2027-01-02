@@ -6,6 +6,8 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
+import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
@@ -15,13 +17,14 @@ import 'package:material_ui/material_ui.dart';
 /// parts them into sections ([CatchActionMenuItem.startsSection]) of at most
 /// [CatchLayout.actionMenuMaxItems], such as what changes only for a host and
 /// then what changes the room for everyone. A longer list is a page of its own.
-class CatchActionMenu<T> extends StatefulWidget {
+class CatchActionMenu<T> extends StatefulWidget implements CatchRowControl {
   const CatchActionMenu({
     super.key,
     required this.items,
     required this.tooltip,
     this.onSelected,
     this.enabled = true,
+    this.busy = false,
     this.variant = CatchIconActionVariant.bordered,
   }) : assert(tooltip != '', 'CatchActionMenu requires an accessible tooltip.');
 
@@ -29,6 +32,10 @@ class CatchActionMenu<T> extends StatefulWidget {
   final ValueChanged<T>? onSelected;
   final String tooltip;
   final bool enabled;
+
+  /// A command picked here is on its way: a spinner takes the dots' place, and
+  /// the menu opens again once it is done.
+  final bool busy;
   final CatchIconActionVariant variant;
 
   /// In a debug build, reports a [header] that drew more than one
@@ -68,7 +75,8 @@ class CatchActionMenu<T> extends StatefulWidget {
 class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
   final _controller = MenuController();
 
-  bool get _canOpen => widget.enabled && widget.items.isNotEmpty;
+  bool get _canOpen =>
+      widget.enabled && !widget.busy && widget.items.isNotEmpty;
 
   /// How many commands the longest section has.
   static int _longestSection(List<CatchActionMenuItem<Object?>> items) {
@@ -96,7 +104,10 @@ class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
       'belong in an action menu.',
     );
     final menuWidth = CatchLayout.menuWidthFor(
-      preferredWidth: CatchLayout.actionMenuWidth,
+      // Larger words take a wider menu, as far as the window lets them.
+      preferredWidth: MediaQuery.textScalerOf(
+        context,
+      ).scale(CatchLayout.actionMenuWidth),
       viewportWidth: MediaQuery.sizeOf(context).width,
     );
 
@@ -130,7 +141,9 @@ class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
           onPressed: _canOpen
               ? () => controller.isOpen ? controller.close() : controller.open()
               : null,
-          child: Icon(CatchIcons.more, size: CatchIconSize.md),
+          child: widget.busy
+              ? const CatchLoadingIndicator()
+              : Icon(CatchIcons.more, size: CatchIconSize.md),
         );
       },
     );

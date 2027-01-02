@@ -122,7 +122,6 @@ HostFormatsPodsState hostFormatsPodsState({
     unplaced: List.unmodifiable(
       unplaced..sort((a, b) => a.name.compareTo(b.name)),
     ),
-    runners: runners.length,
     checking: checking,
     podsError: [
       for (final read in memberships.values)

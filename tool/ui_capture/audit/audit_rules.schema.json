@@ -13,7 +13,7 @@
     "pieces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen"],
+      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen", "layers", "placeholders"],
       "properties": {
         "ownerSkipSuffixes": {"$ref": "#/$defs/names"},
         "controls": {"$ref": "#/$defs/names"},
@@ -30,7 +30,9 @@
               "is": {"type": "string", "minLength": 1}
             }
           }
-        }
+        },
+        "layers": {"$ref": "#/$defs/names"},
+        "placeholders": {"$ref": "#/$defs/names"}
       }
     },
     "text": {
@@ -126,12 +128,13 @@
     "header": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["topBar", "page", "sheetTitle"],
+      "required": ["topBar", "page", "sheetTitle", "expected"],
       "properties": {
         "comment": {"type": "string"},
         "topBar": {"type": "string", "minLength": 1},
         "page": {"type": "string", "minLength": 1},
-        "sheetTitle": {"type": "string", "minLength": 1}
+        "sheetTitle": {"type": "string", "minLength": 1},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
       }
     },
     "brandFont": {
@@ -149,12 +152,20 @@
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["piece", "minWidthShare", "pageEdge", "gap"],
+      "required": ["piece", "through", "minWidthShare", "pageEdge", "box", "boxPadding", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
       "properties": {
         "piece": {"type": "string"},
+        "through": {"$ref": "#/$defs/names"},
         "minWidthShare": {"type": "number", "minimum": 0, "maximum": 1},
         "pageEdge": {"type": "number", "minimum": 0},
-        "gap": {"type": "number", "minimum": 0}
+        "box": {"type": "string", "minLength": 1},
+        "boxPadding": {"type": "number", "minimum": 0},
+        "gap": {"type": "number", "minimum": 0},
+        "wideFrom": {"type": "number", "minimum": 0},
+        "wideGap": {"type": "number", "minimum": 0},
+        "group": {"type": "string", "minLength": 1},
+        "groupGap": {"type": "number", "minimum": 0},
+        "tolerance": {"type": "number", "minimum": 0}
       }
     },
     "badgeSentence": {
@@ -179,14 +190,13 @@
     "repeat": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["apps", "copyFiles", "records", "lists", "layers", "skipPieces", "minLetters", "maxWords"],
+      "required": ["apps", "copyFiles", "records", "lists", "skipPieces", "minLetters", "maxWords"],
       "properties": {
         "comment": {"type": "string"},
         "apps": {"$ref": "#/$defs/names"},
         "copyFiles": {"$ref": "#/$defs/names"},
         "records": {"$ref": "#/$defs/names"},
         "lists": {"$ref": "#/$defs/names"},
-        "layers": {"$ref": "#/$defs/names"},
         "skipPieces": {"$ref": "#/$defs/names"},
         "minLetters": {"type": "integer", "minimum": 1},
         "maxWords": {"type": "integer", "minimum": 1}
@@ -241,7 +251,7 @@
     "switchers": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["comment", "max", "pieces", "chip", "section", "fields", "labels", "labelGap", "content", "layers"],
+      "required": ["comment", "max", "pieces", "chip", "section", "fields", "labels", "labelGap", "content"],
       "properties": {
         "comment": {"type": "string", "minLength": 1},
         "max": {"type": "integer", "minimum": 0},
@@ -251,8 +261,7 @@
         "fields": {"$ref": "#/$defs/names"},
         "labels": {"$ref": "#/$defs/names"},
         "labelGap": {"type": "number", "minimum": 0},
-        "content": {"$ref": "#/$defs/names"},
-        "layers": {"$ref": "#/$defs/names"}
+        "content": {"$ref": "#/$defs/names"}
       }
     },
     "styles": {

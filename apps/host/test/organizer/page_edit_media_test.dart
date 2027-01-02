@@ -7,6 +7,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +33,26 @@ void main() {
     expect(media.sent, hasLength(2));
     final retried = media.sent.last.single as HostNewOrganizerPhotoInput;
     expect(retried.uploadedPhoto, isNull, reason: 'the first file was let go');
+  });
+
+  testWidgets('a refused logo says so by the logo, and a refused photo goes '
+      'with its reason', (tester) async {
+    final media = _Media()..refuse = StateError('the save failed');
+    await _pump(tester, media, lanternLane());
+    Finder failed(String part) => find.byWidgetPredicate(
+      (widget) =>
+          widget is CatchControlField &&
+          widget.label == part &&
+          widget.error != null,
+    );
+    await _tap(tester, 'page-edit-logo');
+    expect(failed('Logo'), findsOneWidget);
+    expect(failed('Photos'), findsNothing);
+
+    await _tap(tester, 'page-edit-add-photo');
+    expect(failed('Photos'), findsOneWidget);
+    await _tap(tester, 'page-edit-drop-new');
+    expect(failed('Photos'), findsNothing);
   });
 
   testWidgets('with no logo a tap on it picks one', (tester) async {
@@ -110,6 +131,12 @@ Future<void> _pump(
 
 /// Uploads every photo, then answers the save with [refuse] when it is set.
 class _Media extends Fake implements HostOrganizerEditActions {
+  @override
+  Future<void> discardOrganizerMedia({
+    List<HostOrganizerMediaInput> photoInputs = const [],
+    HostPickedOrganizerLogo? logo,
+  }) async {}
+
   Object? refuse;
   String? logo;
   final sent = <List<HostOrganizerMediaInput>>[];

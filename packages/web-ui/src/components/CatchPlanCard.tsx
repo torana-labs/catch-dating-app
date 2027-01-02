@@ -33,8 +33,6 @@ export interface CatchPlanCardProps {
   photoUrl?: string | null;
   /** The poster's short name in display type, such as "Quiz night". */
   posterLabel: string;
-  /** Called before navigation, such as for click tracking. */
-  onClick?: () => void;
   /**
    * The plan's date. With one the card takes the canvas's plan card (.plan):
    * a 150px photo or poster in a white card, the date square beside the title
@@ -50,7 +48,7 @@ export interface CatchPlanCardProps {
  * left at the foot. Below 840px it becomes a row with the media at its start.
  * A badge sits on the media's top corner. The whole card is one link.
  */
-export function CatchPlanCard({availability, badge, date, detail, format, href, label, onClick, photoUrl, posterLabel, price, title}: CatchPlanCardProps) {
+export function CatchPlanCard({availability, badge, date, detail, format, href, label, photoUrl, posterLabel, price, title}: CatchPlanCardProps) {
   const picture = useCatchPicture();
   const photo = photoUrl?.trim();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -60,7 +58,7 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
   ) : null;
   if (date) {
     return (
-      <a className={styles.card} data-layout="kit" href={href} onClick={onClick}>
+      <a className={styles.card} data-layout="kit" href={href}>
         {photo && failedUrl !== photo ? (
           <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
             {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} />
@@ -85,7 +83,7 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
     );
   }
   return (
-    <a className={styles.card} href={href} onClick={onClick}>
+    <a className={styles.card} href={href}>
       {photo && failedUrl !== photo ? (
         <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
           {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} />

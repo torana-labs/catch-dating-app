@@ -33,12 +33,11 @@
       "states": [
         "numbered-trace",
         "titles-only",
-        "accented",
         "timed",
         "dark"
       ]
     },
-    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. accent is a CSS colour; the caller picks one that reads on its ground."
+    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. Markers, such as a time, and tags are web only. Numbers, nodes and tags take the theme primary."
   },
   "design": {
     "figma": {
@@ -63,22 +62,14 @@
         "type": "list",
         "required": true,
         "dartType": "List<CatchStepRowData>",
-        "tsType": "CatchStepRowData[]"
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "CatchStepRowData[]",
+        "notes": "Each step has a title and a body. Marker and tag are web only."
       }
     ],
     "states": [
       "numbered-trace",
       "titles-only",
-      "accented",
-      "long-copy",
-      "timed"
+      "long-copy"
     ],
     "slots": [],
     "tokens": [
@@ -94,7 +85,6 @@
       "CatchLayout.journeyStepsRailColumnWidth",
       "CatchLayout.journeyStepsNodeExtent",
       "CatchTextStyles.mono",
-      "CatchTextStyles.bodyInput",
       "CatchTextStyles.supporting"
     ],
     "goldens": [],
@@ -139,10 +129,9 @@
   "naming": {
     "useCase": "Step",
     "comparedWith": [
-      "catch.field.form_row_list",
       "catch.form_step_list"
     ],
-    "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. FormList edits typed values with accordion and save orchestration; neither its editing state nor StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
+    "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
   },
   "surfaceComparisons": [
     {

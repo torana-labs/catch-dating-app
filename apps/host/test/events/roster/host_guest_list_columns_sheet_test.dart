@@ -129,7 +129,7 @@ void main() {
                 lines: const [
                   'Read as a guest list (columns matched by name).',
                   '2 guests need a look first.',
-                  '4 rows skipped (no name, or a cancelled or failed booking).',
+                  '4 rows skipped (no name, or a canceled or failed booking).',
                   leftOut,
                 ],
               ),

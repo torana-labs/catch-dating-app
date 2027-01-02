@@ -94,7 +94,6 @@ export function PeopleScreen({
             <CatchButton
               label="Account actions in Safety"
               onPressed={() => onOpenSafety(person.uid)}
-              size="sm"
               variant="secondary"
             />
             <CatchText as="p" tone="secondary" variant="body-meta">
@@ -126,8 +125,7 @@ export function PeopleScreen({
             </CatchText>
           ) : search.loadState === "error" ? (
             <CatchEmptyState title="People could not be searched"
-              actions={<CatchButton label="Try again" onPressed={search.retry}
-                size="sm" variant="secondary" />} />
+              actions={<CatchButton label="Try again" onPressed={search.retry} variant="secondary" />} />
           ) : rows.length === 0 ? (
             <CatchText as="p" tone="secondary" variant="body-small">
               {search.loadState === "loading" ? "Searching" : "No one matches."}
@@ -205,7 +203,6 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
           label={view === "idle" ? "Load activity" : "Reload activity"}
           status={view === "loading" ? "loading" : "idle"}
           onPressed={activity.rangeIssue ? null : activity.load}
-          size="sm"
           variant="secondary"
         />
         {view === "forbidden" || view === "missing" || view === "error" ? (

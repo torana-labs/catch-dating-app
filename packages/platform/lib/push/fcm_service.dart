@@ -43,6 +43,20 @@ String? chatRouteFromMessageData(Map<String, Object?> data) {
   return '/chats/$id';
 }
 
+/// Every push about a Cross Paths invitation opens it, until the two can chat.
+String? crossPathsInvitationRouteFromMessageData(Map<String, Object?> data) {
+  final invitationId = data['invitationId'];
+  if (AppConfig.appRole.isHost ||
+      invitationId is! String ||
+      invitationId.trim().isEmpty) {
+    return null;
+  }
+  return Routes.crossPathsInvitationScreen.path.replaceFirst(
+    ':invitationId',
+    Uri.encodeComponent(invitationId),
+  );
+}
+
 /// Event-room pushes carry an event id, never a match id or network URL.
 String? eventChatRouteFromMessageData(Map<String, Object?> data) {
   if (data['type'] != 'eventChatMessage') return null;
@@ -167,6 +181,7 @@ String? routeFromMessageData(Map<String, Object?> data) {
       hostOrganizerPaymentsRouteFromMessageData(data) ??
       hostOrganizerAgentsRouteFromMessageData(data) ??
       chatRouteFromMessageData(data) ??
+      crossPathsInvitationRouteFromMessageData(data) ??
       eventCompanionRouteFromMessageData(data) ??
       eventDetailRouteFromMessageData(data) ??
       organizerRouteFromMessageData(data) ??

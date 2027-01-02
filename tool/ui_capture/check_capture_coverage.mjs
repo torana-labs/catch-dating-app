@@ -27,7 +27,7 @@ if (command === "--help" || command === "-h" || command === "help") {
 function checkCoverage({summary = false} = {}) {
   const routeInventory = buildInventory();
   const coverage = readCaptureCoverage();
-  const catalog = parseCaptureCatalog(readCaptureCatalogSource());
+  const {entries: catalog, unreadable} = parseCaptureCatalog(readCaptureCatalogSource());
   const marketingManifest = readJson(marketingManifestPath);
   const errors = validateCoverage({
     routeInventory,
@@ -35,6 +35,9 @@ function checkCoverage({summary = false} = {}) {
     catalog,
     marketingManifest,
   });
+  for (const block of unreadable) {
+    errors.push(`Write this entry out as a whole ScreenCaptureEntry( with a plain id: '...' and routeIds: const <String>[...], so that every tool that reads the catalog finds it: ${block}`);
+  }
 
   if (summary || errors.length === 0) {
     printSummary(routeInventory, coverage, catalog);
@@ -189,6 +192,7 @@ function validateCaptureIds(errors, label, entry, captureIds, catalogRouteIds) {
 
 function parseCaptureCatalog(source) {
   const entries = [];
+  const unreadable = [];
   for (const block of extractCallBlocks(source, "ScreenCaptureEntry")) {
     const id = matchString(block, /\bid:\s*'([^']+)'/u);
     const routeIdsBlock = matchString(block, /\brouteIds:\s*const\s*<String>\s*\[([\s\S]*?)\]/u);
@@ -196,14 +200,19 @@ function parseCaptureCatalog(source) {
       block,
       /\bmarketingFixtureKeys:\s*const\s*<String>\s*\[([\s\S]*?)\]/u
     );
-    if (!id) continue;
+    // The pictures, the routes' lists and the audit all read the source, so an
+    // entry they cannot read there is a picture nobody finds.
+    if (!id || id.includes("$") || routeIdsBlock === null) {
+      unreadable.push(block.replace(/\s+/gu, " ").slice(0, 120));
+      continue;
+    }
     entries.push({
       id,
       routeIds: parseStringList(routeIdsBlock),
       marketingFixtureKeys: parseStringList(marketingBlock),
     });
   }
-  return entries;
+  return {entries, unreadable};
 }
 
 function matchString(value, pattern) {

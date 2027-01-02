@@ -111,7 +111,7 @@ export function OrganizerFollowPanels({controller}: {controller: OrganizerPageCo
               <CatchText as="p" tone="secondary" variant="body-small">{copy.shareCaption}</CatchText>
               <CatchText as="p" variant="title-row">{share.displayUrl}</CatchText>
               <CatchStack align="start">
-                <CatchButton label={share.copyState === "copied" ? copy.copied : copy.copyLink} onPressed={share.copy} size="md" />
+                <CatchButton label={share.copyState === "copied" ? copy.copied : copy.copyLink} onPressed={share.copy} />
               </CatchStack>
               {share.copyState === "failed" ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{copy.copyFailed}</CatchText> : null}
             </CatchStack>

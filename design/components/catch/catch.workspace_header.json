@@ -151,7 +151,7 @@
     "notes": [
       "Every queue and directory header is this record with data; no screen builds its own header row.",
       "Flutter's CatchWorkspaceHeader measures the header inside CatchWorkspaceHeaderLayout; the title, views, filters and position props follow in the Flutter mirror.",
-      "CatchPaneHeader draws the system PaneHeader as data (title, kicker, count, note, back, trailing) inside a CatchWorkspaceHeader; views, filters and position follow."
+      "CatchPaneHeader draws the system PaneHeader as data (title, kicker, count, note, back, action, button, actions) inside a CatchWorkspaceHeader; views, filters and position follow."
     ]
   },
   "governance": {
@@ -183,7 +183,7 @@
   "surfaceComparisons": [
     {
       "entry": "website:shared_band_header",
-      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.pane_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.pane_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
     },
     {
       "entry": "website:shared_public_site_header",

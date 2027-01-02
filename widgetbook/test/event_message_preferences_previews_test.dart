@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_pages/event/messages/event_message_channel_accordion.dart';
 import 'package:catch_pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_pages/event/messages/event_message_preferences_navigation_section.dart';
 import 'package:catch_pages/event/messages/event_message_preferences_sheet.dart';
@@ -32,11 +31,6 @@ void main() {
         'permission facts',
         eventMessagePreferenceSection,
         EventMessagePreferenceSection,
-      ),
-      (
-        'channel disclosure',
-        eventMessageChannelAccordion,
-        EventMessageChannelAccordion,
       ),
     ]) {
       testWidgets('$name preview mounts at text scale $scale', (tester) async {

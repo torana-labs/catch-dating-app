@@ -1,4 +1,5 @@
 import 'package:catch_formats/formats.dart';
+import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
@@ -6,6 +7,7 @@ import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -47,7 +49,9 @@ const _scores = HostLiveScoresState(
 );
 
 void main() {
-  testWidgets('needs group help, late arrivals and messages', (tester) async {
+  testWidgets('needs list help, late arrivals and messages together', (
+    tester,
+  ) async {
     final opened = <HostLiveNeed>[];
     await _pump(
       tester,
@@ -62,12 +66,73 @@ void main() {
       ),
     );
 
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Guests asked'), lessThan(top('Arrived late')));
-    expect(top('Arrived late'), lessThan(top('Messages')));
+    // One list: each row says what happened, with no heading over its kind.
+    expect(find.byType(HostLiveNeedRow), findsNWidgets(3));
+    expect(find.text('Guests asked'), findsNothing);
+    expect(find.text('Arrived late'), findsNothing);
     expect(find.text('Dev did not get a message'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
+  });
+
+  testWidgets('a guest who found no place says why over their row', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      HostLiveNeedsBody(
+        needs: [HostLiveArrivalNeed(liveArrival)],
+        now: liveDoors,
+        onOpenNeed: (_) {},
+        placeErrors: {
+          HostLiveArrivalNeed(liveArrival).id: StateError('no place'),
+        },
+      ),
+    );
+    final said = find.byType(CatchLocalizedErrorBanner);
+    expect(said, findsOneWidget);
+    expect(
+      tester.getBottomLeft(said).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(HostLiveNeedRow)).dy),
+    );
+  });
+
+  testWidgets('a round that was not saved says so over Save, and only the '
+      'pressed button is busy', (tester) async {
+    var saved = 0;
+    Widget body({Object? error, bool saving = false}) => HostLiveScoresBody(
+      state: _scores,
+      entered: const {'hl': 6},
+      onEnter: (_, _) {},
+      onSave: () => saved++,
+      onReveal: () {},
+      onRetry: () {},
+      saving: saving,
+      saveError: error,
+    );
+    await _pump(tester, body(error: StateError('offline')));
+    expect(
+      tester.getBottomLeft(find.byType(CatchLocalizedErrorBanner)).dy,
+      lessThan(tester.getTopLeft(find.text('Save round 2')).dy),
+    );
+    // What was entered is still there to save again.
+    expect(find.text('6'), findsOneWidget);
+
+    await _pump(tester, body(saving: true));
+    CatchButton button(String label) =>
+        tester.widget(find.widgetWithText(CatchButton, label));
+    expect(
+      tester
+          .widgetList<CatchButton>(find.byType(CatchButton))
+          .where((button) => button.status == CatchButtonStatus.loading)
+          .length,
+      1,
+    );
+    expect(button('Reveal to everyone').onPressed, isNotNull);
+    await tester.tapAt(
+      tester.getCenter(find.widgetWithText(CatchButton, 'Reveal to everyone')),
+    );
+    expect(saved, 0);
   });
 
   testWidgets('an empty needs list says so unless a source is checking', (
@@ -97,13 +162,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Enter round 2'), findsOneWidget);
+    expect(find.text('Round 2'), findsNothing);
     expect(find.text('Enter round 2'), findsOneWidget);
     expect(find.text('41 so far'), findsOneWidget);
     expect(find.text('44'), findsOneWidget);
     expect(
       find.text(
-        "A 10-second countdown runs on every guest's phone, then the "
+        'A 10-second countdown runs on every guest’s phone, then the '
         'scores appear together.',
       ),
       findsOneWidget,
@@ -164,8 +230,8 @@ void main() {
     expect(find.text('Court 2'), findsNWidgets(2));
     expect(find.text('15'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Asha')).dy,
-      lessThan(tester.getTopLeft(find.text('Bela')).dy),
+      tester.getTopLeft(find.text('1. Asha')).dy,
+      lessThan(tester.getTopLeft(find.text('2. Bela')).dy),
     );
     expect(find.text('Save round 2'), findsOneWidget);
   });
@@ -259,7 +325,7 @@ void main() {
     );
 
     expect(find.text('Scores after round 1'), findsOneWidget);
-    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('1. Asha'), findsOneWidget);
     expect(find.text('Save round 2'), findsNothing);
     await tester.tap(find.text('Reveal to everyone'));
     expect(revealed, 1);

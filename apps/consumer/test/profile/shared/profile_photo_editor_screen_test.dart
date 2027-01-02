@@ -102,6 +102,32 @@ void main() {
     expect(savedPrompt?.prompt, 'A legacy photo prompt');
     expect(savedPrompt?.caption, 'Keep this existing caption.');
   });
+
+  testWidgets('the prompt list stays closed while the photo saves', (
+    tester,
+  ) async {
+    final profile = ProfileSurfaceFixtures.viewer;
+    final repository = _PhotoEditorProfileRepository(profile)
+      ..saving = Completer<void>();
+    await _pumpEditor(
+      tester,
+      repository: repository,
+      profile: profile,
+      photo: profile.effectiveProfilePhotos.first,
+    );
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
+    await tester.pump();
+
+    final field = find.byKey(const ValueKey('profile-photo-prompt-field'));
+    await tester.ensureVisible(field);
+    await tester.tapAt(tester.getCenter(field));
+    await _pumpFieldMotion(tester);
+    expect(find.byType(CatchSheet), findsNothing);
+
+    repository.saving!.complete();
+    await _pumpFieldMotion(tester);
+  });
 }
 
 Future<void> _pumpEditor(
@@ -158,6 +184,7 @@ class _PhotoEditorProfileRepository extends Fake
 
   UserProfile currentProfile;
   final updatedProfilePhotos = <List<ProfilePhoto>>[];
+  Completer<void>? saving;
 
   @override
   Future<UserProfile?> fetchUserProfile({required String? uid}) async =>
@@ -168,6 +195,7 @@ class _PhotoEditorProfileRepository extends Fake
     required String uid,
     required List<ProfilePhoto> profilePhotos,
   }) async {
+    await saving?.future;
     final copied = normalizeProfilePhotos(profilePhotos);
     updatedProfilePhotos.add(copied);
     currentProfile = currentProfile.copyWith(profilePhotos: copied);

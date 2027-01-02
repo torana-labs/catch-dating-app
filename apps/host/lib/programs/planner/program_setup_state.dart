@@ -1,4 +1,4 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -47,7 +47,7 @@ class HostProgramSetupDraft {
       RegExp(r'^[A-Za-z]{3}$').hasMatch(code.trim());
 
   bool get ready =>
-      name.trim().isNotEmpty && codeReady && programPhoneReady(phone);
+      name.trim().isNotEmpty && codeReady && emptyOrWholePhone(phone);
 
   /// Whether [kind] can be saved: a hotel also needs its address.
   bool readyFor(HostProgramSetupKind kind) =>

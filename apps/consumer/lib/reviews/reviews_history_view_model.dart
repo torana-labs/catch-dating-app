@@ -22,8 +22,7 @@ ReviewsHistoryState buildReviewsHistoryState({
 
   if (user.hasError) {
     return ReviewsHistoryError(
-      title: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
-      message: l10n.reviewsReviewsHistoryViewModelMessageCouldNotLoadYour,
+      error: user.error!,
       retryTarget: ReviewsHistoryRetryTarget.profile,
     );
   }
@@ -35,8 +34,7 @@ ReviewsHistoryState buildReviewsHistoryState({
 
   if (reviews.hasError) {
     return ReviewsHistoryError(
-      title: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
-      message: l10n.reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403,
+      error: reviews.error!,
       retryTarget: ReviewsHistoryRetryTarget.reviews,
     );
   }

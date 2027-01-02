@@ -132,6 +132,11 @@
 .stack[data-gap="64"] { gap: var(--catch-space-s16); }
 .stack[data-gap="section"] { gap: var(--catch-section-gap, var(--catch-layout-section-gap-compact)); }
 
+/* Words without a box (a quiet CatchButton) stand 16 from the button beside them, where the row's gap is less. */
+.stack[data-direction="row"]:is([data-gap="0"], [data-gap="2"], [data-gap="4"], [data-gap="6"], [data-gap="8"], [data-gap="12"]):has(> [data-bare] + [data-recipe], > [data-recipe] + [data-bare]) {
+  column-gap: var(--catch-space-s4);
+}
+
 /* The website's own gaps (catchWebStackGaps): the organizer page's rail and section rhythm. */
 .stack[data-gap="14"] { gap: var(--catch-space-micro14); }
 .stack[data-gap="profile"] { gap: var(--catch-website-profile-section-gap); }

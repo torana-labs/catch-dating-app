@@ -1,4 +1,3 @@
-import 'package:catch_host_app/organizer/team/invite_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -26,6 +25,9 @@ void main() {
     tester,
   ) async {
     final repository = await pumpOrganizerTeam(tester, at: teamInvitePath);
+    await tapTeam(tester, _add);
+    expect(repository.addedHostPhoneNumber, isNull);
+    await _type(tester, '90000');
     await tapTeam(tester, _add);
     expect(repository.addedHostPhoneNumber, isNull);
 
@@ -60,21 +62,9 @@ void main() {
       await _type(tester, '90000 00015');
       await tapTeam(tester, _add);
       expect(find.textContaining(says), findsOneWidget);
-      expect(find.text('90000 00015'), findsWidgets);
+      expect(find.text('9000000015'), findsOneWidget);
     });
   }
-
-  test('the number takes the calling code unless typed', () {
-    expect(
-      organizerInvitePhone('90000 00015', dialCode: '+91'),
-      '+919000000015',
-    );
-    expect(
-      organizerInvitePhone('+44 7700 900123', dialCode: '+91'),
-      '+447700900123',
-    );
-    expect(organizerInvitePhoneReady('123'), isFalse);
-  });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
     await pumpOrganizerTeam(

@@ -827,10 +827,6 @@
         {
           "name": "PaymentConfirmationLoadingScreen",
           "action": "keep"
-        },
-        {
-          "name": "ReviewHistoryRowSkeleton",
-          "action": "keep"
         }
       ],
       "rationale": "Rulebook scope limit: current cluster is scope: screen, so it needs review instead of mechanical merge. REVIEW (claude, 2026-07-03): per-surface skeleton compositions; keep, but opportunistically migrate onto CatchSkeletonRows/BoxRow/Chips when files are next touched.",
@@ -5346,15 +5342,7 @@
           "action": "keep"
         },
         {
-          "name": "ReviewsHistoryList",
-          "action": "keep"
-        },
-        {
           "name": "PaymentHistorySkeleton",
-          "action": "keep"
-        },
-        {
-          "name": "ReviewsHistorySkeleton",
           "action": "keep"
         }
       ],
@@ -6825,7 +6813,7 @@
         {
           "name": "CatchMapRevealViewport",
           "action": "absorb",
-          "target": "CatchRevealViewport.stationary"
+          "target": "CatchRevealViewport"
         },
         {
           "name": "CatchTicketHeroViewport",
@@ -7415,23 +7403,6 @@
         }
       ],
       "rationale": "Source and rendered review show one identity-image responsibility, including the existing activity and count variants. The veiled renderer duplicates the parent clipping/ring frame and becomes a recipe. The seeded glyph-layout probe finds wrapping and clipped bounds before repair, including three-line localized count copy. Share a bounded label viewport across initials and count content, retain full semantic copy, and keep each old fill and image/fallback operation. Replace the nonconforming Shape axis and the third constructor boolean with AvatarVariant and AvatarStatus; migrate syntax-selected arguments and delete the old exports.",
-      "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
-      "date": "2026-09-09",
-      "status": "implemented-source-pending-phase-4-ci"
-    },
-    {
-      "clusterId": "pattern-family:avatar-row-layout",
-      "patternFamilyId": "avatar-row-layout",
-      "decision": "rename-layout-member",
-      "canonicalSymbol": "CatchAvatarRow",
-      "members": [
-        {
-          "name": "CatchPersonAvatarStack",
-          "action": "rename",
-          "target": "CatchAvatarRow"
-        }
-      ],
-      "rationale": "The row already delegates every visible identity, veil and count to Avatar. It owns collection geometry rather than another identity renderer or factual metadata row. Keep the stable parent/member ids and all production behavior, migrate both event callers and tests, replace the stale square-row claim with supported edge states, and remove the unregistered unused duplicate Avatar catalog helper.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
       "date": "2026-09-09",
       "status": "implemented-source-pending-phase-4-ci"
@@ -8075,11 +8046,15 @@
       "clusterId": "pattern-family:section-list-placement-recipes",
       "patternFamilyId": "section-list-placement-recipes",
       "decision": "absorb-into-existing",
-      "canonicalSymbol": "CatchSectionList",
+      "canonicalSymbol": "CatchStack",
       "members": [
         {
-          "name": "CatchSectionList",
+          "name": "CatchStack",
           "action": "keep"
+        },
+        {
+          "name": "CatchSectionList",
+          "action": "absorb"
         },
         {
           "name": "CatchSectionStack",
@@ -8098,9 +8073,9 @@
           "action": "absorb"
         }
       ],
-      "rationale": "Five public section-list Widgets become one const component. Plain and inset sequences share spacing; sliver preserves detail insets; responsive preserves complete-section ordering and field interaction policy; page delegates to the existing scroll, gutter and terminal-clearance owners. Every constructor explicitly requires an empty policy. Four obsolete Widget files are deleted and all callers migrate.",
+      "rationale": "A page lists its sections in CatchPageBody.sections; anywhere else CatchStack with the section gap spaces them. Nothing set the section list's empty state or its lanes.",
       "decidedBy": "owner-delegated -> codex",
-      "date": "2026-09-09",
+      "date": "2027-01-01",
       "status": "implemented"
     },
     {

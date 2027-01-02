@@ -17,9 +17,8 @@ import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,8 +61,6 @@ class HostFormatsRunScreen extends ConsumerStatefulWidget {
 
 class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
     with HostFormatsTicker<HostFormatsRunScreen> {
-  final Set<String> _marking = {};
-
   @override
   DateTime? get fixedNow => widget.now;
 
@@ -72,12 +69,14 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsRunControllerProvider(event));
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventSuccessController.accountabilityResolutionMutation],
-      errorContext: AppErrorContext.event,
-    );
+    final marks = {
+      for (final person in state.sweep.out)
+        person.attendeeId: ref.watch(
+          EventSuccessController.accountabilityResolutionMutation(
+            person.attendeeId,
+          ),
+        ),
+    };
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.run,
@@ -98,8 +97,15 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
         body: HostFormatsRunBody(
           state: state,
           now: now,
-          marking: _marking,
-          onAccounted: (person) => unawaited(_markAccounted(person)),
+          marking: {
+            for (final MapEntry(:key, :value) in marks.entries)
+              if (value.isPending) key,
+          },
+          markErrors: {
+            for (final MapEntry(:key, :value) in marks.entries)
+              key: ?failedMutationError(value),
+          },
+          onAccounted: _markAccounted,
           onCall: _call,
           onGuests: widget.onOpenGuests,
           onTools: () => openHostLiveTools(context, widget.event),
@@ -132,24 +138,20 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
     );
   }
 
-  Future<void> _markAccounted(HostFormatsOut person) async {
-    setState(() => _marking.add(person.attendeeId));
-    // The existing accountability resolution, returned; its error shows as
-    // a notice where this screen listens to the mutation.
-    await EventSuccessController.accountabilityResolutionMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(eventSuccessControllerProvider.notifier)
-              .setAccountabilityResolution(
-                eventId: widget.event.id,
-                attendeeId: person.attendeeId,
-                resolution: EventSuccessAccountabilityResolution.returned,
-              ),
-        )
-        .then<void>((_) {}, onError: (Object _) {});
-    if (mounted) setState(() => _marking.remove(person.attendeeId));
-  }
+  /// Says they are back; why it was not saved stands over their row.
+  void _markAccounted(HostFormatsOut person) =>
+      EventSuccessController.accountabilityResolutionMutation(person.attendeeId)
+          .run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .setAccountabilityResolution(
+                  eventId: widget.event.id,
+                  attendeeId: person.attendeeId,
+                  resolution: EventSuccessAccountabilityResolution.returned,
+                ),
+          )
+          .ignore();
 
   /// Calls a guest on the number they gave.
   void _call(String phone) => unawaited(

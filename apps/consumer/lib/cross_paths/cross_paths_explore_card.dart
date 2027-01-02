@@ -12,7 +12,6 @@ import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -148,11 +147,10 @@ class CrossPathsEventContextCard extends StatelessWidget {
     final firstName = crossPathsFirstName(suggestion.profile.name);
     final visual = eventActivityVisual(event.activityKind, context: context);
     final dateTimeLabel = context.l10n.crossPathsExploreCardEventDateTime(
-      date: EventFormatters.shortDate(event.startTime),
-      time: EventFormatters.time(event.startTime),
+      date: EventFormatters.shortDate(event.localStartTime),
+      time: EventFormatters.time(event.localStartTime),
     );
     return CatchSurface(
-      padding: compact ? CatchSurfacePadding.sm : CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -198,7 +196,6 @@ class CrossPathsEventContextCard extends StatelessWidget {
           CatchButton(
             label: context.l10n.crossPathsExploreCardActionSeeEvent,
             leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: onEventSelected,
@@ -397,7 +394,6 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
   ) async {
     final firstName = crossPathsFirstName(suggestion.profile.name);
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(context.l10n),
       context: context,
       title: context.l10n.crossPathsInvitationConfirmTitle(
         firstName: firstName,

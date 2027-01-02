@@ -2,6 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -14,7 +15,6 @@ class LiveCaseRow extends StatelessWidget {
     required this.request,
     required this.now,
     required this.onAction,
-    this.density = CatchIndexRowSize.roomy,
   });
 
   final AssistanceOpenHostCase request;
@@ -22,7 +22,6 @@ class LiveCaseRow extends StatelessWidget {
   /// The clock the "minutes ago" reads from.
   final DateTime now;
   final VoidCallback onAction;
-  final CatchIndexRowSize density;
 
   @override
   Widget build(BuildContext context) {
@@ -35,18 +34,16 @@ class LiveCaseRow extends StatelessWidget {
         l10n.eventAssistanceHelpAccessibility,
       AssistanceCaseCategory.other => l10n.eventAssistanceHelpOther,
     };
-    return CatchIndexRow(
+    return CatchTaskRow.action(
       title: name == null || name.isEmpty
           ? l10n.hostLiveNeedHelpAnonymous
           : l10n.hostLiveNeedHelp(name: name),
-      subtitle: l10n.hostLiveNeedAgo(
+      support: l10n.hostLiveNeedAgo(
         what: category,
-        minutes: _minutesSince(request.receivedAt, now),
+        length: durationText(l10n, _minutesSince(request.receivedAt, now)),
       ),
-      onTap: null,
-      density: density,
-      marker: CatchIndexRowTone.warning,
-      end: CatchRowEnd.action(
+      tone: CatchIndexRowTone.warning,
+      action: CatchRowEndAction(
         label: l10n.hostLiveNeedHelpAction,
         onPressed: onAction,
       ),
@@ -61,22 +58,20 @@ class LiveDeliveryRow extends StatelessWidget {
     super.key,
     required this.delivery,
     required this.onAction,
-    this.density = CatchIndexRowSize.roomy,
   });
 
   final AssistanceActionableDelivery delivery;
   final VoidCallback onAction;
-  final CatchIndexRowSize density;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = delivery.evidence.displayName?.trim();
-    return CatchIndexRow(
+    return CatchTaskRow.action(
       title: name == null || name.isEmpty
           ? l10n.hostLiveNeedDeliveryAnonymous
           : l10n.hostLiveNeedDelivery(name: name),
-      subtitle: switch (delivery.purpose) {
+      support: switch (delivery.purpose) {
         AssistanceMessagePurpose.joiningUpdate =>
           l10n.eventAssistanceDeliveryPurposeJoiningUpdate,
         AssistanceMessagePurpose.joiningInstructions =>
@@ -96,10 +91,8 @@ class LiveDeliveryRow extends StatelessWidget {
         AssistanceMessagePurpose.followUp =>
           l10n.eventAssistanceDeliveryPurposeFollowUp,
       },
-      onTap: null,
-      density: density,
-      marker: CatchIndexRowTone.info,
-      end: CatchRowEnd.action(
+      tone: CatchIndexRowTone.warning,
+      action: CatchRowEndAction(
         label: l10n.hostLiveNeedDeliveryAction,
         onPressed: onAction,
       ),
@@ -115,32 +108,28 @@ class LiveArrivalRow extends StatelessWidget {
     super.key,
     required this.arrival,
     required this.onAction,
-    this.density = CatchIndexRowSize.roomy,
   });
 
   final EventSuccessLateArrivalCandidate arrival;
 
   /// Null while the placement is being saved.
   final VoidCallback? onAction;
-  final CatchIndexRowSize density;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = arrival.displayName?.trim();
-    return CatchIndexRow(
+    return CatchTaskRow.action(
       title: name == null || name.isEmpty
           ? l10n.hostLiveNeedArrivalAnonymous
           : l10n.hostLiveNeedArrival(name: name),
-      subtitle: l10n.hostLiveNeedArrivalBody(
+      support: l10n.hostLiveNeedArrivalBody(
         time: AppTimeFormatters.time(
           DateTime.fromMillisecondsSinceEpoch(arrival.checkedInAtMillis),
         ),
       ),
-      onTap: null,
-      density: density,
-      marker: CatchIndexRowTone.success,
-      end: CatchRowEnd.action(
+      tone: CatchIndexRowTone.warning,
+      action: CatchRowEndAction(
         label: l10n.hostLiveNeedArrivalAction,
         onPressed: onAction,
       ),

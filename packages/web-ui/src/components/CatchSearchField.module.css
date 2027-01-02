@@ -5,9 +5,6 @@
   --catch-search-clear-size: 32px;
   --catch-search-clear-icon-size: 16px;
   --catch-search-compact-height: 52px;
-  --catch-search-nav-extent: 44px;
-  --catch-search-trigger-icon-size: 18px;
-  --catch-search-linebox-padding: 16px;
   --catch-search-resting-border: color-mix(in srgb, var(--catch-theme-ink3) 90%, var(--catch-theme-ink));
   --catch-search-target: var(--catch-interaction-ios-minimum-extent);
 
@@ -15,39 +12,21 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  --catch-search-action-bg: transparent;
-
   color: var(--catch-theme-ink);
-  transition: width var(--catch-motion-base) var(--catch-motion-standard-curve);
-}
-
-.search[data-status="collapsed"] {
-  width: max(var(--catch-search-nav-extent), var(--catch-search-target));
-  min-width: max(var(--catch-search-nav-extent), var(--catch-search-target));
-}
-
-.search .field,
-.search .trigger {
-  box-sizing: border-box;
-  border: var(--catch-stroke-hairline) solid var(--catch-search-resting-border);
-  border-radius: var(--catch-radius-interactive-tile);
-  background: var(--catch-theme-surface);
-}
-
-.search[data-mode="field"] .field {
-  min-height: max(var(--catch-search-target), var(--catch-search-compact-height));
-  padding-inline: calc(var(--catch-space-s4) + var(--catch-stroke-emphasis))
-    calc(var(--catch-space-s2) + var(--catch-stroke-emphasis));
-  background: var(--catch-theme-raised);
 }
 
 .search .field {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: max(var(--catch-search-target), calc(var(--catch-typography-web-secondary-line-height) + var(--catch-search-linebox-padding)));
-  padding-inline: var(--catch-space-s3) var(--catch-space-s1);
+  min-height: max(var(--catch-search-target), var(--catch-search-compact-height));
+  padding-inline: calc(var(--catch-space-s4) + var(--catch-stroke-emphasis))
+    calc(var(--catch-space-s2) + var(--catch-stroke-emphasis));
+  border: var(--catch-stroke-hairline) solid var(--catch-search-resting-border);
+  border-radius: var(--catch-radius-interactive-tile);
+  background: var(--catch-theme-raised);
   transition: border-color var(--catch-motion-fast) var(--catch-motion-standard-curve),
     box-shadow var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
@@ -85,8 +64,6 @@
 
 .search .input::-webkit-search-cancel-button { appearance: none; }
 .search .input::placeholder { color: var(--catch-theme-ink3); opacity: 1; }
-.search[data-disabled] .input { color: var(--catch-theme-ink3); }
-.search[data-disabled] .field, .search[data-disabled] .trigger { border-color: var(--catch-theme-line2); }
 
 .search .leading {
   display: flex;
@@ -108,7 +85,6 @@
   stroke-linejoin: round;
 }
 
-.search .trigger,
 .search .action,
 .search .actionSpace {
   display: inline-flex;
@@ -136,19 +112,16 @@
   border-radius: inherit;
   content: "";
 }
-.search .trigger { --catch-search-action-bg: var(--catch-theme-surface); width: 100%; color: var(--catch-theme-ink); cursor: pointer; }
-.search .trigger svg { width: var(--catch-search-trigger-icon-size); height: var(--catch-search-trigger-icon-size); }
 .search .action svg { position: relative; width: var(--catch-search-clear-icon-size); height: var(--catch-search-clear-icon-size); }
 .search .leading svg { height: var(--catch-search-icon-size); }
-.search button:disabled { cursor: default; }
 .search button:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-primary); outline-offset: var(--catch-space-micro2); }
 @media (hover: hover) {
-  .search .trigger:enabled:hover, .search .action:enabled:hover::before { background: color-mix(in srgb, var(--catch-theme-ink) calc(var(--catch-opacity-control-overlay-hover) * 100%), var(--catch-search-action-bg)); }
+  .search .action:hover::before { background: color-mix(in srgb, var(--catch-theme-ink) calc(var(--catch-opacity-control-overlay-hover) * 100%), transparent); }
 }
-.search .trigger:enabled:active, .search .action:enabled:active::before { background: color-mix(in srgb, var(--catch-theme-ink) 8%, var(--catch-search-action-bg)); }
+.search .action:active::before { background: color-mix(in srgb, var(--catch-theme-ink) 8%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .search, .search .field { transition: none; }
+  .search .field { transition: none; }
 }
 
 :global([data-catch-theme="dark"]) .search { --catch-search-resting-border: var(--catch-theme-ink3); }

@@ -16,7 +16,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {colorMap, declarationMap, kitFiles} from "./lib/kit_token_map.mjs";
+import {boardOnlyColors, colorMap, declarationMap, kitFiles} from "./lib/kit_token_map.mjs";
 
 export const tokenFile = "design/tokens/catch.tokens.json";
 export const readmeFile = "design/source_packs/website-playbook/README.md";
@@ -370,7 +370,7 @@ function loadKit(root) {
  * Compares the kit with the token file. Returns the token writes the kit
  * calls for, the problems no write can fix, and the mapping table's rows.
  */
-export function planImport({kit, document, colors = colorMap, declarations = declarationMap}) {
+export function planImport({kit, document, colors = colorMap, boardOnly = boardOnlyColors, declarations = declarationMap}) {
   const writes = new Map();
   const problems = [];
   const rows = [];
@@ -427,7 +427,8 @@ export function planImport({kit, document, colors = colorMap, declarations = dec
     } else roles.set(role, {token, source});
   };
 
-  for (const row of colors) {
+  const mapped = new Set();
+  for (const row of [...colors, ...boardOnly]) {
     const source = `color ${row.hex}`;
     const hex = normalHex(row.hex);
     if (!hexes.has(hex)) {
@@ -437,11 +438,13 @@ export function planImport({kit, document, colors = colorMap, declarations = dec
     for (const selector of row.sample.split(",").map((part) => part.trim())) {
       if (!hexes.get(hex).has(selector)) problems.push(`${source}: sample selector ${selector} does not use ${hex}.`);
     }
+    if (mapped.has(hex)) problems.push(`${source}: has two rows in lib/kit_token_map.mjs.`);
+    mapped.add(hex);
+    if (row.token == null) continue;
     want({token: row.token, type: "color", value: kitLiteral(hex, "color"), mode: row.mode, source});
     for (const role of row.roles ?? []) wantRole(role, row.token, source);
     rows.push({source: row.sample, value: hex, token: row.token, roles: row.roles ?? [], mode: row.mode ?? "own"});
   }
-  const mapped = new Set(colors.map((row) => normalHex(row.hex)));
   for (const [hex, selectors] of hexes) {
     if (!mapped.has(hex)) {
       problems.push(`color ${hex}: used by ${[...selectors].slice(0, 3).join(", ")} but has no row in lib/kit_token_map.mjs.`);

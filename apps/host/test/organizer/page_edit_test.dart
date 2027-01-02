@@ -50,7 +50,7 @@ void main() {
       final organizer = lanternLane();
       final draft = PageEditDraft.of(
         organizer,
-      ).toggle(CatchFormat.games).toggle(CatchFormat.run);
+      ).copyWith(formats: {CatchFormat.dinner, CatchFormat.run});
 
       final defaults = pageEditDefaults(organizer, draft.formats);
       expect(defaults.primaryActivityKind, ActivityKind.dinner);
@@ -59,15 +59,6 @@ void main() {
         draft.patchFor(organizer, isOwner: true).toFieldsJson().keys,
         contains('hostDefaults'),
       );
-    });
-
-    test('the last kind of night cannot be dropped', () {
-      final organizer = lanternLane();
-      final one = PageEditDraft.of(
-        organizer,
-      ).toggle(CatchFormat.games).toggle(CatchFormat.dinner);
-
-      expect(one.formats, {CatchFormat.dinner});
     });
 
     test('type and city go into the update; an @ before the handle is '
@@ -92,8 +83,12 @@ void main() {
       final page = PageEditDraft.of(organizer);
       expect(page.changedFrom(page), isEmpty);
       final kept = page
-          .copyWith(about: 'New words', type: OrganizerType.venue, listed: true)
-          .toggle(CatchFormat.games)
+          .copyWith(
+            about: 'New words',
+            type: OrganizerType.venue,
+            listed: true,
+            formats: {CatchFormat.dinner},
+          )
           .changedFrom(page);
       expect(kept.keys, {'about', 'type', 'listed', 'formats'});
 
@@ -129,7 +124,7 @@ void main() {
           onField: (field, value) => calls.add((field, value)),
           onType: calls.add,
           onCity: calls.add,
-          onFormat: calls.add,
+          onFormats: calls.add,
           onListed: calls.add,
           onLogo: () => calls.add('logo'),
           onAddPhotos: () => calls.add('photos'),
@@ -158,7 +153,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           isOwner: true,
         ),
       );
@@ -179,7 +173,7 @@ void main() {
       await tester.tap(find.text('Social runs'));
       await tester.enterText(
         find.descendant(
-          of: find.byKey(const ValueKey('page-edit-name-lantern-lane-1')),
+          of: find.byKey(const ValueKey('page-edit-name')),
           matching: find.byType(EditableText),
         ),
         'Lantern Lane',
@@ -188,9 +182,31 @@ void main() {
         'logo',
         'photos',
         0,
-        CatchFormat.run,
+        {CatchFormat.games, CatchFormat.dinner, CatchFormat.run},
         (PageEditField.name, 'Lantern Lane'),
       ]);
+    });
+
+    testWidgets('the last thing a page runs stays, and it says why', (
+      tester,
+    ) async {
+      final organizer = lanternLane();
+      final calls = await pump(
+        tester,
+        OrganizerPageEditState(
+          organizer: organizer,
+          draft: PageEditDraft.of(
+            organizer,
+          ).copyWith(formats: {CatchFormat.dinner}),
+          isOwner: true,
+        ),
+      );
+      await tester.ensureVisible(find.text('Suppers'));
+      await tester.tap(find.text('Suppers'));
+      await pumpFeatureUi(tester);
+
+      expect(calls, isEmpty);
+      expect(find.text('Keep at least one.'), findsOneWidget);
     });
 
     testWidgets('an organizer whose city was saved by name has it listed '
@@ -201,7 +217,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           isOwner: true,
         ),
       );
@@ -223,7 +238,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           ownerName: 'Meher',
         ),
       );
@@ -232,7 +246,7 @@ void main() {
 
       EditableText typed(String field) => tester.widget<EditableText>(
         find.descendant(
-          of: find.byKey(ValueKey('page-edit-$field-lantern-lane-1')),
+          of: find.byKey(ValueKey('page-edit-$field')),
           matching: find.byType(EditableText),
         ),
       );
@@ -241,7 +255,10 @@ void main() {
       expect(typed('area').readOnly, isFalse);
       await tester.tap(find.text('Social runs'));
       await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
-      expect(calls, [CatchFormat.run, 'logo']);
+      expect(calls, [
+        {CatchFormat.games, CatchFormat.dinner, CatchFormat.run},
+        'logo',
+      ]);
     });
 
     testWidgets('a host without the page or event permission changes nothing', (
@@ -253,7 +270,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           can: const {OrganizerPermission.door},
           ownerName: 'Meher',
         ),
@@ -275,7 +291,6 @@ void main() {
           OrganizerPageEditState(
             organizer: organizer,
             draft: draft,
-            revision: 1,
             isOwner: true,
           );
       final draft = PageEditDraft.of(organizer);
@@ -310,6 +325,21 @@ void main() {
       expect(calls, [false]);
     });
 
+    test('a changed phone number has to be a whole one', () {
+      final organizer = lanternLane().copyWith(phoneNumber: '1800 22');
+      final draft = PageEditDraft.of(organizer);
+      bool canSave(PageEditDraft draft) => OrganizerPageEditState(
+        organizer: organizer,
+        draft: draft,
+        isOwner: true,
+      ).canSave;
+      // The number kept from before doesn't stop another change.
+      expect(canSave(draft.copyWith(area: 'Bandra')), isTrue);
+      expect(canSave(draft.copyWith(phone: '+919000')), isFalse);
+      expect(canSave(draft.copyWith(phone: '+919000000015')), isTrue);
+      expect(canSave(draft.copyWith(phone: '')), isTrue);
+    });
+
     testWidgets('a photo uploading shows its progress, and a failed one '
         'offers Retry and Remove', (tester) async {
       final organizer = lanternLane();
@@ -318,7 +348,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           isOwner: true,
           uploads: const [
             PageEditUpload(
@@ -351,7 +380,6 @@ void main() {
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
-          revision: 1,
           isOwner: true,
         ),
       );

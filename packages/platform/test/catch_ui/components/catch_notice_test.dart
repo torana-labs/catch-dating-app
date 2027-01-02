@@ -78,16 +78,14 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: const Scaffold(
+          home: Scaffold(
             body: CatchNotice(
               dismissLabel: 'Dismiss',
-              notice: CatchNoticeData(
+              notice: CatchNoticeData.arrival(
                 id: 'person',
                 title: 'Hello',
-                person: CatchPersonAvatarItem(
-                  name: 'Ananya Rao',
-                  initials: 'AR',
-                ),
+                person: const CatchPersonAvatarItem(name: 'Ananya Rao'),
+                onOpen: () {},
               ),
             ),
           ),
@@ -112,13 +110,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: const Scaffold(
+        home: Scaffold(
           body: CatchNotice(
             dismissLabel: 'Dismiss',
-            notice: CatchNoticeData(
+            notice: CatchNoticeData.arrival(
               id: 'photo',
               title: 'Hello',
               person: identity,
+              onOpen: () {},
             ),
           ),
         ),

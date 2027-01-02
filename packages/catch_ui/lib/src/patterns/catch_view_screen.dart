@@ -226,7 +226,10 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       _move = _Move(target);
       _pager.jumpToPage(target);
       _move = null;
-      _track();
+      // Not read off the pager: until the next layout it still has as many
+      // views as before, so a view added ahead of this one would be missed.
+      _position.value = target.toDouble();
+      _onScreen.value = {target};
       return;
     }
     // Past a neighbor, the view being left stands beside the target for the

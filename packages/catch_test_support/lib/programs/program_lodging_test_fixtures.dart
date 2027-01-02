@@ -184,6 +184,22 @@ Map<String, Object?> lodgingSetupConfigurationJson() {
 }
 
 class FakeLodgingRepository extends Fake implements ProgramLodgingRepository {
+  /// A program in UTC whose days turn at noon.
+  @override
+  Future<({int startsAtMillis, int endsAtMillis})> resolveDates(
+    String programId,
+    String timezone,
+    String arrival,
+    String departure,
+  ) async => (
+    startsAtMillis: DateTime.parse(
+      '${arrival}T12:00:00Z',
+    ).millisecondsSinceEpoch,
+    endsAtMillis: DateTime.parse(
+      '${departure}T12:00:00Z',
+    ).millisecondsSinceEpoch,
+  );
+
   ProgramLodgingReview current = ProgramLodgingReview.fromCallableData(
     lodgingReviewJson(),
   );

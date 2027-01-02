@@ -55,17 +55,15 @@ Widget catchSectionMoreRowContractStates(BuildContext context) =>
               dividers: dividers,
               more: more,
               children: const [
-                CatchIndexRow(
+                CatchLinkRow(
                   title: 'Asha Rao',
-                  subtitle: 'Booked 2 places',
+                  support: 'Booked 2 places',
                   onTap: widgetbookNoop,
-                  end: CatchRowEnd.opens(),
                 ),
-                CatchIndexRow(
+                CatchLinkRow(
                   title: 'Kabir Shah',
-                  subtitle: 'Booked 1 place',
+                  support: 'Booked 1 place',
                   onTap: widgetbookNoop,
-                  end: CatchRowEnd.opens(),
                 ),
               ],
             ),

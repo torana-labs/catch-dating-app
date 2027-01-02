@@ -56,10 +56,13 @@ class HostOfferEvent {
 /// A person in the offer, by the id the action needs.
 @immutable
 class HostOfferPerson {
-  const HostOfferPerson({required this.id, required this.name});
+  const HostOfferPerson({required this.id, required this.name, this.link = ''});
 
   final String id;
   final String? name;
+
+  /// Their own payment link as typed so far.
+  final String link;
 }
 
 /// An offer made earlier for this event.
@@ -201,6 +204,7 @@ class HostOfferState {
     this.issued = false,
     this.canChangeEvent = false,
     this.creatingEvent = false,
+    this.createError,
     this.canCreateEvent = true,
     this.canCloseExisting = false,
   });
@@ -260,9 +264,20 @@ class HostOfferState {
   /// A new event is being made to offer.
   final bool creatingEvent;
 
+  /// Why the last try to make an event went nowhere.
+  final Object? createError;
+
   /// This person may make events for the organizer.
   final bool canCreateEvent;
 
   /// An open offer can go back to every offer made, for a selection.
   final bool canCloseExisting;
+
+  /// There is no event to choose from, so the page says only that.
+  bool get withoutEvents => events.isEmpty && event == null && !stale;
+
+  /// The events were asked for and none came, so there is nothing to send:
+  /// Try again or Create event is the page's one button.
+  bool get nothingToSend =>
+      withoutEvents && (failed || stage != HostOfferStage.loading && !busy);
 }

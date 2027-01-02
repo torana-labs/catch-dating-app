@@ -36,7 +36,15 @@ class _HostReviewsScreenState extends ConsumerState<HostReviewsScreen> {
     final scope = read.scope;
     final organizer = scope?.organizer;
     final Widget body;
-    if (scope == null || organizer == null) {
+    if (read.gap == HostOrganizerScopeGap.loading) {
+      body = HostReviewsBody(
+        state: const HostReviewsState(status: HostReviewsStatus.loading),
+        filter: _filter,
+        onFilter: (_) {},
+        onReview: null,
+        onRetry: () {},
+      );
+    } else if (scope == null || organizer == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,

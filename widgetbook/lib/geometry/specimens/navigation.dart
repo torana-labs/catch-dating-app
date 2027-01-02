@@ -84,29 +84,13 @@ Widget bottomNavigationGeometryMatrix(BuildContext context) {
 }
 
 final _navigationItems = <CatchTabBarItem<String>>[
-  CatchTabBarItem(
-    id: 'home',
-    icon: CatchIcons.home,
-    activeIcon: CatchIcons.home,
-    label: 'Home',
-  ),
-  CatchTabBarItem(
-    id: 'explore',
-    icon: CatchIcons.people,
-    activeIcon: CatchIcons.people,
-    label: 'Explore',
-  ),
+  CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
+  CatchTabBarItem(id: 'explore', icon: CatchIcons.people, label: 'Explore'),
   CatchTabBarItem(
     id: 'chats',
     icon: CatchIcons.chat,
-    activeIcon: CatchIcons.chat,
     label: 'Chats',
     badgeCount: 3,
   ),
-  CatchTabBarItem(
-    id: 'you',
-    icon: CatchIcons.person,
-    activeIcon: CatchIcons.person,
-    label: 'You',
-  ),
+  CatchTabBarItem(id: 'you', icon: CatchIcons.person, label: 'You'),
 ];

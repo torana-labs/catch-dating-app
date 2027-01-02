@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/people/people_captures.dart';
 
 const _name = 'Trivia night: the next one';
-final _sentAt = DateTime(2026, 10, 24, 18);
+final hostCampaignSentAt = DateTime(2026, 10, 24, 18);
 const _audience = HostCampaignCounts({
   'total': 240,
   'reachable': 212,
@@ -37,7 +37,7 @@ final hostCampaignPhoneCapture = ScreenCaptureEntry(
   marketingFixtureKeys: const <String>['hostAudience.sends.campaignReport'],
   disableAnimations: true,
   providerOverrides: [
-    ...hostPeopleCaptureOverrides(sends: _sends),
+    ...hostPeopleCaptureOverrides(sends: hostCampaignSends),
     hostAudienceControllerProvider.overrideWithValue(_Reports()),
   ],
   drive: (tester) async {
@@ -47,7 +47,8 @@ final hostCampaignPhoneCapture = ScreenCaptureEntry(
   builder: (context) => hostSendsCapture(),
 );
 
-final _sends = HostSendsState(
+/// Sends with the one campaign both captures open.
+final hostCampaignSends = HostSendsState(
   history: LivePages(
     items: [
       HostCampaignSendSummary(
@@ -60,8 +61,8 @@ final _sends = HostSendsState(
         audienceCounts: _audience,
         deliveryCounts: _delivery,
         scheduledAt: null,
-        dispatchedAt: _sentAt,
-        activityAt: _sentAt,
+        dispatchedAt: hostCampaignSentAt,
+        activityAt: hostCampaignSentAt,
       ),
     ],
     hasMore: false,

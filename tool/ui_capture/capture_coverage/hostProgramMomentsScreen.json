@@ -3,6 +3,7 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
+    "host_program_moment_sheet",
     "host_program_moments",
     "host_program_moments_empty",
     "host_program_moments_loading",

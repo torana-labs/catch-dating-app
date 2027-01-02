@@ -24,17 +24,6 @@ import 'package:material_ui/material_ui.dart';
 /// Prefer the named styles over ad hoc [TextStyle]; use `copyWith` only for local
 /// state (unread/disabled).
 abstract final class CatchTextStyles {
-  /// Navigation label, measured by the shared tab-rail owner.
-  static TextStyle tabLabel(
-    BuildContext context, {
-    bool selected = false,
-    Color? color,
-  }) => control(
-    context,
-    selected: selected,
-    color: color,
-  ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
-
   /// Standard command label, with emphasis reserved for active state.
   static TextStyle control(
     BuildContext context, {
@@ -44,16 +33,6 @@ abstract final class CatchTextStyles {
     CatchPlatformTokens.typography.control,
     color: color ?? CatchTokens.of(context).ink,
   ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400);
-
-  static TextStyle selectionLabel(
-    BuildContext context, {
-    required bool selected,
-  }) => supporting(
-    context,
-    color: selected
-        ? CatchTokens.of(context).primaryInk
-        : CatchTokens.of(context).ink2,
-  ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
 
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
@@ -96,19 +75,6 @@ abstract final class CatchTextStyles {
   static TextStyle titleS(BuildContext context, {Color? color}) =>
       _functionStrong14(context, color: color);
 
-  /// The title of a row built from a field, such as a switch or an add row:
-  /// the same weight as the list rows around it.
-  static TextStyle fieldRowTitle(
-    BuildContext context, {
-    required Color color,
-  }) => fieldRowValue(
-    context,
-    color: color,
-    fontWeight: usesAndroidLists(context)
-        ? GeneratedCatchTypeQuietTokens.androidRow.fontWeight
-        : GeneratedCatchTypeRoleTokens.titleRow.fontWeight,
-  );
-
   /// Canonical field value lane, including its line-height contract.
   static TextStyle fieldRowValue(
     BuildContext context, {
@@ -137,12 +103,6 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink2,
       );
 
-  static TextStyle bodyL(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.body,
-        color: color ?? CatchTokens.of(context).ink,
-      );
-
   static TextStyle bodyM(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.secondary,
@@ -168,13 +128,6 @@ abstract final class CatchTextStyles {
         fontSize: CatchFieldTokens.captionFontSize,
         fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
         height: CatchFieldTokens.supportLineHeight,
-      );
-
-  /// The label above a field (`label-action`).
-  static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.fieldLabel,
-        color: color ?? CatchTokens.of(context).ink2,
       );
 
   /// A section's link beside its title: the title's size at regular weight.
@@ -219,29 +172,11 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  static TextStyle buttonSm(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.control,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w600);
-
   static TextStyle buttonMd(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.control,
         color: color ?? CatchTokens.of(context).ink,
       ).copyWith(fontWeight: FontWeight.w600);
-
-  /// Count badge on overlapping avatars (parametric size).
-  static TextStyle avatarCount(
-    BuildContext context, {
-    required double size,
-    Color? color,
-  }) => CatchFonts.sans(
-    fontSize: size,
-    fontWeight: FontWeight.w800,
-    height: 1,
-    color: color ?? CatchTokens.of(context).surface,
-  );
 
   /// Initials inside person and activity avatars. One parametric contract keeps
   /// both avatar families aligned without feature-owned tracking expressions.
@@ -256,9 +191,9 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// Initials on a palette-ground monogram. From 24px up they take the
-  /// display voice (D19), as an organiser's mark does; smaller initials, and
-  /// every size in the quiet register, keep the avatar initials role.
+  /// Initials on a system avatar's color. From 24px up they take the display
+  /// voice (D19), as an organiser's mark does; smaller initials, and every
+  /// size in the quiet register, keep the avatar initials role.
   static TextStyle avatarMonogram(
     BuildContext context, {
     required double size,

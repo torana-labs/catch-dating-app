@@ -48,6 +48,7 @@ class _HostProgramSetupScreenState
   int _revision = 0;
   bool _loaded = false;
   bool _saving = false;
+  String? _error;
 
   void _load(HostProgramState state) {
     if (_loaded || state.status != HostProgramStatus.ready) return;
@@ -124,8 +125,10 @@ class _HostProgramSetupScreenState
           title: title,
           action: CatchTopBarAction(
             label: l10n.hostProgramSave,
-            onPressed:
-                _saving || !_draft.readyFor(widget.kind) || program == null
+            status: _saving
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: !_draft.readyFor(widget.kind) || program == null
                 ? null
                 : () => unawaited(_save(state)),
           ),
@@ -136,6 +139,7 @@ class _HostProgramSetupScreenState
                 draft: _draft,
                 revision: _revision,
                 vendors: vendors,
+                error: _error,
                 onChanged: (draft) => setState(() => _draft = draft),
                 onPickPlace: () => unawaited(_pickPlace()),
               )
@@ -177,7 +181,7 @@ class _HostProgramSetupScreenState
 
   Future<void> _save(HostProgramState state) async {
     final detail = state.detail;
-    if (detail == null) return;
+    if (detail == null || _saving) return;
     final draft = _draft;
     final id = widget.id;
     final programId = widget.programId;
@@ -187,6 +191,9 @@ class _HostProgramSetupScreenState
       programId: programId,
       reason: 'save programme ${widget.kind.name} setup',
       done: context.l10n.hostProgramSetupSaved,
+      onFailed: (message) {
+        if (mounted) setState(() => _error = message);
+      },
       run: (controller) => switch (widget.kind) {
         HostProgramSetupKind.hotel => controller.upsertHotel(
           programId: programId,

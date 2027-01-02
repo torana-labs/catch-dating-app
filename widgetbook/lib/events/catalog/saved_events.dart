@@ -140,7 +140,9 @@ Widget savedEventsBodyStates(BuildContext context) {
     child: CatchRoot(
       child: CatchScreen(
         body: SavedEventsBody(
-          state: saves,
+          data: saves == null
+              ? const CatchData.loading()
+              : CatchData.ready(saves),
           organizerNames: names,
           onOpenEvent: (_) {},
           onFindEvents: () {},

@@ -1,3 +1,4 @@
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_controller.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
@@ -57,7 +58,7 @@ void main() {
         expect(h.repository.writes.single.change, same(selected));
         h.confirm(0);
         final result = await pending;
-        expect(h.form(membership.scope).phase, RehearsalMembershipPhase.saved);
+        expect(h.form(membership.scope).phase, EventAssistancePhase.saved);
         expect(await actions.submit(), same(result));
         expect(h.repository.writes, hasLength(1));
         if (decision is AssistanceProposeGroup ||
@@ -93,7 +94,7 @@ void main() {
         eventRehearsalMembershipControllerProvider(membership.scope),
         (_, next) {
           if (next is RehearsalMembershipForm &&
-              next.phase == RehearsalMembershipPhase.submitting) {
+              next.phase == EventAssistancePhase.submitting) {
             actions.select(const AssistancePlaceGroup('tempo'));
             reentrant = actions.submit();
           }
@@ -244,7 +245,7 @@ void main() {
     await expectLater(actions.submit(), throwsA(isA<ValidationException>()));
     expect(
       h.form(membership.scope).phase,
-      RehearsalMembershipPhase.refreshRequired,
+      EventAssistancePhase.refreshRequired,
     );
     actions.select(const AssistancePlaceGroup('tempo'));
     expect(h.form(membership.scope).canSubmit, isFalse);
@@ -266,10 +267,10 @@ void main() {
     ]);
     await h.fail(0, a);
     expect(h.form(one.scope).canRetry, isTrue);
-    expect(h.form(two.scope).phase, RehearsalMembershipPhase.submitting);
+    expect(h.form(two.scope).phase, EventAssistancePhase.submitting);
     h.confirm(1);
     await b;
-    expect(h.form(two.scope).phase, RehearsalMembershipPhase.saved);
+    expect(h.form(two.scope).phase, EventAssistancePhase.saved);
     expect(h.form(one.scope).canRetry, isTrue);
   });
   test(

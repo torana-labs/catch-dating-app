@@ -1,3 +1,4 @@
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_controller.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
@@ -73,7 +74,7 @@ void main() {
         result.membershipReviews!.rows.first.facts.episodeId,
         'episode:${'f' * 64}',
       );
-      expect(h.form(membership.scope).phase, RehearsalMembershipPhase.saved);
+      expect(h.form(membership.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -98,7 +99,7 @@ void main() {
     );
     h.confirm(1);
     await retry!;
-    expect(h.form(membership.scope).phase, RehearsalMembershipPhase.saved);
+    expect(h.form(membership.scope).phase, EventAssistancePhase.saved);
   });
 
   test(
@@ -130,7 +131,7 @@ void main() {
       await h.fail(0, actions.submit(), error: backendError('aborted'));
       expect(
         h.form(membership.scope).phase,
-        RehearsalMembershipPhase.refreshRequired,
+        EventAssistancePhase.refreshRequired,
       );
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await h.completeRead(1);
@@ -173,7 +174,7 @@ void main() {
       expect(current.isCurrent, isFalse);
       h.confirm(0);
       await pending;
-      expect(h.form(membership.scope).phase, RehearsalMembershipPhase.saved);
+      expect(h.form(membership.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -301,7 +302,7 @@ void main() {
       await pending;
       await h.fail(2, actions.retry(), error: backendError('aborted'));
       expect(h.repository.writes.last.change, same(original));
-      expect(h.form(old.scope).phase, RehearsalMembershipPhase.refreshRequired);
+      expect(h.form(old.scope).phase, EventAssistancePhase.refreshRequired);
     },
   );
 }
