@@ -197,7 +197,7 @@ class _HostEventRehearsalStartScreenState
       return;
     }
     if (!mounted) return;
-    context.goNamed(
+    context.pushReplacementNamed(
       Routes.hostEventRehearsalScreen.name,
       pathParameters: {
         'organizerId': widget.organizerId,

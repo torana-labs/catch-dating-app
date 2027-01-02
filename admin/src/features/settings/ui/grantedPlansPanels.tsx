@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -44,7 +45,7 @@ const purposeOptions: Array<{label: string; value: MessagingBudgetPurpose}> = [
   {label: "Joining update", value: "joiningUpdate"},
   {label: "Joining instructions", value: "joiningInstructions"},
   {label: "Plan changed", value: "planChanged"},
-  {label: "Event cancelled", value: "eventCancelled"},
+  {label: "Event canceled", value: "eventCancelled"},
   {label: "Event finished", value: "eventFinished"},
   {label: "Guest requirement", value: "guestRequirement"},
   {label: "Assignment changed", value: "assignmentChanged"},
@@ -58,7 +59,6 @@ const decisionOptions: Array<{label: string; value: MessagingBudgetController["d
 ];
 
 const count = new Intl.NumberFormat("en-IN");
-const day = new Intl.DateTimeFormat("en-IN", {dateStyle: "medium"});
 
 function Select<T extends string>({title, value, options, onChanged}: {
   title: string;
@@ -95,7 +95,7 @@ function grantStatus(grant: Grant): string {
 }
 
 function grantWindow(grant: Grant): string {
-  return `${day.format(grant.validFromMillis)} to ${grant.validUntilMillis === null ? "open" : day.format(grant.validUntilMillis)}`;
+  return `${monthDayYear(grant.validFromMillis, readerTimeZone)} to ${grant.validUntilMillis === null ? "open" : monthDayYear(grant.validUntilMillis, readerTimeZone)}`;
 }
 
 function priceLabel(sku: SkuCatalog[string]): string {

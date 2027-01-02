@@ -9,7 +9,7 @@
     "role": "shell",
     "expression": "shell-owned",
     "owner": "CatchAppShell",
-    "reason": "Messages, Sends and Compose each draw their own pane header inside the Host shell; on wide windows the open conversation sits beside the list."
+    "reason": "Messages, Sends and Compose each draw their own header inside the Host shell. On a phone an open conversation is a CatchScreen.thread with its own top bar and no tab bar; on wide windows it sits beside the list under a pane header."
   },
   "statePolicy": {
     "requiredStates": [

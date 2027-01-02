@@ -2,9 +2,12 @@ part of '../event_success_companion_screen.dart';
 
 @immutable
 class EventSuccessFeedbackActionState {
-  const EventSuccessFeedbackActionState({this.isSaving = false});
+  const EventSuccessFeedbackActionState({this.isSaving = false, this.error});
 
   final bool isSaving;
+
+  /// Why the answers were not sent.
+  final Object? error;
 }
 
 class EventSuccessFeedbackForm extends StatefulWidget {
@@ -51,34 +54,6 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
     return CompanionStageSurface(
       child: CatchStack(
         children: [
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(
-                    child: CatchText(
-                      widget.existingFeedback == null
-                          ? l10n.eventSuccessEventSuccessCompanionFeedbackTextHowDidItFeel
-                          : l10n.eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
-                      variant: CatchTextVariant.displaySm,
-                    ),
-                  ),
-                  CatchPrivacyBadge(
-                    copy: catchPrivacyBadgeCopy(l10n),
-                    variant: CatchPrivacyBadgeVariant.catchPrivate,
-                  ),
-                ],
-              ),
-              CatchText(
-                l10n.eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
           RatingRow(
             label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelWelcome,
             value: _welcome,
@@ -93,18 +68,18 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
             value: _metPeople,
             onChanged: (value) => setState(() => _metPeople = value),
           ),
-          CatchFieldLanes.single(
-            child: CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              title: l10n
-                  .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
-              contract: CatchContractConstraints
-                  .eventSuccessFeedbackDocumentSafetyConcern,
-              // A safety question is never cut, on the smallest phone either.
-              titleMaxLines: 4,
-              value: _safetyConcern,
-              onChanged: (value) => setState(() => _safetyConcern = value),
-            ),
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                title: l10n
+                    .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
+                support: l10n.companionSafetyConcernSupport,
+                contract: CatchContractConstraints
+                    .eventSuccessFeedbackDocumentSafetyConcern,
+                value: _safetyConcern,
+                onChanged: (value) => setState(() => _safetyConcern = value),
+              ),
+            ],
           ),
           CatchFieldLanes.single(
             child: CatchField.input(
@@ -117,6 +92,8 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
               maxLines: 3,
             ),
           ),
+          if (widget.actionState.error case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           CatchButton(
             label: widget.existingFeedback == null
                 ? l10n.eventSuccessEventSuccessCompanionFeedbackLabelSubmitFeedback
@@ -159,15 +136,13 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
       );
       // provider-graph: ownership-widget-async-callback:_EventSuccessFeedbackFormState._submit:await:widget.onSubmitFeedback watch CAT156 -- Existing bounded review signal at _EventSuccessFeedbackFormState._submit (await:widget.onSubmitFeedback). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await widget.onSubmitFeedback(feedback);
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) setState(() => _submitPending = false);
     }
   }
 }
-
-bool _isStrongRotationSignal(String compatibility) =>
-    compatibility == 'mutual_interest' ||
-    compatibility == 'questionnaire_match';
 
 /// One question of the form: its label over the five stars.
 class RatingRow extends StatelessWidget {

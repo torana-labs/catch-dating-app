@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchFormStepList,
@@ -111,7 +112,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
     </Block> : null}
     <CatchStack gap={4}>
       {preview.expiresAt ? <CatchText as="p" tone="secondary" variant="body-small">
-        {salesDemoCopy.availableUntil}{" "}{new Date(preview.expiresAt).toLocaleString()}.
+        {salesDemoCopy.availableUntil}{" "}{monthDayTime(preview.expiresAt, readerTimeZone)}.
       </CatchText> : null}
       <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.noRealMessagesChargesGuestAdmission}</CatchText>
     </CatchStack>

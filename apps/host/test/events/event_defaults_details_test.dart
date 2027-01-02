@@ -2,7 +2,9 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -83,18 +85,30 @@ void main() {
     );
     expect(find.text('1h 30m'), findsOneWidget);
     for (final key in [
-      'event-defaults-clear-duration',
-      'event-defaults-clear-venue',
-      'event-defaults-clear-validity',
+      'event-defaults-duration',
+      'event-defaults-venue',
+      'event-defaults-offer-validity',
     ]) {
-      await tester.ensureVisible(find.byKey(ValueKey<String>(key)));
-      await tester.tap(find.byKey(ValueKey<String>(key)));
-      await tester.pump();
+      await _clear(tester, key);
     }
     expect(saved[0].usualDurationMinutes, isNull);
     expect(saved[1].preferredVenueId, isNull);
     expect(saved[2].offerValidityMinutes, isNull);
   });
+
+  test(
+    'an offer stays open for days and hours, not minutes by the thousand',
+    () {
+      final l10n = AppLocalizationsEn();
+      expect(
+        [
+          for (final minutes in [30, 60, 90, 120, 1440, 10080])
+            hostOfferValidityText(l10n, minutes),
+        ],
+        ['30 min', '1 hour', '90 min', '2 hours', '1 day', '7 days'],
+      );
+    },
+  );
 
   testWidgets('a host chooses their usual venue from their saved places', (
     tester,
@@ -124,18 +138,19 @@ void main() {
       preferences: chosen,
       venues: [_venue('mill', 'Mill Hall')],
     );
-    expect(find.text('Mill Hall'), findsWidgets);
-    expect(
-      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
-      findsOneWidget,
-    );
+    expect(find.text('Mill Hall'), findsOneWidget);
     // A place since removed can still be cleared.
-    await _pump(tester, preferences: chosen, venues: const []);
-    expect(find.text('Chosen'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
-      findsOneWidget,
+    await tester.pumpWidget(const SizedBox());
+    final saved = <ManagerEventSetupPreferences>[];
+    await _pump(
+      tester,
+      preferences: chosen,
+      venues: const [],
+      onChange: saved.add,
     );
+    expect(find.text('Chosen'), findsOneWidget);
+    await _clear(tester, 'event-defaults-venue');
+    expect(saved.single.preferredVenueId, isNull);
   });
 
   testWidgets('with no saved places it says where to save one', (tester) async {
@@ -160,10 +175,10 @@ void main() {
       tester,
       preferences: const ManagerEventSetupPreferences(usualDurationMinutes: 90),
     );
-    final clear = tester.widget<CatchField>(
-      find.byKey(const ValueKey<String>('event-defaults-clear-duration')),
+    final choices = tester.widget<CatchChoiceField<int>>(
+      find.byKey(const ValueKey<String>('event-defaults-duration')),
     );
-    expect(clear.onTap, isNull);
+    expect(choices.onChanged, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -192,10 +207,10 @@ void main() {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add, canPrice: false);
     expect(find.text('Needs “Change how you get paid”'), findsOneWidget);
-    final price = tester.widget<CatchStepper>(
+    final price = tester.widget<HostEventDefaultPriceField>(
       find.byKey(const ValueKey<String>('host-event-defaults-price')),
     );
-    expect(price.enabled, isFalse);
+    expect(price.onSave, isNull);
     final places = tester.widget<CatchStepper>(
       find.byKey(const ValueKey<String>('host-event-defaults-places')),
     );
@@ -206,7 +221,7 @@ void main() {
       'they choose here', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add, fallbackRefund: 'strict');
-    CatchChoiceTile tile(String choice) => tester.widget<CatchChoiceTile>(
+    CatchChoiceRow tile(String choice) => tester.widget<CatchChoiceRow>(
       find.byKey(ValueKey<String>('host-event-defaults-refund-$choice')),
     );
     expect(tile('strict').selected, isTrue);
@@ -241,6 +256,17 @@ OrganizerEventVenue _venue(String id, String name) => OrganizerEventVenue(
   ),
   status: OrganizerEventVenueStatus.active,
 );
+
+/// Opens the setting called [title].
+Future<void> _clear(WidgetTester tester, String key) async {
+  final cross = find.descendant(
+    of: find.byKey(ValueKey<String>(key)),
+    matching: find.byIcon(CatchIcons.clear),
+  );
+  await ensureCentered(tester, cross);
+  await tester.tap(cross);
+  await pumpFeatureUi(tester);
+}
 
 Future<void> _pump(
   WidgetTester tester, {

@@ -198,17 +198,15 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpPeopleBody(
       tester,
-      SizedBox(
-        height: 700,
-        child: HostGroupThreadBody(
-          threads: HostGroupThreads(threads: [thread]),
-          threadId: thread.id,
-          onBack: () {},
-          onWrite: onWrite ?? (_) {},
-          onCampaign: onCampaign ?? (_) {},
-          onMore: () {},
-          onRetry: () {},
-        ),
+      thread: true,
+      HostGroupThreadBody(
+        threads: HostGroupThreads(threads: [thread]),
+        threadId: thread.id,
+        onBack: () {},
+        onWrite: onWrite ?? (_) {},
+        onCampaign: onCampaign ?? (_) {},
+        onMore: () {},
+        onRetry: () {},
       ),
       size: size,
     );
@@ -415,18 +413,16 @@ void main() {
   ) async {
     await pumpPeopleBody(
       tester,
-      SizedBox(
-        height: 700,
-        child: HostGroupThreadBody(
-          threads: HostGroupThreads(threads: groupThreads),
-          threadId: groupThreads.first.id,
-          presentation: HostConversationPresentation.pane,
-          onBack: () {},
-          onWrite: (_) {},
-          onCampaign: (_) {},
-          onMore: () {},
-          onRetry: () {},
-        ),
+      size: peopleDesktop,
+      HostGroupThreadBody(
+        threads: HostGroupThreads(threads: groupThreads),
+        threadId: groupThreads.first.id,
+        presentation: HostConversationPresentation.pane,
+        onBack: () {},
+        onWrite: (_) {},
+        onCampaign: (_) {},
+        onMore: () {},
+        onRetry: () {},
       ),
     );
     final header = tester.widget<CatchPaneHeader>(find.byType(CatchPaneHeader));

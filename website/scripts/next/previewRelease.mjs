@@ -121,12 +121,14 @@ export async function currentReleaseLineage(repository, sourceSha, options = {})
   return {sourceSha, liveSha, alreadyLive: lineage.liveToSource.status === "identical"};
 }
 
+// Merges do not render captures, so a commit gets both from this run.
+const VALIDATE_HINT = "main's head gets it from: gh workflow run ci.yml -f website=true";
 async function authorize() {
   assertPreviewInvocation(process.env);
   const repository = canonicalRepository(process.env), sourceSha = previewSourceSha(process.env);
   const result = await waitMainMarketingValidation({repository, sourceSha, maxWaitMs: 0});
-  assert.equal(result.validated, true, "Preview requires actual same-source marketing validation");
-  assert.ok(result.captureBinding, "Preview requires exact-source captures");
+  assert.equal(result.validated, true, `Preview requires actual same-source marketing validation; ${VALIDATE_HINT}`);
+  assert.ok(result.captureBinding, `Preview requires exact-source captures; ${VALIDATE_HINT}`);
   const run = github(`repos/${repository}/actions/runs/${result.sourceCiRunId}`);
   assert.equal(run.run_attempt, result.sourceCiRunAttempt);
   assertSuccessfulSourceRun({run, sourceSha, repository, jobs: sourceCiJobs(run)});

@@ -17,9 +17,9 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_view.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +93,9 @@ class _HostRehearsalLateJoinSheetState
     extends ConsumerState<HostRehearsalLateJoinSheet> {
   HostRehearsalLateJoinChoices? _choices;
 
+  /// Why the last command could not start.
+  Object? _startError;
+
   EventRehearsalAssistanceEditorProvider get _editor =>
       eventRehearsalAssistanceEditorProvider(widget.sessionId);
 
@@ -142,17 +145,22 @@ class _HostRehearsalLateJoinSheetState
             movement: movementState?.value,
             movementError: movementState?.error,
           );
-    final Widget body;
+    final List<Widget> sections;
     if (snapshot == null || actor == null) {
       final error = pageState.error;
-      body = error == null
-          ? const CatchLoadingIndicator()
-          : CatchLocalizedErrorBanner(error, onRetry: _reloadReview);
+      sections = [
+        if (error == null)
+          const CatchLoadingIndicator()
+        else
+          CatchLocalizedErrorBanner(error, onRetry: _reloadReview),
+      ];
     } else if (plan == null || choices == null || selection == null) {
-      body = CatchText(
-        l10n.hostEventRehearsalStaffReadOnly,
-        tone: CatchTextTone.secondary,
-      );
+      sections = [
+        CatchText(
+          l10n.hostEventRehearsalStaffReadOnly,
+          tone: CatchTextTone.secondary,
+        ),
+      ];
     } else {
       final movement = movementState?.value;
       final draft = plan.draft;
@@ -222,64 +230,60 @@ class _HostRehearsalLateJoinSheetState
                 ),
               ),
       );
-      body = message == null
-          ? directions
-          : CatchStack(
-              gap: CatchStackGap.g24,
-              children: [
-                directions,
-                HostRehearsalLateJoinMessageSection(
-                  canSend:
-                      message.lifecycle == RehearsalMessageLifecycle.active,
-                  attempts: actor.assistanceDelivery?.attempts ?? const [],
-                  conflicting:
-                      actor.assistanceDelivery?.conflictingEvidence ?? false,
-                  held: _held(form),
-                  onSend: settled
-                      ? (outcome) => _command(
-                          fresh,
-                          (editor) => editor.select(
-                            RehearsalDispatchMessage(
-                              actorId: actor.actorId,
-                              messageId: message.messageId,
-                              outcome: outcome,
-                            ),
-                          ),
-                        )
-                      : null,
-                  onReport: settled
-                      ? (attemptId, outcome) => _command(
-                          fresh,
-                          (editor) => editor.select(
-                            RehearsalRecordReceipt(
-                              actorId: actor.actorId,
-                              messageId: message.messageId,
-                              attemptId: attemptId,
-                              outcome: outcome,
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
-              ],
-            );
+      sections = [
+        directions,
+        if (message != null)
+          HostRehearsalLateJoinMessageSection(
+            canSend: message.lifecycle == RehearsalMessageLifecycle.active,
+            attempts: actor.assistanceDelivery?.attempts ?? const [],
+            conflicting: actor.assistanceDelivery?.conflictingEvidence ?? false,
+            held: _held(form),
+            onSend: settled
+                ? (outcome) => _command(
+                    fresh,
+                    (editor) => editor.select(
+                      RehearsalDispatchMessage(
+                        actorId: actor.actorId,
+                        messageId: message.messageId,
+                        outcome: outcome,
+                      ),
+                    ),
+                  )
+                : null,
+            onReport: settled
+                ? (attemptId, outcome) => _command(
+                    fresh,
+                    (editor) => editor.select(
+                      RehearsalRecordReceipt(
+                        actorId: actor.actorId,
+                        messageId: message.messageId,
+                        attemptId: attemptId,
+                        outcome: outcome,
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+      ];
     }
     return PopScope(
       canPop: editorState.canDismiss,
-      child: CatchSheet.standard(
+      child: CatchSheet.sections(
+        sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
-        subtitle: l10n.hostRehearsalLateJoinTitle,
-        badge: l10n.hostEventRehearsalBadge,
-        badgeTone: CatchBadgeTone.danger,
-        footer: CatchButton.sheet(
+        subtitle: actor == null ? null : l10n.hostRehearsalLateJoinTitle,
+        action: CatchSectionAction.fact(l10n.hostEventRehearsalBadge),
+        error: switch (_startError) {
+          null => null,
+          final error => appErrorMessage(error, l10n: l10n),
+        },
+        secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
           label: l10n.eventAssistanceLateJoinDone,
-          role: CatchButtonEmphasis.dismiss,
           onPressed: editorState.canDismiss
               ? () => Navigator.of(context).pop()
               : null,
         ),
-        child: body,
       ),
     );
   }
@@ -393,9 +397,10 @@ class _HostRehearsalLateJoinSheetState
     try {
       editor.open(review);
     } on Object catch (error) {
-      showCatchNoticeError(context, error);
+      setState(() => _startError = error);
       return;
     }
+    if (_startError != null) setState(() => _startError = null);
     select(editor);
     final state = ref.read(_editor);
     if (state is RehearsalAssistanceForm && state.change != null) {

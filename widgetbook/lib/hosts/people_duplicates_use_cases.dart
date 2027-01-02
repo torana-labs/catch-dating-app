@@ -81,13 +81,13 @@ final _marked = [
   ),
 ];
 
-HostDuplicatesState _state(HostDuplicatesView view) => HostDuplicatesState(
+HostDuplicatesState _state(HostDuplicatesFilter view) => HostDuplicatesState(
   status: HostDuplicatesStatus.ready,
   view: view,
-  pairs: view == HostDuplicatesView.open ? _open : _marked,
+  pairs: view == HostDuplicatesFilter.open ? _open : _marked,
   openCount: _open.length,
   markedCount: _marked.length,
-  canLoadMore: view == HostDuplicatesView.open,
+  canLoadMore: view == HostDuplicatesFilter.open,
 );
 
 Widget _phone(Widget child) => SizedBox(
@@ -118,7 +118,7 @@ Widget _body(HostDuplicatesState state) => _phone(
   path: _path,
 )
 Widget duplicatesToReview(BuildContext context) =>
-    _body(_state(HostDuplicatesView.open));
+    _body(_state(HostDuplicatesFilter.open));
 
 @widgetbook.UseCase(
   name: 'Marked different',
@@ -126,7 +126,7 @@ Widget duplicatesToReview(BuildContext context) =>
   path: _path,
 )
 Widget duplicatesMarkedDifferent(BuildContext context) =>
-    _body(_state(HostDuplicatesView.markedDifferent));
+    _body(_state(HostDuplicatesFilter.markedDifferent));
 
 @widgetbook.UseCase(
   name: 'No possible duplicates',
@@ -143,7 +143,7 @@ Widget duplicatesEmpty(BuildContext context) =>
 )
 Widget duplicatesScreen(BuildContext context) => ProviderScope(
   overrides: [
-    for (final view in HostDuplicatesView.values)
+    for (final view in HostDuplicatesFilter.values)
       hostDuplicatesControllerProvider(
         _organizerId,
         view,

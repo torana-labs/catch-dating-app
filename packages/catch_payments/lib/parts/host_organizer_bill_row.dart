@@ -1,6 +1,7 @@
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -85,7 +86,7 @@ class HostOrganizerBillRow extends StatelessWidget {
 }
 
 /// A bill's period as people say it: "October 2026" for a calendar month, or
-/// "Nov 9 – Dec 8 2026" for a rolling cycle (its last day, not its exclusive
+/// "9 Nov – 8 Dec 2026" for a rolling cycle (its last day, not its exclusive
 /// end).
 String hostOrganizerBillPeriodLabel(HostOrganizerBill bill, String locale) {
   final start = bill.periodStart;
@@ -96,9 +97,8 @@ String hostOrganizerBillPeriodLabel(HostOrganizerBill bill, String locale) {
     return DateFormat.yMMMM(locale).format(bill.month);
   }
   final last = end.subtract(const Duration(milliseconds: 1));
-  final day = DateFormat.MMMd(locale);
-  return '${day.format(start)} – ${day.format(last)} '
-      '${DateFormat.y(locale).format(last)}';
+  return '${AppTimeFormatters.monthDay(start)} – '
+      '${AppTimeFormatters.monthDayYear(last)}';
 }
 
 /// Whole-rupee money as the bills print it, such as ₹7,400 or ₹1,60,000.

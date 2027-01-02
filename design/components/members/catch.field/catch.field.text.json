@@ -1,7 +1,7 @@
 {
   "id": "catch.field.text",
   "symbol": "CatchTextField",
-  "summary": "Text a person types: a label over a box, with help or an error under it. The common one is a line; paragraph grows as it fills. What the text is for (words, a name, an email, a web address, a handle, a code) sets the keyboard, the capitals and the sign before it.",
+  "summary": "Text a person types: a label over a box, with help or an error under it. The common one is a line; paragraph grows as it fills. What the text is for (words, a name, the person's own name, an email, a web address, a handle, a code) sets the keyboard, the capitals and the sign before it.",
   "states": [
     "line",
     "paragraph",

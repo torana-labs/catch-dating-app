@@ -169,7 +169,13 @@ void main() {
       expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('host-sort-$_tara-maybe')));
       expect(moved, [('entry-tara', HostApplicationPile.maybe)]);
-      expect(find.byKey(const ValueKey('host-sort-nobody-told')), findsOne);
+      expect(
+        find.text(
+          'Your whole team sees these piles. '
+          'Nobody here has been told anything yet.',
+        ),
+        findsOne,
+      );
     });
 
     testWidgets('choosing the pile someone is in puts them back to sort', (
@@ -184,6 +190,19 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('host-sort-$_tara-maybe')));
       expect(moved, [('entry-tara', null)]);
+    });
+
+    testWidgets('once someone is in, the bar says who has been told', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        HostApplicationSortState(
+          entries: [_person('tara', pile: HostApplicationPile.letIn)],
+        ),
+        tab: HostPileFilter.letIn,
+      );
+      expect(find.text('Your whole team sees these piles.'), findsOne);
     });
 
     testWidgets('picking several turns the rows into ticks', (tester) async {

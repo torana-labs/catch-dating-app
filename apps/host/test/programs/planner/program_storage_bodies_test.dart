@@ -59,7 +59,7 @@ void main() {
     expect(find.text('XXXX XXXX 4821'), findsOneWidget);
     expect(find.text('Passport and visa'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('host-programme-ids-missing')));
+    await tester.tap(find.bySemanticsLabel('Missing 38'));
     expect(filtered, HostProgramIdFilter.missing);
     await tester.tap(find.byKey(const ValueKey('host-programme-id-accept')));
     expect(decided, ProgramGuestIdDecision.accept);

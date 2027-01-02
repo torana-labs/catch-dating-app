@@ -9,7 +9,7 @@
     "OfflineBanner",
     "StatusStrip"
   ],
-  "summary": "The strips under a screen's top bar for what holds for the whole app: offline, practice. Screen layouts place them once; a message about something on the page is a Notice.",
+  "summary": "What holds for the whole app, such as being offline: a line of text on the top bar's own ground, with no box. The bar draws it under its title or its view switcher, and a screen with no bar draws it at its top; a message about something on the page is a Notice.",
   "dart": {
     "symbol": "CatchBanner",
     "file": "packages/catch_ui/lib/src/components/catch_banner.dart",
@@ -45,27 +45,24 @@
     ],
     "states": [
       "offline",
-      "rehearsal",
+      "with-action",
       "stacked",
       "empty"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
       "space.s2",
-      "space.micro10",
-      "theme.light.color.bg",
-      "theme.light.color.warning",
-      "theme.light.color.danger"
+      "theme.light.color.deepYellow",
+      "theme.light.color.ink2"
     ],
     "dartRoles": [
       "CatchBannerStatus",
-      "CatchBannerAction",
       "CatchBannerStatusScope",
+      "CatchNoticeTone",
+      "CatchNoticeAction",
       "CatchButton.text",
-      "CatchIconAction",
-      "CatchTextStyles.kicker",
-      "CatchTextStyles.supporting"
+      "CatchTextVariant.bodySmall",
+      "CatchTextVariant.labelAction"
     ],
     "goldens": [
       "banner_family"
@@ -87,13 +84,12 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.button",
-      "catch.icon_button"
+      "catch.button"
     ],
     "notes": [
-      "CatchBanner.statuses renders durable offline and rehearsal context as full-width live-region bands. Features supply typed data; canonical screen layouts alone place the collection, consume publication once and pin its measured extent.",
-      "Status bands retain their existing tint, 4.5:1 copy/action contrast, narrow/large-text action reflow and separate supported actions. They have no auto-dismissal or arrival animation.",
-      "Help, a warning or an error about something on the page is CatchNotice.inline, never a strip."
+      "CatchBanner.statuses renders what holds for the whole app as live-region lines of text. Features supply typed data; CatchTopBar alone draws them, as its last line, or CatchScreen where there is no bar.",
+      "A line takes the color of its words and its icon from its tone (CatchNoticeTone); a warning unless it says otherwise. It has the label, then a short message or one link. What does not fit beside the rest goes under it. It has no fill, no auto-dismissal and no arrival animation.",
+      "Help, a warning or an error about something on the page is CatchNotice.inline, never this line."
     ]
   },
   "governance": {

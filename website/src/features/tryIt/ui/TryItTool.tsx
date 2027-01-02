@@ -19,7 +19,7 @@ import {
   tryItEventWhen,
   tryItFormFlagGroups,
   tryItKitLinks,
-  tryItLocalDate,
+  tryItLocalDate, tryItLocalTime,
   type TryItFormFlag,
   type TryItLinkToolKind,
 } from "../model/tryItModel";
@@ -259,7 +259,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
           {stage.step === "event" ? (
             <CatchSection container="tile" title={copy.tools.event.draft.title}>
               <CatchIndexRow density="compact" status={copy.tools.event.draft.status} title={stage.draft.name} wrap
-                subtitle={fill(copy.tools.event.draft.when, {date: tryItLocalDate(stage.draft.localDate), time: stage.draft.localStartTime})} />
+                subtitle={fill(copy.tools.event.draft.when, {date: tryItLocalDate(stage.draft.localDate), time: tryItLocalTime(stage.draft.localStartTime)})} />
             </CatchSection>
           ) : null}
           {stage.step === "event" ? <CatchText as="p" tone="secondary" variant="body">{copy.tools.event.draft.lead}</CatchText> : null}

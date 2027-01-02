@@ -30,6 +30,7 @@ import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -63,6 +64,7 @@ class ExploreScreen extends ConsumerStatefulWidget {
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _guestJoinedFilterResetQueued = false;
+  ExploreFailures _failures = const ExploreFailures();
   final Set<String> _loggedCrossPathsImpressions = <String>{};
   late final AppLifecycleListener _appReturn;
 
@@ -154,6 +156,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     } else {
       body = ExploreBody(
         state: state,
+        failures: _failures,
         now: now,
         onQueryChanged: setQuery,
         filterCount: filterButton.activeCount,
@@ -220,7 +223,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   : null,
               // No Map button when no event on screen has a place on the map.
               button: expanded && canOpenMap
-                  ? CatchTopBarButton(
+                  ? CatchTopBarAction(
                       key: const ValueKey<String>('explore-map'),
                       label: l10n.exploreMap,
                       icon: CatchIcons.map,
@@ -236,8 +239,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     tooltip: filterButton.filterButtonSemanticLabel,
                     onPressed: _openFilters,
                   ),
-                ExploreCityButton(state: cityPicker, onSelected: selectCity),
               ],
+              action: CatchTopBarAction(
+                key: const ValueKey<String>('explore-city-button'),
+                label: cityPicker.selectedCity.label,
+                semanticsLabel: l10n.exploreCityButtonSemantics(
+                  city: cityPicker.selectedCity.label,
+                ),
+                picks: true,
+                onPressed: cityPicker.enabled
+                    ? () => showExploreCityPickerSheet(
+                        context: context,
+                        state: cityPicker,
+                        onSelected: selectCity,
+                      )
+                    : null,
+              ),
             ),
             body: body,
             onRefresh: _pullToRefresh,
@@ -280,6 +297,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   /// The events on screen stay while the lists are read again; the pull ends
   /// when they are in, or at the refresh deadline.
   Future<void> _pullToRefresh() async {
+    setState(() => _failures = const ExploreFailures());
     _refreshReads();
     final deadline = CachePolicies.discovery.refresh;
     await untilSettled(
@@ -301,11 +319,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (!mounted) return;
     final refreshed = catchAsyncStateFromAsyncValue(ref.read(window));
     if (!refreshed.hasStaleError) return;
-    showCatchNoticeError(
-      context,
-      refreshed.error!,
-      errorContext: AppErrorContext.explore,
-    );
+    setState(() => _failures = ExploreFailures(refresh: refreshed.error));
   }
 
   void _retry(Object? error, CityData city) {
@@ -387,25 +401,28 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final mutation = following
         ? OrganizerFollowController.leaveMutation(organizerId)
         : OrganizerFollowController.joinMutation(organizerId);
-    unawaited(
-      mutation
-          .run(ref, (transaction) async {
-            final controller = transaction.get(
-              organizerFollowControllerProvider.notifier,
-            );
-            await (following
-                ? controller.leave(organizerId)
-                : controller.join(organizerId));
-          })
-          .catchError((Object error) {
+    setState(() => _failures = const ExploreFailures());
+    mutation
+        .run(ref, (transaction) async {
+          final controller = transaction.get(
+            organizerFollowControllerProvider.notifier,
+          );
+          await (following
+              ? controller.leave(organizerId)
+              : controller.join(organizerId));
+        })
+        .then(
+          (_) {},
+          onError: (Object error) {
             if (!mounted) return;
-            showCatchNoticeError(
-              context,
-              error,
-              errorContext: AppErrorContext.organizer,
+            setState(
+              () => _failures = ExploreFailures(
+                follow: (organizerId: organizerId, error: writeFailure(error)),
+              ),
             );
-          }),
-    );
+          },
+        )
+        .ignore();
   }
 
   Future<void> _loadMore() async {
@@ -417,18 +434,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         feed.isLoadingMore) {
       return;
     }
+    setState(() => _failures = const ExploreFailures());
     try {
       await ref
           .read(exploreDiscoveryWindowProvider(request).notifier)
           .loadNext();
-    } catch (error) {
+    } on Object catch (error) {
       if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: AppErrorContext.explore,
-        onRetry: () => unawaited(_loadMore()),
-      );
+      setState(() => _failures = ExploreFailures(more: error));
     }
   }
 

@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchNotice, CatchSection, CatchStack, CatchText,
 } from "@catch/web-ui";
@@ -87,7 +88,7 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
           {row.evidence.map((source) => <CatchStack gap={8} key={source.evidenceId}>
             <CatchMetaRow entries={[
               {label: "Approved source", value: source.sourceRef},
-              {label: "Observed", value: `${new Date(source.observedAt).toLocaleDateString()} · ${source.confidence} confidence`},
+              {label: "Observed", value: `${monthDayYear(source.observedAt, readerTimeZone)} · ${source.confidence} confidence`},
             ]} />
             {source.excerpt && <CatchText tone="secondary" as="p" variant="body-small">{source.excerpt}</CatchText>}
           </CatchStack>)}

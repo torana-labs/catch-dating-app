@@ -67,6 +67,29 @@ void main() {
     expect(find.byType(CatchNetworkImage), findsNothing);
   });
 
+  testWidgets('doubled text grows the card instead of reaching its badge', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      _host(
+        const CatchEventCard(
+          variant: CatchEventCardVariant.cover,
+          format: CatchFormat.games,
+          formatLabel: 'Trivia',
+          title: 'Thursday Evening Trivia by the Harbour',
+          when: 'Tonight',
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.text('Trivia')).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('Tonight')).bottom),
+    );
+  });
+
   testWidgets('a cover with a photo puts the title under it', (tester) async {
     await tester.pumpWidget(
       _host(

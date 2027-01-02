@@ -131,16 +131,13 @@ String? _usualPrice(OrganizerPageHabits habits, AppLocalizations l10n) {
   return null;
 }
 
-/// A link's icon: its platform's, where the address names one, or its role's.
+/// A link's icon: what the address opens, such as a chat or tickets, or its
+/// role's. A social page takes the link icon: the row already names it.
 IconData organizerPageLinkIcon(OrganizerPageLink link) {
   final host = link.url.host;
   bool at(String names) => RegExp(names).hasMatch(host);
   final byAddress = at(r'whatsapp|wa\.me|telegram|t\.me')
       ? CatchIcons.chat
-      : at('instagram')
-      ? CatchIcons.photo
-      : at('strava')
-      ? CatchIcons.route
       : at(r'youtube|youtu\.be|vimeo')
       ? CatchIcons.play
       : at(r'luma|lu\.ma|calendar')
@@ -150,7 +147,7 @@ IconData organizerPageLinkIcon(OrganizerPageLink link) {
       : null;
   return switch (link.role) {
     null => byAddress ?? CatchIcons.link,
-    OrganizerPageLinkRole.social => byAddress ?? CatchIcons.photo,
+    OrganizerPageLinkRole.social => byAddress ?? CatchIcons.link,
     OrganizerPageLinkRole.community => CatchIcons.chat,
     OrganizerPageLinkRole.tickets => CatchIcons.ticket,
     OrganizerPageLinkRole.calendar => CatchIcons.event,

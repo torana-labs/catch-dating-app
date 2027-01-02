@@ -11,12 +11,11 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// Opens the requests queue over Today, on the first person waiting at
 /// [focus] when given.
@@ -58,29 +57,29 @@ class HostTodayRequestsSheet extends ConsumerWidget {
     final requests = value.value;
     if (requests == null) {
       final error = value.error;
-      return CatchSheet.standard(
-        title: l10n.hostRequestsTab,
-        child: error != null
-            ? CatchLocalizedErrorState(
-                error,
-                context: AppErrorContext.event,
-                onRetry: () =>
-                    ref.invalidate(hostOrganizerRequestsProvider(organizerId)),
-              )
-            : CatchSkeleton.content(
-                child: CatchSection(
-                  children: [
-                    for (var row = 0; row < 3; row++)
-                      CatchIndexRow(
-                        title: l10n.hostRequestsGuest,
-                        subtitle: l10n.hostRequestsNew,
-                        onTap: null,
-                        end: const CatchRowEnd.none(),
-                      ),
-                  ],
-                ),
-              ),
-      );
+      return CatchSheet.sections([
+        if (error != null)
+          CatchLocalizedErrorState(
+            error,
+            context: AppErrorContext.event,
+            onRetry: () =>
+                ref.invalidate(hostOrganizerRequestsProvider(organizerId)),
+          )
+        else
+          CatchSkeleton.content(
+            child: CatchSection(
+              children: [
+                for (var row = 0; row < 3; row++)
+                  CatchIndexRow(
+                    title: l10n.hostRequestsGuest,
+                    subtitle: l10n.hostRequestsNew,
+                    onTap: null,
+                    end: const CatchRowEnd.none(),
+                  ),
+              ],
+            ),
+          ),
+      ], title: l10n.hostRequestsTab);
     }
     final mutations = <String, List<Mutation<void>>>{
       for (final row in requests.rows) row.key: _mutationsOf(row),
@@ -163,8 +162,8 @@ class HostTodayRequestsSheet extends ConsumerWidget {
 enum _HostTodayRequestsFilter { all, asked, waitlist }
 
 /// The queue itself, prop-driven so Widgetbook can show every state: the
-/// filters and everyone waiting, or one person with the decision in the
-/// dock. When a decision removes that person, the next one in the same
+/// filters and everyone waiting, or one person with the decision at the
+/// foot. When a decision removes that person, the next one in the same
 /// place takes over.
 class HostTodayRequestsBody extends StatefulWidget {
   const HostTodayRequestsBody({
@@ -254,84 +253,76 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
     }
     final all = widget.requests.rows;
     if (all.isEmpty) {
-      return CatchSheet.standard(
-        title: l10n.hostRequestsTab,
-        child: CatchEmptyState(
+      return CatchSheet.sections([
+        CatchEmptyState(
           icon: CatchIcons.people,
           title: l10n.hostRequestsEmptyTitle,
           message: l10n.hostRequestsEmptyBody,
         ),
-      );
+      ], title: l10n.hostRequestsTab);
     }
     int count(HostRequestKind kind) =>
         all.where((row) => row.kind == kind).length;
-    return CatchSheet.standard(
-      title: l10n.hostRequestsTab,
-      child: CatchStack(
-        gap: CatchStackGap.g16,
+    return CatchSheet.sections([
+      // Chips wrap, so the counted labels fit a phone.
+      CatchChoiceInput<_HostTodayRequestsFilter>(
+        values: _HostTodayRequestsFilter.values,
+        mode: CatchChipMode.single,
+        selected: {_filter},
+        itemKeyBuilder: (filter) =>
+            ValueKey<String>('host-requests-filter-${filter.name}'),
+        itemLabelBuilder: (filter) => switch (filter) {
+          _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAll(
+            count: all.length,
+          ),
+          _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAsked(
+            count: count(HostRequestKind.request),
+          ),
+          _HostTodayRequestsFilter.waitlist => l10n.hostRequestsFilterWaitlist(
+            count: count(HostRequestKind.waitlist),
+          ),
+        },
+        onChanged: (selected) => setState(() {
+          _filter = selected.single;
+          _selectedKey = null;
+          _selectedIndex = 0;
+        }),
+      ),
+      CatchSection(
+        empty: l10n.hostRequestsEmptyTitle,
         children: [
-          // Chips wrap, so the counted labels fit a phone.
-          CatchChoiceInput<_HostTodayRequestsFilter>(
-            values: _HostTodayRequestsFilter.values,
-            mode: CatchChipMode.single,
-            selected: {_filter},
-            itemKeyBuilder: (filter) =>
-                ValueKey<String>('host-requests-filter-${filter.name}'),
-            itemLabelBuilder: (filter) => switch (filter) {
-              _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAll(
-                count: all.length,
+          for (final (rowIndex, row) in rows.indexed)
+            CatchIndexRow(
+              key: ValueKey<String>('host-request-${row.key}'),
+              title: hostTodayRequestName(l10n, row),
+              subtitle: _subtitleOf(l10n, row, widget.now),
+              meta: row.eventName,
+              leading: CatchAvatar.system(
+                size: CatchAvatarSize.sm,
+                name: hostTodayRequestName(l10n, row),
               ),
-              _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAsked(
-                count: count(HostRequestKind.request),
-              ),
-              _HostTodayRequestsFilter.waitlist =>
-                l10n.hostRequestsFilterWaitlist(
-                  count: count(HostRequestKind.waitlist),
-                ),
-            },
-            onChanged: (selected) => setState(() {
-              _filter = selected.single;
-              _selectedKey = null;
-              _selectedIndex = 0;
-            }),
-          ),
-          CatchSection(
-            empty: l10n.hostRequestsEmptyTitle,
-            children: [
-              for (final (rowIndex, row) in rows.indexed)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-request-${row.key}'),
-                  title: hostTodayRequestName(l10n, row),
-                  subtitle: _subtitleOf(l10n, row, widget.now),
-                  meta: row.eventName,
-                  leading: CatchAvatar.system(
-                    size: CatchAvatarSize.sm,
-                    name: hostTodayRequestName(l10n, row),
-                  ),
-                  selected: row.key == selected?.key,
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => setState(() {
-                    _selectedKey = row.key;
-                    _selectedIndex = rowIndex;
-                    _open = true;
-                  }),
-                ),
-            ],
-          ),
-          if (!widget.requests.complete)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.neutral,
-              icon: CatchIcons.info,
-              body: l10n.hostRequestsPartial,
+              selected: row.key == selected?.key,
+              end: const CatchRowEnd.opens(),
+              onTap: () => setState(() {
+                _selectedKey = row.key;
+                _selectedIndex = rowIndex;
+                _open = true;
+              }),
             ),
         ],
       ),
-    );
+      if (!widget.requests.complete)
+        CatchNotice.inline(
+          tone: CatchNoticeTone.neutral,
+          icon: CatchIcons.info,
+          body: l10n.hostRequestsPartial,
+        ),
+    ], title: l10n.hostRequestsTab);
   }
 }
 
 /// One waiting person: the facts for the decision, how they got here, and
-/// the decision in the dock. A request is let in or declined; a waitlisted
+/// the decision at the foot. A request is let in or declined; a waitlisted
 /// person is offered a spot, once while an offer is open.
 class HostTodayRequestDetailBody extends StatelessWidget {
   const HostTodayRequestDetailBody({
@@ -367,125 +358,116 @@ class HostTodayRequestDetailBody extends StatelessWidget {
     final liveOffer = row.hasLiveOfferAt(now);
     final next = nextName;
     final offerExpiresAt = row.offerExpiresAt;
-    final compact =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final hears = CatchText(
-      next == null
-          ? l10n.hostRequestsHears(name: name)
-          : l10n.hostRequestsHearsThen(name: name, next: next),
-      variant: CatchTextVariant.bodySmall,
-      tone: CatchTextTone.secondary,
-    );
-    final decline = CatchDockAction(
-      label: l10n.hostRequestsDecline,
-      onPressed: deciding ? null : onDecline,
-    );
-    return CatchSheet.standard(
-      title: name,
-      pinFooter: true,
-      footer: CatchDock(
-        // A phone has no room for the pane's action row, so it gets the
-        // bar: the line above, Decline beside the primary.
-        placement: compact ? CatchDockPlacement.bar : CatchDockPlacement.pane,
-        header: compact ? hears : null,
-        next: compact ? null : hears,
-        secondary: compact && request ? decline : null,
-        danger: !compact && request ? decline : null,
-        primary: request
-            ? CatchDockAction(
-                label: l10n.hostRequestsLetIn,
-                loading: deciding,
-                onPressed: deciding ? null : onLetIn,
-              )
-            : CatchDockAction(
-                label: liveOffer && offerExpiresAt != null
-                    ? l10n.hostRequestsOffered(
-                        date: _timeLabel(l10n, offerExpiresAt),
-                      )
-                    : l10n.hostRequestsOffer,
-                loading: deciding,
-                onPressed: deciding || liveOffer ? null : onOffer,
-              ),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CatchButton(
-              key: const ValueKey<String>('host-request-back'),
-              label: l10n.hostRequestsBack,
-              leading: CatchIcon(CatchIcons.back),
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              onPressed: onBack,
+    return CatchSheet.sections(
+      [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchButton(
+            key: const ValueKey<String>('host-request-back'),
+            label: l10n.hostRequestsBack,
+            leading: CatchIcon(CatchIcons.back),
+            variant: CatchButtonVariant.quiet,
+            size: CatchButtonSize.sm,
+            onPressed: onBack,
+          ),
+        ),
+        CatchSection(
+          children: [
+            CatchIndexRow(
+              title: l10n.hostRequestsFactEvent,
+              subtitle: row.eventName,
+              onTap: null,
+              end: const CatchRowEnd.none(),
             ),
-          ),
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                title: l10n.hostRequestsFactEvent,
-                subtitle: row.eventName,
-                onTap: null,
-                end: const CatchRowEnd.none(),
+            CatchIndexRow(
+              title: l10n.hostRequestsFactWhen,
+              subtitle: AppTimeFormatters.monthDayTime(row.eventStart),
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            CatchIndexRow(
+              title: l10n.hostRequestsFactPlaces,
+              subtitle: l10n.hostRequestsPlacesLeft(
+                left: row.placesLeft,
+                capacity: row.capacityLimit,
               ),
-              CatchIndexRow(
-                title: l10n.hostRequestsFactWhen,
-                subtitle: _timeLabel(l10n, row.eventStart),
-                onTap: null,
-                end: const CatchRowEnd.none(),
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            CatchIndexRow(
+              title: l10n.hostRequestsFactWithYou,
+              subtitle: attended > 0
+                  ? l10n.hostRequestsEvents(count: attended)
+                  : l10n.hostRequestsNew,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostRequestsJourney,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchTimelineList(
+              copy: CatchTimelineListCopy(
+                done: l10n.hostRequestsStepDone,
+                current: l10n.hostRequestsStepNow,
+                next: l10n.hostRequestsStepNext,
               ),
-              CatchIndexRow(
-                title: l10n.hostRequestsFactPlaces,
-                subtitle: l10n.hostRequestsPlacesLeft(
-                  left: row.placesLeft,
-                  capacity: row.capacityLimit,
-                ),
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-              CatchIndexRow(
-                title: l10n.hostRequestsFactWithYou,
-                subtitle: attended > 0
-                    ? l10n.hostRequestsEvents(count: attended)
-                    : l10n.hostRequestsNew,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostRequestsJourney,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchTimelineList(
-                copy: CatchTimelineListCopy(
-                  done: l10n.hostRequestsStepDone,
-                  current: l10n.hostRequestsStepNow,
-                  next: l10n.hostRequestsStepNext,
-                ),
-                steps: [
-                  if (attended > 0)
-                    CatchSectionStep(
-                      title: l10n.hostRequestsCameBefore(
-                        events: l10n.hostRequestsEvents(count: attended),
-                      ),
-                      status: CatchSectionStepStatus.done,
-                    ),
+              steps: [
+                if (attended > 0)
                   CatchSectionStep(
-                    title: request
-                        ? l10n.hostRequestsAskedStep(event: row.eventName)
-                        : l10n.hostRequestsWaitlistStep(event: row.eventName),
-                    meta: askedAt == null ? null : _dayLabel(l10n, askedAt),
-                    status: CatchSectionStepStatus.current,
-                    tone: CatchSectionStepTone.warning,
+                    title: l10n.hostRequestsCameBefore(
+                      events: l10n.hostRequestsEvents(count: attended),
+                    ),
+                    status: CatchSectionStepStatus.done,
                   ),
-                ],
-              ),
-            ],
+                CatchSectionStep(
+                  title: request
+                      ? l10n.hostRequestsAskedStep(event: row.eventName)
+                      : l10n.hostRequestsWaitlistStep(event: row.eventName),
+                  meta: askedAt == null
+                      ? null
+                      : AppTimeFormatters.monthDay(askedAt),
+                  status: CatchSectionStepStatus.current,
+                  tone: CatchSectionStepTone.warning,
+                ),
+              ],
+            ),
+          ],
+        ),
+        // What the buttons below do next.
+        if (!liveOffer)
+          CatchText(
+            next == null
+                ? l10n.hostRequestsHears(name: name)
+                : l10n.hostRequestsHearsThen(name: name, next: next),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        ],
-      ),
+      ],
+      title: name,
+      primary: request
+          ? CatchDockAction(
+              label: l10n.hostRequestsLetIn,
+              loading: deciding,
+              onPressed: onLetIn,
+            )
+          : CatchDockAction(
+              label: liveOffer && offerExpiresAt != null
+                  ? l10n.hostRequestsOffered(
+                      date: AppTimeFormatters.monthDayTime(offerExpiresAt),
+                    )
+                  : l10n.hostRequestsOffer,
+              loading: deciding,
+              onPressed: liveOffer ? null : onOffer,
+            ),
+      secondary: request
+          ? CatchDockAction(
+              label: l10n.hostRequestsDecline,
+              onPressed: onDecline,
+            )
+          : null,
     );
   }
 }
@@ -499,7 +481,9 @@ String hostTodayRequestName(AppLocalizations l10n, HostRequest row) =>
 String _subtitleOf(AppLocalizations l10n, HostRequest row, DateTime now) {
   final offerExpiresAt = row.offerExpiresAt;
   if (offerExpiresAt != null && row.hasLiveOfferAt(now)) {
-    return l10n.hostRequestsOffered(date: _timeLabel(l10n, offerExpiresAt));
+    return l10n.hostRequestsOffered(
+      date: AppTimeFormatters.monthDayTime(offerExpiresAt),
+    );
   }
   final position = row.waitlistPosition;
   if (row.kind == HostRequestKind.waitlist && position != null) {
@@ -516,12 +500,6 @@ String _subtitleOf(AppLocalizations l10n, HostRequest row, DateTime now) {
       ? history
       : l10n.hostRequestsAsked(
           history: history,
-          date: _dayLabel(l10n, askedAt),
+          date: AppTimeFormatters.monthDay(askedAt),
         );
 }
-
-String _dayLabel(AppLocalizations l10n, DateTime date) =>
-    DateFormat.MMMd(l10n.localeName).format(date);
-
-String _timeLabel(AppLocalizations l10n, DateTime date) =>
-    DateFormat.MMMd(l10n.localeName).add_jm().format(date);

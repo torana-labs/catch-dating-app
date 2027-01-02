@@ -1,20 +1,35 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Shown on every screen that edits event defaults while a save is not
 /// confirmed: nothing else can change until it is sent again.
 class HostEventDefaultsPendingNotice extends StatelessWidget {
-  const HostEventDefaultsPendingNotice({super.key, required this.onRetry});
+  const HostEventDefaultsPendingNotice({
+    super.key,
+    required this.onRetry,
+    this.error,
+  });
 
   /// Sends the same save again; null while it is on its way.
   final VoidCallback? onRetry;
+
+  /// Why the last try failed; null before one did, as after the app was closed.
+  final Object? error;
 
   @override
   Widget build(BuildContext context) => CatchNotice.inline(
     tone: CatchNoticeTone.warning,
     title: context.l10n.hostsEventDefaultsPendingUpdate,
-    body: context.l10n.hostsEventDefaultsPendingUpdateBody,
+    body: switch (error) {
+      null => context.l10n.hostsEventDefaultsPendingUpdateBody,
+      final error => appErrorMessage(
+        error,
+        l10n: context.l10n,
+        context: AppErrorContext.organizer,
+      ),
+    },
     actions: [
       CatchNoticeAction(
         label: context.l10n.hostsEventDefaultsRetryUpdate,

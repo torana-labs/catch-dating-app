@@ -66,6 +66,12 @@ class HostConnectionCard extends StatelessWidget {
       mainCommand = true,
       quietCommands = const <HostConnectionCommand>[];
 
+  static const _sampleLine =
+      '${CatchSkeleton.sampleDescriptionText} '
+      '${CatchSkeleton.sampleSupportingText} '
+      '${CatchSkeleton.sampleDescriptionText} '
+      '${CatchSkeleton.sampleSupportingText}';
+
   final String title;
 
   /// Null while the connection is first read.
@@ -96,8 +102,17 @@ class HostConnectionCard extends StatelessWidget {
     final status = this.status;
     if (status == null) {
       return CatchSkeleton.content(
-        child: CatchSurface(
-          child: CatchText(title, variant: CatchTextVariant.titleRow),
+        child: HostConnectionCard(
+          title: title,
+          status: HostConnectionStatus.connected,
+          statusLabel: CatchSkeleton.sampleDateText,
+          lines: const [_sampleLine],
+          quietCommands: const [
+            HostConnectionCommand(
+              label: CatchSkeleton.sampleDateText,
+              onPressed: null,
+            ),
+          ],
         ),
       );
     }

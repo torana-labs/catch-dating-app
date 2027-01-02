@@ -1,15 +1,15 @@
+import {time} from "@catch/web-data/dates";
 import {CatchIndexRow, CatchMetricTile, CatchPageBody, CatchPaneLayout, CatchRoot, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {weddingSampleCopy, weddingSampleWorld as world} from "@content/weddingsSample";
-import {programmeTime} from "../../programmes/model/programmeLinkModel";
 import type {PlannerBoard, PlannerCar} from "../model/weddingSampleModel";
 
 const copy = weddingSampleCopy.planner;
-const time = (millis: number) => programmeTime(millis, world.timezone);
+const clockTime = (millis: number) => time(millis, world.timezone);
 const sentence = (names: string) => `${names.charAt(0).toUpperCase()}${names.slice(1)}`;
 
 function carStatus(car: PlannerCar): {status: string; tone: "success" | "secondary" | "warning"} {
-  if (car.state === "arrived") return {status: copy.carArrived(time(car.arrived)), tone: "success"};
-  if (car.state === "enRoute") return {status: copy.carLeft(time(car.left)), tone: "secondary"};
+  if (car.state === "arrived") return {status: copy.carArrived(clockTime(car.arrived)), tone: "success"};
+  if (car.state === "enRoute") return {status: copy.carLeft(clockTime(car.left)), tone: "secondary"};
   return {status: copy.carWaiting, tone: "warning"};
 }
 
@@ -38,7 +38,7 @@ export function WeddingSamplePlannerBoard({board, giveRoom, acceptId}: {
               {[
                 ...board.late.map((party) => (
                   <CatchIndexRow density="regular" icon="arrivals" key={`late-${party.id}`} subtitle={copy.lateBody(party.lateMinutes)}
-                    title={copy.late(party.flight, time(party.lands))} wrap />
+                    title={copy.late(party.flight, clockTime(party.lands))} wrap />
                 )),
                 ...board.noRoom.map((party) => (
                   <CatchIndexRow action={{label: copy.giveRoom(world.spareRoom), onPressed: () => giveRoom(party.id), variant: "primary"}} density="regular"
@@ -60,7 +60,7 @@ export function WeddingSamplePlannerBoard({board, giveRoom, acceptId}: {
             <CatchSection title={copy.arrivals}>
               {board.parties.map((party) => (
                 <CatchIndexRow density="compact" key={party.id} meta={party.room ? copy.room(party.room) : copy.roomNeeded}
-                  status={party.landed ? copy.landed(time(party.lands)) : copy.lands(time(party.lands))}
+                  status={party.landed ? copy.landed(clockTime(party.lands)) : copy.lands(clockTime(party.lands))}
                   statusTone={party.landed ? "success" : party.lateMinutes > 0 ? "warning" : "secondary"}
                   subtitle={copy.from(party.flight, party.city)} title={sentence(party.names)} value={String(party.people)} wrap />
               ))}

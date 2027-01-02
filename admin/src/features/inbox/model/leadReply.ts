@@ -1,3 +1,4 @@
+import {weekdayDayMonth} from "@catch/web-data/dates";
 import type {InboxItem, InboxPage} from "../api/inboxRepository";
 
 /** WhatsApp with the message typed in and ready to read over. Nothing sends until the person presses send there. */
@@ -34,7 +35,7 @@ export function followUpMoment(day: string, now: number = Date.now()): string | 
   return at > now ? new Date(at).toISOString() : null;
 }
 
-/** "Thu, 5 Nov" in India. */
+/** "Thu 5 Nov" in India. */
 export function followUpDay(at: string): string {
-  return new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata"}).format(new Date(at));
+  return weekdayDayMonth(at, "Asia/Kolkata");
 }

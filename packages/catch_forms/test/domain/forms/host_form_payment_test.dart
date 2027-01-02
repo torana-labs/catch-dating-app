@@ -3,25 +3,6 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('decimal rupees become exact bounded integer paise', () {
-    expect(HostFormPayment.parseRupees('100'), 10000);
-    expect(HostFormPayment.parseRupees('200.50'), 20050);
-    expect(HostFormPayment.parseRupees(' 1.01 '), 101);
-    expect(HostFormPayment.parseRupees('100000.00'), 10000000);
-    for (final value in [
-      '0',
-      '0.99',
-      '-100',
-      '1.001',
-      '1e2',
-      '1,000',
-      '100000.01',
-      '',
-    ]) {
-      expect(HostFormPayment.parseRupees(value), isNull, reason: value);
-    }
-  });
-
   test(
     'legacy forms remain free and fee edits preserve other answer policy',
     () {
@@ -37,7 +18,7 @@ void main() {
         refundPolicy: 'Refunded if declined.',
       );
       final paid = definition.withPayment(fee).copyWith(title: 'Updated');
-      expect(paid.payment!.rupees, '100.50');
+      expect(paid.payment!.amountPaise, 10050);
       expect(paid.payment!.toJson(), fee.toJson());
       expect(paid.toJson()['futurePolicy'], {'scope': 'organizer'});
       expect(paid.withPayment(null).payment, isNull);

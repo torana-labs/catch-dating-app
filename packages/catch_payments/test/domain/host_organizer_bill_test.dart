@@ -122,7 +122,7 @@ void main() {
     });
     expect(bill.periodKind, HostOrganizerBillPeriodKind.cycle);
     expect(bill.toolsOnly, isTrue);
-    expect(hostOrganizerBillPeriodLabel(bill, 'en'), 'Nov 9 – Dec 8 2026');
+    expect(hostOrganizerBillPeriodLabel(bill, 'en'), '9 Nov – 8 Dec 2026');
   });
 
   test('a refund credit reads from the server, and none from an older one', () {
