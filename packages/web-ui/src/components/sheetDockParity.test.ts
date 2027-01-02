@@ -66,7 +66,7 @@ describe("CatchDock parity", () => {
   it("fills the row with the page's 48 tall button in the apps only", () => {
     const primary = dockRow.match(/class CatchPrimaryActionButton[\s\S]*/)?.[0] ?? "";
     expect(primary).toMatch(/_buttonOf\([\s\S]*\bfills: true,/);
-    expect(dockRow).toContain("fullWidth: fills,");
+    expect(dockRow).toContain("fullWidth: fills && !quiet,");
     expect(dockRow).not.toContain("size:");
     // The web dock has no one-action recipe: no web page sets it.
     expect(dockTs).not.toMatch(/"primaryContent"|"pageAction"|recipe: "primary"/);
