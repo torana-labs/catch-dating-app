@@ -382,6 +382,11 @@ export function replan(
   return {supersede, create, keep, reschedule};
 }
 
+/** The run one tap on "send now" makes, whatever became of it. */
+export function manualRunId(momentId: string, requestKey: string): string {
+  return `${momentId}_manual_${requestKey}`;
+}
+
 /**
  * A manual moment fires exactly when the organizer says so. The run id is
  * keyed on the request's idempotency token so a retried "send now" cannot
@@ -405,7 +410,7 @@ export function planManualRun(
   return {
     kind: "planned",
     run: {
-      runId: `${moment.momentId}_manual_${requestKey}`,
+      runId: manualRunId(moment.momentId, requestKey),
       momentId: moment.momentId,
       dueAtMillis: nowMillis,
       anchorRevision: SCHEDULED_ANCHOR_REVISION,

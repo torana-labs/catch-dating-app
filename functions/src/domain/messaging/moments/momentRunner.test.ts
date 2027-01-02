@@ -231,28 +231,51 @@ test("a fixed time changed and changed back is planned again", async () => {
   assert.equal(status(6_000_000), "superseded");
 });
 
-test("a run that already reached someone stays closed after a pause",
+/** A run that reached one recipient before its moment was paused. */
+async function pausedHalfway(moment: MomentDefinition, decision: string) {
+  const db = new FakeFirestore({});
+  seedProgram(db);
+  db.updateDoc("programHouseholds/hh1", {messagingConsent: {granted: true}});
+  await saveAndReplan(db, moment);
+  const send = (runId: string, as: string) =>
+    db.setDoc(`${MOMENT_SENDS_COLLECTION}/${runId}_guest:g9`,
+      {momentId: moment.momentId, recipientKey: "guest:g9", decision: as,
+        dayKey: "day-1", createdAtMillis: 0});
+  send("m_sangeet_7_1100000", decision);
+  // Another run's send, sorted right behind, is not this run's.
+  send("m_sangeet_7_2100000", "sent");
+  await saveAndReplan(db, {...moment, status: "paused", revision: 2});
+  await saveAndReplan(db, {...moment, revision: 3});
+  return db;
+}
+
+test("a WhatsApp message paused halfway goes on to the other guests only",
   async () => {
-    const resume = async (decision: string) => {
-      const db = new FakeFirestore({});
-      seedProgram(db);
-      await saveAndReplan(db, sangeetReminder);
-      db.setDoc(`${MOMENT_SENDS_COLLECTION}/m_sangeet_7_1100000_guest:g9`,
-        {momentId: "m_sangeet", recipientKey: "guest:g9", decision,
-          dayKey: "day-1", createdAtMillis: 0});
-      // Another run's send, sorted right behind, is not this run's.
-      db.setDoc(`${MOMENT_SENDS_COLLECTION}/m_sangeet_7_2100000_guest:g9`,
-        {momentId: "m_sangeet", recipientKey: "guest:g9", decision: "sent",
-          dayKey: "day-1", createdAtMillis: 0});
-      await saveAndReplan(db, {...sangeetReminder, status: "paused",
-        revision: 2});
-      await saveAndReplan(db, {...sangeetReminder, revision: 3});
-      return db.getDoc(SANGEET_RUN)!.status;
-    };
-    assert.equal(await resume("sent"), "superseded");
-    // Held back for one guest is not sent: the others still get theirs.
-    assert.equal(await resume("suppressed"), "planned");
+    const db = await pausedHalfway({...sangeetReminder, audience: {
+      kind: "functionGuests", functionId: "sangeet", rsvp: ["attending"],
+      householdDedupe: false, travelTimeLead: false}}, "sent");
+    assert.equal(db.getDoc(SANGEET_RUN)!.status, "planned");
+    db.setDoc(`${MOMENT_SENDS_COLLECTION}/m_sangeet_7_1100000_guest:g1`,
+      {momentId: "m_sangeet", recipientKey: "guest:g1", decision: "sent",
+        dayKey: "day-1", createdAtMillis: 0});
+    const {deps, sent} = makeDeps(db, 1_100_000);
+    await runMomentSweep(deps);
+    assert.deepEqual(sent.map((send) => send.recipientKey), ["guest:g2"]);
+    assert.equal(db.getDoc(SANGEET_RUN)!.status, "dispatched");
   });
+
+test("a push that reached someone stays closed after a pause", async () => {
+  const push: MomentDefinition = {...sangeetReminder,
+    audience: {kind: "staffDuty", duty: "programCoordinator",
+      scopeIds: null} as MomentDefinition["audience"],
+    action: {kind: "push", notificationType: "programStaff",
+      preferenceKey: "programStaff"} as MomentDefinition["action"]};
+  const statusAfter = async (decision: string) =>
+    (await pausedHalfway(push, decision)).getDoc(SANGEET_RUN)!.status;
+  assert.equal(await statusAfter("sent"), "superseded");
+  // Held back for one is not sent: the others still get theirs.
+  assert.equal(await statusAfter("suppressed"), "planned");
+});
 
 test("a run that was skipped or failed never comes back", async () => {
   for (const status of ["skipped", "failed", "dispatched"]) {

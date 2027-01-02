@@ -37,6 +37,7 @@ import {
   type SuppressionReason,
 } from "./momentPolicy";
 import {
+  manualRunId,
   nominalDueAtMillis,
   planRun,
   planManualRun,
@@ -308,9 +309,12 @@ function supersedeRun(db: Firestore, runId: string): Promise<boolean> {
 /**
  * Writes an occurrence's run, once. The run id is the occurrence's name, so
  * a run that was dispatched, skipped or failed must never fire again. Only
- * one withdrawn before it reached anybody (a pause, or an edit that was
- * taken back) is planned again. The moment is read again with it: a sweep
- * holding an older copy must not revive what the host has just paused.
+ * one withdrawn before it was through (a pause, or an edit that was taken
+ * back) is planned again. A WhatsApp message that reached some guests goes on
+ * to the rest, because the delivery record of each guest stops a second copy.
+ * A push has no such record before it is sent, so a run that pushed to
+ * anybody stays closed. The moment is read again with it: a sweep holding an
+ * older copy must not revive what the host has just paused.
  */
 function planOccurrence(db: Firestore, moment: MomentDefinition,
   run: RunRecord): Promise<boolean> {
@@ -322,7 +326,8 @@ function planOccurrence(db: Firestore, moment: MomentDefinition,
     if (current.data()?.status !== "armed" ||
         current.data()?.revision !== moment.revision) return false;
     if (existing.exists && (existing.data()?.status !== "superseded" ||
-        await reachedAnybody(tx, db, run.runId))) return false;
+        (moment.action.kind !== "sendTemplate" &&
+          await reachedAnybody(tx, db, run.runId)))) return false;
     tx.set(ref, {...run});
     return true;
   });
@@ -658,6 +663,14 @@ export async function dispatchMomentRun(
       {reason: "missingScopeFacts"}) ? "skipped" : "deferred";
   }
   return dispatchRun(db, deps, moment, run, facts, deps.nowMillis());
+}
+
+/** The run this request key already made, or null. */
+export async function earlierManualRun(db: Firestore, momentId: string,
+  requestKey: string): Promise<{runId: string} | null> {
+  const runId = manualRunId(momentId, requestKey);
+  const run = await db.collection(MOMENT_RUNS_COLLECTION).doc(runId).get();
+  return run.exists ? {runId} : null;
 }
 
 /** Fires a manual moment once per caller-supplied request key. */

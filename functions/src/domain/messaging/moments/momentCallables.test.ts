@@ -330,6 +330,16 @@ test("runOrganizerMomentHandler requires armed + requestKey, fires once",
       momentId: created.moment.momentId, requestKey: "r1",
     });
     assert.equal(retry.runId, run.runId);
+    // Somebody paused it before the retry: the send that went out still
+    // answers, so the app has no reason to start another. A new tap is
+    // refused.
+    await pauseOrganizerMomentHandler(deps, {actorUid: "mgr",
+      scope: programScope, momentId: created.moment.momentId});
+    const tap = (requestKey: string) => runOrganizerMomentHandler(deps,
+      runner, {actorUid: "mgr", scope: programScope,
+        momentId: created.moment.momentId, requestKey});
+    assert.equal((await tap("r1")).runId, run.runId);
+    await assert.rejects(tap("r2"), /armed/);
     await assert.rejects(
       runOrganizerMomentHandler(deps, runner, {
         actorUid: "mgr", scope: programScope,
