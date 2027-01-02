@@ -5622,6 +5622,12 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`upsertProgramFunction`, `upsertProgramHousehold`, `upsertProgramGuestGroup`
+and `upsertProgramGuest` take an optional `requestId` when they save something
+new. The same account sending the same request again gets the first result with
+`alreadyApplied`, through a command receipt kept 30 days; the same id with
+other details is refused. Without a `requestId` every save makes a new record.
+
 `programGuests.backupPhoneE164` is an optional second number for people to
 try by hand. Nothing is sent to it and nothing is matched on it. It exists only
 beside a `phoneE164`, never repeats it, shows in the directory row only where

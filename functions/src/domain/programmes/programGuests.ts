@@ -30,6 +30,7 @@ import type {UpsertProgramHouseholdCallablePayload} from
 import type {ProgramIdCallablePayload} from
   "../../platform/generated/programIdCallablePayload";
 import {programGuestBackupPhone} from "./programGuestBackupPhone";
+import {programSaveOnce} from "./programSaveOnce";
 import type {ProgramGuestListCallableResponse} from
   "../../platform/generated/programGuestListCallableResponse";
 import type {ProgramMutationCallableResponse} from
@@ -113,16 +114,19 @@ export async function upsertProgramGuestHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramGuest", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramGuest", actorUid,
+    data, existingId: data.guestId, now: deps.now});
   const ref = data.guestId ?
     db.collection("programGuests").doc(data.guestId) :
     db.collection("programGuests").doc();
-  let committedRevision = 0;
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
       db, programId: data.programId, actorUid, now: deps.now(), transaction: tx,
     });
     requireProgramMutable(access.program);
     requireProgramDuty(access, "programCoordinator");
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     const snap = await tx.get(ref);
     const existing = snap.data() as ScopedProgramGuest | undefined;
     if (snap.exists &&
@@ -265,11 +269,11 @@ export async function upsertProgramGuestHandler(
     for (const write of membership?.writes ?? []) {
       tx.create(db.doc(write.path), write.data);
     }
-    committedRevision = document.revision;
     tx.set(ref, document);
+    once.remember(tx, {entityId: ref.id, revision: document.revision});
+    return {entityId: ref.id, revision: document.revision,
+      alreadyApplied: false};
   });
-  return {entityId: ref.id, revision: committedRevision,
-    alreadyApplied: false};
 }
 
 export async function upsertProgramHouseholdHandler(
@@ -284,16 +288,19 @@ export async function upsertProgramHouseholdHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramHousehold", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramHousehold", actorUid,
+    data, existingId: data.householdId, now: deps.now});
   const ref = data.householdId ?
     db.collection("programHouseholds").doc(data.householdId) :
     db.collection("programHouseholds").doc();
-  let committedRevision = 0;
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
       db, programId: data.programId, actorUid, now: deps.now(), transaction: tx,
     });
     requireProgramMutable(access.program);
     requireProgramDuty(access, "programCoordinator");
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     const snap = await tx.get(ref);
     const existing = snap.data() as ScopedProgramHousehold | undefined;
     if (existing && (existing.programId !== data.programId ||
@@ -405,8 +412,8 @@ export async function upsertProgramHouseholdHandler(
       tx.create(db.collection("workspaceFieldDecisions").doc(decision.id),
         decision.data);
     }
-    committedRevision = document.revision;
     tx.set(ref, document);
+    once.remember(tx, {entityId: ref.id, revision: document.revision});
     for (const [id, memberGuestIds] of memberships) {
       if (id === ref.id) continue;
       tx.update(db.collection("programHouseholds").doc(id), {memberGuestIds,
@@ -419,9 +426,9 @@ export async function upsertProgramHouseholdHandler(
       tx.update(db.collection("programGuests").doc(id), {householdId,
         updatedAt: now, revision: nextRevision(guest.revision, now)});
     }
+    return {entityId: ref.id, revision: document.revision,
+      alreadyApplied: false};
   });
-  return {entityId: ref.id, revision: committedRevision,
-    alreadyApplied: false};
 }
 
 export async function listProgramHouseholdsHandler(
