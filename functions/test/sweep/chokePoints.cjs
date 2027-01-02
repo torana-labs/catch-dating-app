@@ -8,9 +8,10 @@
 //   writes    every document a call wrote, so it can be checked and undone
 //   payloads  which contract a call checked its input against
 
+const {createRequire} = require("node:module");
 const net = require("node:net");
 const path = require("node:path");
-const {OutsideWorldError, aboutToAnswer, answers, noteOutside} = require("./outsideCalls.cjs");
+const {OutsideWorldError, SECRETS, askStandIn, noteOutside, standIns} = require("./outsideCalls.cjs");
 const {PEOPLE, PHONES} = require("./world.cjs");
 
 const LOCAL = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
@@ -27,15 +28,17 @@ function install(seen) {
     return this;
   };
   const realFetch = globalThis.fetch;
+  // Razorpay's library calls out through its own axios, which can use fetch too.
+  createRequire(require.resolve("razorpay"))("axios").defaults.adapter = "fetch";
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
-    if (answers.has(hostname)) aboutToAnswer(hostname);
-    if (answers.has(hostname)) return Response.json(await answers.get(hostname)({url: String(input.url ?? input), body: JSON.parse(init?.body ?? "null")}));
+    if (standIns.has(hostname)) return await askStandIn(hostname, input, init);
     noteOutside(hostname);
     // Set while the sweep asks the other question: what if they answer, and say no?
     if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
-    throw new OutsideWorldError(hostname);
+    // In the words fetch uses for a host it cannot reach.
+    throw new TypeError("fetch failed", {cause: new OutsideWorldError(hostname)});
   };
 
   // Secret Manager retries a refused connection for minutes, in the background,
@@ -44,10 +47,9 @@ function install(seen) {
   for (const name of Object.getOwnPropertyNames(SecretManagerServiceClient.prototype)) {
     if (!/^(?:access|add|create|delete|destroy|disable|enable|get|list|update)[A-Z]?.*Secret/u.test(name) || /Async$|Stream$/u.test(name)) continue;
     SecretManagerServiceClient.prototype[name] = async (request) => {
-      if (answers.has("secretmanager.googleapis.com")) aboutToAnswer("secretmanager.googleapis.com");
-      if (answers.has("secretmanager.googleapis.com")) return await answers.get("secretmanager.googleapis.com")({call: name, request});
-      noteOutside("secretmanager.googleapis.com");
-      throw new OutsideWorldError("secretmanager.googleapis.com");
+      if (standIns.has(SECRETS)) return await askStandIn(SECRETS, name, request);
+      noteOutside(SECRETS);
+      throw new OutsideWorldError(SECRETS);
     };
   }
 
