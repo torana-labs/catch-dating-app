@@ -83,6 +83,8 @@ void main() {
   Future<void> run(WidgetTester tester, [String id = 'ready']) async {
     await tester.tap(find.byKey(ValueKey('moment-$id')));
     await pumpFeatureUi(tester);
+    // On the three rows and on the sheet with the button.
+    expect(find.textContaining('Only people not checked in'), findsNWidgets(4));
     await tester.tap(find.text('Run now'));
     await pumpFeatureUi(tester);
   }

@@ -269,7 +269,11 @@ class _OrganizerMomentsScreenState
     final l = context.l10n;
     return [
       _initiationSummary(context, moment.initiation, widget.scope.kind),
-      _audienceLabel(l, moment.audience.kind),
+      // Who of the guests, so that a host sees it before sending.
+      if (moment.audience.kind == OrganizerMomentAudienceKind.eventParticipants)
+        MomentGuests.of(moment.audience.statuses).label(l)
+      else
+        _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
   }

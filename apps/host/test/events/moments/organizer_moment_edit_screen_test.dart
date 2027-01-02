@@ -443,7 +443,10 @@ void main() {
     await _choose(tester, 'moment-guests', 'Everyone who signed up');
     await _save(tester);
     expect(moments.saved.last.$1.statuses, ['signedUp', 'attended']);
+    final wholeList = find.textContaining('this is everyone who signed up');
+    expect(wholeList, findsNothing);
     await _choose(tester, 'moment-guests', 'Only people not checked in');
+    expect(wholeList, findsOneWidget);
     await _save(tester);
     expect(moments.saved.last.$1.statuses, ['signedUp']);
   });

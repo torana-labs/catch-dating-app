@@ -114,6 +114,12 @@ enum MomentGuests {
       };
 
   final List<String> statuses;
+
+  String label(AppLocalizations l) => switch (this) {
+    everyone => l.hostMomentGuestsEveryone,
+    came => l.hostMomentGuestsCame,
+    notYet => l.hostMomentGuestsNotYet,
+  };
 }
 
 /// What can start a message about [scope]. Only a program has guests whose

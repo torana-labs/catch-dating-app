@@ -15115,6 +15115,8 @@
   "@hostMomentGuestsCame": {"description": "Planned message: only guests who were checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
   "hostMomentGuestsNotYet": "Only people not checked in",
   "@hostMomentGuestsNotYet": {"description": "Planned message: only guests who were not checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
+  "hostMomentGuestsNotYetHelp": "Until you check someone in, this is everyone who signed up.",
+  "@hostMomentGuestsNotYetHelp": {"description": "Planned message: under the choice of guests who are not checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
   "hostMomentTitleRequired": "Write what the alert says.",
   "@hostMomentTitleRequired": {"description": "Planned staff alert saved without its text.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
   "hostMomentRunDone": "{name} is on its way",

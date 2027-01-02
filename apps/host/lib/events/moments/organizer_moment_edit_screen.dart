@@ -449,15 +449,12 @@ class _OrganizerMomentEditScreenState
                             for (final guests in MomentGuests.values)
                               CatchSelectionMenuItem(
                                 value: guests,
-                                label: switch (guests) {
-                                  MomentGuests.everyone =>
-                                    l.hostMomentGuestsEveryone,
-                                  MomentGuests.came => l.hostMomentGuestsCame,
-                                  MomentGuests.notYet =>
-                                    l.hostMomentGuestsNotYet,
-                                },
+                                label: guests.label(l),
                               ),
                           ],
+                          help: _guests == MomentGuests.notYet
+                              ? l.hostMomentGuestsNotYetHelp
+                              : null,
                           onChanged: (picked) => _edit(() => _guests = picked!),
                         ),
                       if (_audienceKind ==
