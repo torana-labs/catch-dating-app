@@ -80,7 +80,15 @@ type Saved = Pick<PublicOrganizerFormDraft, "answers" | "consentAccepted" | "mes
 
 /** An answer as this tab keeps it, since an earlier version's draft can't be read anymore. */
 interface KeptAnswer {id: string; kind: string; label: string; text: string; answer: PublicFormAnswer}
-interface KeptAnswers {uid: string | null; versionId: string; answers: KeptAnswer[]}
+interface KeptAnswers {
+  uid: string | null;
+  draftId: string;
+  versionId: string;
+  answers: KeptAnswer[];
+  hadFiles: boolean;
+  unplaced: UnplacedAnswer[];
+}
+interface UnplacedAnswer {label: string; value: string}
 
 /** A Send that got no answer: what it asked with, until the server says what became of it. */
 interface UnansweredSend {
@@ -121,7 +129,12 @@ export function usePublicFormController(publicFormId: string) {
   const [groupingChoices, setGroupingChoices] = useState<GroupingChoices>(untouchedGrouping);
   const [sectionIndex, setSectionIndex] = useState(0);
   /** What the guest answered that the form's new version has no place for, to read. */
-  const [unplacedAnswers, setUnplacedAnswers] = useState<Array<{label: string; value: string}>>([]);
+  const [unplacedAnswers, setUnplaced] = useState<UnplacedAnswer[]>([]);
+  const unplacedRef = useRef<UnplacedAnswer[]>([]);
+  const setUnplacedAnswers = useCallback((unplaced: UnplacedAnswer[]) => {
+    unplacedRef.current = unplaced;
+    setUnplaced(unplaced);
+  }, []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -191,7 +204,7 @@ export function usePublicFormController(publicFormId: string) {
     setUnplacedAnswers([]);
     setStage(submitted.status === "withdrawn" ? "withdrawn" : "complete");
     setStatus({message: "", tone: ""});
-  }, [publicFormId]);
+  }, [publicFormId, setUnplacedAnswers]);
   const payments = usePublicFormPayment(publicFormId, showPayment, acceptReceipt, (error) =>
     actionMutation.mutateAsync(() => returnToAnswers(error, userRef.current?.uid)).catch(() => undefined));
   const resumePayment = payments.resume;
@@ -378,7 +391,6 @@ export function usePublicFormController(publicFormId: string) {
   /** The next draft is a new one, not the one this browser started before. Its files stay behind with it. */
   const forgetDraft = useCallback(() => {
     removeFormStorage("session", `catch:form:${publicFormId}:start`);
-    removeFormStorage("session", keptAnswersKey(publicFormId));
     startRequestIdRef.current = randomId();
     submitRequestIdRef.current = randomId();
     unansweredSendRef.current = null;
@@ -399,16 +411,18 @@ export function usePublicFormController(publicFormId: string) {
   const placeAnswers = useCallback((given: KeptAnswer[], latest: PublicOrganizerForm) => {
     const kinds = new Map(latest.definition.sections.flatMap((section) => section.questions)
       .map((question) => [question.questionId, question.kind as string]));
-    const unplaced = given.filter(({id, kind}) => kinds.get(id) !== kind);
-    movedRef.current = {...movedRef.current, changed: true, typed: movedRef.current.typed || given.length > 0,
+    const fits = ({id, kind}: KeptAnswer) => kinds.get(id) === kind;
+    const unplaced = given.filter((item) => !fits(item) && !isEmptyAnswer(item.answer));
+    movedRef.current = {...movedRef.current, changed: true,
+      typed: movedRef.current.typed || given.some(({answer}) => !isEmptyAnswer(answer)),
       lost: movedRef.current.lost || unplaced.length > 0};
     if (unplaced.length > 0) {
-      setUnplacedAnswers((earlier) => [...earlier, ...unplaced.map(({label, text}) => ({label, value: text}))]);
+      setUnplacedAnswers([...unplacedRef.current, ...unplaced.map(({label, text}) => ({label, value: text}))]);
     }
-    answersRef.current = Object.fromEntries(given.filter((item) => !unplaced.includes(item))
-      .map(({id, answer}) => [id, answer]));
+    // An answer they cleared stays cleared.
+    answersRef.current = Object.fromEntries(given.filter(fits).map(({id, answer}) => [id, answer]));
     setAnswers(answersRef.current);
-  }, []);
+  }, [setUnplacedAnswers]);
 
   /** Puts the form as it is now on the page, with every answer it still asks for. */
   const showForm = useCallback((latest: PublicOrganizerForm) => {
@@ -458,13 +472,11 @@ export function usePublicFormController(publicFormId: string) {
           return;
         }
         let startId = stableStartRequestId(publicFormId, startRequestIdRef.current);
-        const before: {kept: KeptAnswers | null} = {kept: null};
         const begin = () => beginOrganizerFormResponse({publicFormId, sourceToken, requestId: startId});
         const started = await begin().catch((error: unknown) => {
           // That draft expired, or belongs to an earlier version of the form.
           if (generation !== authGenerationRef.current ||
               !(draftExpired(error) || errorCode(error) === "functions/already-exists")) throw error;
-          before.kept = Object.keys(answersRef.current).length === 0 ? keptAnswers(publicFormId) : null;
           forgetDraft();
           startId = stableStartRequestId(publicFormId, startRequestIdRef.current);
           return begin();
@@ -476,12 +488,16 @@ export function usePublicFormController(publicFormId: string) {
           showForm(nextForm);
         }
         // After a reload, what they had answered is only with this tab.
-        const {kept} = before;
-        if (kept && kept.uid === draftOwner(nextForm, userRef.current)) {
-          if (kept.versionId !== started.form.versionId) placeAnswers(kept.answers, started.form);
-          else {
-            answersRef.current = Object.fromEntries(kept.answers.map(({id, answer}) => [id, answer]));
-            movedRef.current.expired = true;
+        const kept = keptAnswers(publicFormId);
+        if (kept && kept.uid === draftOwner(nextForm, userRef.current) && Object.keys(answersRef.current).length === 0) {
+          setUnplacedAnswers(kept.unplaced);
+          if (kept.draftId !== started.draftId) {
+            if (kept.versionId !== started.form.versionId) placeAnswers(kept.answers, started.form);
+            else {
+              answersRef.current = Object.fromEntries(kept.answers.map(({id, answer}) => [id, answer]));
+              movedRef.current.expired = true;
+            }
+            movedRef.current.files = kept.hadFiles;
           }
         }
         const localAnswers = answersRef.current;
@@ -545,7 +561,7 @@ export function usePublicFormController(publicFormId: string) {
     } finally {
       if (startPromiseRef.current === operation) startPromiseRef.current = null;
     }
-  }, [forgetDraft, placeAnswers, publicFormId, readAgain, resumePayment, showForm, showIfClosed, sourceToken]);
+  }, [forgetDraft, placeAnswers, publicFormId, readAgain, resumePayment, setUnplacedAnswers, showForm, showIfClosed, sourceToken]);
 
   // While a form is crowded it opens by itself; the delays differ so that everyone isn't back at once.
   useEffect(() => {
@@ -613,6 +629,8 @@ export function usePublicFormController(publicFormId: string) {
           draftRef.current === null &&
           loaded?.definition.identityPolicy === "phoneVerified";
         if (userRef.current?.uid !== user?.uid) {
+          // Signed out: the next person at this screen finds nothing.
+          if (userRef.current) removeFormStorage("session", keptAnswersKey(publicFormId));
           authGenerationRef.current++;
           draftStartRequestIdRef.current = null;
           dismissReuseForNewSession();
@@ -702,7 +720,7 @@ export function usePublicFormController(publicFormId: string) {
       verificationRef.current?.clear();
       unsubscribe();
     };
-  }, [loadAttempt, publicFormId, resetPaymentSession, sourceToken, startDraft]);
+  }, [loadAttempt, publicFormId, resetPaymentSession, setUnplacedAnswers, sourceToken, startDraft]);
 
   /** Saves the page's answers; [replace] when they were told of another tab's and want these. */
   const flushSave = useCallback((replace = false) => {
@@ -766,8 +784,12 @@ export function usePublicFormController(publicFormId: string) {
         draftRef.current = updated;
         setDraft(updated);
         writeFormStorage("session", keptAnswersKey(publicFormId), JSON.stringify({
-          uid: draftOwner(current.form, userRef.current), versionId: current.form.versionId,
+          uid: draftOwner(current.form, userRef.current), draftId: current.draftId,
+          versionId: current.form.versionId,
           answers: keptAnswersOf(formRef.current ?? current.form, savedAnswers),
+          hadFiles: (formRef.current ?? current.form).definition.sections.some((section) => section.questions.some((question) =>
+            isUploadQuestion(question) && !isEmptyAnswer(savedAnswers[question.questionId]))),
+          unplaced: unplacedRef.current,
         } satisfies KeptAnswers));
         setSaveState("saved");
         setSaveError("");
@@ -1252,7 +1274,10 @@ export function usePublicFormController(publicFormId: string) {
     const send = async () => {
       // Another tab can have a draft of its own, so its receipt or payment comes first.
       if (showSentElsewhere() || (paid && await showPaidElsewhere(paid))) return;
-      const arrived = await flushSave(toldOfOtherTabRef.current).then(() => false, async (error: unknown) => {
+      // One telling covers one Send.
+      const replace = toldOfOtherTabRef.current;
+      toldOfOtherTabRef.current = false;
+      const arrived = await flushSave(replace).then(() => false, async (error: unknown) => {
         if (errorCode(error) !== "functions/failed-precondition" || !await settleSend()) throw error;
         return true;
       });
@@ -1307,7 +1332,7 @@ export function usePublicFormController(publicFormId: string) {
   /** Shows a payment another tab began or finished, and says whose answers count. */
   async function showPaidElsewhere(uid: string) {
     const generation = authGenerationRef.current;
-    if (!await resumePayment(uid)) return false;
+    if (!await payments.discover(uid)) return false;
     if (generation !== authGenerationRef.current) return true;
     setStatus({tone: "", message: receiptRef.current ? publicFormsCopy.sentFromOtherTab : publicFormsCopy.payingFromOtherTab});
     return true;
@@ -1349,6 +1374,7 @@ export function usePublicFormController(publicFormId: string) {
 
   /** Starts an empty form after one this browser has used up. */
   function startAgain() {
+    removeFormStorage("session", keptAnswersKey(publicFormId));
     forgetDraft();
     retryLoading();
   }
@@ -1388,6 +1414,7 @@ export function usePublicFormController(publicFormId: string) {
       });
       clearReceipt(publicFormId);
       forgetDraft();
+      removeFormStorage("session", keptAnswersKey(publicFormId));
       movedRef.current = {...settled};
       setConsentActivationResponseId(null);
       setStage("withdrawn");
@@ -1737,7 +1764,7 @@ function draftOwner(form: PublicOrganizerForm, user: User | null): string | null
 function keptAnswersOf(form: PublicOrganizerForm, answers: PublicFormAnswers): KeptAnswer[] {
   return form.definition.sections.flatMap((section) => section.questions).flatMap((question) => {
     const answer = answers[question.questionId];
-    return isEmptyAnswer(answer) || isUploadQuestion(question) ? [] : [{id: question.questionId,
+    return answer === undefined || isUploadQuestion(question) ? [] : [{id: question.questionId,
       kind: question.kind, label: question.label, text: answerSummary(question, answer, form.cityOptions), answer}];
   });
 }
@@ -1745,7 +1772,8 @@ function keptAnswersOf(form: PublicOrganizerForm, answers: PublicFormAnswers): K
 function keptAnswers(publicFormId: string): KeptAnswers | null {
   try {
     const kept: unknown = JSON.parse(readFormStorage("session", keptAnswersKey(publicFormId)) ?? "null");
-    return isRecord(kept) && typeof kept.versionId === "string" && Array.isArray(kept.answers) ?
+    return isRecord(kept) && typeof kept.draftId === "string" && Array.isArray(kept.answers) &&
+      Array.isArray(kept.unplaced) ?
       kept as unknown as KeptAnswers : null;
   } catch {
     return null;

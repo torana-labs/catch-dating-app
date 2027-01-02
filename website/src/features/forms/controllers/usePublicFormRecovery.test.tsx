@@ -268,6 +268,22 @@ describe("a draft that can't go on", () => {
       unplacedAnswers: [{label: "name", value: "Tara"}]});
   });
 
+  it("leaves an answer cleared that the guest cleared", async () => {
+    const page = await ready(({current}) => current.updateAnswer("name", ""));
+    api.submitOrganizerFormResponse.mockRejectedValueOnce(refusal("failed-precondition"));
+    api.getPublicOrganizerForm.mockResolvedValue(second);
+    api.beginOrganizerFormResponse.mockResolvedValue({...draft(second, "draft-2"), prefillSuggestions: {name: "Tara"}});
+    await send(page);
+    expect(page.current).toMatchObject({stage: "form", answers: {name: ""}});
+  });
+
+  it("forgets the answers it kept once their guest signs out", async () => {
+    await ready();
+    expect(window.sessionStorage.getItem("catch:form:form:answers")).toContain("Tara");
+    act(() => signIn(null));
+    expect(window.sessionStorage.getItem("catch:form:form:answers")).toBeNull();
+  });
+
   it("keeps what was saved with an earlier version readable after a reload", async () => {
     await ready(({current}) => current.updateAnswer("photo", ["photo-1"]));
     cleanup();
@@ -279,20 +295,32 @@ describe("a draft that can't go on", () => {
     await waitFor(() => expect(page.current.hasDraft).toBe(true));
     expect(page.current).toMatchObject({answers: {}, consentAccepted: false,
       unplacedAnswers: [{label: "name", value: "Tara"}], status: {message: publicFormsCopy.formChangedLost}});
+    // Still there after the next save and another reload.
+    act(() => page.current.updateAnswer("city", "Pune"));
+    await act(async () => {await page.current.nextSection();});
+    cleanup();
+    const again = opened();
+    await waitFor(() => expect(again.current.hasDraft).toBe(true));
+    expect(again.current.unplacedAnswers).toEqual([{label: "name", value: "Tara"}]);
   });
 
   it("brings saved answers back after a reload when their draft ran out, but never to another account", async () => {
     for (const uid of ["person-1", "person-2"]) {
       signedIn(person);
       api.beginOrganizerFormResponse.mockReset().mockResolvedValue(draft());
-      await ready();
+      await ready(({current}) => current.updateAnswer("photo", ["photo-1"]));
       cleanup();
       signedIn({...person, uid});
+      // The new draft's reply is lost once too.
       api.beginOrganizerFormResponse.mockRejectedValueOnce(refusal("deadline-exceeded", "This response draft has expired."))
-        .mockResolvedValue(draft(form, "draft-2"));
+        .mockRejectedValueOnce(lost()).mockResolvedValue(draft(form, "draft-2"));
       const page = opened();
+      await waitFor(() => expect(page.current.blocked).toBe("load"));
+      act(() => page.current.retryLoading());
       await waitFor(() => expect(page.current.hasDraft).toBe(true));
-      expect(page.current.answers).toEqual(uid === "person-1" ? {name: "Tara"} : {});
+      const same = uid === "person-1";
+      expect(page.current).toMatchObject({status: {message: same ? publicFormsCopy.filesDropped : ""}});
+      expect(page.current.answers).toEqual(same ? {name: "Tara"} : {});
       cleanup();
     }
   });
@@ -482,6 +510,17 @@ describe("a paid form", () => {
       status: "checkoutReady", checkout: null, receipt: null}});
     await send(page);
     expect(page.current).toMatchObject({stage: "payment", status: {message: publicFormsCopy.payingFromOtherTab}});
+    expect(api.prepareOrganizerFormPayment).not.toHaveBeenCalled();
+  });
+
+  it("never leaves the answers for a payment another tab only asked for", async () => {
+    const page = await ready();
+    window.localStorage.setItem("catch:form:form:payment", JSON.stringify({uid: "person-1", paymentId: null,
+      request: {draftId: "draft-1", draftToken: null, expectedRevision: 2, requestId: "request-of-another-tab"}}));
+    api.prepareOrganizerFormPayment.mockRejectedValue(refusal("failed-precondition", "We're full"));
+    api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(anotherTab());
+    await send(page);
+    expect(page.current).toMatchObject({stage: "review", status: {message: publicFormsCopy.otherTabSend}});
     expect(api.prepareOrganizerFormPayment).not.toHaveBeenCalled();
   });
 
