@@ -120,7 +120,7 @@ class _EventRehearsalStepsSectionState
                   (
                     id: 'rehearsal-list-confirm',
                     label: l10n.hostPracticeListConfirm,
-                    variant: CatchButtonVariant.secondary,
+                    emphasis: null,
                     onPressed: unanswered
                         ? null
                         : () => step(
@@ -214,7 +214,7 @@ class _EventRehearsalStepsSectionState
                     (
                       id: 'rehearsal-suggest-change',
                       label: l10n.hostPracticeGroupsSuggest,
-                      variant: CatchButtonVariant.secondary,
+                      emphasis: null,
                       onPressed: unanswered
                           ? null
                           : () {

@@ -94,7 +94,7 @@ class _EventRehearsalStaffSectionState
                 (
                   id: 'practice.staff.add',
                   label: l10n.hostEventRehearsalStaffAdd,
-                  variant: CatchButtonVariant.secondary,
+                  emphasis: null,
                   onPressed: () => unawaited(_open(review)),
                 ),
             ],

@@ -58,26 +58,18 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
           ],
         ),
         if (board.hasTurns && !board.hasBegun)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              if (contest.order > 0)
-                CatchButton(
-                  label: l10n.hostMatchesSooner,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () =>
-                      _pop(const HostMatchesReordered(later: false)),
-                ),
-              if (contest.order < last)
-                CatchButton(
-                  label: l10n.hostMatchesLater,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () =>
-                      _pop(const HostMatchesReordered(later: true)),
-                ),
-            ],
-          ),
+          CatchActionRow.equal([
+            if (contest.order > 0)
+              CatchDockAction(
+                label: l10n.hostMatchesSooner,
+                onPressed: () => _pop(const HostMatchesReordered(later: false)),
+              ),
+            if (contest.order < last)
+              CatchDockAction(
+                label: l10n.hostMatchesLater,
+                onPressed: () => _pop(const HostMatchesReordered(later: true)),
+              ),
+          ]),
       ],
       title: contestName(l10n, board, contest),
       subtitle: contestPart(l10n, board, contest),
@@ -100,22 +92,26 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
   DateTime get _from =>
       _startsAt ?? widget.contest.startsAt ?? widget.board.startsAt;
 
-  /// The nearest such [time]: an event can run past midnight.
+  /// The nearest such [time] on the clock [_from] is on, which is the event's:
+  /// an event can run past midnight.
   DateTime _nearest(TimeOfDay time) {
     final from = _from;
-    final at = DateTime(
-      from.year,
-      from.month,
-      from.day,
-      time.hour,
-      time.minute,
+    final minutes =
+        (time.hour - from.hour) * Duration.minutesPerHour +
+        time.minute -
+        from.minute;
+    const halfDay = Duration.minutesPerDay ~/ 2;
+    return from.add(
+      Duration(
+        minutes: minutes > halfDay
+            ? minutes - Duration.minutesPerDay
+            : minutes < -halfDay
+            ? minutes + Duration.minutesPerDay
+            : minutes,
+        seconds: -from.second,
+        milliseconds: -from.millisecond,
+      ),
     );
-    final days = at.difference(from).inHours > 12
-        ? -1
-        : from.difference(at).inHours > 12
-        ? 1
-        : 0;
-    return DateTime(at.year, at.month, at.day + days, at.hour, at.minute);
   }
 
   void _pop(HostMatchesDecision decision) =>

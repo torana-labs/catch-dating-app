@@ -2180,13 +2180,13 @@ delivery channels:
 - `CatchErrorState` owns one cardless error renderer with caller-resolved copy.
   `CatchLocalizedErrorState` maps app error objects through the inherited locale.
   Both use `CatchErrorStateMode` for placement within their owning content.
-  Full-screen, inline, and compact modes never invent a new fill or outline; they inherit containment
+  Full-screen and inline modes never invent a new fill or outline; they inherit containment
   from the route or section that owns the failed content.
-- `CatchErrorScaffold` adapts the root page. Section errors use the inline/compact modes of
+- `CatchErrorScaffold` adapts the root page. Section errors use the inline mode of
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
-- `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchStateViewport` owns full-screen placement.
+- `CatchEmptyState` renders successful empty results, laid out as an error is;
+  `CatchStateViewport` owns full-screen placement.
   Their `actions` list shares the same slot spelling while empty results retain
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would

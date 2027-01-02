@@ -109,7 +109,6 @@ enum HostDuplicateDecision { merge, different, reopen }
 
 /// A decision on its way, or one that did not go through and why.
 typedef HostDuplicateAttempt = ({
-  String pairId,
   HostDuplicateDecision decision,
   Object? error,
 });

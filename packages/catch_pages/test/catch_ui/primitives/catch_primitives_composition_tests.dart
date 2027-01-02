@@ -200,7 +200,6 @@ void _registerCatchPrimitivesCompositionTests() {
           size: 48,
           name: 'Sea Face Social',
           imageUrl: 'assets/fixtures/does-not-exist.png',
-          initials: 'SF',
         ),
       ),
     );

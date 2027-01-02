@@ -180,7 +180,7 @@ class _CatchDockState extends State<CatchDock> {
     ];
     final primaryButton = primary == null
         ? null
-        : CatchPrimaryActionButton(primary);
+        : CatchActionRow(primary: primary);
 
     if (place == CatchDockPlacement.card) {
       return Padding(
@@ -208,11 +208,7 @@ class _CatchDockState extends State<CatchDock> {
                   if (primaryButton == null)
                     ?child
                   else if (summary == null)
-                    CatchActionRow(
-                      primary: primary,
-                      secondary: secondary,
-                      stacked: true,
-                    )
+                    CatchActionRow(primary: primary, secondary: secondary)
                   else ...[
                     Padding(
                       padding: const EdgeInsetsDirectional.only(

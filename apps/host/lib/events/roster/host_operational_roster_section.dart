@@ -25,6 +25,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/phone_number_field.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/phone/phone_dial_codes.dart';
 import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -39,7 +40,9 @@ part 'host_operational_roster_actions.dart';
 part 'host_operational_roster_support.dart';
 part 'host_roster_handoff_sheet.dart';
 
-/// What a host can start from the guest sources; one runs at a time.
+/// What a host can start from the guest sources. What changes the guest list
+/// runs by itself, and the rows for the rest of it are locked meanwhile; a
+/// change to the connected booking site waits for the one before it.
 enum HostGuestIntakeAction {
   importing,
   resuming,
@@ -85,7 +88,7 @@ class HostAddGuestsBody extends StatelessWidget {
   /// The page's sections before and after these.
   final List<Widget> leading;
   final List<Widget> trailing;
-  final HostGuestIntakeAction? busy;
+  final Set<HostGuestIntakeAction> busy;
   final HostGuestIntakeFailure? failure;
 
   /// Null when this event has no booking site.
@@ -106,6 +109,11 @@ class HostAddGuestsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final failure = this.failure;
+    final onList = busy.where((action) => action.onList).firstOrNull;
+    VoidCallback? unlessLocked(
+      HostGuestIntakeAction action,
+      VoidCallback run,
+    ) => onList == null || onList == action ? run : null;
     return CatchPageBody.sections([
       ...leading,
 
@@ -131,31 +139,31 @@ class HostAddGuestsBody extends StatelessWidget {
               title: l10n.hostEventsSourcesResume,
               support: l10n.hostEventsSourcesResumeBody,
               icon: CatchIcons.play,
-              busy: busy == HostGuestIntakeAction.resuming,
-              onTap: onResume,
+              busy: busy.contains(HostGuestIntakeAction.resuming),
+              onTap: unlessLocked(HostGuestIntakeAction.resuming, onResume),
             ),
           CatchLinkRow(
             key: const ValueKey<String>('host-guests-import'),
             title: l10n.hostEventsSourcesImport,
             support: l10n.hostEventsSourcesImportBody,
             icon: CatchIcons.upload,
-            busy: busy == HostGuestIntakeAction.importing,
-            onTap: onImport,
+            busy: busy.contains(HostGuestIntakeAction.importing),
+            onTap: unlessLocked(HostGuestIntakeAction.importing, onImport),
           ),
           CatchLinkRow(
             key: const ValueKey<String>('host-guests-add-one'),
             title: l10n.hostEventsSourcesAddOne,
             support: l10n.hostEventsSourcesAddOneBody,
             icon: CatchIcons.addPerson,
-            busy: busy == HostGuestIntakeAction.addingGuest,
-            onTap: onAddGuest,
+            busy: busy.contains(HostGuestIntakeAction.addingGuest),
+            onTap: unlessLocked(HostGuestIntakeAction.addingGuest, onAddGuest),
           ),
           CatchLinkRow(
             key: const ValueKey<String>('host-guests-forward'),
             title: l10n.hostEventsSourcesForward,
             support: l10n.hostEventsSourcesForwardBody,
             icon: CatchIcons.email,
-            busy: busy == HostGuestIntakeAction.forwarding,
+            busy: busy.contains(HostGuestIntakeAction.forwarding),
             onTap: onForward,
           ),
         ],
@@ -201,6 +209,9 @@ class HostOperationalRosterBody extends ConsumerStatefulWidget {
   final int? suggestedRevenueAmountMinor;
   final String revenueCurrency;
 
+  ({String organizerId, String eventId}) get scope =>
+      (organizerId: organizerId, eventId: eventId);
+
   @override
   ConsumerState<HostOperationalRosterBody> createState() =>
       _HostOperationalRosterBodyState();
@@ -210,7 +221,8 @@ class _HostOperationalRosterBodyState
     extends ConsumerState<HostOperationalRosterBody> {
   void _setLocalState(VoidCallback callback) => setState(callback);
 
-  HostGuestIntakeAction? _busy;
+  final _busy = <HostGuestIntakeAction>{};
+  final _bookingSiteChanges = WritesInTurn<void>();
   HostGuestIntakeFailure? _failure;
   var _importGeneration = 0;
   final _rosterIntakeScopeRevision = ValueNotifier<int>(0);
@@ -236,7 +248,7 @@ class _HostOperationalRosterBodyState
     if (!mounted) return;
     _setLocalState(() {
       // The others end by themselves: only the list's own are cut off here.
-      if (_busy case final busy? when busy.onList) _busy = null;
+      _busy.removeWhere((action) => action.onList);
       _failure = null;
       _savedRosterIntakeSessionId = null;
     });

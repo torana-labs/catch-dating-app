@@ -45,7 +45,7 @@ Widget hostBookingProviderSectionStates(BuildContext context) =>
               child: HostBookingProviderSection(
                 value: value,
                 provider: ExternalBookingProvider.luma,
-                busy: null,
+                busy: const {},
                 error: null,
                 onRetry: _noop,
                 onConnect: _noop,
@@ -201,7 +201,7 @@ Widget hostAddGuestsBodyStates(BuildContext context) =>
             label: label,
             child: WidgetbookContentFrame(
               child: HostAddGuestsBody(
-                busy: importing ? HostGuestIntakeAction.importing : null,
+                busy: {if (importing) HostGuestIntakeAction.importing},
                 failure: null,
                 providerSetup: setup,
                 bookingProvider: provider,
@@ -244,7 +244,7 @@ Widget hostRuntimeClaimSectionState(BuildContext context) =>
       child: HostRuntimeClaimSection(
         claims: [_claim],
         attendees: _attendees,
-        pendingUid: null,
+        pendingUids: const {},
         onApprove: (_, _) {},
         onReject: (_) {},
       ),

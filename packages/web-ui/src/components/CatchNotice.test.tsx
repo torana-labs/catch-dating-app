@@ -111,7 +111,7 @@ describe("CatchNotice inline recipe", () => {
 describe("CatchErrorState", () => {
   it("retries with the caller's label", () => {
     const onRetry = vi.fn();
-    render(<CatchErrorState message="Check your connection." mode="compact" onRetry={onRetry} retryLabel="Retry" title="Reviews didn't load" />);
+    render(<CatchErrorState message="Check your connection." mode="inline" onRetry={onRetry} retryLabel="Retry" title="Reviews didn't load" />);
     const retry = screen.getByRole("button", {name: "Retry"});
     expect(retry.dataset.size).toBe("lg");
     fireEvent.click(retry);

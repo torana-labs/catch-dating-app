@@ -72,17 +72,12 @@ class CatchErrorState extends StatelessWidget {
       ),
     );
 
-    if (mode == CatchErrorStateMode.inline ||
-        mode == CatchErrorStateMode.compact) {
+    if (mode == CatchErrorStateMode.inline) {
       // Error content inherits containment from its section. A state change
       // must not introduce a second card, fill, or outline around the same
       // content module.
       return Padding(
-        padding: EdgeInsets.all(
-          mode == CatchErrorStateMode.compact
-              ? CatchSpacing.s4
-              : CatchSpacing.s5,
-        ),
+        padding: const EdgeInsets.all(CatchSpacing.s5),
         child: Align(heightFactor: 1, child: content),
       );
     }

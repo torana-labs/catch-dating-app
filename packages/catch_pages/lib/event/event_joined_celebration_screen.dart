@@ -140,32 +140,24 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
             ),
           if (onAddToCalendar != null || onOpenDirections != null)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
-              children: [
-                if (onAddToCalendar != null)
-                  CatchButton(
-                    key: EventTicketScreenKeys.addToCalendar,
-                    label: l10n
-                        .paymentsPaymentConfirmationScreenLabelAddToCalendar,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.addToCalendar),
-                    fullWidth: true,
-                    onPressed: onAddToCalendar,
-                  ),
-                if (onOpenDirections != null)
-                  CatchButton(
-                    key: EventTicketScreenKeys.directions,
-                    label: l10n
-                        .paymentsPaymentConfirmationScreenLabelGetDirections,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.directions),
-                    fullWidth: true,
-                    onPressed: onOpenDirections,
-                  ),
-              ],
-            ),
+            CatchActionRow.equal([
+              if (onAddToCalendar != null)
+                CatchDockAction(
+                  key: EventTicketScreenKeys.addToCalendar,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelAddToCalendar,
+                  icon: CatchIcons.addToCalendar,
+                  onPressed: onAddToCalendar,
+                ),
+              if (onOpenDirections != null)
+                CatchDockAction(
+                  key: EventTicketScreenKeys.directions,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelGetDirections,
+                  icon: CatchIcons.directions,
+                  onPressed: onOpenDirections,
+                ),
+            ]),
           CatchNotice.inline(
             key: EventTicketScreenKeys.headsUp,
             tone: CatchNoticeTone.neutral,

@@ -537,10 +537,14 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _saveErrors[uid] = error);
+      _fail(uid, error);
     } finally {
       if (mounted) setState(() => _saving.remove(uid));
     }
+  }
+
+  void _fail(String uid, Object error) {
+    if (mounted) setState(() => _saveErrors[uid] = error);
   }
 
   bool _isDebounced(String key) {

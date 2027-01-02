@@ -26,7 +26,6 @@ Widget _hostHomePreviewFor(BuildContext context, String focus) {
     'CatchEmptyState' => CatchEmptyState(
       title: 'No clubs yet',
       message: 'Create a club to start hosting events.',
-      padding: EdgeInsets.zero,
       actions: [
         CatchButton(
           label: 'Create club',

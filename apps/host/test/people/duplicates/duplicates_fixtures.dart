@@ -109,6 +109,9 @@ class FakeDuplicateContacts extends Fake implements HostContactsRepository {
   final reviews = <({String candidateId, bool differentPeople})>[];
   final undos = <String>[];
 
+  /// What a review waits for.
+  Future<void>? wait;
+
   @override
   LivePager<HostContactMergeCandidate> watchMergeCandidates(
     String organizerId, {
@@ -145,6 +148,7 @@ class FakeDuplicateContacts extends Fake implements HostContactsRepository {
       candidateId: candidate.candidateId,
       differentPeople: differentPeople,
     ));
+    await wait;
   }
 
   @override

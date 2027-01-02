@@ -70,22 +70,12 @@ class DoorScanResultSheet extends StatelessWidget {
       title: guest.name,
       tone: CatchSheetTone.success,
       scrim: false,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        railWidth: CatchStackSize.fit,
-        children: [
-          CatchButton(
-            label: l10n.doorScanNext,
-            onPressed: onNext,
-            fullWidth: true,
-          ),
-          CatchButton(
-            label: l10n.doorGuestUndo,
-            onPressed: onUndo,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-          ),
-        ],
+      footer: CatchActionRow(
+        primary: CatchDockAction(label: l10n.doorScanNext, onPressed: onNext),
+        secondary: CatchDockAction(
+          label: l10n.doorGuestUndo,
+          onPressed: onUndo,
+        ),
       ),
       child: CatchMetricSection(
         children: [

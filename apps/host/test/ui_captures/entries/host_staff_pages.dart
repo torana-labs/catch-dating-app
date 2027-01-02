@@ -36,6 +36,15 @@ final hostStaffPageCaptures = <ScreenCaptureEntry>[
     builder: (_) => hostStaffDoorCapture(),
   ),
   ScreenCaptureEntry(
+    id: 'host_staff_door_refused_sheet',
+    routeIds: const <String>['hostWorkDoorScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: hostStaffCaptureOverrides(outbox: staffRefusedOutbox()),
+    drive: _press(_key('staff-door-guest-shah')),
+    builder: (_) => hostStaffDoorCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_staff_door_walk_in_sheet',
     routeIds: const <String>['hostWorkDoorScreen'],
     device: CaptureDevice.claudePhone390,

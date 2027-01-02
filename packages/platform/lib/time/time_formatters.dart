@@ -91,22 +91,6 @@ abstract final class AppTimeFormatters {
     return monthDay(dateTime);
   }
 
-  /// Dense relative timestamp used by operational thread lists.
-  ///
-  /// Unlike [chatTimestamp], which keeps same-day clock time for the consumer
-  /// inbox, this mirrors the Host design's recency labels (`12m`, `3h`, `2d`).
-  static String compactRelativeTime(DateTime? dateTime, {DateTime? now}) {
-    if (dateTime == null) return '';
-    final effectiveNow = now ?? DateTime.now();
-    final age = effectiveNow.difference(dateTime);
-    if (age.isNegative) return chatTimestamp(dateTime, now: effectiveNow);
-    if (age.inMinutes < 1) return 'now';
-    if (age.inMinutes < 60) return '${age.inMinutes}m';
-    if (age.inHours < 24) return '${age.inHours}h';
-    if (age.inDays < 7) return '${age.inDays}d';
-    return monthDay(dateTime);
-  }
-
   /// 12 Dec, and 12 Dec 2025 once that was another year.
   static String pastDate(DateTime dateTime, {DateTime? now}) =>
       dateTime.year == (now ?? DateTime.now()).year

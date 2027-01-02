@@ -48,7 +48,7 @@ void main() {
                   ),
                 ],
                 attendees: const [],
-                pendingUid: null,
+                pendingUids: const {},
                 onApprove: (_, _) {},
                 onReject: (_) {},
               ),
@@ -101,7 +101,7 @@ void main() {
                 ),
               ],
               attendees: const [],
-              pendingUid: pendingUid,
+              pendingUids: {?pendingUid},
               onApprove: (_, id) => calls.add('approve $id'),
               onReject: (_) => calls.add('reject'),
             ),
@@ -126,8 +126,8 @@ void main() {
         pendingUid: 'web-guest-2',
         act: approve,
       ),
-      isEmpty,
-      reason: 'another answer is on its way',
+      ['approve a'],
+      reason: 'another guest’s answer on its way holds nobody up',
     );
   });
 

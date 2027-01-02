@@ -237,18 +237,19 @@ class _HostProgramMessageScreenState
                       : null,
                 ),
               ),
-        body: missing
-            ? CatchPageBody.screen(
-                child: CatchEmptyState(
-                  key: const ValueKey<String>('host-programme-message-missing'),
-                  icon: CatchIcons.noResults,
-                  title: l10n.hostProgramMessageMissingTitle,
-                  message: l10n.hostProgramMessageMissingBody,
-                  actions: const [CatchErrorBackButton()],
-                ),
-              )
-            : draft == null
+        body: draft == null
             ? HostProgramStateBody(
+                empty: missing
+                    ? CatchEmptyState(
+                        key: const ValueKey<String>(
+                          'host-programme-message-missing',
+                        ),
+                        icon: CatchIcons.noResults,
+                        title: l10n.hostProgramMessageMissingTitle,
+                        message: l10n.hostProgramMessageMissingBody,
+                        actions: const [CatchErrorBackButton()],
+                      )
+                    : null,
                 status: messages.error != null
                     ? HostProgramStatus.error
                     : program.status,

@@ -652,10 +652,8 @@ class _HostLiveStepSectionState extends State<HostLiveStepSection> {
           absorbing: widget.changing,
           child: first == null
               ? main
-              : CatchStack(
-                  direction: CatchStackDirection.row,
-                  railWidth: CatchStackSize.fit,
-                  railSide: CatchStackPlacement.start,
+              : CatchStack.rail(
+                  side: CatchStackPlacement.start,
                   children: [first, main],
                 ),
         ),

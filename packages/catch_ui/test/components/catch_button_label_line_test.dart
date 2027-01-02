@@ -119,11 +119,9 @@ void main() {
         '${sideBySide ? 'on its line' : 'above it'}', (tester) async {
       await _pump(
         tester,
-        CatchStack(
-          direction: CatchStackDirection.row,
+        CatchStack.rail(
+          side: CatchStackPlacement.start,
           gap: CatchStackGap.g8,
-          railWidth: CatchStackSize.fit,
-          railSide: CatchStackPlacement.start,
           children: [_button('Pause'), _button(next)],
         ),
         width: width,

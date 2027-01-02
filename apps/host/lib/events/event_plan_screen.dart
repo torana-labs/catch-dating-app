@@ -28,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,6 +64,9 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   /// How the event runs, as changed here and not yet saved.
   EventSuccessHostDraft? _run;
 
+  /// What guests get, as switched here, until the plan's own read holds it.
+  _GuestOptions? _guestOptions;
+
   /// One request id per edit, so a retry cannot apply it twice.
   String? _stepRequestId;
 
@@ -71,6 +75,9 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     final l10n = context.l10n;
     final request = widget.request;
     final state = ref.watch(hostEventPlanControllerProvider(request));
+    ref.listen(hostEventPlanControllerProvider(request), (_, _) {
+      if (_guestOptions?.saved ?? false) setState(() => _guestOptions = null);
+    });
     final savePlan = ref.watch(HostEventCommands.savePlanMutation);
     final options = {...state.options, ..._changed};
     final plan = state.plan;
@@ -103,14 +110,12 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           offered: eventRunMessagesOffered
               ? plan.hostDraft.messagesFor(profile)
               : const {},
-          messages: plan.messages,
-          guestPhotos: plan.guestPhotos,
+          messages: _guestOptions?.messages ?? plan.messages,
+          guestPhotos: _guestOptions?.guestPhotos ?? plan.guestPhotos,
           saveError: failedMutationError(saveGuests),
-          onChanged: (messages, {required guestPhotos}) {
-            // One change saves at a time.
-            if (saveGuests.isPending) return;
-            unawaited(_saveGuestOptions(messages, guestPhotos: guestPhotos));
-          },
+          onChanged: (messages, {required guestPhotos}) => unawaited(
+            _saveGuestOptions(_GuestOptions(messages, guestPhotos)),
+          ),
         ),
         if (state.editable || run.hasContests)
           EventRunSettingsEditor(
@@ -319,10 +324,10 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
         : plan?.runningAs(run, profile);
   }
 
-  Future<void> _saveGuestOptions(
-    Set<EventRunMessage> messages, {
-    required bool guestPhotos,
-  }) async {
+  /// Each change holds the ones before it, so the last one is what stays.
+  Future<void> _saveGuestOptions(_GuestOptions options) async {
+    setState(() => _guestOptions = options);
+    var saved = false;
     try {
       await HostEventCommands.guestOptionsMutation.run(
         ref,
@@ -330,13 +335,21 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
             .get(hostEventCommandsProvider.notifier)
             .saveGuestOptions(
               eventId: widget.request.eventId,
-              messages: messages,
-              guestPhotos: guestPhotos,
+              messages: options.messages,
+              guestPhotos: options.guestPhotos,
             ),
       );
+      saved = true;
     } on Object {
       // The mutation's error shows beside what saves it.
     }
+    if (!mounted || !identical(_guestOptions, options)) return;
+    final plan = ref.read(hostEventPlanControllerProvider(widget.request)).plan;
+    setState(
+      () => _guestOptions = saved && !options.isIn(plan)
+          ? (options..saved = true)
+          : null,
+    );
   }
 
   Future<void> _save(Map<HostEventPlanOption, bool> options) async {
@@ -370,4 +383,20 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     });
     showCatchNotice(context, saved);
   }
+}
+
+/// What guests get from the event, as switched here.
+class _GuestOptions {
+  _GuestOptions(this.messages, this.guestPhotos);
+
+  final Set<EventRunMessage> messages;
+  final bool guestPhotos;
+
+  /// It is saved, and only the plan's own read is still behind it.
+  bool saved = false;
+
+  bool isIn(EventSuccessPlan? plan) =>
+      plan != null &&
+      plan.guestPhotos == guestPhotos &&
+      setEquals(plan.messages, messages);
 }

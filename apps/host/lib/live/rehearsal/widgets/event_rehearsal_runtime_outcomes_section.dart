@@ -33,34 +33,28 @@ class EventRehearsalRuntimeOutcomesSection extends StatelessWidget {
       note: l.hostEventRehearsalUpdatesScriptBody,
       footer: !editing
           ? null
-          : CatchStack(
-              direction: CatchStackDirection.row,
-              wrap: true,
-              children: [
-                if (outcomes.length < _most)
-                  CatchButton(
-                    key: const ValueKey('practice.addOutcome'),
-                    label: l.hostEventRehearsalUpdatesAddOutcome,
-                    variant: CatchButtonVariant.secondary,
-                    onPressed: () => onChanged(
-                      draft.copy(
-                        outcomes: [...outcomes, rehearsalOutcomeChoices.first],
-                      ),
+          : CatchActionRow.equal([
+              if (outcomes.length < _most)
+                CatchDockAction(
+                  key: const ValueKey('practice.addOutcome'),
+                  label: l.hostEventRehearsalUpdatesAddOutcome,
+                  onPressed: () => onChanged(
+                    draft.copy(
+                      outcomes: [...outcomes, rehearsalOutcomeChoices.first],
                     ),
                   ),
-                if (outcomes.length > 1 && outcomes.length > consumedPrefix)
-                  CatchButton(
-                    key: const ValueKey('practice.removeOutcome'),
-                    label: l.hostEventRehearsalUpdatesRemoveOutcome,
-                    variant: CatchButtonVariant.quiet,
-                    onPressed: () => onChanged(
-                      draft.copy(
-                        outcomes: outcomes.sublist(0, outcomes.length - 1),
-                      ),
+                ),
+              if (outcomes.length > 1 && outcomes.length > consumedPrefix)
+                CatchDockAction(
+                  key: const ValueKey('practice.removeOutcome'),
+                  label: l.hostEventRehearsalUpdatesRemoveOutcome,
+                  onPressed: () => onChanged(
+                    draft.copy(
+                      outcomes: outcomes.sublist(0, outcomes.length - 1),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ]),
       children: [
         for (final (index, outcome) in outcomes.indexed)
           if (!editing || index < consumedPrefix)

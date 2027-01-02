@@ -57,7 +57,8 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   /// end.
   final CatchIndexRowEmphasis emphasis;
 
-  /// It is opening: a spinner takes the chevron's place.
+  /// It is opening: a spinner takes the chevron's place, and a tap does
+  /// nothing.
   final bool busy;
 
   /// What opens deletes something, so the title is in the danger ink.
@@ -93,7 +94,11 @@ class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
       icon: icon,
       iconTone: destructive ? CatchIndexRowTone.danger : iconTone,
       emphasis: emphasis,
-      onTap: held ? () {} : onTap,
+      onTap: held
+          ? () {}
+          : busy
+          ? null
+          : onTap,
       end: busy || value == null
           ? CatchRowEnd.opens(busy: busy)
           : CatchRowEnd.value(value),

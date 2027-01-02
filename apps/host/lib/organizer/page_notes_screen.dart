@@ -60,7 +60,7 @@ class _OrganizerPageNotesScreenState
       );
     } else {
       final notes = organizerNotesInOrder(organizer.notes);
-      String? changing;
+      final changing = <String>{};
       final errors = <String, Object>{};
       keepNewestMutationFailure(ref, [
         for (final note in notes)
@@ -70,33 +70,30 @@ class _OrganizerPageNotesScreenState
         final change = ref.watch(
           OrganizerPageNotesController.changeMutation(note.id),
         );
-        if (change.isPending) changing = note.id;
+        if (change.isPending) changing.add(note.id);
         if (failedMutationError(change) case final error?) {
           errors[note.id] = error;
         }
       }
-      body = AbsorbPointer(
-        absorbing: changing != null,
-        child: CatchPageBody.sections([
-          OrganizerPageNotesSection(
-            notes: notes,
-            changing: changing,
-            errors: errors,
-            onNote: (note) => unawaited(_options(organizer, note)),
-          ),
-          CatchButton(
-            key: const ValueKey<String>('page-notes-add'),
-            label: l10n.hostOrganizerPageNoteAdd,
-            variant: notes.isEmpty
-                ? CatchButtonVariant.primary
-                : CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: organizer.notes.length >= organizerNoteLimit
-                ? null
-                : () => unawaited(_add(organizer)),
-          ),
-        ]),
-      );
+      body = CatchPageBody.sections([
+        OrganizerPageNotesSection(
+          notes: notes,
+          changing: changing,
+          errors: errors,
+          onNote: (note) => unawaited(_options(organizer, note)),
+        ),
+        CatchButton(
+          key: const ValueKey<String>('page-notes-add'),
+          label: l10n.hostOrganizerPageNoteAdd,
+          variant: notes.isEmpty
+              ? CatchButtonVariant.primary
+              : CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: organizer.notes.length >= organizerNoteLimit
+              ? null
+              : () => unawaited(_add(organizer)),
+        ),
+      ]);
     }
     return CatchRoot(
       child: CatchScreen(

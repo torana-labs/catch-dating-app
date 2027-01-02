@@ -4,7 +4,7 @@
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_action_row.dart';
+import 'package:catch_ui/src/components/catch_button_width_layout.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
 import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
@@ -25,7 +25,16 @@ Widget catchActionRowContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchActionRow',
     contractId: 'catch.bottom_action.action_row',
-    states: ['one', 'two', 'removes', 'way-out', 'at-work'],
+    states: [
+      'one',
+      'two',
+      'removes',
+      'way-out',
+      'at-work',
+      'equal',
+      'equal-one-filled',
+      'event-color',
+    ],
     children: [
       WidgetbookContractStateCard(
         label: 'one',
@@ -68,36 +77,30 @@ Widget catchActionRowContractStates(BuildContext context) {
           secondary: cancel,
         ),
       ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchPrimaryActionButton,
-  path: '[Core primitives]/Sheets and footers',
-)
-Widget catchPrimaryActionButtonContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchPrimaryActionButton',
-    contractId: 'catch.bottom_action.primary_button',
-    states: const ['ink', 'event-color'],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'ink',
-        child: CatchPrimaryActionButton(
-          CatchDockAction(label: 'Save', onPressed: widgetbookNoop),
-        ),
+      WidgetbookContractStateCard(
+        label: 'equal',
+        description: 'Two that weigh the same share the row.',
+        child: CatchActionRow.equal([
+          CatchDockAction(label: 'Move up', onPressed: widgetbookNoop),
+          CatchDockAction(label: 'Move down', onPressed: widgetbookNoop),
+        ]),
+      ),
+      WidgetbookContractStateCard(
+        label: 'equal-one-filled',
+        description: 'The first is filled: most people want that one.',
+        child: CatchActionRow.equal([
+          CatchDockAction(label: 'Check in', onPressed: widgetbookNoop),
+          CatchDockAction(label: 'Directions', onPressed: widgetbookNoop),
+        ], filled: 0),
       ),
       WidgetbookContractStateCard(
         label: 'event-color',
         description: 'The one moment that belongs to the event’s format.',
         child: CatchRoot(
           format: CatchFormat.dinner,
-          child: CatchPrimaryActionButton(
-            CatchDockAction(
+          child: CatchActionRow(
+            primary: CatchDockAction(
               label: 'Show the tables',
-              icon: CatchIcons.spark,
               emphasis: CatchDockActionEmphasis.accent,
               onPressed: widgetbookNoop,
             ),
@@ -107,6 +110,38 @@ Widget catchPrimaryActionButtonContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchButtonWidthLayout,
+  path: '[Core primitives]/Sheets and footers',
+)
+Widget catchButtonWidthContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchButtonWidthLayout',
+      contractId: 'catch.button.width',
+      states: const ['fills', 'keeps-its-words'],
+      children: [
+        for (final (label, width) in const [
+          ('fills', 350.0),
+          ('keeps-its-words', 760.0),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                child: const CatchButton(
+                  label: 'Save changes',
+                  fullWidth: true,
+                  onPressed: widgetbookNoop,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Contract states',

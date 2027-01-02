@@ -17,6 +17,7 @@ import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -26,7 +27,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Saving or removing one group duty, keyed by event.
+/// Saving or removing one group duty, keyed by event and duty; adding someone
+/// has no duty yet.
 final hostGroupDutyMutation = Mutation<void>();
 
 /// Who looks after a group at this event, on the event's access screen. It
@@ -48,8 +50,14 @@ class HostGroupDutySection extends ConsumerStatefulWidget {
 }
 
 class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
-  /// The duty whose Remove was pressed last; null for adding someone.
-  String? _pressed;
+  /// A change waits for the one before it.
+  final _changes = WritesInTurn<void>();
+
+  /// The duties changed here, null for adding someone.
+  final _changed = <String?>{};
+
+  Mutation<void> _changing(String? duty) =>
+      hostGroupDutyMutation((eventId, duty));
 
   /// The organizer's own country code, for a new person's number.
   String? _dialCode;
@@ -83,14 +91,13 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
       organizerId: organizerId,
       eventId: eventId,
     );
-    final saving = ref.watch(hostGroupDutyMutation(eventId));
+    final adding = ref.watch(_changing(null));
     final now = ref.watch(appClockProvider).now();
     final window = AssistanceGroupDutyWindow(event.localEndTime);
     final groups = _groups(l10n, event);
     final duties = catchAsyncStateFromAsyncValue(ref.watch(staff));
     final loading = !duties.hasData && duties.error == null;
     final early = now.isBefore(window.opensAt);
-    final failure = failedMutationError(saving);
     return CatchStack(
       children: [
         CatchSection(
@@ -102,11 +109,11 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   label: l10n.hostGroupDutiesAdd,
                   onPressed: () =>
                       unawaited(_add(event, groups, window.endsAt)),
-                  status: saving.isPending && _pressed == null
+                  status: adding.isPending
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  error: switch (failure) {
-                    final error? when _pressed == null => appErrorMessage(
+                  error: switch (failedMutationError(adding)) {
+                    final error? => appErrorMessage(
                       error,
                       l10n: l10n,
                       context: AppErrorContext.event,
@@ -130,9 +137,10 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                 in loading
                     ? [_sample(now)]
                     : duties.value ?? const <EventGroupStaffDuty>[]) ...[
-              if (failure != null && _pressed == _key(duty))
+              if (failedMutationError(ref.watch(_changing(_key(duty))))
+                  case final error?)
                 CatchLocalizedErrorBanner(
-                  failure,
+                  error,
                   context: AppErrorContext.event,
                 ),
               CatchSkeleton.content(
@@ -143,11 +151,11 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   support: [
                     _label(l10n, groups, duty.groupId),
                     assistanceGroupDutyLabel(l10n, duty.duty),
-                    _ends(l10n, duty, now),
+                    _ends(l10n, event, duty, now),
                   ].join(' · '),
                   action: CatchRowEndAction(
                     label: l10n.hostEventRehearsalStaffRemove,
-                    busy: saving.isPending && _pressed == _key(duty),
+                    busy: ref.watch(_changing(_key(duty))).isPending,
                     onPressed: () => unawaited(
                       _remove(duty, _label(l10n, groups, duty.groupId)),
                     ),
@@ -180,7 +188,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     List<({String id, String label})> groups,
     DateTime until,
   ) async {
-    if (ref.read(hostGroupDutyMutation(eventId)).isPending) return;
+    if (ref.read(_changing(null)).isPending) return;
     final input = await showCatchBottomSheet<HostGroupDutyInput>(
       context: context,
       builder: (_) => HostGroupDutySheet(
@@ -201,7 +209,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
   }
 
   Future<void> _remove(EventGroupStaffDuty duty, String group) async {
-    if (ref.read(hostGroupDutyMutation(eventId)).isPending) return;
+    if (ref.read(_changing(_key(duty))).isPending) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
@@ -228,25 +236,30 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     required AssistanceGroupStaffDecision decision,
     String? pressed,
   }) async {
-    final mutation = hostGroupDutyMutation(eventId);
-    if (ref.read(mutation).isPending) return;
-    setState(() => _pressed = pressed);
+    // The next one starts, so an older failure has been seen.
+    for (final earlier in _changed) {
+      if (ref.read(_changing(earlier)).hasError) _changing(earlier).reset(ref);
+    }
+    _changed.add(pressed);
+    final scope = EventAssistanceGroupScope(
+      organizerId: organizerId,
+      eventId: eventId,
+      groupId: groupId,
+    );
+    final requestId = 'group-staff:${_randomId()}';
     try {
-      await mutation.run(
-        ref,
-        (tx) => tx
-            .get(eventAssistanceGroupStaffRepositoryProvider)
-            .save(
-              scope: EventAssistanceGroupScope(
-                organizerId: organizerId,
-                eventId: eventId,
-                groupId: groupId,
-              ),
-              person: person,
-              decision: decision,
-              requestId: 'group-staff:${_randomId()}',
-            ),
-      );
+      await _changing(pressed).run(ref, (tx) {
+        final repository = tx.get(eventAssistanceGroupStaffRepositoryProvider);
+        return _changes.run(
+          () => repository.save(
+            scope: scope,
+            person: person,
+            decision: decision,
+            requestId: requestId,
+          ),
+          action: requestId,
+        );
+      });
     } on Object {
       // The section shows the failure from the mutation; the list is a
       // listener, so it shows what was saved.
@@ -286,8 +299,15 @@ EventGroupStaffDuty _sample(DateTime now) => EventGroupStaffDuty(
   expiresAt: now.millisecondsSinceEpoch + 1,
 );
 
-String _ends(AppLocalizations l10n, EventGroupStaffDuty duty, DateTime now) {
-  final end = DateTime.fromMillisecondsSinceEpoch(duty.expiresAt);
+String _ends(
+  AppLocalizations l10n,
+  Event event,
+  EventGroupStaffDuty duty,
+  DateTime now,
+) {
+  final end = event.localTime(
+    DateTime.fromMillisecondsSinceEpoch(duty.expiresAt),
+  );
   return end.isAfter(now)
       ? l10n.hostsEventStaffExpires(
           date:

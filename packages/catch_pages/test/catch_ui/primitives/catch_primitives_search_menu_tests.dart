@@ -468,7 +468,8 @@ void _registerCatchPrimitivesSearchMenuTests() {
       tester
           .widget<Text>(find.text('Review possible duplicate customer records'))
           .maxLines,
-      2,
+      isNull,
+      reason: 'a menu cuts no word',
     );
   });
 }
