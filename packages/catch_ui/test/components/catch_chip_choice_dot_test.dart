@@ -41,6 +41,41 @@ void main() {
     expect((label.fontSize, label.fontWeight), (14, FontWeight.w600));
   });
 
+  testWidgets('a chosen chip that cannot be changed keeps its look', (
+    tester,
+  ) async {
+    Future<double> opacity({required bool selected}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(
+            child: Center(
+              child: CatchChip.selectable(
+                key: _chip,
+                label: 'Quiz or trivia',
+                selected: selected,
+                enabled: false,
+                onChanged: (_) => fail('It takes no tap.'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_chip), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      return tester
+          .widget<AnimatedOpacity>(
+            find.descendant(
+              of: find.byKey(_chip),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .opacity;
+    }
+
+    expect(await opacity(selected: true), CatchOpacity.visible);
+    expect(await opacity(selected: false), CatchOpacity.disabledControl);
+  });
+
   for (final format in CatchFormat.values) {
     testWidgets('${format.name}: a check takes the dot\'s place '
         'at the same width', (tester) async {

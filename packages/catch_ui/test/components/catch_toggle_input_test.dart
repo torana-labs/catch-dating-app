@@ -109,6 +109,28 @@ void main() {
     expect(_switch, findsOneWidget);
   }, variant: _phones);
 
+  testWidgets('a tap on the words of its row ticks as the switch does', (
+    tester,
+  ) async {
+    final played = _haptics(tester);
+    final values = <bool>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: CatchSettingRow(
+            title: 'Reminders',
+            value: false,
+            onChanged: values.add,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Reminders'));
+    await pumpUi(tester);
+    expect(values, [true]);
+    expect(played, hasLength(1));
+  }, variant: _phones);
+
   testWidgets('a tap, a drag and the keyboard each change it once, with one '
       'tick', (tester) async {
     final played = _haptics(tester);
