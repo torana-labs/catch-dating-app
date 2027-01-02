@@ -13,6 +13,7 @@ import 'package:catch_ui/src/primitives/catch_network_image.dart';
 import 'package:catch_ui/src/primitives/catch_notch_clipper.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
 /// in green, [away] in yellow.
@@ -303,6 +304,9 @@ class CatchAvatar extends StatelessWidget {
             variant: variant,
             child: content,
           );
+    // While its page loads a picture is one round shape in its full size. Left
+    // to the skeleton, only the initials in it would show.
+    avatar = Skeleton.leaf(child: avatar);
     if (borderWidth > 0) {
       avatar = Container(
         width: size,

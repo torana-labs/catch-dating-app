@@ -129,18 +129,15 @@ void main() {
           const NetworkException('unavailable', 'Lost reply'),
         );
         await pumpFeatureUi(tester);
-        expect(find.text('Check save result'), findsOneWidget);
+        expect(find.text('Check again'), findsOneWidget);
         await tap(find.text('Done'));
         await tap(find.byKey(const ValueKey('lateJoin.pending.event:whole')));
-        await tap(find.text('Check save result'));
+        await tap(find.text('Check again'));
         expect(repository.writes.last.change, same(original));
         repository.confirmDisabled();
         await pumpFeatureUi(tester);
         expect(find.text('Turned off'), findsOneWidget);
-        expect(
-          find.text('Your current saved rules are shown below.'),
-          findsOneWidget,
-        );
+        expect(find.text('These are your rules now.'), findsOneWidget);
         await capture('saved');
         await tap(find.text('Done'));
         expect(
@@ -198,7 +195,7 @@ void main() {
       auth.add(null);
       await pumpFeatureUi(tester);
       expect(find.byType(EventAssistanceLateJoinSection), findsNothing);
-      expect(find.text('Check save result'), findsNothing);
+      expect(find.text('Check again'), findsNothing);
       expect(
         find.byKey(const ValueKey('lateJoin.pending.event:whole')),
         findsNothing,

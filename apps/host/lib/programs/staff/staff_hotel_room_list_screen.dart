@@ -74,7 +74,6 @@ class _StaffHotelRoomListScreenState
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffHotelLive,
         ),
         body: StaffHotelRoomListBody(
           state: state,

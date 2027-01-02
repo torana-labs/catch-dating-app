@@ -98,7 +98,7 @@ void main() {
     expect(top('Money'), lessThan(top('Team and tools')));
     expect(top('Team and tools'), lessThan(top('You')));
     // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
-    expect(find.text('October bill, due Nov 15'), findsOneWidget);
+    expect(find.text('October bill, due 15 Nov'), findsOneWidget);
     expect(find.textContaining('7,400'), findsNothing);
     // Nothing about running events or messaging guests lives here.
     for (final moved in ['Event defaults', 'Live event guide', 'Audience']) {

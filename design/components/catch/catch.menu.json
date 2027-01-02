@@ -2,9 +2,14 @@
   "id": "catch.menu",
   "enforcement": {
     "code": "catch_no_raw_button_control",
+    "codes": [
+      "catch_more_icon_uses_action_menu"
+    ],
     "vehicle": "plugin",
     "replaces": [
       "DropdownButton",
+      "DropdownButtonFormField",
+      "DropdownMenu",
       "MenuAnchor",
       "PopupMenuButton"
     ],
@@ -168,11 +173,11 @@
       "CatchSelectionSheet",
       "CatchSurface",
       "CatchIconAction",
-      "CatchTextStyles.body",
-      "CatchTextStyles.mono",
       "CatchMenuBuilder",
       "CatchMenuViewport",
-      "CatchMenuLayout"
+      "CatchMenuLayout",
+      "CatchTextVariant.bodyInput",
+      "CatchTextVariant.bodyMeta"
     ],
     "goldens": [],
     "members": [],

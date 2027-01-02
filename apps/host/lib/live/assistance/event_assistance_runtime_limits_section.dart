@@ -68,14 +68,14 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
           CatchField.content(
             copy: catchFieldCopy(l),
             title: l.eventAssistanceRuntimeUntil,
-            body: lateJoinTimeLabel(context, expiresAt),
+            body: lateJoinTimeLabel(expiresAt),
           ),
           CatchField.content(
             copy: catchFieldCopy(l),
             title: l.eventAssistanceRuntimeDeadline,
             body: responseDeadline == null
                 ? l.eventAssistanceRuntimeNoDeadline
-                : lateJoinTimeLabel(context, responseDeadline!),
+                : lateJoinTimeLabel(responseDeadline!),
           ),
           CatchField.content(
             copy: catchFieldCopy(l),
@@ -100,7 +100,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
         CatchField.action(
           copy: catchFieldCopy(l),
           title: l.eventAssistanceRuntimeUntil,
-          body: lateJoinTimeLabel(context, expiresAt),
+          body: lateJoinTimeLabel(expiresAt),
           onTap: enabled && onUseEventEnd != null
               ? () => onChooseTime(false)
               : null,
@@ -116,7 +116,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
           title: l.eventAssistanceRuntimeDeadline,
           body: responseDeadline == null
               ? l.eventAssistanceRuntimeSetDeadline
-              : lateJoinTimeLabel(context, responseDeadline!),
+              : lateJoinTimeLabel(responseDeadline!),
           onTap: enabled ? () => onChooseTime(true) : null,
         ),
         if (responseDeadline != null)

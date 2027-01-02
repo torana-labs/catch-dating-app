@@ -45,7 +45,7 @@ class PaymentReturnScreen extends ConsumerWidget {
       // guest who has paid must never be told it failed or asked to pay again.
       // Another guest's or an unknown payment ends here too.
       errorBuilder: (context, e, _, onBoundaryRetry) => CatchErrorScaffold(
-        title: context.l10n.coreAppErrorMessagePaymentUnconfirmedTitle,
+        title: context.l10n.paymentsReturnUnreadTitle,
         message: context.l10n.coreAppErrorMessagePaymentUnconfirmed,
         icon: CatchIcons.paymentUnavailable,
         onRetry: onBoundaryRetry,

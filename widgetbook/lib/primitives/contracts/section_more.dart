@@ -16,7 +16,7 @@ Widget catchSectionMoreRowContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchSectionMoreRow',
       contractId: 'catch.section.more_row',
-      states: const ['more', 'loading', 'failed', 'cards'],
+      states: const ['more', 'loading', 'failed', 'cards', 'emptySoFar'],
       children: [
         for (final (label, more, dividers) in const [
           (
@@ -70,5 +70,17 @@ Widget catchSectionMoreRowContractStates(BuildContext context) =>
               ],
             ),
           ),
+        const WidgetbookContractStateCard(
+          label: 'emptySoFar',
+          child: CatchSection(
+            title: 'Guests',
+            empty: 'Nobody matches so far.',
+            more: CatchSectionMore(
+              label: 'Show more',
+              onPressed: widgetbookNoop,
+            ),
+            children: [],
+          ),
+        ),
       ],
     );

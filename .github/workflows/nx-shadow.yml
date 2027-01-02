@@ -1,12 +1,10 @@
 name: Nx shadow plan
 
-# Shadow mode for the Nx cut-over (#1306, stage 2): for every ready PR and
-# queue group, compare what the current planner selects with what
-# `nx affected` would select. It never gates a merge and is deleted with the
-# planner once every difference is explained.
+# Shadow mode for the Nx cut-over (#1306, stage 2): for every queue group and
+# main push, compare what the current planner selects with what `nx affected`
+# would select. It never gates a merge and is deleted with the planner once
+# every difference is explained.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
   # Main pushes report what the manifest diff rule would select there; main
   # itself still runs every lane for a manifest edit (report-only).
@@ -18,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nx-shadow-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'push' && github.sha || 'latest' }}
+  group: nx-shadow-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'latest' }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
@@ -30,7 +28,6 @@ env:
 jobs:
   shadow:
     name: Compare planner and Nx
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,18 +49,14 @@ jobs:
       - name: Compare selections
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          mode="pr"
-          base="$PR_BASE_SHA"
-          if [[ "$EVENT_NAME" == "merge_group" ]]; then
-            mode="merge_group"
-            base="$MERGE_GROUP_BASE_SHA"
-          elif [[ "$EVENT_NAME" == "push" ]]; then
+          mode="merge_group"
+          base="$MERGE_GROUP_BASE_SHA"
+          if [[ "$EVENT_NAME" == "push" ]]; then
             mode="main"
             base="$PUSH_BEFORE_SHA"
             if [[ -z "$base" || "$base" =~ ^0+$ ]]; then

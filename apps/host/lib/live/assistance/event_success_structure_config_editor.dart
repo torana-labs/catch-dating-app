@@ -143,26 +143,28 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
                 : null,
           ),
         if (value.unitKind != EventSuccessUnitKind.wholeGroup) ...[
+          CatchText(
+            context
+                .l10n
+                .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           for (final attribute in _offeredAttributes(value))
-            CatchField<EventSuccessAttributeObjective>.choices(
-              copy: catchFieldCopy(context.l10n),
+            CatchChoiceField<EventSuccessAttributeObjective>(
               key: ValueKey('eventSuccessAttributeObjective-${attribute.name}'),
-              title: attribute.label,
-              contract: CatchContractConstraints
-                  .mobileFormStateEventSuccessAttributeObjective,
-              contractValueBuilder: (objective) => objective.name,
-              body: context
-                  .l10n
-                  .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
-              values: EventSuccessAttributeObjective.values,
-              itemLabelBuilder: (objective) =>
-                  _objectiveLabel(context, objective),
-              selected: {value.objectiveFor(attribute)},
-              states: <WidgetState>{if (!enabled) WidgetState.disabled},
-              onSelectionChanged: enabled
-                  ? (selection) => onChanged(
-                      value.withObjective(attribute, selection.single),
-                    )
+              label: attribute.label,
+              value: value.objectiveFor(attribute),
+              options: [
+                for (final objective in EventSuccessAttributeObjective.values)
+                  CatchSelectionMenuItem(
+                    value: objective,
+                    label: _objectiveLabel(context, objective),
+                  ),
+              ],
+              onChanged: enabled
+                  ? (picked) =>
+                        onChanged(value.withObjective(attribute, picked!))
                   : null,
             ),
           if (_sensitiveSelected(value))
@@ -178,45 +180,40 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
               bodyMaxLines: 4,
               icon: CatchIcons.protected,
             ),
-          CatchField<EventSuccessArrivalGroupPolicy>.choices(
-            copy: catchFieldCopy(context.l10n),
+          CatchChoiceField<EventSuccessArrivalGroupPolicy>(
             key: const ValueKey('eventSuccessArrivalGroupPolicy'),
-            title: context
+            label: context
                 .l10n
                 .eventSuccessStructureConfigEditorArrivalGroupsTitle,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigArrivalGroupPolicy,
-            contractValueBuilder: (policy) => policy.name,
-            body:
+            value: value.effectiveArrivalGroupPolicy,
+            options: [
+              for (final policy in EventSuccessArrivalGroupPolicy.values)
+                CatchSelectionMenuItem(
+                  value: policy,
+                  label: _arrivalGroupLabel(context, policy),
+                ),
+            ],
+            help:
                 context.l10n.eventSuccessStructureConfigEditorArrivalGroupsBody,
-            values: EventSuccessArrivalGroupPolicy.values,
-            itemLabelBuilder: (policy) => _arrivalGroupLabel(context, policy),
-            selected: {value.effectiveArrivalGroupPolicy},
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onSelectionChanged: enabled
-                ? (selection) => onChanged(
-                    value.copyWith(arrivalGroupPolicy: selection.single),
-                  )
+            onChanged: enabled
+                ? (picked) =>
+                      onChanged(value.copyWith(arrivalGroupPolicy: picked!))
                 : null,
           ),
         ],
         if (value.rotates) ...[
-          CatchField<EventSuccessRotationRepeatStrategy>.choices(
-            copy: catchFieldCopy(context.l10n),
-            title: context
+          CatchChoiceField<EventSuccessRotationRepeatStrategy>(
+            label: context
                 .l10n
                 .eventSuccessEventSuccessStructureConfigEditorTextMeetingTheSamePersonAgain,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigRotationRepeatStrategy,
-            contractValueBuilder: (value) => value.name,
-            values: EventSuccessRotationRepeatStrategy.values,
-            itemLabelBuilder: (strategy) => strategy.label,
-            selected: {value.rotationRepeatStrategy},
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onSelectionChanged: enabled
-                ? (selection) => onChanged(
-                    value.copyWith(rotationRepeatStrategy: selection.single),
-                  )
+            value: value.rotationRepeatStrategy,
+            options: [
+              for (final strategy in EventSuccessRotationRepeatStrategy.values)
+                CatchSelectionMenuItem(value: strategy, label: strategy.label),
+            ],
+            onChanged: enabled
+                ? (picked) =>
+                      onChanged(value.copyWith(rotationRepeatStrategy: picked!))
                 : null,
           ),
           CatchField.stepper(

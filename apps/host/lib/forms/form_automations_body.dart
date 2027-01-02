@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -26,7 +27,9 @@ class HostFormAutomationsBody extends StatelessWidget {
 
   /// The form the rules are for; null lists every rule.
   final String? formId;
-  final HostFormAutomationsState state;
+
+  /// The rules and runs; null while they are read.
+  final HostFormAutomationsState? state;
 
   /// The organizer's forms, tags and events, for names; null while read.
   final HostSavedAudienceFilterOptions? sources;
@@ -40,134 +43,132 @@ class HostFormAutomationsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final creating = state.mutatingRuleIds.contains('new');
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
+    final creating = state?.mutatingRuleIds.contains('new') ?? false;
+    void add(HostFormAutomationActionKind kind) =>
+        onPreset(hostFormAutomationActionText(l10n, kind), kind);
+    // A starter goes once a rule does the same when someone answers.
+    List<HostFormAutomationActionKind> presets(
+      HostFormAutomationsState state,
+    ) => [
+      for (final kind in const [
+        HostFormAutomationActionKind.notifyTeam,
+        HostFormAutomationActionKind.createCrmContact,
+      ])
+        if (!state.rules.any(
+          (rule) =>
+              rule.trigger == HostFormAutomationTrigger.responseSubmitted &&
+              rule.condition == null &&
+              rule.actions.any((action) => action.kind == kind),
+        ))
+          kind,
+    ];
+    return CatchDataBody<HostFormAutomationsState>(
+      data: switch (state) {
+        null => const CatchData.loading(),
+        final state => CatchData.ready(state),
+      },
+      sample: hostFormAutomationsSample,
+      sectionsBuilder: (state) => [
+        if (formId == null)
           CatchText(
-            formId == null
-                ? l10n.hostAudienceAutomationScopeAll
-                : l10n.hostAudienceAutomationScopeForm,
+            l10n.hostAudienceAutomationScopeAll,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          if (state.error case final error?)
-            CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.forms,
-              mode: CatchErrorStateMode.compact,
-              onRetry: onRetry,
-            ),
-          if (state.rules.isEmpty)
-            CatchEmptyState(
-              icon: CatchIcons.magic,
-              title: l10n.hostFormAutomationsEmptyTitle,
-              message: l10n.hostFormAutomationsEmptyBody,
-            )
-          else
-            CatchSection(
-              title: l10n.hostFormAutomationsRules,
-              children: [
-                for (final rule in state.rules)
-                  CatchIndexRow(
-                    key: ValueKey<String>('automation-edit-${rule.ruleId}'),
-                    title: rule.name,
-                    meta: [
-                      rule.enabled
-                          ? l10n.hostAudienceAutomationActive
-                          : l10n.hostAudienceAutomationPaused,
-                      if (formId == null && rule.formId != null)
-                        sources?.forms
-                                .where((form) => form.id == rule.formId)
-                                .firstOrNull
-                                ?.title ??
-                            l10n.hostAudienceThisForm,
-                    ].join(' · '),
-                    body: hostFormAutomationRuleSummary(l10n, rule, sources),
-                    icon: CatchIcons.magic,
-                    end: const CatchRowEnd.opens(),
-                    onTap: () => onEdit(rule),
-                  ),
-              ],
-            ),
-          if (formId != null)
-            CatchSection(
-              title: l10n.hostAudienceAutomationShortcuts,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: CatchSpacing.s2,
-                  children: [
-                    for (final (kind, icon) in [
-                      (
-                        HostFormAutomationActionKind.notifyTeam,
-                        CatchIcons.notifications,
-                      ),
-                      (
-                        HostFormAutomationActionKind.createCrmContact,
-                        CatchIcons.people,
-                      ),
-                    ])
-                      CatchButton(
-                        key: ValueKey<String>('automation-preset-${kind.name}'),
-                        label: hostFormAutomationActionText(l10n, kind),
-                        leading: CatchIcon(icon),
-                        variant: CatchButtonVariant.secondary,
-                        fullWidth: true,
-                        onPressed: creating
-                            ? null
-                            : () => onPreset(
-                                hostFormAutomationActionText(l10n, kind),
-                                kind,
-                              ),
-                      ),
-                  ],
+        if (state.error case final error?)
+          CatchLocalizedErrorState(
+            error,
+            context: AppErrorContext.forms,
+            mode: CatchErrorStateMode.compact,
+            onRetry: onRetry,
+          ),
+        if (state.rules.isEmpty)
+          CatchEmptyState(
+            icon: CatchIcons.notifications,
+            title: l10n.hostFormAutomationsEmptyTitle,
+            message: l10n.hostFormAutomationsEmptyBody,
+          )
+        else
+          CatchSection(
+            title: l10n.hostFormAutomationsRules,
+            children: [
+              for (final rule in state.rules)
+                CatchIndexRow(
+                  key: ValueKey<String>('automation-edit-${rule.ruleId}'),
+                  title: rule.name,
+                  meta: [
+                    rule.enabled
+                        ? l10n.hostAudienceAutomationActive
+                        : l10n.hostAudienceAutomationPaused,
+                    if (formId == null && rule.formId != null)
+                      sources?.forms
+                              .where((form) => form.id == rule.formId)
+                              .firstOrNull
+                              ?.title ??
+                          l10n.hostAudienceThisForm,
+                  ].join(' · '),
+                  body: hostFormAutomationRuleSummary(l10n, rule, sources),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onEdit(rule),
                 ),
-              ],
-            ),
-          if (state.runs.isNotEmpty)
-            CatchSection(
-              title: l10n.hostFormAutomationsRuns,
-              children: [
-                CatchText(
-                  l10n.hostAutomationRunHelp,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                for (final run in state.runs)
-                  CatchIndexRow(
-                    key: ValueKey<String>('automation-run-${run.runId}'),
-                    title:
-                        state.rules
-                            .where((rule) => rule.ruleId == run.ruleId)
-                            .firstOrNull
-                            ?.name ??
-                        run.ruleName ??
-                        l10n.hostFormAutomationsTitle,
-                    subtitle:
-                        '${hostFormAutomationRunStatusText(l10n, run.status)} · '
-                        '${AppTimeFormatters.compactRelativeTime(run.createdAt)}',
-                    body: hostFormAutomationRunBody(l10n, run),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
+            ],
+          ),
+        if (formId != null && presets(state).isNotEmpty)
+          CatchSection(
+            title: l10n.hostAudienceAutomationShortcuts,
+            children: [
+              for (final kind in presets(state))
+                CatchIndexRow(
+                  title: hostFormAutomationActionText(l10n, kind),
+                  end: CatchRowEnd.action(
+                    key: ValueKey<String>('automation-preset-${kind.name}'),
+                    label: l10n.hostPeopleAdd,
+                    semanticLabel: hostFormAutomationActionText(l10n, kind),
+                    onPressed: creating ? null : () => add(kind),
                   ),
-                if (state.hasMore)
-                  CatchButton(
+                  onTap: null,
+                ),
+            ],
+          ),
+        if (state.runs.isNotEmpty)
+          CatchSection(
+            title: l10n.hostFormAutomationsRuns,
+            more: state.hasMore
+                ? CatchSectionMore(
                     key: const ValueKey<String>('automation-runs-more'),
-                    label: l10n.hostFormAutomationsLoadMore,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
+                    label: l10n.hostPeopleShowMore,
                     status: state.loadingMore
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
-                    onPressed: state.loadingMore ? null : onLoadMore,
-                  ),
-              ],
-            ),
-        ],
-      ),
+                    onPressed: onLoadMore,
+                  )
+                : null,
+            children: [
+              CatchText(
+                l10n.hostAutomationRunHelp,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              for (final run in state.runs)
+                CatchIndexRow(
+                  key: ValueKey<String>('automation-run-${run.runId}'),
+                  title:
+                      state.rules
+                          .where((rule) => rule.ruleId == run.ruleId)
+                          .firstOrNull
+                          ?.name ??
+                      run.ruleName ??
+                      l10n.hostFormAutomationsTitle,
+                  subtitle:
+                      '${hostFormAutomationRunStatusText(l10n, run.status)} · '
+                      '${AppTimeFormatters.compactRelativeTime(run.createdAt)}',
+                  body: hostFormAutomationRunBody(l10n, run),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

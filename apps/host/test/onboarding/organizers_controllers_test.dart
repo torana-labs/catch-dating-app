@@ -19,8 +19,6 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
-import 'package:catch_profiles/domain/profile_photo_policy.dart';
-import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -437,7 +435,6 @@ void main() {
       final state = OrganizerDetailBodyState.fromPage(
         page: buildOrganizerPage(organizer, events: [earlierEvent, laterEvent]),
         organizer: organizer,
-        userProfile: _socialReadyUser('runner-1'),
         uid: 'runner-1',
         isMember: true,
         isAuthenticated: true,
@@ -511,7 +508,6 @@ void main() {
       final state = OrganizerDetailBodyState.fromPage(
         page: buildOrganizerPage(buildOrganizer(instagramHandle: 'stride')),
         uid: 'runner-1',
-        userProfile: _socialReadyUser('runner-1'),
         isAuthenticated: true,
       );
 
@@ -926,23 +922,4 @@ void main() {
       );
     });
   });
-}
-
-UserProfile _socialReadyUser(String uid) {
-  return buildUser(
-    uid: uid,
-    photoUrls: List.generate(
-      minimumProfilePhotoCount,
-      (index) => 'https://example.com/$uid-$index.jpg',
-    ),
-  ).copyWith(
-    profilePrompts: [
-      for (final promptId in defaultProfilePromptIds)
-        ProfilePromptAnswer(
-          promptId: promptId,
-          prompt: promptId,
-          answer: 'Ready for social actions.',
-        ),
-    ],
-  );
 }

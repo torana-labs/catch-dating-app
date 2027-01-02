@@ -46,11 +46,32 @@ describe("CatchSurface", () => {
   for (const format of catchFormats) {
     it(`sets the ${format} colour and the day theme in a ${format} spotlight, where a tile nests`, () => {
       render(<CatchRoot theme="night"><CatchSurface block="spotlight" color={format}><Probe id="spot" /><CatchSurface><Probe id="tile" /></CatchSurface></CatchSurface></CatchRoot>);
-      expect(surfaceOf("spot").dataset).toMatchObject({block: "spotlight", format, on: "night", pad: "lg"});
+      expect(surfaceOf("spot").dataset).toMatchObject({block: "spotlight", format, on: "night", pad: "md"});
       expect(wrapperOf("spot").dataset).toMatchObject({catchTheme: "light", ground: "colour", format});
       expect(screen.getByTestId("spot").textContent).toBe(`colour day ${format}`);
       expect(surfaceOf("tile").dataset).toMatchObject({nested: "", on: "colour", pad: "sm"});
       expect(screen.getByTestId("tile").textContent).toBe(`nested day ${format}`);
+    });
+  }
+
+  for (const theme of ["day", "night"] as const) {
+    it(`keeps a tile's corners and padding small inside any box, by ${theme}`, () => {
+      const tile = (id: string) => <CatchSurface><Probe id={id} /></CatchSurface>;
+      render(
+        <CatchRoot theme={theme}>
+          {tile("page")}
+          <CatchSurface>{tile("tile")}</CatchSurface>
+          <CatchSurface block="spotlight">{tile("ink")}</CatchSurface>
+          <CatchSurface block="spotlight" color="run">{tile("colour")}</CatchSurface>
+          <CatchSurface block="floating">{tile("floating")}<CatchSurface>{tile("in-floating")}</CatchSurface></CatchSurface>
+          <CatchSurface><CatchSurface block="floating">{tile("popover")}</CatchSurface></CatchSurface>
+        </CatchRoot>,
+      );
+      for (const id of ["page", "floating", "popover"]) {
+        expect(surfaceOf(id).hasAttribute("data-inside"), id).toBe(false);
+        expect(surfaceOf(id).dataset.pad, id).toBe("md");
+      }
+      for (const id of ["tile", "ink", "colour", "in-floating"]) expect(surfaceOf(id).dataset, id).toMatchObject({inside: "", pad: "sm"});
     });
   }
 

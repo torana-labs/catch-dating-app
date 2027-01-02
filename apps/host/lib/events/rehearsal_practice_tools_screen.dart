@@ -4,6 +4,7 @@ import 'package:catch_host_app/events/rehearsal_late_join_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/events/rehearsal_practice_actions.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_groups_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_section.dart';
@@ -24,10 +25,11 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,12 +67,11 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
             )),
           );
     final busy = ref.watch(hostRehearsalPracticeBusyProvider(sessionId));
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: HostRehearsalPracticeActions.mutations,
-      errorContext: AppErrorContext.event,
-    );
+    keepNewestMutationFailure(ref, HostRehearsalPracticeActions.mutations);
+    final failures = {
+      for (final mutation in HostRehearsalPracticeActions.mutations)
+        mutation: failedMutationError(ref.watch(mutation)),
+    };
     final actions = HostRehearsalPracticeActions(
       context: context,
       ref: ref,
@@ -96,6 +97,7 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
                     rehearsal,
                     role: role,
                     busy: busy,
+                    failures: failures,
                     actions: actions,
                     onLateJoiner: (actorId) => ref
                         .read(hostRehearsalLateJoinActionsProvider)
@@ -110,11 +112,13 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
 
 /// The practice tools [rehearsal] uses, in the order the screen shows
 /// them. [role] is the staff role being practised; null is the host.
-/// [onLateJoiner] opens the late joiner sheet for one made-up guest.
+/// [failures] says why a command did not go through, and each shows in the
+/// section that runs it. [onLateJoiner] opens the late joiner sheet for one made-up guest.
 List<Widget> hostRehearsalPracticeTools(
   EventRehearsalBootstrap rehearsal, {
   required String? role,
   required bool busy,
+  required Map<Mutation<dynamic>, Object?> failures,
   required HostRehearsalPracticeActions actions,
   ValueChanged<String>? onLateJoiner,
 }) {
@@ -124,12 +128,14 @@ List<Widget> hostRehearsalPracticeTools(
     EventRehearsalRunSection(
       session: session,
       isLoading: busy,
+      error: failures[EventRehearsalController.controlMutation],
       onControl: (action, minutes) =>
           actions.control(session, action, minutes: minutes),
     ),
     EventRehearsalSimulatorBody(
       rehearsal: rehearsal,
       isLoading: busy,
+      error: failures[EventRehearsalController.behaviorMutation],
       onBehavior: (actorId, behavior) =>
           actions.behave(session, actorId, behavior),
       onFault: (fault) => actions.fault(session, fault),
@@ -183,6 +189,9 @@ List<Widget> hostRehearsalPracticeTools(
     EventRehearsalGuestLinkSection(
       guestUrl: rehearsal.guestUrl,
       isLoading: busy,
+      error:
+          failures[EventRehearsalController.shareMutation] ??
+          failures[EventRehearsalController.guestLinkMutation],
       onCopy: () => unawaited(actions.copyGuestLink(rehearsal.guestUrl)),
       onShare: () => actions.shareGuestLink(rehearsal.guestUrl),
       onRotate: () => unawaited(actions.rotateGuestLink()),
@@ -190,6 +199,7 @@ List<Widget> hostRehearsalPracticeTools(
     EventRehearsalSetupSection(
       session: session,
       isLoading: busy,
+      error: failures[EventRehearsalController.setupMutation],
       onSave: (setup, scenario, actorCount) =>
           actions.saveSetup(session, setup, scenario, actorCount),
     ),
@@ -197,6 +207,10 @@ List<Widget> hostRehearsalPracticeTools(
     EventRehearsalRecapSection(
       rehearsal: rehearsal,
       isLoading: busy,
+      error:
+          failures[EventRehearsalController.resetMutation] ??
+          failures[EventRehearsalController.forkMutation] ??
+          failures[EventRehearsalController.exportMutation],
       onReset: () => unawaited(actions.reset()),
       onFork: () => unawaited(actions.fork()),
       onExport: () => unawaited(actions.export()),

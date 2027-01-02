@@ -295,6 +295,10 @@ void main() {
       expect(find.text('Phone contacts · only on this phone'), findsOneWidget);
       expect(find.text('42 left'), findsOneWidget);
       expect(find.text('Draft c'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Wedding open')).dx,
+        tester.getTopLeft(find.text('Draft c')).dx,
+      );
       expect(find.text('All 4'), findsOneWidget);
       await tester.tap(find.text('Wedding open'));
       expect(opened.single, contacts);

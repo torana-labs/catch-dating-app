@@ -61,12 +61,15 @@ class SavedEventsScreen extends ConsumerWidget {
     } else if (savesState.hasError && cards == null) {
       body = CatchLocalizedErrorState(
         savesState.error!,
+        // The list failed, not one event.
+        title: l10n.eventsSavedFailed,
         context: AppErrorContext.event,
         onRetry: () => ref.invalidate(watchSavedEventCardsProvider(uid!)),
       );
     } else {
       body = SavedEventsBody(
         state: saves,
+        onFindEvents: () => context.go(Routes.exploreScreen.path),
         organizerNames: organizerNames ?? const <String, String>{},
         onOpenEvent: (event) => context.pushNamed(
           Routes.savedEventDetailScreen.name,

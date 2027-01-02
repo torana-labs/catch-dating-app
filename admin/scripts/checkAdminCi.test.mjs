@@ -40,7 +40,7 @@ test("the real lane resolves to the Admin checks", () => {
   assert.ok(!steps.some((step) => step.includes("catch-marketing")));
 });
 
-test("a pull request leaves out the Storybook build and visual report", () => {
+test("the quicker pass leaves out the Storybook build and visual report", () => {
   const steps = commands("pull_request");
   assert.ok(steps.includes("npm run web:admin:build"));
   assert.ok(!steps.includes("npm --workspace catch-admin run build:storybook"));

@@ -24,16 +24,15 @@ class HostTodayUnfinishedRow extends StatelessWidget {
       key: ValueKey<String>('host-today-unfinished-${item.id}'),
       title: item.name.isEmpty ? l10n.hostEventsDraftUntitled : item.name,
       date: day == null
-          ? null
+          ? CatchIndexRowDate.none(
+              item is HostTodayPhoneContacts
+                  ? CatchIcons.phone
+                  : CatchIcons.edit,
+            )
           : CatchIndexRowDate(
               day: EventFormatters.shortWeekday(day),
               date: '${day.day}',
             ),
-      icon: switch (item) {
-        HostTodayPhoneContacts() => CatchIcons.people,
-        _ when day == null => CatchIcons.edit,
-        _ => null,
-      },
       meta: switch (item) {
         HostTodayPhoneDraft() => l10n.hostTodayUnfinishedPhoneDraft,
         HostTodayEventDraft(:final item) when item.detailsConfigured =>

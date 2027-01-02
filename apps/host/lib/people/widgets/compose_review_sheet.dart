@@ -15,20 +15,21 @@ class HostComposeReviewSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final refused = review.status == EventUpdateStatus.refused;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchStack(
+          children: [for (final line in review.lines) CatchText(line)],
+        ),
+      ],
       title: refused ? review.headline : l10n.hostPeopleComposeReviewTitle,
       subtitle: refused ? null : review.headline,
-      footer: refused
+      primary: refused
           ? null
-          : CatchButton.sheet(
+          : CatchDockAction(
               key: const ValueKey<String>('host-compose-review-send'),
               label: l10n.hostPeopleComposeSend(count: review.recipientCount),
-              role: CatchButtonEmphasis.commit,
               onPressed: () => Navigator.of(context).pop(true),
             ),
-      child: CatchStack(
-        children: [for (final line in review.lines) CatchText(line)],
-      ),
     );
   }
 }

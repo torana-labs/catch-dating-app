@@ -18,6 +18,20 @@ const _typographyOwnerPaths = <String>{
   '/packages/catch_ui/lib/src/primitives/catch_wordmark.dart',
 };
 
+// The kit files that draw a platform control, and the controls each draws.
+const _rawControlOwnerPaths = <String, Set<String>>{
+  '/packages/catch_ui/lib/src/components/catch_checkbox_input.dart': {
+    'Checkbox',
+    'CheckboxListTile',
+  },
+  '/packages/catch_ui/lib/src/components/catch_dialog.dart': {
+    'CupertinoAlertDialog',
+  },
+  '/packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart': {
+    'CircularProgressIndicator',
+  },
+};
+
 const _generatedCatchUiSourcePaths = <String>{
   '/packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart',
 };

@@ -89,7 +89,7 @@ void main() {
               body: CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   label: 'Create event',
                   onPressed: () => taps += 1,
                 ),
@@ -139,11 +139,11 @@ void main() {
               body: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
                 title: 'Lakeview Haveli',
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   key: const ValueKey<String>('departures'),
                   label: 'Departures',
                   icon: CatchIcons.directions,
-                  compact: CatchTopBarButtonMode.icon,
+                  compact: CatchTopBarActionMode.icon,
                   onPressed: () => taps += 1,
                 ),
               ),

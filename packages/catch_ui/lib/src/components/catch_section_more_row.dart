@@ -1,6 +1,7 @@
 // catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section_more.dart';
@@ -80,8 +81,13 @@ class CatchSectionMoreRow extends StatelessWidget {
         ),
       ),
     );
-    return RepaintBoundary(
-      child: CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row),
+    return CatchFailureMarker(
+      failed: error != null,
+      child: RepaintBoundary(
+        child: CatchBoxScope.of(context)
+            ? row
+            : CatchSectionSurface(child: row),
+      ),
     );
   }
 }

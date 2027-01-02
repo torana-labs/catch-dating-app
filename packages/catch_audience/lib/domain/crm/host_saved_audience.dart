@@ -137,6 +137,17 @@ class HostSavedAudiencePreview {
 
   final HostSavedAudience audience;
   final String? nextCursor;
+
+  /// The same count with [people] listed: every page read so far.
+  HostSavedAudiencePreview withPeople(
+    List<HostSavedAudiencePreviewContact> people,
+  ) => HostSavedAudiencePreview(
+    audience: audience,
+    matchCount: matchCount,
+    reachSummary: reachSummary,
+    sample: people,
+    evaluatedAt: evaluatedAt,
+  );
   final int matchCount;
   final HostAudienceReachSummary reachSummary;
   final List<HostSavedAudiencePreviewContact> sample;

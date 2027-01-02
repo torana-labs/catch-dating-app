@@ -141,7 +141,7 @@ void main() {
     );
 
     expect(find.text('2:00 over'), findsOneWidget);
-    await tester.tap(find.text('Finish the night'));
+    await tester.tap(find.text('Finish the event'));
     expect(calls.finish, 1);
     expect(calls.next, 0);
   });
@@ -155,9 +155,9 @@ void main() {
       now: liveDoors.add(const Duration(hours: 3)),
     );
 
-    expect(find.text('The night is done'), findsOneWidget);
+    expect(find.text('The event is done'), findsOneWidget);
     expect(find.text('All ${steps.length} steps done'), findsOneWidget);
-    expect(find.text('Finish the night'), findsNothing);
+    expect(find.text('Finish the event'), findsNothing);
     expect(find.text('Done'), findsNWidgets(steps.length));
   });
 

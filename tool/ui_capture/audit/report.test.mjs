@@ -145,6 +145,28 @@ test("buildReport scores a run directory and the page opens from disk", () => {
   fs.rmSync(dir, {recursive: true, force: true});
 });
 
+test("captures with one picture are listed, and large text is judged on fit alone", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ui-audit-same-"));
+  const pictures = {page: "normal", page_booking_failure: "normal", page_reduced_motion: "normal", page_text_scale_2: "large"};
+  fs.writeFileSync(path.join(dir, "catalog.json"), JSON.stringify({textScale: 1, pixelRatio: 1, fullPage: true, maxHeight: 10000, wideMinWidth: 600, phones: [[390, 812]],
+    entries: Object.keys(pictures).map(id => ({id, kind: "phone", routeIds: [], variants: ["390"]}))}));
+  for (const [id, bytes] of Object.entries(pictures)) {
+    const at = path.join(dir, "screens", id);
+    fs.mkdirSync(at, {recursive: true});
+    fs.writeFileSync(path.join(at, "390.png"), bytes);
+    // Two sections 16 apart: a wrong gap at normal text size.
+    fs.writeFileSync(path.join(at, "390.json"), JSON.stringify({w: 390, h: 812, ...(id.endsWith("scale_2") ? {largeText: true} : {}), texts: [], boxes: [],
+      pieces: [{i: 0, n: "CatchSection", p: -1, r: [20, 100, 350, 100]}, {i: 1, n: "CatchSection", p: -1, r: [20, 216, 350, 100]}]}));
+    fs.writeFileSync(path.join(at, "390.fit.json"), JSON.stringify({cut: [{kind: "cut", lines: 1, r: [20, 200, 200, 18], t: "Long title"}], broken: [], errors: []}));
+  }
+  const r = buildReport({runDir: dir, rules, rulesInfo: {path: "", sha256, version: rules.version}, app: "host", runId: "t", options: {ids: null}, coverage: null});
+  fs.rmSync(dir, {recursive: true, force: true});
+  assert.deepEqual(r.samePictures, [{variant: "390", ids: ["page", "page_booking_failure"]}]);
+  assert.deepEqual([r.summary[0].fit.cut, r.summary[0].largeTextFit.cut], [3, 1]);
+  const checks = id => r.screens.find(s => s.id === id).issues.map(i => i.check);
+  assert.deepEqual([checks("page"), checks("page_text_scale_2")], [["gap", "fit"], ["fit"]]);
+});
+
 test("pictures of two runs are the same or changed, byte for byte", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ui-audit-pictures-"));
   const run = (name, pictures) => {

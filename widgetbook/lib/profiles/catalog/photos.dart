@@ -42,7 +42,6 @@ Widget profilePhotosSectionStates(BuildContext context) {
             child: ProfilePhotosSection(
               state: completeState,
               onSlotTapped: (_) {},
-              onDeletePhoto: (_) {},
               onReorderPhoto: (_, _) {},
             ),
           ),
@@ -56,7 +55,6 @@ Widget profilePhotosSectionStates(BuildContext context) {
             child: ProfilePhotosSection(
               state: loadingState,
               onSlotTapped: (_) {},
-              onDeletePhoto: (_) {},
               onReorderPhoto: (_, _) {},
             ),
           ),

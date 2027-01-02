@@ -112,13 +112,21 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                       .setQuery,
                 )
               : null;
+          final noChats = ChatsEmptyState(
+            actions: [
+              CatchButton(
+                label: l.sharedActionFindEvents,
+                onPressed: () => context.go(Routes.exploreScreen.path),
+              ),
+            ],
+          );
           // People: loading rows, the error, the empty state or the rows.
           final Widget people = switch (screenState.displayState) {
             // With nothing to search, the empty state is centred in the
             // view, as the Groups view's is.
             ChatsListEmpty(kind: ChatsListEmptyKind.noThreads)
                 when search == null =>
-              const ChatsEmptyState(),
+              noChats,
             final display => CatchPageBody.screen(
               children: [
                 ?search,
@@ -152,7 +160,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                   ChatsListEmpty(:final kind) => switch (kind) {
                     ChatsListEmptyKind.noSearchResults =>
                       const ChatsEmptyState.noSearchResults(),
-                    ChatsListEmptyKind.noThreads => const ChatsEmptyState(),
+                    ChatsListEmptyKind.noThreads => noChats,
                   },
                   ChatsListContent(:final viewModel) => ChatConversationsList(
                     matches: [

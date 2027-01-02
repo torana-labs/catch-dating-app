@@ -1,18 +1,14 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class NotificationsListState {
-  const NotificationsListState({this.uid, this.markAllReadPending = false});
+  const NotificationsListState({this.uid});
 
   final String? uid;
-  final bool markAllReadPending;
 
   bool get showMarkAllReadAction => false;
-  bool get canMarkAllRead => false;
-  String markAllReadLabel(AppLocalizations l10n) => markAllReadPending
-      ? l10n.dashboardNotificationsListStateVisiblecopyMarking
-      : l10n.dashboardNotificationsListStateVisiblecopyMarkAllRead;
   List<ActivityNotification> get unreadNotifications =>
       const <ActivityNotification>[];
 }
@@ -50,17 +46,19 @@ final class NotificationsContent extends NotificationsListState {
     required super.uid,
     required this.visibleNotifications,
     required this.groups,
-    required super.markAllReadPending,
+    this.markingAllRead = false,
   });
 
   final List<ActivityNotification> visibleNotifications;
   final List<NotificationDayGroup> groups;
 
-  @override
-  bool get showMarkAllReadAction => unreadNotifications.isNotEmpty;
+  /// Everything already reads as read while that saves; a failure brings the
+  /// dots and the action back.
+  final bool markingAllRead;
 
   @override
-  bool get canMarkAllRead => showMarkAllReadAction && !markAllReadPending;
+  bool get showMarkAllReadAction =>
+      !markingAllRead && unreadNotifications.isNotEmpty;
 
   @override
   List<ActivityNotification> get unreadNotifications => [
@@ -101,6 +99,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
   required DateTime now,
   required AppLocalizations l10n,
   required String? Function(ActivityNotification notification) routeFor,
+  bool markingAllRead = false,
 }) {
   return notifications
       .where((notification) => notification.isVisibleInActivity)
@@ -116,7 +115,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
             now,
             l10n,
           ),
-          isUnread: notification.isUnread,
+          isUnread: notification.isUnread && !markingAllRead,
         ),
       )
       .toList(growable: false)
@@ -191,6 +190,10 @@ String relativeNotificationTime(
     return l10n.dashboardNotificationsListStateVisiblecopyInhoursH(
       inHours: difference.inHours,
     );
+  }
+  // After a week a date says more than a count of days.
+  if (difference.inDays >= 7) {
+    return AppTimeFormatters.pastDate(time, now: now);
   }
   return l10n.dashboardNotificationsListStateVisiblecopyIndaysD(
     inDays: difference.inDays,

@@ -9,6 +9,7 @@ import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -350,6 +351,56 @@ Widget catchScreenBodyInsetContractStates(BuildContext context) {
     title: 'CatchScreenBodyInset',
     contractId: 'catch.screen.body_inset',
     states: const ['shell-bar', 'dock'],
+    children: [
+      for (final (label, description, screen) in states)
+        WidgetbookContractStateCard(
+          label: label,
+          description: description,
+          child: WidgetbookShellWindow(
+            width: WidgetbookShellLayout.phone,
+            height: WidgetbookShellLayout.screenHeight,
+            sizeClass: CatchWindowSize.compact,
+            child: screen,
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchShellBarInset,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchShellBarInsetContractStates(BuildContext context) {
+  const page = CatchScreen(topBar: _tool, body: _Guests());
+  final states = <(String, String, Widget)>[
+    (
+      'shell-bar',
+      'The bar is there: the page ends above it.',
+      CatchAppShell(
+        navigation: widgetbookShellNavigation(active: 'people'),
+        child: page,
+      ),
+    ),
+    (
+      'kept',
+      'The bar stepped aside for a page over this one: nothing here moves.',
+      Builder(
+        builder: (context) => CatchShellScope(
+          data: CatchShellScopeData(
+            navigationPlacement: CatchTabBarPlacement.bottom,
+            yieldedExtent: CatchTabBar.bottomExtentOf(context),
+          ),
+          child: page,
+        ),
+      ),
+    ),
+  ];
+  return WidgetbookContractFrame(
+    title: 'CatchShellBarInset',
+    contractId: 'catch.screen.shell_bar_inset',
+    states: const ['shell-bar', 'kept'],
     children: [
       for (final (label, description, screen) in states)
         WidgetbookContractStateCard(

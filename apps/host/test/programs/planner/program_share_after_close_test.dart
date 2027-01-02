@@ -29,7 +29,7 @@ void main() {
       'ID tracker send to hotels',
       plannerIdTrackerCapture,
       // With two hotels, sending waits for one to be chosen.
-      find.text('Lakeview Haveli 162'),
+      find.text('Lakeview Haveli'),
       find.byKey(const ValueKey<String>('host-programme-ids-send')),
       plannerDesktopSize,
     ),

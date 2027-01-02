@@ -1,0 +1,31 @@
+{
+  "id": "catch.field.picker",
+  "symbol": "CatchPickerField",
+  "summary": "A value that is picked, never typed: a label over the box a text field has, which opens something on a tap. The date, time and choice fields are made of it. An optional value has a cross that takes it out.",
+  "states": [
+    "empty",
+    "filled",
+    "clearable",
+    "open",
+    "error",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_picker_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Picker",
+    "comparedWith": [
+      "catch.field.text",
+      "catch.field.select_control"
+    ],
+    "reason": "TextField has a cursor and a keyboard. PickerField has neither: it is one button to a screen reader and a keyboard, so a picked value can't be drawn as a text input that does nothing when typed into."
+  }
+}

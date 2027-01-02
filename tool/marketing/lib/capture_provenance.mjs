@@ -444,7 +444,7 @@ export function stampCapture(capture, captureId, fontPath, {executedFiles, fragm
     ...(web ? {} : {inputRecipe: INPUT_RECIPE, inputFiles: encodeInputFiles(inputFiles)}),
     inputSha256: captureInputHash(capture, inputFiles),
     nativeFontSha256: digest(fs.readFileSync(fontPath)),
-    // The macOS runner image the render ran on, so the nightly can tell
+    // The macOS runner image the render ran on, so a later run can tell
     // whether a reused PNG predates a runner image change.
     runnerImage: process.env.ImageVersion ?? null,
     imageSha256: digest(image),

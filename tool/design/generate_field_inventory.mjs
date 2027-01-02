@@ -13,7 +13,7 @@ const DEFAULT_STATUS_SOURCE = "packages/catch_ui/lib/src/components/catch_field_
 const DEFAULT_OUTPUT = "build/reports/field_facade_inventory.json";
 
 export const facadeUseWhen = Object.freeze({
-  read: "Display a value, with Field-owned state and an optional secondary action.",
+  read: "Display a value, with Field-owned state.",
   content: "Display title and supporting copy as a stable content row with an optional action.",
   nav: "Open another destination or picker from a row that may show a current value.",
   action: "Run a non-navigation row action without implying inline value editing.",
@@ -79,7 +79,6 @@ const slotByParameter = Object.freeze({
   trailing: "suffix",
   suffixText: "suffix",
   actions: "actions",
-  secondaryAction: "secondary-action",
   status: "status",
   valid: "status",
   error: "error",
@@ -104,7 +103,6 @@ const slotOrder = Object.freeze([
   "status",
   "error",
   "actions",
-  "secondary-action",
 ]);
 
 function fieldSlotForParameter(mode, name) {

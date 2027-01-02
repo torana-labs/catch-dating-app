@@ -15,8 +15,8 @@ function luminance(hex: string) {
   return channels.reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 describe("CatchChip Dart parity", () => {
-  it("maps the four native constructors to typed recipes", () => {
-    for (const name of ["tag", "selectable", "choice", "removable"]) {
+  it("maps the three native constructors to typed recipes", () => {
+    for (const name of ["selectable", "choice", "removable"]) {
       expect(dart).toContain(`const CatchChip.${name}(`); expect(ts).toContain(`recipe: "${name}"`);
     }
     expect(ts).toContain('CatchChipMode = "single" | "multiple"');

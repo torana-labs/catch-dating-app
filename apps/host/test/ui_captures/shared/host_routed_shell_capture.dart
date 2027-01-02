@@ -1,7 +1,7 @@
 // Capture fi// Capture fi// Capture fixtur// Capture fixtures sh// Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
-import 'dart:async';
+import 'dart:async' hide AsyncError;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
@@ -29,7 +29,6 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_payments/data/organizer_refunds_repository.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -37,7 +36,7 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show AsyncData, AsyncValue;
+    show AsyncData, AsyncError, AsyncLoading, AsyncValue;
 import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,10 +112,7 @@ class HostRoutedShellCaptureState extends State<HostRoutedShellCapture> {
       debugShowCheckedModeBanner: false,
       theme: Theme.of(context),
       routerConfig: _router,
-      builder: MaterialSdkBridge.builder(
-        (context, child) =>
-            CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: MaterialSdkBridge.builder(),
     );
   }
 }
@@ -167,9 +163,13 @@ List<Object> hostOperationsProviderOverrides({
 
   return [
     watchActiveEventsForOrganizerProvider.overrideWith(
-      (ref, query) => Stream.value(
-        timelineEventsByOrganizer[query.organizerId] ?? const <Event>[],
-      ),
+      (ref, query) => switch (organizerEvents[query.organizerId]) {
+        AsyncError(:final error) => Stream.error(error),
+        AsyncLoading() => const Stream.empty(),
+        _ => Stream.value(
+          timelineEventsByOrganizer[query.organizerId] ?? const <Event>[],
+        ),
+      },
     ),
     hostOrganizerRequestsProvider.overrideWith(
       (ref, organizerId) =>

@@ -13,8 +13,8 @@ void main() {
       expect(EventFormatters.shortWeekday(dateTime), 'Wed');
       expect(EventFormatters.longWeekday(dateTime), 'Wednesday');
       expect(AppTimeFormatters.weekdayDayMonth(dateTime), 'Wed 23 Apr');
-      expect(EventFormatters.shortDate(dateTime), 'Wed, 23 Apr');
-      expect(EventFormatters.longDate(dateTime), 'Wednesday, 23 Apr');
+      expect(EventFormatters.shortDate(dateTime), 'Wed 23 Apr');
+      expect(EventFormatters.longDate(dateTime), 'Wednesday 23 Apr');
     });
 
     test('formats times and time ranges', () {
@@ -36,7 +36,7 @@ void main() {
       );
       expect(
         EventFormatters.timeRange(dateTime, DateTime(2025, 4, 25, 17)),
-        '6:30 AM – Fri, 25 Apr, 5:00 PM',
+        '6:30 AM – Fri 25 Apr, 5:00 PM',
       );
     });
 
@@ -75,8 +75,8 @@ void main() {
         distanceKm: 5.5,
       );
 
-      expect(event.shortDateLabel, 'Wed, 23 Apr');
-      expect(event.longDateLabel, 'Wednesday, 23 Apr');
+      expect(event.shortDateLabel, 'Wed 23 Apr');
+      expect(event.longDateLabel, 'Wednesday 23 Apr');
       expect(event.timeRangeLabel, '6:30 AM – 7:45 AM');
       expect(event.compactTimeRangeLabel, '6:30 AM–7:45 AM');
       expect(event.activitySummaryLabel, '5.5km · Easy');

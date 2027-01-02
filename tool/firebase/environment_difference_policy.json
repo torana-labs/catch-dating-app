@@ -82,6 +82,7 @@
     "PROGRAM_ASSISTANT_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_FEDERATION_RULE_ID": {"class": "identity"},
     "PROGRAM_TICKET_READING_ENABLED": {"class": "feature-gate"},
+    "PROOF_REUSE_SHADOW": {"class": "feature-gate", "note": "A repository variable, one value for every environment. It turns CI's proof-reuse measurement on (docs/release_operations.md); it reaches no product."},
     "RAZORPAY_PLATFORM_PAYMENT_CONFIG_VERSION": {"class": "identity"},
     "RAZORPAY_PUBLIC_KEY_ID": {"class": "identity"},
     "SERPAPI_KEY_VERSION": {"class": "identity"},

@@ -23,29 +23,25 @@ abstract final class ProfilePhotoGridLayout {
       );
 }
 
-/// A 3×2 grid of photo slots for displaying and editing a user's profile photos.
+/// A 3×2 grid of photo slots for showing and editing a user's profile photos.
 ///
-/// Slots are filled densely: filled slots are tappable to replace, the next
-/// empty slot shows a + icon and is tappable to add, remaining empty slots
-/// are inactive.
+/// Slots are filled densely: a filled slot opens its photo, to change its
+/// words, replace it or delete it. The next empty slot shows a + icon and adds
+/// a photo; the remaining ones are inactive.
 class PhotoGrid extends StatefulWidget {
   const PhotoGrid({
     super.key,
     required this.profilePhotos,
     required this.onSlotTapped,
     this.loadingIndices = const {},
-    this.onDeletePhoto,
     this.onReorderPhoto,
-    this.canDeletePhotos = true,
     this.mainLabel = 'Main',
   });
 
   final List<ProfilePhoto> profilePhotos;
   final void Function(int index) onSlotTapped;
   final Set<int> loadingIndices;
-  final void Function(int index)? onDeletePhoto;
   final void Function(int fromIndex, int toIndex)? onReorderPhoto;
-  final bool canDeletePhotos;
   final String mainLabel;
 
   @override
@@ -111,12 +107,6 @@ class _PhotoGridState extends State<PhotoGrid> {
               isLoading: isLoading,
               isActive: isActive,
               onTap: () => widget.onSlotTapped(index),
-              onDelete:
-                  photo != null &&
-                      widget.canDeletePhotos &&
-                      widget.onDeletePhoto != null
-                  ? () => widget.onDeletePhoto!(index)
-                  : null,
             );
             if (photo == null) return slot;
             return itemBuilder(

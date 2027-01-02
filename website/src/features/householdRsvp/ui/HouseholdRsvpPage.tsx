@@ -1,3 +1,4 @@
+import {monthDayLong, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -50,20 +51,6 @@ const STATUS_CHOICES: {status: RsvpStatus; label: string}[] = [
 ];
 
 const titleId = "household-rsvp-title";
-
-function formatFunctionWindow(fn: MemberFunctionView, timezone: string): string {
-  const date = new Intl.DateTimeFormat("en-IN", {
-    timeZone: timezone, weekday: "short", day: "numeric", month: "short",
-  }).format(new Date(fn.startsAtMillis));
-  const time = new Intl.DateTimeFormat("en-IN", {
-    timeZone: timezone, hour: "numeric", minute: "2-digit",
-  }).format(new Date(fn.startsAtMillis));
-  return `${date} · ${time}`;
-}
-
-function formatDay(millis: number, timezone: string): string {
-  return new Intl.DateTimeFormat("en-IN", {timeZone: timezone, day: "numeric", month: "long"}).format(new Date(millis));
-}
 
 type View = Extract<HouseholdRsvpScreen, {kind: "ready"}>["view"];
 
@@ -149,7 +136,7 @@ function FunctionTile({fn, members, timezone, children}: {
       <CatchStack gap={2}>
         <CatchText as="h2" variant="title-bar">{fn.name}</CatchText>
         <CatchText tone="secondary" variant="body-small">
-          {fn.venueName ? `${formatFunctionWindow(fn, timezone)} · ${fn.venueName}` : formatFunctionWindow(fn, timezone)}
+          {fn.venueName ? `${weekdayDayMonthTime(fn.startsAtMillis, timezone)} · ${fn.venueName}` : weekdayDayMonthTime(fn.startsAtMillis, timezone)}
         </CatchText>
         {fn.dressCode ? <CatchText tone="secondary" variant="body-small">{`${copy.dressCodeLabel} ${fn.dressCode}`}</CatchText> : null}
         {fn.instructions ? <CatchText tone="secondary" variant="body-small">{fn.instructions}</CatchText> : null}
@@ -436,13 +423,13 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
       <CatchSurface block="spotlight" color={programmeFormat(view.branding)}>
         {first !== undefined && last !== undefined ? (
           <CatchText variant="label-kicker">
-            {fill(copy.dates, {first: formatDay(first, view.timezone), last: formatDay(last, view.timezone)})}
+            {fill(copy.dates, {first: monthDayLong(first, view.timezone), last: monthDayLong(last, view.timezone)})}
           </CatchText>
         ) : null}
         <CatchText as="h1" id={titleId} variant="display-lg">{view.programTitle}</CatchText>
         <CatchText variant="body">{fill(copy.greeting, {household: view.householdLabel})}</CatchText>
         {view.rsvpDeadlineAtMillis != null ? (
-          <CatchText variant="body">{fill(copy.replyBy, {day: formatDay(view.rsvpDeadlineAtMillis, view.timezone)})}</CatchText>
+          <CatchText variant="body">{fill(copy.replyBy, {day: monthDayLong(view.rsvpDeadlineAtMillis, view.timezone)})}</CatchText>
         ) : null}
       </CatchSurface>
       {functions.map(({fn, members}) => (

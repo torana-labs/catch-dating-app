@@ -5,10 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {planAffected} from "../harness/lib/component_graph.mjs";
-import {comparedLanes, selectNxLanes, workflowLanes} from "./lanes.mjs";
+import {comparedLanes, macLanes, selectNxLanes, workflowLanes} from "./lanes.mjs";
 import {ALL, callerLanes, declaredTargets, isCiConfiguration, isExecutedCode, isSelector, notCalledByCi, selectorEntries,
   selectorFiles, trackedFiles, unclassifiedCiFiles, workflowCallers} from "./workflow_callers.mjs";
-import {iosBuildInput} from "../ci/ios_build_inputs.mjs";
 import {splitToolsManifest} from "../lib/tools_manifest.mjs";
 
 // The lanes Nx selects for one change, sorted.
@@ -101,7 +100,7 @@ test("a file one reusable workflow calls selects that lane and no unrelated one"
   assert.deepEqual([...workflowLanes([".github/workflows/app-build-matrix.yml"], realGraph)].sort(),
     ["flutter_build_android", "flutter_build_ios", "flutter_build_web", "flutter_web_smoke"]);
   assert.deepEqual([...workflowLanes([".github/actions/cache-cocoapods/action.yml"], realGraph)].sort(),
-    ["flutter_build_android", "flutter_build_ios", "flutter_build_web", "flutter_web_smoke", "visual_integration"]);
+    ["flutter_build_android", "flutter_build_ios", "flutter_build_web", "flutter_web_smoke"]);
   assert.deepEqual([...workflowLanes([".github/workflows/flutter-ci.yml"], realGraph)], ["flutter"]);
 });
 
@@ -133,7 +132,7 @@ test("every selector file selects every lane in the real repository", () => {
   const named = [".github/workflows/ci.yml", "tool/harness.mjs", "tool/harness/component_graph.json",
     "tool/harness/lib/component_graph.mjs", "tool/harness/verify_local.mjs", "tool/nx/select_lanes.mjs",
     "tool/nx/shadow_plan.mjs", "tool/nx/workflow_callers.mjs", "tool/ci/main_push_base.mjs",
-    "tool/ci/main_push_queue_proof.mjs", "tool/ci/main_macos_selection.mjs", "tool/ci/required_ci_floor.mjs",
+    "tool/ci/main_push_queue_proof.mjs", "tool/ci/required_ci_floor.mjs",
     "tool/ci/toolchain.env", "nx.json"];
   for (const file of [...named, ...realGraph.selectors]) {
     assert.ok(fs.existsSync(path.join(repoRoot, file)), `${file} exists`);
@@ -235,12 +234,12 @@ function closureViolations(graph, {planner = plannerGraph} = {}) {
     for (const job of jobs) {
       // A job lanes need, or one with an unresolved command, needs every lane.
       const every = graph.jobLanes.get(job).has(ALL);
-      // The merge queue builds iOS only for a native or build input
-      // (tool/ci/ios_build_inputs.mjs); every other lane is still required.
-      const lanes = (every ? comparedLanes : [...graph.jobLanes.get(job)])
-        .filter((lane) => lane !== "flutter_build_ios" || iosBuildInput(file));
+      // The merge queue never builds iOS; every other lane is still required.
+      const lanes = (every ? comparedLanes : [...graph.jobLanes.get(job)]).filter((lane) => !macLanes.includes(lane));
       if (!lanes.every((lane) => nx.has(lane))) violations.push({selector: "nx", file, job});
-      const planned = every ? lanes.every((lane) => plannerLanes.has(lane)) : lanes.some((lane) => plannerLanes.has(lane));
+      // The planner names only iOS for what only an iOS build uses, and records that it left it out.
+      const planned = every ? lanes.every((lane) => plannerLanes.has(lane)) : lanes.some((lane) => plannerLanes.has(lane)) ||
+        plan.macDeferredCiTargets.some((lane) => graph.jobLanes.get(job).has(lane));
       if (!planned) violations.push({selector: "planner", file, job});
     }
   }
@@ -270,23 +269,16 @@ test("negative controls: narrowing a lane away from its caller is caught for bot
     [{selector: "planner", file: ".github/workflows/flutter-ci.yml", job: "flutter"}]);
 });
 
-test("pull requests and the merge queue narrow CI configuration edits the same way", () => {
-  // The only mode difference is the existing one: pull requests leave the
-  // queue-only lanes (app builds, visual integration) to the merge queue.
-  const queueOnly = ["flutter_build_android", "flutter_build_ios", "flutter_build_web", "flutter_web_smoke",
-    "visual_integration"];
+test("a CI configuration edit runs its lanes in the merge queue, and none on the pull request", () => {
   const edits = [".github/workflows/flutter-ci.yml", ".github/workflows/app-build-matrix.yml",
     ".github/actions/cache-cocoapods/action.yml", ".github/actions/install-ripgrep/action.yml",
     ".github/workflows/react-surface-validation.yml", "tool/ci/delivery_core.mjs", "tool/nx/select_lanes.mjs"];
   for (const file of edits) {
     const select = (mode) => nxSelection({nxTasks: [], changedFiles: [file], mode, graph: realGraph});
-    const queue = select("merge_group");
-    assert.deepEqual(select("pr"), queue.filter((lane) => !queueOnly.includes(lane)), file);
+    assert.deepEqual(select("pr"), [], file);
+    assert.ok(select("merge_group").length > 0, file);
+    assert.ok(!select("merge_group").includes("flutter_build_ios"), file);
   }
-  // The narrowing never drops the iOS queue lanes from an edit that runs them.
-  const ios = nxSelection({nxTasks: [], changedFiles: [".github/workflows/app-build-matrix.yml"],
-    mode: "merge_group", graph: realGraph});
-  assert.ok(ios.includes("flutter_build_ios"));
 });
 
 test("every CI configuration file is a selector, reached by ci.yml, or listed with a reason", () => {

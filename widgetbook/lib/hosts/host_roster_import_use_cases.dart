@@ -2,6 +2,7 @@ import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_audience/domain/guest_list_import_preview.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
+import 'package:catch_host_app/events/roster/host_guest_list_saved_sheet.dart';
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
 import 'package:catch_host_app/events/roster/host_roster_mapping_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,6 +142,18 @@ const _intakeReview = HostRosterIntakeReview(
           proposedValue: '+919876543210',
           origin: 'upload',
         ),
+        HostRosterIntakeFieldChange(
+          field: 'revenueAmountMinor',
+          currentValue: null,
+          proposedValue: '150000',
+          origin: 'hostCorrection',
+        ),
+        HostRosterIntakeFieldChange(
+          field: 'revenueCurrency',
+          currentValue: null,
+          proposedValue: 'INR',
+          origin: 'hostCorrection',
+        ),
       ],
       issueCode: 'contact-belongs-to-another-attendee',
     ),
@@ -236,6 +249,35 @@ Widget hostGuestListColumnsSheetStates(BuildContext context) =>
                 repreview: (_, _) async =>
                     _guestListPreview(needsMapping: false),
                 suggestedRevenueAmountMinor: 150000,
+              ),
+            ),
+          ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Saved, with and without guests left out',
+  type: HostGuestListSavedSheet,
+  path: '[P1 product surfaces]/Host/Roster',
+)
+Widget hostGuestListSavedSheetStates(BuildContext context) =>
+    WidgetbookScrollCatalogFrame(
+      title: 'HostGuestListSavedSheet',
+      catalogId: 'host.guest_list_saved',
+      children: [
+        for (final leftOut in [0, 2])
+          WidgetbookPageStateCard(
+            label: leftOut == 0 ? 'Everyone is in' : 'Two left out',
+            child: WidgetbookViewportFrame.sheet(
+              size: const Size(
+                WidgetbookPreviewLayout.phoneChromeWidth,
+                WidgetbookPreviewLayout.phoneSheetHeight,
+              ),
+              child: HostGuestListSavedSheet(
+                fileName: 'guests.xlsx',
+                added: 12,
+                changed: 1,
+                leftOut: leftOut,
               ),
             ),
           ),

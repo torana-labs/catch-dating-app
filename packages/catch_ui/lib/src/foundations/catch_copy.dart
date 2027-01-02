@@ -20,6 +20,9 @@ class CatchCopy {
     required this.timePicker,
     required this.fewer,
     required this.more,
+    required this.noMatches,
+    required this.duration,
+    required this.noName,
   });
 
   final CatchFieldCopy field;
@@ -30,6 +33,15 @@ class CatchCopy {
   /// What a stepper's two buttons do to what it counts: "Fewer places".
   final String Function(String label) fewer;
   final String Function(String label) more;
+
+  /// Said by a searched list when nothing matches.
+  final String noMatches;
+
+  /// A length of time, given in minutes, in the largest unit that fits it whole: "1 day".
+  final String Function(int minutes) duration;
+
+  /// Stands in for a person whose name is not known.
+  final String noName;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -75,11 +87,30 @@ class CatchCopy {
     ),
     fewer: _fewer,
     more: _more,
+    noMatches: 'No matches',
+    duration: _duration,
+    noName: 'No name',
   );
 }
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
 String _more(String label) => 'More ${label.toLowerCase()}';
+String _duration(int minutes) {
+  if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+    final days = minutes ~/ Duration.minutesPerDay;
+    return days == 1 ? '1 day' : '$days days';
+  }
+  if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+    final hours = minutes ~/ Duration.minutesPerHour;
+    return hours == 1 ? '1 hour' : '$hours hours';
+  }
+  if (minutes > 2 * Duration.minutesPerHour) {
+    final hours = minutes ~/ Duration.minutesPerHour;
+    return '$hours h ${minutes % Duration.minutesPerHour} min';
+  }
+  return '$minutes min';
+}
+
 String _optionalSemantics(String label) => '$label, optional';
 String _requiredMessage(String label) => '$label is required';
 String _minLengthMessage(String label, int length) =>

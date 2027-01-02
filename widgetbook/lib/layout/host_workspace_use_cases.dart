@@ -75,7 +75,7 @@ Widget workspaceHeaderGroup(BuildContext context) =>
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
-                        button: CatchTopBarButton(
+                        button: CatchTopBarAction(
                           label: 'Create event',
                           onPressed: () {},
                         ),

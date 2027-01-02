@@ -2,9 +2,12 @@
   "routeId": "eventChatScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "The guest's event chat the morning after, from the Mumbai marketing story; the production-widget tests cover keyboard, reply, reaction and large text. Its loading, error and empty states are captured on the route's own screen.",
+  "reason": "The guest's event chat the morning after, from the Mumbai marketing story; the production-widget tests cover keyboard, reply, reaction and large text. The host's room, its menu and an announcement being written are captured inside the Host shell, which would show a bar over the composer. Its loading, error and empty states are captured on the route's own screen.",
   "captureIds": [
     "guest_group_chat",
+    "host_event_chat",
+    "host_event_chat_menu",
+    "host_event_chat_announcing",
     "host_event_chat_empty",
     "host_event_chat_loading",
     "host_event_chat_error"

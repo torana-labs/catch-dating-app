@@ -15,10 +15,10 @@ enum HostPersonMenuAction {
   remove,
 }
 
-/// The three-dot menu on a person: add a note, log a call, write to them from
-/// the host's own WhatsApp, change their details and remove them. The server takes each from the organizer's
-/// managers, who are also the only ones who can read [detail]; without it
-/// nothing can be picked.
+/// The "…" menu on a person: add a note, log a call, write to them from the
+/// host's own WhatsApp, change their details and remove them. The server takes
+/// each from the organizer's managers, who are also the only ones who can read
+/// [detail]; without it the menu does not open.
 class HostPersonMenu extends StatelessWidget {
   const HostPersonMenu({
     super.key,
@@ -43,44 +43,40 @@ class HostPersonMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final detail = this.detail;
-    final ready = detail != null && !removing;
-    return CatchMenu<HostPersonMenuAction>.anchored(
+    return CatchActionMenu<HostPersonMenuAction>(
+      tooltip: l10n.hostPeopleMoreActions,
+      enabled: detail != null && !removing,
       items: [
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostPersonMenuAction.addNote,
           label: l10n.hostPeopleAddNote,
           icon: CatchIcons.note,
-          enabled: ready,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostPersonMenuAction.logCall,
-          label: context.l10n.hostPeopleLogCall,
+          label: l10n.hostPeopleLogCall,
           icon: CatchIcons.phone,
-          enabled: ready,
         ),
         if (detail == null ||
             (detail.phoneE164 != null && !detail.whatsappAdminSuppressed))
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostPersonMenuAction.whatsappByHand,
-            label: context.l10n.hostPeopleWhatsappByHand,
+            label: l10n.hostPeopleWhatsappByHand,
             icon: CatchIcons.chat,
-            enabled: ready,
           ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostPersonMenuAction.changeDetails,
-          label: context.l10n.hostPeopleChangeDetails,
+          label: l10n.hostPeopleChangeDetails,
           icon: CatchIcons.edit,
-          enabled: ready,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostPersonMenuAction.remove,
           label: l10n.hostOrganizerTeamRemove,
           icon: CatchIcons.personRemoved,
-          danger: true,
-          enabled: ready,
+          isDestructive: true,
         ),
       ],
-      onSelected: (action, _) {
+      onSelected: (action) {
         if (detail == null) return;
         unawaited(switch (action) {
           HostPersonMenuAction.addNote => addHostPersonNote(context, detail),
@@ -101,12 +97,6 @@ class HostPersonMenu extends StatelessWidget {
           ),
         });
       },
-      builder: (context, controller, _) => CatchIconAction.toolbar(
-        icon: CatchIcons.more,
-        tooltip: l10n.hostPeopleMoreActions,
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-      ),
     );
   }
 }

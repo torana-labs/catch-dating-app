@@ -6,6 +6,8 @@
     "edit_hosted_event",
     "edit_hosted_event_changes",
     "edit_hosted_event_review",
+    "edit_hosted_event_plan_step",
+    "edit_hosted_event_new_plan_step",
     "edit_hosted_event_route_loading",
     "edit_hosted_event_route_error",
     "edit_hosted_event_offline",

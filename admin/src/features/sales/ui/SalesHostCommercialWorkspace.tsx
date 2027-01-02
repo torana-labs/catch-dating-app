@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -47,7 +48,7 @@ interface Shared {
 }
 
 const keysOf = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
-const day = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
+const day = (value: string) => monthDayYear(value, readerTimeZone);
 const inputDate = (value: string | null | undefined) => value ? localInput(new Date(value)) : "";
 const validDate = (value: string) => !value || isoFrom(value) !== null;
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
@@ -90,7 +91,7 @@ function BoundSheet({title, changed, changedText, onUseLatest, saveLabel, onSave
   children: ReactNode;
 }) {
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle="Deal"
+    <CatchSheet open onClose={onClose} title={title} subtitle="Deal"
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={onUseLatest} /> :
         <CatchButton label={saveLabel} onPressed={onSave} />}>
       <CatchStack gap={12}>

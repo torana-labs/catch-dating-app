@@ -4,6 +4,7 @@ import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/parts/group_thread_row.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -62,8 +63,85 @@ class HostMessagesBody extends StatelessWidget {
     final l10n = context.l10n;
     final scope = state.scope;
     final program = state.program;
+    // One event's conversations split by who is coming.
+    final segmented = scope?.eventId != null && onSegment != null;
+    // No search or filter over a list that has never had anything in it.
+    final nothing =
+        state.status == HostMessagesStatus.ready &&
+        program == null &&
+        state.threads.isEmpty &&
+        state.groups.isEmpty &&
+        state.filtersOn == 0 &&
+        state.query.trim().isEmpty &&
+        !state.partial &&
+        [
+          state.moreCatch,
+          state.moreWhatsapp,
+          state.moreSends,
+        ].every((more) => more == HostMessagesMore.none);
+    final loading =
+        state.status == HostMessagesStatus.loading ||
+        (state.status == HostMessagesStatus.ready &&
+            program != null &&
+            program.error == null &&
+            program.loading);
+    final shown = loading ? hostMessagesSample : state;
+    final list = CatchSection(
+      title: !segmented
+          ? null
+          : switch (state.segment) {
+              HostInboxAudienceSegment.booked => l10n.hostInboxBookedStatus,
+              HostInboxAudienceSegment.prospective =>
+                l10n.hostInboxProspectiveStatus,
+            },
+      empty: hostMessagesEmpty(l10n, shown),
+      children: [
+        for (final (_, row) in [
+          for (final thread in shown.threads)
+            (
+              thread.at,
+              MessagingThreadRow(
+                key: ValueKey<String>('host-message-${thread.personId}'),
+                name: thread.name,
+                photoUrl: thread.photoUrl,
+                preview: thread.preview,
+                time: AppTimeFormatters.chatTimestamp(thread.at, now: now),
+                badge: scope?.eventId != null && thread.booked == null
+                    ? l10n.hostInboxUnknownBooking
+                    : thread.tonight
+                    ? l10n.hostPeopleMessagesTonight
+                    : null,
+                unread: thread.unread,
+                selected: thread.personId == selectedThreadId,
+                onTap: () => onOpenThread(thread),
+              ),
+            ),
+          for (final group in shown.groups)
+            (
+              group.latest.at,
+              HostGroupThreadRow(
+                key: ValueKey<String>('host-message-${group.id}'),
+                name: hostGroupThreadTitle(l10n, group),
+                badge: hostGroupThreadKind(l10n, group),
+                preview: hostGroupMessageSummary(l10n, group.latest),
+                time: AppTimeFormatters.chatTimestamp(
+                  group.latest.at,
+                  now: now,
+                ),
+                size: switch (group.latest.people) {
+                  final people? => l10n.hostSendsRecipients(count: people),
+                  null => null,
+                },
+                selected: group.id == selectedThreadId,
+                onTap: () => onOpenGroup?.call(group),
+              ),
+            ),
+        ]..sort((a, b) => b.$1.compareTo(a.$1)))
+          row,
+      ],
+    );
     final Widget threads = switch (state.status) {
-      HostMessagesStatus.loading => const CatchLoadingIndicator(),
+      _ when loading => CatchSkeleton.content(child: list),
       HostMessagesStatus.error => CatchErrorState(
         title: l10n.hostPeopleMessagesErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
@@ -80,90 +158,38 @@ class HostMessagesBody extends StatelessWidget {
                 onRetry: onRetry,
                 mode: CatchErrorStateMode.inline,
               )
-            : program.loading
-            ? const CatchLoadingIndicator()
             : CatchEmptyState(
                 key: const ValueKey<String>('host-messages-programme'),
                 icon: CatchIcons.chat,
                 title: l10n.hostInboxProgramPurposeUnresolvedTitle,
                 message: l10n.hostInboxProgramPurposeUnresolvedBody,
               ),
-      HostMessagesStatus.ready => CatchSection(
-        empty: hostMessagesEmpty(l10n, state),
-        children: [
-          for (final (_, row) in [
-            for (final thread in state.threads)
-              (
-                thread.at,
-                MessagingThreadRow(
-                  key: ValueKey<String>('host-message-${thread.personId}'),
-                  name: thread.name,
-                  photoUrl: thread.photoUrl,
-                  preview: thread.preview,
-                  time: AppTimeFormatters.chatTimestamp(thread.at, now: now),
-                  badge: scope?.eventId != null && thread.booked == null
-                      ? l10n.hostInboxUnknownBooking
-                      : thread.tonight
-                      ? l10n.hostPeopleMessagesTonight
-                      : null,
-                  unread: thread.unread,
-                  selected: thread.personId == selectedThreadId,
-                  onTap: () => onOpenThread(thread),
-                ),
-              ),
-            for (final group in state.groups)
-              (
-                group.latest.at,
-                HostGroupThreadRow(
-                  key: ValueKey<String>('host-message-${group.id}'),
-                  name: hostGroupThreadTitle(l10n, group),
-                  badge: hostGroupThreadKind(l10n, group),
-                  preview: hostGroupMessageSummary(l10n, group.latest),
-                  time: AppTimeFormatters.chatTimestamp(
-                    group.latest.at,
-                    now: now,
-                  ),
-                  size: switch (group.latest.people) {
-                    final people? => l10n.hostSendsRecipients(count: people),
-                    null => null,
-                  },
-                  selected: group.id == selectedThreadId,
-                  onTap: () => onOpenGroup?.call(group),
-                ),
-              ),
-          ]..sort((a, b) => b.$1.compareTo(a.$1)))
-            row,
-        ],
+      HostMessagesStatus.ready when nothing => CatchEmptyState(
+        key: const ValueKey<String>('host-messages-none'),
+        icon: CatchIcons.chat,
+        title: l10n.hostPeopleMessagesEmpty,
+        message: l10n.hostPeopleMessagesEmptyBody,
       ),
+      _ => list,
     };
     final ready = state.status == HostMessagesStatus.ready && program == null;
     final sections = <Widget>[
-      if (ready && scope?.eventId != null && onSegment != null)
-        CatchPageTabBar<HostInboxAudienceSegment>.segmented(
+      if (ready && segmented)
+        CatchMetricPicker<HostInboxAudienceSegment>(
           key: const ValueKey<String>('host-messages-segment'),
           selected: state.segment,
-          size: CatchPageTabBarSize.sm,
+          label: l10n.hostPeopleShowLabel,
           onChanged: onSegment,
           options: [
-            CatchOption<HostInboxAudienceSegment>(
+            CatchOption(
               value: HostInboxAudienceSegment.booked,
-              label: switch (state.bookedCount) {
-                final count? =>
-                  l10n.hostsHostInboxScreenLabelBookedBookedthreadcount(
-                    bookedThreadCount: count,
-                  ),
-                null => l10n.hostInboxBookedStatus,
-              },
+              label: l10n.hostInboxBookedStatus,
+              count: state.bookedCount,
             ),
-            CatchOption<HostInboxAudienceSegment>(
+            CatchOption(
               value: HostInboxAudienceSegment.prospective,
-              label: switch (state.prospectiveCount) {
-                final count? =>
-                  l10n.hostsHostInboxScreenLabelProspectiveProspectivethreadcount(
-                    prospectiveThreadCount: count,
-                  ),
-                null => l10n.hostInboxProspectiveStatus,
-              },
+              label: l10n.hostInboxProspectiveStatus,
+              count: state.prospectiveCount,
             ),
           ],
         ),
@@ -175,7 +201,7 @@ class HostMessagesBody extends StatelessWidget {
           body: l10n.hostInboxPartialSources,
           actions: [
             if (state.partialFailed)
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.sharedActionTryAgain,
                 onPressed: onRetry,
               ),
@@ -218,7 +244,7 @@ class HostMessagesBody extends StatelessWidget {
           gap: CatchStackGap.none,
           align: CatchStackAlign.stretch,
           children: [
-            if (onSearch case final search?)
+            if (onSearch case final search? when !nothing)
               CatchSearchField(
                 key: const ValueKey<String>('host-messages-search'),
                 copy: catchSearchFieldCopy(l10n),
@@ -283,7 +309,7 @@ class HostMessagesBody extends StatelessWidget {
                   ),
                 ],
               )
-            else if (onSearch != null)
+            else if (onSearch != null && !nothing)
               gapH16,
             sections.first,
           ],

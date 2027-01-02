@@ -16,7 +16,7 @@ void main() {
     expect(CatchGaps.section, CatchSpacing.s7);
     expect(CatchGaps.majorSection, CatchSpacing.s8);
     expect(
-      CatchInsets.formStepBody,
+      CatchInsets.pageBody,
       const EdgeInsets.fromLTRB(
         CatchSpacing.screenPx,
         CatchSpacing.screenPt,
@@ -36,17 +36,11 @@ void main() {
     tester,
   ) async {
     const pageChildKey = Key('page-body-child');
-    const formChildKey = Key('form-body-child');
 
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: Column(
-          children: [
-            CatchPageBody(child: SizedBox(key: pageChildKey)),
-            CatchPageBody.formStep(child: SizedBox(key: formChildKey)),
-          ],
-        ),
+        child: CatchPageBody(child: SizedBox(key: pageChildKey)),
       ),
     );
 
@@ -56,14 +50,7 @@ void main() {
         matching: find.byType(Padding),
       ),
     );
-    final formPadding = tester.widget<Padding>(
-      find.ancestor(
-        of: find.byKey(formChildKey),
-        matching: find.byType(Padding),
-      ),
-    );
     expect(pagePadding.padding, CatchInsets.pageBody);
-    expect(formPadding.padding, CatchInsets.formStepBody);
   });
 
   testWidgets('CatchSectionList uses the semantic section gap by default', (

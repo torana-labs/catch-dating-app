@@ -1,5 +1,4 @@
 import {
-  CatchBadge,
   CatchButton,
   CatchField,
   CatchForm,
@@ -170,7 +169,7 @@ export function TryItFrame(props: TryItFrameProps) {
       <CatchStack gap={16}>
         {title ? (
           <CatchStack align="start" gap={8}>
-            <CatchBadge label={copy.kicker} size="sm" tone="gold" />
+            <CatchText tone="secondary" variant="label-kicker">{copy.kicker}</CatchText>
             <CatchText as={titleLevel === 2 ? "h2" : "h3"} variant="title-bar">{title}</CatchText>
           </CatchStack>
         ) : null}

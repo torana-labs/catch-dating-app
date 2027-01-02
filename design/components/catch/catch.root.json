@@ -41,9 +41,10 @@
       ]
     },
     "additionalSymbols": [
-      "CatchGroundProvider"
+      "CatchGroundProvider",
+      "CatchGroundScope"
     ],
-    "notes": "theme defaults to auto (prefers-color-scheme), resolved after hydration; a page that must not flash sets data-catch-theme in a pre-hydration script when it adopts Root (a P6 concern). CatchGroundProvider re-provides the context with a new ground for Surface and later Chip, Button and Field; Dart has no counterpart, since CatchRoot and CatchSurface compose a CatchRootScope with the child ground themselves."
+    "notes": "theme defaults to auto (prefers-color-scheme), resolved after hydration; a page that must not flash sets data-catch-theme in a pre-hydration script when it adopts Root (a P6 concern). CatchGroundProvider re-provides the context with a new ground for Surface and later Chip, Button and Field; CatchGroundScope does the same without its wrapper, for a part that lays its children out directly, such as a section's rows. Dart has no counterpart, since CatchRoot and CatchSurface compose a CatchRootScope with the child ground themselves."
   },
   "design": {
     "figma": {
@@ -213,6 +214,10 @@
     {
       "entry": "website:shared_hero_section",
       "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_note_card",
+      "reason": "An organizer's note on the public page: when it was written, a pinned badge, the text, a photo and one link, in a tile it draws itself. It tells its children they sit on that tile as catch.root's ground does, so a neutral badge keeps its fill; it is a card inside a page, not the root of one."
     },
     {
       "entry": "website:shared_page_shell",

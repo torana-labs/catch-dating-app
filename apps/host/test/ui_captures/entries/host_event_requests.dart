@@ -1,11 +1,16 @@
 import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
+import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/requests/guest_picks_controller.dart';
+import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/events/event_request_fixtures.dart';
 import '../../support/events/events_fixtures.dart';
@@ -36,8 +41,28 @@ class _Picks extends HostEventGuestPicksController {
   HostEventGuestPicks build(String eventId) => _picks;
 }
 
-/// The Guests view of one event: requests to join in the team's piles, and
-/// several waiting guests picked to be offered places.
+/// Three people the organizer blocked, one of them without a name.
+class _Blocked extends Fake implements OrganizerGuestSafetyRepository {
+  @override
+  Future<List<OrganizerGuestBlock>> listGuestBlocks(String organizerId) async =>
+      [
+        _block('u-vikram', 'Vikram Sethi', DateTime(2026, 10, 24)),
+        _block('u-neel', 'Neel Bhatt', DateTime(2026, 9, 12)),
+        _block('u-left', null, DateTime(2025, 12, 12)),
+      ];
+
+  OrganizerGuestBlock _block(String uid, String? name, DateTime at) =>
+      OrganizerGuestBlock(
+        uid: uid,
+        displayName: name,
+        blockedByUid: 'host-1',
+        createdAt: at,
+      );
+}
+
+/// The Guests view of one event: requests to join in the team's piles,
+/// several waiting guests picked to be offered places, and the people the
+/// organizer blocked, which its menu opens.
 final hostEventRequestCaptures = <ScreenCaptureEntry>[
   ScreenCaptureEntry(
     id: 'host_event_requests',
@@ -74,6 +99,24 @@ final hostEventRequestCaptures = <ScreenCaptureEntry>[
       ),
     ),
     builder: (_) => _guests(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_blocked_guests',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: [
+      ..._overrides(const HostEventGuestPicks()),
+      organizerGuestSafetyRepositoryProvider.overrideWithValue(_Blocked()),
+    ],
+    builder: (_) => _guests(),
+    drive: (tester) async {
+      await tester.tap(find.byType(CatchActionMenu<HostEventWorkspaceAction>));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Blocked guests'));
+      await pumpFeatureUi(tester);
+    },
   ),
 ];
 

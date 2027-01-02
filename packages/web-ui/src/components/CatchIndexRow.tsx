@@ -6,6 +6,7 @@ import {CatchBadge, type CatchBadgeTone} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
 import type {CatchFormat, CatchTextVariant} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
+import {CatchRowEndContext} from "./catchRowEndContext";
 import {CatchIcon} from "./CatchIcon";
 import {CatchMarker, type CatchMarkerProps} from "./CatchMarker";
 import {CatchMeter} from "./CatchMeter";
@@ -164,7 +165,7 @@ export function CatchIndexRow({
           <span className={styles.line}>
             {titleNode}
             {titleMark}
-            {badge ? <CatchBadge label={badge.label} size="sm" tone={badge.tone ?? "neutral"} /> : null}
+            {badge ? <CatchBadge label={badge.label} tone={badge.tone} /> : null}
             {status != null ? <span className={styles.status} data-tone={statusTone}>{status}</span> : null}
           </span>
         ) : titleNode}
@@ -177,12 +178,14 @@ export function CatchIndexRow({
         {footer != null ? <span className={styles.footer}>{footer}</span> : null}
       </span>
       {value != null || trailing != null || showAction || showChevron ? (
-        <span className={styles.trailing}>
-          {value != null ? <span className={styles.value}>{value}</span> : null}
-          {trailing}
-          {action && showAction ? <CatchButton label={action.label} onPressed={action.onPressed ?? null} size="sm" variant={action.variant ?? "secondary"} /> : null}
-          {showChevron ? <span className={styles.chevron}><CatchIcon name="disclosure" size={16} /></span> : null}
-        </span>
+        <CatchRowEndContext.Provider value>
+          <span className={styles.trailing}>
+            {value != null ? <span className={styles.value}>{value}</span> : null}
+            {trailing}
+            {action && showAction ? <CatchButton label={action.label} onPressed={action.onPressed ?? null} variant={action.variant ?? "secondary"} /> : null}
+            {showChevron ? <span className={styles.chevron}><CatchIcon name="disclosure" size={16} /></span> : null}
+          </span>
+        </CatchRowEndContext.Provider>
       ) : null}
     </>
   );

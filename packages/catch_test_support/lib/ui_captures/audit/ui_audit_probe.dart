@@ -196,6 +196,8 @@ Future<void> _auditOne(
   final width = variant.size.width;
   final errors = <_AuditError>[];
   var pass = 0;
+  // A capture with a text size of its own keeps it, on top of the run's.
+  final scale = textScale * entry.textScale;
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
     if (errors.length >= 20) return;
@@ -241,7 +243,7 @@ Future<void> _auditOne(
         cleanup: entry.cleanup,
         device: device,
         pixelRatio: pixelRatio,
-        textScale: textScale,
+        textScale: scale,
         disableAnimations: entry.disableAnimations,
         includeOverlays: entry.includeOverlays,
         outputDirectory: render,
@@ -296,7 +298,8 @@ Future<void> _auditOne(
   row['variant'] = variant.label;
   row['fold'] = fold;
   row['pageH'] = pageH;
-  row['textScale'] = textScale;
+  row['textScale'] = scale;
+  if (entry.textScale != 1) row['largeText'] = true;
   row['passes'] = passes;
   if (stop != null) row['fullPageStop'] = stop;
   if (health?.cutOff ?? false) row['cutOff'] = true;
@@ -433,6 +436,7 @@ String? _prop(dynamic w, String name) {
       'fullWidth' => w.fullWidth,
       'radius' => w.radius,
       'borderRole' => w.borderRole,
+      'block' => w.block,
       'direction' => w.direction,
       _ => null,
     };
@@ -452,8 +456,14 @@ String? _prop(dynamic w, String name) {
 const _props = [
   'variant', 'size', 'tone', 'emphasis', 'gap', 'kind', 'style', 'role', //
   'density', 'title', 'label', 'onPressed', 'onTap', 'selected', 'fullWidth',
-  'radius', 'borderRole', 'direction',
+  'radius', 'borderRole', 'block', 'direction',
 ];
+
+/// The shadows that lift a box off the page. One with no blur and no offset is
+/// a ring around it: the focus ring, or a pulse.
+int _castShadows(List<BoxShadow>? shadows) =>
+    shadows?.where((s) => s.blurRadius > 0 || s.offset != Offset.zero).length ??
+    0;
 
 double? _radius(BorderRadiusGeometry? g) {
   if (g == null) return 0;
@@ -575,7 +585,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
                 'bw': bw,
                 'bs': sides,
                 'bc': bc,
-                'sh': dec.boxShadow?.length ?? 0,
+                'sh': _castShadows(dec.boxShadow),
               });
             }
           } else if (dec is ShapeDecoration) {
@@ -604,7 +614,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
               'bw': bw,
               'bs': bw > 0 ? 4 : 0,
               'bc': bc,
-              'sh': dec.shadows?.length ?? 0,
+              'sh': _castShadows(dec.shadows),
             });
           }
         }

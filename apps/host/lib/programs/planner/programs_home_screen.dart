@@ -85,7 +85,7 @@ class _HostProgramsHomeScreenState
           title: plannerRoot
               ? l10n.hostPlannerNavigationWeddings
               : l10n.hostProgramsHomeTitle,
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             label: plannerRoot
                 ? l10n.hostPlannerNavigationNewWedding
                 : l10n.hostProgramsHomeNew,

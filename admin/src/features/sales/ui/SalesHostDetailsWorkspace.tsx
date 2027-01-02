@@ -42,7 +42,7 @@ function ChangeValueSheet({field, host, model, onClose}: {
   };
   const helper = field.helpText ? {helperText: field.helpText} : {};
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={field.label} subtitle={host.organizerSummary.name}
+    <CatchSheet open onClose={onClose} title={field.label} subtitle={host.organizerSummary.name}
       footer={<CatchButton label="Save" fullWidth onPressed={ready ? () => void save() : null} />}>
       <CatchStack gap={12}>
         {field.type === "enum" ? <CatchField recipe="select" title={field.label} value={text} onChanged={(value) => setText(value ?? "")}

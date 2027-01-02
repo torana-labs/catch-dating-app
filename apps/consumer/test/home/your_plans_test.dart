@@ -7,14 +7,15 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 final _now = DateTime(2026, 7, 8, 12);
 
 void main() {
+  setUpAll(loadCatchTestFonts);
   group('buildYourPlansState', () {
     final run = buildEvent(
       id: 'run',
@@ -61,9 +63,8 @@ void main() {
       expect(state.booked.map((event) => event.eventId), ['cancelled', 'run']);
     });
 
-    test('counts what is planned, the coming runs and the next booking', () {
-      expect(state.planned, 3);
-      expect(state.runKm, 12);
+    test('counts the bookings that go ahead and finds the next one', () {
+      expect(state.bookedCount, 1);
       expect(state.next?.eventId, 'run');
     });
 
@@ -120,7 +121,95 @@ void main() {
       expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
     });
 
-    testWidgets('shows bookings, saves and what is planned', (tester) async {
+    for (final scale in [1.0, 1.5]) {
+      testWidgets('a week keeps to one line at $scale times the text', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390, 2400);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final run = buildEvent(
+          id: 'run',
+          startTime: _now.add(const Duration(days: 1)),
+        );
+        await _pumpCalendar(tester, signedUp: [run]);
+
+        for (final month in [false, true]) {
+          if (month) {
+            await tester.tap(find.text('Month'));
+            await tester.pump();
+          }
+          final days = find.byType(CatchChoiceTile).evaluate().toList();
+          expect(days.length, greaterThanOrEqualTo(month ? 28 : 14));
+          for (var start = 0; start < days.length; start += 7) {
+            final week = [
+              for (final day in days.skip(start).take(7))
+                tester.getRect(find.byWidget(day.widget)),
+            ];
+            expect(week.map((rect) => rect.left).toSet(), hasLength(7));
+            expect(week.map((rect) => rect.top).toSet(), hasLength(1));
+            expect(week.map((rect) => rect.height).toSet(), hasLength(1));
+          }
+          // Nothing in a day is wider than the day.
+          for (final day in days) {
+            final tile = find.byWidget(day.widget);
+            final width = tester.getSize(tile).width;
+            final texts = find.descendant(
+              of: tile,
+              matching: find.byType(RichText),
+            );
+            for (final text in texts.evaluate()) {
+              final paragraph = text.renderObject! as RenderParagraph;
+              expect(
+                paragraph.getMaxIntrinsicWidth(double.infinity),
+                lessThanOrEqualTo(width),
+              );
+            }
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final scale in [1.6, 2.0]) {
+      testWidgets('at $scale times the text the days are one strip, open at '
+          'the day that counts', (tester) async {
+        tester.view.physicalSize = const Size(390, 2400);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final run = buildEvent(
+          id: 'run',
+          startTime: _now.add(const Duration(days: 1)),
+        );
+        await _pumpCalendar(tester, signedUp: [run]);
+
+        for (final month in [false, true]) {
+          if (month) {
+            await tester.tap(find.text('Month'));
+            await tester.pump();
+            await tester.pump();
+          }
+          final days = find.byType(CatchChoiceTile);
+          final tops = [
+            for (final day in days.evaluate())
+              tester.getTopLeft(find.byWidget(day.widget)).dy,
+          ];
+          expect(tops.toSet(), hasLength(1));
+          final today = tester.getRect(
+            find.byKey(ValueKey('your-plans-day-${_now.month}-${_now.day}')),
+          );
+          expect(today.left, greaterThanOrEqualTo(0));
+          expect(today.right, lessThanOrEqualTo(390));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('shows bookings and saves', (tester) async {
       final run = buildEvent(
         id: 'run',
         startTime: _now.add(const Duration(days: 1)),
@@ -135,26 +224,8 @@ void main() {
 
       expect(find.text(_title(run)), findsOneWidget);
       expect(find.text(_title(saved)), findsOneWidget);
-      expect(
-        find.text(
-          '2 planned · 8km of running · next '
-          '${EventFormatters.shortWeekday(run.startTime)} '
-          '${EventFormatters.time(run.startTime)}',
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('leaves distance out without a run', (tester) async {
-      final supper = buildEvent(
-        id: 'supper',
-        startTime: _now.add(const Duration(days: 1)),
-        distanceKm: 0,
-      );
-      await _pumpCalendar(tester, signedUp: [supper]);
-
-      expect(find.textContaining('of running'), findsNothing);
-      expect(find.textContaining('1 planned'), findsOneWidget);
+      // The two lists say what is planned; nothing counts them again.
+      expect(find.byKey(const ValueKey('your-plans-nights-out')), findsNothing);
     });
 
     // The calendar shows once there is a plan; with none at all Your plans is

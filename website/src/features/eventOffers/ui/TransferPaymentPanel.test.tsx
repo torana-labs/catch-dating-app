@@ -24,7 +24,7 @@ describe("TransferPaymentPanel", () => {
     expect(write).toHaveBeenCalledWith("lanternlane@okbank");
     expect(await screen.findByRole("button", {name: "Copied"})).toBeTruthy();
     expect(screen.getByText("Then send your host the 12-digit UPI reference (UTR) from your UPI app. " +
-      "Your place is confirmed once they see the payment.")).toBeTruthy();
+      "You’re booked once they see the payment.")).toBeTruthy();
   });
 
   it("asks for the amount with the organizer's own QR and offers no app link", () => {
@@ -39,6 +39,6 @@ describe("TransferPaymentPanel", () => {
       reference: null, instructions: "Pay at the front desk."}} />);
     expect(screen.getByText("Pay at the front desk.")).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText(/confirmed once they see the payment/u)).toBeTruthy();
+    expect(screen.getByText(/booked once they see the payment/u)).toBeTruthy();
   });
 });

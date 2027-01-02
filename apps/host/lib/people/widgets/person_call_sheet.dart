@@ -62,47 +62,46 @@ class _HostPersonCallSheetState extends State<HostPersonCallSheet> {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
     final outcome = _outcome;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField<HostCustomerOutreachOutcome>.select(
+              key: const ValueKey<String>('host-person-call-outcome'),
+              copy: copy,
+              title: context.l10n.hostPeopleCallOutcome,
+              contractExemption:
+                  'The values come from the outreach outcomes the server takes.',
+              values: _outcomes,
+              value: outcome,
+              itemLabelBuilder: (value) =>
+                  hostPersonCallOutcome(context.l10n, value),
+              onChanged: (value) => setState(() => _outcome = value),
+            ),
+            CatchField.input(
+              key: const ValueKey<String>('host-person-call-note'),
+              copy: copy,
+              title: l10n.hostPeopleNoteField,
+              contractExemption:
+                  'The outreach contract takes a note of up to 500 characters.',
+              controller: _note,
+              labelMode: CatchFieldLabelTextMode.optional,
+              placeholder: l10n.hostPeopleNotesNote,
+              maxLength: 500,
+              minLines: 3,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ],
+        ),
+      ],
       title: context.l10n.hostPeopleLogCall,
-      footer: CatchButton.sheet(
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-person-call-save'),
         label: l10n.hostOrganizerProfileSave,
-        role: CatchButtonEmphasis.commit,
-        status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: outcome == null || _saving
-            ? null
-            : () => unawaited(_save(outcome)),
-      ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          CatchField<HostCustomerOutreachOutcome>.select(
-            key: const ValueKey<String>('host-person-call-outcome'),
-            copy: copy,
-            title: context.l10n.hostPeopleCallOutcome,
-            contractExemption:
-                'The values come from the outreach outcomes the server takes.',
-            values: _outcomes,
-            value: outcome,
-            itemLabelBuilder: (value) =>
-                hostPersonCallOutcome(context.l10n, value),
-            onChanged: (value) => setState(() => _outcome = value),
-          ),
-          CatchField.input(
-            key: const ValueKey<String>('host-person-call-note'),
-            copy: copy,
-            title: l10n.hostPeopleNoteField,
-            contractExemption:
-                'The outreach contract takes a note of up to 500 characters.',
-            controller: _note,
-            labelMode: CatchFieldLabelTextMode.optional,
-            placeholder: l10n.hostPeopleNotesNote,
-            maxLength: 500,
-            minLines: 3,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-        ],
+        loading: _saving,
+        onPressed: outcome == null ? null : () => unawaited(_save(outcome)),
       ),
     );
   }

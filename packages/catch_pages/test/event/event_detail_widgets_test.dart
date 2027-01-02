@@ -100,6 +100,7 @@ void main() {
 
       expect(find.text('We can’t find this event'), findsOneWidget);
       expect(find.text('It may have been taken down.'), findsOneWidget);
+      expect(find.byType(CatchErrorState), findsNothing);
     });
 
     testWidgets('renders the offline state with recovery', (tester) async {

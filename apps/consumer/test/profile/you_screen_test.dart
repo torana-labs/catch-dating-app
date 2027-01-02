@@ -79,6 +79,12 @@ void main() {
           name: Routes.youActivityScreen.name,
           builder: (context, state) => const YouActivityScreen(),
         ),
+        GoRoute(
+          path: Routes.onboardingScreen.path,
+          builder: (context, state) => Scaffold(
+            body: Text('intent: ${state.uri.queryParameters['intent']}'),
+          ),
+        ),
         for (final route in [
           Routes.calendarScreen,
           Routes.savedEventsScreen,
@@ -269,6 +275,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('of 5 done'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
     expect(find.textContaining('looking for'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -335,6 +342,10 @@ void main() {
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.byKey(const ValueKey('you-row-payments')), findsOneWidget);
     expect(find.byKey(const ValueKey('you-settings')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('finish-profile')));
+    await pumpFeatureUi(tester);
+    expect(find.text('intent: complete-profile'), findsOneWidget);
   });
 
   test('the last payment is the newest one that went through', () {

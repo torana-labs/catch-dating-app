@@ -117,50 +117,20 @@ class HostSetupDetailsBody extends StatelessWidget {
             ),
           ],
         ),
-        // How they heard: one tap on an answer, or Skip, which stays picked
-        // until an answer is and saves nothing.
-        CatchStack(
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g4,
-              align: CatchStackAlign.start,
-              children: [
-                CatchText(
-                  l10n.hostOnboardingSignupSourceTitle,
-                  variant: CatchTextVariant.labelAction,
-                ),
-                CatchText(
-                  l10n.hostOnboardingSignupSourceNote,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final source in OrganizerSignupSource.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-setup-signup-source-${source.name}',
-                    ),
-                    label: _signupSourceLabel(l10n, source),
-                    selected: signupSource == source,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onSignupSourceChanged(source),
-                  ),
-                CatchChip.choice(
-                  key: const ValueKey<String>('host-setup-signup-source-skip'),
-                  label: l10n.hostOnboardingSignupSourceSkip,
-                  selected: signupSource == null,
-                  mode: CatchChipMode.single,
-                  onPressed: () => onSignupSourceChanged(null),
-                ),
-              ],
-            ),
+        CatchChoiceField<OrganizerSignupSource>(
+          key: const ValueKey<String>('host-setup-signup-source'),
+          label: l10n.hostOnboardingSignupSourceTitle,
+          help: l10n.hostOnboardingSignupSourceNote,
+          optional: true,
+          value: signupSource,
+          options: [
+            for (final source in OrganizerSignupSource.values)
+              CatchSelectionMenuItem(
+                value: source,
+                label: _signupSourceLabel(l10n, source),
+              ),
           ],
+          onChanged: onSignupSourceChanged,
         ),
         HostSetupPageLinkTile(
           link: l10n.hostOnboardingDetailsPagePending,

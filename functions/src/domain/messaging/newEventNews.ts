@@ -12,6 +12,7 @@ import {activityNotificationId, createActivityForActiveUserIfAbsent,
   "../../platform/push/notifications";
 import {isEventPubliclyAccessible} from "../events/eventPublicationAccess";
 import {hasBlockingRelationship} from "../safety/blocking";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 /**
  * Tells an organizer's followers about a new event. A follower's phone stays
@@ -70,7 +71,7 @@ export async function announceNewEvent({eventId, organizerId,
     await tellFollowers(ref, news, deps);
   } catch (error) {
     logger.error("Failed to tell followers about a new event", {
-      eventId, organizerId, error});
+      eventId, organizerId, error: errorFacts(error)});
   }
 }
 
@@ -85,7 +86,7 @@ export async function sendDueNewEventNews(
       if (news) await tellFollowers(ref, news, deps);
     } catch (error) {
       logger.error("News of an event will be tried again", {
-        eventId: ref.id, error});
+        eventId: ref.id, error: errorFacts(error)});
     }
   }
 }
@@ -185,7 +186,7 @@ async function tellFollower({eventId, news, event, organizer, follow}: {
     return null;
   } catch (error) {
     logger.error("A follower will be told about a new event later", {
-      eventId, organizerId: news.organizerId, error});
+      eventId, organizerId: news.organizerId, error: errorFacts(error)});
     return deps.now().toMillis() + RUN_MILLIS;
   }
 }

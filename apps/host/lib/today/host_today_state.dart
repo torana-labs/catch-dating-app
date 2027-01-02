@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 enum HostTodayStatus { loading, content, empty, error }
 
 /// The buttons under the poster.
-enum HostTodayAction { openDoor, messageGuests, liveConsole, newEvent }
+enum HostTodayAction { openDoor, messageGuests, liveConsole }
 
 /// The event Today features: live now, else the next one within the week.
 @immutable
@@ -266,9 +266,9 @@ class HostTodayState {
   );
 
   /// The buttons under the poster: the door, the live console once the
-  /// event is under way, and messages; with nothing to feature, New event.
+  /// event is under way, and messages; with nothing to feature, none.
   List<HostTodayAction> get actions => switch (tonight) {
-    null => const [HostTodayAction.newEvent],
+    null => const [],
     HostTodayTonight(isLive: true) => const [
       HostTodayAction.openDoor,
       HostTodayAction.liveConsole,

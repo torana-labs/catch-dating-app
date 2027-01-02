@@ -71,7 +71,7 @@ class HostInsightsBody extends StatelessWidget {
             tone: CatchNoticeTone.neutral,
             actions: [
               if (onRetryRefresh != null)
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.sharedActionTryAgain,
                   onPressed: onRetryRefresh,
                 ),
@@ -92,6 +92,7 @@ class HostInsightsBody extends StatelessWidget {
       asideBuilder: (state) => [
         HostInsightsSourcesSection(state: state),
         HostInsightsNightsSection(
+          showMonths: state.range == HostInsightsRange.ninetyDays,
           nights: state.nights,
           onOpenNight: onOpenNight,
         ),

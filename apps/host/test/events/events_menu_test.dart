@@ -15,7 +15,7 @@ void main() {
       );
       await tester.tap(find.byType(HostEventsMenu));
       await pumpFeatureUi(tester);
-      expect(find.text('Rehearse a night'), findsOneWidget);
+      expect(find.text('Rehearse an event'), findsOneWidget);
       for (final label in ['Event defaults', 'Live event guide']) {
         expect(find.text(label), canChange ? findsOneWidget : findsNothing);
       }

@@ -8,6 +8,7 @@ class CatchActionMenuItem<T> {
     this.sublabel,
     this.enabled = true,
     this.isDestructive = false,
+    this.startsSection = false,
   });
 
   final T value;
@@ -16,4 +17,7 @@ class CatchActionMenuItem<T> {
   final String? sublabel;
   final bool enabled;
   final bool isDestructive;
+
+  /// Whether a line goes before this command, parting it from the ones above.
+  final bool startsSection;
 }

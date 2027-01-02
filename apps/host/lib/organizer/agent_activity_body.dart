@@ -1,8 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_activity.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What one agent did in the last 30 days, newest first: what, when, how many
 /// people it covered and how it ended. Above it, how much guest data the
@@ -22,9 +22,6 @@ class OrganizerAgentActivityBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final when = DateFormat.MMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).add_jm();
     String people(int count) =>
         l10n.hostOrganizerAgentsActivityPeople(count: count);
     return CatchPageBody.screen(
@@ -47,7 +44,7 @@ class OrganizerAgentActivityBody extends StatelessWidget {
                 title: organizerAgentActionLabel(l10n, entry.action),
                 titleMaxLines: 2,
                 subtitle: [
-                  when.format(entry.at.toLocal()),
+                  AppTimeFormatters.monthDayTime(entry.at.toLocal()),
                   if (entry.people > 0) people(entry.people),
                 ].join(' · '),
                 onTap: null,

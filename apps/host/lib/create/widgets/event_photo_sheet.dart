@@ -25,9 +25,8 @@ class EventPhotoSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
-      title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-      child: CatchSection(
+    return CatchSheet.sections([
+      CatchSection(
         children: [
           for (final action in EventPhotoAction.values)
             if (action.isPossible(index, count))
@@ -51,6 +50,6 @@ class EventPhotoSheet extends StatelessWidget {
               ),
         ],
       ),
-    );
+    ], title: l10n.coreOrderedPhotoPickerActionPhotoOptions);
   }
 }

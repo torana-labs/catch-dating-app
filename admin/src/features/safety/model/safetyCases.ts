@@ -1,3 +1,4 @@
+import {monthDay, shortWeekday} from "@catch/web-data/dates";
 import type {AdminQueueItem} from "../../../shared/types/adminTypes";
 import {displayAdminQueueTitle} from "../../../shared/ui/adminPresentation";
 import type {AccountAction} from "../api/accountSafetyRepository";
@@ -54,8 +55,7 @@ export function dueLabel(dueAtMs: number, nowMs: number):
   }
   if (diff < DAY) return {text: "Due today", tone: "warning"};
   if (diff < 2 * DAY) return {text: "Due tomorrow"};
-  return {text: `Due ${new Date(dueAtMs).toLocaleDateString("en-GB",
-    {weekday: "short", timeZone: "Asia/Kolkata"})}`};
+  return {text: `Due ${shortWeekday(dueAtMs, "Asia/Kolkata")}`};
 }
 
 function waitingLabel(createdMs: number, nowMs: number): string {
@@ -132,8 +132,7 @@ export function actionName(kind: AccountAction["kind"]): string {
 }
 
 function dateLabel(ms: number): string {
-  return new Date(ms).toLocaleDateString("en-GB", {day: "numeric",
-    month: "short", timeZone: "Asia/Kolkata"});
+  return monthDay(ms, "Asia/Kolkata");
 }
 
 /** Where an action stands: appealed, in force, or how it ended. */

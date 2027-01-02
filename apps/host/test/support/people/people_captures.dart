@@ -246,6 +246,14 @@ class _ComposeSendCaptureState extends ConsumerState<_ComposeSendCapture> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      void write(Element element) {
+        if (element.widget case final EditableText field) {
+          field.controller.text = 'Doors open at 7. Tables are first come.';
+        }
+        element.visitChildren(write);
+      }
+
+      context.visitChildElements(write);
       final send = HostComposeCommands.reviewMutation.run(
         ref,
         (_) => switch (widget.send) {

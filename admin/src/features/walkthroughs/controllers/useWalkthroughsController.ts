@@ -63,7 +63,7 @@ export function useWalkthroughsController({selectedId, onSelect, onError, onNoti
     }
     const who = booking.name ?? "The host";
     onNotice(action === "confirm" ? `${who} is confirmed for ${booking.slot.label}.` :
-      `Cancelled. ${who} isn't told, so message them on WhatsApp.`);
+      `Canceled. ${who} isn't told, so message them on WhatsApp.`);
     if (action === "cancel") onSelect(null);
   };
   return {
