@@ -137,11 +137,11 @@ export async function upsertProgramFunctionHandler(
       db, data.programId, deps.now().toMillis());
     if (capped) {
       logger.warn("Function-upsert replan hit the inline bound",
-        {programId: data.programId, functionId: ref.id});
+        {programId: data.programId, functionId: result.entityId});
     }
   } catch (error) {
     logger.warn("Function-upsert replan deferred to sweep",
-      {programId: data.programId, functionId: ref.id, error});
+      {programId: data.programId, functionId: result.entityId, error});
   }
   return result;
 }

@@ -31,6 +31,7 @@ const saves = [
 ];
 
 for (const {label, folder, idField, handler, input, rename} of saves) {
+  const nameField = Object.keys(rename)[0];
   const open = () => {
     const db = new FakeFirestore(baseSeed());
     const count = () => [...db.docs.keys()]
@@ -44,7 +45,7 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
 
   test(`a new ${label} saved again after a lost answer stays one`,
     async () => {
-      const {added, save} = open();
+      const {added, db, save} = open();
       const first = await save({requestId});
       assert.equal(first.alreadyApplied, false);
       assert.deepEqual(await save({requestId}),
@@ -53,7 +54,13 @@ for (const {label, folder, idField, handler, input, rename} of saves) {
       // The next new one, and another person's, are records of their own.
       const next = await save({...rename, requestId: "save-request-000002"});
       assert.notEqual(next.entityId, first.entityId);
-      assert.equal(added(), 2);
+      db.updateDoc("programStaffGrants/program-1__dispatcher-1", {
+        duties: [{duty: "programCoordinator", pickupPointIds: [],
+          expiresAtMillis: now.toMillis() + 60_000, hotelIds: []}]});
+      const other = await save({...rename, [nameField]: "Third one",
+        requestId}, "dispatcher-1");
+      assert.notEqual(other.entityId, first.entityId);
+      assert.equal(added(), 3);
     });
 
   test(`two identical saves of a new ${label} at once make one`, async () => {
