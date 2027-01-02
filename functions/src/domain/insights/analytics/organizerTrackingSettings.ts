@@ -92,7 +92,7 @@ export async function setOrganizerTrackingSettingsHandler(
     }
     if (current.revision === Number.MAX_SAFE_INTEGER) {
       throw new HttpsError("failed-precondition",
-        "Tracking revision needs review.");
+        "These settings changed on another screen. Refresh and try again.");
     }
     const next: OrganizerTrackingSettingsDocument = {
       organizerId: command.organizerId, revision: current.revision + 1,

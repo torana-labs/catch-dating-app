@@ -5,6 +5,7 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_state.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
@@ -12,7 +13,6 @@ import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -149,15 +149,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
     final body = HostFormDetailBody(
       data: state != null
           ? CatchData.ready(state)
-          : editorValue.hasError
-          ? catchDataFailed(
-              context,
-              editorValue.error!,
-              failed: l10n.hostFormLoadFailed,
-              errorContext: AppErrorContext.forms,
-              onRetry: notifier.reload,
-            )
-          : const CatchData.loading(),
+          : hostFormUnread(context, editorValue, onRetry: notifier.reload),
       now: widget.now ?? DateTime.now(),
       onOpenResponse: _openResponse,
       onLetIn: (entry) => _letIn(uid, entry),

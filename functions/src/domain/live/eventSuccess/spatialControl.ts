@@ -182,7 +182,7 @@ export function requireSpatialRevision(
   if (current >= 2147483647) {
     throw new HttpsError(
       "resource-exhausted",
-      "The live-control revision limit has been reached."
+      "This event has reached its limit of live changes. Contact support."
     );
   }
   return current + 1;

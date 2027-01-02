@@ -234,7 +234,8 @@ export async function assertOrganizerCanonicalPathAvailable(
   if (conflict) {
     throw new HttpsError(
       "already-exists",
-      `Organizer canonical path is already used by ${conflict.id}.`
+      "Another organizer page already uses this web address.",
+      {organizerId: conflict.id}
     );
   }
 }

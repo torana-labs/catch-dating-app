@@ -128,7 +128,9 @@ export async function mergeOrganizerContactsHandler(
     }
     if (conflicts.length > 0 && !data.confirmConflicts) {
       throw new HttpsError("failed-precondition",
-        `Confirm these identity conflicts: ${conflicts.join(", ")}.`);
+        `These contacts have different ${conflicts.map((field) =>
+          field === "email" ? "emails" : "phone numbers").join(" and ")}. ` +
+          "Check them before merging.");
     }
     const sourceOrigins = originSnap.docs.map((doc) => ({id: doc.id,
       ...doc.data()} as MergeOrigin));
@@ -180,7 +182,7 @@ export async function mergeOrganizerContactsHandler(
       seats.evidence.seatMoves.length);
     if (!validateOrganizerContactMergeReceiptDocument(receipt)) {
       throw new HttpsError("failed-precondition",
-        "Merge receipt violates the canonical storage contract.");
+        "This merge couldn’t be saved. Contact support.");
     }
     for (const document of edgeSnap.docs) {
       if (document.data().organizerId !== data.organizerId) {
@@ -194,7 +196,7 @@ export async function mergeOrganizerContactsHandler(
     for (const document of evidenceSnap.docs) {
       if (document.data().organizerId !== data.organizerId) {
         throw new HttpsError("failed-precondition",
-          "Foreign identity in merge.");
+          "These contacts can’t be merged. Refresh and try again.");
       }
       tx.update(document.ref, {contactId: data.survivorContactId,
         updatedAt: now});
@@ -282,7 +284,8 @@ export async function unmergeOrganizerContactsHandler(
         source.mergedIntoContactId !== mergeReceipt.survivorContactId ||
         source.deletedAt === null) {
       throw new HttpsError("failed-precondition",
-        "The source contact changed after this merge.");
+        "The merged contact changed afterwards, so the merge can’t be " +
+          "undone.");
     }
     if (source.linkedUid && survivor.linkedUid &&
         source.linkedUid !== survivor.linkedUid) {
@@ -364,7 +367,7 @@ function assertReversibleMove(
   if (!snap.exists) {
     throw new HttpsError(
       "failed-precondition",
-      "A merged source fact is missing."
+      "Some of the merged details are gone, so the merge can’t be undone."
     );
   }
   const data = snap.data() as Record<string, unknown>;
@@ -377,7 +380,7 @@ function assertReversibleMove(
       origin !== receipt.sourceContactId) {
     throw new HttpsError(
       "failed-precondition",
-      "A merged source fact changed and cannot be safely restored."
+      "Some of the merged details changed, so the merge can’t be undone."
     );
   }
 }
@@ -477,7 +480,7 @@ function receiptDocument(
   const receipt = snap.data();
   if (!validateOrganizerContactMergeReceiptDocument(receipt)) {
     throw new HttpsError("failed-precondition",
-      "Stored contact merge receipt is malformed.");
+      "This merge can’t be undone. Contact support.");
   }
   return receipt as unknown as OrganizerContactMergeReceiptDocument;
 }
@@ -494,7 +497,8 @@ function assertReceiptReplay(
       receipt.idempotencyKey !== data.idempotencyKey) {
     throw new HttpsError(
       "already-exists",
-      "Idempotency key already belongs to another contact merge."
+      "This was already saved with different details. Refresh and try " +
+        "again."
     );
   }
 }
@@ -511,7 +515,8 @@ function assertUnmergeReplay(
       receipt.sourceContactId !== mergeReceipt.sourceContactId) {
     throw new HttpsError(
       "already-exists",
-      "Idempotency key already belongs to another unmerge."
+      "This was already saved with different details. Refresh and try " +
+        "again."
     );
   }
 }

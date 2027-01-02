@@ -39,6 +39,7 @@ import {callableWithSecrets} from "../../platform/callables/callable";
 interface RazorpayLinkedAccountSnapshot {
   id: string;
   status: string;
+  notes?: unknown;
 }
 
 interface RazorpayRouteRequirement {
@@ -99,6 +100,30 @@ const defaultDeps: RazorpayHostAccountDeps = {
   requireManager: requireOrganizerManager,
 };
 
+/**
+ * Opens the organizer's account. Razorpay has no repeat key for this, and
+ * refuses an email it already knows. So when its first answer got lost, the
+ * refusal names the account it made then. That one is used only if it carries
+ * this organizer's id, since the email could be anybody's.
+ */
+async function openAccount(razorpay: RazorpayHostAccountClient,
+  organizerId: string, details: Record<string, unknown>):
+  Promise<RazorpayLinkedAccountSnapshot> {
+  try {
+    return await razorpay.accounts.create(details);
+  } catch (refused) {
+    const said = (refused as {error?: {description?: unknown}} | null)
+      ?.error?.description;
+    const known = /already exists for account - (?:acc_)?([A-Za-z0-9]{14})\b/u
+      .exec(String(said))?.[1];
+    if (!known) throw refused;
+    const account = await razorpay.accounts.fetch(`acc_${known}`);
+    const notes = (account.notes ?? {}) as Record<string, unknown>;
+    if (notes.catch_organizer_id !== organizerId) throw refused;
+    return account;
+  }
+}
+
 /** Razorpay says which detail it won't take, and only the host can fix it. */
 const fromRazorpay = <T>(work: () => Promise<T>) =>
   fromOutside("Razorpay", work, (thrown) => {
@@ -155,7 +180,7 @@ export async function createRazorpayHostPaymentAccountHandler(
   };
 
   if (!accountId) {
-    const account = await fromRazorpay(() => razorpay.accounts.create({
+    const account = await fromRazorpay(() => openAccount(razorpay, organizerId, {
       email: payload.email,
       phone: payload.phone,
       type: "route",
