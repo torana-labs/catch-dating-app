@@ -62,11 +62,17 @@ class PublicProfileScreenState {
 
   /// The bar's title until a profile loads. A profile's photo card names the
   /// person, and the bar takes the name over once the card scrolls away.
-  String? title(AppLocalizations l10n) => profile == null
+  /// On your own the bar says whose eyes you look through.
+  String? title(AppLocalizations l10n) => isOwn
+      ? l10n.publicProfileOwnTitle
+      : profile == null
       ? l10n.publicProfilePublicProfileScreenStateTitleProfile
       : null;
+
+  /// Whether the viewer looks at their own profile.
+  bool get isOwn => viewerProfile?.uid == uid;
   bool get isSubmitting => mutationMode != PublicProfileMutationMode.idle;
-  bool get showSafetyActions => profile != null;
+  bool get showSafetyActions => profile != null && !isOwn;
   bool get enableSafetyActions => showSafetyActions && !isSubmitting;
 
   UserProfile? get viewerProfileForSurface {

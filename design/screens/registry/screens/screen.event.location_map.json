@@ -382,13 +382,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "MapOverlayTopBar"
+          "ChromelessMapScaffold"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/event_map/widgets/map_overlay_top_bar.dart",
-          "symbol": "MapOverlayTopBar"
+          "file": "packages/catch_pages/lib/event_map/event_location_map_screen.dart",
+          "symbol": "ChromelessMapScaffold"
         },
-        "currentOwner": "MapOverlayTopBar",
+        "currentOwner": "ChromelessMapScaffold",
         "targetOwner": "provider-free floating map controls",
         "dependencies": [
           "catch.icon_button",
@@ -399,7 +399,7 @@
           "pinned_location",
           "reduced_motion"
         ],
-        "migration": "Keep floating back/trailing controls shared with map surfaces while route-specific behavior stays at the route boundary.",
+        "migration": "The top bar's own pieces float over the map (CatchTopBar subject), so a map draws no controls of its own while route-specific behavior stays at the route boundary.",
         "previewIds": [
           "EventLocationMapRouteScreen/Route states",
           "EventLocationMapScreen/Map states"

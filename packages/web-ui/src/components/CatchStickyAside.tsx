@@ -81,11 +81,9 @@ export function CatchStickyAside({label, children, dock, openLabel, closeLabel, 
             </CatchDock>
           </div>
           <CatchSheet
-            closeLabel={closeLabel}
-            label={label}
+            footer={<CatchButton label={closeLabel} onPressed={() => setOpen(false)} recipe="sheet" role="dismiss" />}
             onClose={() => setOpen(false)}
             open={open}
-            recipe="filter"
             title={sheetTitle ?? label}
           >
             {children}

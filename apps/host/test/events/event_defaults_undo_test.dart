@@ -25,7 +25,7 @@ void main() {
   group('a change', () {
     const start = ManagerEventSetupPreferences(
       refundPolicy: 'flexible',
-      startingPriceMinor: 50000,
+      places: 20,
     );
 
     test('goes back to nothing when nothing was set', () {
@@ -45,15 +45,15 @@ void main() {
       expect(change.undo(next.copyWith(refundPolicy: 'standard')), isNull);
     });
 
-    test('of several taps on the price is one, of two refunds is two', () {
-      final up = start.copyWith(startingPriceMinor: 55000);
-      final upAgain = start.copyWith(startingPriceMinor: 60000);
-      final price = HostEventDefaultChange.between(
+    test('of several taps on the places is one, of two refunds is two', () {
+      final up = start.copyWith(places: 21);
+      final upAgain = start.copyWith(places: 22);
+      final places = HostEventDefaultChange.between(
         up,
         upAgain,
         last: HostEventDefaultChange.between(start, up),
       )!;
-      expect(price.undo(upAgain)!.startingPriceMinor, 50000);
+      expect(places.undo(upAgain)!.places, 20);
 
       final standard = start.copyWith(refundPolicy: 'standard');
       final strict = start.copyWith(refundPolicy: 'strict');

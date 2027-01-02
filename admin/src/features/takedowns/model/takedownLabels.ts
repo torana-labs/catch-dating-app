@@ -1,3 +1,4 @@
+import {monthDayTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import type {
   TakedownDeclineReason,
@@ -74,8 +75,7 @@ const hour = 3_600_000;
 export function deadlineLabel(due: string | null, now: number = Date.now()): {text: string; tone?: "warning" | "danger"} | null {
   if (!due) return null;
   const left = Date.parse(due) - now;
-  const when = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
-    timeZone: "Asia/Kolkata"}).format(new Date(due));
+  const when = monthDayTime(due, "Asia/Kolkata");
   if (left < 0) return {text: `Overdue · ${when}`, tone: "danger"};
   if (left < 6 * hour) return {text: `Due soon · ${when}`, tone: "warning"};
   return {text: when};

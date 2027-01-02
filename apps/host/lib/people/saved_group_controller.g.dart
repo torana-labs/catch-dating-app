@@ -107,6 +107,114 @@ final class HostSavedGroupPreviewFamily extends $Family
   String toString() => r'hostSavedGroupPreviewProvider';
 }
 
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
+
+@ProviderFor(hostSavedGroupPreviewPage)
+final hostSavedGroupPreviewPageProvider = HostSavedGroupPreviewPageFamily._();
+
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
+
+final class HostSavedGroupPreviewPageProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostSavedAudiencePreview>,
+          HostSavedAudiencePreview,
+          FutureOr<HostSavedAudiencePreview>
+        >
+    with
+        $FutureModifier<HostSavedAudiencePreview>,
+        $FutureProvider<HostSavedAudiencePreview> {
+  /// The people a group of rules holds past the cursor [after], the one that the
+  /// few shown with the count, or a page like this one, ended on.
+  HostSavedGroupPreviewPageProvider._({
+    required HostSavedGroupPreviewPageFamily super.from,
+    required (String, String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostSavedGroupPreviewPageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSavedGroupPreviewPageHash();
+
+  @override
+  String toString() {
+    return r'hostSavedGroupPreviewPageProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostSavedAudiencePreview> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostSavedAudiencePreview> create(Ref ref) {
+    final argument = this.argument as (String, String, String);
+    return hostSavedGroupPreviewPage(
+      ref,
+      argument.$1,
+      argument.$2,
+      argument.$3,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostSavedGroupPreviewPageProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostSavedGroupPreviewPageHash() =>
+    r'3a80ec15a3ec758c0b53726033b614ab83046e57';
+
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
+
+final class HostSavedGroupPreviewPageFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<HostSavedAudiencePreview>,
+          (String, String, String)
+        > {
+  HostSavedGroupPreviewPageFamily._()
+    : super(
+        retry: null,
+        name: r'hostSavedGroupPreviewPageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The people a group of rules holds past the cursor [after], the one that the
+  /// few shown with the count, or a page like this one, ended on.
+
+  HostSavedGroupPreviewPageProvider call(
+    String organizerId,
+    String audienceId,
+    String after,
+  ) => HostSavedGroupPreviewPageProvider._(
+    argument: (organizerId, audienceId, after),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostSavedGroupPreviewPageProvider';
+}
+
 /// One page of a hand-picked group's people: page [page] of the group's
 /// chosen contact ids, [hostSavedGroupMemberPage] at a time, each with its
 /// `hostContactSummaries` row, or no name when the contact has none (merged
@@ -306,7 +414,7 @@ final class HostSavedGroupControllerProvider
 }
 
 String _$hostSavedGroupControllerHash() =>
-    r'fa01a3720a80ca0ec6f22f598856158615956a4b';
+    r'fbac6e0dee49a90f92dcd27ba8b4d2c140b6877c';
 
 /// A saved group, composed from the group read, its preview and the
 /// organizer's events (for a Went to rule's event) and tags (for a rule that

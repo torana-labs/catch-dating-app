@@ -6,6 +6,7 @@ import {
   rebuildOrganizerContact,
 } from "../organizerAudienceProjection";
 import {collections} from "../../payments/hostMemberships/membershipStore";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 const pageSize = 200;
 const maxDocumentsPerKind = 2000;
@@ -33,13 +34,13 @@ export async function refreshHostMembershipSegmentsOnce(params: {
       .orderBy(FieldPath.documentId()).limit(pageSize);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    for (const doc of page.docs) {
+    await eachRecord("Member segments", page.docs, async (doc) => {
       const {organizerId, uid} = doc.data();
-      if (typeof organizerId !== "string" || typeof uid !== "string") continue;
+      if (typeof organizerId !== "string" || typeof uid !== "string") return;
       await projectHostMembershipToContacts({organizerId, uid,
         projectionEventId: `membershipRefresh:${params.runKey}:${doc.id}`});
       counts.members++;
-    }
+    });
     if (page.size < pageSize) break;
     cursor = page.docs.at(-1)!.id;
   }
@@ -52,11 +53,11 @@ export async function refreshHostMembershipSegmentsOnce(params: {
       .limit(pageSize);
     if (after) query = query.startAfter(after[0], after[1]);
     const page = await query.get();
-    for (const doc of page.docs) {
+    await eachRecord("Recent guests' segments", page.docs, async (doc) => {
       await rebuildOrganizerContact(doc.id,
         `membershipRefresh:${params.runKey}:${doc.id}`);
       counts.recentAttendees++;
-    }
+    });
     if (page.size < pageSize) break;
     const last = page.docs.at(-1)!;
     after = [last.get("attended60DayCount") as number, last.id];

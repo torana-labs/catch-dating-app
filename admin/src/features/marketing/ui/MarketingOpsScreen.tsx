@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchMetaRow,
@@ -309,5 +310,5 @@ function formatDateTime(value: string | null): string {
   if (!value) return "Unavailable";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Malformed timestamp";
-  return new Intl.DateTimeFormat("en-IN", {dateStyle: "medium", timeStyle: "short"}).format(date);
+  return dateTime(date, readerTimeZone);
 }

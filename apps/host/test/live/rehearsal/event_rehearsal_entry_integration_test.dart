@@ -91,7 +91,7 @@ void main() {
       expect(controller._guestSource, 'simulated');
       expect(controller._actorCount, 31);
       expect(controller._setup?.title, 'Only this practice copy');
-      expect(find.text('Custom settings · Edit or reset'), findsOneWidget);
+      expect(find.text('Changed by you · Edit or start fresh'), findsOneWidget);
       ProviderScope.containerOf(
         tester.element(find.byType(HostEventRehearsalStartScreen)),
         listen: false,

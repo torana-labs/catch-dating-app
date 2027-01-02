@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -49,11 +50,13 @@ class OrganizerScreen extends ConsumerWidget {
       );
     }
 
-    // A part of the tab with its own address: Back returns to the tab.
+    // A part of the tab with its own address.
     void openPart(BuildContext context, String organizerId, String part) =>
-        context.goNamed(
-          Routes.hostOrganizerScreen.name,
-          queryParameters: {'organizerId': organizerId, 'tab': part},
+        unawaited(
+          context.pushNamed(
+            Routes.hostOrganizerScreen.name,
+            queryParameters: {'organizerId': organizerId, 'tab': part},
+          ),
         );
 
     Future<void> open(BuildContext context, String organizerId, Routes route) =>
@@ -159,7 +162,7 @@ class OrganizerScreen extends ConsumerWidget {
                 key: const ValueKey<String>('organizer-settings'),
                 icon: CatchIcons.settings,
                 tooltip: l10n.hostOrganizerRowSettings,
-                onPressed: () => context.goNamed(
+                onPressed: () => context.pushNamed(
                   Routes.hostOrganizerScreen.name,
                   queryParameters: const {'tab': 'settings'},
                 ),
@@ -233,7 +236,7 @@ class HostOrganizerScopeBody extends StatelessWidget {
         title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
         message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+        onRetry: () => hostSwitchTo(context, Routes.authScreen),
       ),
       null => CatchPageBody(
         child: CatchEmptyState(

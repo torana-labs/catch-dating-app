@@ -2,9 +2,9 @@
 // Release Readiness fails while an open issue carries a release-block label
 // (owner decision, 22 Nov 2026). The Main CI alert's golden policy
 // (tool/ci/golden_policy.mjs) opens "Golden or capture failure" with
-// release-block:mobile when main's macOS goldens or capture render fail, and
-// closes it when they pass again. An unreadable issue list fails too: the gate
-// never passes on an answer it did not get.
+// release-block:mobile when the nightly's golden render fails, and closes it when
+// it passes again. An unreadable issue list fails too: the gate never passes on
+// an answer it did not get.
 //
 // Usage: node tool/ci/release_block.mjs --check mobile (GH_TOKEN, GITHUB_REPOSITORY set).
 import assert from "node:assert/strict";

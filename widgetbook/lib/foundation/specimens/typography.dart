@@ -49,12 +49,6 @@ class FoundationTypographyTokens extends StatelessWidget {
           child: _TypeStack(
             rows: [
               _TypeSpec(
-                'titleL',
-                'Professional profile',
-                CatchTextStyles.titleL(context),
-              ),
-
-              _TypeSpec(
                 'bodyM',
                 'Smaller long-form copy for cards, sheets, and explanations.',
                 CatchTextStyles.bodyM(context),
@@ -132,16 +126,10 @@ class FoundationTypographyTokens extends StatelessWidget {
               _TypeSpec('meta', 'WAITLIST', CatchTextStyles.meta(context)),
               _TypeSpec('badge', 'Open', CatchTextStyles.badge(context)),
               _TypeSpec(
-                'badgeCaps',
-                'VERIFIED',
-                CatchTextStyles.badgeCaps(context),
-              ),
-              _TypeSpec(
                 'debugDetails',
                 'FirebaseException(permission-denied)',
                 CatchTextStyles.debugDetails(context),
               ),
-              _TypeSpec('otpDigit', '7', CatchTextStyles.otpDigit(context)),
               _TypeSpec(
                 'avatarInitials(18)',
                 'AS',

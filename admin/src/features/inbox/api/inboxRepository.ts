@@ -200,7 +200,7 @@ function closeSampleItem(kind: InboxItem["sourceKind"], sourceId: string, label:
 export async function settleWalkthrough(input: WalkthroughUpdate): Promise<void> {
   await updateWalkthrough(input);
   if (dataMode() === "sample") closeSampleItem("walkthroughBooking", input.bookingId,
-    input.action === "confirm" ? "Confirmed on WhatsApp" : "Cancelled");
+    input.action === "confirm" ? "Confirmed on WhatsApp" : "Canceled");
 }
 
 /** Asks Intake to build a new listing from what a person typed. A retry with the same request id changes nothing. */

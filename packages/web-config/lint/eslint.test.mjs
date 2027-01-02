@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import test from "node:test";
 import {ESLint} from "eslint";
-import preset, {correctness} from "./eslint.mjs";
+import preset, {correctness, oneWayToWriteDates} from "./eslint.mjs";
 import {suppressionFiles} from "../../../tool/web/check_react_ui.mjs";
 
 const cwd = path.resolve(import.meta.dirname, "../../..");
@@ -23,6 +23,19 @@ test("production JSX and createElement controls fail, library composition passes
     assert.deepEqual(rules(await lint(`import React, {createElement} from 'react'; export const View = () => ${code};`)), ["react/forbid-elements"]);
   }
   assert.deepEqual(rules(await lint("const text = '<button className=\"fake\" />'; // <input />\nexport {text};")), []);
+});
+
+test("dates a screen writes itself fail, numbers and the shared writer pass", async () => {
+  const website = new ESLint({cwd, overrideConfigFile: true, overrideConfig: [...preset, oneWayToWriteDates, untyped]});
+  const found = async (code) => rules(await website.lintText(code, {filePath: "src/probe.ts"}));
+  for (const code of ["new Intl.DateTimeFormat('en-IN').format(at)", "Intl.DateTimeFormat('en-IN').format(at)",
+    "new Intl.RelativeTimeFormat('en').format(1, 'day')", "at.toLocaleDateString('en-IN')", "at.toLocaleTimeString()",
+    "new Date(at).toLocaleString()", "at.toLocaleString('en-IN', {weekday: 'short'})"]) {
+    assert.deepEqual(await found(`export const text = (at) => ${code};`), ["no-restricted-syntax"], code);
+  }
+  for (const code of ["at.toLocaleString('en-IN')", "at.toLocaleString('en-IN', {maximumFractionDigits: 2})", "weekdayDayMonth(at, zone)"]) {
+    assert.deepEqual(await found(`export const text = (at) => ${code};`), [], code);
+  }
 });
 
 test("hooks that run only sometimes or keep old values fail", async () => {

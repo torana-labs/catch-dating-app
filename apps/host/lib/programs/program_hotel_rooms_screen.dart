@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -398,7 +399,7 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
             status: _status,
           );
       if (!mounted) return;
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
       widget.onChanged();
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
@@ -426,7 +427,7 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
             markHotelArrived: !roomReady,
           );
       if (!mounted) return;
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
       widget.onChanged();
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);

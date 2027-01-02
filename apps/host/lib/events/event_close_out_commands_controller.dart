@@ -31,7 +31,7 @@ class HostEventCloseOutCommands extends _$HostEventCloseOutCommands {
     required bool openStayInTouchPicks,
     required bool noShowNote,
   }) async {
-    requireSignedInUid(ref, action: 'close out the night');
+    requireSignedInUid(ref, action: 'close out the event');
     await ref
         .read(eventCloseOutRepositoryProvider)
         .set(

@@ -160,10 +160,10 @@ class _ForceUpdatePassThrough extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(CatchSpacing.s6),
-            child: Text(
+            child: CatchText(
               'App content',
-              style: CatchTextStyles.titleL(context, color: t.ink),
-              textAlign: TextAlign.center,
+              variant: CatchTextVariant.titleBar,
+              align: TextAlign.center,
             ),
           ),
         ),

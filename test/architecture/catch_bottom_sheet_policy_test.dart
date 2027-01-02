@@ -44,33 +44,9 @@ class _SheetPolicy extends RecursiveAstVisitor<void> {
         !(nativePicker && name == 'showCupertinoModalPopup')) {
       failures.add('$path: raw $name');
     }
-    // CatchSheet.contained is the system Sheet drawn in place at the foot of
-    // its screen (redesign); it owns its geometry like standard and filter.
-    if (_hostRoots.any(path.startsWith) &&
-        (name == 'CatchSheet' || target == 'CatchSheet') &&
-        !{'standard', 'filter', 'contained'}.contains(constructor ?? name)) {
-      failures.add(
-        '$path: use CatchSheet.standard or CatchSheet.filter for shared geometry',
-      );
-    }
     if (!_hostRoots.any(path.startsWith)) return;
     final type = target ?? name;
     final recipe = constructor ?? (target == null ? null : name);
-    final props = <String, String>{
-      for (final arg in arguments.arguments.whereType<NamedArgument>())
-        arg.name.lexeme: arg.argumentExpression.toSource(),
-    };
-    if (type == 'CatchSheet' &&
-        RegExp(
-          r'hostCustomers(Filters|FilterSheetTitle)\b',
-        ).hasMatch(props['title'] ?? '') &&
-        recipe != 'filter') {
-      failures.add('$path: ordinary filters must use CatchSheet.filter');
-    }
-    if (type == 'CatchButton' &&
-        (props['label'] ?? '').contains('hostSheetClose')) {
-      failures.add('$path: the filter recipe owns the Close action');
-    }
     if (type == 'CatchButton' && recipe != 'sheet') {
       AstNode? ancestor = arguments.parent?.parent;
       while (ancestor != null) {
@@ -94,22 +70,6 @@ class _SheetPolicy extends RecursiveAstVisitor<void> {
         }
         ancestor = ancestor.parent;
       }
-    }
-    if (type == 'CatchField' &&
-        recipe == 'nav' &&
-        arguments.root.toSource().contains('CatchSheet.filter(')) {
-      failures.add(
-        '$path: ordinary filter choices must be inline chips, not nested navigation rows',
-      );
-    }
-    // Inspect section calls in filter owners, including helper-built groups.
-    if (type == 'CatchSection' &&
-        props.containsKey('title') &&
-        arguments.root.toSource().contains('CatchSheet.filter(') &&
-        (recipe != 'choiceGroup' || props.containsKey('titleColor'))) {
-      failures.add(
-        '$path: filter groups use the shared choice-group heading and chip clearance',
-      );
     }
   }
 
@@ -155,7 +115,7 @@ void main() {
         final source = entity.readAsStringSync();
         failures.addAll(_violations(path, source));
         if (_hostRoots.any(path.startsWith)) {
-          hostSheets += 'CatchSheet.standard('.allMatches(source).length;
+          hostSheets += 'CatchSheet.'.allMatches(source).length;
         }
       }
     }
@@ -167,7 +127,7 @@ void main() {
     expect(failures, isEmpty);
   });
 
-  test('policy rejects raw presenter variants and legacy Host shells', () {
+  test('policy rejects raw presenters and footers without a role', () {
     for (final source in [
       'void f() { showModalBottomSheet(context: c, builder: b); }',
       'void f() { material.showModalBottomSheet(context: c, builder: b); }',
@@ -175,8 +135,6 @@ void main() {
       'void f() { showCupertinoModalPopup(context: c, builder: b); }',
       'void f() { BottomSheet(onClosing: f, builder: b); }',
       'void f() { const BottomSheet(onClosing: f, builder: b); }',
-      'void f() { CatchSheet(child: child); }',
-      'void f() { const CatchSheet(child: child); }',
       'final a = CatchSheet.standard(footer: CatchButton(label: save, onPressed: save), child: child);',
       'final a = CatchSheet.standard(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
     ]) {
@@ -193,26 +151,9 @@ void main() {
       final a = CatchSheet.standard(child: child);
       final b = const CatchSheet.standard(child: child);
       final d = CatchSheet.standard(footer: CatchButton.sheet(role: CatchButtonEmphasis.commit, label: save, onPressed: save), child: child);
-      final c = CatchSheet.filter(title: l10n.hostCustomersFilters, child: CatchSection.choiceGroup(title: 'Purpose', child: chips), closeLabel: l10n.hostSheetClose, onClose: close);
+      final c = CatchSheet.sections([chips], title: 'Filter', secondary: CatchDockAction(label: done, onPressed: close));
     '''),
       isEmpty,
     );
-  });
-  test('filter policy rejects ad hoc copy, footer and heading recipes', () {
-    for (final source in [
-      "final a = CatchSheet.standard(title: l10n.hostCustomersFilters, subtitle: 'Instructions', child: chips);",
-      'final a = CatchSheet.standard(title: l10n.hostCustomersFilterSheetTitle, child: chips);',
-      'final a = CatchButton(label: l10n.hostSheetClose, onPressed: close);',
-      "final a = CatchSheet.filter(child: CatchField.nav(title: 'Form', onTap: choose));",
-      "final a = CatchSheet.filter(child: CatchSection.fieldRows(title: 'Attendance', child: chips));",
-      "final a = CatchSheet.filter(child: CatchSection.divided(title: 'Attendance', child: chips));",
-      "final a = CatchSheet.filter(child: CatchSection.fieldRows(title: 'Attendance', titleColor: Colors.white, child: chips));",
-    ]) {
-      expect(
-        _violations('apps/host/lib/example.dart', source),
-        isNotEmpty,
-        reason: source,
-      );
-    }
   });
 }

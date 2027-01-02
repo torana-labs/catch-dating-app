@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
+import 'package:catch_platform/profile_completion_reason.dart';
 
 enum OnboardingEntryMode {
   standard,
@@ -37,6 +38,7 @@ class OnboardingFlowState {
     required OnboardingData data,
     required bool profileCompletionOnly,
     List<String>? eventRequirements,
+    ProfileCompletionReason? completionReason,
   }) {
     final entryMode = OnboardingEntryMode.fromFlags(
       profileCompletionOnly: profileCompletionOnly,
@@ -60,6 +62,7 @@ class OnboardingFlowState {
               l10n: l10n,
               entryMode: entryMode,
               eventRequirements: eventRequirements,
+              completionReason: completionReason,
               canGoBack: previousStep != null && !data.operationPending,
             )
           : null,
@@ -83,7 +86,6 @@ extension OnboardingEntryModeX on OnboardingEntryMode {
 
 class OnboardingTopBarState {
   const OnboardingTopBarState({
-    required this.step,
     required this.title,
     required this.subtitle,
     required this.stepNumber,
@@ -91,7 +93,6 @@ class OnboardingTopBarState {
     required this.canGoBack,
   });
 
-  final OnboardingStep step;
   final String title;
   final String? subtitle;
   final int stepNumber;
@@ -104,6 +105,7 @@ class OnboardingTopBarState {
     required OnboardingEntryMode entryMode,
     required bool canGoBack,
     List<String>? eventRequirements,
+    ProfileCompletionReason? completionReason,
   }) {
     final profileCompletionOnly = entryMode.profileCompletionOnly;
     // Setup counts its four steps. A booking counts the questions its event
@@ -129,10 +131,10 @@ class OnboardingTopBarState {
     final copy = step.headerCopy(
       l10n: l10n,
       profileCompletionOnly: profileCompletionOnly,
+      completionReason: completionReason,
     );
 
     return OnboardingTopBarState(
-      step: step,
       title: copy.title,
       subtitle: copy.subtitle,
       stepNumber: progressTotal == 1 ? 1 : progressIndex + 1,

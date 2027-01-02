@@ -5,6 +5,7 @@
   "captureIds": [
     "host_event_share_public",
     "host_event_share_invite_only",
+    "host_event_share_copy_failed",
     "host_event_share_invite_only_empty",
     "host_event_share_loading",
     "host_event_share_links",

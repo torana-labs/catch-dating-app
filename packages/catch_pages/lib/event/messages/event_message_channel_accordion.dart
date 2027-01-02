@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,16 +43,3 @@ String eventMessagePermissionLabel(
   EventMessagePermission.disabled => context.l10n.eventMessagesDisabled,
   EventMessagePermission.expired => context.l10n.eventMessagesExpired,
 };
-
-void runEventMessageAction(
-  BuildContext context,
-  Future<Object?> Function() action,
-) {
-  unawaited(() async {
-    try {
-      await action();
-    } on Object catch (error) {
-      if (context.mounted) showCatchNoticeError(context, error);
-    }
-  }());
-}

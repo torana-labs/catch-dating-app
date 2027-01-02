@@ -11,7 +11,8 @@ enum CatchControlSurfaceTone { surface, raised }
 enum CatchControlSurfaceStatus { resting, focused, error }
 
 abstract final class CatchControlMetrics {
-  static const double floatingMinHeight = CatchSpacing.s11;
+  /// A field over a map stands beside the top bar's back circle.
+  static const double floatingMinHeight = CatchTopBarTokens.controlExtent;
   static const double compactMinHeight = CatchLayout.controlCompactMinHeight;
   static const double mdMinHeight = CatchLayout.controlMdMinHeight;
   static const double floatingIconExtent = CatchSpacing.s10;

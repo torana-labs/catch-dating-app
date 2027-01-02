@@ -16,9 +16,9 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,12 +125,7 @@ class _HostEventDefaultsScreenState
               OrganizerTabRequest(organizer: organizer, uid: uid),
             ),
           );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostEventCommands.defaultsMutation],
-      errorContext: AppErrorContext.organizer,
-    );
+    final save = ref.watch(HostEventCommands.defaultsMutation);
     final canPrice = member?.has(OrganizerPermission.money) ?? true;
     return CatchRoot(
       child: CatchScreen(
@@ -150,7 +145,8 @@ class _HostEventDefaultsScreenState
                 state: read.isLoading
                     ? const HostEventDefaultsState.loading()
                     : defaults,
-                saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
+                saving: save.isPending,
+                saveError: failedMutationError(save),
                 venues: catchAsyncStateFromAsyncValue(
                   ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
                 ).value,

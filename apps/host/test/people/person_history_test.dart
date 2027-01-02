@@ -272,7 +272,7 @@ void main() {
       history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
       onRetryHistory: () => retries++,
     );
-    expect(find.text('Nights with you'), findsOneWidget);
+    expect(find.text('Events with you'), findsOneWidget);
     // The directory row still has the plain answer.
     expect(_in('whatsapp-any', 'Agreed'), findsOneWidget);
     expect(find.byType(HostPersonOriginsSection), findsNothing);
@@ -290,7 +290,7 @@ void main() {
         messages: [personReply('old', 'Hi', last)],
       ),
     );
-    expect(_in('message-old', 'Sep 14, ${last.year}'), findsOneWidget);
+    expect(_in('message-old', '14 Sep ${last.year}'), findsOneWidget);
   });
 
   testWidgets('older notes open under the latest, each with its own edit', (

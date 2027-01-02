@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:catch_host_app/people/add_person_body.dart';
 import 'package:catch_host_app/people/add_person_state.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Add person, opened from People: the host adds someone by name with a
@@ -58,12 +58,7 @@ class _HostAddPersonScreenState extends ConsumerState<HostAddPersonScreen> {
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: l10n.hostCustomersAddTitle,
-            back: CatchTopBarBack(
-              label: l10n.hostPeopleBackToPeople,
-              onPressed: _saving
-                  ? null
-                  : () => Navigator.of(context).maybePop(),
-            ),
+            back: CatchTopBarBack(label: l10n.hostPeopleBackToPeople),
           ),
           body: HostAddPersonBody(
             formKey: _formKey,
@@ -120,7 +115,7 @@ class _HostAddPersonScreenState extends ConsumerState<HostAddPersonScreen> {
             email: draft.email,
             initialNote: draft.note,
           );
-      if (mounted) context.pop(customer);
+      if (mounted) hostWorkspaceDone(context, customer);
     } on Object catch (error) {
       if (mounted) {
         showCatchNoticeError(

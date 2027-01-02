@@ -1,5 +1,6 @@
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +22,7 @@ void main() {
         await controller.blockUser(targetUserId: 'target-1');
         await controller.reportUser(
           targetUserId: 'target-2',
-          reasonCode: 'spam',
+          reason: PersonReportReason.spam,
         );
 
         expect(repository.blockedTargetUserId, 'target-1');

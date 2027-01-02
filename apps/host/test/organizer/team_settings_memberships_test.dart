@@ -145,12 +145,13 @@ void main() {
   group('Memberships', () {
     HostMembershipProgramView program({
       bool enabled = false,
+      int members = 12,
       HostMembershipUnavailableReason? unavailableReason,
     }) => HostMembershipProgramView(
       enabled: enabled,
       testMode: false,
       billingPause: HostMembershipBillingPauseState.active,
-      memberCount: enabled ? 12 : 0,
+      memberCount: enabled ? members : 0,
       routeAccountReady: true,
       feeConfigured: true,
       exists: enabled,
@@ -183,13 +184,29 @@ void main() {
       );
 
       expect(find.text('Off'), findsOneWidget);
-      expect(find.text('No plans yet.'), findsOneWidget);
+      expect(find.text('Make your first plan'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('host-memberships-enable')));
       await tester.tap(find.text('New plan'));
       expect(actions, [
         OrganizerMembershipsAction.enable,
         OrganizerMembershipsAction.newPlan,
       ]);
+    });
+
+    testWidgets('a live programme with no plan asks for the first one, with '
+        'nobody to count and nothing to pause', (tester) async {
+      final (actions, _) = await pump(
+        tester,
+        OrganizerMembershipsState(program: program(enabled: true, members: 0)),
+      );
+      expect(find.text('Make your first plan'), findsOneWidget);
+      expect(find.text('Members'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('host-memberships-billing-pause')),
+        findsNothing,
+      );
+      await tester.tap(find.text('New plan'));
+      expect(actions, [OrganizerMembershipsAction.newPlan]);
     });
 
     testWidgets('without a payment account, it says to connect one', (

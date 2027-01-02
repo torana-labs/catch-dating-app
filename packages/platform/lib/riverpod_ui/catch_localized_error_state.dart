@@ -9,6 +9,7 @@ class CatchLocalizedErrorState extends StatelessWidget {
     this.error, {
     super.key,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
     this.retryLabel,
     this.icon,
@@ -18,6 +19,10 @@ class CatchLocalizedErrorState extends StatelessWidget {
 
   final Object error;
   final AppErrorContext errorContext;
+
+  /// Names what didn't load, such as "Your plans didn’t load"; the words for
+  /// [error] stay under it. Null takes the title of the [errorContext].
+  final String? title;
   final VoidCallback? onRetry;
   final String? retryLabel;
   final IconData? icon;
@@ -32,8 +37,9 @@ class CatchLocalizedErrorState extends StatelessWidget {
       context: errorContext,
     );
     return CatchErrorState(
-      title: descriptor.title,
-      message: descriptor.message,
+      title: title ?? descriptor.title,
+      // Under the caller's own title the whole sentence says something new.
+      message: title == null ? descriptor.detail : descriptor.message,
       icon: icon ?? descriptor.icon,
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.

@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_search_field.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +23,8 @@ class CatchSearchSheet<T> extends StatefulWidget {
   const CatchSearchSheet({
     super.key,
     required this.title,
-    required this.searchHint,
-    required this.noMatches,
+    this.searchHint,
+    this.noMatches,
     required this.items,
     required this.value,
     this.pinned = const [],
@@ -31,11 +32,12 @@ class CatchSearchSheet<T> extends StatefulWidget {
 
   final String title;
 
-  /// The search line's hint, such as "Search countries".
-  final String searchHint;
+  /// The search line's hint, such as "Search countries"; null says "Search".
+  final String? searchHint;
 
-  /// Said when nothing matches, such as "No country matches".
-  final String noMatches;
+  /// Said when nothing matches, such as "No country matches"; null says "No
+  /// matches".
+  final String? noMatches;
   final List<CatchSelectionMenuItem<T>> items;
 
   /// The chosen one, which carries the check.
@@ -136,7 +138,9 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
                       )
                     : CatchSection(
                         key: const ValueKey('catch-search-sheet-matches'),
-                        empty: widget.noMatches,
+                        empty:
+                            widget.noMatches ??
+                            CatchCopyScope.of(context).noMatches,
                         children: _rows(
                           [
                             ...pinned,
@@ -156,8 +160,8 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
 Future<T?> showCatchSearchSheet<T>({
   required BuildContext context,
   required String title,
-  required String searchHint,
-  required String noMatches,
+  String? searchHint,
+  String? noMatches,
   required List<CatchSelectionMenuItem<T>> items,
   required T? value,
   List<T> pinned = const [],

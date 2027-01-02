@@ -1,3 +1,4 @@
+import {monthDayTime, monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
@@ -52,13 +53,13 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void report.refetch()} />} /> : null}
         {value ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.
-        {" "}As of {new Date(value.asOf).toLocaleString()}.</CatchText>
+        {" "}As of {monthDayTime(value.asOf, readerTimeZone)}.</CatchText>
           <CatchText as="p" tone="secondary" variant="body-small">{value.overdueOpportunities} opportunities overdue · {value.opportunitiesMissingNextStep} missing a next step/date · {value.overdueObligations} overdue service, reply or review tasks.</CatchText>
                 <CatchTable columns={columns} label="Company pipeline stages" rowKey="key" density="compact"
             rows={value.stages.map((row) => ({key: row.stage, stage: stageLabel(row.stage), opportunities: String(row.opportunities),
               hosts: String(row.distinctHosts), entered: String(row.distinctHostsEntered)}))} />
           <CatchText as="p" tone="secondary" variant="body-small">A host can have several opportunities and appear in several stages.
-        Stage entries since {new Date(value.since).toLocaleDateString()} describe recorded movement, including reopens; these are
+        Stage entries since {monthDayYear(value.since, readerTimeZone)} describe recorded movement, including reopens; these are
         not conversion rates. Revenue is verified separately, under each deal's payment.</CatchText>
           {value.lifecycle ? <CatchTable columns={lifecycleColumns} label={`Hosts on ${brand.name}`} rowKey="key" density="compact"
             rows={value.lifecycle.map((row) => ({key: row.stage, stage: lifecycleLabels[row.stage], hosts: String(row.hosts)}))} /> : null}
@@ -85,7 +86,7 @@ const row = (key: string, label: string, sends: number, replied: number): RateRo
 
 /** Reply rates by channel, recipient and copy feature, for the funnel's window. */
 function SalesOutreachReplies({outreach, since}: {outreach: SalesOutreachReport; since: string}) {
-  const sinceLabel = new Date(since).toLocaleDateString();
+  const sinceLabel = monthDayYear(since, readerTimeZone);
   if (outreach.sends === 0) {
     return <CatchText as="p" tone="secondary" variant="body-small">No confirmed sends since {sinceLabel}.</CatchText>;
   }

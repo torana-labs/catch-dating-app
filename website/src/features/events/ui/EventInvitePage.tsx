@@ -1,3 +1,4 @@
+import {readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {CatchButton, CatchIndexRow, CatchSection, CatchSkeleton, CatchStack} from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {useEffect, useState} from "react";
@@ -27,8 +28,7 @@ export function inviteDestination(landing: EventInviteLanding, inviteToken: stri
 /** A shared site link's token, which `/go/` opens and counts. Invitations' own tokens are longer. */
 const siteLinkToken = /^[A-Za-z0-9]{12}$/u;
 
-const when = (millis: number) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short",
-  hour: "numeric", minute: "2-digit"}).format(millis);
+const when = (millis: number) => weekdayDayMonthTime(millis, readerTimeZone);
 
 /**
  * An event booked on another site: what it is, that the booking is finished

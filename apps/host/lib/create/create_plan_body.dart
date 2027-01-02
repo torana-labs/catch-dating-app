@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/parts/event_plan_step_row.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Step four: what publishing still needs, if anything, then the plan, which
-/// is optional: what it does, Start from the format's
-/// template or blank, the steps with their times, and Add a step. An edit
+/// is optional: what it does, a ready plan
+/// for the format while it is empty, the steps with their times, Add a step,
+/// and Clear the plan. An edit
 /// adds the route plan of a moving event in [trailing].
 class CreatePlanBody extends StatelessWidget {
   const CreatePlanBody({
@@ -49,7 +53,6 @@ class CreatePlanBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final format = state.format ?? CreateFormat.other;
     final steps = state.plan;
     final start = createMinutes(state.draft.eventLocalStartTime);
     final frozen = state.edit != null && !state.canChange;
@@ -70,35 +73,14 @@ class CreatePlanBody extends StatelessWidget {
           context.l10n.hostCreatePlanIntro,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          align: CatchStackAlign.center,
-          wrap: true,
-          children: [
-            CatchText(
-              context.l10n.hostCreateStartFrom,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchChip.choice(
-              key: const ValueKey<String>('create-plan-template'),
-              label: context.l10n.hostCreateTemplate(format: format.name),
-              selected: steps.isNotEmpty,
-              mode: CatchChipMode.single,
-              size: CatchChipSize.sm,
-              onPressed: frozen ? null : onTemplate,
-            ),
-            CatchChip.choice(
-              key: const ValueKey<String>('create-plan-blank'),
-              label: context.l10n.hostCreateBlank,
-              selected: steps.isEmpty,
-              mode: CatchChipMode.single,
-              size: CatchChipSize.sm,
-              onPressed: frozen ? null : onBlank,
-            ),
-          ],
-        ),
+        if (steps.isEmpty && !frozen)
+          CatchButton(
+            key: const ValueKey<String>('create-plan-template'),
+            label: context.l10n.hostCreatePlanUseReady,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onTemplate,
+          ),
         if (steps.isNotEmpty)
           CatchSection(
             children: [
@@ -130,6 +112,16 @@ class CreatePlanBody extends StatelessWidget {
           // A plan holds at most the event document's number of steps.
           onTap: frozen || steps.length >= _maxSteps ? null : onAdd,
         ),
+        if (steps.isNotEmpty && !frozen)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchButton(
+              key: const ValueKey<String>('create-plan-clear'),
+              label: context.l10n.hostCreatePlanClear,
+              variant: CatchButtonVariant.quiet,
+              onPressed: () => unawaited(_clear(context)),
+            ),
+          ),
         if (onPlanVisible != null)
           CatchIndexRow(
             title: context.l10n.hostCreatePlanVisible,
@@ -148,6 +140,20 @@ class CreatePlanBody extends StatelessWidget {
         ...trailing,
       ],
     );
+  }
+
+  /// Takes every step out, once the host says so: they can't be brought back.
+  Future<void> _clear(BuildContext context) async {
+    final l10n = context.l10n;
+    final clears = await showCatchConfirmDialog(
+      context: context,
+      title: l10n.hostCreatePlanClearTitle,
+      message: l10n.hostCreatePlanClearBody,
+      confirmLabel: l10n.hostCreatePlanClear,
+      danger: true,
+      copy: catchDialogCopy(l10n),
+    );
+    if (clears ?? false) onBlank();
   }
 }
 

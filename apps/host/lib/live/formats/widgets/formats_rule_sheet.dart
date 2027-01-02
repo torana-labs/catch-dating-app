@@ -217,7 +217,6 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
                   ),
           CatchSection(
             title: l10n.hostFormatsRuleHow,
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final mode in [
                 'preferSimilar',
@@ -225,11 +224,10 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
                 'balanceAcrossGroups',
                 if (_choice?.question.kind != 'number') 'coverAcrossGroups',
               ])
-                CatchChoiceTile(
+                CatchChoiceRow(
                   key: ValueKey<String>('formats-rule-mode-$mode'),
-                  variant: CatchChoiceTileVariant.row,
                   title: formatsRuleModeLabel(context, mode),
-                  subtitle: switch (mode) {
+                  support: switch (mode) {
                     'preferDifferent' => l10n.hostFormatsRuleDifferentNote,
                     'balanceAcrossGroups' => l10n.hostFormatsRuleSpreadNote,
                     'coverAcrossGroups' => l10n.hostFormatsRuleCoverNote,

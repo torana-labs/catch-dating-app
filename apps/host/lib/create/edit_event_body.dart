@@ -32,7 +32,7 @@ class EditEventBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g32,
+    gap: CatchStackGap.section,
     children: [
       EditEventScopeNotice(state: state),
       for (final step in const [

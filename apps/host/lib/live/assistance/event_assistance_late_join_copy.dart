@@ -4,8 +4,7 @@ import 'package:catch_live/domain/event_assistance_late_join_draft.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
 import 'package:catch_live/domain/event_assistance_observation.dart';
-import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 
 String lateJoinModeLabel(AppLocalizations l10n, LateJoinDraftMode mode) =>
     switch (mode) {
@@ -111,6 +110,5 @@ String lateJoinDestinationLabel(
       : labels.join(' · ');
 }
 
-String lateJoinTimeLabel(BuildContext context, int at) => DateFormat.yMMMd(
-  Localizations.localeOf(context).toLanguageTag(),
-).add_jm().format(DateTime.fromMillisecondsSinceEpoch(at));
+String lateJoinTimeLabel(int at) =>
+    AppTimeFormatters.dateTime(DateTime.fromMillisecondsSinceEpoch(at));

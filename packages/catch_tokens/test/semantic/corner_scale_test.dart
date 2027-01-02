@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 const _ownCorners = {
   // The bite a ticket's tear line takes out of its edge, not a box's corner.
   'ticketNotchRadius',
-  // Half the bar's height: a pill whatever the height is.
-  'floatingRadius',
+  // Half a top bar control's height: a pill whatever the height is.
+  'controlRadius',
   // The photo card of a person, until it is a tile (#3484).
   'personPolaroidRadius',
   'personPolaroidMediaRadius',

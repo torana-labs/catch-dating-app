@@ -1,3 +1,5 @@
+import 'package:catch_ui/src/components/catch_notice.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -16,6 +18,7 @@ class CatchMessagePreview extends StatelessWidget {
     required this.title,
     required this.text,
     this.note,
+    this.error,
     this.actions = const [],
   });
 
@@ -23,12 +26,16 @@ class CatchMessagePreview extends StatelessWidget {
   final String text;
   final String? note;
 
+  /// Why the last try to send it failed, and what to do, above the buttons.
+  final String? error;
+
   /// Up to two buttons, side by side while they fit.
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final note = this.note;
+    final error = this.error;
     return CatchSurface(
       child: CatchStack(
         gap: CatchStackGap.g12,
@@ -46,6 +53,8 @@ class CatchMessagePreview extends StatelessWidget {
             ],
           ),
           CatchSurface(child: CatchText(text)),
+          if (error != null)
+            CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
           if (actions.isNotEmpty)
             CatchStack(
               direction: CatchStackDirection.row,

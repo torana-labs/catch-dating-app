@@ -8,8 +8,6 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_operation_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,19 +44,6 @@ class _HostRehearsalPracticeScoresSectionState
     final operation = ref.watch(
       eventRehearsalRuntimeOperationControllerProvider(widget.sessionId),
     );
-    ref.listen(
-      eventRehearsalRuntimeOperationControllerProvider(widget.sessionId),
-      (previous, next) {
-        final error = next.error;
-        if (error != null && !identical(error, previous?.error)) {
-          showCatchNoticeError(
-            context,
-            error,
-            errorContext: AppErrorContext.event,
-          );
-        }
-      },
-    );
     final actions = HostRehearsalPracticeActions(
       context: context,
       ref: ref,
@@ -83,6 +68,12 @@ class _HostRehearsalPracticeScoresSectionState
           operation.kind == RehearsalRuntimeOperationKind.outcomes,
       revealing:
           submitting && operation.kind == RehearsalRuntimeOperationKind.reveal,
+      saveError: operation.kind == RehearsalRuntimeOperationKind.outcomes
+          ? operation.error
+          : null,
+      revealError: operation.kind == RehearsalRuntimeOperationKind.reveal
+          ? operation.error
+          : null,
     );
   }
 

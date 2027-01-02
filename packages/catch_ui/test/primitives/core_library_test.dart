@@ -367,9 +367,9 @@ void main() {
                   child: SizedBox(key: ValueKey('md-child'), height: 10),
                 ),
                 const CatchSurface(
-                  key: ValueKey('lg'),
+                  key: ValueKey('spotlight'),
                   block: CatchSurfaceBlock.spotlight,
-                  child: SizedBox(key: ValueKey('lg-child'), height: 10),
+                  child: SizedBox(key: ValueKey('spotlight-child'), height: 10),
                 ),
                 const SizedBox(
                   width: 200,
@@ -393,7 +393,7 @@ void main() {
             tester.getTopLeft(find.byKey(ValueKey('$key-child'))).dy -
             tester.getTopLeft(find.byKey(ValueKey(key))).dy;
         expect(inset('md'), CatchSurfacePadding.md.extent);
-        expect(inset('lg'), CatchSurfacePadding.lg.extent);
+        expect(inset('spotlight'), CatchSurfacePadding.md.extent);
         expect(
           tester.getSize(find.byKey(const ValueKey('aspect'))),
           const Size(200, 100),

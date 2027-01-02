@@ -54,7 +54,7 @@ Widget catchDockCatalogStates(BuildContext context) {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('₹799', style: CatchTextStyles.titleL(context)),
+              CatchText('₹799', variant: CatchTextVariant.titleBar),
               Text('incl. coffee', style: CatchTextStyles.supporting(context)),
             ],
           ),
@@ -145,9 +145,9 @@ Widget catchShareCardSheetCatalogStates(BuildContext context) {
                     variant: CatchTextVariant.labelKicker,
                   ),
                   gapH8,
-                  Text(
+                  CatchText(
                     'Bandra easy 5K',
-                    style: CatchTextStyles.titleL(context),
+                    variant: CatchTextVariant.titleBar,
                   ),
                   gapH6,
                   Text(

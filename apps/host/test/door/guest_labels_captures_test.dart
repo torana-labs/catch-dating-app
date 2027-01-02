@@ -21,8 +21,6 @@ Widget _guests() => CatchScreen(
     onLetIn: (_) {},
     onOffer: (_) {},
     onGuest: (_) {},
-    onMessageAll: () {},
-    onDownload: () {},
     onRetry: () {},
   ),
 );

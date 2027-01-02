@@ -1,0 +1,29 @@
+{
+  "id": "catch.section.header",
+  "symbol": "CatchSectionHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_section_header.dart",
+  "summary": "A title and the one thing at its end: a link that acts, a link that opens, or a fact. With no room beside the title it drops under it.",
+  "states": [
+    "title",
+    "acts",
+    "opens",
+    "fact",
+    "under-the-title"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Section",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Only CatchSection and CatchSheetHeader build it, so a link beside a section's heading and one beside a sheet's title look the same and end at the same edge."
+  }
+}

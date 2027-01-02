@@ -1,14 +1,52 @@
 /*
- * Flutter CatchNotice: a floating surface with 12px padding whose fill is the
- * surface with 8% of the tone, its border the line with 32% of the tone, and
- * a 36px icon circle with 16% of the tone around the tone-colored glyph. The
- * title is titleS and the message supporting ink2, 2px under it, 12px after
- * the lead; the action sits 8px after the copy, or under it when the notice is
- * narrow; the dismiss control is a 48px target with an 18px ink2 glyph.
+ * A message's colors, for both forms: the tone's tint behind the message or
+ * its icon, and the deep color of the icon (Flutter CatchNoticeTone.colors).
+ */
+.notice,
+.inline {
+  --catch-notice-fill: var(--catch-theme-tint-indigo);
+  --catch-notice-icon: var(--catch-theme-deep-indigo);
+}
+
+.notice[data-tone="success"],
+.inline[data-tone="success"] {
+  --catch-notice-fill: var(--catch-theme-tint-mint);
+  --catch-notice-icon: var(--catch-theme-deep-mint);
+}
+
+.notice[data-tone="warning"],
+.inline[data-tone="warning"] {
+  --catch-notice-fill: var(--catch-theme-tint-yellow);
+  --catch-notice-icon: var(--catch-theme-deep-yellow);
+}
+
+.notice[data-tone="danger"],
+.inline[data-tone="danger"] {
+  --catch-notice-fill: var(--catch-theme-tint-coral);
+  --catch-notice-icon: var(--catch-theme-deep-coral);
+}
+
+.notice[data-tone="neutral"],
+.inline[data-tone="neutral"] {
+  --catch-notice-fill: var(--catch-theme-tile);
+  --catch-notice-icon: var(--catch-theme-ink2);
+}
+
+/* Neutral differs from what it sits on, like a neutral badge. */
+.notice[data-tone="neutral"][data-on^="night"],
+.inline[data-tone="neutral"]:is([data-on="tile"], [data-on="night-tile"]) {
+  --catch-notice-fill: var(--catch-theme-nested);
+}
+
+/*
+ * Flutter CatchNotice: the floating block (white with a shadow, 24 corners,
+ * the tile at night) with 12px padding and a 36px icon circle in the tone's
+ * tint. The title is label-button and the message body-small ink2, 2px under
+ * it, 12px after the lead; the action, the button a row ends in, sits 8px
+ * after the copy, or 12px under it when the notice is narrow; the dismiss
+ * control is a 48px target with an 18px ink2 glyph.
  */
 .notice {
-  --catch-notice-tone: var(--catch-theme-accent);
-
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
@@ -16,21 +54,17 @@
   width: 100%;
   margin: 0;
   padding: var(--catch-space-s3);
-  border: var(--catch-stroke-hairline) solid color-mix(in srgb, var(--catch-theme-line), var(--catch-notice-tone) 32%);
-  border-radius: var(--catch-radius-md);
-  background: color-mix(in srgb, var(--catch-theme-surface), var(--catch-notice-tone) 8%);
-  box-shadow: var(--catch-elevation-overlay);
+  border: 0;
+  border-radius: var(--catch-radius-xl);
+  background: var(--catch-theme-ground);
+  box-shadow: var(--catch-elevation-float);
   color: var(--catch-theme-ink);
   font: inherit;
   text-align: start;
   container-type: inline-size;
 }
 
-.notice[data-tone="success"] { --catch-notice-tone: var(--catch-theme-success); }
-.notice[data-tone="warning"] { --catch-notice-tone: var(--catch-theme-warning); }
-.notice[data-tone="danger"] { --catch-notice-tone: var(--catch-theme-danger); }
-.notice[data-tone="event"] { --catch-notice-tone: var(--catch-theme-primary); }
-.notice[data-tone="neutral"] { --catch-notice-tone: var(--catch-theme-ink2); }
+.notice[data-on^="night"] { background: var(--catch-theme-tile); }
 
 button.notice { cursor: pointer; }
 
@@ -50,8 +84,8 @@ button.notice:focus-visible {
   width: 36px;
   height: 36px;
   border-radius: var(--catch-radius-pill);
-  background: color-mix(in srgb, var(--catch-theme-surface), var(--catch-notice-tone) 16%);
-  color: var(--catch-notice-tone);
+  background: var(--catch-notice-fill);
+  color: var(--catch-notice-icon);
 }
 
 .icon > svg,
@@ -111,21 +145,18 @@ button.notice:focus-visible {
     grid-row: 2;
     grid-column: 2 / -1;
     justify-self: start;
-    margin: var(--catch-space-s2) 0 0;
+    margin: var(--catch-space-s3) 0 0;
   }
 }
 
 /*
  * Flutter CatchNotice.inline: a block in the flow with no border or shadow,
- * its fill the tone's tint (the tile for neutral) at radius md, 12px by 16px
+ * its fill the tone's tint (grey or white for neutral) at radius md, 12px by 16px
  * padding. The tone's deep color draws a 20px glyph 1px down, 12px before
  * the copy; the title is titleRow and the body bodySmall in ink, 2px apart.
  * One or two actions sit 12px under the copy at its start.
  */
 .inline {
-  --catch-notice-inline-fill: var(--catch-theme-tint-indigo);
-  --catch-notice-inline-icon: var(--catch-theme-deep-indigo);
-
   display: flex;
   align-items: flex-start;
   gap: var(--catch-space-s3);
@@ -133,35 +164,15 @@ button.notice:focus-visible {
   width: 100%;
   padding: var(--catch-space-s3) var(--catch-space-s4);
   border-radius: var(--catch-radius-md);
-  background: var(--catch-notice-inline-fill);
+  background: var(--catch-notice-fill);
   color: var(--catch-theme-ink);
-}
-
-.inline[data-tone="success"] {
-  --catch-notice-inline-fill: var(--catch-theme-tint-mint);
-  --catch-notice-inline-icon: var(--catch-theme-deep-mint);
-}
-
-.inline[data-tone="warning"] {
-  --catch-notice-inline-fill: var(--catch-theme-tint-yellow);
-  --catch-notice-inline-icon: var(--catch-theme-deep-yellow);
-}
-
-.inline[data-tone="danger"] {
-  --catch-notice-inline-fill: var(--catch-theme-tint-coral);
-  --catch-notice-inline-icon: var(--catch-theme-deep-coral);
-}
-
-.inline[data-tone="neutral"] {
-  --catch-notice-inline-fill: var(--catch-theme-tile);
-  --catch-notice-inline-icon: var(--catch-theme-ink2);
 }
 
 .inlineIcon {
   display: inline-flex;
   flex: none;
   margin-top: var(--catch-stroke-hairline);
-  color: var(--catch-notice-inline-icon);
+  color: var(--catch-notice-icon);
 }
 
 .inlineIcon > svg {
@@ -180,12 +191,8 @@ button.notice:focus-visible {
 
 .inlineCopy > * { align-self: stretch; }
 
-/* The button a row ends in: 36px, label-action, 12px under the copy. */
+/* 12px under the copy. */
 .inlineActions {
-  --catch-button-sm-height: 36px;
-  --catch-button-sm-pad: var(--catch-space-micro14);
-  --catch-button-sm-size: var(--catch-typography-role-label-action-size);
-
   display: flex;
   flex-wrap: wrap;
   gap: var(--catch-space-s2);

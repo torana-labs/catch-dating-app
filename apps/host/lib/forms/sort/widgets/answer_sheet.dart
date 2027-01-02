@@ -82,89 +82,84 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
       if (widget.toSort > 0) l10n.hostAnswerToSort(count: widget.toSort),
       if (widget.maybe > 0) l10n.hostAnswerMaybe(count: widget.maybe),
     ].join(', ');
-    return CatchSheet.standard(
-      title: l10n.hostAnswerTitle,
-      pinFooter: true,
-      footer: CatchButton(
-        key: const ValueKey<String>('host-answer-send'),
-        label: l10n.hostAnswerSend(count: going.length),
-        fullWidth: true,
-        onPressed: going.isEmpty ? null : () => widget.onSend(going),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchSection(
-            title: l10n.hostAnswerGoingOut,
-            children: [
-              for (final (pile, people, title, body) in [
-                (
-                  HostApplicationPile.letIn,
-                  letIn,
-                  l10n.hostAnswerLetIn(count: letIn.length),
-                  widget.letInBody ?? l10n.hostAnswerLetInBody,
-                ),
-                (
-                  HostApplicationPile.notNow,
-                  notNow,
-                  l10n.hostAnswerNotNow(count: notNow.length),
-                  widget.notNowBody ?? l10n.hostAnswerNotNowBody,
-                ),
-              ])
-                if (people.isNotEmpty)
-                  CatchIndexRow(
-                    title: title,
-                    body: body,
-                    onTap: null,
-                    footer: CatchAvatarRow(
-                      items: [
-                        for (final person in people.values)
-                          CatchPersonAvatarItem(name: person.name),
-                      ],
-                      limit: _faces,
-                      countLabelBuilder: (count) => '+$count',
-                    ),
-                    end: CatchRowEnd.control(
-                      CatchToggleInput(
-                        key: ValueKey<String>('host-answer-${pile.name}'),
-                        value: !_held.contains(pile),
-                        semanticLabel: title,
-                        contractExemption:
-                            'Which piles this send covers; it is not saved.',
-                        onChanged: (on) => setState(
-                          () => on ? _held.remove(pile) : _held.add(pile),
-                        ),
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          title: l10n.hostAnswerGoingOut,
+          children: [
+            for (final (pile, people, title, body) in [
+              (
+                HostApplicationPile.letIn,
+                letIn,
+                l10n.hostAnswerLetIn(count: letIn.length),
+                widget.letInBody ?? l10n.hostAnswerLetInBody,
+              ),
+              (
+                HostApplicationPile.notNow,
+                notNow,
+                l10n.hostAnswerNotNow(count: notNow.length),
+                widget.notNowBody ?? l10n.hostAnswerNotNowBody,
+              ),
+            ])
+              if (people.isNotEmpty)
+                CatchIndexRow(
+                  title: title,
+                  body: body,
+                  onTap: null,
+                  footer: CatchAvatarRow(
+                    items: [
+                      for (final person in people.values)
+                        CatchPersonAvatarItem(name: person.name),
+                    ],
+                    limit: _faces,
+                    countLabelBuilder: (count) => '+$count',
+                  ),
+                  end: CatchRowEnd.control(
+                    CatchToggleInput(
+                      key: ValueKey<String>('host-answer-${pile.name}'),
+                      value: !_held.contains(pile),
+                      semanticLabel: title,
+                      contractExemption:
+                          'Which piles this send covers; it is not saved.',
+                      onChanged: (on) => setState(
+                        () => on ? _held.remove(pile) : _held.add(pile),
                       ),
                     ),
                   ),
+                ),
+          ],
+        ),
+        if (staying.isNotEmpty)
+          CatchSection(
+            title: l10n.hostAnswerStaying,
+            children: [
+              CatchIndexRow(
+                title: staying,
+                subtitle: l10n.hostAnswerStayingBody,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
             ],
           ),
-          if (staying.isNotEmpty)
-            CatchSection(
-              title: l10n.hostAnswerStaying,
-              children: [
-                CatchIndexRow(
-                  title: staying,
-                  subtitle: l10n.hostAnswerStayingBody,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              ],
-            ),
-          if (widget.tally case final tally?
-              when !_held.contains(HostApplicationPile.letIn))
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchText(
-                  l10n.hostAnswerAfter,
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-                HostBalanceSection(tally: tally),
-              ],
-            ),
-        ],
+        if (widget.tally case final tally?
+            when !_held.contains(HostApplicationPile.letIn))
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(
+                l10n.hostAnswerAfter,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              HostBalanceSection(tally: tally),
+            ],
+          ),
+      ],
+      title: l10n.hostAnswerTitle,
+      primary: CatchDockAction(
+        key: const ValueKey<String>('host-answer-send'),
+        label: l10n.hostAnswerSend(count: going.length),
+        onPressed: going.isEmpty ? null : () => widget.onSend(going),
       ),
     );
   }
@@ -197,64 +192,59 @@ class HostAnswerResultSheet extends StatelessWidget {
           when people > 0)
         l10n.hostAnswerDoneNotNow(count: people),
     ].join(' ');
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        if (answer.sending)
+          CatchMeter(
+            value: answer.outcomes.length,
+            max: answer.people.length,
+            label: l10n.hostAnswerProgress(
+              count: answer.outcomes.length,
+              total: answer.people.length,
+            ),
+            showLabel: true,
+          ),
+        if (left.isNotEmpty)
+          CatchSection(
+            title: l10n.hostAnswerLeft,
+            children: [
+              for (final MapEntry(key: person, value: outcome) in left.entries)
+                CatchIndexRow(
+                  title: person.name,
+                  body: hostAnswerOutcomeText(l10n, outcome),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
+          ),
+      ],
       title: answer.sending
           ? l10n.hostAnswerSending
           : left.isEmpty
           ? l10n.hostAnswerDone
           : l10n.hostAnswerDoneExcept(count: left.length),
       subtitle: sent.isEmpty ? null : sent,
-      pinFooter: true,
-      footer: answer.sending
+      primary: answer.sending
           ? null
-          : CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                if (onRetry != null)
-                  CatchButton(
-                    key: const ValueKey<String>('host-answer-retry'),
-                    label: l10n.hostAnswerRetry(count: answer.failed.length),
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: onRetry,
-                  ),
-                CatchButton(
-                  key: const ValueKey<String>('host-answer-done'),
-                  label: l10n.hostAnswerClose,
-                  fullWidth: true,
-                  onPressed: onDone,
-                ),
-              ],
-            ),
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          if (answer.sending)
-            CatchMeter(
-              value: answer.outcomes.length,
-              max: answer.people.length,
-              label: l10n.hostAnswerProgress(
-                count: answer.outcomes.length,
-                total: answer.people.length,
+          : switch (onRetry) {
+              final retry? => CatchDockAction(
+                key: const ValueKey<String>('host-answer-retry'),
+                label: l10n.hostAnswerRetry(count: answer.failed.length),
+                onPressed: retry,
               ),
-              showLabel: true,
+              null => CatchDockAction(
+                key: const ValueKey<String>('host-answer-done'),
+                label: l10n.hostAnswerClose,
+                onPressed: onDone,
+              ),
+            },
+      secondary: answer.sending || onRetry == null
+          ? null
+          : CatchDockAction(
+              key: const ValueKey<String>('host-answer-done'),
+              label: l10n.hostAnswerClose,
+              onPressed: onDone,
             ),
-          if (left.isNotEmpty)
-            CatchSection(
-              title: l10n.hostAnswerLeft,
-              children: [
-                for (final MapEntry(key: person, value: outcome)
-                    in left.entries)
-                  CatchIndexRow(
-                    title: person.name,
-                    body: hostAnswerOutcomeText(l10n, outcome),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

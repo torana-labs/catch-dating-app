@@ -61,7 +61,7 @@ describe("useEventDirectoryController", () => {
 describe("event record labels", () => {
   it("names the source, state and bookings", () => {
     expect(eventSourceLabel({source: "imported", platform: "luma"}))
-      .toEqual({label: "Luma", tone: "neutral"});
+      .toEqual({label: "Luma"});
     expect(eventSourceLabel({source: "catch", platform: null}).label)
       .toBe(brand.name);
     expect(eventOriginLabel({source: "imported", platform: "district"}))

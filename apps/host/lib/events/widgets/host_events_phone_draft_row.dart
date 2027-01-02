@@ -27,12 +27,11 @@ class HostEventsPhoneDraftRow extends StatelessWidget {
       title: name.isEmpty ? l10n.hostEventsDraftUntitled : name,
       onTap: onTap,
       date: day == null
-          ? null
+          ? CatchIndexRowDate.none(CatchIcons.edit)
           : CatchIndexRowDate(
               day: EventFormatters.shortWeekday(day),
               date: '${day.day}',
             ),
-      icon: day == null ? CatchIcons.edit : null,
       meta: start == null
           ? l10n.hostEventsDraftOnPhone
           : l10n.hostEventsDraftOnPhoneAt(time: EventFormatters.time(start)),

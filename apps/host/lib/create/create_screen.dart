@@ -31,6 +31,7 @@ import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -49,7 +50,6 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Creating an event: four steps and the share screen on a phone, one
@@ -368,7 +368,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onPrint: () => unawaited(_shareLink(state)),
       onShareStory: () => unawaited(_shareLink(state)),
       onShareWhatsApp: () => unawaited(_shareLink(state)),
-      onDone: () => context.goNamed(Routes.hostTodayScreen.name),
+      onDone: () => hostSwitchTo(context, Routes.hostTodayScreen),
     );
   }
 
@@ -463,10 +463,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   void _close() {
     if (_leaving) return;
     setState(() => _leaving = true);
-    // Pop once the scope that allows it has rebuilt.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Navigator.of(context).maybePop();
-    });
+    hostWorkspaceDone(context);
   }
 
   Future<void> _pickStart(CreateFlowState state) async {
@@ -515,11 +512,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     final venue = await showCatchBottomSheet<OrganizerEventVenue>(
       context: context,
       builder: (_) => Consumer(
-        builder: (context, ref, _) {
+        builder: (sheetContext, ref, _) {
           ref.listen(provider, (_, next) {
             final venues = catchAsyncStateFromAsyncValue(next).value;
             if (venues != null && venues.isEmpty) {
-              unawaited(Navigator.of(context).maybePop());
+              unawaited(Navigator.of(sheetContext).maybePop());
             }
           });
           final removing = ref

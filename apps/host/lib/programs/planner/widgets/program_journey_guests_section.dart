@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -61,12 +60,17 @@ class _HostProgramJourneyGuestsSectionState
       note: widget.picked.isEmpty
           ? null
           : l10n.hostProgramPeople(count: widget.picked.length),
-      dividers: CatchSectionPlacement.none,
+      footer: matches.length > _shown
+          ? CatchText(
+              l10n.hostProgramHouseholdMore(count: matches.length - _shown),
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            )
+          : null,
       children: [
         if (widget.guests.length > 8)
           CatchSearchField(
             key: const ValueKey<String>('host-program-journey-search'),
-            copy: catchSearchFieldCopy(l10n),
             value: _query,
             placeholder: l10n.hostProgramHouseholdSearch,
             contractExemption:
@@ -83,23 +87,16 @@ class _HostProgramJourneyGuestsSectionState
                       ? l10n.hostProgramDepartureNobody
                       : l10n.hostProgramJourneyNobody
                 : l10n.hostProgramHouseholdNoMatch,
-            variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
         for (final guest in matches.take(_shown))
-          CatchCheckboxInput(
+          CatchPersonRow.pick(
             key: ValueKey<String>(
               'host-program-journey-guest-${guest.guestId}',
             ),
-            value: widget.picked.contains(guest.guestId),
-            label: guest.displayName,
+            name: guest.displayName,
+            selected: widget.picked.contains(guest.guestId),
             onChanged: (value) => widget.onChanged(guest.guestId, value),
-          ),
-        if (matches.length > _shown)
-          CatchText(
-            l10n.hostProgramHouseholdMore(count: matches.length - _shown),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
           ),
       ],
     );

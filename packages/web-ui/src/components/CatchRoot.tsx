@@ -79,7 +79,7 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
   const sizeClass = known ?? "compact";
   const sizeMeasured = known !== null;
   const value = useMemo<CatchContextValue>(
-    () => ({theme, register, sizeClass, sizeMeasured, ground: theme === "night" ? "night" : "ground", format, reducedMotion}),
+    () => ({theme, register, sizeClass, sizeMeasured, ground: theme === "night" ? "night" : "ground", inBox: false, format, reducedMotion}),
     [theme, register, sizeClass, sizeMeasured, format, reducedMotion],
   );
   return (

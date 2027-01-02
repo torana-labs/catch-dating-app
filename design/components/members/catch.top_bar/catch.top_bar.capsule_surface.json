@@ -2,7 +2,7 @@
   "id": "catch.top_bar.capsule_surface",
   "symbol": "CatchTopBarCapsuleSurface",
   "file": "packages/catch_ui/lib/src/components/catch_top_bar_capsule_surface.dart",
-  "summary": "One floating piece of a phone's top bar: a see-through, blurred capsule around back, the title or the actions. The title's shows as the large title settles into it. Solid with high contrast.",
+  "summary": "The one shape of a top bar's controls: a bordered, see-through, blurred capsule, 48 tall, around back, the actions or a pushed phone page's title. One icon makes it a circle. The title's shows as the large title settles into it. Solid with high contrast.",
   "states": [
     "rest",
     "scrolled"
@@ -22,6 +22,6 @@
       "catch.top_bar",
       "catch.top_bar.surface"
     ],
-    "reason": "It holds one piece of the bar and floats over the page; catch.top_bar.surface is the one strip behind a whole tab bar."
+    "reason": "It holds one piece of the bar; catch.top_bar.surface is the one strip behind a whole tab bar."
   }
 }

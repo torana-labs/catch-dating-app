@@ -7,17 +7,16 @@ import 'package:catch_host_app/programs/planner/program_planner_commands_control
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_web_link.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 final _random = Random.secure();
 
@@ -114,12 +113,7 @@ class _HostProgramIdTrackerScreenState
           filter: _filter,
           selectedGuestId: _guestId,
           busy: _busy,
-          onBack: () => context.canPop()
-              ? context.pop()
-              : context.goNamed(
-                  Routes.hostProgramWorkspaceScreen.name,
-                  pathParameters: {'programId': programId},
-                ),
+          onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;

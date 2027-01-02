@@ -29,28 +29,9 @@ class StaffDispatchBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case StaffDispatchStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffDispatchStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffDispatchErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
-            onRetry: onRetry,
-          ),
-        );
-      case StaffDispatchStatus.content:
-        break;
-    }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(l10n.hostStaffDispatchIntro, tone: CatchTextTone.secondary),
-        ?notices,
-        if (state.unplaced.isNotEmpty)
-          CatchNotice.inline(
+    final unplaced = state.unplaced.isEmpty
+        ? null
+        : CatchNotice.inline(
             key: const ValueKey<String>('staff-dispatch-unplaced'),
             tone: CatchNoticeTone.warning,
             icon: CatchIcons.warning,
@@ -68,20 +49,46 @@ class StaffDispatchBody extends StatelessWidget {
                     l10n.hostStaffDispatchReasonScope,
                 },
             }.join(' '),
+          );
+    return CatchDataBody<StaffDispatchState>(
+      data: switch (state.status) {
+        StaffDispatchStatus.loading => const CatchData.loading(),
+        StaffDispatchStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostStaffDispatchErrorTitle,
+            message: l10n.hostStaffJobsErrorBody,
+            retryLabel: l10n.hostStaffTryAgain,
+            onRetry: onRetry,
           ),
-        if (state.cars.isEmpty)
+        ),
+        StaffDispatchStatus.content when state.cars.isEmpty => CatchData.empty(
           CatchEmptyState(
             icon: CatchIcons.taxi,
             title: l10n.hostStaffDispatchEmptyTitle,
             message: l10n.hostStaffDispatchEmptyBody,
           ),
-        for (final car in state.cars)
-          StaffDispatchCarCard(
-            group: car.group,
-            parties: car.parties,
-            seats: car.seats,
-            onDispatch: busy || car.sent ? null : () => onDispatch(car.group),
-          ),
+        ),
+        StaffDispatchStatus.content => CatchData.ready(state),
+      },
+      sample: StaffDispatchState.sample,
+      header: notices == null && unplaced == null
+          ? null
+          : CatchStack(children: [?notices, ?unplaced]),
+      sectionsBuilder: (state) => [
+        CatchText(l10n.hostStaffDispatchIntro, tone: CatchTextTone.secondary),
+        CatchStack(
+          children: [
+            for (final car in state.cars)
+              StaffDispatchCarCard(
+                group: car.group,
+                parties: car.parties,
+                seats: car.seats,
+                onDispatch: busy || car.sent
+                    ? null
+                    : () => onDispatch(car.group),
+              ),
+          ],
+        ),
       ],
     );
   }

@@ -11,7 +11,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,47 +151,42 @@ class HostFormLifecycleMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchMenu<HostFormSettingsAction>.anchored(
+    return CatchActionMenu<HostFormSettingsAction>(
       key: const ValueKey<String>('host-form-settings-menu'),
+      tooltip: l10n.hostFormsActions,
+      onSelected: onSelected,
       items: [
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostFormSettingsAction.preview,
           label: l10n.hostFormPreview,
           icon: CatchIcons.show,
         ),
         if (published)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostFormSettingsAction.share,
             label: l10n.hostFormShare,
             icon: CatchIcons.share,
           ),
         if (status == HostFormLifecycleStatus.published)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostFormSettingsAction.pause,
             label: l10n.hostFormsPause,
             icon: CatchIcons.pause,
           ),
         if (status == HostFormLifecycleStatus.paused)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostFormSettingsAction.resume,
             label: l10n.hostFormsResume,
             icon: CatchIcons.play,
           ),
         if (status != HostFormLifecycleStatus.archived)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostFormSettingsAction.archive,
             label: l10n.hostFormsArchive,
             icon: CatchIcons.archive,
-            danger: true,
+            isDestructive: true,
           ),
       ],
-      onSelected: (action, _) => onSelected(action),
-      builder: (context, controller, _) => CatchIconAction(
-        tooltip: l10n.hostFormsActions,
-        size: GeneratedCatchSizeTokens.controlMd,
-        onPressed: controller.isOpen ? controller.close : controller.open,
-        child: CatchIcon(CatchIcons.more),
-      ),
     );
   }
 }

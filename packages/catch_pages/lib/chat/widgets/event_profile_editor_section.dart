@@ -97,10 +97,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
         CatchStack(
           gap: CatchStackGap.g8,
           children: [
-            CatchText(
-              l.eventProfileDisclosure,
-              variant: CatchTextVariant.bodyLead,
-            ),
+            CatchText(l.eventProfileDisclosure),
             CatchText(
               l.eventProfileReviewAgain,
               variant: CatchTextVariant.bodyMeta,
@@ -154,26 +151,27 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               ),
             ],
           ),
-          CatchSection(
-            title: l.eventProfileCore,
-            children: [
-              for (final field in current.settings.coreFields)
-                EventProfileAnswerField.share(
-                  label: l.hostFormPersonFieldName(field: field.id),
-                  answer: eventProfileValue(context, field),
-                  selected: _draft.coreFieldIds.contains(field.id),
-                  onChanged: disabled
-                      ? null
-                      : (value) => setState(() {
-                          if (value) {
-                            _draft.coreFieldIds.add(field.id);
-                          } else {
-                            _draft.coreFieldIds.remove(field.id);
-                          }
-                        }),
-                ),
-            ],
-          ),
+          if (current.settings.coreFields.isNotEmpty)
+            CatchSection(
+              title: l.eventProfileCore,
+              children: [
+                for (final field in current.settings.coreFields)
+                  EventProfileAnswerField.share(
+                    label: l.hostFormPersonFieldName(field: field.id),
+                    answer: eventProfileValue(context, field),
+                    selected: _draft.coreFieldIds.contains(field.id),
+                    onChanged: disabled
+                        ? null
+                        : (value) => setState(() {
+                            if (value) {
+                              _draft.coreFieldIds.add(field.id);
+                            } else {
+                              _draft.coreFieldIds.remove(field.id);
+                            }
+                          }),
+                  ),
+              ],
+            ),
           CatchSection(
             title: l.eventProfilePhoto,
             children: [

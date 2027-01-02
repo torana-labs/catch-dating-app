@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Text a person types: a label over a box, with help or an error under it.
@@ -22,6 +23,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.optional = false,
     this.example,
     this.mode = CatchTextFieldMode.sentence,
+    this.autofocus = false,
     this.onDone,
   }) : lines = 1;
 
@@ -39,6 +41,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.example,
     this.lines = 3,
   }) : mode = CatchTextFieldMode.sentence,
+       autofocus = false,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
 
@@ -62,6 +65,9 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
   final String? example;
   final CatchTextFieldMode mode;
   final int lines;
+
+  /// Opens the keyboard with the page, when this is its first question.
+  final bool autofocus;
 
   /// The keyboard's done key, when it does something.
   final ValueChanged<String>? onDone;
@@ -98,7 +104,13 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
           : wraps
           ? null
           : 1,
-      textInputAction: paragraph ? TextInputAction.newline : null,
+      autofocus: autofocus,
+      textInputAction: switch (mode) {
+        _ when paragraph => TextInputAction.newline,
+        CatchTextFieldMode.firstName ||
+        CatchTextFieldMode.lastName => TextInputAction.next,
+        _ => null,
+      },
       prefixText: mode == CatchTextFieldMode.handle ? '@' : null,
       keyboardType: switch (mode) {
         CatchTextFieldMode.email => TextInputType.emailAddress,
@@ -108,14 +120,30 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
       },
       textCapitalization: switch (mode) {
         CatchTextFieldMode.sentence => TextCapitalization.sentences,
-        CatchTextFieldMode.name => TextCapitalization.words,
+        CatchTextFieldMode.name ||
+        CatchTextFieldMode.firstName ||
+        CatchTextFieldMode.lastName => TextCapitalization.words,
+        CatchTextFieldMode.capitals => TextCapitalization.characters,
         _ => TextCapitalization.none,
       },
+      inputFormatters: mode == CatchTextFieldMode.capitals
+          ? [TextInputFormatter.withFunction(_capitals)]
+          : null,
       autofillHints: switch (mode) {
+        CatchTextFieldMode.firstName => const [AutofillHints.givenName],
+        CatchTextFieldMode.lastName => const [AutofillHints.familyName],
         CatchTextFieldMode.email => const [AutofillHints.email],
         CatchTextFieldMode.web => const [AutofillHints.url],
         _ => null,
       },
     );
   }
+}
+
+/// A keyboard that ignores the request for capitals, such as one on a desk,
+/// still types them.
+TextEditingValue _capitals(TextEditingValue _, TextEditingValue typed) {
+  final text = typed.text.toUpperCase();
+  // A letter with no capital of one letter would move the cursor.
+  return text.length == typed.text.length ? typed.copyWith(text: text) : typed;
 }

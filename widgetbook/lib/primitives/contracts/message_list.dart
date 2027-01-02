@@ -66,7 +66,7 @@ class _ThreadState extends State<_Thread> {
   }
 
   @override
-  Widget build(BuildContext context) => CatchScreen.fixed(
+  Widget build(BuildContext context) => CatchScreen.thread(
     topBar: const CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: 'Aarav',

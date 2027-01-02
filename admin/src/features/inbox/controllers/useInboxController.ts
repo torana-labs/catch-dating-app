@@ -273,7 +273,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect,
     /** Records that staff confirmed a walkthrough's time on WhatsApp, or cancels it. */
     settleWalkthrough: async (input: Parameters<typeof settleWalkthrough>[0], name: string) => {
       const done = await run(() => walkthrough.mutateAsync(input), input.action === "confirm" ? `${name}'s walkthrough is confirmed.` :
-        `Cancelled. ${name} isn't told, so message them on WhatsApp.`, true);
+        `Canceled. ${name} isn't told, so message them on WhatsApp.`, true);
       if (done) void queryClient.invalidateQueries({queryKey: adminQueryKeys.walkthroughs.all()});
       return done;
     },

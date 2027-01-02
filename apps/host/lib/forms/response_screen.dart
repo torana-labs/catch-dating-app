@@ -177,7 +177,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
               ? null
               : l10n.hostFormsResponseKicker(
                   form: response.formTitle,
-                  ago: hostFormAgo(response.submittedAt, DateTime.now()),
+                  ago: hostFormAgo(l10n, response.submittedAt, DateTime.now()),
                 ),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
@@ -393,7 +393,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         .inTab(queue.sortTab!);
     final target = queue.targetIndex(left, 1, hasMore: false);
     if (left.isEmpty) {
-      await Navigator.of(context).maybePop();
+      hostWorkspaceBack(context);
     } else if (target < left.length) {
       _openStep(queue, left, target);
     } else {

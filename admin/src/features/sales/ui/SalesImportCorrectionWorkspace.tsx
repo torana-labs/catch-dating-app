@@ -28,7 +28,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
   const plan = c.plan.data;
   const ready = c.canApply && c.reviewed && c.reason.trim().length > 0 && c.reason.trim().length <= reasonLimit;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Correct an import" subtitle={group.name}
+    <CatchSheet open onClose={onClose} title="Correct an import" subtitle={group.name}
       footer={<CatchButton fullWidth label="Apply correction" onPressed={ready && !isSaving ? () => {
         void c.apply().then((saved) => { if (saved) onClose(); });
       } : null} />}>

@@ -1,3 +1,4 @@
+import {readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import type {
   AdminOverviewResponse,
   EventIntakeBridge,
@@ -45,13 +46,10 @@ const sourceTitles: Record<SystemHealthSourceId, string> = {
   "marketing-bridge": "Marketing bridge",
   "event-intake": "Event intake",
 };
-const whenFormat = new Intl.DateTimeFormat("en-IN", {
-  weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
-});
 
 export function formatWhen(value: string): string {
   const time = Date.parse(value);
-  return Number.isNaN(time) ? value : whenFormat.format(new Date(time));
+  return Number.isNaN(time) ? value : weekdayDayMonthTime(time, readerTimeZone);
 }
 
 function isStale(value: string | null, nowMs: number): boolean {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/onboarding/setup_done_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/organizers.dart';
@@ -58,9 +59,10 @@ class _HostSetupDoneScreenState extends ConsumerState<HostSetupDoneScreen> {
           back: CatchTopBarBack(
             label: l10n.hostOnboardingDoneClose,
             close: true,
-            onPressed: () => context.goNamed(
-              Routes.hostTodayScreen.name,
-              queryParameters: {'organizerId': widget.organizerId},
+            onPressed: () => hostSwitchTo(
+              context,
+              Routes.hostTodayScreen,
+              query: {'organizerId': widget.organizerId},
             ),
           ),
         ),

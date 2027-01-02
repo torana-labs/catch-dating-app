@@ -116,8 +116,8 @@ export function decideAlert({run, jobs, openIssue, nightlies = null, owed = null
 }
 
 /**
- * Whether failed jobs are only the macOS golden and capture jobs, with the
- * Required CI job that fails because of them. Owner decision, 22 Nov 2026:
+ * Whether failed jobs are only the golden suites, with the Required CI
+ * job that fails because of them. Owner decision, 22 Nov 2026:
  * those failures block mobile releases (tool/ci/golden_policy.mjs) but do not
  * restart the sprint floor's green week.
  */

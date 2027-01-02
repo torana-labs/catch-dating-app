@@ -195,4 +195,22 @@ void main() {
 
     expect(commands.sentIds, ['request-1', 'request-2']);
   });
+
+  testWidgets('a ready text goes after what is already written', (
+    tester,
+  ) async {
+    await _pump(tester, _FakeComposeCommands());
+    await _write(tester, 'Doors open at seven.');
+    final row = find.text('Start from a ready text');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Change of plan'));
+    await pumpFeatureUi(tester);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(
+      field.controller.text,
+      startsWith('Doors open at seven.\nQuick update for'),
+    );
+  });
 }

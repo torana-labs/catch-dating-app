@@ -1,16 +1,24 @@
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/moments/moment_choices.dart';
+import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/events/moments/moment_staff_duties.dart';
 import 'package:catch_host_app/events/moments/moment_template_variables.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +49,9 @@ class _OrganizerMomentsScreenState
     extends ConsumerState<OrganizerMomentsScreen> {
   bool _editing = false;
   OrganizerMoment? _selected;
+
+  /// Why the last menu action did not go through.
+  Object? _actionError;
 
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
@@ -79,13 +90,12 @@ class _OrganizerMomentsScreenState
             ),
           ],
         ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: CatchAsyncBoundary<OrganizerMomentsState>(
-            value: momentsAsync,
-            onRetry: () => ref.invalidate(_provider),
-            initialLoadTimeout: null,
-            loadingBuilder: (_) => CatchSkeleton.content(
+        body: CatchAsyncBoundary<OrganizerMomentsState>(
+          value: momentsAsync,
+          onRetry: () => ref.invalidate(_provider),
+          initialLoadTimeout: null,
+          loadingBuilder: (_) => CatchPageBody.sections([
+            CatchSkeleton.content(
               child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
@@ -101,21 +111,32 @@ class _OrganizerMomentsScreenState
                 ],
               ),
             ),
-            errorBuilder: (_, error, _, onBoundaryRetry) =>
-                CatchLocalizedErrorState(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: onBoundaryRetry,
-                ),
-            builder: (context, state) {
-              if (state.moments.isEmpty) {
-                return CatchEmptyState(
-                  icon: CatchIcons.magic,
-                  title: l.hostMomentsEmptyTitle,
-                  message: l.hostMomentsEmptyBody,
-                );
-              }
-              return CatchSection(
+          ], lane: CatchPageBodySize.reading),
+          errorBuilder: (_, error, _, onBoundaryRetry) =>
+              CatchLocalizedErrorState(
+                error,
+                context: AppErrorContext.event,
+                onRetry: onBoundaryRetry,
+              ),
+          builder: (context, state) {
+            if (state.moments.isEmpty) {
+              return CatchEmptyState(
+                icon: CatchIcons.magic,
+                title: l.hostMomentsEmptyTitle,
+                message: l.hostMomentsEmptyBody,
+                actions: [
+                  CatchButton(
+                    key: const ValueKey('moment-create-first'),
+                    label: l.hostMomentsNew,
+                    onPressed: () => _startEdit(null),
+                  ),
+                ],
+              );
+            }
+            final failed = _actionError;
+            return CatchPageBody.sections([
+              if (failed != null) CatchLocalizedErrorBanner(failed),
+              CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
@@ -130,9 +151,9 @@ class _OrganizerMomentsScreenState
                       onTap: () => _startEdit(moment),
                     ),
                 ],
-              );
-            },
-          ),
+              ),
+            ], lane: CatchPageBodySize.reading);
+          },
         ),
       ),
     );
@@ -196,6 +217,7 @@ class _OrganizerMomentsScreenState
       return;
     }
     final controller = ref.read(_provider.notifier);
+    setState(() => _actionError = null);
     try {
       switch (action) {
         case _MomentMenuAction.arm:
@@ -213,7 +235,7 @@ class _OrganizerMomentsScreenState
           break;
       }
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _actionError = writeFailure(error));
     }
   }
 
@@ -230,7 +252,7 @@ class _OrganizerMomentsScreenState
   String _momentSummary(BuildContext context, OrganizerMoment moment) {
     final l = context.l10n;
     return [
-      _initiationSummary(l, moment.initiation),
+      _initiationSummary(context, moment.initiation, widget.scope.kind),
       _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
@@ -262,43 +284,61 @@ String _initiationLabel(
 };
 
 String _initiationSummary(
-  AppLocalizations l,
+  BuildContext context,
   OrganizerMomentInitiation initiation,
+  OrganizerMomentScopeKind scope,
 ) => switch (initiation.kind) {
-  OrganizerMomentInitiationKind.manual => l.hostMomentInitiationManual,
-  OrganizerMomentInitiationKind.scheduled => l.hostMomentInitiationScheduled(
-    time: initiation.atMillis == null
-        ? '—'
-        : AppTimeFormatters.dateTime(
-            DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
-          ),
-  ),
-  OrganizerMomentInitiationKind.anchored =>
-    '${_offsetSummary(l, initiation.offsetMinutes)} '
-        '${_anchorLabel(l, initiation.anchorKind)}',
-  OrganizerMomentInitiationKind.triggered => l.hostMomentInitiationTriggered(
-    trigger: _triggerLabel(l, initiation.triggerKind),
+  OrganizerMomentInitiationKind.manual =>
+    context.l10n.hostMomentInitiationManual,
+  OrganizerMomentInitiationKind.scheduled =>
+    context.l10n.hostMomentInitiationScheduled(
+      time: initiation.atMillis == null
+          ? '—'
+          : AppTimeFormatters.dateTime(
+              DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
+            ),
+    ),
+  OrganizerMomentInitiationKind.anchored => [
+    _anchorLabel(context.l10n, initiation.anchorKind, scope),
+    ?_offsetSummary(context, initiation.offsetMinutes ?? 0),
+  ].join(', '),
+  OrganizerMomentInitiationKind.triggered => _triggerLabel(
+    context.l10n,
+    initiation.triggerKind,
   ),
 };
 
-String _offsetSummary(AppLocalizations l, int? offsetMinutes) {
-  final offset = offsetMinutes ?? 0;
-  if (offset < 0) return l.hostMomentOffsetBefore(minutes: -offset);
-  if (offset > 0) return l.hostMomentOffsetAfter(minutes: offset);
-  return l.hostMomentOffsetAt;
+/// How long before or after something a message goes, in minutes.
+const _leads = [
+  ...[-10080, -4320, -2880, -1440, -360, -180, -120, -60, -30, 0],
+  ...[30, 60, 180, 1440],
+];
+
+/// "30 min before"; nothing when it goes out at that very time.
+String? _offsetSummary(BuildContext context, int offset) {
+  final length = CatchCopyScope.of(context).duration(offset.abs());
+  if (offset < 0) return context.l10n.hostMomentOffsetBefore(length: length);
+  if (offset > 0) return context.l10n.hostMomentOffsetAfter(length: length);
+  return null;
 }
 
-String _anchorLabel(AppLocalizations l, OrganizerMomentAnchorKind? anchor) =>
-    switch (anchor) {
-      OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart,
-      OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd,
-      OrganizerMomentAnchorKind.functionStart =>
-        l.hostMomentAnchorFunctionStart,
-      OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
-      OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
-      OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
-      null => '—',
-    };
+String _anchorLabel(
+  AppLocalizations l,
+  OrganizerMomentAnchorKind? anchor,
+  OrganizerMomentScopeKind scope,
+) => switch (anchor) {
+  OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.functionStart => l.hostMomentAnchorFunctionStart,
+  OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
+  OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
+  OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
+  null => '—',
+};
 
 String _triggerLabel(AppLocalizations l, OrganizerMomentTriggerKind? trigger) =>
     switch (trigger) {

@@ -92,11 +92,7 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final gutter = switch (CatchRootScope.sizeClassOf(context)) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final closedNote = widget.closedNote;
     final leading = widget.leading;

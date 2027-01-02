@@ -252,7 +252,7 @@ StatefulShellBranch _branch(String path, String label, {String? inboxPath}) {
   GoRoute route(String path, String label) => GoRoute(
     path: path,
     builder: (context, _) => Scaffold(
-      body: Center(child: Text(label, style: CatchTextStyles.titleL(context))),
+      body: Center(child: CatchText(label, variant: CatchTextVariant.titleBar)),
     ),
   );
   return StatefulShellBranch(

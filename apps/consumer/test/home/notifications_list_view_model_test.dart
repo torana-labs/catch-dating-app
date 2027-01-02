@@ -64,9 +64,13 @@ void main() {
       expect(content.groups.first.rows.single.route, '/chats/match-1');
       expect(content.visibleNotifications, hasLength(4));
       expect(content.unreadNotifications, hasLength(3));
-      expect(content.showMarkAllReadAction, isTrue);
-      expect(content.canMarkAllRead, isFalse);
-      expect(content.markAllReadLabel(_l10n), 'Marking...');
+      // While that saves, everything already reads as read.
+      expect(content.showMarkAllReadAction, isFalse);
+      expect(
+        content.groups.expand((g) => g.rows).any((r) => r.isUnread),
+        isFalse,
+      );
+      expect(content.groups.last.rows.single.timeLabel, '1 May');
     });
   });
 }
