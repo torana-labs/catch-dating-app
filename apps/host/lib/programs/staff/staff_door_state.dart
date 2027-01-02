@@ -17,10 +17,12 @@ class StaffPendingWalkIn {
     required this.operationId,
     required this.name,
     required this.status,
+    this.partySize = 1,
   });
 
   final String operationId;
   final String name;
+  final int partySize;
   final ProgramOperationOutboxStatus status;
 }
 
@@ -145,13 +147,8 @@ class StaffDoorState {
     [for (final guest in _now) guest.guestId],
   );
 
-  /// People in, those this phone has not sent yet included.
-  int get headsIn =>
-      view!.counts.checkedInHeads + _heads(guests) - _heads(view!.guests);
-
-  static int _heads(List<ProgramDoorGuest> guests) => guests
-      .where((guest) => guest.isCheckedIn)
-      .fold(0, (sum, guest) => sum + (guest.partySize ?? 1));
+  static int _heads(Iterable<ProgramDoorGuest> guests) =>
+      guests.fold(0, (sum, guest) => sum + (guest.partySize ?? 1));
 
   /// Walk-ins this phone registered and has not sent yet.
   List<StaffPendingWalkIn> get pendingWalkIns => [
@@ -160,6 +157,7 @@ class StaffDoorState {
         StaffPendingWalkIn(
           operationId: entry.clientOperationId,
           name: entry.payload['displayName']! as String,
+          partySize: entry.payload['partySize'] as int? ?? 1,
           status: entry.status,
         ),
   ];
@@ -168,6 +166,25 @@ class StaffDoorState {
   int countOf(StaffDoorFilter filter) =>
       guests.where((guest) => _isUnder(guest, filter)).length +
       (filter == StaffDoorFilter.walkIns ? pendingWalkIns.length : 0);
+
+  /// How many people are under [filter], whatever the search. Expected leaves
+  /// out who said no or was marked as not coming, though the list shows them.
+  int headsUnder(StaffDoorFilter filter) =>
+      _heads([
+        for (final guest in guests)
+          if (_isUnder(guest, filter) &&
+              (filter != StaffDoorFilter.expected ||
+                  guest.rsvpStatus != ProgramRsvpStatus.declined &&
+                      guest.attendanceStatus !=
+                          ProgramFunctionAttendanceStatus.noShow))
+            guest,
+      ]) +
+      (filter == StaffDoorFilter.walkIns
+          ? pendingWalkIns.fold(0, (sum, walkIn) => sum + walkIn.partySize)
+          : 0);
+
+  /// Nobody is on the list, and nobody walked in.
+  bool get nobody => guests.isEmpty && pendingWalkIns.isEmpty;
 
   /// The latest door change this phone holds for [guest].
   ProgramOperationOutboxStatus? queuedFor(ProgramDoorGuest guest) =>
