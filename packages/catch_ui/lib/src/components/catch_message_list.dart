@@ -87,7 +87,6 @@ class CatchMessageList<T> extends StatelessWidget {
       "frame leaves its composer under the shell's bottom bar.",
     );
     final header = this.header;
-    final gutter = CatchRootScope.gutterOf(context);
     final count = messages.length;
     final gutter = CatchRootScope.gutterOf(context);
     return ListView.builder(
