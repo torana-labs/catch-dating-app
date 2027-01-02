@@ -625,6 +625,78 @@ test("program audience leaves old unassigned phones excluded", async () => {
   assert.equal(recipients(db).length, 0);
 });
 
+/** The guest who hasn't answered, among the campaign's recipients. */
+const unanswered = (db: FakeFirestore) => recipients(db).map(([, doc]) => doc)
+  .find((doc) => (doc.programRecipient as {recipientKey: string})
+    .recipientKey === "guest:g-3")!;
+const waiting = {required: true, confirmedAt: null, confirmedByUid: null,
+  termsVersion: null, copyHash: null};
+const confirmed = {...waiting, confirmedAt: NOW};
+
+const confirmFirst = {code: "failed-precondition", message:
+  "Confirm first that these guests agreed to hear from you on WhatsApp."};
+
+test("an announcement can't be approved until the host confirms", async () => {
+  const db = new FakeFirestore(seedBase());
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: waiting});
+  await assert.rejects(materialize(db), confirmFirst);
+  const campaignId = campaignIdOf(db);
+  const data = {organizerId: "org-1", campaignId, expectedRevision: null};
+  // Asking again changes nothing, and nobody is written down as left out.
+  await assert.rejects(approveOrganizerCampaignHandler(request(data),
+    deps(db)), confirmFirst);
+  assert.equal(recipients(db).length, 0);
+  assert.equal(db.getDoc(`organizerCampaigns/${campaignId}`)!.status,
+    "previewed");
+
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: confirmed});
+  await previewOrganizerCampaignHandler(request(data), deps(db));
+  await approveOrganizerCampaignHandler(request(data), deps(db));
+  assert.equal(unanswered(db).eligibility, "eligible");
+  // A no is never overruled.
+  assert.equal(recipients(db).map(([, doc]) => doc)
+    .find((doc) => (doc.programRecipient as {recipientKey: string})
+      .recipientKey === "household:hh-2")!.exclusionReason, "optedOut");
+});
+
+test("a program that asks nothing announces as before", async () => {
+  const db = new FakeFirestore(seedBase());
+  await materialize(db);
+  assert.equal(unanswered(db).eligibility, "eligible");
+});
+
+test("the host is asked to confirm even when nobody has said yes", async () => {
+  const db = new FakeFirestore(seedBase());
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: waiting});
+  db.updateDoc("programHouseholds/hh-1", {messagingConsent: null});
+  await assert.rejects(materialize(db), confirmFirst);
+});
+
+test("nobody waits for a host whose guests have all answered", async () => {
+  const db = new FakeFirestore(seedBase());
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: waiting});
+  db.updateDoc("programGuests/g-3", {householdId: "hh-1"});
+  await materialize(db);
+  assert.ok(recipients(db).some(([, doc]) => doc.eligibility === "eligible"));
+});
+
+test("an approved announcement asks again right before it goes", async () => {
+  const db = new FakeFirestore(seedBase());
+  const campaignId = await materialize(db);
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: waiting});
+  await dispatchCampaign({db: db as unknown as Firestore,
+    organizerId: "org-1", campaignId, expectedRevision: null,
+    deps: dispatcherDeps(db)});
+  assert.equal(unanswered(db).status, "suppressed");
+  assert.equal(unanswered(db).exclusionReason, "unknownPermission");
+  assert.equal(unanswered(db).providerMessageId, null);
+});
+
 for (const change of ["assertionDeleted", "consentRevoked", "householdMoved"]) {
   test(`program campaign ${change} between reserve and claim never sends`,
     async () => {

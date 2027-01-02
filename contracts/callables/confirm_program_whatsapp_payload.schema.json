@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/confirm_program_whatsapp_payload.schema.json",
+  "title": "ConfirmProgramWhatsappCallablePayload",
+  "description": "The host says once that a program's guests agreed to hear from them on WhatsApp. It never answers for a household that said no.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "programId",
+    "termsVersion"
+  ],
+  "properties": {
+    "programId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "termsVersion": {
+      "type": "string",
+      "enum": [
+        "wedding-whatsapp-v1",
+        "company-whatsapp-v1"
+      ],
+      "description": "The words the host saw (functions/src/domain/programmes/programWhatsappConfirmation.ts)."
+    }
+  }
+}

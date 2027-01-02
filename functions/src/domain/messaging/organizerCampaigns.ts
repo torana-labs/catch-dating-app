@@ -214,12 +214,13 @@ export async function upsertOrganizerCampaignHandler(
       );
     }
     if (existing && existing.organizerId !== data.organizerId) {
-      throw new HttpsError("already-exists", "Campaign id collision.");
+      throw new HttpsError("already-exists",
+        "This message couldn’t be saved. Try again.");
     }
     if (existing && !["draft", "previewed"].includes(existing.status)) {
       throw new HttpsError(
         "failed-precondition",
-        "Approved campaigns are immutable.",
+        "This message is approved, so it can’t be changed.",
       );
     }
     const revision = (existing?.revision ?? 0) + 1;
@@ -331,7 +332,7 @@ export async function validateAutomationCampaignRecipe(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "Choose the current revision of an unscheduled draft message.",
+      "This draft changed or was scheduled. Refresh and choose it again.",
     );
   }
   const blockers = campaignBlockers(context, now).filter(
@@ -430,6 +431,12 @@ export async function approveOrganizerCampaignHandler(
     deps.readProgramAudience,
   );
   assertExpectedRevision(initial.campaign, data.expectedRevision ?? null);
+  if (waitsForHost(initial.audienceRows)) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Confirm first that these guests agreed to hear from you on WhatsApp.",
+    );
+  }
   const blockers = campaignBlockers(initial, deps.now());
   if (initial.campaign.status !== "previewed" || blockers.length > 0) {
     throw new HttpsError(
@@ -908,10 +915,12 @@ async function loadProgramSelectionRows(params: {
       trait: null,
       permission: null,
       channelState: null,
-      eligibility: recipient.phoneE164 === null || declined ?
+      eligibility: recipient.phoneE164 === null || declined ||
+        recipient.unconfirmed ?
         "excluded" : "eligible",
       exclusionReason: recipient.phoneE164 === null ? "noVerifiedEndpoint" :
-        declined ? "optedOut" : null,
+        declined ? "optedOut" :
+          recipient.unconfirmed ? "unknownPermission" : null,
       endpointHash: recipient.phoneE164 === null ? null :
         hashEndpoint(recipient.phoneE164),
       programRecipient: recipient,
@@ -1184,7 +1193,9 @@ function campaignBlockers(
     blockers.push("audienceCoveragePartial");
   }
   if (context.audienceTooLarge) blockers.push("audienceTooLarge");
-  if (!hasReachableCampaignRecipient(context.audienceRows)) {
+  // Approval says what is missing while the host hasn't confirmed.
+  if (!waitsForHost(context.audienceRows) &&
+    !hasReachableCampaignRecipient(context.audienceRows)) {
     blockers.push("noReachableRecipients");
   }
   if (campaign.eventId && !context.event) blockers.push("eventMissing");
@@ -1214,6 +1225,16 @@ function campaignBlockers(
     blockers.push("campaignLeaseActive");
   }
   return [...new Set(blockers)];
+}
+
+/**
+ * Whether guests of a program would be left out only because its host hasn't
+ * confirmed that they agreed to hear from them. Nothing is sent to anybody
+ * until then, so no guest is left out without a word.
+ */
+function waitsForHost(rows: AudienceRow[]): boolean {
+  return rows.some((row) => row.programRecipient &&
+    row.exclusionReason === "unknownPermission");
 }
 
 export function hasReachableCampaignRecipient(

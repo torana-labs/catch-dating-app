@@ -63,11 +63,14 @@ import {
 import {organizerManagers, programManagers, programTeam} from
   "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {unconfirmedProgram} from "./programWhatsappAsking";
+import {programWhatsappConfirmationView} from
+  "./programWhatsappConfirmationView";
 import {
   PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
 } from "../../platform/records/programEvents";
 
-interface ProgramDeps {
+export interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   now: () => FirebaseFirestore.Timestamp;
@@ -89,7 +92,7 @@ export async function requireActiveProgramAccount(params: {
   }
 }
 
-const defaultDeps: ProgramDeps = {
+export const defaultProgramDeps: ProgramDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
@@ -116,7 +119,7 @@ const programCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 /** Setup is for hosts who can create and edit events, without granting guest access or
  * creator-only retention authority. A creator or approved program admin can
  * also reopen this exact program after losing organizer membership. */
-async function requireProgramSetupAccess(params: {
+export async function requireProgramSetupAccess(params: {
   db: FirebaseFirestore.Firestore;
   programId: string;
   actorUid: string;
@@ -137,7 +140,7 @@ async function requireProgramSetupAccess(params: {
 
 export async function createOrganizerProgramHandler(
   request: CallableRequest<unknown>,
-  deps: ProgramDeps = defaultDeps
+  deps: ProgramDeps = defaultProgramDeps
 ): Promise<ProgramMutationCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<CreateOrganizerProgramCallablePayload>(
@@ -208,6 +211,7 @@ export async function createOrganizerProgramHandler(
       status: "active",
       capabilities: data.capabilities,
       transportSettings: settings,
+      whatsappConfirmation: unconfirmedProgram,
       createdBy: actorUid,
       createdAt: now,
       updatedAt: now,
@@ -266,7 +270,7 @@ async function requireProgramSenderConnection(
 
 export async function updateOrganizerProgramHandler(
   request: CallableRequest<unknown>,
-  deps: ProgramDeps = defaultDeps
+  deps: ProgramDeps = defaultProgramDeps
 ): Promise<ProgramMutationCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<UpdateOrganizerProgramCallablePayload>(
@@ -293,7 +297,7 @@ export async function updateOrganizerProgramHandler(
     if (data.status === "archived") {
       throw new HttpsError(
         "failed-precondition",
-        "Archive programs through archiveProgram so the retention clock starts."
+        "Use Archive to close this program."
       );
     }
     if (data.transportSettings) {
@@ -397,7 +401,7 @@ export async function updateOrganizerProgramHandler(
 
 export async function getOrganizerProgramHandler(
   request: CallableRequest<unknown>,
-  deps: ProgramDeps = defaultDeps
+  deps: ProgramDeps = defaultProgramDeps
 ): Promise<OrganizerProgramCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<ProgramIdCallablePayload>(
@@ -453,6 +457,7 @@ export async function getOrganizerProgramHandler(
         anonymizeAtMillis: program.anonymizeAt?.toMillis() ?? null,
         anonymizedAtMillis: program.anonymizedAt?.toMillis() ?? null,
         revision: program.revision,
+        whatsappConfirmation: programWhatsappConfirmationView(program),
         ...(program.branding ? {branding: {...program.branding}} : {}),
       },
       functions: functionsSnap.docs.flatMap((doc) => {

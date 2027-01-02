@@ -6000,6 +6000,28 @@ optional `branding` field (absent when unset). The family link
 (`getProgramFamilyView`) is counts only: function names and headcounts,
 never guest or household names, phone numbers, rooms or notes.
 
+### Programme WhatsApp Permission
+
+A household's own answer (`programHouseholds.messagingConsent`) decides
+whether a programme may message it on WhatsApp, and a no always stops. For a
+household that hasn't answered,
+`organizerPrograms.whatsappConfirmation` says whether its messages wait for
+the host (`required`) and keeps who confirmed that these guests agreed, when,
+and the version and hash of the words (`confirmProgramWhatsapp`; the first
+time counts). `programWhatsappPermission.ts` is the one rule, asked by planned
+messages, announcements and reminders, and again in the transaction that
+claims each send.
+
+While `required` is set and nobody confirmed, a planned message waits and is
+tried again every 5 minutes. Ten minutes before its run expires it gives up:
+the send is recorded as not sent with the reason `hostConfirmation`, and
+`organizerMomentViews.plan.unconfirmedCount` counts it for the host. An
+announcement leaves the household out with the reason `unknownPermission`.
+New programmes are made with `required` set. The nightly programme job sets it
+on earlier ones too, except those that start within a week or have started;
+those, without the field, don't wait. The app reads `whatsappConfirmation` from
+`organizerProgramViews`.
+
 ### Programme WhatsApp Threads
 
 `organizerPrograms.whatsappSenderConnectionId` (optional; absent or null

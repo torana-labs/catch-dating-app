@@ -20,7 +20,7 @@ function paymentRecord(booking: NativePaidBooking,
   existing: FirebaseFirestore.DocumentData | undefined): PaymentDocument {
   if (existing !== undefined && !isBookingPaymentData(existing)) {
     throw new HttpsError("failed-precondition",
-      "Payment id belongs to another checkout.");
+      "We couldn’t match this payment to your booking. Contact support.");
   }
   const now = Timestamp.now();
   const payment = {...existing, ...booking,
@@ -29,13 +29,14 @@ function paymentRecord(booking: NativePaidBooking,
     completedAt: now, updatedAt: now};
   if (!validatePaymentDocument(payment)) {
     throw new HttpsError("failed-precondition",
-      "Payment needs reconciliation.");
+      "We couldn’t match this payment to your booking. Contact support.");
   }
   for (const key of ["userId", "eventId", "orderId", "paymentId", "amount",
     "amountMinor", "currency", "provider", "checkoutSessionId",
     "providerPaymentId", "stripeAccountId", "applicationFeeAmount"] as const) {
     if (existing?.[key] != null && existing[key] !== payment[key]) {
-      throw new HttpsError("failed-precondition", "Payment authority changed.");
+      throw new HttpsError("failed-precondition",
+        "We couldn’t match this payment to your booking. Contact support.");
     }
   }
   if (existing?.razorpayOwnership !== undefined &&
@@ -43,7 +44,8 @@ function paymentRecord(booking: NativePaidBooking,
         payment.razorpayOwnership?.projectId ||
        existing.razorpayOwnership.schema !==
         payment.razorpayOwnership?.schema)) {
-    throw new HttpsError("failed-precondition", "Payment authority changed.");
+    throw new HttpsError("failed-precondition",
+      "We couldn’t match this payment to your booking. Contact support.");
   }
   return payment;
 }

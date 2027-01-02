@@ -1026,6 +1026,19 @@
       "for": "hosts",
       "state": "on",
       "code": "apps/host/lib/live/matches"
+    },
+    {
+      "id": "program-whatsapp-confirmation",
+      "title": "A host confirms once that the guests of a wedding or event agreed to WhatsApp",
+      "for": "hosts",
+      "state": "unfinished",
+      "gates": [
+        "callable:confirmProgramWhatsapp"
+      ],
+      "why": "The Host app asks in its own change, after the backend is released.",
+      "next": "Remove this entry when that Host app change calls it.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     }
   ]
 }

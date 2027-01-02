@@ -77,6 +77,9 @@ export type RecipientEndpoint = {
 export interface ConsentFacts {
   /** Program household consent. `undefined` = no record (absent ≠ decline). */
   householdConsentGranted?: boolean | null;
+  /** They haven't answered, and their program's host hasn't confirmed that
+   *  they agreed (programWhatsappPermission). */
+  awaitsHostConfirmation?: boolean;
   /** CRM path: resolved whatsapp permission state. */
   communicationPermission?: "optedIn" | "optedOut" | "unknown";
   /** CRM path: provider/admin suppression on the endpoint. */
@@ -93,6 +96,8 @@ export interface PolicyInput {
   localMinuteOfDay: number;
   sentTodayForEndpoint: number;
   dailyCap: number;
+  /** The run can't be tried again: what still waits for the host is off. */
+  lastTry: boolean;
   /** Time-critical sends skip the daily cap and quiet hours
    *  (`isTimeCriticalMoment`). */
   timeCritical: boolean;
@@ -104,6 +109,8 @@ export type SuppressionReason =
     // Shared delivery core outcomes for durable-intent sends.
     "deliveryConflict" | "superseded" | "expired" | "programEnded" |
     "recipientWithdrawn" | "permissionRevoked" | "hostReview" |
+    // The host never confirmed that the household agreed, and it was too late.
+    "hostConfirmation" |
     // CRM frequency ledger cap (distinct from the per-day send cap).
     "frequencyCapped";
 
@@ -111,7 +118,7 @@ export type PolicyDecision = {
   kind: "send";
 } | {
   kind: "defer";
-  reason: "quietHours" | "travelLead" | "delivery";
+  reason: "quietHours" | "travelLead" | "delivery" | "hostConfirmation";
 } | {
   kind: "suppress";
   reason: SuppressionReason;
@@ -153,6 +160,10 @@ export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
     const reason = phoneRefusal(endpoint.e164, consent);
     if (reason && (input.explicitConsentRequired || reason !== "noConsent")) {
       return {kind: "suppress", reason};
+    }
+    if (consent.awaitsHostConfirmation) {
+      return {kind: input.lastTry ? "suppress" : "defer",
+        reason: "hostConfirmation"};
     }
   }
   if (input.timeCritical) return {kind: "send"};

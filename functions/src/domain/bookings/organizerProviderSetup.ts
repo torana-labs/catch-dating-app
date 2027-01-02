@@ -158,7 +158,8 @@ export async function connectOrganizerLumaProviderHandler(
   const oldMapping = oldMappingSnap.data() as
     ExternalEventMappingDocument | undefined;
   if (oldMapping && oldMapping.organizerId !== data.organizerId) {
-    throw new HttpsError("already-exists", "Event mapping id collision.");
+    throw new HttpsError("already-exists",
+      "This event couldn’t be connected. Try again.");
   }
 
   const secretVersionResource = await deps.credentialStore.store({
@@ -336,7 +337,8 @@ export async function syncOrganizerProviderEventHandler(
     if (existing.inputHash !== inputHash) {
       throw new HttpsError(
         "failed-precondition",
-        "This sync operation id was already used for another provider state."
+        "This sync was already run with different details. Refresh and try " +
+          "again."
       );
     }
     if (existing.status === "running") {
@@ -391,7 +393,7 @@ export async function syncOrganizerProviderEventHandler(
     if (concurrent?.inputHash !== inputHash) {
       throw new HttpsError(
         "failed-precondition",
-        "This sync operation id was concurrently used for another state."
+        "Another sync ran at the same time. Refresh and try again."
       );
     }
     if (!concurrent || concurrent.status === "running") {
@@ -441,7 +443,7 @@ export async function syncOrganizerProviderEventHandler(
         undefined;
       if (!currentRun || currentRun.inputHash !== inputHash) {
         throw new HttpsError("failed-precondition",
-          "Provider sync receipt changed during reconciliation.");
+          "Another sync ran at the same time. Refresh and try again.");
       }
       if (currentRun.status !== "running") return currentRun;
       const currentMapping = mappingSnap.data() as
@@ -637,7 +639,7 @@ export async function reconcileLumaGuests(params: {
       run?.inputHash !== params.run.inputHash ||
       run.status !== "running") {
       throw new HttpsError("failed-precondition",
-        "The current provider sync authority changed.");
+        "This connection changed during the sync. Refresh and try again.");
     }
     const existingSnap = await tx.get(params.db.collection("eventAttendees")
       .where("eventId", "==", eventId).limit(501));
@@ -661,7 +663,8 @@ export async function reconcileLumaGuests(params: {
     if (byGuestId.size !== existing.filter((row) =>
       row.data.provider === "luma" && row.data.providerGuestId).length) {
       throw new HttpsError("failed-precondition",
-        "Provider guest identity needs reconciliation.");
+        "A synced guest matches more than one person on the guest list. " +
+          "Contact support.");
     }
     const byPhone = uniqueIndex(existing, (row) => row.data.phoneE164);
     const usedIds = new Set<string>();
@@ -861,7 +864,8 @@ async function requireScopedEvent(
        event.eventOrigin.provider !== expectedProvider)) {
     throw new HttpsError(
       "failed-precondition",
-      "The event booking source must match the provider being connected."
+      "This event doesn’t take bookings through that service. Change where " +
+        "it takes bookings first."
     );
   }
   return event;

@@ -85,7 +85,7 @@ export async function requireEventSeatLedger(params: {
     .data() as SeatLedger | undefined;
   if (!ledger || ledger.eventId !== eventId || ledger.state !== "ready") {
     throw new HttpsError("failed-precondition",
-      "This event's seat ledger is unavailable.");
+      "This event’s guest list isn’t ready yet. Try again in a few minutes.");
   }
   return ledger;
 }

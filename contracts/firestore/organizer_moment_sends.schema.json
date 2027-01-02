@@ -54,6 +54,7 @@
         "recipientWithdrawn",
         "permissionRevoked",
         "frequencyCapped",
+        "hostConfirmation",
         "hostReview",
         null
       ],

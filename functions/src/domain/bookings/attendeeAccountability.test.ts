@@ -84,7 +84,8 @@ test("an unusable revision is refused", () => {
     attendee: checkedInRow({accountabilityRevision: Number.MAX_SAFE_INTEGER}),
     resolution: "returned", actorUid: "host-1", now}),
   (error) => error instanceof HttpsError &&
-    error.message === "The accountability revision is unavailable.");
+    error.message ===
+      "This changed on another screen. Refresh and try again.");
 });
 
 test("check-in identities accept stored and serialized timestamps", () => {

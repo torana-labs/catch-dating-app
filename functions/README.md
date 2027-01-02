@@ -320,6 +320,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `grantEventStaff` / `revokeEventStaff` | `src/domain/events/eventStaff.ts` | Grant and revoke time-bounded event staff access |
 | `heartbeatEventStaffPresence` | `src/domain/events/eventStaffPresence.ts` | Record that a manager or viewRoster staff member is on the door; rows lapse at `expiresAt` (TTL) and door phones list them |
 | `getEventTicketCode` / `resolveEventTicketCode` | `src/domain/bookings/eventTicketCodes.ts` | Sign a guest's stateless ticket code with the event-assistance key ring, and resolve a scanned code to its attendee for the door |
+| `confirmProgramWhatsapp` | `src/domain/programmes/programWhatsappConfirmation.ts` | The host says once that a program's guests agreed to hear from them on WhatsApp; keeps who, when and the words |
 | `createOrganizerProgram` / `updateOrganizerProgram` / `getOrganizerProgram` | `src/domain/programmes/programs.ts` | Manager-owned private program (wedding/offsite) lifecycle and setup overview |
 | `getProgramWorkAccess` / `grantProgramStaff` / `revokeProgramStaff` | `src/domain/programmes/programStaff.ts` | Duty- and station-scoped program staff grants and work-shell bootstrap |
 | `onHostAssignmentEventGrantChanged` / `onHostAssignmentMembershipChanged` | `src/surfaces/host/hostWork/hostAssignmentViewTriggers.ts` | Write each account's own staff work-list rows (`hostAssignmentViews`) from its programme and event staff grants and team memberships, and follow programme, event and organiser renames |

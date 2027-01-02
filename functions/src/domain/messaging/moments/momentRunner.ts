@@ -652,6 +652,14 @@ export async function runManualMoment(
     {runId: planned.run.runId};
 }
 
+/** How soon a run looks again for the host's confirmation. */
+const CONFIRMATION_RETRY_MILLIS = 5 * 60_000;
+/**
+ * It stops waiting this long before the run expires, so that a sweep still
+ * comes in time to record why the message wasn't sent.
+ */
+const CONFIRMATION_CUTOFF_MILLIS = 10 * 60_000;
+
 type DispatchOutcome = "fired" | "deferred" | "skipped";
 
 async function dispatchRun(
@@ -709,6 +717,13 @@ async function dispatchRun(
   const nominalDue = travel ? nominalDueAtMillis(moment, run, facts) : 0;
   let pendingTravelDue: number | null = null;
   let pendingDeliveryDue: number | null = null;
+  // A message waiting for the host to confirm goes out soon after they do,
+  // or not at all: a run someone starts by hand isn't left for later.
+  const confirmationCutoff = run.expiresAtMillis === undefined ? now :
+    run.expiresAtMillis - CONFIRMATION_CUTOFF_MILLIS;
+  const lastTry = now >= confirmationCutoff;
+  const confirmationDue = Math.min(now + CONFIRMATION_RETRY_MILLIS,
+    confirmationCutoff);
   for (const recipient of resolution.recipients) {
     const sendRef = db.collection(MOMENT_SENDS_COLLECTION)
       .doc(`${run.runId}_${recipient.recipientKey}`);
@@ -748,6 +763,7 @@ async function dispatchRun(
       localMinuteOfDay: localMinute,
       sentTodayForEndpoint: sentToday,
       dailyCap,
+      lastTry,
       timeCritical,
     });
     const decisionIndex = decisions.push(decision) - 1;
@@ -833,7 +849,11 @@ async function dispatchRun(
     // minute later; a quiet-hours defer still wins when both apply.
     const quietRetry = timeCritical ? null :
       await deps.quietEndMillis(moment.scope, now);
-    const candidates = [quietRetry, pendingTravelDue, pendingDeliveryDue]
+    const pendingConfirmation = decisions.some((d) =>
+      d.kind === "defer" && d.reason === "hostConfirmation") ?
+      confirmationDue : null;
+    const candidates = [quietRetry, pendingTravelDue, pendingDeliveryDue,
+      pendingConfirmation]
       .filter((v): v is number => v !== null);
     const retry = candidates.length > 0 ?
       Math.min(...candidates) : now + 60_000;
