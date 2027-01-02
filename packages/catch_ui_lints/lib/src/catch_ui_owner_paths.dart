@@ -31,6 +31,8 @@ const _rawControlOwnerPaths = <String, Set<String>>{
   '/packages/catch_ui/lib/src/components/catch_adaptive_picker.dart': {
     'CupertinoDatePicker',
   },
+  // The gallery shows the sheet around the platform's wheel.
+  '/widgetbook/lib/primitives/picker_use_cases.dart': {'CupertinoDatePicker'},
   '/packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart': {
     'RefreshIndicator',
   },
