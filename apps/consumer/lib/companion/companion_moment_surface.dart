@@ -41,20 +41,14 @@ class CompanionMomentSurface extends StatelessWidget {
       color: color,
       child: CatchStack(
         children: [
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              if (kicker case final kicker?)
-                CatchText(kicker, variant: CatchTextVariant.labelKicker),
-              CatchText(title, variant: titleVariant),
-              if (body case final body?) CatchText(body),
-            ],
-          ),
+          if (kicker case final kicker?)
+            CatchText(kicker, variant: CatchTextVariant.labelKicker),
+          CatchText(title, variant: titleVariant),
+          if (body case final body?) CatchText(body),
           ?child,
           if (privacyLine case final privacyLine?)
             CatchStack(
               direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
               children: [
                 CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
                 Expanded(

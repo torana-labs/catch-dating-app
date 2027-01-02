@@ -7,7 +7,7 @@ import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/dashboard_screen.dart';
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -147,7 +147,7 @@ void main() {
 
       await tester.pump();
 
-      expect(find.byType(DashboardHomeSkeleton), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-home-next')), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Nothing booked yet'), findsNothing);
@@ -228,9 +228,8 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(tester, find.text('We can’t connect'));
+      await pumpUntilFound(tester, find.text('Home didn’t load'));
 
-      expect(find.text('We can’t connect'), findsOneWidget);
       expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);

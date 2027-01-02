@@ -2351,6 +2351,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
+  "dashboardHomeFailed": "Home didn’t load",
+  "@dashboardHomeFailed": {"description": "Title when the whole Home tab failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeEventsFailed": "These events didn’t load",
   "@dashboardHomeEventsFailed": {"description": "Title when one list of events on Home failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeHoursLeft": "{hours, plural, =0{Closing now} =1{1 hour left} other{{hours} hours left}}",
@@ -2586,38 +2588,38 @@
   },
   "dashboardActivitySectionTitleNoActivityYet": "No notifications yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageSignInAndBook": "Sign in to see your bookings and reminders here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleNoNewActivity": "Nothing new",
   "@dashboardActivitySectionTitleNoNewActivity": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageNewCatchesBookingsAnd": "Bookings, reminders and new connections show up here.",
   "@dashboardActivitySectionMessageNewCatchesBookingsAnd": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "eventSuccessEventSuccessCompanionScreenTitleEventCompanion": "Event guide",
   "@eventSuccessEventSuccessCompanionScreenTitleEventCompanion": {
@@ -5840,6 +5842,8 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
+  "swipesFiltersScreenFailed": "Your filters didn’t load",
+  "@swipesFiltersScreenFailed": {"description": "Title when the filters page failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.filters"},
   "swipesFiltersScreenTitleFilters": "Filters",
   "@swipesFiltersScreenTitleFilters": {
     "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (title).",
@@ -6709,6 +6713,8 @@
   "@launchAccessApprovedTitle": {"description": "Headline once an application is approved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "launchAccessSecondTitle": "A bit more about you",
   "@launchAccessSecondTitle": {"description": "Title of the second page of the application.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessFailed": "Your application didn’t load",
+  "@launchAccessFailed": {"description": "Apply to join: over why the application did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "matchesMatchCelebrationDialogMessageYouAndNameBoth": "You and {name} both want to stay in touch.",
   "@matchesMatchCelebrationDialogMessageYouAndNameBoth": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (message).",
@@ -6763,16 +6769,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentHistoryScreenLabelPaymentForEventtitle": "Payment for {eventTitle}",
-  "@paymentsPaymentHistoryScreenLabelPaymentForEventtitle": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
-    "placeholders": {
-      "eventTitle": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
   },
   "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
   "@reviewsReviewsHistoryScreenTitleSignInToSee": {
@@ -7146,6 +7142,8 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionGuideFailed": "Your event guide didn’t load",
+  "@companionGuideFailed": {"description": "Title when the event guide failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionTicketCodeFailed": "We couldn’t load your entry code",
   "@companionTicketCodeFailed": {
     "description": "Event companion: On the ticket, when the code to show at the door did not load.",
@@ -12402,8 +12400,6 @@
   "@paymentsHistoryRefundsOnTheirWayBody": {"description": "Payments and refunds notice body for several refunds still on their way.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundPolicyNote": "Each organizer sets how late you can cancel for a refund. You see it before you pay.",
   "@paymentsHistoryRefundPolicyNote": {"description": "Payments and refunds note under the payments about cancellation refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
-  "paymentsHistoryRowCancelled": "{date} · canceled",
-  "@paymentsHistoryRowCancelled": {"description": "Payments and refunds row subtitle for a cancelled event: its date.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRetry": "Try again",
   "@paymentsHistoryRetry": {"description": "Payments and refunds retry action after event names failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsReceiptEventDate": "Event date",
@@ -18917,6 +18913,8 @@
   "@hostFormAnswerOrganizerCardHelp": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
   "messagingPermissionsTitle": "WhatsApp permissions",
   "@messagingPermissionsTitle": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsFailed": "Your WhatsApp permissions didn’t load",
+  "@messagingPermissionsFailed": {"description": "WhatsApp permissions: over why the page did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
   "messagingPermissionsDescription": "Choose who can send you WhatsApp updates. Outmore and each organizer are separate. Turning updates off here doesn’t stop messages about a form you sent, a booking or an event you joined. Replying STOP stops every WhatsApp message from that number.",
   "@messagingPermissionsDescription": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsCatch": "Outmore",
@@ -21037,6 +21035,8 @@
   "@membershipsEmptyTitle": {"description": "My memberships empty state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsEmptyBody": "Join an organizer’s membership from their page to get member prices and perks.",
   "@membershipsEmptyBody": {"description": "My memberships empty state body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
+  "membershipsFailed": "Your memberships didn’t load",
+  "@membershipsFailed": {"description": "My memberships: over why the list did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "memberships"},
   "membershipsTotalSavedTitle": "Saved so far",
   "@membershipsTotalSavedTitle": {"description": "Total savings across memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedBody": "What you’d have paid at regular prices, minus what you paid.",
@@ -21055,8 +21055,6 @@
   "@membershipsDetailMemberSinceValue": {"description": "Member-since date and cumulative membership days.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"date": {"type": "String"}, "days": {"type": "int"}}},
   "membershipsDetailSaved": "Saved",
   "@membershipsDetailSaved": {"description": "Savings for this membership.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsDetailSavedBody": "On events booked at member prices.",
-  "@membershipsDetailSavedBody": {"description": "Explains membership savings.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailHostPausedTitle": "Billing paused by the organizer",
   "@membershipsDetailHostPausedTitle": {"description": "Explains a host-wide billing pause.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailHostPausedBody": "You won’t be charged while they take a break. Your member price still applies to any event they run.",
@@ -25375,6 +25373,8 @@
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventFailed": "This event didn’t load",
+  "@afterEventFailed": {"description": "Title when the page after an event failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
   "afterEventPeopleFailed": "The people there didn’t load",
   "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPicksOpenUntil": "Picks open until {day}, {time}",

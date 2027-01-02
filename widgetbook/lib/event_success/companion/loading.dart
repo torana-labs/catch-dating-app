@@ -1,7 +1,5 @@
-import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -10,95 +8,42 @@ import '../../support/page_preview.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Loading body',
-  type: EventSuccessCompanionLoadingPageBody,
+  name: 'Route states',
+  type: CompanionUnavailableState,
   path: '[P1 product surfaces]/Event Success companion',
 )
-Widget eventSuccessCompanionLoadingBodyState(BuildContext context) {
+Widget companionUnavailableStateStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'EventSuccessCompanionLoadingPageBody',
-    contractId: 'state.event_success.companion.loading',
+    title: 'CompanionUnavailableState',
+    contractId: 'state.event_success.companion.route',
     children: [
-      WidgetbookPageStateCard(
-        label: 'unresolved plan',
-        child: WidgetbookCompanionDeviceFrame(
-          child: Builder(
-            builder: (context) {
-              final t = CatchTokens.of(context);
-              return Scaffold(
-                backgroundColor: t.bg,
-                body: const EventSuccessCompanionLoadingPageBody(),
-              );
-            },
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Route skeleton',
-  type: CompanionSkeleton,
-  path: '[P1 product surfaces]/Event Success companion',
-)
-Widget companionSkeletonState(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'CompanionSkeleton',
-    contractId: 'state.event_success.companion.route_loading',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'route loading',
-        child: WidgetbookCompanionDeviceFrame(child: CompanionSkeleton()),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Route error',
-  type: CompanionErrorState,
-  path: '[P1 product surfaces]/Event Success companion',
-)
-Widget companionErrorStateStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CompanionErrorState',
-    contractId: 'state.event_success.companion.route_error',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'event load error',
-        child: WidgetbookCompanionDeviceFrame(
-          child: CompanionErrorState(
+      for (final (label, state) in [
+        ('loading', EventSuccessCompanionRouteState.loading()),
+        (
+          'event load error',
+          EventSuccessCompanionRouteState.error(
             error: Exception('offline'),
-            onRetry: () {},
+            retryIntent: EventSuccessCompanionRetryIntent.event,
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Route message',
-  type: CompanionEmptyState,
-  path: '[P1 product surfaces]/Event Success companion',
-)
-Widget companionEmptyStateStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'CompanionEmptyState',
-    contractId: 'state.event_success.companion.route_message',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'no booking',
-        child: WidgetbookCompanionDeviceFrame(
-          child: CompanionEmptyState(
+        (
+          'no booking',
+          EventSuccessCompanionRouteState.message(
             reason: EventSuccessCompanionRouteReason.noBooking,
             title: 'No booking for this event',
             message: 'Book a spot to open the live guide.',
-            onContinue: widgetbookNoop,
           ),
         ),
-      ),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: WidgetbookCompanionDeviceFrame(
+            child: CompanionUnavailableState(
+              state: state,
+              onRetry: widgetbookNoop,
+            ),
+          ),
+        ),
     ],
   );
 }

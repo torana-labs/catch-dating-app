@@ -28,9 +28,8 @@ class CompanionPeopleRow extends StatelessWidget {
       wrap: true,
       children: [
         for (final profile in profiles)
-          CatchStack(
-            gap: CatchStackGap.g6,
-            align: CatchStackAlign.center,
+          Column(
+            spacing: CatchSpacing.s1,
             children: [
               CatchAvatar.system(
                 size: CatchAvatarSize.lg,
@@ -39,7 +38,7 @@ class CompanionPeopleRow extends StatelessWidget {
                 // A color from the name could be the card's own.
                 color: CatchAvatarColor.ink,
               ),
-              CatchText(profile.name, variant: CatchTextVariant.labelAction),
+              CatchText(profile.name, variant: CatchTextVariant.bodySmall),
             ],
           ),
       ],

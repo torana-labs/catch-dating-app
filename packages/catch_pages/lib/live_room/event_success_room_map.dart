@@ -332,11 +332,9 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               CatchWindowSize.expanded => 4,
             };
             return CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 for (var start = 0; start < tiles.length; start += columns)
                   CatchStack.gridLine(
-                    gap: CatchStackGap.g8,
                     children: [
                       for (var index = start; index < start + columns; index++)
                         // An empty share keeps a short last row's tiles the

@@ -49,13 +49,14 @@ void main() {
         routes: [
           GoRoute(
             path: '/start',
-            builder: (context, _) => CompanionEmptyState(
-              reason: reason,
-              title: 'Title',
-              message: 'Message',
-              onContinue: () =>
-                  continueFromCompanion(context, reason, known ? event : null),
-              event: known ? event : null,
+            builder: (_, _) => CompanionUnavailableState(
+              state: EventSuccessCompanionRouteState.message(
+                reason: reason,
+                title: 'Title',
+                message: 'Message',
+                event: known ? event : null,
+              ),
+              onRetry: () {},
             ),
           ),
           GoRoute(path: '/auth', builder: blank),

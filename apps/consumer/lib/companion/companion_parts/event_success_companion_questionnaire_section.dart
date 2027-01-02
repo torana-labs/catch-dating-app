@@ -85,7 +85,6 @@ class _CompatibilityQuestionnaireSectionState
     final l10n = context.l10n;
     final error = widget.actionState.error;
     return CatchStack(
-      gap: CatchStackGap.g16,
       children: [
         CompanionMomentSurface(
           color: widget.color,
@@ -100,7 +99,6 @@ class _CompatibilityQuestionnaireSectionState
         ),
         CompanionStageSurface(
           child: CatchStack(
-            gap: CatchStackGap.g16,
             children: [
               AnimatedSwitcher(
                 duration: CatchMotion.base,

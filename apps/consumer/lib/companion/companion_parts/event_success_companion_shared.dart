@@ -9,14 +9,7 @@ final bool _kStageAnimationsEnabled = !Platform.environment.containsKey(
   'FLUTTER_TEST',
 );
 
-class _PaperExpectationItem {
-  const _PaperExpectationItem({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-}
-
-List<_PaperExpectationItem> _paperExpectationItems({
+List<String> _paperExpectationItems({
   required AppLocalizations l10n,
   required Event event,
   required EventSuccessPlan plan,
@@ -25,49 +18,22 @@ List<_PaperExpectationItem> _paperExpectationItems({
 }) {
   if (eventEnded) {
     return [
-      _PaperExpectationItem(
-        icon: CatchIcons.like,
-        label:
-            l10n.eventSuccessEventSuccessCompanionSharedLabelPostEventFollowUp,
-      ),
-      _PaperExpectationItem(
-        icon: CatchIcons.chat,
-        label: l10n
-            .eventSuccessEventSuccessCompanionSharedLabelConversationStartersStayPrivate,
-      ),
+      l10n.eventSuccessEventSuccessCompanionSharedLabelPostEventFollowUp,
+      l10n.eventSuccessEventSuccessCompanionSharedLabelConversationStartersStayPrivate,
     ];
   }
   return [
-    _PaperExpectationItem(
-      icon: showSelfCheckIn ? CatchIcons.location : CatchIcons.people,
-      label: showSelfCheckIn
-          ? l10n.eventCompanionCheckInOnArrival
-          : l10n.eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup,
-    ),
+    showSelfCheckIn
+        ? l10n.eventCompanionCheckInOnArrival
+        : l10n.eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup,
     if (plan.hasModule(EventSuccessModuleCatalog.guidedRotations.id))
-      _PaperExpectationItem(
-        icon: CatchIcons.swap,
-        label: l10n
-            .eventSuccessEventSuccessCompanionSharedLabelTimedPartnerRotationsAs,
-      )
+      l10n.eventSuccessEventSuccessCompanionSharedLabelTimedPartnerRotationsAs
     else
-      _PaperExpectationItem(
-        icon: CatchIcons.conversations,
-        label: l10n
-            .eventSuccessEventSuccessCompanionSharedLabelConversationCuesAppearWhen,
-      ),
+      l10n.eventSuccessEventSuccessCompanionSharedLabelConversationCuesAppearWhen,
     if (plan.hasModule(EventSuccessModuleCatalog.liveReveal.id))
-      _PaperExpectationItem(
-        icon: CatchIcons.instant,
-        label: l10n
-            .eventSuccessEventSuccessCompanionSharedLabelOneSynchronizedRevealEvery,
-      )
+      l10n.eventSuccessEventSuccessCompanionSharedLabelOneSynchronizedRevealEvery
     else
-      _PaperExpectationItem(
-        icon: CatchIcons.locked,
-        label: l10n
-            .eventSuccessEventSuccessCompanionSharedLabelYourGuideStaysPrivate,
-      ),
+      l10n.eventSuccessEventSuccessCompanionSharedLabelYourGuideStaysPrivate,
   ];
 }
 

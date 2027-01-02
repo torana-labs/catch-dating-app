@@ -16,20 +16,22 @@ class RouteNotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchErrorScaffold(
-      icon: CatchIcons.noResults,
-      title: l10n.sharedRouteNotFoundTitle,
-      message: l10n.sharedRouteNotFoundBody,
-      actions: [
-        CatchErrorBackButton(
-          label: l10n.sharedRouteNotFoundGoHome,
-          onPressed: () => context.go(
-            isHostApp
-                ? Routes.hostTodayScreen.path
-                : Routes.dashboardScreen.path,
+    return CatchScreen(
+      body: CatchEmptyState(
+        icon: CatchIcons.noResults,
+        title: l10n.sharedRouteNotFoundTitle,
+        message: l10n.sharedRouteNotFoundBody,
+        actions: [
+          CatchButton(
+            label: l10n.sharedRouteNotFoundGoHome,
+            onPressed: () => context.go(
+              isHostApp
+                  ? Routes.hostTodayScreen.path
+                  : Routes.dashboardScreen.path,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -385,8 +385,10 @@ class CatchIndexRow extends StatelessWidget {
                   color: endValue!.tone.textTone.color(t),
                 ),
               );
-        // An unread row carries the drawings' coral dot under its value.
-        final unreadDot = emphasis == CatchIndexRowEmphasis.unread
+        // An unread row carries the drawings' coral dot under its value. A badge
+        // already says it, with how many.
+        final unreadDot =
+            emphasis == CatchIndexRowEmphasis.unread && badge == null
             ? SizedBox.square(
                 key: const ValueKey<String>('catch-index-row-unread-dot'),
                 dimension: CatchSpacing.micro10,
