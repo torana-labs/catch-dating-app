@@ -24,23 +24,13 @@ void main() {
         1,
       ),
       (
-        eventSuccessStrictGroupOverrideUnitEditor,
-        EventSuccessGroupOverrideFieldLanes,
-        1,
-      ),
-      (
-        eventSuccessStrictGroupOverrideMemberEditor,
-        EventSuccessGroupMemberField,
+        eventSuccessStrictGroupOverrideMembers,
+        EventSuccessGroupMembersSection,
         1,
       ),
       (
         eventSuccessStrictRotationOverrideRoundEditor,
         EventSuccessRotationOverrideRoundSection,
-        1,
-      ),
-      (
-        eventSuccessStrictRotationOverridePairEditor,
-        EventSuccessRotationPairFieldLanes,
         1,
       ),
     ]) {

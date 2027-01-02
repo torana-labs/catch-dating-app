@@ -6,15 +6,13 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_roster_sec
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Who has stepped out of a night that moves between stops or in groups,
-/// and the way to mark someone else. Only checked-in guests can step out.
+/// Who has stepped out of an event that moves between stops or in groups,
+/// and the way to mark someone else: one list, those away first. Only checked-in guests can step out.
 class EventAssistanceBreaksSection extends ConsumerWidget {
   const EventAssistanceBreaksSection({
     super.key,
@@ -54,38 +52,35 @@ class EventAssistanceBreaksSection extends ConsumerWidget {
       ),
     );
 
+    final states =
+        away?.value ?? const <String, EventAssistanceParticipation>{};
+    final guests = [
+      for (final MapEntry(:key, :value) in names.entries)
+        (
+          id: key,
+          name: value,
+          state: switch (states[key]) {
+            final state? => _label(l10n, state),
+            null => null,
+          },
+        ),
+    ];
     return EventAssistanceGroupRosterSection(
       key: const ValueKey<String>('event-breaks'),
       title: l10n.eventBreaksTitle,
       body: l10n.eventBreaksBody,
       emptyLabel: l10n.eventBreaksNoGuests,
-      reviewLabel: l10n.eventBreaksChange,
+      // Whoever has stepped out comes first.
       guests: [
-        for (final MapEntry(:key, :value) in names.entries)
-          (id: key, name: value),
+        ...guests.where((guest) => guest.state != null),
+        ...guests.where((guest) => guest.state == null),
       ],
       loading: list.isLoading,
-      error: list.error,
-      onReload: () => ref.invalidate(watchEventAttendeesProvider(event.id)),
+      error: list.error ?? away?.error,
+      onReload: () => ref.invalidate(
+        list.error == null ? query : watchEventAttendeesProvider(event.id),
+      ),
       onReview: open,
-      children: [
-        if (away?.error case final error?)
-          CatchLocalizedErrorBanner(error, onRetry: () => ref.invalidate(query))
-        else if (away?.value case final states? when states.isNotEmpty)
-          CatchFieldLanes.divided(
-            children: [
-              for (final MapEntry(:key, :value) in states.entries)
-                if (names[key] case final name?)
-                  CatchField.nav(
-                    copy: catchFieldCopy(l10n),
-                    key: ValueKey<String>('event-breaks-$key'),
-                    title: name,
-                    body: _label(l10n, value),
-                    onTap: () => open(key),
-                  ),
-            ],
-          ),
-      ],
     );
   }
 

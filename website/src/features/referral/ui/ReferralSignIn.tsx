@@ -20,7 +20,7 @@ function ReferralSignIn() {
       <CatchStack align="start" gap={8}>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.signedOut}</CatchText>
         <SignInSheetView onClose={controller.closeSignIn} open={controller.signInOpen} sheet={controller.sheet}
-          trigger={<CatchButton label={copy.signIn} leadingIcon="person" onPressed={controller.toggleSignIn} size="sm" variant="secondary" />} />
+          trigger={<CatchButton label={copy.signIn} leadingIcon="person" onPressed={controller.toggleSignIn} variant="secondary" />} />
       </CatchStack>
     );
   }

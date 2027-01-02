@@ -1,3 +1,4 @@
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -18,7 +19,7 @@ class WriteReviewController extends _$WriteReviewController {
   static final deleteMutation = Mutation<void>();
   static final responseMutation = Mutation<void>();
 
-  Future<void>? _writeInFlight;
+  final _writes = WritesInTurn<void>();
 
   @override
   void build() {}
@@ -32,7 +33,7 @@ class WriteReviewController extends _$WriteReviewController {
     required String comment,
     Review? existingReview,
   }) {
-    return _trackWrite(
+    return _writes.run(
       () => _submit(
         organizerId: organizerId,
         eventId: eventId,
@@ -42,6 +43,7 @@ class WriteReviewController extends _$WriteReviewController {
         comment: comment,
         existingReview: existingReview,
       ),
+      action: (eventId, reviewerUserId, rating, comment, existingReview?.id),
     );
   }
 
@@ -81,7 +83,7 @@ class WriteReviewController extends _$WriteReviewController {
   }
 
   Future<void> delete(String reviewId) {
-    return _trackWrite(() => _delete(reviewId));
+    return _writes.run(() => _delete(reviewId), action: (reviewId,));
   }
 
   Future<void> _delete(String reviewId) async {
@@ -89,20 +91,6 @@ class WriteReviewController extends _$WriteReviewController {
       throw ArgumentError.value(reviewId, 'reviewId', 'Review id is required.');
     }
     await ref.read(reviewsRepositoryProvider).deleteReview(reviewId);
-  }
-
-  Future<void> _trackWrite(Future<void> Function() operation) {
-    final existingRequest = _writeInFlight;
-    if (existingRequest != null) return existingRequest;
-
-    late final Future<void> trackedRequest;
-    trackedRequest = operation().whenComplete(() {
-      if (identical(_writeInFlight, trackedRequest)) {
-        _writeInFlight = null;
-      }
-    });
-    _writeInFlight = trackedRequest;
-    return trackedRequest;
   }
 
   Future<void> setOwnerResponse({

@@ -135,7 +135,6 @@ class CompanionMomentViewport extends StatelessWidget {
       child: KeyedSubtree(
         key: ValueKey(momentKey),
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             if (showHero)
               CompanionHeroSection._(
@@ -198,7 +197,7 @@ class CompanionMomentPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
-    return CatchStack(gap: CatchStackGap.g16, children: children);
+    return CatchStack(children: children);
   }
 }
 

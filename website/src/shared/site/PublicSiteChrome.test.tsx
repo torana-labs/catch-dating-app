@@ -307,7 +307,7 @@ describe("canonical public chrome", () => {
       ["Quiz and game nights", "/host/quiz-nights/"], ["Mixers and pub crawls", "/host/nightlife/"], ["Studios", "/host/studios/"],
       ["Workshops and classes", "/host/workshops/"], ["Communities", "/host/communities/"], ["Outdoors and trips", "/host/outdoors/"], ["Venues", "/host/venues/"],
       ["Courts and clubhouses", "/host/facilities/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"], ["Creators", "/host/creators/"], ["Brands", "/host/brands/"],
-      ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
+      ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Is it right for you?", "/host/is-it-right-for-you/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
       ["Try a demo night", "/host/demo/"], ["Claim your page", "/claim/"], ["Weddings", "/weddings/"], ["Programs", "/programmes/"],
       ["Forms", "/product/forms/"], ["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"],
       ["Event page from a link", "/tools/event-page-from-link/"],

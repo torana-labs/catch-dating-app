@@ -2,7 +2,6 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {PageFrame} from "../stories/referenceScreens";
 import {CatchBreadcrumbRow} from "./CatchBreadcrumbRow";
-import {CatchGroundCard} from "./CatchGroundCard";
 import {CatchRoot} from "./CatchRoot";
 import {CatchSurface} from "./CatchSurface";
 
@@ -28,8 +27,7 @@ const longLinks = [
 
 /**
  * Every state: a trail of two pages and the current one, the current page
- * alone, on the ink band (which the row reads), on Website v2 grounds given
- * by prop, and a long trail wrapping on a 390px page.
+ * alone, on the ink band (which the row reads), and a long trail wrapping on a 390px page.
  */
 export const Contract: Story = {
   render: () => (
@@ -42,14 +40,6 @@ export const Contract: Story = {
       </CatchSurface>
       <CatchSurface aria-label="On the ink band" block="band" color="ink">
         <CatchBreadcrumbRow current="Sample page" label="Breadcrumb, on ink" links={links} />
-      </CatchSurface>
-      <CatchSurface aria-label="On grounds given by prop" block="band">
-        <CatchGroundCard ground="mint" padding="spacious">
-          <CatchBreadcrumbRow current="Sample page" ground="mint" label="Breadcrumb, on mint" links={links} />
-        </CatchGroundCard>
-        <CatchGroundCard ground="ink" padding="spacious">
-          <CatchBreadcrumbRow current="Sample page" ground="ink" label="Breadcrumb, on the ink ground" links={links} />
-        </CatchGroundCard>
       </CatchSurface>
       <section aria-label="390px page">
         <PageFrame width={390}>

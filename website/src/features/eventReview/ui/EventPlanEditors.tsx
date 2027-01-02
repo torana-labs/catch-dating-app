@@ -173,13 +173,13 @@ export function FormEditor({plan, run}: PartProps) {
           value={question.allowsOther} /> : null}
         <SwitchField onChanged={(required) => set(question.key, {required})} title={form.required} value={question.required} />
         <CatchStack align="start">
-          <CatchButton label={fill(form.remove, number)} onPressed={() => setQuestions(questions.filter(({key}) => key !== question.key))} size="sm"
+          <CatchButton label={fill(form.remove, number)} onPressed={() => setQuestions(questions.filter(({key}) => key !== question.key))}
             variant="secondary" />
         </CatchStack>
       </CatchStack>;
     })}
     {questions.length < 20 ? <CatchStack align="start">
-      <CatchButton label={form.add} size="sm" variant="secondary"
+      <CatchButton label={form.add} variant="secondary"
         onPressed={() => setQuestions([...questions, newQuestion([...run.questions, ...questions].map(({key}) => key))])} />
     </CatchStack> : null}
     {run.questions.some(({fromPlan}) => !fromPlan) ? <CatchText as="p" tone="secondary" variant="body-small">{form.kept}</CatchText> : null}

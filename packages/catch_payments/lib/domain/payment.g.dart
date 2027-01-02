@@ -26,6 +26,7 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
           json['cancellationRefund'] as Map<String, dynamic>,
         ),
   createdAt: const TimestampConverter().fromJson(json['createdAt']),
+  completedAt: const NullableTimestampConverter().fromJson(json['completedAt']),
 );
 
 Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
@@ -39,6 +40,9 @@ Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'signUpFailed': instance.signUpFailed,
   'cancellationRefund': instance.cancellationRefund?.toJson(),
   'createdAt': const TimestampConverter().toJson(instance.createdAt),
+  'completedAt': const NullableTimestampConverter().toJson(
+    instance.completedAt,
+  ),
 };
 
 const _$PaymentStatusEnumMap = {

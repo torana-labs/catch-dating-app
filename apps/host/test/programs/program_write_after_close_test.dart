@@ -13,6 +13,7 @@ import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,6 +126,19 @@ void main() {
       expect(probe.logger.reasons, ['record a guest answer']);
     });
 
+    testWidgets('Edit in the top bar opens the household', (tester) async {
+      final probe = await _Probe.start(tester);
+      await probe.show(
+        const HostProgramHouseholdScreen(programId: _id, householdId: 'mehra'),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('host-program-household-edit')),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.byType(CatchSheet), findsOneWidget);
+      await probe.close();
+    });
+
     Future<_Probe> sendLink(WidgetTester tester) async {
       final probe = await _Probe.start(tester);
       await probe.show(
@@ -173,10 +187,10 @@ void main() {
     ) async {
       final probe = await _Probe.start(tester);
       await probe.show(const HostProgramTripsScreen(programId: _id));
-      await tester.tap(
-        find.byKey(const ValueKey('host-programme-trips-export')),
-      );
-      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('host-programme-trips-more')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Export for the car companies'));
+      await pumpFeatureUi(tester);
       expect(probe.writes.exports, 1);
 
       await probe.close();

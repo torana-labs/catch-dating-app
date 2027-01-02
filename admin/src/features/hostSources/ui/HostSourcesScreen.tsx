@@ -71,7 +71,7 @@ export function HostSourcesScreen({controller}: {controller: HostSourcesControll
         {header}
         <CatchPaneLayout
           main={controller.loadState === "error" ? <CatchEmptyState title="Where hosts come from could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading where hosts come from</CatchText>}
           pattern="feed"
         />

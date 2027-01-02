@@ -11,6 +11,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -40,110 +41,114 @@ class HostMatchesLinksSheet extends ConsumerStatefulWidget {
 class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
   String get _eventId => widget.eventId;
 
+  /// Why the last copy did not reach the clipboard.
+  Object? _copyError;
+
   @override
   Widget build(BuildContext context) {
-    final judged = widget.judged;
     final l10n = context.l10n;
     final link = catchAsyncStateFromAsyncValue(
       ref.watch(eventScreenLinkProvider(_eventId)),
     );
     final token = link.value;
-    final changing = ref
-        .watch(HostMatchesCommands.screenLinkMutation)
-        .isPending;
-    final adding = ref.watch(HostMatchesLinksSheet.judgeMutation).isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostMatchesCommands.screenLinkMutation,
-        HostMatchesLinksSheet.judgeMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
-    return CatchSheet.standard(
-      title: judged ? l10n.hostMatchesShareTitle : l10n.hostMatchesScreen,
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          if (link.error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.event,
-              onRetry: () => ref.invalidate(eventScreenLinkProvider(_eventId)),
+    final screen = ref.watch(HostMatchesCommands.screenLinkMutation);
+    final judge = ref.watch(HostMatchesLinksSheet.judgeMutation);
+    keepNewestMutationFailure(ref, [
+      HostMatchesCommands.screenLinkMutation,
+      HostMatchesLinksSheet.judgeMutation,
+    ]);
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            if (link.error ?? failedMutationError(screen) case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+                onRetry: link.error == null
+                    ? null
+                    : () => ref.invalidate(eventScreenLinkProvider(_eventId)),
+              ),
+            CatchSettingRow(
+              key: const ValueKey<String>('host-matches-screen'),
+              title: l10n.hostMatchesScreen,
+              support: l10n.hostMatchesScreenOff,
+              // Not known until the link is read.
+              value: link.hasData ? token != null : null,
+              busy: screen.isPending,
+              onChanged: _setScreen,
             ),
+            if (token != null)
+              CatchFactRow(
+                label: l10n.hostMatchesScreenLink,
+                value: null,
+                action: CatchRowEndAction(
+                  key: const ValueKey<String>('host-matches-screen-copy'),
+                  label: l10n.hostFormsShareCopy,
+                  semanticLabel: l10n.hostMatchesScreenCopy,
+                  onPressed: () => unawaited(
+                    _copy(
+                      AppDeepLinks.eventScreen(eventId: _eventId, token: token),
+                      l10n.hostMatchesScreenCopied,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (widget.judged)
           CatchSection(
             children: [
-              CatchIndexRow(
-                title: l10n.hostMatchesScreen,
-                body: l10n.hostMatchesScreenOff,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('host-matches-screen'),
-                    value: token != null,
-                    semanticLabel: l10n.hostMatchesScreen,
-                    contractExemption:
-                        'The server turns the link on and off, not a field.',
-                    onChanged: link.isLoading || link.hasError || changing
-                        ? null
-                        : (on) => unawaited(_setScreen(on)),
-                  ),
+              if (failedMutationError(judge) case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                ),
+              CatchLinkRow(
+                key: const ValueKey<String>('host-matches-judge-add'),
+                title: l10n.hostMatchesJudges,
+                support: l10n.hostMatchesJudgesBody,
+                busy: judge.isPending,
+                // The spinner alone does not stop a second tap on a row.
+                onTap: () {
+                  if (!judge.isPending) unawaited(_addJudge());
+                },
+              ),
+              CatchFactRow(
+                label: l10n.hostMatchesJudgeLink,
+                value: null,
+                action: CatchRowEndAction(
+                  key: const ValueKey<String>('host-matches-judge-copy'),
+                  label: l10n.hostFormsShareCopy,
+                  semanticLabel: l10n.hostMatchesJudgeCopy,
+                  onPressed: () => unawaited(_copyJudge()),
                 ),
               ),
             ],
           ),
-          if (token != null)
-            CatchButton(
-              key: const ValueKey<String>('host-matches-screen-copy'),
-              label: l10n.hostMatchesScreenCopy,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => unawaited(
-                _copy(
-                  AppDeepLinks.eventScreen(eventId: _eventId, token: token),
-                  l10n.hostMatchesScreenCopied,
-                ),
-              ),
-            ),
-          if (judged) ...[
-            CatchSection(
-              children: [
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-matches-judge-add'),
-                  title: l10n.hostMatchesJudges,
-                  body: l10n.hostMatchesJudgesBody,
-                  icon: CatchIcons.addPerson,
-                  onTap: adding ? null : () => unawaited(_addJudge()),
-                  end: const CatchRowEnd.opens(),
-                ),
-              ],
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-matches-judge-copy'),
-              label: l10n.hostMatchesJudgeCopy,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => unawaited(_copyJudge()),
-            ),
-          ],
-        ],
+      ],
+      title: widget.judged
+          ? l10n.hostMatchesShareTitle
+          : l10n.hostMatchesScreen,
+      secondary: CatchDockAction(
+        label: l10n.sharedActionDone,
+        onPressed: () => Navigator.of(context).pop(),
       ),
+      error: switch (_copyError) {
+        null => null,
+        final error => appErrorMessage(error, l10n: l10n),
+      },
     );
   }
 
-  Future<void> _setScreen(bool on) async {
-    try {
-      await HostMatchesCommands.screenLinkMutation.run(
+  void _setScreen(bool on) => HostMatchesCommands.screenLinkMutation
+      .run(
         ref,
         (tx) => tx
             .get(hostMatchesCommandsProvider.notifier)
             .setScreenLink(_eventId, on: on),
-      );
-    } on Object {
-      // The mutation's error shows as a notice.
-    }
-  }
+      )
+      .ignore();
 
   Future<void> _addJudge() async {
     final judge = await showCatchBottomSheet<HostEventStaffGrantInput>(
@@ -164,7 +169,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // It is said over the row.
       return;
     }
     if (mounted) await _copyJudge();
@@ -177,12 +182,13 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
 
   Future<void> _copy(Uri link, String copied) async {
     try {
+      // provider-graph: ownership-widget-async:_HostMatchesLinksSheetState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copies a link through the platform's clipboard controller. The sheet keeps only why that failed, until the next try.
       await ref.read(clipboardControllerProvider).copyText(link.toString());
-      if (mounted) {
-        showCatchNotice(context, copied, tone: CatchNoticeTone.success);
-      }
+      if (!mounted) return;
+      setState(() => _copyError = null);
+      showCatchNotice(context, copied, tone: CatchNoticeTone.success);
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _copyError = error);
     }
   }
 }

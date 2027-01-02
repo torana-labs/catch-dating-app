@@ -22,9 +22,9 @@ class HostApplicationsRow extends StatelessWidget {
     final l10n = context.l10n;
     String name(HostAttentionItem item) =>
         item.context.subjectLabel ?? l10n.hostTodayAttentionFallbackSubject;
-    return CatchIndexRow(
-      title: l10n.hostTodayApplicationsTitle,
-      subtitle: items.length == 2
+    return CatchTaskRow(
+      title: l10n.hostTodayApplicationsTitle(count: items.length),
+      support: items.length == 2
           ? l10n.hostTodayApplicationsTwo(
               first: name(items.first),
               second: name(items.last),
@@ -35,9 +35,7 @@ class HostApplicationsRow extends StatelessWidget {
               count: items.length - 2,
             ),
       onTap: onOpen,
-      marker: hostAttentionTone(items.first),
-      end: CatchRowEnd.value('${items.length}'),
-      density: CatchIndexRowSize.roomy,
+      tone: hostAttentionTone(items.first),
     );
   }
 }

@@ -82,7 +82,7 @@ class OrganizerDetailBodyState {
     required this.upcomingEvents,
     required this.isHost,
     required this.isAuthenticated,
-    required this.isMessageHostPending,
+    this.pendingHostUid,
     required this.contactActions,
     required this.messageableHostUids,
     required this.eventRouteTarget,
@@ -98,7 +98,7 @@ class OrganizerDetailBodyState {
     bool isMutating = false,
     bool organizerPushNotificationsEnabled = false,
     bool isOrganizerPushMutating = false,
-    bool isMessageHostPending = false,
+    String? pendingHostUid,
     bool hasMemberships = false,
     DateTime? now,
   }) => OrganizerDetailBodyState.fromPage(
@@ -113,7 +113,7 @@ class OrganizerDetailBodyState {
     isMutating: isMutating,
     organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
     isOrganizerPushMutating: isOrganizerPushMutating,
-    isMessageHostPending: isMessageHostPending,
+    pendingHostUid: pendingHostUid,
     hasMemberships: hasMemberships,
     isPreview: appRole.isHost,
     now: now,
@@ -132,7 +132,7 @@ class OrganizerDetailBodyState {
     bool organizerPushNotificationsEnabled = false,
     bool isOrganizerPushMutating = false,
     bool isAuthenticated = false,
-    bool isMessageHostPending = false,
+    String? pendingHostUid,
     bool hasMemberships = false,
     bool isPreview = false,
     AppRole appRole = AppRole.consumer,
@@ -151,7 +151,7 @@ class OrganizerDetailBodyState {
       upcomingEvents: upcomingEvents ?? page.upcomingEvents,
       isHost: isHost,
       isAuthenticated: isAuthenticated,
-      isMessageHostPending: isMessageHostPending,
+      pendingHostUid: pendingHostUid,
       links: links,
       contactActions: [
         // Their own links often hold their Instagram already.
@@ -197,7 +197,9 @@ class OrganizerDetailBodyState {
   final List<PageEvent> upcomingEvents;
   final bool isHost;
   final bool isAuthenticated;
-  final bool isMessageHostPending;
+
+  /// The host a message is being started with.
+  final String? pendingHostUid;
 
   /// The links they chose, pinned first, without any that have ended.
   final List<OrganizerPageLink> links;

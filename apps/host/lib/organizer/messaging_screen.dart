@@ -9,6 +9,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -16,6 +17,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -54,6 +56,11 @@ class _OrganizerMessagingScreenState
   late final AppLifecycleListener _lifecycle;
   OrganizerMessagingAction? _running;
   bool _sendingTest = false;
+  final _commands = WritesInTurn<void>();
+
+  /// Why the last command, or the last test, did not go through.
+  String? _failure;
+  String? _testError;
   Timer? _nextCheck;
   int _checksLeft = hostWhatsappTestChecks;
 
@@ -98,6 +105,15 @@ class _OrganizerMessagingScreenState
         permission: OrganizerPermission.messages,
       );
     } else {
+      // Once the number is connected, or cut off, an old failure is past.
+      ref.listen(hostMessagingSetupProvider(organizer.id), (before, now) {
+        final old = before?.value;
+        final next = now.value;
+        if (old == null || next == null) return;
+        if (old.connection?.status != next.connection?.status) {
+          setState(() => _failure = _testError = null);
+        }
+      });
       final setup = catchAsyncStateFromAsyncValue(
         ref.watch(hostMessagingSetupProvider(organizer.id)),
       );
@@ -110,6 +126,9 @@ class _OrganizerMessagingScreenState
             AppConfig.hostWebAppUrl != null,
         running: _running,
         sendingTest: _sendingTest,
+        failure: _failure,
+        testError: _testError,
+        dialCode: marketForCityName(organizer.location).dialCode,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
@@ -133,6 +152,12 @@ class _OrganizerMessagingScreenState
 
   void _refresh() {
     if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+  }
+
+  /// The host asked, so what went wrong before is answered.
+  void _readAgain() {
+    setState(() => _failure = null);
+    _refresh();
   }
 
   void _checkSoon() {
@@ -163,7 +188,7 @@ class _OrganizerMessagingScreenState
 
     switch (action) {
       case OrganizerMessagingAction.refresh:
-        _refresh();
+        _readAgain();
       case OrganizerMessagingAction.connect:
         if (setup == null) return;
         final webApp = AppConfig.hostWebAppUrl;
@@ -234,29 +259,39 @@ class _OrganizerMessagingScreenState
       );
       _checksLeft = hostWhatsappTestChecks;
       if (mounted) showCatchNotice(context, context.l10n.hostWhatsappTestSent);
-    });
+    }, phone: phone);
   }
 
-  /// Runs one command at a time; without an [action] it is the test.
+  /// Runs one command after another; without an [action] it is the test, to
+  /// [phone].
   Future<void> _run(
+    OrganizerMessagingAction? action,
+    Future<void> Function() command, {
+    String? phone,
+  }) => _commands.run(() => _runNow(action, command), action: (action, phone));
+
+  Future<void> _runNow(
     OrganizerMessagingAction? action,
     Future<void> Function() command,
   ) async {
-    if (_running != null || _sendingTest || !mounted) return;
+    if (!mounted) return;
     setState(() {
       _running = action;
       _sendingTest = action == null;
+      _failure = null;
+      _testError = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and shows a failure notice.
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._runNow:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _runNow only holds the local running flag and why it failed.
       await command();
     } on Object catch (error) {
       if (mounted) {
-        showCatchNoticeError(
-          context,
+        final words = appErrorMessage(
           error,
-          errorContext: AppErrorContext.organizer,
+          l10n: context.l10n,
+          context: AppErrorContext.organizer,
         );
+        setState(() => action == null ? _testError = words : _failure = words);
       }
     } finally {
       if (mounted) {

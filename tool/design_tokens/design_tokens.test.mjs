@@ -66,7 +66,6 @@ test("tokens that cannot be represented fail generation", async () => {
     [/Unsupported gap token/u, (doc) => { doc.gap.wrong = {$type: "number", $value: 1}; }],
     [/Invalid duration/u, (doc) => { doc.motion.wrong = {$type: "duration", $value: {value: 1, unit: "s"}}; }],
     [/Invalid accessibility floor/u, (doc) => { doc.accessibility.wrong = {$type: "number", $value: 0}; }],
-    [/Unknown token reference/u, (doc) => { doc.$extensions["org.catch"].website.legacyAliases.bad = "{no.such}"; }],
     [/fontFace.family/u, (doc) => { delete doc.$extensions["org.catch"].website.fontFaces[0].family; }],
     [/Missing typography.quiet tokens/u, (doc) => { delete doc.typography.quiet; }],
     [/Missing typeVariants/u, (doc) => { delete doc.$extensions["org.catch"].typeVariants; }],

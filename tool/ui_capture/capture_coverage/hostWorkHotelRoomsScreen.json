@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_work_hotel_rooms",
+    "host_work_hotel_rooms_stay_sheet",
     "host_work_hotel_rooms_empty",
     "host_work_hotel_rooms_loading",
     "host_work_hotel_rooms_error"

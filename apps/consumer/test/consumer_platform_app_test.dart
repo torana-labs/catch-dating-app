@@ -10,6 +10,7 @@ import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_test_support/app_shell/kit_copy_check.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchWorkspaceBackScope;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -23,9 +24,10 @@ void main() {
     () {
       final root = const ConsumerPlatformApp().build(_FakeBuildContext());
 
-      expect(root, isA<AppRouterRoot>());
+      final app = (root as CatchWorkspaceBackScope).child;
+      expect(app, isA<AppRouterRoot>());
       expect(
-        (root as AppRouterRoot).routerProvider,
+        (app as AppRouterRoot).routerProvider,
         same(consumerGoRouterProvider),
       );
     },

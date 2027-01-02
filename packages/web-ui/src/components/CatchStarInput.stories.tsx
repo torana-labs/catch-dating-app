@@ -10,7 +10,7 @@ import {CatchText} from "./CatchText";
 const meta = {
   title: "Web UI/CatchStarInput",
   component: CatchStarInput,
-  args: {label: "How was it?", onChanged: () => undefined, optionLabel: (stars: number) => `${stars} stars`, value: 0},
+  args: {labelledBy: "rating-heading", onChanged: () => undefined, optionLabel: (stars: number) => `${stars} stars`, value: 0},
 } satisfies Meta<typeof CatchStarInput>;
 
 export default meta;
@@ -21,28 +21,27 @@ const storyRoutes = ["organizer_listing_canonical"];
 
 const optionLabel = (stars: number) => (stars === 1 ? "1 star" : `${stars} stars`);
 
-function Choice({disabled = false, initial = 0}: {disabled?: boolean; initial?: number}) {
+function Choice({initial = 0}: {initial?: number}) {
   const [value, setValue] = useState(initial);
   const headingId = useId();
   return (
     <CatchStack gap={12}>
       <CatchText id={headingId} tone="primary" variant="title-row">How was it?</CatchText>
-      <CatchStarInput disabled={disabled} labelledBy={headingId} onChanged={setValue} optionLabel={optionLabel} value={value} />
+      <CatchStarInput labelledBy={headingId} onChanged={setValue} optionLabel={optionLabel} value={value} />
       <CatchText as="p" tone="secondary" variant="body-meta">{value === 0 ? "No rating yet" : `Chosen: ${optionLabel(value)}`}</CatchText>
     </CatchStack>
   );
 }
 
-/** Unrated, rated and disabled, on the paper review form the board uses. */
+/** Unrated and rated, on the paper review form the board uses. */
 export const States: Story = {
-  parameters: {catchComponent: {id: "shared_star_input", routeIds: storyRoutes, states: ["unrated", "rated", "disabled", "on-paper"]}},
+  parameters: {catchComponent: {id: "shared_star_input", routeIds: storyRoutes, states: ["unrated", "rated", "on-paper"]}},
   render: () => (
     <StoryPage>
       <CatchSurface aria-label="Write a review" as="section" block="band" color="tile" padding="compact">
         <CatchStack gap={28}>
           <Choice />
           <Choice initial={4} />
-          <Choice disabled initial={3} />
         </CatchStack>
       </CatchSurface>
     </StoryPage>

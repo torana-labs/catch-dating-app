@@ -54,7 +54,7 @@ void main() {
       event: never.stream,
     );
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Manage event'), findsOneWidget);
   });
 
@@ -66,7 +66,7 @@ void main() {
       event: Stream.value(null),
     );
     await tester.pump();
-    expect(find.byType(CatchErrorState), findsOneWidget);
+    expect(find.text('We can’t find this event'), findsOneWidget);
     expect(find.byType(CatchErrorBackButton), findsOneWidget);
     expect(find.byType(CatchScreen), findsOneWidget);
   });
@@ -81,8 +81,8 @@ void main() {
       event: Stream.value(buildEvent()),
     );
     await tester.pump();
-    final state = tester.widget<CatchErrorState>(find.byType(CatchErrorState));
-    expect(state.icon, CatchIcons.block);
+    final state = tester.widget<CatchEmptyState>(find.byType(CatchEmptyState));
+    expect(state.icon, CatchIcons.locked);
     expect(find.byType(CatchErrorBackButton), findsOneWidget);
   });
 }

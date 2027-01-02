@@ -58,7 +58,7 @@
         }
       ]
     },
-    "notes": "Renders a native checkbox inside its label, links the optional description with aria-describedby and takes semanticLabel as the accessible-name override."
+    "notes": "Renders a native checkbox inside its label, links the optional description with aria-describedby and takes semanticLabel as the accessible-name override. semanticLabel is web only: Admin's tables put a short label beside a row that names it."
   },
   "design": {
     "figma": {
@@ -106,14 +106,6 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string"
-      },
-      {
-        "name": "semanticLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "Replaces the visible label as the accessible name; the description is kept."
       }
     ],
     "states": [
@@ -122,7 +114,6 @@
       "disabled",
       "disabled-checked",
       "description",
-      "semantic-labelled",
       "long-copy",
       "mark"
     ],

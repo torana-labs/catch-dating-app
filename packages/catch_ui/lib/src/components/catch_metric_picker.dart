@@ -63,7 +63,7 @@ class CatchMetricPicker<T> extends StatelessWidget {
               (
                 option,
                 option.value == selected,
-                onChanged == null || !option.enabled
+                onChanged == null
                     ? null
                     : () {
                         if (option.value != selected) catchSelectionHaptic();

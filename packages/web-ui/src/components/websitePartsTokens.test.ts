@@ -51,8 +51,8 @@ const known = new Set([
   "--catch-text-giant-chars",
 ]);
 
-// CatchStoreButton draws as a D20 button, so its heights are the large and
-// medium D20 heights in Flutter's CatchButtonTokens.
+// CatchStoreButton draws as a button, so its heights are Flutter's 48 on the
+// page; the smaller badge has a height of its own.
 const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const spacingPx = (step: string) => Number(tokens.match(new RegExp(`--catch-space-${step}:\\s*([\\d.]+)px`))?.[1]);
 const buttonHeight = (name: string) => spacingPx(buttonTokens.match(new RegExp(`${name} = CatchSpacing\\.(\\w+);`))?.[1] ?? "");
@@ -67,9 +67,9 @@ const ownContainers = (css: string) => new Set([...css.matchAll(/container:\s*([
 const ownStep = (css: string, name: string, condition: string) => ownContainers(css).has(name) && /^width >= \d+px$/.test(condition);
 
 describe("CatchStoreButton heights", () => {
-  it("are the D20 large and medium button heights", () => {
+  it("are the button's height on the page, and 40 for the smaller badge", () => {
     expect(sheets.CatchStoreButton).toContain(`--catch-store-height: ${buttonHeight("largeHeight")}px;`);
-    expect(sheets.CatchStoreButton).toContain(`--catch-store-height: ${buttonHeight("mediumHeight")}px;`);
+    expect(sheets.CatchStoreButton).toContain("--catch-store-height: 40px;");
   });
 });
 

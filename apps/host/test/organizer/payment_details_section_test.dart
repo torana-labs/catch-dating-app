@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
+final _save = find.byKey(const ValueKey<String>('payment-detail-save'));
+
 /// The organizer's own payment details on Getting paid.
 void main() {
   test('payment links require canonical public HTTPS URLs', () {
@@ -51,7 +53,7 @@ void main() {
     );
     await _showAll(tester);
     expect(find.text('Payment link'), findsOneWidget);
-    final input = await _entry(tester, 'event-defaults-payment-link-null');
+    final input = await _entry(tester, 'event-defaults-payment-link');
     await tester.enterText(input, 'https://example.com/pay');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
@@ -85,10 +87,7 @@ void main() {
       ),
       onCollectionMethods: saved.add,
     );
-    final input = await _entry(
-      tester,
-      'event-defaults-payment-link-https://example.com/pay',
-    );
+    final input = await _entry(tester, 'event-defaults-payment-link');
     await tester.enterText(input, '  ');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
@@ -110,7 +109,7 @@ void main() {
       onCollectionMethods: saved.add,
     );
     expect(find.text('UPI ID'), findsOneWidget);
-    final input = await _entry(tester, 'event-defaults-payee-null');
+    final input = await _entry(tester, 'event-defaults-payee');
     Future<void> submit(String value) async {
       await tester.enterText(input, value);
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -153,23 +152,101 @@ void main() {
       ),
       onCollectionMethods: saved.add,
     );
-    final input = await _entry(tester, 'event-defaults-payee-riverside@okbank');
+    final input = await _entry(tester, 'event-defaults-payee');
     await tester.enterText(input, '');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
     expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
+  testWidgets('a detail saves only by its own Save, which says what is wrong '
+      'with it', (tester) async {
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      collectionMethods: const OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'upi',
+          payee: 'riverside@okbank',
+        ),
+      ),
+      onCollectionMethods: saved.add,
+    );
+    final input = await _entry(tester, 'event-defaults-payee');
+    expect(_save, findsNothing);
+
+    // Leaving an emptied box doesn't take the way to pay away from guests.
+    await tester.enterText(input, '');
+    FocusManager.instance.primaryFocus!.unfocus();
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+
+    await tester.enterText(input, 'riverside');
+    await tester.pump();
+    expect(find.textContaining('Enter your UPI ID'), findsNothing);
+    await tester.tap(_save);
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Enter your UPI ID'), findsOneWidget);
+    expect(saved, isEmpty);
+
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    expect(_save, findsNothing);
+    await tester.enterText(input, '');
+    await tester.pump();
+    await tester.tap(_save);
+    expect(saved.single.localTransfer, LocalTransferMethod.off);
+  });
+
+  testWidgets('typing goes on while another change is saved', (tester) async {
+    await _pump(tester, onCollectionMethods: (_) {});
+    final input = await _entry(tester, 'event-defaults-payee');
+    await tester.enterText(input, 'riverside@ok');
+    // A save locks what sends, not what is typed.
+    await _pump(tester);
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    expect(tester.widget<CatchButton>(_save).onPressed, isNull);
+    expect(
+      tester.widget<TextField>(input).controller!.text,
+      'riverside@okbank',
+    );
+  });
+
+  testWidgets('while a change is saved the rest can still be changed', (
+    tester,
+  ) async {
+    final sent = <Object>[];
+    await _pump(
+      tester,
+      saving: true,
+      onChange: sent.add,
+      onCollectionMethods: sent.add,
+    );
+    final row = find.byKey(const ValueKey('host-event-defaults-reusablePage'));
+    expect(tester.widget<CatchChoiceRow>(row).onTap, isNotNull);
+    await tester.tap(row);
+    expect(sent, hasLength(1));
+    final input = await _entry(tester, 'event-defaults-payee');
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    await tester.tap(_save);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('It’s right'));
+    await pumpFeatureUi(tester);
+    expect(sent, hasLength(2));
+  });
+
   testWidgets('text defaults save trimmed', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add);
     await _showAll(tester);
-    final instructions = await _entry(
-      tester,
-      'event-defaults-instructions-null',
-    );
+    final instructions = await _entry(tester, 'event-defaults-instructions');
     await tester.enterText(instructions, '  Pay at the door  ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(saved, isEmpty);
+    await tester.tap(_save);
     await pumpFeatureUi(tester);
     expect(saved.last.paymentInstructions, 'Pay at the door');
   });
@@ -352,6 +429,7 @@ Future<void> _pump(
       OrganizerCollectionMethods.allOff,
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   VoidCallback? onRetryUpdate,
+  bool saving = false,
   String marketCurrency = defaultCurrencyCode,
   Size size = const Size(390, 2400),
   double textScale = 1,
@@ -367,6 +445,7 @@ Future<void> _pump(
       onChange: onChange,
       onCollectionMethods: onCollectionMethods,
       onRetryUpdate: onRetryUpdate,
+      saving: saving,
       marketCurrency: marketCurrency,
       onRetry: () {},
     ),

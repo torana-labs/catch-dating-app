@@ -32,32 +32,27 @@ const tsUnion = (name: string) =>
 const webOnlyVariants = ["ghost", "accent"];
 
 describe("CatchButton parity", () => {
-  it("keeps Flutter's variant, size, mode, status, tone and emphasis values", () => {
-    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonMode", "CatchButtonStatus", "CatchButtonTone", "CatchButtonEmphasis"]) {
+  it("keeps Flutter's variant, status and tone values", () => {
+    for (const name of ["CatchButtonVariant", "CatchButtonStatus", "CatchButtonTone"]) {
       // The web leads with the system's ghost and accent until the Dart port adds them.
-      const web = name === "CatchButtonVariant" ? tsUnion(name)?.filter((value) => !webOnlyVariants.includes(value)) : tsUnion(name);
-      expect(web, name).toEqual(enumValues(name));
+      const webOnly = name === "CatchButtonVariant" ? webOnlyVariants : [];
+      expect(tsUnion(name)?.filter((value) => !webOnly.includes(value)), name).toEqual(enumValues(name));
     }
   });
 
-  it("draws the canvas pill (D26) and Flutter's size table: sm 32, md 40, lg 48 by default", () => {
+  it("leaves the apps' floating button, and its paint overrides, out", () => {
+    expect(button).toMatch(/\bCatchButton\.floating\(\{/);
+    expect(ts).not.toMatch(/"floating"|[cC]olor\?: string|textStyle/);
+  });
+
+  it("is 48 tall on the page with the button corners, like Flutter's", () => {
     expect(tokens).toContain("radius = CatchRadius.button");
     expect(css).toContain("border-radius: var(--catch-radius-button)");
-    const sizes = {sm: ["small", "s8", "s3"], md: ["medium", "s10", "s4"], lg: ["large", "s12", "s5"]} as const;
-    for (const [size, [name, height, padding]] of Object.entries(sizes)) {
-      expect(button).toMatch(new RegExp(`CatchButtonSize\\.${size} => const _ButtonSizeSpec\\(\\s*height: CatchButtonTokens\\.${name}Height,\\s*padding: CatchButtonTokens\\.${name}PaddingX`));
-      expect(tokenSpacing(`${name}Height`)).toBe(height);
-      expect(tokenSpacing(`${name}PaddingX`)).toBe(padding);
-    }
-    const height = (name: string) => spacingPx(tokenSpacing(`${name}Height`) ?? "");
-    expect([height("small"), height("medium"), height("large")]).toEqual([32, 40, 48]);
-    expect(css).toContain(`--catch-button-height: ${height("large")}px;\n  --catch-button-pad: var(--catch-space-s5);`);
-    expect(css).toMatch(new RegExp(`\\[data-size="md"\\] \\{\\s*--catch-button-height: ${height("medium")}px;\\s*--catch-button-pad: var\\(--catch-space-s4\\);`));
-    // A surface such as the site header may set its own small size; Flutter's is the fallback.
-    expect(css).toMatch(new RegExp(`\\[data-size="sm"\\] \\{\\s*--catch-button-height: var\\(--catch-button-sm-height, ${height("small")}px\\);\\s*--catch-button-pad: var\\(--catch-button-sm-pad, var\\(--catch-space-s3\\)\\);\\s*font-size: var\\(--catch-button-sm-size, var\\(--catch-typography-web-context-size\\)\\);`));
-    expect(button).toContain("this.size = CatchButtonSize.lg,");
+    expect(button).toMatch(/static const _ButtonSizeSpec page = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.largeHeight,\s*padding: CatchButtonTokens\.largePaddingX,\s*textStyle: CatchTextStyles\.buttonMd,/);
+    expect([tokenSpacing("largeHeight"), tokenSpacing("largePaddingX")]).toEqual(["s12", "s5"]);
+    expect(spacingPx("s12")).toBe(48);
+    expect(css).toContain(`--catch-button-height: ${spacingPx("s12")}px;\n  --catch-button-pad: var(--catch-space-s5);`);
     expect(ts).toContain('size = rowEnd ? "sm" : props.size ?? "lg";');
-    expect(button).toContain("CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600)");
   });
 
   it("lets a long label come to 12 of the edge of a button that fills its width", () => {
@@ -67,19 +62,35 @@ describe("CatchButton parity", () => {
     expect(css.match(/\.button\[data-full-width\] \{([^}]+)\}/)?.[1]).toContain(`padding-inline: var(--catch-space-${least});`);
   });
 
-  it("is CatchButton.row at the end of a row: 36 on the tile's grey, or the white of a box in a box", () => {
+  it("starts a quiet button's words where the content starts, with the tint 8 past them", () => {
+    const bare = css.match(/\.button\[data-bare\] \{([^}]+)\}/)?.[1] ?? "";
+    expect(spacingPx("s2")).toBe(8);
+    expect(bare).toContain("--catch-button-pad: var(--catch-space-s2);");
+    expect(bare).toContain("margin-inline: calc(-1 * (var(--catch-space-s2) + var(--catch-stroke-control)));");
+    // And 16 from the button beside it, whatever smaller gap the row asks for.
+    expect(spacingPx("s4")).toBe(16);
+    expect(read("./CatchStack.module.css")).toMatch(/:has\(> \[data-bare\] \+ \[data-recipe\], > \[data-recipe\] \+ \[data-bare\]\) \{\s*column-gap: var\(--catch-space-s4\);/);
+  });
+
+  it("never lets a full row squeeze a button under its longest word", () => {
+    // A minimum width of the button's own replaces the browser's, which is the word.
+    expect(css.match(/^\.button \{([^}]+)\}/m)?.[1]).not.toContain("min-width");
+  });
+
+  it("is CatchButton.row where it is small: 36 on the tile's grey, or the white of a box in a box", () => {
     expect(button).toMatch(/static const _ButtonSizeSpec row = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.rowHeight,\s*padding: CatchButtonTokens\.rowPaddingX,\s*textStyle: _rowLabel,\s*paddingY: CatchSpacing\.s1,/);
     expect(button).toMatch(/_rowLabel\(BuildContext context\) =>\s*CatchTextVariant\.labelAction\.style/);
     expect([tokenSpacing("rowHeight"), tokenSpacing("rowPaddingX")]).toEqual(["s9", "micro14"]);
-    const row = css.match(/\.button\[data-place="row"\] \{([^}]+)\}/)?.[1] ?? "";
-    expect(row).toContain(`--catch-button-height: ${spacingPx("s9")}px;`);
-    expect(row).toContain("--catch-button-pad: var(--catch-space-micro14);");
+    const row = css.match(/\.button\[data-size="sm"\] \{([^}]+)\}/)?.[1] ?? "";
+    // A surface such as the site header may set its own small size.
+    expect(row).toContain(`--catch-button-height: var(--catch-button-sm-height, ${spacingPx("s9")}px);`);
+    expect(row).toContain("--catch-button-pad: var(--catch-button-sm-pad, var(--catch-space-micro14));");
     expect(row).toContain("padding-block: var(--catch-space-s1);");
-    expect(row).toContain("font-size: var(--catch-typography-role-label-action-size);");
+    expect(row).toContain("font-size: var(--catch-button-sm-size, var(--catch-typography-role-label-action-size));");
     const palette = button.match(/factory _ButtonPalette\.row\(([\s\S]*?)\n      \);/)?.[1] ?? "";
-    expect(palette).toContain("CatchGround.ground || CatchGround.nested => t.tile");
+    expect(palette).toMatch(/CatchGround\.ground \|\|\s*CatchGround\.nested \|\|\s*CatchGround\.nightNested => t\.tile/);
     expect(palette).toContain("CatchGround.nightTile => t.nested");
-    expect(css).toMatch(/\[data-place="row"\]\[data-variant="secondary"\] \{\s*--catch-button-bg: var\(--catch-theme-tile\);\s*--catch-button-fg: var\(--catch-theme-ink\);\s*--catch-button-border: transparent;/);
+    expect(css).toMatch(/\[data-size="sm"\]\[data-variant="secondary"\] \{\s*--catch-button-bg: var\(--catch-theme-tile\);\s*--catch-button-fg: var\(--catch-theme-ink\);\s*--catch-button-border: transparent;/);
     expect(css).toMatch(/\[data-variant="secondary"\]:not\(\[data-on="ground"\], \[data-on="nested"\]\) \{\s*--catch-button-bg: var\(--catch-theme-nested\);/);
   });
 

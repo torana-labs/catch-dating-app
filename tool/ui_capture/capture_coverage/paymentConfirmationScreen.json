@@ -1,6 +1,17 @@
 {
   "routeId": "paymentConfirmationScreen",
-  "status": "excluded",
+  "status": "captured",
   "priority": "P3",
-  "reason": "Route requires transaction extra; capture only with deterministic confirmation data."
+  "captureIds": [
+    "payment_confirmation_ticket",
+    "payment_confirmation_code_error",
+    "payment_confirmation_loading",
+    "payment_confirmation_error",
+    "payment_confirmation_missing_event",
+    "payment_confirmation_waiting",
+    "payment_confirmation_declined",
+    "payment_confirmation_booking_failed",
+    "payment_confirmation_canceled"
+  ],
+  "reason": "The ticket with and without its code, loading, not loaded, an event that is gone, a checkout that waits, and payments that failed, gave no place or were canceled."
 }

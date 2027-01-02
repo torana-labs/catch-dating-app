@@ -13,8 +13,6 @@ export interface CatchWordmarkProps {
   size?: CatchWordmarkSize;
   /** Makes the wordmark a link, such as to the homepage. */
   href?: string;
-  /** The accessible name when it differs from the visible words. */
-  label?: string;
 }
 
 const em = (units: number) => `${units / 1000}em`;
@@ -37,7 +35,7 @@ const markBox = {
  * product line included, stay in the page for screen readers and search. A sub-brand follows in
  * lowercase coral on the bar, and steps under the footer's giant wordmark.
  */
-export function CatchWordmark({children, href, label, size = "bar", subBrand}: CatchWordmarkProps) {
+export function CatchWordmark({children, href, size = "bar", subBrand}: CatchWordmarkProps) {
   const words = (
     <>
       <span className={styles.name}>{children}{subBrand ? <>{" "}{subBrand}</> : null}</span>
@@ -53,6 +51,6 @@ export function CatchWordmark({children, href, label, size = "bar", subBrand}: C
     </>
   );
   return href === undefined
-    ? <span aria-label={label} className={styles.wordmark} data-size={size} style={markBox}>{words}</span>
-    : <a aria-label={label} className={styles.wordmark} data-size={size} href={href} style={markBox}>{words}</a>;
+    ? <span className={styles.wordmark} data-size={size} style={markBox}>{words}</span>
+    : <a className={styles.wordmark} data-size={size} href={href} style={markBox}>{words}</a>;
 }

@@ -1,3 +1,4 @@
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/payments.dart';
 
 /// One guest's booking state for one event, composed on the device from the
@@ -52,6 +53,7 @@ final class EventViewerState {
     required this.route,
     required this.quotedPriceInPaise,
     this.hostMembership,
+    this.conflict,
   }) {
     final allowed = restriction == null;
     if (allowed != (route != null) ||
@@ -78,6 +80,9 @@ final class EventViewerState {
   /// Paid host membership facts; null when the organizer has no plan or
   /// rules that touch this event.
   final EventHostMembershipFacts? hostMembership;
+
+  /// The booked event this one overlaps, for a schedule conflict.
+  final GuestEventCard? conflict;
 
   bool get allowed => restriction == null;
   bool get hasAdmission => admission != EventViewerAdmission.none;

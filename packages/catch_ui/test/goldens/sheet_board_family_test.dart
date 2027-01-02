@@ -37,13 +37,7 @@ class _CalendarSheet extends StatelessWidget {
         min: DateTime(2026, 10, 27),
         onChanged: (_) {},
         marked: [DateTime(2026, 11, 1), DateTime(2026, 11, 4)],
-        repeats: [
-          DateTime(2026, 11, 10),
-          DateTime(2026, 11, 17),
-          DateTime(2026, 11, 24),
-        ],
         markedLabel: 'You already have something on',
-        repeatsLabel: 'Rings show the next weekly dates',
       ),
     ),
   );

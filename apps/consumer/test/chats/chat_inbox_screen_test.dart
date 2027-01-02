@@ -819,7 +819,7 @@ void main() {
 
       final title = find.text(switch (view) {
         ChatsView.people => 'No messages yet',
-        ChatsView.groups => 'No event groups yet',
+        ChatsView.groups => 'No event chats yet',
       });
       expect(title, findsOneWidget);
       // Centred across the window and well below the switcher, not pinned

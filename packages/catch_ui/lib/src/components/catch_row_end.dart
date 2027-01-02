@@ -1,19 +1,13 @@
-import 'package:catch_ui/src/components/catch_action_menu.dart';
+// catch_ui: export show CatchRowEndAction, CatchRowEndAnswer, CatchRowEndButtons
 import 'package:catch_ui/src/components/catch_answer_input.dart';
-import 'package:catch_ui/src/components/catch_checkbox_input.dart';
-import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
-import 'package:catch_ui/src/components/catch_stepper.dart';
-import 'package:catch_ui/src/components/catch_toggle_input.dart';
-import 'package:flutter/foundation.dart' show internal;
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:flutter/widgets.dart';
 
-/// The one thing at the end of a [CatchIndexRow], from a closed list of six.
-///
-/// The caller says what the row ends in; the row draws it and decides the
-/// chevron. A row that needs something else at its end gives that thing its
-/// own line, or is a different piece.
+/// The one thing at the end of a row, from a closed list. The row by its job
+/// (a link, a fact, a person…) picks it; product code only sees the buttons of
+/// [CatchRowEndButtons].
 @immutable
 sealed class CatchRowEnd {
   const CatchRowEnd();
@@ -27,52 +21,14 @@ sealed class CatchRowEnd {
 
   /// A short value: a count, an amount, a time. A chevron follows it when the
   /// row also opens. A null or empty [text] leaves the chevron alone.
-  const factory CatchRowEnd.value(
-    String? text, {
-    CatchIndexRowTone tone,
-    String? detail,
-    CatchIndexRowTone detailTone,
-  }) = CatchRowEndValue;
+  const factory CatchRowEnd.value(String? text, {CatchIndexRowTone tone}) =
+      CatchRowEndValue;
 
-  /// A status badge as the value.
-  const factory CatchRowEnd.valueBadge(CatchIndexRowBadge badge) =
-      CatchRowEndValue.badge;
+  /// A switch, a checkbox or a stepper.
+  const factory CatchRowEnd.control(CatchRowControl control) =
+      CatchRowEndControl;
 
-  /// One small button for something other than opening the row: check in, let
-  /// in, collect. The row may still open on tap; it then shows no chevron.
-  const factory CatchRowEnd.action({
-    Key? key,
-    required String label,
-    required VoidCallback? onPressed,
-    String? semanticLabel,
-  }) = CatchRowEndAction;
-
-  /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
-  /// the cross that clears it.
-  const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
-
-  /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
-  /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
-  /// under it.
-  static CatchRowEnd answer<T extends Object>({
-    required List<CatchOption<T>> options,
-    required T? value,
-    required ValueChanged<T>? onChanged,
-    VoidCallback? onGivenPressed,
-    Key Function(T value)? optionKeyBuilder,
-  }) => CatchRowEndControl.answer(
-    CatchAnswerInput<T>(
-      options: options,
-      value: value,
-      onChanged: onChanged,
-      onGivenPressed: onGivenPressed,
-      optionKeyBuilder: optionKeyBuilder,
-    ),
-  );
-
-  /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
-  /// Product code builds that row.
-  @internal
+  /// The ring of one answer to a question.
   const factory CatchRowEnd.ring({required bool chosen}) = CatchRowEndRing;
 }
 
@@ -87,36 +43,49 @@ final class CatchRowEndOpens extends CatchRowEnd {
 }
 
 final class CatchRowEndValue extends CatchRowEnd {
-  const CatchRowEndValue(
-    this.text, {
-    this.tone = CatchIndexRowTone.neutral,
-    this.detail,
-    this.detailTone = CatchIndexRowTone.neutral,
-  }) : badge = null;
-
-  const CatchRowEndValue.badge(CatchIndexRowBadge this.badge)
-    : text = null,
-      tone = CatchIndexRowTone.neutral,
-      detail = null,
-      detailTone = CatchIndexRowTone.neutral;
+  const CatchRowEndValue(this.text, {this.tone = CatchIndexRowTone.neutral});
 
   final String? text;
 
   /// The value's ink: secondary, or a status color such as "Full" in success.
   final CatchIndexRowTone tone;
-
-  /// A second, smaller line of the same value: a group's size under its time.
-  final String? detail;
-  final CatchIndexRowTone detailTone;
-  final CatchIndexRowBadge? badge;
 }
 
-final class CatchRowEndAction extends CatchRowEnd {
+/// What a person's row may end in to do something about them: one button, or
+/// the answers to one question.
+sealed class CatchRowEndButtons implements CatchRowEnd {}
+
+/// The answer about the row's person: came or didn't; yes, maybe or no. The
+/// buttons sit beside the text, or together under it.
+final class CatchRowEndAnswer<T extends Object> extends CatchRowEndControl
+    implements CatchRowEndButtons {
+  CatchRowEndAnswer({
+    required List<CatchOption<T>> options,
+    required T? value,
+    required ValueChanged<T>? onChanged,
+    VoidCallback? onGivenPressed,
+    Key Function(T value)? optionKeyBuilder,
+  }) : super(
+         CatchAnswerInput<T>(
+           options: options,
+           value: value,
+           onChanged: onChanged,
+           onGivenPressed: onGivenPressed,
+           optionKeyBuilder: optionKeyBuilder,
+         ),
+       );
+}
+
+/// One small button for something other than opening the row: check in, let in,
+/// collect. The row may still open on tap; it then shows no chevron.
+final class CatchRowEndAction extends CatchRowEnd
+    implements CatchRowEndButtons {
   const CatchRowEndAction({
     this.key,
     required this.label,
     required this.onPressed,
     this.semanticLabel,
+    this.busy = false,
   }) : assert(
          label.length <= maxLabelLength,
          "A row action's label is at most 12 characters.",
@@ -133,6 +102,10 @@ final class CatchRowEndAction extends CatchRowEnd {
 
   /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
+
+  /// It is being done: the button keeps its size and takes no taps, and the
+  /// rest of the row stays as it is.
+  final bool busy;
 }
 
 final class CatchRowEndRing extends CatchRowEnd {
@@ -142,18 +115,7 @@ final class CatchRowEndRing extends CatchRowEnd {
 }
 
 final class CatchRowEndControl extends CatchRowEnd {
-  const CatchRowEndControl(this.control)
-    : assert(
-        control is CatchToggleInput ||
-            control is CatchCheckboxInput ||
-            control is CatchStepper ||
-            control is CatchActionMenu ||
-            control is CatchIconAction,
-        "A row's control is a kit switch, checkbox, stepper, menu or icon.",
-      );
+  const CatchRowEndControl(this.control);
 
-  const CatchRowEndControl.answer(CatchAnswerInput<Object> input)
-    : control = input;
-
-  final Widget control;
+  final CatchRowControl control;
 }

@@ -72,11 +72,7 @@ Widget catchDataBodyContractStates(BuildContext context) =>
                   title: 'Guests',
                   children: [
                     for (final guest in guests)
-                      CatchIndexRow(
-                        title: guest,
-                        onTap: widgetbookNoop,
-                        end: const CatchRowEnd.opens(),
-                      ),
+                      CatchLinkRow(title: guest, onTap: widgetbookNoop),
                   ],
                 ),
               ],
@@ -122,12 +118,7 @@ Widget catchAsyncBodyContractStates(BuildContext context) =>
                 CatchSection(
                   title: 'Guests',
                   children: [
-                    for (final guest in guests)
-                      CatchIndexRow(
-                        title: guest,
-                        onTap: null,
-                        end: const CatchRowEnd.none(),
-                      ),
+                    for (final guest in guests) CatchPersonRow(name: guest),
                   ],
                 ),
               ],

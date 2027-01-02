@@ -110,7 +110,7 @@ void main() {
       );
       await _type(tester, '1000001');
       expect(saved, isEmpty);
-      expect(find.text('The highest price is ₹10,00,000'), findsOneWidget);
+      expect(find.text('Enter ₹10,00,000 or less'), findsOneWidget);
       await _type(tester, '');
       expect(saved.single.startingPriceMinor, isNull);
     });

@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,17 +23,7 @@ void main() {
             children: [
               const CatchDivider.section(),
               const CatchDivider.fieldRow(),
-              CatchDivider.section(
-                indent: 16,
-                endIndent: 24,
-                color: CatchTokens.of(context).primary,
-              ),
               const CatchTicketDivider(),
-              CatchTicketDivider(
-                height: 32,
-                notchRadius: 20,
-                lineColor: CatchTokens.of(context).primary,
-              ),
             ],
           ),
         ),

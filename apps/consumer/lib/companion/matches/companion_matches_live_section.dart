@@ -54,13 +54,15 @@ class _CompanionMatchesLiveSectionState
       asOf: _asOf,
       busy: send.isPending,
       error: _sent == null ? null : failedMutationError(send),
-      errorContestId: _sent,
+      sentContestId: _sent,
       onSend: (contest, scores) => _send(contest, scores),
       onRetry: () => ref.retryFailedReads(state.error, composition: matches),
     );
   }
 
   void _send(EventContest contest, List<int> scores) {
+    // One score at a time: a second would take the first one's failure away.
+    if (ref.read(EventContestScores.sendMutation).isPending) return;
     setState(() => _sent = contest.id);
     EventContestScores.sendMutation
         .run(

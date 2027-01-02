@@ -59,9 +59,7 @@ void main() {
     final container = _container();
     final setup = container.read(hostSetupControllerProvider.notifier);
 
-    setup
-      ..toggleFormat(HostSetupFormat.dinner)
-      ..toggleFormat(HostSetupFormat.games);
+    setup.setFormats({HostSetupFormat.dinner, HostSetupFormat.games});
     var state = container.read(hostSetupControllerProvider);
     expect(state.formats, {HostSetupFormat.games, HostSetupFormat.dinner});
     expect(state.draft.hostDefaults.primaryActivityKind, ActivityKind.pubQuiz);
@@ -70,9 +68,7 @@ void main() {
       ActivityKind.dinner,
     ]);
 
-    setup
-      ..toggleFormat(HostSetupFormat.games)
-      ..toggleFormat(HostSetupFormat.dinner);
+    setup.setFormats({});
     state = container.read(hostSetupControllerProvider);
     expect(state.formats, isEmpty);
     expect(state.draft.isEmpty, isTrue);

@@ -130,16 +130,19 @@ void main() {
       expect(ink(), danger);
     }, variant: _iOS);
 
-    testWidgets('never cuts its support text', (tester) async {
+    testWidgets('never cuts its title or its support text', (tester) async {
+      const title =
+          'The messages about events you have booked, asked about or saved';
       const support =
           'Choose which messages reach you, who may send them, how often '
           'they come, and what happens to the ones you have already had.';
       await _pump(
         tester,
-        CatchLinkRow(title: 'Messages', support: support, onTap: () {}),
+        CatchLinkRow(title: title, support: support, onTap: () {}),
         width: 280,
         textScale: 1.3,
       );
+      expect(_isCut(tester, title), isFalse);
       expect(_isCut(tester, support), isFalse);
     });
   });
@@ -159,6 +162,28 @@ void main() {
       await tester.tap(find.byType(CatchToggleInput));
       expect(changes, [true, true]);
       expect(_chevron, findsNothing);
+    }, variant: _iOS);
+
+    testWidgets('keeps its look and drops taps while it saves', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: 'Reminders',
+          semanticLabel: 'Event reminders by email',
+          value: true,
+          busy: true,
+          onChanged: (_) => fail('a change was still being saved'),
+        ),
+      );
+      await tester.tap(find.text('Reminders'));
+      await tester.tap(find.byType(CatchToggleInput));
+      final toggle = tester.widget<CatchToggleInput>(
+        find.byType(CatchToggleInput),
+      );
+      expect(toggle.onChanged, isNotNull, reason: 'it does not fade');
+      expect(find.bySemanticsLabel('Event reminders by email'), findsWidgets);
+      handle.dispose();
     }, variant: _iOS);
 
     testWidgets('does nothing while it is locked', (tester) async {
@@ -196,6 +221,37 @@ void main() {
       );
       expect(_chevron, findsNothing);
     }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('lines up with the link rows it stands among', (tester) async {
+      await _pump(
+        tester,
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              icon: CatchIcons.location,
+              title: 'Mill hall',
+              support: 'Side door',
+              onTap: () {},
+            ),
+            CatchFactRow(
+              icon: CatchIcons.event,
+              label: 'Thu 13 Jun',
+              value: null,
+              support: '7:30 PM',
+            ),
+          ],
+        ),
+      );
+      for (final (link, fact) in [
+        ('Mill hall', 'Thu 13 Jun'),
+        ('Side door', '7:30 PM'),
+      ]) {
+        expect(
+          tester.getTopLeft(find.text(fact)).dx,
+          tester.getTopLeft(find.text(link)).dx,
+        );
+      }
+    });
 
     testWidgets('puts a long value under the label and never cuts it', (
       tester,
@@ -262,5 +318,78 @@ void main() {
       await _pump(tester, const CatchFactRow(label: 'Paid', value: null));
       expect(find.text('Paid'), findsOneWidget);
     });
+  });
+
+  testWidgets('a link row says its badge to a screen reader too', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    for (final onTap in [() {}, null]) {
+      await _pump(
+        tester,
+        CatchLinkRow(
+          title: 'Court 2',
+          badge: const CatchIndexRowBadge(label: '6 min over'),
+          value: '4',
+          onTap: onTap,
+        ),
+      );
+      expect(find.text('6 min over'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Court 2.*6 min over')),
+        findsOneWidget,
+      );
+    }
+    handle.dispose();
+  });
+
+  testWidgets('a fact keeps its value, and a note under it is never cut', (
+    tester,
+  ) async {
+    const note =
+        'In full until a day before it starts, and after that only when the '
+        'host cancels or moves it to a day that does not suit you any more.';
+    await _pump(
+      tester,
+      CatchFactRow(
+        icon: CatchIcons.payment,
+        label: 'Refunds',
+        value: '24 hours',
+        support: note,
+      ),
+    );
+    expect(_isCut(tester, note), isFalse);
+    // A value that needs the line under the label comes before the note.
+    const address = '14 Lantern Lane, Old Mill Quarter, Riverside, 400050';
+    await _pump(
+      tester,
+      const CatchFactRow(label: 'Where', value: address, support: 'Gate 2'),
+    );
+    expect(
+      tester.getTopLeft(find.text(address)).dy,
+      lessThan(tester.getTopLeft(find.text('Gate 2')).dy),
+    );
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('a count row that works is not read out as disabled', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      CatchCountRow(
+        title: 'The Lanterns',
+        value: 0,
+        min: 0,
+        decreaseSemanticLabel: 'Take a point',
+        increaseSemanticLabel: 'Give a point',
+        onChanged: (_) {},
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('The Lanterns')),
+      isSemantics(hasEnabledState: false),
+    );
+    handle.dispose();
   });
 }

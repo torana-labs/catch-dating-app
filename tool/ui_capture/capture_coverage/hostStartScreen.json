@@ -4,7 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_start",
-    "host_start_join_team"
+    "host_start_invites"
   ],
   "reason": "The route's own screen has deterministic captures. No empty, error or loading state of its own: it reads nothing before it draws."
 }

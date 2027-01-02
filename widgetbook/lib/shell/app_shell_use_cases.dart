@@ -124,31 +124,10 @@ Widget appShellNavigationRailButtonState(BuildContext context) {
 }
 
 final _hostNavigationPreviewItems = <CatchTabBarItem<int>>[
-  CatchTabBarItem(
-    id: 0,
-    icon: CatchIcons.ticket,
-    activeIcon: CatchIcons.ticket,
-    label: 'Events',
-  ),
-  CatchTabBarItem(
-    id: 1,
-    icon: CatchIcons.people,
-    activeIcon: CatchIcons.people,
-    label: 'Customers',
-  ),
-  CatchTabBarItem(
-    id: 2,
-    icon: CatchIcons.chat,
-    activeIcon: CatchIcons.chat,
-    label: 'Inbox',
-    badgeCount: 7,
-  ),
-  CatchTabBarItem(
-    id: 3,
-    icon: CatchIcons.organizer,
-    activeIcon: CatchIcons.organizer,
-    label: 'Organizer',
-  ),
+  CatchTabBarItem(id: 0, icon: CatchIcons.ticket, label: 'Events'),
+  CatchTabBarItem(id: 1, icon: CatchIcons.people, label: 'Customers'),
+  CatchTabBarItem(id: 2, icon: CatchIcons.chat, label: 'Inbox', badgeCount: 7),
+  CatchTabBarItem(id: 3, icon: CatchIcons.organizer, label: 'Organizer'),
 ];
 
 class _ShellRouteScope extends StatefulWidget {

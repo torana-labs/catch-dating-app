@@ -14,7 +14,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'triggerFunctionId': _triggerFunctionId,
     'sense': _sense.name,
     'audienceKind': _audienceKind.name,
-    'participantsSignedUp': _participantsSignedUp,
+    'guests': _guests.name,
     'audienceRsvp': [for (final state in _audienceRsvp) state.name],
     'householdDedupe': _householdDedupe,
     'travelTimeLead': _travelTimeLead,
@@ -68,7 +68,9 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       OrganizerMomentAudienceKind.values,
       _audienceKind,
     );
-    _participantsSignedUp = on('participantsSignedUp', _participantsSignedUp);
+    // A phone may still keep the switch this choice used to be.
+    if (values['participantsCame'] == true) _guests = MomentGuests.came;
+    _guests = kept('guests', MomentGuests.values, _guests);
     if (values['audienceRsvp'] case final List<Object?> names) {
       _audienceRsvp = {
         for (final name in names)
@@ -144,7 +146,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     ),
     OrganizerMomentAudienceKind.eventParticipants => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.eventParticipants,
-      statuses: _participantsSignedUp ? const ['signedUp'] : const [],
+      statuses: _guests.statuses,
     ),
     OrganizerMomentAudienceKind.functionGuests => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.functionGuests,
@@ -169,7 +171,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       kind: OrganizerMomentActionKind.sendTemplate,
       connectionId: _connectionId,
       templateId: _templateId,
-      variables: momentVariablesFromText(_variables.text),
+      // The server fills a message in by itself; an old one keeps what it has.
+      variables: widget.initialMoment?.action.variables ?? const {},
     ),
     OrganizerMomentActionKind.push => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.push,

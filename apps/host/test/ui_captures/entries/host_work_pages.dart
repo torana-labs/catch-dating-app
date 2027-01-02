@@ -659,6 +659,22 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_work_hotel_rooms_stay_sheet',
+    routeIds: const <String>['hostWorkHotelRoomsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _hotelRooms(AsyncData(_rooms(any: true))),
+    includeOverlays: true,
+    drive: (tester) async {
+      await tester.tap(find.text('Neha Mehra'));
+      await pumpFeatureUi(tester);
+    },
+    builder: (context) => const ProgramHotelRoomsScreen(
+      programId: staffProgramId,
+      hotelId: staffHotelId,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_work_hotel_rooms_empty',
     routeIds: const <String>['hostWorkHotelRoomsScreen'],
     device: CaptureDevice.claudePhone390,
@@ -845,6 +861,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       guest: plannerGuests.guests.first,
       households: plannerGuests.households,
       groups: plannerGuests.groups,
+      onSave: (_) async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -857,6 +874,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       guests: plannerGuests.guests,
       households: plannerGuests.households,
       household: plannerGuests.households.first,
+      onSave: (_) async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -990,6 +1008,24 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       scope: _momentScope,
       scopeTitle: 'Aditi and Kabir’s wedding',
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_moment_sheet',
+    routeIds: const <String>['hostProgramMomentsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _momentsFrom(
+      () => Stream.value(OrganizerMomentsState(moments: _moments)),
+    ),
+    builder: (context) => const OrganizerMomentsScreen(
+      scope: _momentScope,
+      scopeTitle: 'Aditi and Kabir’s wedding',
+    ),
+    drive: (tester) async {
+      await tester.tap(find.text('Welcome note'));
+      await pumpFeatureUi(tester);
+    },
   ),
   ScreenCaptureEntry(
     id: 'host_program_moments_empty',

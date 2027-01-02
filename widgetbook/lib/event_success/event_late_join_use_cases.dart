@@ -1,15 +1,14 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_rules_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +33,7 @@ Widget assistanceLateJoinSheet(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
   name: 'Smart defaults and progressive customization',
-  type: EventAssistanceLateJoinSection,
+  type: EventAssistanceLateJoinForm,
   path: _path,
 )
 Widget assistanceLateJoinForm(BuildContext context) =>
@@ -48,7 +47,7 @@ Widget assistanceLateJoinRules(BuildContext context) =>
     const _Preview(surface: _Surface.rules);
 @widgetbook.UseCase(
   name: 'Verified places and joining point selection',
-  type: EventAssistanceLateJoinDestinationField,
+  type: EventAssistanceLateJoinDestinationSection,
   path: _path,
 )
 Widget assistanceLateJoinDestinations(BuildContext context) =>
@@ -119,10 +118,10 @@ class _PreviewState extends State<_Preview> {
                 child: CatchSection(
                   children: [
                     widget.surface == _Surface.destinations
-                        ? EventAssistanceLateJoinDestinationField(
+                        ? EventAssistanceLateJoinDestinationSection(
                             value: rules.destination,
                             setup: setup,
-                            enabled: true,
+                            onHide: () {},
                             onChanged: (v) => setState(
                               () => _rules = rules.copyWith(destination: v),
                             ),
@@ -131,7 +130,6 @@ class _PreviewState extends State<_Preview> {
                             rules: rules,
                             setup: setup,
                             serverTime: view.serverTime,
-                            enabled: true,
                             onChanged: (v) => setState(() => _rules = v),
                             onChooseCutoff: () async {
                               final time = await showCatchTimePicker(
@@ -139,7 +137,6 @@ class _PreviewState extends State<_Preview> {
                                 initialTime: TimeOfDay.fromDateTime(
                                   event.endTime,
                                 ),
-                                copy: catchTimePickerCopy(context.l10n),
                               );
                               if (!mounted || time == null) return;
                               setState(

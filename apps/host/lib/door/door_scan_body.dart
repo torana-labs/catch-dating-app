@@ -18,35 +18,30 @@ class DoorScanBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchSurface(
-            padding: CatchSurfacePadding.none,
-            semanticLabel: l10n.doorScanFinderLabel,
-            child: AspectRatio(aspectRatio: 1, child: camera),
-          ),
-          CatchText(
-            l10n.doorScanHint,
-            tone: CatchTextTone.secondary,
-            align: TextAlign.center,
-          ),
-          if (state.notice case final notice?)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: switch (notice) {
-                DoorScanNotice.notATicket => l10n.doorScanNotATicket,
-                DoorScanNotice.otherEvent => l10n.doorScanOtherEvent,
-                DoorScanNotice.eventCode => l10n.doorScanEventCode,
-                DoorScanNotice.cancelled => l10n.doorScanCancelled,
-                DoorScanNotice.notBooked => l10n.doorScanNotBooked,
-                DoorScanNotice.unavailable => l10n.doorScanUnavailable,
-              },
-            ),
-        ],
+    return CatchPageBody.sections([
+      CatchSurface(
+        padding: CatchSurfacePadding.none,
+        semanticLabel: l10n.doorScanFinderLabel,
+        child: AspectRatio(aspectRatio: 1, child: camera),
       ),
-    );
+      CatchText(
+        l10n.doorScanHint,
+        tone: CatchTextTone.secondary,
+        align: TextAlign.center,
+      ),
+      if (state.notice case final notice?)
+        CatchNotice.inline(
+          tone: CatchNoticeTone.warning,
+          body: switch (notice) {
+            DoorScanNotice.notATicket => l10n.doorScanNotATicket,
+            DoorScanNotice.otherEvent => l10n.doorScanOtherEvent,
+            DoorScanNotice.eventCode => l10n.doorScanEventCode,
+            DoorScanNotice.cancelled => l10n.doorScanCancelled,
+            DoorScanNotice.notBooked => l10n.doorScanNotBooked,
+            DoorScanNotice.unavailable => l10n.doorScanUnavailable,
+          },
+        ),
+    ]);
   }
 }
 
@@ -77,7 +72,6 @@ class DoorScanResultSheet extends StatelessWidget {
       scrim: false,
       footer: CatchStack(
         direction: CatchStackDirection.row,
-        gap: CatchStackGap.g16,
         railWidth: CatchStackSize.fit,
         children: [
           CatchButton(

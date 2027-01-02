@@ -68,7 +68,7 @@ final class EventRehearsalHelpControllerProvider
 }
 
 String _$eventRehearsalHelpControllerHash() =>
-    r'c8c777852163f87211232b48a01c8448c8c3985d';
+    r'a23dabead122bd2e1bac313cba51d4008dbbbb32';
 
 /// One case owns one pending decision across page refresh and sheet closure.
 

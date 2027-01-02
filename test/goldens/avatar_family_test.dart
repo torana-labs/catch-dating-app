@@ -16,7 +16,7 @@ void main() {
         builder: (context) => Padding(
           padding: const EdgeInsets.all(24),
           child: DefaultTextStyle(
-            style: CatchTextStyles.bodyL(context),
+            style: CatchTextStyles.bodyInput(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -125,15 +125,5 @@ List<Widget> _avatars() => [
     size: 56,
     name: 'Host team',
     variant: CatchAvatarVariant.square,
-  ),
-  CatchAvatar.count(
-    size: 56,
-    count: 199,
-    countLabelBuilder: (count) => '+$count',
-  ),
-  CatchAvatar.count(
-    size: 56,
-    count: 3,
-    countLabelBuilder: (count) => '$count invités',
   ),
 ];

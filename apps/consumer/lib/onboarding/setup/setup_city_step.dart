@@ -5,10 +5,9 @@ import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,11 +61,8 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
       ticketReminders: draft.ticketReminders,
       followedOrganizerUpdates: draft.followedOrganizerUpdates,
       isSaving: mutation.isPending,
-      saveErrorMessage: mutation.hasError
-          ? mutationErrorMessage(mutation, l10n: l10n)
-          : null,
+      saveError: failedMutationError(mutation),
     );
-    final enabled = !state.isSaving;
     final controller = ref.read(onboardingControllerProvider.notifier);
 
     return SetupStepScreen(
@@ -85,7 +81,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
         secondary: CatchDockAction(
           key: OnboardingFormKeys.skip,
           label: l10n.onboardingSetupActionSkip,
-          onPressed: enabled ? () => _finish(skip: true) : null,
+          onPressed: () => _finish(skip: true),
         ),
       ),
       children: [
@@ -102,19 +98,15 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 for (final option in options)
                   CatchChoiceRow(
                     title: option.label,
-                    contract:
-                        CatchContractConstraints.updateUserProfilePatchCity,
-                    contractValue: option.marketId,
                     selected: state.selected == option,
-                    onTap: enabled ? () => _pick(option.marketId) : null,
+                    onTap: () => _pick(option.marketId),
                   ),
                 if (last)
                   CatchChoiceRow(
                     title: l10n.onboardingSetupCitySomewhereElse,
                     support: l10n.onboardingSetupCitySomewhereElseNote,
-                    contractExemption: 'Somewhere else clears the city field.',
                     selected: state.somewhereElse,
-                    onTap: enabled ? () => _pick(null) : null,
+                    onTap: () => _pick(null),
                   ),
               ],
             ),
@@ -122,33 +114,25 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
           label: l10n.onboardingSetupCityMessages,
           child: CatchSection(
             children: [
-              CatchField.toggle(
-                copy: catchFieldCopy(l10n),
+              CatchSettingRow(
                 key: OnboardingFormKeys.ticketReminders,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchPrefsEventReminders,
                 title: l10n.onboardingSetupCityRemindersTitle,
-                body: l10n.onboardingSetupCityRemindersBody,
+                support: l10n.onboardingSetupCityRemindersBody,
                 value: state.ticketReminders,
-                onChanged: enabled ? controller.setTicketReminders : null,
+                onChanged: controller.setTicketReminders,
               ),
-              CatchField.toggle(
-                copy: catchFieldCopy(l10n),
+              CatchSettingRow(
                 key: OnboardingFormKeys.followedOrganizerUpdates,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchPrefsOrganizerUpdates,
                 title: l10n.onboardingSetupCityFollowTitle,
-                body: l10n.onboardingSetupCityFollowBody,
+                support: l10n.onboardingSetupCityFollowBody,
                 value: state.followedOrganizerUpdates,
-                onChanged: enabled
-                    ? controller.setFollowedOrganizerUpdates
-                    : null,
+                onChanged: controller.setFollowedOrganizerUpdates,
               ),
             ],
           ),
         ),
-        if (state.saveErrorMessage case final message?)
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+        if (state.saveError case final error?)
+          CatchLocalizedErrorBanner(error, title: l10n.onboardingNotSaved),
       ],
     );
   }

@@ -36,7 +36,7 @@ Widget _hostEventManagePreviewFor(BuildContext context, String focus) {
   final event = HostOperationsFixtures.privateEvent;
   final organizer = HostOperationsFixtures.primaryOrganizer;
   return switch (focus) {
-    'HostEventCheckInQrSection' => HostEventCheckInQrSection(event: event),
+    'HostEventCheckInQrSheet' => HostEventCheckInQrSheet(event: event),
     // One event that can take bookings, and one that can't yet.
     'OutmoreBookingSection' => Consumer(
       builder: (context, ref, _) => CatchStack(
@@ -71,11 +71,11 @@ Widget hostStrictHostEventManageRouteScreenCatalogStates(
 
 @widgetbook.UseCase(
   name: 'Exact catalog',
-  type: HostEventCheckInQrSection,
+  type: HostEventCheckInQrSheet,
   path: '[P1 product surfaces]/Host operations/Strict coverage',
 )
-Widget hostStrictHostEventCheckInQrSectionCatalogStates(BuildContext context) =>
-    _hostEventManageExactCatalog(context, 'HostEventCheckInQrSection');
+Widget hostStrictHostEventCheckInQrSheetCatalogStates(BuildContext context) =>
+    _hostEventManageExactCatalog(context, 'HostEventCheckInQrSheet');
 
 @widgetbook.UseCase(
   name: 'Exact catalog',

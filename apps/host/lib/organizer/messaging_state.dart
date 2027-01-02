@@ -51,6 +51,9 @@ class OrganizerMessagingState {
     this.connectsInBrowser = false,
     this.running,
     this.sendingTest = false,
+    this.failure,
+    this.testError,
+    this.dialCode = '',
   });
 
   /// Null while it is first read, or after the read failed.
@@ -69,7 +72,14 @@ class OrganizerMessagingState {
   /// A test is being sent.
   final bool sendingTest;
 
-  bool get busy => running != null || sendingTest;
+  /// Why the last command did not go through.
+  final String? failure;
+
+  /// Why the last test was not sent.
+  final String? testError;
+
+  /// The organizer's own, which a typed number starts from.
+  final String dialCode;
 
   HostWhatsappConnection? get connection =>
       setup?.connection?.status == 'disconnected' ? null : setup?.connection;

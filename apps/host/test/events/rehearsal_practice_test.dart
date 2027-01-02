@@ -117,7 +117,7 @@ void main() {
     ) async {
       await mount(tester, console);
       expect(find.byType(HostLiveBody), findsOneWidget);
-      expect(find.text('Rehearsal'), findsOneWidget);
+      expect(find.text('Practice run'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

@@ -44,8 +44,6 @@ Widget catchNetworkImageContractStates(BuildContext context) {
             child: CatchNetworkImage(
               'assets/branding/catch_icon.png',
               fit: BoxFit.cover,
-              cacheWidth: 440,
-              cacheHeight: 248,
             ),
           ),
         ),
@@ -120,38 +118,21 @@ Widget catchNetworkImageFallbackContractStates(BuildContext context) {
   path: '[Core primitives]/Activity',
 )
 Widget catchDistanceOverlayContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
+  return const WidgetbookContractFrame(
     title: 'CatchDistanceOverlay',
     contractId: 'catch.distance_ring',
-    states: const [
-      'ring-only',
-      'with-label',
-      'tappable-label',
-      'custom-size',
-      'long-label',
-    ],
+    states: ['ring', 'custom-size', 'fitted'],
     children: [
-      const WidgetbookContractStateCard(
-        label: 'ring-only',
-        child: CatchDistanceOverlay(),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'with-label',
-        child: CatchDistanceOverlay(label: '2 km'),
+      WidgetbookContractStateCard(label: 'ring', child: CatchDistanceOverlay()),
+      WidgetbookContractStateCard(
+        label: 'custom-size',
+        child: CatchDistanceOverlay(size: 132),
       ),
       WidgetbookContractStateCard(
-        label: 'tappable-label',
-        child: CatchDistanceOverlay(label: '3 km', onTap: widgetbookNoop),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'custom-size',
-        child: CatchDistanceOverlay(size: 132, label: '5 km'),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'long-label',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.distanceRingLongLabelWidth,
-          child: CatchDistanceOverlay(label: 'within walking distance'),
+        label: 'fitted',
+        child: SizedBox.square(
+          dimension: CatchLayout.distanceRingDefaultSize,
+          child: Center(child: CatchDistanceOverlay(fitAvailable: true)),
         ),
       ),
     ],
@@ -175,15 +156,11 @@ Widget catchGradedImageContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchGradedImage',
     contractId: 'catch.graded_image',
-    states: const ['enabled', 'disabled', 'light-image', 'dark-image'],
+    states: const ['graded', 'light-image', 'dark-image'],
     children: [
       WidgetbookContractStateCard(
-        label: 'enabled',
+        label: 'graded',
         child: CatchGradedImage(child: swatch(dinner.accent)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'disabled',
-        child: CatchGradedImage(enabled: false, child: swatch(dinner.accent)),
       ),
       WidgetbookContractStateCard(
         label: 'light-image',

@@ -1,107 +1,115 @@
 part of '../event_success_companion_screen.dart';
 
-class CompanionSkeleton extends StatelessWidget {
-  const CompanionSkeleton({super.key, this.event});
-
-  /// Names the bar as soon as the event is known.
-  final Event? event;
-
-  @override
-  Widget build(BuildContext context) {
-    return CompanionScaffold(
-      title: event?.title,
-      place: event?.locationName,
-      body: const EventSuccessCompanionLoadingPageBody(),
-    );
-  }
-}
-
-/// The guide did not load.
-class CompanionErrorState extends StatelessWidget {
-  const CompanionErrorState({
+/// The guide while there is none to show: still loading, not loaded, or why
+/// this guest has none and the one way on. The bar names the event as soon as
+/// it is known.
+class CompanionUnavailableState extends StatelessWidget {
+  const CompanionUnavailableState({
     super.key,
-    required this.error,
+    required this.state,
     required this.onRetry,
-    this.errorContext = AppErrorContext.event,
-    this.event,
+    this.checkIn,
   });
 
-  final Object error;
-
-  /// What failed: the event's guide, or the guest's sign-in.
-  final AppErrorContext errorContext;
+  final EventSuccessCompanionRouteState state;
   final VoidCallback onRetry;
-  final Event? event;
 
-  @override
-  Widget build(BuildContext context) {
-    return CompanionScaffold(
-      title: event?.title,
-      place: event?.locationName,
-      body: CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          error,
-          context: errorContext,
-          onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
-        ),
-      ),
-    );
-  }
-}
-
-/// There is no guide to show this guest: why, and the one way on.
-class CompanionEmptyState extends StatelessWidget {
-  const CompanionEmptyState({
-    super.key,
-    required this.reason,
-    required this.title,
-    required this.message,
-    required this.onContinue,
-    this.event,
-  });
-
-  final EventSuccessCompanionRouteReason reason;
-  final String title;
-  final String message;
-
-  /// Goes where the button says: see [continueFromCompanion].
-  final VoidCallback onContinue;
-  final Event? event;
+  /// Checks the guest in here while that is open and there is no guide: whether
+  /// it runs, and what went wrong.
+  final ({VoidCallback onPressed, bool busy, Object? error})? checkIn;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final event = this.event;
+    final event = state.event;
     return CompanionScaffold(
       title: event?.title,
       place: event?.locationName,
-      body: CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: switch (reason) {
-            EventSuccessCompanionRouteReason.eventNotFound =>
-              CatchIcons.noResults,
-            EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
-            EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
-            EventSuccessCompanionRouteReason.notReady => CatchIcons.time,
-          },
-          title: title,
-          message: message,
-          actions: [
-            CatchButton(
-              label: switch (reason) {
+      body: CatchDataBody<CompanionMomentLead>(
+        lane: CatchPageBodySize.reading,
+        data: switch ((state.error, state.message)) {
+          (final error?, _) => catchDataFailed(
+            context,
+            error,
+            failed: l10n.companionGuideFailed,
+            errorContext:
+                state.retryIntent == EventSuccessCompanionRetryIntent.uid
+                ? AppErrorContext.auth
+                : AppErrorContext.event,
+            onRetry: onRetry,
+          ),
+          (_, final message?) => CatchData.empty(
+            CatchEmptyState(
+              icon: switch (message.reason) {
                 EventSuccessCompanionRouteReason.eventNotFound =>
-                  l10n.sharedActionFindEvents,
-                EventSuccessCompanionRouteReason.signedOut =>
-                  l10n.coreAppErrorMessageVisiblecopySignIn,
-                EventSuccessCompanionRouteReason.noBooking ||
-                EventSuccessCompanionRouteReason.notReady =>
-                  l10n.companionSeeEvent,
+                  CatchIcons.noResults,
+                EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
+                EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
+                EventSuccessCompanionRouteReason.notReady => CatchIcons.time,
+                EventSuccessCompanionRouteReason.checkIn => CatchIcons.scanQr,
               },
-              onPressed: onContinue,
+              title: message.title,
+              message: message.message,
+              actions: [
+                if (checkIn case final checkIn?) ...[
+                  if (checkIn.error case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      title: l10n.dashboardCheckInFailed,
+                      context: AppErrorContext.event,
+                    ),
+                  CatchButton(
+                    label: l10n.dashboardEventFocusRailLabelCheckIn,
+                    leading: CatchIcon(CatchIcons.scanQr),
+                    status: checkIn.busy
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: checkIn.onPressed,
+                  ),
+                ],
+                CatchButton(
+                  variant: checkIn == null
+                      ? CatchButtonVariant.primary
+                      : CatchButtonVariant.secondary,
+                  label: switch (message.reason) {
+                    EventSuccessCompanionRouteReason.eventNotFound =>
+                      l10n.sharedActionFindEvents,
+                    EventSuccessCompanionRouteReason.signedOut =>
+                      l10n.coreAppErrorMessageVisiblecopySignIn,
+                    EventSuccessCompanionRouteReason.noBooking ||
+                    EventSuccessCompanionRouteReason.notReady ||
+                    EventSuccessCompanionRouteReason.checkIn =>
+                      l10n.companionSeeEvent,
+                  },
+                  onPressed: () =>
+                      continueFromCompanion(context, message.reason, event),
+                ),
+              ],
             ),
-          ],
+          ),
+          _ => const CatchData.loading(),
+        },
+        // The shape every moment has: the card that leads, and the tile with
+        // what the guest can do.
+        sample: const CompanionMomentLead(
+          title: CatchSkeleton.sampleRecordTitle,
+          body: CatchSkeleton.sampleDescriptionText,
         ),
+        sectionsBuilder: (lead) => [
+          CompanionMomentSurface(
+            color: event == null
+                ? CatchSurfaceColor.ink
+                : _companionSpotlightColor(event),
+            title: lead.title,
+            body: lead.body,
+          ),
+          const CompanionStageSurface(
+            child: CatchText(
+              CatchSkeleton.sampleMetadataText,
+              variant: CatchTextVariant.titleRow,
+            ),
+          ),
+        ],
       ),
     );
   }

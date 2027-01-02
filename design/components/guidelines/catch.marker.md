@@ -3,7 +3,7 @@ Dots, rings, checks and numbers: status lights, plan steps, legend keys.
 **Registry:** `new · catch.marker` · Flutter and React: `CatchMarker` · In this system: `Catch.Marker`
 
 ## When to use
-Use a **dot** for status or a format key, a **ring** for a step not reached, a **check** for done, a **number** for numbered steps. Set `live` on the step happening now.
+Use a **dot** for status or a format key, a **ring** for a step not reached, on web pages also a **check** for done and a **number** for numbered steps. Set `live` on the step happening now.
 
 ## What you provide
 `kind`, `size` (8, 10, 12), `tone`, `format`, `live`, `value`.
@@ -19,7 +19,6 @@ Live markers pulse.
 
 `catch.marker`:
 - `CatchMarker`
-- `CatchMarker.number`
 <!-- generated:flutter:end -->
 
 ## Replaces

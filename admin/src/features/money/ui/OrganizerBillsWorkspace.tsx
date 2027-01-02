@@ -67,7 +67,6 @@ export function OrganizerBillsWorkspace({
       <CatchButton
         label={held ? "Release the hold on sending" : "Hold bills from sending automatically"}
         onPressed={controller.isActing ? null : () => void controller.setHold(held ? "releaseOrganizerHold" : "holdOrganizer", null)}
-        size="sm"
         variant="secondary"
       />
       {controller.actionError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.actionError}</CatchText> : null}

@@ -1,10 +1,14 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
+import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -82,6 +86,40 @@ HostPersonState hostPersonController(
   );
 }
 
+/// What the host started on this person, from the commands' own mutations.
+@riverpod
+HostPersonAttempts hostPersonAttempts(
+  Ref ref,
+  String organizerId,
+  String contactId,
+) {
+  final message = ref.watch(HostPeopleCommands.messageMutation(contactId));
+  final remove = ref.watch(HostCustomersController.removeMutation(contactId));
+  final merges = ref
+      .watch(hostPersonControllerProvider(organizerId, contactId))
+      .merges;
+  final undo = {
+    for (final HostActiveContactMerge(:mergeReceiptId) in merges)
+      mergeReceiptId: ref.watch(
+        HostDuplicateCommands.undoMutation(mergeReceiptId),
+      ),
+  };
+  return HostPersonAttempts(
+    messaging: message.isPending,
+    messageError: failedMutationError(message),
+    removing: remove.isPending,
+    removeError: failedMutationError(remove),
+    undoing: {
+      for (final MapEntry(:key, :value) in undo.entries)
+        if (value.isPending) key,
+    },
+    undoErrors: {
+      for (final MapEntry(:key, :value) in undo.entries)
+        key: ?failedMutationError(value),
+    },
+  );
+}
+
 /// The existing contact commands the People pages use: add a note, set the
 /// tags, and open a conversation with the person.
 @riverpod
@@ -93,7 +131,11 @@ class HostPeopleCommands {
 
   static final noteMutation = Mutation<HostCustomerNote>();
   static final tagsMutation = Mutation<void>();
-  static final messageMutation = Mutation<String>();
+
+  /// Keyed by the person's contact: the conversation, and the event it is
+  /// about.
+  static final messageMutation =
+      Mutation<({String threadId, String? eventId})>();
 
   final HostContactsRepository _contacts;
 

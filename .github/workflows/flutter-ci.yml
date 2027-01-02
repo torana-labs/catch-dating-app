@@ -656,6 +656,7 @@ jobs:
       - flutter-coverage
       - flutter-test-shards
       - app-screens
+      - screen-audit
     if: ${{ !cancelled() }}
     timeout-minutes: 5
 
@@ -668,6 +669,7 @@ jobs:
           COVERAGE_RESULT: ${{ needs['flutter-coverage'].result }}
           TESTS_RESULT: ${{ needs['flutter-test-shards'].result }}
           SCREENS_RESULT: ${{ needs['app-screens'].result }}
+          AUDIT_RESULT: ${{ needs['screen-audit'].result }}
           EVENT_NAME: ${{ github.event_name }}
           FULL: ${{ inputs.full }}
         run: |
@@ -681,13 +683,17 @@ jobs:
           echo "app package tests and Widgetbook: ${APP_PACKAGES_RESULT}"
           echo "coverage visibility: ${COVERAGE_RESULT}"
           echo "test shards: ${TESTS_RESULT}"
-          # Only a run started by hand for one change may leave the screens out.
-          screens_ok=false
-          if [[ "${SCREENS_RESULT}" == "success" ]] ||
-            [[ "${SCREENS_RESULT}" == "skipped" && "${EVENT_NAME}" == "workflow_dispatch" && "${FULL}" != "true" ]]; then
-            screens_ok=true
-          fi
+          # Only a run started by hand for one change may leave the screens and
+          # their pictures out.
+          screens_ok=true
+          for result in "${SCREENS_RESULT}" "${AUDIT_RESULT}"; do
+            if [[ "${result}" != "success" ]] &&
+              [[ "${result}" != "skipped" || "${EVENT_NAME}" != "workflow_dispatch" || "${FULL}" == "true" ]]; then
+              screens_ok=false
+            fi
+          done
           echo "every app screen: ${SCREENS_RESULT}"
+          echo "every app picture: ${AUDIT_RESULT}"
           if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${screens_ok}" != "true" ]]; then
             exit 1
           fi
@@ -772,6 +778,43 @@ jobs:
           firebase emulators:exec --project demo-catch-screens --only firestore
           "cd apps/$APP && flutter test --reporter expanded $TESTS &&
           CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open flutter test --reporter expanded $TESTS"
+
+  # Draws every capture of both apps and scores it against the rules in
+  # tool/ui_capture/audit/audit_rules.json. A page may not have more of any
+  # finding than audit_counts.json keeps for it (tool/README.md, "UI audit").
+  screen-audit:
+    name: Score every app picture (${{ matrix.app }})
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.full }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [consumer, host]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+
+      - uses: ./.github/actions/setup-flutter
+
+      - run: flutter pub get
+
+      - name: Draw and score every picture
+        env:
+          APP: ${{ matrix.app }}
+        run: node tool/ui_capture/audit/run.mjs --app "$APP" --phones 390x812 --run-id ci --counts check
+
+      - name: Keep the pictures and the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen-audit-${{ matrix.app }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/ui_audit/${{ matrix.app }}/ci
+          if-no-files-found: ignore
+          retention-days: 7
 
   # build_runner output does not depend on the platform, so stale generated
   # code is caught here, on Linux, on every merge-queue entry that selects

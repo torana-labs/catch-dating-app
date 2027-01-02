@@ -29,7 +29,6 @@ void main() {
                   icon: CatchIcons.event,
                   label: 'Friday evening',
                   color: t.ink2,
-                  labelColor: t.primary,
                 ),
               ],
             ),

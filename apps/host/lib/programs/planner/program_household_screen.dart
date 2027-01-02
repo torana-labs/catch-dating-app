@@ -12,7 +12,6 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -46,6 +45,7 @@ class HostProgramHouseholdScreen extends ConsumerStatefulWidget {
 class _HostProgramHouseholdScreenState
     extends ConsumerState<HostProgramHouseholdScreen> {
   bool _sending = false;
+  String? _linkError;
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +66,28 @@ class _HostProgramHouseholdScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToGuests),
           kicker: state.program?.title,
           title: household?.label,
+          action: household == null || archived
+              ? null
+              : CatchTopBarAction(
+                  key: const ValueKey<String>('host-program-household-edit'),
+                  label: l10n.hostProgramEdit,
+                  onPressed: () => unawaited(
+                    editHostProgramHousehold(
+                      context,
+                      programId: widget.programId,
+                      page: state.guests!,
+                      household: state.guests!.households
+                          .where((row) => row.householdId == household.id)
+                          .firstOrNull,
+                    ),
+                  ),
+                ),
         ),
         body: HostProgramHouseholdBody(
           state: state,
           householdId: widget.householdId,
           sending: _sending,
+          linkError: _linkError,
           onCall: (phone) => unawaited(
             ref
                 .read(externalLinkControllerProvider)
@@ -92,18 +109,6 @@ class _HostProgramHouseholdScreenState
                     answers: hostProgramAnswers(state, member),
                     households: state.guests!.households,
                     groups: _groups(state),
-                  ),
-                ),
-          onEdit: household == null || archived
-              ? null
-              : () => unawaited(
-                  editHostProgramHousehold(
-                    context,
-                    programId: widget.programId,
-                    page: state.guests!,
-                    household: state.guests!.households
-                        .where((row) => row.householdId == household.id)
-                        .firstOrNull,
                   ),
                 ),
         ),
@@ -128,7 +133,11 @@ class _HostProgramHouseholdScreenState
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
     final logger = ref.read(errorLoggerProvider);
-    setState(() => _sending = true);
+    final l10n = context.l10n;
+    setState(() {
+      _sending = true;
+      _linkError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_HostProgramHouseholdScreenState._sendLink:await:programWorkspaceControllerProvider.issueHouseholdRsvpLink watch CAT156 -- The workspace controller issues the RSVP link and owns its error; the widget holds a local sending flag while the share sheet opens. Move the flag into the controller in the CAT156 migration.
       final link = await ref
@@ -149,10 +158,12 @@ class _HostProgramHouseholdScreenState
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'send a household RSVP link');
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
+        setState(
+          () => _linkError = appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
+          ),
         );
       }
     } finally {

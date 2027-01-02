@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// What the calendar over the When step picks.
 enum CreateCalendar { date, endDate }
 
-/// Pick a date past the day strip: the calendar in a contained sheet with
+/// Pick a date past the day strip: the calendar in a sheet with
 /// the host's other events marked, and Use with the picked day. The date an
 /// event ends on comes from the same sheet, open on the dates it can be.
 class CreateCalendarSheet extends StatelessWidget {
@@ -52,28 +52,29 @@ class CreateCalendarSheet extends StatelessWidget {
         ? l10n.hostCreatePickDate
         : l10n.hostCreateEndDate;
     final value = this.value;
-    return CatchSheet.contained(
+    return CatchSheet.sections(
+      [
+        CatchCalendar(
+          month: value ?? today,
+          label: title,
+          value: value,
+          min: ends?.first ?? today,
+          max: ends?.last ?? last,
+          marked: marked,
+          markedLabel: marked.isEmpty ? null : l10n.hostCreateAlreadyOn,
+          onChanged: onChanged,
+        ),
+      ],
       key: const ValueKey<String>('create-calendar-sheet'),
       title: title,
-      footer: CatchButton(
+      primary: CatchDockAction(
         key: const ValueKey<String>('create-use-date'),
         label: value == null
             ? title
             : l10n.hostCreateUseDate(
                 date: AppTimeFormatters.weekdayDayMonth(value),
               ),
-        fullWidth: true,
         onPressed: value == null ? null : onUse,
-      ),
-      child: CatchCalendar(
-        month: value ?? today,
-        label: title,
-        value: value,
-        min: ends?.first ?? today,
-        max: ends?.last ?? last,
-        marked: marked,
-        markedLabel: marked.isEmpty ? null : l10n.hostCreateAlreadyOn,
-        onChanged: onChanged,
       ),
     );
   }

@@ -89,7 +89,6 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
                   responseId: 'response',
                   field: _photoField(),
                   selected: false,
-                  busy: false,
                   onChanged: (_) {},
                 ),
               ],
@@ -106,18 +105,6 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
 )
 Widget formProfilePhotoSelectionPreview(BuildContext context) =>
     formProfilePhotoFieldPreview(context);
-
-@widgetbook.UseCase(
-  name: 'Loading placeholders',
-  type: FormProfileReviewSkeleton,
-  path: '[P3 utility surfaces]/Form profiles',
-)
-Widget formProfileReviewSkeletonPreview(BuildContext context) =>
-    const WidgetbookUtilityDeviceFrame(
-      child: CatchRoot(
-        child: CatchPageBody.screen(children: [FormProfileReviewSkeleton()]),
-      ),
-    );
 
 Future<FormProfilePhotoPreview> _photo() async {
   final bytes = await rootBundle.load('assets/fixtures/club_hero_portrait.jpg');

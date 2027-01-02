@@ -76,6 +76,22 @@ Widget catchComposerInputContractStates(BuildContext context) {
       ),
       _state(
         context,
+        label: 'next',
+        description: 'A line says what the next message does beyond its words.',
+        child: CatchComposerInput(
+          placeholder: 'Announcement...',
+          sendLabel: 'Send',
+          onSend: (_) {},
+          next: const CatchComposerNext(
+            title: 'Announcement',
+            support: 'Everyone who hasn’t muted this chat is notified.',
+            clearLabel: 'Send as a message instead',
+            onClear: widgetbookNoop,
+          ),
+        ),
+      ),
+      _state(
+        context,
         label: 'closed',
         description: 'A closed chat shows a note instead of the field.',
         child: const CatchComposerInput(

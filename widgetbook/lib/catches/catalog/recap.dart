@@ -1,5 +1,4 @@
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
-import 'package:catch_consumer_app/catches/event_recap_skeleton.dart';
 import 'package:catch_test_support/design_fixtures/catches_surface_fixtures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -64,19 +63,3 @@ Widget eventRecapReadyBodyStates(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Page loading',
-  type: EventRecapSkeleton,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget eventRecapSkeletonLoading(BuildContext context) =>
-    const WidgetbookCatchesDeviceFrame(child: EventRecapSkeleton());
-
-@widgetbook.UseCase(
-  name: 'People loading',
-  type: EventRecapPeopleSkeleton,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget eventRecapPeopleSkeletonLoading(BuildContext context) =>
-    const WidgetbookCatchesDeviceFrame(child: EventRecapPeopleSkeleton());

@@ -40,7 +40,6 @@ class OrganizerNextUpSection extends StatelessWidget {
       onPress: onOpen,
       semanticLabel: '$kicker. ${event.title}',
       child: CatchStack(
-        gap: CatchStackGap.g8,
         children: [
           CatchText(kicker, variant: CatchTextVariant.labelKicker),
           CatchText(event.title, variant: CatchTextVariant.displaySm),
@@ -52,17 +51,15 @@ class OrganizerNextUpSection extends StatelessWidget {
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
             align: CatchStackAlign.center,
+            wrap: true,
             children: [
-              Flexible(
-                child: CatchText(
-                  organizerPageEventMeta(event, l10n),
-                  variant: CatchTextVariant.labelAction,
-                ),
+              CatchText(
+                organizerPageEventMeta(event, l10n),
+                variant: CatchTextVariant.bodySmall,
               ),
               CatchButton(
                 label: organizerPageEventAction(event, l10n),
                 variant: CatchButtonVariant.light,
-                size: CatchButtonSize.sm,
                 onPressed: onOpen,
               ),
             ],
@@ -80,23 +77,13 @@ class OrganizerQuietSection extends StatelessWidget {
   final bool follows;
 
   @override
-  Widget build(BuildContext context) => CatchSurface(
-    child: CatchStack(
-      gap: CatchStackGap.g2,
-      children: [
-        CatchText(
-          context.l10n.organizerPageQuietTitle,
-          variant: CatchTextVariant.titleRow,
-        ),
-        CatchText(
-          follows
-              ? context.l10n.organizerPageFollowNote
-              : context.l10n.organizerPageQuietNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => CatchNotice.inline(
+    tone: CatchNoticeTone.neutral,
+    icon: CatchIcons.event,
+    title: context.l10n.organizerPageQuietTitle,
+    body: follows
+        ? context.l10n.organizerPageFollowNote
+        : context.l10n.organizerPageQuietNote,
   );
 }
 
@@ -127,19 +114,15 @@ class OrganizerLinksSection extends StatelessWidget {
       child: CatchSection(
         children: [
           for (final link in links)
-            CatchIndexRow(
+            CatchLinkRow(
               key: ValueKey<String>('organizer-link-${link.id}'),
               icon: organizerPageLinkIcon(link),
               title: link.label,
-              titleMaxLines: 2,
-              subtitle: link.subtitle ?? link.address,
-              end: openLink == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
+              support: link.subtitle ?? link.address,
               onTap: openLink == null ? null : () => openLink(link),
             ),
           for (final action in actions)
-            CatchIndexRow(
+            CatchLinkRow(
               key: ValueKey<String>('organizer-social-${action.kind.name}'),
               icon: switch (action.kind) {
                 OrganizerContactActionKind.instagram => CatchIcons.link,
@@ -152,10 +135,7 @@ class OrganizerLinksSection extends StatelessWidget {
                 OrganizerContactActionKind.phone => l10n.organizerPageCall,
                 OrganizerContactActionKind.email => l10n.organizerPageEmail,
               },
-              subtitle: action.label,
-              end: openAction == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
+              support: action.label,
               onTap: openAction == null ? null : () => openAction(action),
             ),
         ],

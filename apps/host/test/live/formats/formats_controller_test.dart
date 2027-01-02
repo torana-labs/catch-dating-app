@@ -11,8 +11,8 @@ import 'package:catch_host_app/live/formats/formats_rules_controller.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_live/parts/formats_rule_row.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/live/formats_fixtures.dart';

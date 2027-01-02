@@ -10,7 +10,7 @@ import {
   CatchWordmark,
   type CatchSiteFooterColumns,
   type CatchSiteFooterGroup,
-  type CatchTopBarAction,
+  type CatchTopBarLink,
 } from "@catch/web-ui";
 import {createContext, useContext, useSyncExternalStore, type ReactNode} from "react";
 import {openMarketingConsentPreferences} from "../analytics/analytics";
@@ -118,8 +118,8 @@ const isCurrent = (href: string, path: string | null) => path !== null && !/[?#]
   href.replace(/\/+$/u, "") === path.replace(/\/+$/u, "");
 
 const trackNav = (link: SiteNavItem) => trackSiteCtaClick(`nav_${slugForTracking(link.label)}`, link.href);
-const withNavTracking = (link: SiteNavItem): CatchTopBarAction => ({...link, onPressed: () => trackNav(link)});
-const navAction = (item: SiteNavItem | SiteNavGroupCopy, path: string | null): CatchTopBarAction => {
+const withNavTracking = (link: SiteNavItem): CatchTopBarLink => ({...link, onPressed: () => trackNav(link)});
+const navAction = (item: SiteNavItem | SiteNavGroupCopy, path: string | null): CatchTopBarLink => {
   if (!isGroup(item)) return {...withNavTracking(item), current: isCurrent(item.href, path)};
   const marked = (links: SiteNavGroupCopy["links"]) => links.map((link) => ({...link, current: isCurrent(link.href, path)}));
   return {label: item.label, menu: item.sections
@@ -132,7 +132,7 @@ const navAction = (item: SiteNavItem | SiteNavGroupCopy, path: string | null): C
  * A dropdown's pages for the phone menu, after the bar's links: a divider
  * opens each dropdown and each of its titled columns.
  */
-const phoneMenuLinks = (menu: SiteNavGroupCopy): CatchTopBarAction[] =>
+const phoneMenuLinks = (menu: SiteNavGroupCopy): CatchTopBarLink[] =>
   (menu.sections ?? [{title: menu.label, links: menu.links}]).flatMap((section) =>
     section.links.map((link, index) => ({...withNavTracking(link), ...(index === 0 ? {startsSection: true} : {})})));
 
