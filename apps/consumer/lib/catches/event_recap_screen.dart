@@ -544,6 +544,12 @@ class EventRecapReadyBody extends StatelessWidget {
                     ),
                   ),
                 ],
+              if (people.othersNote case final note?)
+                CatchText(
+                  note,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
             ],
           ),
           if (next != null)

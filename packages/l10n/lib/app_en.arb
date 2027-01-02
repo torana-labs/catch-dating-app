@@ -9555,13 +9555,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "swipesEventRecapScreenStateDisplaynameGuest": "Guest",
-  "@swipesEventRecapScreenStateDisplaynameGuest": {
-    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen_state.dart (displayName).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.event_recap_screen_state"
-  },
   "exploreExploreFilterRailLabelTonight": "Tonight",
   "@exploreExploreFilterRailLabelTonight": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
@@ -25266,6 +25259,8 @@
   "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPeopleCount": "{count, plural, =1{1 person, by your filters} other{{count} people, by your filters}}",
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventOthersCame": "{count, plural, =1{1 other person came. We can’t show their profile.} other{{count} others came. We can’t show their profiles.}}",
+  "@afterEventOthersCame": {"description": "After an event: under the people to pick, how many came whose profile cannot be shown.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventFailed": "This event didn’t load",
@@ -25294,8 +25289,6 @@
   "@afterEventPersonCityAge": {"description": "Person row subtitle: city and age.", "placeholders": {"city": {"type": "String"}, "age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPersonAge": "{age}",
   "@afterEventPersonAge": {"description": "Person row subtitle: age only.", "placeholders": {"age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPersonCameToo": "Came too",
-  "@afterEventPersonCameToo": {"description": "Person row subtitle when their profile hasn't loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventNextKicker": "Next · {date}",
   "@afterEventNextKicker": {"description": "Kicker on the organizer's next event.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventBookNext": "Book the next one",
