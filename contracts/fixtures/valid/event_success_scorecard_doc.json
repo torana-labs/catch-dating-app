@@ -13,6 +13,8 @@
   "chatStartedCount": 2,
   "averageWelcomeRating": 4.5,
   "averageStructureRating": 4,
+  "averageOverallRating": 4.2,
+  "metPeopleAnswerCount": 6,
   "safetyIncidentCount": 0,
   "conversationGraph": {
     "responseCount": 7,

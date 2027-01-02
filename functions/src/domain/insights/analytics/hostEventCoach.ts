@@ -143,6 +143,9 @@ export function buildHostEventCoach(
       averageWelcomeRating: clamp(stored.averageWelcomeRating, 0, 5),
       averageStructureRating: clamp(stored.averageStructureRating, 0, 5),
       ...(overall >= 1 ? {averageOverallRating: overall} : {}),
+      // Older reports never counted it, and 0 would say nobody was asked.
+      ...(stored.metPeopleAnswerCount === undefined ? {} :
+        {metPeopleAnswerCount: count(stored.metPeopleAnswerCount)}),
       conversationGraph: counts(stored.conversationGraph, conversationFields),
       funnel: counts(stored.funnel, funnelFields),
     } as NonNullable<HostEventCoach["scorecard"]>,

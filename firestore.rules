@@ -3782,6 +3782,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/events/$(data.eventId)).data.endTime <= request.time
         && hasCheckedInEventSuccessAccess(data.eventId, data.uid)
         && optionalFeedbackNumber(data, 'overallRating', 1, 5)
+        && (!hasField(data, 'overallRating') || data.overallRating is int)
         && optionalFeedbackNumber(data, 'welcomeRating', 1, 5)
         && optionalFeedbackNumber(data, 'structureRating', 1, 5)
         && optionalFeedbackNumber(data, 'metNewPeopleCount', 0, 100)

@@ -481,10 +481,20 @@ describe("firestore.rules", () => {
         {overallRating: 6},
         {overallRating: "4"},
         {overallRating: null},
+        {overallRating: 4.5},
+        {overallRating: NaN},
+        {welcomeRating: NaN, structureRating: 4, metNewPeopleCount: 2},
         {overallRating: 4, welcomeRating: 9},
         {overallRating: 4, metNewPeopleCount: -1},
         {overallRating: 4, venueRating: 4},
       ]) await assertFails(save(answers));
+
+      // An app from before this change rates over a newer record: it merges.
+      await assertSucceeds(save({overallRating: 2, safetyConcern: true}));
+      await assertSucceeds(setDoc(
+        doc(authedDb("runner-1"), "eventSuccessFeedback", "event-1_runner-1"),
+        eventSuccessFeedback(), {merge: true},
+      ));
     });
 
     it("keeps raw attendee feedback private from hosts and unrelated users", async () => {

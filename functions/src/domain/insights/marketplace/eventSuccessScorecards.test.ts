@@ -66,6 +66,7 @@ test("buildEventSuccessScorecard computes event aggregates", () => {
     checkedInCount: 8,
     feedbackCount: 2,
     attendeesWhoMetTwoPlusPeople: 1,
+    metPeopleAnswerCount: 2,
     catchSentCount: 3,
     attendeesWhoCaughtSomeone: 2,
     catchRecipientCount: 3,
@@ -378,6 +379,7 @@ test(
       checkedInCount: 3,
       feedbackCount: 0,
       attendeesWhoMetTwoPlusPeople: 0,
+      metPeopleAnswerCount: 0,
       catchSentCount: 1,
       attendeesWhoCaughtSomeone: 1,
       catchRecipientCount: 1,
@@ -563,6 +565,7 @@ test("each average counts only guests who were asked that question", () => {
   assert.equal(mixed.averageStructureRating, 4);
   assert.equal(mixed.averageOverallRating, 2.5);
   assert.equal(mixed.attendeesWhoMetTwoPlusPeople, 1);
+  assert.equal(mixed.metPeopleAnswerCount, 1);
   assert.equal(mixed.feedbackCount, 4);
 
   // Nobody was asked about the welcome: 0 reads as "no ratings".
@@ -570,6 +573,7 @@ test("each average counts only guests who were asked that question", () => {
   assert.equal(overallOnly.averageWelcomeRating, 0);
   assert.equal(overallOnly.averageStructureRating, 0);
   assert.equal(overallOnly.attendeesWhoMetTwoPlusPeople, 0);
+  assert.equal(overallOnly.metPeopleAnswerCount, 0);
 
   const older = scorecard([
     {welcomeRating: 5, structureRating: 4, metNewPeopleCount: 3}]);

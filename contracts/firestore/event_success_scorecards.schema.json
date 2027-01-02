@@ -108,6 +108,12 @@
       "maximum": 5,
       "x-catch-ownership": "trigger-owned"
     },
+    "metPeopleAnswerCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many guests gave a number of people they met. Absent in reports stored before this was counted; 0 means that nobody was asked.",
+      "x-catch-ownership": "trigger-owned"
+    },
     "averageOverallRating": {
       "type": "number",
       "minimum": 1,

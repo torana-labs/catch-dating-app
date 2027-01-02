@@ -370,6 +370,11 @@
               "minimum": 0,
               "maximum": 5
             },
+            "metPeopleAnswerCount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many guests gave a number of people they met. Absent in reports stored before this was counted; 0 means that nobody was asked."
+            },
             "averageOverallRating": {
               "type": "number",
               "minimum": 1,

@@ -84,6 +84,15 @@ test("an overall rating is there only when somebody gave one", () => {
   }
 });
 
+test("older reports don't claim that nobody was asked about people", () => {
+  const coach = (extra: Record<string, unknown>) =>
+    buildHostEventCoach({...scorecard, ...extra}, 10)?.scorecard ?? {};
+  assert.equal("metPeopleAnswerCount" in coach({}), false);
+  assert.deepEqual([0, 7].map((metPeopleAnswerCount) =>
+    (coach({metPeopleAnswerCount}) as Record<string, unknown>)
+      .metPeopleAnswerCount), [0, 7]);
+});
+
 test("both coach shapes satisfy the response contract", () => {
   const properties = (hostAnalyticsCallableResponseSchema as {
     properties: Record<string, Record<string, unknown>>;
@@ -91,7 +100,8 @@ test("both coach shapes satisfy the response contract", () => {
   const validate = lazyValidator<unknown>(properties.eventCoach);
   for (const coach of [
     buildHostEventCoach(scorecard, 10),
-    buildHostEventCoach({...scorecard, averageOverallRating: 3.5}, 10),
+    buildHostEventCoach({...scorecard, averageOverallRating: 3.5,
+      metPeopleAnswerCount: 7}, 10),
     buildHostEventCoach({...scorecard, checkedInCount: 2}, 10),
   ]) {
     assert.equal(validate(coach), true, JSON.stringify(validate.errors));

@@ -18,6 +18,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/host_contact_summary.json", "hostContactSummaryDocumentSchema"],
   ["valid/host_directory_summary.json", "hostDirectorySummaryDocumentSchema"],
   ["valid/organizer_setup_preferences_sparse.json", "organizerEventSetupPreferencesSchema"],
+  ["invalid/event_success_feedback_doc_rating_too_high.json", "eventSuccessFeedbackDocumentSchema"],
   ["invalid/organizer_setup_preferences_null.json", "organizerEventSetupPreferencesSchema"],
   ["invalid/organizer_setup_preferences_secret.json", "organizerEventSetupPreferencesSchema"],
   ["invalid/organizer_setup_preferences_unattested.json", "organizerEventSetupPreferencesSchema"],

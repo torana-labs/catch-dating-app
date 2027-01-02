@@ -56,6 +56,8 @@ export interface EventSuccessScorecardDocument {
   checkedInCount: number;
   feedbackCount: number;
   attendeesWhoMetTwoPlusPeople: number;
+  /** How many gave a number of people; not everyone is asked. */
+  metPeopleAnswerCount: number;
   catchSentCount: number;
   attendeesWhoCaughtSomeone: number;
   catchRecipientCount: number;
@@ -294,6 +296,9 @@ export function buildEventSuccessScorecard(params: {
     feedbackCount,
     attendeesWhoMetTwoPlusPeople: feedback.filter(
       (item) => (item.metNewPeopleCount ?? 0) >= 2
+    ).length,
+    metPeopleAnswerCount: feedback.filter(
+      (item) => typeof item.metNewPeopleCount === "number"
     ).length,
     catchSentCount: catchAggregates.catchSentCount,
     attendeesWhoCaughtSomeone: catchAggregates.attendeesWhoCaughtSomeone,
