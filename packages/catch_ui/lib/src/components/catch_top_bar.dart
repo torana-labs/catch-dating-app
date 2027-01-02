@@ -16,6 +16,7 @@ import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/components/catch_top_bar_trailing.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
@@ -170,6 +171,8 @@ class CatchTopBar extends StatelessWidget {
     final scrolled = CatchScreenScope.scrolledOf(context);
     final safeTop = MediaQuery.paddingOf(context).top;
     final gutter = CatchRootScope.gutterOf(context);
+    // Over panes it starts where the first pane's words do.
+    final start = CatchPaneEdgeScope.startOf(context) ?? gutter;
     final moment = variant == CatchTopBarVariant.moment;
     final wide = shapeOf(context) != CatchWindowSize.compact && !moment;
     // How the title moves on a page that scrolls under this bar; null for a
@@ -695,8 +698,8 @@ class CatchTopBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            gutter,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            start,
             safeTop + (wide ? 0 : CatchTopBarTokens.compactPaddingTop),
             gutter,
             wide
@@ -721,7 +724,7 @@ class CatchTopBar extends StatelessWidget {
           if (statuses.isNotEmpty) CatchBanner.statuses(statuses: statuses),
         ])
           Padding(
-            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, around),
+            padding: EdgeInsetsDirectional.fromSTEB(start, 0, gutter, around),
             child: line,
           ),
       ],

@@ -49,8 +49,14 @@ class _CatchCheckboxInputState extends State<CatchCheckboxInput>
     final CatchCheckboxInput(:value, :onChanged, :enabled, :label) = widget;
     final description = widget.description;
     final toggle = ticking(onChanged == null ? null : () => onChanged(!value));
+    // Its own color for a ticked box that can't be changed too.
+    final fill = WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) ? t.primary : null,
+    );
     final control = Opacity(
-      opacity: enabled ? CatchOpacity.visible : CatchOpacity.disabledControl,
+      opacity: enabled || value
+          ? CatchOpacity.visible
+          : CatchOpacity.disabledControl,
       child: Material(
         color: Colors.transparent,
         child: label == null
@@ -61,7 +67,7 @@ class _CatchCheckboxInputState extends State<CatchCheckboxInput>
                   maxHeight: double.infinity,
                   child: Checkbox(
                     value: value,
-                    activeColor: t.primary,
+                    fillColor: fill,
                     checkColor: t.primaryInk,
                     onChanged: enabled ? (_) {} : null,
                   ),
@@ -69,7 +75,7 @@ class _CatchCheckboxInputState extends State<CatchCheckboxInput>
               )
             : CheckboxListTile(
                 value: value,
-                activeColor: t.primary,
+                fillColor: fill,
                 checkColor: t.primaryInk,
                 onChanged: toggle == null ? null : (_) => toggle(),
                 controlAffinity: ListTileControlAffinity.leading,

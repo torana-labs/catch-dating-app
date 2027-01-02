@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
@@ -320,6 +321,7 @@ class _CatchScreenState extends State<CatchScreen>
   CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
   final CatchScreenCollapse _collapse = CatchScreenCollapse();
+  final CatchPaneEdge _paneEdge = CatchPaneEdge();
 
   /// A `subject` bar, which lies over the page's hero.
   final GlobalKey _heroBar = GlobalKey();
@@ -354,6 +356,7 @@ class _CatchScreenState extends State<CatchScreen>
     _shellDocks?.report(this, onTop: false);
     _glide?.dispose();
     _collapse.dispose();
+    _paneEdge.dispose();
     super.dispose();
   }
 
@@ -718,12 +721,17 @@ class _CatchScreenState extends State<CatchScreen>
                   title: topBar?.title,
                   kicker: topBar?.kicker,
                 ),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: frame),
-                    if (overlay != null)
-                      Positioned.fill(child: CatchOverlayScope(child: overlay)),
-                  ],
+                child: CatchPaneEdgeScope(
+                  edge: _paneEdge,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: frame),
+                      if (overlay != null)
+                        Positioned.fill(
+                          child: CatchOverlayScope(child: overlay),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -27,7 +27,7 @@ describe("CatchCheckboxInput", () => {
   for(const value of [false,true]) it(`retains value=${value} while disabled`,()=>{
     render(<CatchCheckboxInput value={value} onChanged={null} label="Locked" />);
     const input=screen.getByRole("checkbox") as HTMLInputElement;
-    expect(input.disabled).toBe(true); expect(input.checked).toBe(value); fireEvent.click(input);
+    expect(input.getAttribute("aria-disabled")).toBe("true"); expect(input.checked).toBe(value); fireEvent.click(input);
     expect(input.checked).toBe(value);
   });
   it("reads its description with its label",()=>{

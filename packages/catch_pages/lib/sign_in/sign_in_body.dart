@@ -173,17 +173,15 @@ class SignInBody extends StatelessWidget {
             field: _SignInField.phone,
             label: l10n.authPhoneFieldLabel,
             value: (dialCode: countryCode, number: phoneController.text),
-            onChanged: sending
-                ? null
-                : (phone) {
-                    if (phone.dialCode != countryCode) {
-                      onCountryChanged(phone.dialCode);
-                    }
-                    if (phone.number != phoneController.text) {
-                      phoneController.text = phone.number;
-                      onPhoneChanged(phone.number);
-                    }
-                  },
+            onChanged: (phone) {
+              if (phone.dialCode != countryCode) {
+                onCountryChanged(phone.dialCode);
+              }
+              if (phone.number != phoneController.text) {
+                phoneController.text = phone.number;
+                onPhoneChanged(phone.number);
+              }
+            },
             autofocus: true,
             help: l10n.authPhoneHelper,
             error: phoneError,

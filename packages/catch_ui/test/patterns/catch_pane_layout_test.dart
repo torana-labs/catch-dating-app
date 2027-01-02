@@ -35,6 +35,44 @@ void main() {
     expect(CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.listDetail), 600);
   });
 
+  testWidgets('the top bar starts where the words of the list do', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget screen(Widget body) => MaterialApp(
+      theme: CatchTheme.light,
+      home: CatchRoot(
+        child: CatchScreen.fixed(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Sends',
+          ),
+          body: body,
+        ),
+      ),
+    );
+    Widget words(String text) =>
+        CatchPane(child: CatchPageBody.sections([Text(text)]));
+    double left(String text) => tester.getTopLeft(find.text(text)).dx;
+
+    await tester.pumpWidget(
+      screen(
+        CatchPaneLayout(
+          pattern: CatchPaneLayoutMode.listDetail,
+          children: [words('List'), words('Detail')],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(left('Sends'), left('List'));
+
+    await tester.pumpWidget(screen(words('Alone')));
+    await tester.pump();
+    expect(left('Sends'), left('Alone'));
+  });
+
   testWidgets('an editor puts the form between the step list and preview', (
     tester,
   ) async {

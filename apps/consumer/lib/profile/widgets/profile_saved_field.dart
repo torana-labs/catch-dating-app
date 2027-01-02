@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
@@ -161,13 +163,25 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
       _status = CatchTextFieldStatus.saving;
     });
     Object? error;
+    final app = Navigator.maybeOf(context, rootNavigator: true);
     try {
       // provider-graph: ownership-widget-async-callback:_ProfileSavedRowState._save:await:widget.onSave watch CAT156 -- ProfileEditController sends the save and queues it behind the others. The row holds only what is typed, whether it is on its way and why it failed, all of which end with the page.
       await widget.onSave(value);
     } on Object catch (failure) {
       error = failure;
     }
-    if (!mounted) return;
+    if (!mounted) {
+      // The page is closed, so only the app is left to say it.
+      if (error != null && app != null && app.mounted) {
+        showCatchNoticeError(
+          app.context,
+          writeFailure(error),
+          title: app.context.l10n.profileAnswerNotSaved,
+          errorContext: AppErrorContext.profile,
+        );
+      }
+      return;
+    }
     _saving--;
     // A newer value is on its way, and it says how it went.
     if (_saving > 0) return;

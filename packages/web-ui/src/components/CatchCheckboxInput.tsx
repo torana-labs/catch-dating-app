@@ -16,7 +16,9 @@ export function CatchCheckboxInput({value, onChanged, label, description, semant
   const labelId = useId();
   const descriptionId = useId();
   return <label className={styles.field} data-described={description !== undefined || undefined} data-disabled={onChanged === null || undefined}>
-    <input className={styles.checkbox} type="checkbox" checked={value} disabled={onChanged === null}
+    <input className={styles.checkbox} type="checkbox" checked={value}
+      // The browser greys a box that is off limits, so a ticked one only says so.
+      disabled={onChanged === null && !value} aria-disabled={onChanged === null || undefined}
       aria-label={semanticLabel}
       // The description is read after the name, not as part of it.
       aria-labelledby={semanticLabel === undefined ? labelId : undefined}

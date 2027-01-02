@@ -84,8 +84,11 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: SizedBox(
-                height: CatchStartupTokens.authCountryCodeChipHeight,
+              // Taller than the chip's own height at large text.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: CatchStartupTokens.authCountryCodeChipHeight,
+                ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: t.tile,

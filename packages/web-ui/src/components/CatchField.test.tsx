@@ -57,14 +57,23 @@ describe("CatchField input recipe", () => {
   });
 
   it("keeps the counter's row when focus leaves, so controls below do not move", () => {
-    render(<CatchField recipe="input" title="Name" maxLength={80} value="Ada" />);
+    render(<CatchField recipe="input" title="Name" maxLength={20} value="Ada" />);
 
     const name = screen.getByLabelText("Name");
     fireEvent.focus(name);
-    const counter = screen.getByText("3 / 80");
+    const counter = screen.getByText("3 / 20");
     fireEvent.blur(name);
-    expect(screen.getByText("3 / 80")).toBe(counter);
+    expect(screen.getByText("3 / 20")).toBe(counter);
     expect(counter.hasAttribute("data-visible")).toBe(false);
+  });
+
+  it("counts the letters of a line only near the last one", () => {
+    const field = (value: string) => <CatchField recipe="input" title="Name" maxLength={80} value={value} />;
+    const {rerender} = render(field("Ada"));
+    fireEvent.focus(screen.getByLabelText("Name"));
+    expect(screen.queryByText("3 / 80")).toBeNull();
+    rerender(field("a".repeat(60)));
+    expect(screen.getByText("60 / 80").hasAttribute("data-visible")).toBe(true);
   });
 
   it("draws prefix and suffix text beside the value and describes the input with them", () => {

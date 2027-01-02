@@ -46,6 +46,8 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
       onChanged!(next);
     }
 
+    // A switch that is on keeps its look when it can't be changed.
+    final stays = value && onChanged == null;
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -60,18 +62,31 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
           child: apple
               ? OverflowBox(
                   maxWidth: _appleTrackWidth + _appleSideSpace * 2,
-                  child: CupertinoSwitch(
-                    value: value,
-                    onChanged: onChanged,
-                    activeTrackColor: t.primary,
-                    inactiveTrackColor: t.switchOff,
-                    thumbColor: t.onPrimary,
-                    inactiveThumbColor: CatchTokens.editorialWhite,
-                    focusColor: t.focus,
+                  // The iPhone's switch fades by itself when it takes no
+                  // change, so this one takes it and is never reached.
+                  child: Semantics(
+                    enabled: stays ? false : null,
+                    toggled: stays ? true : null,
+                    excludeSemantics: stays,
+                    child: IgnorePointer(
+                      ignoring: stays,
+                      child: ExcludeFocus(
+                        excluding: stays,
+                        child: CupertinoSwitch(
+                          value: value,
+                          onChanged: stays ? (_) {} : onChanged,
+                          activeTrackColor: t.primary,
+                          inactiveTrackColor: t.switchOff,
+                          thumbColor: t.onPrimary,
+                          inactiveThumbColor: CatchTokens.editorialWhite,
+                          focusColor: t.focus,
+                        ),
+                      ),
+                    ),
                   ),
                 )
               : Opacity(
-                  opacity: onChanged == null
+                  opacity: onChanged == null && !stays
                       ? CatchOpacity.disabledControl
                       : CatchOpacity.visible,
                   // Android's paints on a Material, which not every page is.
