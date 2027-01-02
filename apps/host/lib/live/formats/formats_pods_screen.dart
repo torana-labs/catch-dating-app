@@ -39,6 +39,9 @@ class HostFormatsPodsScreen extends ConsumerStatefulWidget {
 class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
   final Set<String> _placing = {};
 
+  /// Why a runner's last move did not go through, by attendee.
+  final Map<String, Object> _placeErrors = {};
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -56,6 +59,7 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
         body: HostFormatsPodsBody(
           state: state,
           placing: _placing,
+          placeErrors: _placeErrors,
           onPlace: (runner, pod) => unawaited(_place(runner, pod)),
           onRules: () => unawaited(
             Navigator.of(context).push(
@@ -92,7 +96,10 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
         ),
       ).notifier,
     );
-    setState(() => _placing.add(runner.attendeeId));
+    setState(() {
+      _placing.add(runner.attendeeId);
+      _placeErrors.remove(runner.attendeeId);
+    });
     try {
       controller
         ..open(review)
@@ -101,7 +108,7 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
       await controller.submit();
       if (mounted) showCatchNotice(context, placed);
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _placeErrors[runner.attendeeId] = error);
     } finally {
       if (mounted) setState(() => _placing.remove(runner.attendeeId));
     }

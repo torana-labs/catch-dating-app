@@ -32,7 +32,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.textContaining('18 guests'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await tester.pump();
       expect(controller._calls, 1);
       expect(controller._guestSource, 'event');
@@ -44,10 +44,10 @@ void main() {
       final button = tester.widget<CatchButton>(
         find.byWidgetPredicate(
           (widget) =>
-              widget is CatchButton && widget.label == 'Start rehearsal',
+              widget is CatchButton && widget.label == 'Start practice run',
         ),
       );
-      expect(button.onPressed, isNull);
+      expect(button.status, CatchButtonStatus.loading);
       completion.complete(_created);
       await pumpFeatureUi(tester);
       expect(find.text('runtime: session-new'), findsOneWidget);
@@ -62,14 +62,14 @@ void main() {
       addTearDown(router.dispose);
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
-      await tester.ensureVisible(find.text('Change the rehearsal'));
+      await tester.ensureVisible(find.text('Change the practice run'));
       await tester.pump();
-      await tester.tap(find.text('Change the rehearsal'));
+      await tester.tap(find.text('Change the practice run'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Use made-up guests'));
       await pumpFeatureUi(tester);
       final count = find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
+        of: find.byKey(const ValueKey('rehearsal.customise.guests')),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(count);
@@ -78,7 +78,7 @@ void main() {
       await tester.tap(find.text('Event details'));
       await pumpFeatureUi(tester);
       final title = find.descendant(
-        of: find.widgetWithText(CatchField, 'Event title'),
+        of: find.widgetWithText(CatchTextField, 'Event title'),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(title);
@@ -86,7 +86,7 @@ void main() {
       await tester.ensureVisible(find.text('Done'));
       await tester.tap(find.text('Done'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await pumpFeatureUi(tester);
       expect(controller._guestSource, 'simulated');
       expect(controller._actorCount, 31);
@@ -102,13 +102,14 @@ void main() {
             .widget<CatchButton>(
               find.byWidgetPredicate(
                 (widget) =>
-                    widget is CatchButton && widget.label == 'Start rehearsal',
+                    widget is CatchButton &&
+                    widget.label == 'Start practice run',
               ),
             )
             .onPressed,
         isNotNull,
       );
-      await tester.tap(find.text('Start rehearsal'));
+      await tester.tap(find.text('Start practice run'));
       await pumpFeatureUi(tester);
       expect(controller._calls, 2);
       expect(controller._setup?.title, 'Only this practice copy');
@@ -123,7 +124,6 @@ void main() {
     await tester.pumpWidget(_app(router, controller));
     await pumpFeatureUi(tester);
 
-    expect(find.text('Practice hosting'), findsOneWidget);
     expect(find.text('A sample event'), findsOneWidget);
     expect(find.text('Sample Social run'), findsOneWidget);
     expect(find.text('Saturday singles mixer'), findsNothing);

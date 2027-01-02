@@ -28,10 +28,8 @@ class CatchNoticeController extends _$CatchNoticeController {
             (dedupeKey == null || item.dedupeKey != dedupeKey))
           item,
     ];
-    // Stable FIFO within a priority; a burst cannot create an unbounded backlog.
-    final index = notices.indexWhere((item) => item.priority < notice.priority);
-    notices.insert(index < 0 ? notices.length : index, notice);
-    state = CatchNoticeQueue(List.unmodifiable(notices.take(8)));
+    // A burst cannot create an unbounded backlog.
+    state = CatchNoticeQueue(List.unmodifiable([...notices, notice].take(8)));
   }
 
   void dismiss(String id) {

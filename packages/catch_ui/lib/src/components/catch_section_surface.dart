@@ -1,8 +1,6 @@
 // catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
+import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:flutter/widgets.dart';
@@ -25,10 +23,8 @@ class CatchSectionSurface extends StatelessWidget {
     corners: corners,
     child: ClipRRect(
       borderRadius: corners ?? CatchSurface.tileCornersOf(context),
-      child: CatchFieldGeometryScope(
-        gutterOwnership: CatchFieldGeometryScopeMode.container,
-        interactionShape: CatchFieldGeometryScopeVariant.sectionClipped,
-        interactionOutsets: const EdgeInsets.symmetric(horizontal: inset),
+      child: CatchRowClipScope(
+        clips: true,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: inset),
           child: CatchSectionSurfaceLayout(child: child),

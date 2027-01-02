@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_settings.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
@@ -14,19 +15,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_late_join_setting_editor.g.dart';
 
-enum LateJoinSettingEditorPhase {
-  choosing,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class LateJoinSettingEditorState {
   const LateJoinSettingEditorState();
   bool get canDismiss => switch (this) {
     LateJoinSettingForm(:final phase) =>
-      phase != LateJoinSettingEditorPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     LateJoinSettingIdle() || LateJoinSettingFormUnavailable() => true,
   };
 }
@@ -43,26 +36,25 @@ final class LateJoinSettingFormUnavailable extends LateJoinSettingEditorState {
 final class LateJoinSettingForm extends LateJoinSettingEditorState {
   const LateJoinSettingForm._(
     this._review, {
-    this.phase = LateJoinSettingEditorPhase.choosing,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final LateJoinSettingSession _review;
   LateJoinSettingSession get review => _review;
-  final LateJoinSettingEditorPhase phase;
+  final EventAssistancePhase phase;
   final LateJoinSettingChange? change;
   final LateJoinSettingResult? result;
   final Object? error;
-  bool get canSelect =>
-      phase == LateJoinSettingEditorPhase.choosing && review.isCurrent;
+  bool get canSelect => phase == EventAssistancePhase.ready && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == LateJoinSettingEditorPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == LateJoinSettingEditorPhase.choosing ||
-      phase == LateJoinSettingEditorPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   LateJoinSettingForm _after(
-    LateJoinSettingEditorPhase phase, {
+    EventAssistancePhase phase, {
     required LateJoinSettingChange change,
     LateJoinSettingResult? result,
     Object? error,
@@ -248,7 +240,7 @@ class EventAssistanceLateJoinSettingEditor
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(LateJoinSettingEditorPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -322,11 +314,7 @@ class EventAssistanceLateJoinSettingEditor
       result.requireChange(change, actorUid: form.review.account.uid);
       _clearPending();
       _publish(
-        form._after(
-          LateJoinSettingEditorPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -348,8 +336,8 @@ class EventAssistanceLateJoinSettingEditor
         _publish(
           form._after(
             definitive
-                ? LateJoinSettingEditorPhase.refreshRequired
-                : LateJoinSettingEditorPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

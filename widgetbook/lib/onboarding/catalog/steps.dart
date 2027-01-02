@@ -71,16 +71,11 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
               selectedPromptIds: promptIds,
               answerTexts: answers,
               isCompleting: false,
-              completeErrorMessage: null,
-            ),
-            controllers: OnboardingProfilePromptsTextControllers(
-              answers: [
-                for (final answer in answers)
-                  TextEditingController(text: answer),
-              ],
+              completeError: null,
             ),
             callbacks: OnboardingProfilePromptsCallbacks(
               onPromptChanged: (_, _) {},
+              onAnswerChanged: (_, _) {},
               onContinue: () {},
             ),
           ),

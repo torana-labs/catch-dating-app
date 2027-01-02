@@ -225,7 +225,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
       <OfferStatus controller={controller} />
       {!cancellationReview ? <CatchStack align="start" gap={4}>
         <CatchText tone="secondary" variant="body-small">{page.appNote}</CatchText>
-        <CatchButton href={page.appHref} label={page.appAction} onPressed={go} size="sm" variant="quiet" />
+        <CatchButton href={page.appHref} label={page.appAction} onPressed={go} variant="quiet" />
       </CatchStack> : null}
     </>
   );

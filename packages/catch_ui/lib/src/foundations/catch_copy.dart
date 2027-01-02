@@ -18,17 +18,39 @@ class CatchCopy {
     required this.search,
     required this.datePicker,
     required this.timePicker,
+    required this.cancel,
+    required this.confirm,
+    required this.stepDone,
+    required this.stepNow,
+    required this.stepNext,
     required this.fewer,
     required this.more,
     required this.noMatches,
+    required this.date,
     required this.duration,
     required this.noName,
+    required this.chooseOne,
+    required this.chooseDate,
+    required this.chooseTime,
+    required this.chooseSeveral,
+    required this.keepOne,
+    required this.pickUpTo,
+    required this.outsideLimits,
   });
 
   final CatchFieldCopy field;
   final CatchSearchFieldCopy search;
   final CatchPickerCopy datePicker;
   final CatchPickerCopy timePicker;
+
+  /// The two answers of a question whose page names neither.
+  final String cancel;
+  final String confirm;
+
+  /// Where a step of a schedule stands, heard before its title.
+  final String stepDone;
+  final String stepNow;
+  final String stepNext;
 
   /// What a stepper's two buttons do to what it counts: "Fewer places".
   final String Function(String label) fewer;
@@ -37,11 +59,32 @@ class CatchCopy {
   /// Said by a searched list when nothing matches.
   final String noMatches;
 
+  /// A day as a field shows it: "Sat 2 Jan 2027", or "2 Jan 2027" where its
+  /// weekday says nothing.
+  final String Function(DateTime day, {required bool weekday}) date;
+
   /// A length of time, given in minutes, in the largest unit that fits it whole: "1 day".
   final String Function(int minutes) duration;
 
   /// Stands in for a person whose name is not known.
   final String noName;
+
+  /// What an empty box says when its page has nothing better: the label is
+  /// right above it.
+  final String chooseOne;
+  final String chooseDate;
+  final String chooseTime;
+  final String chooseSeveral;
+
+  /// Why the last of several choices can't be taken out.
+  final String keepOne;
+
+  /// Why one more can't be picked, given how many may be.
+  final String Function(int max) pickUpTo;
+
+  /// What a number field says about a number outside its limits, given the
+  /// limits as it writes them. At least one of them is set.
+  final String Function(String? min, String? max) outsideLimits;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -58,20 +101,14 @@ class CatchCopy {
         maxLengthMessage: _maxLengthMessage,
         patternMessage: _patternMessage,
       ),
-      cancelLabel: 'Cancel',
       doneLabel: 'Done',
-      clearLabel: 'Clear',
-      savingLabel: 'Saving…',
       savingSemanticLabel: 'Saving',
       savedSemanticLabel: 'Saved',
-      emptyValueText: _emptyValueText,
-      selectPlaceholder: _selectPlaceholder,
       clearTooltip: _clearFieldTooltip,
     ),
     search: CatchSearchFieldCopy(
       searchLabel: 'Search',
       clearTooltip: _clearTooltip,
-      closeSearchLabel: 'Close search',
       filterLabel: 'Filter',
       filterCountLabel: _filterCountLabel,
     ),
@@ -85,15 +122,29 @@ class CatchCopy {
       cancelLabel: 'Cancel',
       doneLabel: 'Done',
     ),
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    stepDone: 'Done',
+    stepNow: 'Now',
+    stepNext: 'Next',
     fewer: _fewer,
     more: _more,
     noMatches: 'No matches',
+    date: _date,
     duration: _duration,
     noName: 'No name',
+    chooseOne: 'Choose one',
+    chooseDate: 'Choose a date',
+    chooseTime: 'Choose a time',
+    chooseSeveral: 'Choose one or more',
+    keepOne: 'Keep at least one.',
+    pickUpTo: _pickUpTo,
+    outsideLimits: _outsideLimits,
   );
 }
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
+String _pickUpTo(int max) => 'Pick up to $max.';
 String _more(String label) => 'More ${label.toLowerCase()}';
 String _duration(int minutes) {
   if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
@@ -111,6 +162,25 @@ String _duration(int minutes) {
   return '$minutes min';
 }
 
+String _date(DateTime day, {required bool weekday}) => [
+  if (weekday) _weekdays[day.weekday - 1],
+  '${day.day} ${_months[day.month - 1]} ${day.year}',
+].join(' ');
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 String _optionalSemantics(String label) => '$label, optional';
 String _requiredMessage(String label) => '$label is required';
 String _minLengthMessage(String label, int length) =>
@@ -120,11 +190,11 @@ String _maxLengthMessage(String label, int length) =>
 String _patternMessage(String label) => 'Enter a valid $label';
 String _characters(int count) =>
     count == 1 ? '1 character' : '$count characters';
-String _emptyValueText(String title) => 'Add ${title.trim().toLowerCase()}';
-String _selectPlaceholder(String? title) {
-  final name = title?.trim() ?? '';
-  return name.isEmpty ? 'Select' : 'Select ${name.toLowerCase()}';
-}
+String _outsideLimits(String? min, String? max) => switch ((min, max)) {
+  (final min?, final max?) => 'Enter between $min and $max',
+  (final min?, null) => 'Enter $min or more',
+  (null, final max) => 'Enter $max or less',
+};
 
 String _clearFieldTooltip(String? title) => _clearTooltip(title ?? 'field');
 String _clearTooltip(String label) => 'Clear $label';

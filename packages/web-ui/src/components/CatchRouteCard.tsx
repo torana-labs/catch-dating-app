@@ -19,8 +19,6 @@ export type CatchRouteCardKind = "link" | "button";
 
 export interface CatchRouteCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "color" | "style" | "title"> {
   title: string;
-  /** Defaults to 3. */
-  level?: 2 | 3;
   /** A short label over the title, such as "Ready now" (button cards). */
   kicker?: string;
   body?: string;
@@ -41,13 +39,13 @@ export interface CatchRouteCardProps extends Omit<HTMLAttributes<HTMLDivElement>
  * button cards 300px; neither is below 840px, where the row stacks. The card
  * is its children's ground, so an ink card takes the night inks and button.
  */
-export function CatchRouteCard({title, level = 3, kicker, body, media, action, kind = "link", ground = "paper", ...rest}: CatchRouteCardProps) {
+export function CatchRouteCard({title, kicker, body, media, action, kind = "link", ground = "paper", ...rest}: CatchRouteCardProps) {
   const newTabNoteId = useId();
   return (
     <div {...rest} className={styles.card} data-catch-theme={ground === "ink" ? "dark" : "light"} data-ground={ground} data-kind={kind}>
       <CatchGroundProvider ground={ground === "ink" ? "night" : "ground"}>
         {kicker ? <CatchText as="p" className={styles.kicker} tone="secondary" variant="label-action">{kicker}</CatchText> : null}
-        <CatchText as={level === 2 ? "h2" : "h3"} className={styles.title} variant="title-bar">{title}</CatchText>
+        <CatchText as="h3" className={styles.title} variant="title-bar">{title}</CatchText>
         {media ? <div className={styles.media}>{media}</div> : null}
         {body ? <CatchText as="p" className={styles.body} variant="body">{body}</CatchText> : null}
         {action ? (

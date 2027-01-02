@@ -15,27 +15,16 @@ Widget catchPaneLayoutContractStates(BuildContext context) =>
       title: 'CatchPaneLayout',
       contractId: 'catch.pane_layout',
       states: const [
-        'queue',
         'list-detail',
         'feed',
-        'reading',
-        'wide-table',
         'editor',
         'editor-steps',
         'operations',
-        'browse',
         'unsplit',
         'detail-open',
       ],
       children: [
         for (final (label, pattern, width, open, panes) in const [
-          (
-            'queue',
-            CatchPaneLayoutMode.queue,
-            WidgetbookShellLayout.laptop,
-            false,
-            2,
-          ),
           (
             'list-detail',
             CatchPaneLayoutMode.listDetail,
@@ -47,20 +36,6 @@ Widget catchPaneLayoutContractStates(BuildContext context) =>
             'feed',
             CatchPaneLayoutMode.feed,
             WidgetbookShellLayout.laptop,
-            false,
-            2,
-          ),
-          (
-            'reading',
-            CatchPaneLayoutMode.reading,
-            WidgetbookShellLayout.laptop,
-            false,
-            2,
-          ),
-          (
-            'wide-table',
-            CatchPaneLayoutMode.wideTable,
-            WidgetbookShellLayout.wideBar,
             false,
             2,
           ),
@@ -86,22 +61,15 @@ Widget catchPaneLayoutContractStates(BuildContext context) =>
             2,
           ),
           (
-            'browse',
-            CatchPaneLayoutMode.browse,
-            WidgetbookShellLayout.laptop,
-            false,
-            6,
-          ),
-          (
             'unsplit',
-            CatchPaneLayoutMode.queue,
+            CatchPaneLayoutMode.listDetail,
             WidgetbookShellLayout.narrow,
             false,
             2,
           ),
           (
             'detail-open',
-            CatchPaneLayoutMode.queue,
+            CatchPaneLayoutMode.listDetail,
             WidgetbookShellLayout.narrow,
             true,
             2,
@@ -118,11 +86,7 @@ Widget catchPaneLayoutContractStates(BuildContext context) =>
                 detailOpen: open,
                 children: [
                   for (var index = 0; index < panes; index++)
-                    _Pane(
-                      label: pattern == CatchPaneLayoutMode.browse
-                          ? 'Cell ${index + 1}'
-                          : const ['Main', 'Second pane', 'Steps'][index],
-                    ),
+                    _Pane(label: const ['Main', 'Second pane', 'Steps'][index]),
                 ],
               ),
             ),

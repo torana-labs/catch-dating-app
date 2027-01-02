@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -253,6 +254,34 @@ void main() {
       expect(closed, 1);
     });
 
+    testWidgets('a mark that was not saved says so over its runner', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        HostFormatsRunBody(
+          state: run(back: {0, 1}),
+          now: _runStart,
+          markErrors: {'attendee-3': StateError('offline')},
+          onAccounted: (_) {},
+          onCall: (_) {},
+          onClose: () {},
+          onRetry: () {},
+        ),
+      );
+      final said = find.byType(CatchLocalizedErrorBanner);
+      expect(said, findsOneWidget);
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      expect(
+        top(said),
+        greaterThan(top(find.byKey(const ValueKey('formats-out-attendee-2')))),
+      );
+      expect(
+        top(said),
+        lessThan(top(find.byKey(const ValueKey('formats-out-attendee-3')))),
+      );
+    });
+
     testWidgets('once everyone is back, offers to close the route', (
       tester,
     ) async {
@@ -290,7 +319,7 @@ void main() {
         ),
       );
       expect(find.text('0 home'), findsOneWidget);
-      expect(find.text('of 10 · 10 still out'), findsOneWidget);
+      expect(find.text('of 10 checked in'), findsOneWidget);
       expect(find.text('Still out'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('formats-out-mark-attendee-0')),
@@ -313,7 +342,7 @@ void main() {
         ),
       );
       expect(find.text('3 back'), findsOneWidget);
-      expect(find.text('of 4 · 1 still out'), findsOneWidget);
+      expect(find.text('of 4 checked in'), findsOneWidget);
     });
   });
 

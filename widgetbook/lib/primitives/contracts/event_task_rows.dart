@@ -13,7 +13,7 @@ Widget catchEventRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'One event in a list',
       contractId: 'catch.index_row.event',
-      states: ['opens', 'status', 'meter', 'selected', 'read-only'],
+      states: ['opens', 'status', 'meter', 'action', 'selected', 'read-only'],
       children: [
         CatchSection(
           title: 'This week',
@@ -42,11 +42,74 @@ Widget catchEventRowContractStates(BuildContext context) =>
               onTap: widgetbookNoop,
             ),
             CatchEventRow(
+              title: 'Rooftop quiz and a name long enough for two lines',
+              date: CatchIndexRowDate(day: 'Wed', date: '7'),
+              support: '7:30 PM',
+              status: 'Canceled',
+              statusTone: CatchIndexRowTone.danger,
+              onTap: widgetbookNoop,
+            ),
+            CatchEventRow(
               title: 'Court doubles',
               date: CatchIndexRowDate(day: 'Fri', date: '9'),
               support: '7:00 PM',
               onTap: null,
             ),
+            CatchEventRow(
+              title: 'A wedding by the lake',
+              date: CatchIndexRowDate(day: 'Nov', date: '14'),
+              support: 'Bring it back by Sun 15 Nov',
+              action: CatchRowEndAction(
+                label: 'Restore',
+                onPressed: widgetbookNoop,
+              ),
+              onTap: widgetbookNoop,
+            ),
+          ],
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchReviewRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchReviewRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'One review in a list',
+      contractId: 'catch.index_row.review',
+      states: ['with-reply', 'opens', 'words-only', 'no-text'],
+      children: [
+        CatchSection(
+          title: 'What people say',
+          children: [
+            CatchReviewRow(
+              title: 'Neha',
+              stars: '5 stars',
+              badge: CatchIndexRowBadge(
+                label: 'Booked here',
+                tone: CatchBadgeTone.success,
+              ),
+              body: 'Friendly hosts and clear routes.',
+              date: 'May 2026',
+              reply: 'Mira replied: See you Sunday, Neha.',
+              onTap: null,
+            ),
+            CatchReviewRow(
+              title: 'Tuesday quiz',
+              support: 'Tue 2 Jun · Bandra',
+              stars: '4 stars',
+              body: 'A table of strangers that turned into a team.',
+              onTap: widgetbookNoop,
+            ),
+            CatchReviewRow(
+              title: 'Tara',
+              stars: '1 star',
+              body: 'The room was too loud to talk.',
+              onTap: null,
+            ),
+            CatchReviewRow(title: 'A guest', stars: '4 stars', onTap: null),
           ],
         ),
       ],

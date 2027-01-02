@@ -6,9 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'launch_access_controller.g.dart';
 
-// Launch access form state is route-owned. The route also owns text
-// controllers, so the provider must reset with the route instead of retaining a
-// stale draft after listener disposal.
+// The draft belongs to the page: leaving it drops what was not submitted.
 @riverpod
 class LaunchAccessController extends _$LaunchAccessController {
   static final submitMutation = Mutation<void>();

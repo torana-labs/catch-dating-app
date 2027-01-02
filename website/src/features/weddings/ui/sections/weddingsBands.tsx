@@ -277,7 +277,7 @@ function Pilot({landing}: {landing: WeddingsLandingController}) {
           <CatchSurface block="tile" padding="md">
             <CatchStack align="center" direction="row" gap={12} justify="between" wrap>
               <CatchText variant="body-small">{pilot.hosting}</CatchText>
-              <CatchButton href={pilot.hostingHref} label={pilot.hostingAction} size="md" variant="secondary" />
+              <CatchButton href={pilot.hostingHref} label={pilot.hostingAction} variant="secondary" />
             </CatchStack>
           </CatchSurface>
         </CatchStack>

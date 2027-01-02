@@ -8,6 +8,7 @@ import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -56,12 +57,38 @@ void main() {
       // What it is narrowed to says more than the version it is narrowed in.
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
       expect(find.textContaining('Published version'), findsNothing);
-      expect(find.textContaining('${Brand.name} form'), findsWidgets);
+      // Coming through the form itself is no news.
+      expect(find.textContaining('${Brand.name} form'), findsNothing);
 
       await tester.tap(find.text('Oldest first'));
       await tester.tap(find.text('Filter'));
       await tester.pump();
       expect([sorted, opened], [1, 1]);
+    });
+
+    testWidgets('a list of one status says it once, over the list', (
+      tester,
+    ) async {
+      for (final filter in [
+        HostResponsesFilter.all,
+        HostResponsesFilter.submitted,
+      ]) {
+        await pumpFormsBody(
+          tester,
+          HostResponsesBody(
+            state: HostResponsesState(
+              status: HostResponsesStatus.content,
+              filter: filter,
+              entries: [formEntries.first],
+            ),
+            now: formsNow,
+            onSearch: (_) {},
+            onOpen: (_) {},
+            onLoadMore: () {},
+          ),
+        );
+        expect(find.text('New'), findsOneWidget);
+      }
     });
 
     testWidgets('a narrowed list with no answers says nothing matches', (
@@ -148,19 +175,88 @@ void main() {
         ),
       );
 
-      expect(find.text('All versions'), findsOneWidget);
-      expect(find.text('Version 1'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('response-version-all')));
-      await tester.tap(find.byKey(const ValueKey('response-version-2')));
-      await tester.tap(
-        find.byKey(const ValueKey('response-filter-pace-brisk')),
-      );
-      await tester.tap(find.byKey(const ValueKey('response-filter-pace-easy')));
+      Future<void> pick(String version) async {
+        await tester.tap(find.byKey(const ValueKey('response-version')));
+        await pumpFeatureUi(tester);
+        await tester.tap(find.text(version));
+        await pumpFeatureUi(tester);
+      }
+
+      await pick('All versions');
+      await pick('Version 2');
+      await tester.tap(find.text('Brisk'));
+      await tester.tap(find.text('Easy'));
       await tester.tap(find.text('Reset all'));
 
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);
       expect(reset, 1);
+    });
+
+    testWidgets('takes only as many answers as the server does, and says so', (
+      tester,
+    ) async {
+      final max = CatchContractConstraints
+          .listOrganizerFormResponsesCallablePayloadAnswerFiltersItemsValues
+          .maxItems!;
+      final values = [for (var i = 0; i <= max; i++) 'choice $i'];
+      var chosen = 0;
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 3, selected: 3),
+            options: [
+              HostFormResponseFilterOption(
+                questionId: 'many',
+                label: 'Many',
+                options: {for (final value in values) value: value},
+              ),
+            ],
+            answers: {'many': values.take(max).toSet()},
+            onVersion: (_) {},
+            onAnswers: (_, _) => chosen++,
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.textContaining('choice 0'));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), 'choice $max');
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchMultiChoiceSheet<String>),
+          matching: find.widgetWithText(CatchCheckboxInput, 'choice $max'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text('Pick up to $max.'), findsWidgets);
+      expect(chosen, 0);
+    });
+
+    testWidgets('the oldest of many versions can be found', (tester) async {
+      final versions = <int?>[];
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 60, selected: 60),
+            options: const [],
+            answers: const {},
+            onVersion: versions.add,
+            onAnswers: (_, _) {},
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('response-version')));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), '4');
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Version 4'));
+      await pumpFeatureUi(tester);
+      expect(versions, [4]);
     });
 
     testWidgets('every version hides the answer filters', (tester) async {
@@ -179,40 +275,6 @@ void main() {
       );
 
       expect(find.text('Your easy pace'), findsNothing);
-    });
-
-    testWidgets('a form with more than fifty versions takes a number', (
-      tester,
-    ) async {
-      final versions = <int?>[];
-      await pumpFormsBody(
-        tester,
-        CatchPageBody.screen(
-          child: HostResponsesFilterSheet(
-            version: const HostResponsesVersion(published: 60, selected: 60),
-            options: const [],
-            answers: const {},
-            onVersion: versions.add,
-            onAnswers: (_, _) {},
-            onReset: null,
-          ),
-        ),
-      );
-
-      expect(find.text('Version 11'), findsOneWidget);
-      expect(find.text('Version 10'), findsNothing);
-      await tester.enterText(
-        find.byKey(const ValueKey('response-version-number')),
-        '4',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.enterText(
-        find.byKey(const ValueKey('response-version-number')),
-        '99',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-
-      expect(versions, [4]);
     });
   });
 

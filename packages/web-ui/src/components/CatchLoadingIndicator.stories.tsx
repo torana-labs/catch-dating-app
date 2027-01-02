@@ -27,23 +27,13 @@ function States() {
   return (
     <CatchStack direction="row" gap={28} wrap>
       <State label="default"><CatchLoadingIndicator label="Loading events" /></State>
-      <State label="small"><CatchLoadingIndicator recipe="inline" size={12} /></State>
-      <State label="tinted"><CatchLoadingIndicator color="var(--catch-theme-success)" label="Saving" /></State>
-      <State label="dots-primary">
-        <span style={{background: "var(--catch-theme-primary)", borderRadius: "var(--catch-radius-xs)", display: "inline-flex", padding: "14px 20px"}}>
-          <CatchLoadingIndicator color="var(--catch-theme-primary-ink)" label="Booking" recipe="dots" />
-        </span>
-      </State>
-      <State label="dots-light"><CatchLoadingIndicator color="var(--catch-theme-ink)" recipe="dots" /></State>
-      <State label="inline-status"><CatchLoadingIndicator color="var(--catch-theme-ink2)" recipe="inline" /></State>
-      <State label="inline-commit"><CatchLoadingIndicator color="var(--catch-theme-primary)" label="Saving the field" recipe="inline" /></State>
+      <State label="decorative"><CatchLoadingIndicator /></State>
     </CatchStack>
   );
 }
 
 /**
- * catch.loading_indicator on the web: every Flutter contract state, light and
- * dark. No board capture shows a loading state. Reduced motion holds them still.
+ * catch.loading_indicator on the web: with and without a name, light and dark. No board capture shows a loading state. Reduced motion holds them still.
  */
 export const Contract: Story = {
   render: () => (

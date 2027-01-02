@@ -3,8 +3,16 @@ part of 'catch_button.dart';
 // How much room a button's words need, at the reader's text size.
 
 extension _ButtonMeasures on CatchButton {
-  _ButtonSizeSpec get _spec =>
-      _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+  /// Whether it is words without a box, which start where the content starts.
+  /// A quiet button that fills its width is centered in it like any other.
+  bool get _bare =>
+      variant == CatchButtonVariant.quiet && !fullWidth && !_row && !_text;
+
+  _ButtonSizeSpec get _spec => _bare
+      ? _ButtonSizeSpec.words
+      : _row
+      ? _ButtonSizeSpec.row
+      : _ButtonSizeSpec.page;
 
   /// What stays clear on each side of the label. A button that fills its width
   /// centers its label, so only a long one comes this near the edge; an answer
@@ -16,18 +24,15 @@ extension _ButtonMeasures on CatchButton {
       : _spec.padding;
 
   double _lineWidth(BuildContext context, double side) {
-    final (style, sides, gap) = _text
+    final (style, sides) = _text
         ? (
             textStyle ?? CatchTextStyles.titleS(context),
             padding.resolve(Directionality.of(context)).horizontal,
-            leadingGap,
           )
-        : _command
-        ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
-        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
+        : (_spec.textStyle(context), side * 2);
     final icons = [
       for (final icon in [?leading, ?trailing])
-        gap +
+        CatchSpacing.micro6 +
             switch (icon) {
               CatchIcon(:final size) || Icon(:final size?) => size,
               _ => CatchIconSize.md,

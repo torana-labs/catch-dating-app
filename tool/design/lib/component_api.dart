@@ -182,6 +182,7 @@ Map<String, Object?> collectComponentApi({
           repoRoot: library,
           files: [
             'src/widgets/framework.dart',
+            'src/widgets/inherited_notifier.dart',
             'src/foundation/basic_types.dart',
           ],
           includeFramework: false,

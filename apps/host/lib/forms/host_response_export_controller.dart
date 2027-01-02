@@ -100,6 +100,12 @@ class HostResponseExportController extends ChangeNotifier {
       return;
     }
     final matches = _sameApplied(command);
+    if (!matches && _view.status == HostResponseExportStatus.ready) {
+      // That file is made and was handed over; nothing waits for it.
+      ++_generation;
+      _publish(const HostResponseExportView(HostResponseExportStatus.idle));
+      return;
+    }
     if (!matches && _view.status != HostResponseExportStatus.stale) {
       ++_generation;
       _publish(

@@ -27,7 +27,7 @@ export function SalesDealsScreen({model, onOpenHost, companyTotals}: {
           value: model.scope, label: "Whose deals", onChanged: (value) => model.setScope(value as "team" | "mine")}}
         filters={{search: {placeholder: "Search hosts", value: model.search, onChanged: model.setSearch}}} />
       {model.isFailed ? <CatchEmptyState title="Deals could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry ?? null} />} /> :
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry ?? null} />} /> :
         model.isLoading ? <CatchSkeleton label="Loading deals" shape="rows" /> : null}
       {loaded ? <CatchRail label="Stages" itemWidth={232} wrap="never">
         {model.columns.map((column) => (

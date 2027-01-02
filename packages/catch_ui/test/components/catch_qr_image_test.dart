@@ -52,18 +52,11 @@ void main() {
     });
   }
 
-  testWidgets('each size keeps an empty edge, and a spent code fades', (
-    tester,
-  ) async {
+  testWidgets('each size keeps an empty edge', (tester) async {
     for (final size in CatchQrImageSize.values) {
       await pump(
         tester,
-        CatchQrImage(
-          value: 'ticket',
-          semanticLabel: 'Ticket',
-          size: size,
-          spent: size == CatchQrImageSize.md,
-        ),
+        CatchQrImage(value: 'ticket', semanticLabel: 'Ticket', size: size),
       );
       expect(
         tester.getSize(find.byType(CatchQrImage)),
@@ -72,10 +65,6 @@ void main() {
       expect(
         tester.widget<QrImageView>(find.byType(QrImageView)).padding,
         EdgeInsets.all(size.quietZone),
-      );
-      expect(
-        tester.widget<Opacity>(find.byType(Opacity)).opacity,
-        size == CatchQrImageSize.md ? CatchOpacity.guestTicketSpentCode : 1,
       );
     }
   });

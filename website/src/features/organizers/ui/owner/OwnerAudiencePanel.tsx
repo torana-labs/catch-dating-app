@@ -54,9 +54,9 @@ export function OwnerAudiencePanel({controller}: {controller: OwnerViewControlle
                   <CatchField maxLength={1000} maxLines={null} minLines={3} onChanged={reviews.changeReply} recipe="input"
                     title={copy.reviews.replyField(review.reviewerName)} value={reviews.replyText} />
                   <CatchStack direction="row" gap={8}>
-                    <CatchButton label={copy.reviews.send} onPressed={reviews.replyText.trim() ? reviews.send : null} size="sm"
+                    <CatchButton label={copy.reviews.send} onPressed={reviews.replyText.trim() ? reviews.send : null}
                       status={reviews.busy ? "loading" : "idle"} />
-                    <CatchButton label={copy.reviews.cancel} onPressed={reviews.cancel} size="sm" variant="quiet" />
+                    <CatchButton label={copy.reviews.cancel} onPressed={reviews.cancel} variant="quiet" />
                   </CatchStack>
                 </CatchStack>
               ) : (

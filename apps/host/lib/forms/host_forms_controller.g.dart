@@ -149,7 +149,7 @@ final class HostFormEditorControllerProvider
 }
 
 String _$hostFormEditorControllerHash() =>
-    r'd63c62b66588983508c09bd4b348e78bf1a116f3';
+    r'0fa9abf41db6e78639b15f77b28c44af27216186';
 
 final class HostFormEditorControllerFamily extends $Family
     with

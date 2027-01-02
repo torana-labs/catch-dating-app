@@ -2,6 +2,7 @@ import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where Today is: still reading the events, showing tonight, showing the
@@ -225,6 +226,20 @@ class HostTodayStat {
   final HostAnalyticsFigure? figure;
 }
 
+Event _sampleEvent(String id) => Event(
+  id: id,
+  organizerId: 'loading',
+  name: CatchSkeleton.sampleRecordTitle,
+  startTime: DateTime(2026, 1, 2, 19),
+  endTime: DateTime(2026, 1, 2, 21),
+  meetingPoint: CatchSkeleton.sampleLocationText,
+  distanceKm: 0,
+  pace: PaceLevel.easy,
+  capacityLimit: 20,
+  description: '',
+  priceInPaise: 0,
+);
+
 /// Everything the Today body shows, as plain values.
 @immutable
 class HostTodayState {
@@ -240,6 +255,31 @@ class HostTodayState {
   });
 
   const HostTodayState.loading() : this(status: HostTodayStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostTodayState(
+    status: HostTodayStatus.content,
+    tonight: HostTodayTonight(event: _sampleEvent('tonight'), isLive: false),
+    thisWeek: [_sampleEvent('next'), _sampleEvent('later')],
+    needsYou: HostTodayNeedsYou(
+      requestGroups: [
+        for (var index = 0; index < 2; index += 1)
+          HostTodayRequestGroup(
+            focus: HostTodayRequestFocus(
+              eventId: 'loading-$index',
+              kind: HostRequestKind.request,
+            ),
+            eventName: CatchSkeleton.sampleRecordTitle,
+            eventStart: DateTime(2026),
+            count: 2,
+          ),
+      ],
+    ),
+    lastThirtyDays: const [
+      HostTodayStat(kind: HostTodayStatKind.bookings, value: 10),
+      HostTodayStat(kind: HostTodayStatKind.cameBack, value: 10),
+    ],
+  );
 
   final HostTodayStatus status;
   final HostTodayTonight? tonight;

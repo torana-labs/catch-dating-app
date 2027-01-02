@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_channels_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
@@ -28,7 +28,7 @@ Widget assistanceRuntimeSheet(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
   name: 'Senders as facts with progressive limits',
-  type: EventAssistanceRuntimeSection,
+  type: EventAssistanceRuntimeForm,
   path: _path,
 )
 Widget assistanceRuntimeForm(BuildContext context) =>
@@ -72,6 +72,7 @@ class _Preview extends StatefulWidget {
 class _PreviewState extends State<_Preview> {
   late final _loaded = loadRuntimePreviewFixture();
   AssistanceRuntimeDraft? _draft;
+  bool _customizing = true;
   @override
   Widget build(BuildContext context) => FutureBuilder<RuntimePreviewRepository>(
     future: _loaded,
@@ -83,6 +84,17 @@ class _PreviewState extends State<_Preview> {
       final repository = snapshot.requireData;
       final view = repository.view;
       final draft = _draft ?? AssistanceRuntimeDraft.fromView(view);
+      Future<void> choose(AssistanceRuntimeDraft Function(int at) apply) async {
+        final at = await chooseRuntimeTime(
+          context,
+          serverTime: view.serverTime,
+          eventEnd: view.eventEnd,
+          initial: draft.expiresAt,
+        );
+        if (!mounted || at == null) return;
+        setState(() => _draft = apply(at));
+      }
+
       return ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('host-1')),
@@ -104,24 +116,19 @@ class _PreviewState extends State<_Preview> {
                             choices: view.senderSetup!.choices,
                           )
                         : EventAssistanceRuntimeLimitsSection(
-                            draft: draft,
-                            eventEnd: view.eventEnd,
-                            enabled: true,
-                            onChanged: (v) => setState(() => _draft = v),
-                            onChooseTime: (deadline) async {
-                              final at = await chooseRuntimeTime(
-                                context,
-                                serverTime: view.serverTime,
-                                eventEnd: view.eventEnd,
-                                initial: draft.expiresAt,
-                              );
-                              if (!mounted || at == null) return;
-                              setState(
-                                () => _draft = deadline
-                                    ? draft.withDeadline(at)
-                                    : draft.withExpiry(at),
-                              );
-                            },
+                            expiresAt: draft.expiresAt,
+                            responseDeadline: draft.responseDeadline,
+                            deliveryPolicy: draft.deliveryPolicy,
+                            customizing: _customizing,
+                            onCustomize: () =>
+                                setState(() => _customizing = !_customizing),
+                            onDeliveryChanged: (v) =>
+                                setState(() => _draft = draft.withDelivery(v)),
+                            onExpiry: () => choose(draft.withExpiry),
+                            onDeadline: () => choose(draft.withDeadline),
+                            onClearDeadline: () => setState(
+                              () => _draft = draft.withDeadline(null),
+                            ),
                           ),
                   ),
                 ),

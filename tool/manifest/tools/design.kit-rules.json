@@ -1,0 +1,29 @@
+{
+  "id": "design:kit-rules",
+  "category": "design",
+  "path": "tool/design/check_kit_rules.dart",
+  "command": "dart run tool/design/check_kit_rules.dart --check",
+  "surface": "local-read",
+  "status": "active",
+  "role": "gate",
+  "description": "Counts where the kit breaks its own rules, against the limits in tool/design/kit_rules.json: a colour or a size written as a number, a constructor with more than 20 options, and an option no app and no package passes. It reads the syntax only. Without --check it lists every place.",
+  "impactPaths": [
+    "tool/design/kit_rules.json",
+    "test/tool/check_kit_rules_test.dart",
+    "apps/*/lib/**/*.dart",
+    "packages/*/lib/**/*.dart"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter",
+      "flutter-pub"
+    ]
+  },
+  "checks": [
+    "dart format --output=none --set-exit-if-changed tool/design/check_kit_rules.dart test/tool/check_kit_rules_test.dart",
+    "flutter test test/tool/check_kit_rules_test.dart",
+    "dart run tool/design/check_kit_rules.dart --check"
+  ]
+}

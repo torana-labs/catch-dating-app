@@ -61,9 +61,9 @@ void main() {
 
     expect(paymentRepository.bookFreeEventCalled, isTrue);
     expect(paymentRepository.bookedFreeEventId, run.id);
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
     expect(find.text('TK-0001-AA'), findsOneWidget);
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
   });
 
   testWidgets(
@@ -132,7 +132,7 @@ void main() {
       expect(paymentRepository.processPaymentCalled, isTrue);
       expect(paymentRepository.lastProcessPaymentCall?.eventId, run.id);
       expect(paymentRepository.lastProcessPaymentCall?.currencyCode, 'USD');
-      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('TK-0001-AA'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_integration_123'), findsOneWidget);
@@ -183,7 +183,7 @@ void main() {
     await pumpMutationUi(tester);
 
     expect(eventRepository.cancelledEventId, run.id);
-    expect(find.text('Booking canceled.'), findsOneWidget);
+    expect(find.text('Booking canceled'), findsOneWidget);
   });
 
   testWidgets('event detail joins a waitlist for a full event', (tester) async {

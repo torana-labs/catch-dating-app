@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_error_state_mode.dart';
 import 'package:catch_ui/src/components/catch_failure_marker.dart';
@@ -8,6 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// What a page or a section says when it failed: what didn't load, what to try
 /// and a button that tries. It looks like an empty state, with its icon in red.
+///
+/// While the phone is offline, a failure that names no cause of its own with an
+/// [icon] says that instead of its [message].
 ///
 /// While it is on screen, the app's frame does not add that something didn't
 /// load.
@@ -32,7 +36,7 @@ class CatchErrorState extends StatelessWidget {
   /// What to try, where the button doesn't already say it.
   final String? message;
 
-  /// Defaults to [CatchIcons.error].
+  /// The cause, where it is known. Defaults to [CatchIcons.error].
   final IconData? icon;
   final VoidCallback? onRetry;
 
@@ -46,12 +50,15 @@ class CatchErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cause = icon == null && onRetry != null
+        ? CatchBannerStatusScope.causeOf(context)
+        : null;
     final content = CatchFailureMarker(
       child: CatchStateLayout(
-        icon: icon ?? CatchIcons.error,
+        icon: icon ?? cause?.icon ?? CatchIcons.error,
         failed: true,
         title: title,
-        message: message,
+        message: cause?.failure ?? message,
         actions: [
           if (onRetry != null)
             CatchButton(

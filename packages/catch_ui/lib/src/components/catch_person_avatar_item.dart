@@ -1,11 +1,6 @@
 class CatchPersonAvatarItem {
-  const CatchPersonAvatarItem({
-    required this.name,
-    this.imageUrl,
-    this.initials,
-  });
+  const CatchPersonAvatarItem({required this.name, this.imageUrl});
 
   final String name;
   final String? imageUrl;
-  final String? initials;
 }

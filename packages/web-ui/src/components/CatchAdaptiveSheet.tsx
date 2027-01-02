@@ -37,8 +37,6 @@ export interface CatchAdaptiveSheetProps {
   children: ReactNode;
   title: string;
   subtitle?: string;
-  /** Quiet copy under the content: the sheet's footer, the dropdown's footnote, under the dialog's body. */
-  footer?: ReactNode;
   /**
    * What wide screens get. dropdown: a panel under `anchor`, for content
    * opened from a top-bar control; dialog: a centered dialog, for page content
@@ -117,8 +115,8 @@ function anchorOnScreen(anchor: RefObject<HTMLElement | null> | undefined) {
  * The one sheet the website opens, adapting to the width: a CatchSheet under
  * 900px, exactly as on phones; at 900px and wider, content opened from a
  * top-bar control drops down from that control, and page content too big for
- * a dropdown opens as a centered CatchDialog. Each feature declares its title,
- * content and footer once.
+ * a dropdown opens as a centered CatchDialog. Each feature declares its title
+ * and content once.
  *
  * The dropdown is non-modal: the page stays live and undimmed. Escape or a
  * press outside closes it; focus moves into the panel when it opens, Tab
@@ -129,7 +127,7 @@ function anchorOnScreen(anchor: RefObject<HTMLElement | null> | undefined) {
  */
 export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
   const surface = useCatchAdaptiveSheetSurface(props.wide);
-  const {open, onClose, children, title, subtitle, footer, closeLabel, trigger} = props;
+  const {open, onClose, children, title, subtitle, closeLabel, trigger} = props;
   const wrapper = useRef<HTMLSpanElement>(null);
   const anchor = props.anchor ?? (trigger != null ? wrapper : undefined);
   // Measured as it opens: an anchor that is not on screen (a collapsed menu) makes it a dialog.
@@ -165,7 +163,7 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
   let overlay: ReactNode;
   if (surface === "sheet") {
     overlay = (
-      <CatchSheet footer={footer} onClose={onClose} open={open} subtitle={subtitle} title={title}>
+      <CatchSheet onClose={onClose} open={open} subtitle={subtitle} title={title}>
         {children}
       </CatchSheet>
     );
@@ -173,7 +171,6 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
     overlay = (
       <CatchDialog closeLabel={closeLabel} onClose={onClose} open={open} recipe="content" subtitle={subtitle} title={title}>
         {children}
-        {footer != null ? <div className={styles.dialogFooter}>{footer}</div> : null}
       </CatchDialog>
     );
   } else {
@@ -199,7 +196,7 @@ interface Position {
   maxHeight: number;
 }
 
-function Dropdown({anchor, align = "start", children, footer, onClose, subtitle, title, width = 380}: CatchAdaptiveSheetProps) {
+function Dropdown({anchor, align = "start", children, onClose, subtitle, title, width = 380}: CatchAdaptiveSheetProps) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const subtitleId = useId();
@@ -320,7 +317,6 @@ function Dropdown({anchor, align = "start", children, footer, onClose, subtitle,
         </div>
         {children}
       </div>
-      {footer != null ? <div className={styles.footnote}>{footer}</div> : null}
     </div>
   );
 }

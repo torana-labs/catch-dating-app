@@ -99,6 +99,64 @@ void main() {
     expect(container.read(owner).phase, RehearsalRuntimeOperationPhase.saved);
   });
 
+  test('another reveal asked for meanwhile is not told the first one '
+      'worked', () async {
+    final controller = container.read(owner.notifier);
+    Future<EventRehearsalBootstrap> countDown(int seconds) =>
+        controller.changeReveal(
+          snapshot: _snapshot(),
+          decision: RehearsalRevealAction.startCountdown,
+          expectedRound: 0,
+          countdownSeconds: seconds,
+        );
+    final first = countDown(10);
+    await repository.waitForWrites(1);
+    final same = countDown(10);
+    await expectLater(countDown(5), throwsA(isA<AppException>()));
+    expect(repository.writes, hasLength(1));
+
+    repository.writes.single.result.complete(
+      _revealResult(repository.writes.single.change as RehearsalRevealChange),
+    );
+    expect((await first).revealReview?.pendingRound, 0);
+    expect((await same).revealReview?.pendingRound, 0);
+  });
+
+  test('other results recorded meanwhile are not told the first ones '
+      'worked', () async {
+    final controller = container.read(owner.notifier);
+    Future<EventRehearsalBootstrap> record(int score) =>
+        controller.recordOutcomes(
+          snapshot: _snapshot(),
+          expectedRevision: 0,
+          roundIndex: 0,
+          entries: [
+            EventSuccessScoreOutcomeInput(
+              unitId: 'table-1',
+              unitLabel: 'Table 1',
+              score: score,
+            ),
+            const EventSuccessScoreOutcomeInput(
+              unitId: 'table-2',
+              unitLabel: 'Table 2',
+              score: 9,
+            ),
+          ],
+        );
+    final first = record(7);
+    await repository.waitForWrites(1);
+    await expectLater(record(8), throwsA(isA<AppException>()));
+    for (var write = 0; write < 2; write++) {
+      await repository.waitForWrites(write + 1);
+      repository.writes[write].result.complete(
+        _outcomeResult(
+          repository.writes[write].change as RehearsalOutcomeChange,
+        ),
+      );
+    }
+    expect((await first).outcomeReview?.records, hasLength(2));
+  });
+
   test('a reveal retry preserves its decision and action ids', () async {
     final controller = container.read(owner.notifier);
     final pending = controller.changeReveal(

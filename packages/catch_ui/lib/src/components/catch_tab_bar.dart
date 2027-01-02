@@ -30,8 +30,8 @@ part 'catch_tab_bar_selection.dart';
 /// The rail and the sidebar put [header] in the 56 px header row the top bar
 /// and pane headers share (a [CatchTabBarIdentity] draws compact in the
 /// rail), [primaryAction] under it (a filled square icon button in the rail,
-/// a full-width button in the sidebar), then the items with their section
-/// headings, and the sidebar ends with [footer].
+/// a full-width button in the sidebar), then the items, and the sidebar ends
+/// with [footer].
 class CatchTabBar<T> extends StatefulWidget {
   const CatchTabBar({
     super.key,
@@ -205,7 +205,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                   ? CatchButton(
                                       label: primary.label,
                                       onPressed: primary.onPressed,
-                                      size: CatchButtonSize.md,
                                       fullWidth: true,
                                       leading: Icon(
                                         primary.icon ?? CatchIcons.add,
@@ -215,7 +214,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       tooltip: primary.label,
                                       onPressed: primary.onPressed,
                                       size: GeneratedCatchSizeTokens.controlLg,
-                                      borderRadius: CatchRadius.sm,
                                       backgroundColor: t.primary,
                                       borderColor: t.primary,
                                       child: Icon(
@@ -224,38 +222,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       ),
                                     ),
                             ),
-                          for (final (index, item) in items.indexed) ...[
-                            // A section heading in the sidebar; a short rule
-                            // between sections in the rail.
-                            if (item.section != null &&
-                                (index == 0 ||
-                                    items[index - 1].section != item.section))
-                              if (sidebar)
-                                Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                    CatchSpacing.s3,
-                                    index == 0
-                                        ? CatchSpacing.s1
-                                        : CatchSpacing.s4,
-                                    CatchSpacing.s3,
-                                    CatchSpacing.s1,
-                                  ),
-                                  child: CatchText(
-                                    item.section!,
-                                    variant: CatchTextVariant.labelKicker,
-                                    tone: CatchTextTone.secondary,
-                                    maxLines: 1,
-                                  ),
-                                )
-                              else if (index > 0)
-                                SizedBox(
-                                  width: CatchSpacing.s8,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      border: Border(bottom: hairline),
-                                    ),
-                                  ),
-                                ),
+                          for (final item in items)
                             Builder(
                               key: ValueKey<Object>(
                                 'catch_tab_bar.destination.${item.id}',
@@ -263,9 +230,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                               builder: (context) {
                                 final current = item.id == widget.active;
                                 final icon = CatchCountBadge.navigationIcon(
-                                  icon: current
-                                      ? item.activeIcon ?? item.icon
-                                      : item.icon,
+                                  icon: item.icon,
                                   color: current ? t.ink : t.ink2,
                                   // The sidebar right-aligns its count.
                                   count: sidebar ? 0 : item.badgeCount,
@@ -278,7 +243,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                               : 0),
                                       name: avatar.name,
                                       imageUrl: avatar.photoUrl,
-                                      initials: avatar.initials,
                                       borderWidth: current
                                           ? CatchTabBarTokens.avatarRing
                                           : 0,
@@ -303,6 +267,8 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       ? TextAlign.start
                                       : TextAlign.center,
                                   maxLines: 1,
+                                  // The rail cannot get wider.
+                                  fitWords: !sidebar,
                                 );
                                 final shape = BorderRadius.circular(
                                   sidebar ? CatchRadius.sm : CatchRadius.pill,
@@ -410,7 +376,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                 );
                               },
                             ),
-                          ],
                         ],
                       ),
                     ),
@@ -622,23 +587,28 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
       ),
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: ClipRRect(
-          key: const ValueKey('catch_tab_bar.floating_chrome'),
-          borderRadius: floatingChromeRadius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: CatchLayout.tabBarBlurSigma,
-              sigmaY: CatchLayout.tabBarBlurSigma,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.surface.withValues(
-                  alpha: CatchOpacity.tabBarGlassFill,
-                ),
-                border: Border.all(color: t.line),
-                borderRadius: floatingChromeRadius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: floatingChromeRadius,
+            boxShadow: CatchElevation.glass(),
+          ),
+          child: ClipRRect(
+            key: const ValueKey('catch_tab_bar.floating_chrome'),
+            borderRadius: floatingChromeRadius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: CatchLayout.tabBarBlurSigma,
+                sigmaY: CatchLayout.tabBarBlurSigma,
               ),
-              child: SizedBox(height: barExtent, child: navigation),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  // Lighter than the page at night, when a shadow says little.
+                  color: t.raised.withValues(
+                    alpha: CatchOpacity.tabBarGlassFill,
+                  ),
+                ),
+                child: SizedBox(height: barExtent, child: navigation),
+              ),
             ),
           ),
         ),

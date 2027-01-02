@@ -221,7 +221,7 @@
         }
       ]
     },
-    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. The web keeps this pill for the views of a page until it has the frame that CatchViewScreen draws words in."
+    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. The web keeps this pill for the views of a page until it has the frame that CatchViewScreen draws words in. With answer it is the answer to a form question instead: a radio group whose selected may be null until someone picks, one item to a line where the words don't fit, as Flutter's stacks. disabled locks it while the pick is saved."
   },
   "system": {
     "name": "Segmented",

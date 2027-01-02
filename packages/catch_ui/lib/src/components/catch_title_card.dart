@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -48,8 +49,7 @@ class CatchTitleCardFigure {
 /// form takes no card; its bar's title starts large instead.
 ///
 /// The parts read in one order: context line, title with its [meta], [line],
-/// [body], [figure], [actions], then [children], which are rows of a section
-/// and draw as one.
+/// [body], [figure], [actions].
 class CatchTitleCard extends StatelessWidget {
   const CatchTitleCard({
     super.key,
@@ -58,7 +58,6 @@ class CatchTitleCard extends StatelessWidget {
     this.body,
     this.figure,
     this.actions = const <CatchButton>[],
-    this.children = const <Widget>[],
   });
 
   /// Where the page's subject stands: "Live", "Waiting".
@@ -73,9 +72,6 @@ class CatchTitleCard extends StatelessWidget {
 
   /// Up to two buttons, the main one first.
   final List<CatchButton> actions;
-
-  /// Facts that belong to the title, as rows.
-  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +106,9 @@ class CatchTitleCard extends StatelessWidget {
             ?meta,
           ],
         )
-      else
-        ?meta,
+      else if (meta != null)
+        // A badge keeps its own width, also alone on its line.
+        Align(alignment: AlignmentDirectional.centerStart, child: meta),
       if (line case final line?) CatchText(line, tone: CatchTextTone.secondary),
     ];
     final figureText = figure == null
@@ -145,7 +142,7 @@ class CatchTitleCard extends StatelessWidget {
           children: actions,
         ),
     ];
-    if (parts.isEmpty && children.isEmpty) return const SizedBox.shrink();
+    if (parts.isEmpty) return const SizedBox.shrink();
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchPageBody.screen(
@@ -157,21 +154,20 @@ class CatchTitleCard extends StatelessWidget {
                 : GeneratedCatchLayoutTokens.sectionGapWide) -
             CatchPageBody.topOf(context),
       ),
-      child: CatchSection(
-        children: [
-          if (parts.isNotEmpty)
+      child: CatchReadingLaneLayout.beside(
+        child: CatchSection(
+          children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: CatchTitleCardTokens.paddingY,
               ),
-              // Marked as a row's text, so the box adds no room of its own and
-              // a line under it starts where the title does.
+              // Marked as a row's text, so the box adds no room of its own.
               child: CatchRowTextLayout(
                 child: CatchStack(gap: CatchStackGap.g16, children: parts),
               ),
             ),
-          ...children,
-        ],
+          ],
+        ),
       ),
     );
   }

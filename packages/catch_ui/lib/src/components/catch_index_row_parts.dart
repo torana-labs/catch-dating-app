@@ -3,10 +3,7 @@ import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The system list row's vertical padding: 10, 12 or 14.
-enum CatchIndexRowSize { compact, regular, roomy }
-
-/// The colour of a row's marker dot, status, meta or leading icon tile.
+/// The colour of a row's marker dot, status or leading icon tile.
 enum CatchIndexRowTone {
   neutral(CatchTextTone.secondary),
   success(CatchTextTone.success),
@@ -34,7 +31,6 @@ class CatchIndexRowBadge {
     this.format,
     this.icon,
     this.emphasis = CatchBadgeEmphasis.soft,
-    this.dot = false,
   });
 
   final String label;
@@ -46,9 +42,6 @@ class CatchIndexRowBadge {
 
   /// Solid draws the tone at full strength, as [CatchBadge.emphasis] does.
   final CatchBadgeEmphasis emphasis;
-
-  /// A leading dot in the label colour.
-  final bool dot;
 }
 
 /// The day-and-date tile that leads an event row, tinted by its format.

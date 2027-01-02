@@ -37,11 +37,7 @@ void main() {
   ) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    const notice = CatchNoticeData(
-      id: 'persistent',
-      title: 'Saved',
-      duration: null,
-    );
+    const notice = CatchNoticeData(id: 'persistent', title: 'Saved');
     container.read(catchNoticeControllerProvider.notifier).show(notice);
     const host = CatchNoticeOverlay(child: SizedBox.expand());
     Widget frame(Locale locale) => UncontrolledProviderScope(

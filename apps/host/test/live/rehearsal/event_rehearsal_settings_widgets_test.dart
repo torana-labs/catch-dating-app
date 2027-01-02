@@ -2,10 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_form.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_section.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_form.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
@@ -65,15 +64,12 @@ void main() {
         }
 
         await tap(find.byKey(const ValueKey('practice.openRuntime')));
-        expect(find.byType(EventRehearsalRuntimeSection), findsOneWidget);
-        expect(find.byType(EventAssistanceRuntimeLimitsSection), findsNothing);
+        expect(find.byType(EventRehearsalRuntimeForm), findsOneWidget);
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsNothing);
         expect(repository.writes, isEmpty);
         await capture('initial');
-        await tap(find.byKey(const ValueKey('practice.customize')));
-        expect(
-          find.byType(EventAssistanceRuntimeLimitsSection),
-          findsOneWidget,
-        );
+        await tap(find.text('Change'));
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsOneWidget);
         await tap(find.byKey(const ValueKey('practice.addOutcome')));
         await capture('advanced');
         await tap(find.byKey(const ValueKey('practice.save')), busy: true);
@@ -93,27 +89,27 @@ void main() {
         );
         await pumpFeatureUi(tester);
         await capture('uncertain');
-        await tap(find.byKey(const ValueKey('practice.runtime.done')));
+        await tap(find.byKey(const ValueKey('assistance.done')));
         expect(
           find.byKey(const ValueKey('practice.pendingSettings')),
           findsOneWidget,
         );
         // A different entry must recover the original runtime decision.
         await tap(find.byKey(const ValueKey('practice.openRule')));
-        expect(find.byType(EventRehearsalRuntimeSection), findsOneWidget);
-        expect(find.byType(EventAssistanceLateJoinSection), findsNothing);
-        await tap(find.byKey(const ValueKey('practice.retry')), busy: true);
+        expect(find.byType(EventRehearsalRuntimeForm), findsOneWidget);
+        expect(find.byType(EventAssistanceLateJoinForm), findsNothing);
+        await tap(find.byKey(const ValueKey('assistance.retry')), busy: true);
         expect(repository.writes.last.change, same(original));
         repository.confirm();
         await pumpFeatureUi(tester);
         await capture('saved');
-        await tap(find.byKey(const ValueKey('practice.runtime.done')));
+        await tap(find.byKey(const ValueKey('assistance.done')));
         expect(
           find.byKey(const ValueKey('practice.pendingSettings')),
           findsNothing,
         );
         await tap(find.byKey(const ValueKey('practice.openRule')));
-        expect(find.byType(EventAssistanceLateJoinSection), findsOneWidget);
+        expect(find.byType(EventAssistanceLateJoinForm), findsOneWidget);
         expect(repository.writes, hasLength(2));
         await tap(find.byKey(const ValueKey('lateJoin.save')), busy: true);
         expect(repository.writes.last.change.decision, isA<RehearsalSetRule>());
@@ -143,7 +139,7 @@ void main() {
         }
 
         await tap(find.byKey(const ValueKey('practice.openRule')));
-        await tap(find.byKey(const ValueKey('lateJoin.customize')));
+        await tap(find.text('Change'));
         await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
         await tap(find.text('Ask a host to check').hitTestable());
         final save = find.byKey(const ValueKey('lateJoin.save'));

@@ -45,8 +45,8 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_data_failed.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -72,7 +72,8 @@ part 'event_detail_screen_actions.dart';
 /// It watches the event, the guest and the organizer, builds the page model
 /// and turns the body's callbacks into navigation. Only the frame changes with the width: a subject top bar over
 /// an edge-to-edge photo on phones, a tool top bar over the 600 px lane from
-/// medium, and the dock floats beside the lane on wide windows.
+/// medium; on a window wide enough for two columns the booking stands beside
+/// the event instead of in a dock.
 class EventDetailScreen extends ConsumerStatefulWidget {
   const EventDetailScreen({
     super.key,
@@ -83,7 +84,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteLinkId,
     this.invitedTo,
     this.opensReview = false,
-    this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
   });
@@ -100,7 +100,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   /// Opens the review form once, for someone who pressed it before their
   /// profile was finished. Nothing opens where they may not review.
   final bool opensReview;
-  final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
 
@@ -115,6 +114,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   String? _recordedInviteLinkId;
   bool _openedReview = false;
 
+  /// Keeps the guest's team as it is when the page gains or loses a column.
+  final _entryKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -124,6 +126,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   @override
   void didUpdateWidget(covariant EventDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.eventId != widget.eventId) _calendarFailed = false;
     if (oldWidget.eventId != widget.eventId ||
         oldWidget.inviteLinkId != widget.inviteLinkId) {
       _recordInviteLinkOpen();
@@ -169,15 +172,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final organizerState = _catchAsyncState(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
-    final notFound = CatchEmptyState(
-      icon: CatchIcons.noResults,
-      title: isHostApp
-          ? l10n.pagePreviewUnavailableTitle
-          : l10n.eventsEventDetailScreenTitleEventNotFound,
-      message: isHostApp
-          ? l10n.pagePreviewUnavailableEvent
-          : l10n.eventsEventDetailScreenMessageThisEventIsNo,
-      actions: const [CatchErrorBackButton()],
+    // What stands in the page's place while there is no event to show.
+    var missing = CatchData<void>.empty(
+      CatchEmptyState(
+        icon: CatchIcons.noResults,
+        title: isHostApp
+            ? l10n.pagePreviewUnavailableTitle
+            : l10n.eventsEventDetailScreenTitleEventNotFound,
+        message: isHostApp
+            ? l10n.pagePreviewUnavailableEvent
+            : l10n.eventsEventDetailScreenMessageThisEventIsNo,
+        actions: const [CatchErrorBackButton()],
+      ),
     );
     final opening = _initialEventMatchesRoute ? widget.initialEvent : null;
 
@@ -192,8 +198,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     ValueChanged<BuildContext>? onAddToCalendar;
     var calendarInStatus = false;
     EventDockContent? dock;
-    Widget? saveFailure;
-    final Widget body;
+    Widget? barFailure;
+    Widget? body;
 
     final event = vm?.event;
     final page =
@@ -205,7 +211,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => null,
         };
     if (page != null && page.organizer.organizerId != widget.organizerId) {
-      body = notFound;
+      // Not this organizer's event.
     } else if (page != null && event == null) {
       // A draft: the page as publishing would show it, with nothing to book,
       // share or map yet.
@@ -219,7 +225,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       body = EventDetailBody(
         state: draft,
-        heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(widget.organizerId, isHostApp),
         onOpenMap: null,
@@ -244,9 +249,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
-      final canOpenCompanion = eventDetailCanOpenCompanion(
-        participation: vm.participation,
+      final over = !event.endTime.isAfter(now);
+      final companion = resolveCompanion(
+        event,
+        vm.participation,
         showConsumerActions: sectionVisibility.showConsumerActions,
+        over: over,
       );
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
@@ -270,8 +278,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
       final participation = vm.participation;
       final guest = vm.isAuthenticated && !isHostApp ? vm.userProfile : null;
-      // The price and places left are the page's; a guest's own quote
-      // replaces the amount in the bar.
+      // A guest's own quote replaces the amount in the bar.
       final price = eventPageStateFrom(
         page: page,
         event: event,
@@ -314,6 +321,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               )
           ? null
           : EventEntrySurface(
+              key: _entryKey,
               event: event,
               booked: booked,
               invitedTo: widget.invitedTo,
@@ -353,9 +361,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         canReview: socialState.reviews.canWrite,
         hasReviewed: guest != null && _ownReview(vm.reviews, guest.uid) != null,
       );
-      // Once a guest has a place or a request, the page says so and the sheet
-      // changes it: the bar stays only to take an offered or approved place,
-      // or to try again when their booking could not be read.
+      // With a place or a request the sheet changes it: the bar stays only to
+      // take an offered place, or to read a booking again.
       if (status == null || status.kind.canBook) {
         dock = bar;
       } else if (standingBar?.failed ?? false) {
@@ -379,7 +386,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                 booking,
                 status: status,
                 invite: sectionVisibility.showInviteLoop,
-                companion: canOpenCompanion,
+                companion: companion,
                 canLeave: standingBar?.leaves ?? false,
               ),
         status: status,
@@ -426,9 +433,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
       if (saveMutation.hasError) {
-        saveFailure = CatchLocalizedErrorBanner.mutation(
+        barFailure = CatchLocalizedErrorBanner.mutation(
           mutation: saveMutation,
           context: AppErrorContext.event,
+        );
+      } else if (_calendarFailed) {
+        barFailure = CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
+          body: l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
         );
       }
       // Nobody saves an event that is over, but one saved before can go.
@@ -452,7 +464,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             isHost: sectionVisibility.renderSocialAsHost,
             now: now,
           )
-          ? (anchor) => unawaited(_addEventToCalendar(anchor, event, calendar))
+          ? (_) => unawaited(_addEventToCalendar(event, calendar))
           : null;
       body = EventDetailBody(
         state: state,
@@ -466,6 +478,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         },
         checkInOpen: checkInOpen,
         entry: entry,
+        booking: switch (dock) {
+          final content? => EventBookingCard(content: content),
+          null => null,
+        },
         onAddToCalendar: onAddToCalendar,
         onManage: booking == null
             ? null
@@ -493,19 +509,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ),
         ),
         onRetryChat: () => ref.invalidate(eventChatAccessProvider(event.id)),
-        heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
         onOpenMap: () => _openMap(event.id),
         onOpenEvent: (other) => _openEvent(other, isHostApp),
-        onOpenCompanion: () => context.pushNamed(
-          Routes.eventSuccessCompanionScreen.name,
-          pathParameters: {
-            'organizerId': widget.organizerId,
-            'eventId': event.id,
-          },
-          extra: event,
-        ),
+        onOpenCompanion: () => openCompanion(context, event, over: over),
         onInvite: shareEvent,
         onWriteReview: socialState.reviews.canWrite ? writeReview : null,
         onRespondToReview: socialState.reviews.canRespond
@@ -537,16 +545,16 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     } else if (vmState.isLoading) {
       title = opening?.title;
       overPhoto = true;
-      body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
+      body = EventDetailLoadingBody(opening: opening);
     } else if (vmState.hasError) {
-      body = CatchLocalizedErrorState(
+      missing = catchDataFailed(
+        context,
         vmState.error!,
-        context: AppErrorContext.event,
+        failed: l10n.eventPageFailed,
+        errorContext: AppErrorContext.event,
         onRetry: () =>
             ref.retryFailedReads(vmState.error, composition: viewModel),
       );
-    } else {
-      body = notFound;
     }
 
     // A subject bar over the bleed photo on phones, a tool bar from medium
@@ -557,67 +565,84 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final toggleSaved = onToggleSaved;
     final share = onShare;
     final addToCalendar = onAddToCalendar;
-    final dockContent = dock;
     return CatchRoot(
       // The event page always speaks in the guests' voice, also where quiet
       // Host opens it as a preview.
       register: CatchRegister.app,
-      child: CatchScreen(
-        key: const ValueKey<String>('event_detail.scroll_view'),
-        topBar: CatchTopBar(
-          variant: compact && overPhoto
-              ? CatchTopBarVariant.subject
-              : CatchTopBarVariant.tool,
-          // A phone's bar names the event once its heading has scrolled away;
-          // beside a heading in view the bar would only say it again.
-          title: compact ? title : null,
-          back: CatchTopBarBack(label: l10n.eventPageBack),
-          actions: [
-            if (toggleSaved != null)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('event-detail-save'),
-                icon: isSaved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
-                tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
-                onPressed: savePending ? null : toggleSaved,
-              ),
-            if (addToCalendar != null && !calendarInStatus)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-calendar'),
-                  icon: CatchIcons.addToCalendar,
-                  tooltip: l10n.eventPageAddToCalendar,
-                  onPressed: () => addToCalendar(anchor),
-                ),
-              ),
-            if (share != null)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-share'),
-                  icon: CatchIcons.platformShare(
-                    platform: defaultTargetPlatform,
+      child: CatchViewport.box(
+        builder: (context, page) {
+          // With two columns the booking stands beside the event, not in a bar.
+          // The screen keeps clear of a cutout at either side.
+          final width = page.width - MediaQuery.paddingOf(context).horizontal;
+          final dockContent = CatchPageBody.hasAsideAt(width) ? null : dock;
+          return CatchScreen(
+            key: const ValueKey<String>('event_detail.scroll_view'),
+            topBar: CatchTopBar(
+              variant: compact && overPhoto
+                  ? CatchTopBarVariant.subject
+                  : CatchTopBarVariant.tool,
+              // A phone's bar names the event once its heading has scrolled away;
+              // beside a heading in view the bar would only say it again.
+              title: compact ? title : null,
+              back: CatchTopBarBack(label: l10n.eventPageBack),
+              actions: [
+                if (toggleSaved != null)
+                  CatchIconAction.toolbar(
+                    key: const ValueKey<String>('event-detail-save'),
+                    icon: isSaved
+                        ? CatchIcons.bookmarkSaved
+                        : CatchIcons.bookmark,
+                    tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
+                    onPressed: savePending ? null : toggleSaved,
                   ),
-                  tooltip: l10n.eventPageShare,
-                  onPressed: () => share(anchor),
+                if (addToCalendar != null && !calendarInStatus)
+                  Builder(
+                    builder: (anchor) => CatchIconAction.toolbar(
+                      key: const ValueKey<String>('event-detail-calendar'),
+                      icon: CatchIcons.addToCalendar,
+                      tooltip: l10n.eventPageAddToCalendar,
+                      onPressed: () => addToCalendar(anchor),
+                    ),
+                  ),
+                if (share != null)
+                  Builder(
+                    builder: (anchor) => CatchIconAction.toolbar(
+                      key: const ValueKey<String>('event-detail-share'),
+                      icon: CatchIcons.platformShare(
+                        platform: defaultTargetPlatform,
+                      ),
+                      tooltip: l10n.eventPageShare,
+                      onPressed: () => share(anchor),
+                    ),
+                  ),
+              ],
+            ),
+            body:
+                body ??
+                CatchDataBody<void>(
+                  data: missing,
+                  sample: null,
+                  sectionsBuilder: (_) => const [],
                 ),
-              ),
-          ],
-        ),
-        body: body,
-        // Save is an icon in the bar, with nothing over it, so what failed
-        // stands at the bottom, in view wherever the page is scrolled to.
-        dock: dockContent == null
-            ? saveFailure == null
-                  ? null
-                  : CatchDock.custom(child: saveFailure)
-            : CatchDock(
-                primary: dockContent.primary,
-                secondary: dockContent.secondary,
-                summary: dockContent.summary,
-                header: saveFailure == null
-                    ? dockContent.header
-                    : CatchStack(children: [?dockContent.header, saveFailure]),
-                footer: dockContent.footer,
-              ),
+            // Save is an icon in the bar, with nothing over it, so what failed
+            // stands at the bottom, in view wherever the page is scrolled to.
+            dock: dockContent == null
+                ? barFailure == null
+                      ? null
+                      : CatchDock.custom(child: barFailure)
+                : CatchDock(
+                    primary: dockContent.primary,
+                    secondary: dockContent.secondary,
+                    summary: dockContent.summary,
+                    header: barFailure == null
+                        ? dockContent.header
+                        : CatchStack(
+                            children: [?dockContent.header, barFailure],
+                          ),
+                    footer: dockContent.footer,
+                  ),
+          );
+        },
       ),
     );
   }
@@ -636,6 +661,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final hasPlace = eventDetailHoldsPlace(booking.participation);
     return EventPageYourBooking(
       companion: companion,
+      arrived:
+          standing == .attended ||
+          !booking.now!.isBefore(booking.event.startTime),
       invite: invite,
       chat: switch (chat) {
         AsyncValue(value: EventChatAccess(isRoomOpen: true)) =>
@@ -727,7 +755,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     }
 
     listen(
-      EventBookingController.bookMutation,
+      EventBookingController.bookMutation(event.id),
       onStarted: () {
         final attribution = _crossPathsAttribution;
         if (attribution == null) return;
@@ -738,8 +766,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
       },
     );
-    listen(EventBookingController.acceptWaitlistOfferMutation);
-    ref.listen(EventBookingController.cancelMutation, (prev, next) {
+    listen(EventBookingController.acceptWaitlistOfferMutation(event.id));
+    ref.listen(EventBookingController.cancelMutation(event.id), (prev, next) {
       if (prev?.isPending == true && next.isSuccess) {
         showCatchNotice(
           context,

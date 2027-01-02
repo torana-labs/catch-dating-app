@@ -146,7 +146,6 @@ Widget hostRemovedPeopleSheet(BuildContext context) => _phone(
       ],
     ),
     failed: false,
-    restoring: false,
     onRestore: (_) {},
     onRetry: () {},
   ),

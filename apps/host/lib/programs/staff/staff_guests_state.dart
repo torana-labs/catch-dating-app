@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the staff guest list is.
@@ -110,6 +111,12 @@ class StaffGuestsState {
     );
   }
 
+  /// The shape of the list while it loads, never shown as text.
+  static const sample = StaffGuestsState(
+    status: StaffGuestsStatus.content,
+    households: [_sampleFamily, _sampleSecondFamily],
+  );
+
   final StaffGuestsStatus status;
   final String? title;
   final List<ProgramFunction> functions;
@@ -136,4 +143,92 @@ class StaffGuestsState {
   /// [guest]'s answer for [function].
   HostProgramReply reply(ProgramGuestRow guest, ProgramFunction function) =>
       hostProgramJoinReply(rows[(guest.guestId, function.functionId)]);
+
+  int get guestCount =>
+      unaffiliated.length +
+      households.fold(0, (sum, household) => sum + household.members.length);
+
+  /// Guests who have not replied for at least one function.
+  int get waitingCount =>
+      unaffiliated.where(waitsFor).length +
+      households.fold(
+        0,
+        (sum, household) => sum + household.members.where(waitsFor).length,
+      );
+
+  /// Whether [guest] still owes a reply.
+  bool waitsFor(ProgramGuestRow guest) => functions.any(
+    (function) => reply(guest, function) == HostProgramReply.noReply,
+  );
+
+  /// The households with the members to show, then the guests with none. A
+  /// [search] finds a guest by name, or a whole household by its own.
+  List<({ProgramHouseholdRow? household, List<ProgramGuestRow> members})>
+  families({String search = '', bool waitingOnly = false}) {
+    final query = search.trim().toLowerCase();
+    List<ProgramGuestRow> shown(List<ProgramGuestRow> members, String label) =>
+        [
+          for (final guest in members)
+            if ((query.isEmpty ||
+                    label.toLowerCase().contains(query) ||
+                    guest.displayName.toLowerCase().contains(query)) &&
+                (!waitingOnly || waitsFor(guest)))
+              guest,
+        ];
+    return [
+      for (final entry in households)
+        (
+          household: entry.household,
+          members: shown(entry.members, entry.household.label),
+        ),
+      (household: null, members: shown(unaffiliated, '')),
+    ].where((family) => family.members.isNotEmpty).toList();
+  }
 }
+
+const _sampleFamily = StaffGuestsHousehold(
+  household: ProgramHouseholdRow(
+    householdId: 'loading-1',
+    label: CatchSkeleton.samplePersonName,
+    memberGuestIds: [],
+    revision: 0,
+  ),
+  members: [_sampleGuest, _sampleSecondGuest],
+);
+
+const _sampleSecondFamily = StaffGuestsHousehold(
+  household: ProgramHouseholdRow(
+    householdId: 'loading-2',
+    label: CatchSkeleton.samplePersonName,
+    memberGuestIds: [],
+    revision: 0,
+  ),
+  members: [_sampleThirdGuest],
+);
+
+const _sampleGuest = ProgramGuestRow(
+  guestId: 'loading-1',
+  displayName: CatchSkeleton.samplePersonName,
+  groupIds: [],
+  invitationStatus: 'invited',
+  rsvpStatus: 'pending',
+  revision: 0,
+);
+
+const _sampleSecondGuest = ProgramGuestRow(
+  guestId: 'loading-2',
+  displayName: CatchSkeleton.sampleRecordTitle,
+  groupIds: [],
+  invitationStatus: 'invited',
+  rsvpStatus: 'pending',
+  revision: 0,
+);
+
+const _sampleThirdGuest = ProgramGuestRow(
+  guestId: 'loading-3',
+  displayName: CatchSkeleton.samplePersonName,
+  groupIds: [],
+  invitationStatus: 'invited',
+  rsvpStatus: 'pending',
+  revision: 0,
+);

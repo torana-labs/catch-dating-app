@@ -56,13 +56,16 @@ class OrganizerPaymentsBody extends StatelessWidget {
     } else {
       final connection = state.connectionOf(onboarding);
       final error = state.onboardedError;
-      final pending = state.onboardedPending;
+      final running = state.onboardedRunning;
       final keyPrefix = 'payments-${onboarding.name}';
       final title = l10n.hostPaymentConnectionAccountTitle(
         providerLabel: onboarding.label,
       );
+      // Only the button of the command that runs shows it; another waits for
+      // it.
       void send(HostPaymentConnectionAction action) =>
           onConnection(onboarding, action);
+
       onboardingCard = switch (connection) {
         null when error == null => HostConnectionCard.loading(title: title),
         null => CatchNotice.inline(
@@ -81,10 +84,10 @@ class OrganizerPaymentsBody extends StatelessWidget {
         final connection => HostConnectionCard(
           key: ValueKey<String>('$keyPrefix-card'),
           title: title,
-          status: pending
+          status: running != null
               ? HostConnectionStatus.checking
               : paymentsConnectionStatus(connection),
-          statusLabel: pending
+          statusLabel: running != null
               ? l10n.hostPaymentConnectionWorking
               : paymentsConnectionLabel(l10n, connection),
           lines: [
@@ -112,7 +115,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
                     provider: onboarding.label,
                   ),
                   opensBrowser: true,
-                  running: pending,
+                  running: running == HostPaymentConnectionAction.connect,
                   onPressed: () => send(
                     connection == HostPaymentConnectionState.notConnected
                         ? HostPaymentConnectionAction.connect
@@ -124,17 +127,15 @@ class OrganizerPaymentsBody extends StatelessWidget {
               HostConnectionCommand(
                 id: '$keyPrefix-refresh',
                 label: l10n.hostOrganizerPaymentAccountRefresh,
-                running:
-                    pending && connection == HostPaymentConnectionState.ready,
-                onPressed: pending
-                    ? null
-                    : () => send(HostPaymentConnectionAction.refresh),
+                running: running == HostPaymentConnectionAction.refresh,
+                onPressed: () => send(HostPaymentConnectionAction.refresh),
               ),
           ],
         ),
       };
     }
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         for (final provider in state.providers)
           ?switch (hostPaymentConnectPath(provider)) {

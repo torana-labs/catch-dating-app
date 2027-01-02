@@ -71,6 +71,9 @@ class FakeProgramMutator implements ProgramOperationsMutator {
     );
   }
 
+  /// Why the server answers the next door change with a refusal.
+  ProgramDoorRejectionReason? doorRefusal;
+
   @override
   Future<ProgramDoorJournalBatch> recordDoorAction({
     required String programId,
@@ -79,13 +82,26 @@ class FakeProgramMutator implements ProgramOperationsMutator {
   }) async {
     calls.add('door:${operation['guestId']}:${operation['action']}');
     if (_maybeError() case final failure?) throw failure;
-    return const ProgramDoorJournalBatch(
+    final refused = doorRefusal;
+    doorRefusal = null;
+    return ProgramDoorJournalBatch(
       entityId: 'fn',
       revision: 2,
-      results: [],
-      appendedCount: 1,
+      results: [
+        ProgramDoorOperationResult(
+          guestId: operation['guestId']! as String,
+          action: ProgramDoorAction.values.byName(
+            operation['action']! as String,
+          ),
+          outcome: refused == null
+              ? ProgramDoorOperationOutcome.appended
+              : ProgramDoorOperationOutcome.rejected,
+          reason: refused,
+        ),
+      ],
+      appendedCount: refused == null ? 1 : 0,
       duplicateCount: 0,
-      rejectedCount: 0,
+      rejectedCount: refused == null ? 0 : 1,
       alreadyApplied: false,
     );
   }

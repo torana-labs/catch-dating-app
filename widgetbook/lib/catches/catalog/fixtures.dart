@@ -4,7 +4,6 @@ import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view_mapper.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -13,6 +12,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/catches_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/contract_preview.dart';
@@ -41,7 +41,7 @@ class WidgetbookCatchesRecapReadyBodyPreview extends StatelessWidget {
     return Scaffold(
       backgroundColor: CatchTokens.of(context).bg,
       body: EventRecapReadyBody(
-        state: ready,
+        data: CatchData.ready(ready),
         onRate: _ignoreInt,
         onOpenChat: _ignore,
         onFilters: _ignore,
@@ -111,21 +111,11 @@ EventRecapViewModel widgetbookCatchesRecapViewModel({
 }
 
 ProfileView widgetbookCatchesProfileView(BuildContext context) {
-  final profile = CatchesSurfaceFixtures.candidates.first;
-  final content = ProfileCardContent.fromProfile(
-    profile,
+  return profileViewFromPublicProfile(
+    CatchesSurfaceFixtures.candidates.first,
     l10n: context.l10n,
     viewerProfile: CatchesSurfaceFixtures.viewer,
     sharedRunTitle: CatchesSurfaceFixtures.openWindowEvent().title,
-  );
-
-  return profileViewFromCardContent(
-    content,
-    l10n: context.l10n,
-    name: profile.name,
-    age: profile.age,
-    kicker: 'Was at · ${CatchesSurfaceFixtures.openWindowEvent().title}',
-    metaLine: profile.city,
   );
 }
 

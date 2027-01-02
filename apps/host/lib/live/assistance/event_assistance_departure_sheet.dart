@@ -5,16 +5,15 @@ import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_editor.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_departure_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_departure_draft.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,177 +51,147 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
     final routeError = routeChange.hasError
         ? (routeChange as MutationError).error
         : null;
-    void run(Future<Object?> Function() action) {
-      unawaited(() async {
-        try {
-          await action();
-        } on Object catch (error) {
-          if (context.mounted) showCatchNoticeError(context, error);
-        }
-      }());
+    void reload() {
+      if (form != null) {
+        controller.reload();
+      } else {
+        ref.read(query.notifier).reload();
+      }
+      if (staffGuests == null) {
+        ref.invalidate(watchEventAttendeesProvider(scope.eventId));
+      }
     }
 
-    return PopScope(
-      canPop: state.canDismiss,
-      child: CatchSheet.standard(
-        title: context.l10n.eventAssistanceDepartureTitle,
-        child: switch (state) {
-          EventDepartureFormUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
-          EventDepartureFormIdle() ||
-          EventDepartureForm() => CatchAsyncBoundary<EventDepartureSession>(
-            value: form == null ? page : AsyncData(form.session),
-            initialLoadTimeout: null,
-            onRetry: () => ref.read(query.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
-            builder: (_, review) {
-              final view = form?.result?.view ?? review.view;
-              final phase = form == null
-                  ? EventAssistanceDeparturePhase.ready
-                  : switch (form.phase) {
-                      EventDepartureFormPhase.choosing =>
-                        EventAssistanceDeparturePhase.ready,
-                      EventDepartureFormPhase.reviewingRoster =>
-                        EventAssistanceDeparturePhase.reviewingRoster,
-                      EventDepartureFormPhase.submitting =>
-                        EventAssistanceDeparturePhase.submitting,
-                      EventDepartureFormPhase.retryRequired =>
-                        EventAssistanceDeparturePhase.retryRequired,
-                      EventDepartureFormPhase.refreshRequired =>
-                        EventAssistanceDeparturePhase.refreshRequired,
-                      EventDepartureFormPhase.saved =>
-                        EventAssistanceDeparturePhase.saved,
-                    };
-              return EventAssistanceDepartureSection(
-                reviewIdentity: review,
-                contextMessage: groupLabel,
-                destinations: [
-                  for (final d in review.view.destinations)
-                    (
-                      target: d.target,
-                      label: d.label,
-                      detail:
-                          [
-                                if (d.location.name != d.label) d.location.name,
-                                d.location.address,
-                                d.location.notes,
-                              ]
-                              .whereType<String>()
-                              .where((s) => s.isNotEmpty)
-                              .join('\n'),
-                    ),
-                ],
-                currentDestination: view.progress == null
-                    ? null
-                    : view.destinations
-                              .where(
-                                (d) => d.target == view.progress!.destination,
-                              )
-                              .firstOrNull
-                              ?.label ??
-                          context.l10n.eventAssistanceDepartureSourceChanged,
-                sourceChanged:
-                    view.freshness == AssistanceProgressFreshness.sourceChanged,
-                guests:
-                    staffGuests ??
-                    [
-                      for (final a
-                          in attendeesState.value ?? const <EventAttendee>[])
-                        if (a.isCheckedIn) (id: a.id, name: a.displayName),
-                    ],
-                rosterLoading:
-                    (attendeesState.isLoading ||
-                    attendeesState.isRefreshing ||
-                    attendeesState.retrying),
-                rosterError: attendeesState.error,
-                canConfirm: review.view.canConfirm,
-                actorUid: review.account.uid,
-                serverTime: review.view.serverTime,
-                checkpointUntil: min(
-                  review.view.authority.validUntil - 1,
-                  min(
-                    review.view.serverTime + 604800000,
-                    eventEnd.millisecondsSinceEpoch + 14400000,
-                  ),
-                ),
-                phase:
-                    phase == EventAssistanceDeparturePhase.ready &&
-                        !review.isCurrent
-                    ? EventAssistanceDeparturePhase.refreshRequired
-                    : phase,
-                submittedDraft: form?.destination == null
-                    ? null
-                    : EventAssistanceDepartureDraft(
-                        destination: form!.destination!,
-                        roster: form.selection,
-                        checkpoint: form.checkpoint,
-                      ),
-                error: form?.error ?? routeError,
-                routeChoices: review.view.canChangeRoute
-                    ? [
-                        for (final d in review.view.destinations)
-                          if (d.target != review.view.progress!.destination)
-                            (alternativeId: d.alternativeId, label: d.label),
-                      ]
-                    : const [],
-                routeChanging: routeChange.isPending,
-                onChangeRoute: form != null || !review.isCurrent
-                    ? null
-                    : (alternativeId) => unawaited(() async {
-                        try {
-                          await EventAssistanceDepartureController.routeMutation(
-                            scope,
-                          ).run(ref, (tx) {
-                            final departure = tx.get(
-                              eventAssistanceDepartureControllerProvider
-                                  .notifier,
-                            );
-                            return departure.changeRoute(
-                              review,
-                              departure.prepareRouteChange(
-                                session: review,
-                                alternativeId: alternativeId,
-                              ),
-                            );
-                          });
-                        } on Object {
-                          // The section shows the failure from routeError.
-                          return;
-                        }
-                        if (context.mounted) {
-                          showCatchNotice(
-                            context,
-                            context.l10n.eventAssistanceRouteChangeSaved,
-                          );
-                        }
-                      }()),
-                onConfirm: (draft) => run(() async {
-                  controller.open(review);
-                  controller.selectDestination(draft.destination);
-                  controller.selectRoster(draft.roster?.attendeeIds);
-                  if (draft.roster != null) await controller.reviewRoster();
-                  controller.setCheckpoint(draft.checkpoint);
-                  return controller.submit();
-                }),
-                onRetry: () => run(controller.submit),
-                onReload: () {
-                  if (form != null) {
-                    controller.reload();
-                  } else {
-                    ref.read(query.notifier).reload();
-                  }
-                  if (staffGuests == null) {
-                    ref.invalidate(watchEventAttendeesProvider(scope.eventId));
-                  }
-                },
-                onDone: () => Navigator.of(context).pop(),
-              );
-            },
+    Future<void> changeRoute(
+      EventDepartureSession review,
+      String alternativeId,
+    ) async {
+      try {
+        await EventAssistanceDepartureController.routeMutation(scope).run(ref, (
+          tx,
+        ) {
+          final departure = tx.get(
+            eventAssistanceDepartureControllerProvider.notifier,
+          );
+          return departure.changeRoute(
+            review,
+            departure.prepareRouteChange(
+              session: review,
+              alternativeId: alternativeId,
+            ),
+          );
+        });
+      } on Object {
+        // The sheet shows why, under the button, from routeError.
+        return;
+      }
+      if (context.mounted) {
+        showCatchNotice(context, context.l10n.eventAssistanceRouteChangeSaved);
+      }
+    }
+
+    return EventAssistanceReviewSheet<EventDepartureSession>(
+      title: context.l10n.eventAssistanceDepartureTitle,
+      value: form == null ? page : AsyncData(form.session),
+      canDismiss: state.canDismiss,
+      unavailable: switch (state) {
+        EventDepartureFormUnavailable(:final error) => error,
+        EventDepartureFormIdle() || EventDepartureForm() => null,
+      },
+      onReload: () => ref.read(query.notifier).reload(),
+      builder: (context, review, run, failure) {
+        final view = form?.result?.view ?? review.view;
+        final progress = view.progress;
+        return EventAssistanceDepartureForm(
+          key: ObjectKey(review),
+          groupLabel: groupLabel,
+          destinations: [
+            for (final d in review.view.destinations)
+              (
+                target: d.target,
+                label: d.label,
+                detail: [
+                  if (d.location.name != d.label) d.location.name,
+                  d.location.address,
+                  d.location.notes,
+                ].whereType<String>().where((s) => s.isNotEmpty).join('\n'),
+              ),
+          ],
+          currentDestination: progress == null
+              ? null
+              : view.destinations
+                        .where((d) => d.target == progress.destination)
+                        .firstOrNull
+                        ?.label ??
+                    context.l10n.eventAssistanceDepartureSourceChanged,
+          sourceChanged:
+              view.freshness == AssistanceProgressFreshness.sourceChanged,
+          guests:
+              staffGuests ??
+              [
+                for (final a in attendeesState.value ?? const <EventAttendee>[])
+                  if (a.isCheckedIn) (id: a.id, name: a.displayName),
+              ],
+          rosterLoading:
+              attendeesState.isLoading ||
+              attendeesState.isRefreshing ||
+              attendeesState.retrying,
+          rosterError: attendeesState.error,
+          canConfirm: review.view.canConfirm,
+          actorUid: review.account.uid,
+          serverTime: review.view.serverTime,
+          checkpointUntil: min(
+            review.view.authority.validUntil - 1,
+            min(
+              review.view.serverTime + 604800000,
+              eventEnd.millisecondsSinceEpoch + 14400000,
+            ),
           ),
-        },
-      ),
+          phase: switch (form?.phase) {
+            null ||
+            EventDepartureFormPhase.choosing => EventAssistancePhase.ready,
+            EventDepartureFormPhase.reviewingRoster ||
+            EventDepartureFormPhase.submitting =>
+              EventAssistancePhase.submitting,
+            EventDepartureFormPhase.retryRequired =>
+              EventAssistancePhase.retryRequired,
+            EventDepartureFormPhase.refreshRequired =>
+              EventAssistancePhase.refreshRequired,
+            EventDepartureFormPhase.saved => EventAssistancePhase.saved,
+          }.whenCurrent(review.isCurrent),
+          submittedDraft: form?.destination == null
+              ? null
+              : EventAssistanceDepartureDraft(
+                  destination: form!.destination!,
+                  roster: form.selection,
+                  checkpoint: form.checkpoint,
+                ),
+          error: form?.error ?? failure,
+          routeChoices: [
+            if (review.view.canChangeRoute)
+              for (final d in review.view.destinations)
+                if (d.target != review.view.progress!.destination)
+                  (alternativeId: d.alternativeId, label: d.label),
+          ],
+          routeChanging: routeChange.isPending,
+          routeError: routeError,
+          onChangeRoute: form != null || !review.isCurrent
+              ? null
+              : (alternativeId) =>
+                    unawaited(changeRoute(review, alternativeId)),
+          onConfirm: (draft) => run(() async {
+            controller.open(review);
+            controller.selectDestination(draft.destination);
+            controller.selectRoster(draft.roster?.attendeeIds);
+            if (draft.roster != null) await controller.reviewRoster();
+            controller.setCheckpoint(draft.checkpoint);
+            return controller.submit();
+          }),
+          onRetry: () => run(controller.submit),
+          onReload: reload,
+          onDone: () => Navigator.of(context).pop(),
+        );
+      },
     );
   }
 }

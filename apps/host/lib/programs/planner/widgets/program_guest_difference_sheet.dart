@@ -13,12 +13,16 @@ class HostProgramGuestDifferenceSheet extends StatefulWidget {
     required this.guest,
     required this.onSave,
     this.saving = false,
+    this.error,
   });
 
   final ProgramGuestDifference guest;
 
   /// The answers are being saved, so they cannot change.
   final bool saving;
+
+  /// Why the last answers were not saved.
+  final String? error;
 
   final ValueChanged<Map<ProgramGuestField, ProgramGuestFieldOption>> onSave;
 
@@ -45,28 +49,24 @@ class _HostProgramGuestDifferenceSheetState
             title: programGuestFieldLabel(l10n, field),
             children: [
               for (final option in options)
-                CatchMenuRow<ProgramGuestFieldOption>.sheet(
+                CatchChoiceRow(
                   key: ValueKey<String>(
                     'host-programme-difference-${option.assertionId}',
                   ),
-                  item: CatchMenuItem<ProgramGuestFieldOption>(
-                    value: option,
-                    label: switch (option.value) {
-                      final value? => phoneForReading(value),
-                      null => l10n.hostProgramImportDifferenceEmpty,
-                    },
-                    sublabel: _source(l10n, option),
-                    selected: _choices[field] == option,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                  onSelected: (value, _) =>
-                      setState(() => _choices[field] = value),
+                  title: switch (option.value) {
+                    final value? => phoneForReading(value),
+                    null => l10n.hostProgramImportDifferenceEmpty,
+                  },
+                  support: _source(l10n, option),
+                  selected: _choices[field] == option,
+                  onTap: () => setState(() => _choices[field] = option),
                 ),
             ],
           ),
       ],
       title: widget.guest.displayName,
       subtitle: l10n.hostProgramImportDifferencesHelp,
+      error: widget.error,
       primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-difference-save'),
         label: l10n.hostProgramSave,

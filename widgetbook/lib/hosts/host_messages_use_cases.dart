@@ -3,7 +3,6 @@ import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_menu.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,57 +16,6 @@ const _path = '[P1 product surfaces]/Host/People/Messages';
 const _organizerId = 'preview-organizer';
 
 final _now = DateTime(2026, 10, 27, 19, 20);
-
-@widgetbook.UseCase(name: 'Audiences', type: HostGroupThreadRow, path: _path)
-Widget hostGroupThreadRows(BuildContext context) => SizedBox(
-  width: WidgetbookPreviewLayout.phoneChromeWidth,
-  child: CatchRoot(
-    child: CatchPageBody(
-      child: CatchSection(
-        children: [
-          for (final (name, badge, preview, time, size) in const [
-            (
-              'Tuesday Trivia Night',
-              'Guests',
-              'You sent an announcement',
-              '6:20 PM',
-              '28 people',
-            ),
-            (
-              'Tuesday Trivia Night',
-              'Guests and waitlist',
-              'You sent an announcement',
-              '5:10 PM',
-              '33 people',
-            ),
-            (
-              'Followers',
-              null,
-              'You: Doors open at 7:30, quiz starts at 8. Teams of four.',
-              'Mon',
-              '143 people',
-            ),
-            (
-              'Trivia regulars',
-              'Saved group',
-              'You sent November regulars invite',
-              'Sat',
-              null,
-            ),
-          ])
-            HostGroupThreadRow(
-              name: name,
-              badge: badge,
-              preview: preview,
-              time: time,
-              size: size,
-              onTap: () {},
-            ),
-        ],
-      ),
-    ),
-  ),
-);
 
 @widgetbook.UseCase(
   name: 'Unread on, one event',

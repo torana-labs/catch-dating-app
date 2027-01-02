@@ -2,21 +2,16 @@
  * An illustrative app screen (the playbook kit's mock). A card is a Website v2
  * ground at radius xl with 24px inside and the card elevation, at most 460px
  * wide and centered; a flat card fills its column under a ground-card outline.
- * Rows sit between hairlines, the stats on paper tiles, the bars on a track.
- * Drawn controls (choices, steppers, fields) take the control outline and
- * never the pointer. Devices hold a phone at 320px and a tablet at the
+ * Rows sit between hairlines. Devices hold a phone at 320px and a tablet at the
  * column's width; a photo is 4:3 at radius xl with its tag on paper.
  */
 .preview {
   --catch-preview-line: color-mix(in srgb, var(--catch-theme-ink)
     calc(var(--catch-opacity-ground-card-outline) * 100%), transparent);
-  --catch-preview-share: 0%;
-  --catch-preview-bar: var(--catch-theme-ink);
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--catch-space-s2);
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -31,8 +26,6 @@
   pointer-events: none;
   user-select: none;
 }
-
-.caption { text-align: center; }
 
 .card {
   composes: ground from "./grounds.module.css";
@@ -107,85 +100,12 @@
 
 .title { display: block; }
 
-.stats {
-  display: flex;
-  gap: var(--catch-space-s2);
-  margin-top: var(--catch-space-s2);
-}
-
-.stat {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--catch-space-micro2);
-  padding: var(--catch-space-micro10) var(--catch-space-s3);
-  border-radius: var(--catch-radius-md);
-  background: var(--catch-ground-paper-fill);
-}
-
-.search,
-.box {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-height: 40px;
-  padding: 0 var(--catch-space-s3);
-  border: var(--catch-stroke-control) solid var(--catch-theme-control-line);
-  border-radius: var(--catch-radius-sm);
-}
-
-/*
- * The bars share their columns: the labels as wide as the widest label (up
- * to 40%, wrapping beyond), the values as wide as the widest value, and the
- * track takes the rest, at least 4rem.
- */
-.bars {
-  display: grid;
-  grid-template-columns: fit-content(40%) minmax(4rem, 1fr) max-content;
-  gap: var(--catch-space-s2) var(--catch-space-micro10);
-  margin: var(--catch-space-s2) 0;
-}
-
-.bar {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  gap: var(--catch-space-micro10);
-}
-
-.bar > :last-child { text-align: end; }
-
-.track {
-  display: block;
-  height: 12px;
-  overflow: hidden;
-  border-radius: var(--catch-radius-pill);
-  background: var(--catch-preview-line);
-}
-
-.fill {
-  display: block;
-  width: var(--catch-preview-share);
-  height: 100%;
-  border-radius: var(--catch-radius-pill);
-  background: var(--catch-preview-bar);
-}
-
-.fill[data-accent="coral"] { --catch-preview-bar: var(--catch-palette-coral); }
-.fill[data-accent="pink"] { --catch-preview-bar: var(--catch-palette-pink); }
-.fill[data-accent="yellow"] { --catch-preview-bar: var(--catch-palette-yellow); }
-.fill[data-accent="mint"] { --catch-preview-bar: var(--catch-palette-mint); }
-.fill[data-accent="indigo"] { --catch-preview-bar: var(--catch-palette-indigo); }
-.fill[data-accent="magenta"] { --catch-preview-bar: var(--catch-palette-magenta); }
-
 .rows {
   display: flex;
   flex-direction: column;
 }
 
-.row,
-.counter {
+.row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-columns: auto;
@@ -212,77 +132,6 @@
   gap: var(--catch-space-micro10);
   margin: var(--catch-space-s2) 0 var(--catch-space-micro14);
 }
-
-.choice {
-  display: flex;
-  flex-direction: column;
-  gap: var(--catch-space-s2);
-  margin-top: var(--catch-space-micro14);
-}
-
-.options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--catch-space-s2);
-}
-
-.option {
-  padding: var(--catch-space-s2) var(--catch-space-micro14);
-  border: var(--catch-stroke-control) solid var(--catch-theme-control-line);
-  border-radius: var(--catch-radius-pill);
-}
-
-.option[data-selected] {
-  border-color: var(--catch-theme-ink);
-  background: var(--catch-theme-ink);
-  color: var(--catch-theme-ground);
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--catch-space-micro10);
-}
-
-.step {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 36px;
-  height: 36px;
-  border: var(--catch-stroke-control) solid var(--catch-theme-control-line);
-  border-radius: var(--catch-radius-pill);
-}
-
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--catch-space-s3);
-  margin-top: var(--catch-space-s2);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--catch-space-s1);
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--catch-space-s2);
-  margin-top: var(--catch-space-micro14);
-}
-
-.chip {
-  margin-top: var(--catch-space-micro10);
-  padding: var(--catch-space-micro10) var(--catch-space-s3);
-  border-radius: var(--catch-radius-md);
-  background: var(--catch-ground-ink-fill);
-  color: var(--catch-ground-ink-ink);
-}
-
-.fine { margin-top: var(--catch-space-micro10); }
 
 /* A band that sizes its phone, such as the hero, sets --catch-screen-preview-device-width. */
 .device {
@@ -321,26 +170,4 @@
   border-radius: var(--catch-radius-pill);
   background: var(--catch-ground-paper-fill);
   color: var(--catch-ground-paper-ink);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--catch-space-s3);
-  width: 100%;
-}
-
-.tile {
-  composes: ground from "./grounds.module.css";
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--catch-space-micro6);
-  padding: var(--catch-space-s5);
-  border-radius: var(--catch-radius-lg);
-  text-align: start;
-}
-
-@container catch-page (width < 840px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); }
 }

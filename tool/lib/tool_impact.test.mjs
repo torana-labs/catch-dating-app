@@ -322,9 +322,9 @@ test("Widgetbook test source selects the icon scanner and fails closed without i
     componentGraph: productionGraph});
   assert.equal(plan.mode, "affected");
   assert.deepEqual(plan.toolIds,
-    [...productionManifest.ciImpact.mandatoryCheckIds, "design:icon-family-usage"].sort());
+    [...productionManifest.ciImpact.mandatoryCheckIds, "design:gallery-pictures", "design:icon-family-usage"].sort());
   const broken = structuredClone(productionManifest);
-  delete broken.tools.find(entry => entry.id === "design:icon-family-usage").impactPaths;
+  for (const id of ["design:gallery-pictures", "design:icon-family-usage"]) delete broken.tools.find(entry => entry.id === id).impactPaths;
   const unowned = planAffectedToolChecks({changedPaths, manifest: broken,
     componentGraph: productionGraph});
   assert.equal(unowned.mode, "full");

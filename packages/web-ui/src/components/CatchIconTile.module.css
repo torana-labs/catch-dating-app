@@ -1,7 +1,5 @@
 /* Recipe geometry mirrors CatchIconTile; raw overrides remain native-only. */
 .root {
-  --catch-icon-tile-box: 42px;
-  --catch-icon-tile-glyph: 21px;
   display: inline-flex;
   min-width: 0;
   vertical-align: middle;
@@ -18,12 +16,8 @@
   flex: none;
   width: var(--catch-icon-tile-box);
   height: var(--catch-icon-tile-box);
-  border-radius: var(--catch-radius-sm);
-  background: var(--catch-icon-tile-fill, var(--catch-theme-primary-soft));
-}
-.root[data-variant="bubble"] .material,
-.root[data-variant="error"] .material {
   border-radius: var(--catch-radius-pill);
+  background: var(--catch-icon-tile-fill, var(--catch-theme-primary-soft));
 }
 .glyph {
   display: inline-flex;
@@ -34,10 +28,6 @@
   height: var(--catch-icon-tile-glyph);
 }
 .glyph > svg { width: 100%; height: 100%; color: inherit; }
-.root[data-color="ink"] { color: var(--catch-theme-ink); }
-.root[data-color="ink2"] { color: var(--catch-theme-ink2); }
 .root[data-color="ink3"] { color: var(--catch-theme-ink3); }
 .root[data-color="primary"] { color: var(--catch-theme-primary); }
 .root[data-color="danger"] { color: var(--catch-theme-danger); }
-.root[data-color="positiveText"] { color: var(--catch-theme-positive-text); }
-.root[data-color="attentionText"] { color: var(--catch-theme-attention-text); }

@@ -172,9 +172,6 @@ String? validateRequiredDateOfBirth(
   return null;
 }
 
-int normalizeHeightCm(int? heightCm) =>
-    (heightCm ?? defaultHeightCm).clamp(minimumHeightCm, maximumHeightCm);
-
 ({int minAge, int maxAge}) normalizeAgePreferenceRange({
   required int minAgePreference,
   required int maxAgePreference,

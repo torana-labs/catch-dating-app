@@ -18,7 +18,7 @@ class HostEventGuestRow extends StatelessWidget {
     this.format,
     this.insight,
     this.note,
-    this.end,
+    this.action,
     this.onTap,
   });
 
@@ -34,8 +34,8 @@ class HostEventGuestRow extends StatelessWidget {
   /// The caller's words before the history, for example when they asked.
   final String? note;
 
-  /// The row's one action, or a choice under it; null leaves the chevron.
-  final CatchRowEnd? end;
+  /// The row's one button, or its answers; null leaves the chevron.
+  final CatchRowEndButtons? action;
   final VoidCallback? onTap;
 
   @override
@@ -52,27 +52,18 @@ class HostEventGuestRow extends StatelessWidget {
             final label? => hostRosterLabelBadge(l10n, label),
             null => null,
           };
-    final subtitle = [
+    final support = [
       ?note,
       ?history,
       for (final label in labels.skip(firstTime ? 0 : 1))
         hostRosterLabelText(l10n, label),
     ].join(' · ');
-    return CatchIndexRow(
-      title: name,
-      subtitle: subtitle.isEmpty ? null : subtitle,
-      leading: CatchAvatar(
-        size: GeneratedCatchSizeTokens.avatarMd,
-        name: name,
-        imageUrl: photoUrl,
-      ),
+    return CatchPersonRow(
+      name: name,
+      imageUrl: photoUrl,
+      support: support.isEmpty ? null : support,
       badge: badge,
-      end:
-          end ??
-          (onTap == null
-              ? const CatchRowEnd.none()
-              : const CatchRowEnd.opens()),
-      density: CatchIndexRowSize.compact,
+      action: action,
       onTap: onTap,
     );
   }

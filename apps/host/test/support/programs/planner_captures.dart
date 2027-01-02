@@ -114,9 +114,11 @@ List<Override> plannerCaptureOverrides({
   programHouseholdListProvider(
     plannerProgramId,
   ).overrideWithValue(const AsyncData([])),
-  hostProgramTravelControllerProvider(
-    plannerProgramId,
-  ).overrideWithValue(plannerTravel),
+  hostProgramTravelControllerProvider(plannerProgramId).overrideWith(
+    (ref) => plannerTravelWith(
+      ref.watch(hostProgramTravelFailuresProvider(plannerProgramId)),
+    ),
+  ),
   hostProgramRoomsControllerProvider(
     plannerProgramId,
     null,

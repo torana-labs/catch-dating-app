@@ -245,8 +245,7 @@ abstract final class EventSuccessModuleCatalog {
     stage: EventSuccessStage.after,
     hostConfigurable: {{eventSuccessModuleMetadata.decomposedFeedback.hostConfigurable}},
     attendeePromise: {{modules.decomposedFeedback.attendeePromise.1}},
-    hostPromise:
-        {{modules.decomposedFeedback.hostPromise.1}},
+    hostPromise: {{modules.decomposedFeedback.hostPromise.1}},
     setupSteps: [
       {{modules.decomposedFeedback.setupSteps.1}},
       {{modules.decomposedFeedback.setupSteps.2}},

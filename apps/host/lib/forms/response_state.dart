@@ -3,9 +3,6 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/domain/host_community_membership.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where one answer is: reading it, or showing it.
-enum HostResponseStatus { loading, content }
-
 /// The dock's primary action on one answer.
 enum HostResponsePrimary {
   /// Lets the person in if they are not in yet, then opens the offer.
@@ -58,8 +55,8 @@ class HostResponseMembership {
 @immutable
 class HostResponseState {
   const HostResponseState({
-    required this.status,
     this.name,
+    this.sent,
     this.review,
     this.withdrawn = false,
     this.facts = const <String>[],
@@ -70,14 +67,13 @@ class HostResponseState {
     this.primary,
     this.canDecline = false,
     this.canMessage = false,
-    this.busy = false,
-    this.failed = false,
+    this.fileFailure,
   });
 
-  const HostResponseState.loading() : this(status: HostResponseStatus.loading);
-
-  final HostResponseStatus status;
   final String? name;
+
+  /// The form they answered and when: "Join the Sunday run · 2 days ago".
+  final String? sent;
 
   /// The application's review status; null for an answer nobody reviews.
   final HostApplicationReviewStatus? review;
@@ -104,9 +100,6 @@ class HostResponseState {
   /// The person left a phone or email to message.
   final bool canMessage;
 
-  /// A review, conversion or membership decision is running.
-  final bool busy;
-
-  /// The last review, conversion or membership decision failed.
-  final bool failed;
+  /// The file that did not open at the last try.
+  final String? fileFailure;
 }

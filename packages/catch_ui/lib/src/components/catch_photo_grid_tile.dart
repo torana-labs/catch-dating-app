@@ -16,8 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// "Main", and nothing else over the face: a press opens the photo, where its
 /// words, its replacement and its removal are. Without one it is an empty slot
 /// with a dashed edge and a plus, dimmed when [onPress] is null. While
-/// [loading] a filled slot dims under a spinner, and an empty one shows
-/// stripes and [placeholderLabel] ("Photo 01"). A photo has no outline; only
+/// [loading] a filled slot dims under a spinner, and an empty one shows a
+/// spinner over [placeholderLabel] ("Uploading…"). A photo has no outline; only
 /// the empty slot and a drag target have an edge. [reorderTarget] draws the
 /// selection edge while another photo is dragged over it. [label] names the
 /// whole slot to a screen reader and in its tooltip; the slot is a button only
@@ -39,7 +39,7 @@ class CatchPhotoGridTile extends StatelessWidget {
   final bool loading;
   final VoidCallback? onPress;
 
-  /// The stripes' label while an empty slot uploads.
+  /// Said under the spinner while an empty slot uploads.
   final String? placeholderLabel;
   final String? badge;
   final bool reorderTarget;
@@ -71,20 +71,20 @@ class CatchPhotoGridTile extends StatelessWidget {
             ),
           )
         : pending
-        ? CustomPaint(
-            painter: _StripePainter(
-              background: t.raised,
-              stripe: t.ink.withValues(
-                alpha: CatchOpacity.photoScrimBarelyVisible,
-              ),
-            ),
-            child: Center(
-              child: ExcludeSemantics(
-                child: Text(
-                  placeholderLabel ?? '',
-                  style: CatchTextStyles.monoLabelS(context, color: t.ink3),
-                  textAlign: TextAlign.center,
-                ),
+        ? Center(
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CatchSpacing.s2,
+                children: [
+                  const CatchLoadingIndicator(),
+                  if (placeholderLabel != null)
+                    Text(
+                      placeholderLabel,
+                      style: CatchTextStyles.monoLabelS(context, color: t.ink2),
+                      textAlign: TextAlign.center,
+                    ),
+                ],
               ),
             ),
           )
@@ -110,12 +110,12 @@ class CatchPhotoGridTile extends StatelessWidget {
         child: ClipRRect(
           borderRadius: radius,
           child: ColoredBox(
-            color: t.raised,
+            color: pending ? t.tile : t.raised,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 content,
-                if (loading)
+                if (loading && hasPhoto)
                   ColoredBox(
                     color: CatchTokens.editorialBlack.withValues(
                       alpha: CatchOpacity.photoUploadLoadingScrim,
@@ -172,35 +172,4 @@ class CatchPhotoGridTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Diagonal stripes behind an empty slot that is uploading.
-class _StripePainter extends CustomPainter {
-  const _StripePainter({required this.background, required this.stripe});
-
-  final Color background;
-  final Color stripe;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = background);
-    final paint = Paint()
-      ..color = stripe
-      ..strokeWidth = CatchSpacing.s2;
-    for (
-      var start = -size.height;
-      start < size.width;
-      start += CatchSpacing.micro18
-    ) {
-      canvas.drawLine(
-        Offset(start, size.height),
-        Offset(start + size.height, 0),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StripePainter oldDelegate) =>
-      oldDelegate.background != background || oldDelegate.stripe != stripe;
 }

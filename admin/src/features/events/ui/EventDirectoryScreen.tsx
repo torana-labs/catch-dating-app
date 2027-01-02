@@ -34,9 +34,9 @@ interface EventTableRow {
 
 const columns: readonly CatchTableColumn<EventTableRow>[] = [
   {key: "event", label: "Event", kind: "title"},
-  {key: "when", label: "When", width: "190px"},
+  {key: "when", label: "When", width: "190px", onPhone: "line"},
   {key: "source", label: "Source", kind: "badge", width: "130px"},
-  {key: "status", label: "Status", width: "150px"},
+  {key: "status", label: "Status", width: "150px", onPhone: "end"},
   {key: "booked", label: "Booked", width: "110px", align: "end"},
   {key: "city", label: "City", width: "100px"},
 ];
@@ -44,8 +44,8 @@ const columns: readonly CatchTableColumn<EventTableRow>[] = [
 /** One organizer's own Events tab sits in the narrower reading pane: name, when and status. */
 const organizerColumns: readonly CatchTableColumn<EventTableRow>[] = [
   {key: "event", label: "Event", kind: "title"},
-  {key: "when", label: "When", width: "170px"},
-  {key: "status", label: "Status", width: "130px"},
+  {key: "when", label: "When", width: "170px", onPhone: "line"},
+  {key: "status", label: "Status", width: "130px", onPhone: "end"},
 ];
 
 function cellTone(value: ToneText): EventTableRow["status"] {

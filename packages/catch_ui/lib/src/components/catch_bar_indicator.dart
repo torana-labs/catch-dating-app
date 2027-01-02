@@ -33,16 +33,15 @@ class CatchBarIndicatorBar {
 /// with each value above its bar and its label beneath, the running period
 /// outlined, read aloud as one image through [label].
 class CatchBarIndicator extends StatelessWidget {
-  /// The system BarChart: [bars] on one scale in a plot [height] tall.
+  /// The system BarChart: [bars] on one scale.
   const CatchBarIndicator.chart({
     super.key,
     required this.bars,
     required this.label,
-    this.height = chartHeight,
-  }) : assert(height > _chartValueBand);
+  });
 
-  /// The chart's default plot height.
-  static const double chartHeight =
+  /// The plot's height.
+  static const double _plotHeight =
       GeneratedCatchSpacingTokens.s28 + CatchSpacing.s2;
 
   /// The plot space each column keeps for the value above its bar.
@@ -52,9 +51,6 @@ class CatchBarIndicator extends StatelessWidget {
 
   /// The chart's spoken description: what the bars count.
   final String label;
-
-  /// The chart's plot height.
-  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +65,7 @@ class CatchBarIndicator extends StatelessWidget {
     // The value label above each bar grows with the text scale, so the band
     // reserved for it does too; at 1x it is [_chartValueBand].
     final band = MediaQuery.textScalerOf(context).scale(_chartValueBand);
-    final barRoom = math.max(0, height - band);
+    final barRoom = math.max(0, _plotHeight - band);
     final spoken = [
       for (final bar in bars) '${bar.label} ${bar._valueText}',
     ].join('; ');
@@ -83,7 +79,7 @@ class CatchBarIndicator extends StatelessWidget {
           spacing: CatchSpacing.s2,
           children: [
             SizedBox(
-              height: height,
+              height: _plotHeight,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: CatchSpacing.s3,

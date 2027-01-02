@@ -119,7 +119,7 @@ describe("CatchField input recipe", () => {
   it("submits on Enter and passes the value on blur", () => {
     const onSubmitted = vi.fn();
     const onBlur = vi.fn();
-    render(<CatchField recipe="input" title="Search" initialValue="run"
+    render(<CatchField recipe="input" title="Search" value="run"
       onBlur={onBlur} onSubmitted={onSubmitted} />);
 
     const input = screen.getByLabelText("Search");
@@ -127,14 +127,6 @@ describe("CatchField input recipe", () => {
     fireEvent.blur(input);
     expect(onSubmitted).toHaveBeenCalledWith("run");
     expect(onBlur).toHaveBeenCalledWith("run");
-  });
-
-  it("places a leading glyph in the icon lane without naming it", () => {
-    render(<CatchField recipe="input" title="City" leading={<svg data-testid="pin" />} value="" />);
-
-    const field = screen.getByLabelText("City").closest("[data-recipe]")!;
-    expect(field.hasAttribute("data-leading")).toBe(true);
-    expect(screen.getByTestId("pin").parentElement?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("keeps a hidden label as the accessible name", () => {
@@ -172,16 +164,16 @@ describe("CatchField select recipe", () => {
     expect(onChanged).toHaveBeenLastCalledWith(roles[0]);
   });
 
-  it("starts an uncontrolled select from its initial value", () => {
+  it("keeps an uncontrolled select's own choice, empty at first", () => {
     const onChanged = vi.fn();
-    render(<CatchField recipe="select" title="Role" name="role" values={["guest", "host"]}
-      itemLabelBuilder={(role) => role} initialValue="host" onChanged={onChanged} />);
+    render(<CatchField recipe="select" title="Role" values={["guest", "host"]}
+      itemLabelBuilder={(role) => role} onChanged={onChanged} />);
 
     const select = screen.getByLabelText("Role") as HTMLSelectElement;
-    expect(select.value).toBe("host");
-    expect(select.name).toBe("role");
+    expect(select.value).toBe("");
     fireEvent.change(select, {target: {value: "guest"}});
     expect(onChanged).toHaveBeenCalledWith("guest");
+    expect(select.value).toBe("guest");
   });
 
   it("does not add a second empty choice when a value is empty", () => {
@@ -316,11 +308,5 @@ describe("CatchField phone recipe", () => {
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toContain("United Kingdom+44");
     fireEvent.change(search, {target: {value: "zzz"}});
     expect(screen.getByText("No country matches")).toBeTruthy();
-  });
-
-  it("gives a FormData form the whole number under the field's name", () => {
-    const {container} = render(<CatchField copy={copy} countryCode="IN" initialValue="+91 98765 43210" name="phone"
-      recipe="phone" title="Mobile number" />);
-    expect((container.querySelector("input[type=hidden][name=phone]") as HTMLInputElement).value).toBe("+91 98765 43210");
   });
 });

@@ -396,7 +396,12 @@ final class MatchesChatSurfaceFixtures {
   static Stream<T> loadingStream<T>() => Stream<T>.empty();
 
   static Stream<T> errorStream<T>(String message) =>
-      Stream<T>.error(StateError(message), StackTrace.empty);
+      // Every listener gets it: a capture listens once per window size.
+      Stream.multi(
+        (reads) => reads
+          ..addError(StateError(message), StackTrace.empty)
+          ..close(),
+      );
 }
 
 class MatchesChatFixtureMatchRepository implements MatchRepository {

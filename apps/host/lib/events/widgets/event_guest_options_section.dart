@@ -1,5 +1,4 @@
 import 'package:catch_formats/domain/event_run_settings.dart';
-import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -25,11 +24,10 @@ class HostEventGuestOptionsSection extends StatelessWidget {
   final Set<EventRunMessage> messages;
   final bool guestPhotos;
 
-  /// Null while a change is being saved.
   final void Function(
     Set<EventRunMessage> messages, {
     required bool guestPhotos,
-  })?
+  })
   onChanged;
 
   /// Why the last change was not saved.
@@ -38,7 +36,6 @@ class HostEventGuestOptionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onChanged = this.onChanged;
     final kept = messages.intersection(offered);
     return CatchSection(
       key: const ValueKey<String>('host-event-plan-guest-options'),
@@ -52,34 +49,30 @@ class HostEventGuestOptionsSection extends StatelessWidget {
       children: [
         for (final message in EventRunMessage.values)
           if (offered.contains(message))
-            EventRunSwitchRow(
+            CatchSettingRow(
               key: ValueKey<String>('host-event-tell-${message.name}'),
               title: switch (message) {
                 EventRunMessage.start => l10n.hostGuestOptionsStart,
                 EventRunMessage.upNext => l10n.hostGuestOptionsUpNext,
                 EventRunMessage.results => l10n.hostGuestOptionsResults,
               },
-              subtitle: switch (message) {
+              support: switch (message) {
                 EventRunMessage.start => l10n.hostGuestOptionsStartBody,
                 EventRunMessage.upNext => l10n.hostGuestOptionsUpNextBody,
                 EventRunMessage.results => l10n.hostGuestOptionsResultsBody,
               },
               value: kept.contains(message),
-              onChanged: onChanged == null
-                  ? null
-                  : (on) => onChanged(
-                      on ? {...kept, message} : kept.difference({message}),
-                      guestPhotos: guestPhotos,
-                    ),
+              onChanged: (on) => onChanged(
+                on ? {...kept, message} : kept.difference({message}),
+                guestPhotos: guestPhotos,
+              ),
             ),
-        EventRunSwitchRow(
+        CatchSettingRow(
           key: const ValueKey<String>('host-event-guest-photos'),
           title: l10n.hostGuestOptionsPhotos,
-          subtitle: l10n.hostGuestOptionsPhotosBody,
+          support: l10n.hostGuestOptionsPhotosBody,
           value: guestPhotos,
-          onChanged: onChanged == null
-              ? null
-              : (on) => onChanged(kept, guestPhotos: on),
+          onChanged: (on) => onChanged(kept, guestPhotos: on),
         ),
       ],
     );

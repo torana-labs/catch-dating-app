@@ -1,5 +1,5 @@
 import 'package:catch_host_app/forms/form_question_sheet.dart';
-import 'package:catch_host_app/forms/form_rule_field.dart';
+import 'package:catch_host_app/forms/form_rules_section.dart';
 import 'package:catch_host_app/forms/form_section_sheet.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -56,15 +56,39 @@ Widget hostFormQuestionSheetPreview(BuildContext context) => ProviderScope(
   ),
 );
 
-@widgetbook.UseCase(name: 'Answer rule', type: HostFormRuleField, path: _path)
-Widget hostFormRuleFieldPreview(BuildContext context) => _frame(
-  HostFormRuleField(
-    name: 'max-length',
-    questionId: 'preview-question',
-    title: 'Maximum characters',
-    value: '140',
-    input: HostFormRuleFieldInput.whole,
-    onCommitted: (_) {},
+@widgetbook.UseCase(
+  name: 'Answer rules',
+  type: HostFormRulesSection,
+  path: _path,
+)
+Widget hostFormRulesSectionPreview(BuildContext context) => _frame(
+  HostFormRulesSection(
+    question:
+        hostFormPreviewState.editor.definition.sections.first.questions.first,
+    onChanged: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Two choices of three',
+  type: HostFormChoiceField,
+  path: _path,
+)
+Widget hostFormChoiceFieldPreview(BuildContext context) => _frame(
+  CatchFormScope(
+    limits: hostFormQuestionLimits,
+    child: CatchSection(
+      children: [
+        for (final (index, choice) in const ['Easy', 'Steady'].indexed)
+          HostFormChoiceField(
+            optionId: choice,
+            number: index + 1,
+            value: choice,
+            onChanged: (_) {},
+            onRemove: () {},
+          ),
+      ],
+    ),
   ),
 );
 
@@ -89,7 +113,6 @@ Widget hostFormSectionSheetPreview(BuildContext context) => _frame(
     questionCount: 3,
     sectionId: 'preview-section',
     onTitleChanged: (_) {},
-    onAddQuestion: () {},
     onMove: (_) {},
     onRemove: () {},
   ),

@@ -40,6 +40,17 @@ export const Contract: Story = {
   ),
 };
 
+/** In a form: not answered yet, answered, and one to a line where the words need it. */
+export const Answer: Story = {
+  render: () => (
+    <div style={{display: "grid", gap: 16, maxWidth: 350}}>
+      <CatchPageTabBar answer label="Pace" onChanged={() => undefined} options={["Relaxed", "Brisk"].map((label) => ({value: label, label}))} selected={null} />
+      <CatchPageTabBar answer label="Pace, answered" onChanged={() => undefined} options={["Relaxed", "Brisk"].map((label) => ({value: label, label}))} selected="Brisk" />
+      <CatchPageTabBar answer label="How often" onChanged={() => undefined} options={["Every week, rain or shine", "About once a month", "Whenever a friend drags me along"].map((label) => ({value: label, label}))} selected="About once a month" />
+    </div>
+  ),
+};
+
 /** On a phone a wrapping bar breaks into lines, so a visitor sees every choice at once. */
 export const Wrapping: Story = {
   render: () => (

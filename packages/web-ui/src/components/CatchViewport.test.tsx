@@ -25,15 +25,14 @@ describe("CatchViewport", () => {
     expect((container.firstElementChild as HTMLElement).dataset.size).toBe(expected);
   });
 
-  it("lays out the navigation, top bar, body and dock in their slots", () => {
+  it("lays out the navigation, top bar and body in their slots", () => {
     render(
-      <CatchViewport dock={<p>Dock</p>} navigation={<nav>Nav</nav>} topBar={<header>Top</header>}>
+      <CatchViewport navigation={<nav>Nav</nav>} topBar={<header>Top</header>}>
         <p>Body</p>
       </CatchViewport>,
     );
     expect(screen.getByText("Body").parentElement?.dataset.catchViewportBody).toBe("");
     expect(screen.getByText("Nav")).toBeTruthy();
     expect(screen.getByText("Top")).toBeTruthy();
-    expect(screen.getByText("Dock")).toBeTruthy();
   });
 });

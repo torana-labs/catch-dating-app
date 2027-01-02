@@ -1,1 +1,0 @@
-enum CatchFieldLabelTextSize { sm, lg }
