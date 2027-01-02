@@ -49,22 +49,19 @@ class _HostProgramGuestDifferenceSheetState
             title: programGuestFieldLabel(l10n, field),
             children: [
               for (final option in options)
-                CatchMenuRow<ProgramGuestFieldOption>.sheet(
+                CatchChoiceRow(
                   key: ValueKey<String>(
                     'host-programme-difference-${option.assertionId}',
                   ),
-                  item: CatchMenuItem<ProgramGuestFieldOption>(
-                    value: option,
-                    label: switch (option.value) {
-                      final value? => phoneForReading(value),
-                      null => l10n.hostProgramImportDifferenceEmpty,
-                    },
-                    sublabel: _source(l10n, option),
-                    selected: _choices[field] == option,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                  onSelected: (value, _) =>
-                      setState(() => _choices[field] = value),
+                  title: switch (option.value) {
+                    final value? => phoneForReading(value),
+                    null => l10n.hostProgramImportDifferenceEmpty,
+                  },
+                  support: _source(l10n, option),
+                  selected: _choices[field] == option,
+                  onTap: widget.saving
+                      ? null
+                      : () => setState(() => _choices[field] = option),
                 ),
             ],
           ),
