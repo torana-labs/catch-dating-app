@@ -19,6 +19,17 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// An account by how its number ends, as a host finds it at the provider.
+String? _accountText(
+  AppLocalizations l10n,
+  HostFormPaymentConnection? account,
+) => switch (account?.accountId) {
+  final id? => l10n.hostFormPaymentAccountEnding(
+    ending: id.length > 4 ? id.substring(id.length - 4) : id,
+  ),
+  null => null,
+};
+
 /// The form's fee and the payment account it collects through: the app's,
 /// the organizer's own merchant account, or their sign-in connection.
 ///
@@ -166,7 +177,6 @@ class HostFormFeeSection extends StatelessWidget {
               )
             else if (ready.isEmpty)
               CatchNotice.inline(
-                title: l10n.hostFormPaymentConfigure,
                 body: l10n.hostFormPaymentConnectionRequired(
                   providerLabel: provider,
                 ),
@@ -220,7 +230,7 @@ class HostFormFeeSection extends StatelessWidget {
             statusLabel: state.pending
                 ? l10n.hostPaymentConnectionWorking
                 : paymentsConnectionLabel(l10n, setup.connectionState),
-            accountName: account?.accountId,
+            accountDetail: _accountText(l10n, account),
             lines: [
               switch (setup.connectionState) {
                 HostPaymentConnectionState.ready =>
@@ -428,7 +438,7 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                     for (final connection in widget.connections)
                       CatchSelectionMenuItem(
                         value: connection.connectionId,
-                        label: connection.accountId ?? connection.connectionId,
+                        label: _accountText(l10n, connection) ?? '',
                       ),
                   ],
                   help: selected == null

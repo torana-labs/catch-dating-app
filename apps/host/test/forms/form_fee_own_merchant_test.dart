@@ -125,7 +125,7 @@ void main() {
       _account(HostFormPaymentConnectionStatus.ready),
       calls: calls,
     );
-    expect(find.text('acc_LanternLane'), findsOneWidget);
+    expect(find.text(l10n.hostFormPaymentAccountEnding(ending: 'Lane')), findsOneWidget);
     expect(command('connect'), findsNothing);
     expect(command('reconnect'), findsNothing);
     await tester.tap(command('payment-refresh'));

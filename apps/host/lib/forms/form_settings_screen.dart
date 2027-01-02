@@ -4,11 +4,11 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_host_app/forms/form_publish_review_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -124,15 +124,7 @@ class _HostFormSettingsScreenState
           accountId: uid,
           data: editor != null
               ? CatchData.ready(editor)
-              : value.hasError
-              ? catchDataFailed(
-                  context,
-                  value.error!,
-                  failed: l10n.hostFormLoadFailed,
-                  errorContext: AppErrorContext.forms,
-                  onRetry: notifier.reload,
-                )
-              : const CatchData.loading(),
+              : hostFormUnread(context, value, onRetry: notifier.reload),
           editor: notifier,
           showNotice: failure is! HostFormSettingsNotice,
         ),
