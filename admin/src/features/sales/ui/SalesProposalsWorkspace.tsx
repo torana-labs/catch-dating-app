@@ -55,7 +55,7 @@ export function SalesProposalWorkspace({card, controller, onClose, onSelect}: {
   const {canDecide, isSaving, next, position, waiting} = controller;
   const changed = opening !== null && opening.trim() !== "" && opening.trim() !== card.observation;
   const save = async () => {
-    if (opening !== null && await controller.edit(card, opening.trim())) setOpening(null);
+    if (opening !== null && await controller.edit(card, opening.trim())) setOpening((now) => now === opening ? null : now);
   };
   const move = (label: string, proposalId: string | null | undefined) =>
     proposalId ? {label, onPressed: () => onSelect(proposalId)} : {label};

@@ -170,7 +170,8 @@ export function DiscoverySettingsWorkspace({
               label={settings.isSaving ? "Saving" : "Save"}
               onPressed={dirty && minimumValid && !settings.isSaving ?
                 async () => {
-                  if (await settings.save(update)) setDraft(null);
+                  // What was changed while this saved stays, to be saved next.
+                  if (await settings.save(update)) setDraft((now) => now === draft ? null : now);
                 } : null}
               size="sm"
             />

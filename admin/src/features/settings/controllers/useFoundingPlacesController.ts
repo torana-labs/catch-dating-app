@@ -90,7 +90,7 @@ export function useFoundingPlacesController({canManage, onNotice}: {
     try {
       await mutation.mutateAsync({...checked,
         expectedRevision: offer?.revision ?? 0});
-      setEditor(null);
+      setEditor((now) => now === editor ? null : now);
       onNotice(`Founding places in ${marketLabel(checked.marketId)} saved.`);
       await client.invalidateQueries({queryKey: key});
       return true;
@@ -104,7 +104,7 @@ export function useFoundingPlacesController({canManage, onNotice}: {
       setEditor(code === "aborted" && latest ?
         {offer: latest, draft: {...draftFrom(latest), reason: draft.reason},
           problems: {}, saveError} :
-        {...editor, problems: {}, saveError});
+        (now) => now && {...now, problems: {}, saveError});
       return false;
     } finally {
       endOperation(operation);

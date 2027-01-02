@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {DiscoverySettingsController} from
   "../controllers/useDiscoverySettingsController";
@@ -62,6 +62,20 @@ describe("DiscoverySettingsWorkspace", () => {
       {name: "“Claim your page” button on the guest homepage"});
     fireEvent.click(claim);
     expect(claim.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+  });
+
+  it("keeps a rule changed while an earlier one saves", async () => {
+    let done!: (saved: boolean) => void;
+    const settings = controller({save: vi.fn(() => new Promise<boolean>((resolve) => {done = resolve;}))});
+    render(<DiscoverySettingsWorkspace currentUserUid="owner-1" settings={settings} />);
+    const claim = screen.getByRole("switch", {name: "“Claim your page” button on the guest homepage"});
+    fireEvent.click(claim);
+    fireEvent.click(screen.getByRole("button", {name: "Save"}));
+    const band = screen.getByRole("switch", {name: `Homepage organizers band: not on ${brand.name.toLowerCase()} yet`});
+    fireEvent.click(band);
+    await act(async () => done(true));
+    expect(band.getAttribute("aria-checked")).toBe("true");
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
   });
 

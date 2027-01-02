@@ -40,7 +40,7 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
     onSuccess: async (_request, input) => {
       onError(null);
       onNotice(takedownStepNotices[input.action]);
-      setNote("");
+      setNote((now) => now.trim().slice(0, 500) === (input.note ?? "") ? "" : now);
       await queryClient.invalidateQueries({queryKey: key});
       onChanged?.();
     },

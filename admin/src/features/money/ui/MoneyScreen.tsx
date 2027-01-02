@@ -377,7 +377,7 @@ function MoneyIssueInspector({
   if (issue.providerPaymentId) facts.push({label: "Payment ID at the provider", value: issue.providerPaymentId, wide: true});
   if (issue.lastErrorCode) facts.push({label: "What went wrong", value: errorLabel(issue.lastErrorCode), tone: "danger", wide: true});
   const run = async (action: (note: string | null) => Promise<boolean>) => {
-    if (await action(note)) setNote("");
+    if (await action(note)) setNote((now) => now === note ? "" : now);
   };
   const steps = [
     {title: `${issueKindLabels[issue.kind]} issue opened`, subtitle: issueSourceLabels[issue.source], meta: dayDate(issue.waitingSinceMillis), state: "done" as const},
@@ -488,7 +488,7 @@ function MoneyBillInspector({
     ...(bill.status === "toSend" ? [{label: "Sending", value: sending.label.text, tone: sending.label.tone}] : []),
   ];
   const run = async (action: BillAction) => {
-    if (await onAct(action, note)) setNote("");
+    if (await onAct(action, note)) setNote((now) => now === note ? "" : now);
   };
   const commissionNotes = [
     bill.terms.ownTerms ? "Their own terms" : "Platform terms",

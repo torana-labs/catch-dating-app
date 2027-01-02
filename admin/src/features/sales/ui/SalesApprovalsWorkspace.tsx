@@ -60,7 +60,7 @@ export function SalesApprovalWorkspace({card, controller, onClose, onSelect}: {
   const changed = words !== null && words.text.trim() !== "" &&
     (words.text !== card.text || (card.channel === "email" && words.subject.trim() !== (card.subject ?? "")));
   const save = async () => {
-    if (words && await controller.edit(card, {subject: words.subject.trim() || null, text: words.text})) setWords(null);
+    if (words && await controller.edit(card, {subject: words.subject.trim() || null, text: words.text})) setWords((now) => now === words ? null : now);
   };
   const move = (label: string, draftId: string | null | undefined) =>
     draftId ? {label, onPressed: () => onSelect(draftId)} : {label};

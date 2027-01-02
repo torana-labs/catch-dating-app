@@ -471,7 +471,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     {label: "Credit paid so far", value: homeAmount(nominator.creditPaidMinor)},
   ];
   const run = async (action: (note: string | null) => Promise<boolean>) => {
-    if (await action(note)) setNote("");
+    if (await action(note)) setNote((now) => now === note ? "" : now);
   };
   const approved = credit?.approvedMinor ?? nominator.creditApprovedMinor;
   const owed = credit?.owedMinor ?? nominator.creditOwedMinor;

@@ -69,6 +69,7 @@ export function AdminShellFrame({
   );
   return (
     <CatchViewport
+      busy={operationPending}
       navigation={(
         <CatchTabBar
           active={navigation.some((entry) => entry.nav === currentNav) ? currentNav :

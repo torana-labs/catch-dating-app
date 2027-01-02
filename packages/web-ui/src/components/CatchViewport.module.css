@@ -24,6 +24,12 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* While something saves only its button changes: what can't be used for a moment keeps its look. */
+.viewport[aria-busy="true"] {
+  --catch-field-disabled-opacity: 1;
+  --catch-locked-opacity: 1;
+}
+
 .viewport[data-fill="window"] { height: 100dvh; }
 .viewport[data-fill="parent"] { height: 100%; }
 .viewport[data-size="medium"] { --catch-viewport-gutter: var(--catch-space-s8); }

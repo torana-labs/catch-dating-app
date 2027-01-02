@@ -70,9 +70,10 @@ describe("AdminPendingOperationProvider", () => {
     const request = deferred();
     const onConflictingStart = vi.fn();
     const onSubmit = vi.fn();
+    const onRefused = vi.fn();
 
     render(
-      <AdminPendingOperationProvider>
+      <AdminPendingOperationProvider onRefused={onRefused}>
         <PendingOperationHarness
           onConflictingStart={onConflictingStart}
           onSubmit={onSubmit}
@@ -99,7 +100,10 @@ describe("AdminPendingOperationProvider", () => {
     expect(note.getAttribute("value")).toBe("reviewed snapshot");
     expect(unload.defaultPrevented).toBe(true);
 
+    // The change that was refused is named once the first one is done, so its own message does not hide it.
+    expect(onRefused).not.toHaveBeenCalled();
     request.resolve();
     await waitFor(() => expect(note.matches(":disabled")).toBe(false));
+    expect(onRefused).toHaveBeenCalledOnce();
   });
 });

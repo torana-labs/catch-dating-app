@@ -145,6 +145,9 @@ function AdminRouteApp() {
     if (user) resetPhoneSignIn();
   }, [session.epoch, setError, setNotice, user]);
 
+  const tellRefused = useCallback(() =>
+    setError("Your other change wasn't saved, because something else was still saving. Try it again."), [setError]);
+
   const canOpen = useCallback((nav: AdminNavId) =>
     mode === "sample" || hasAnyAdminRole(adminRoles, adminAreaRoles[nav]),
   [adminRoles, mode]);
@@ -242,7 +245,7 @@ function AdminRouteApp() {
 
   const sessionKey = JSON.stringify([mode, user?.uid, session.epoch]);
   return (
-    <AdminPendingOperationProvider key={sessionKey}>
+    <AdminPendingOperationProvider key={sessionKey} onRefused={tellRefused}>
     <AdminQueryProvider
       sessionKey={sessionKey}
       isCurrentSession={session.isCurrent}

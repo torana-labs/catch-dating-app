@@ -70,7 +70,8 @@ export function SafetySettingsWorkspace({
           <CatchButton
             label={settings.isSaving ? "Saving" : "Save"}
             onPressed={draft && !settings.isSaving ? async () => {
-              if (await settings.save(draft)) setDraft(null);
+              // What was changed while this saved stays, to be saved next.
+              if (await settings.save(draft)) setDraft((now) => now === draft ? null : now);
             } : null}
             size="sm"
           />

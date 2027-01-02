@@ -294,7 +294,7 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
     const result = await c.saveClause({kind, text: wording.trim(),
       evidenceIds: evidenceId ? [evidenceId] : [],
       validUntil: expires});
-    if (result) {setWording(""); setEvidenceId(""); setExpires(null);}
+    if (result) {setWording((now) => now === wording ? "" : now); setEvidenceId(""); setExpires(null);}
   };
   const locked = c.busy || Boolean(c.pending);
   return <CatchSection title="Approved sentences" dividers="none">

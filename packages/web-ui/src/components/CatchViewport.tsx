@@ -15,6 +15,8 @@ export interface CatchViewportProps {
   sizeClass?: CatchViewportSizeClass | "auto";
   /** window fills the browser window; parent fills the box it sits in (a story, a preview). */
   fill?: "window" | "parent";
+  /** Web only: something on the screen is saving, so what can't be used for a moment keeps its look. */
+  busy?: boolean;
   /** A CatchTabBar: a bottom bar on phones, a rail or a sidebar wider. */
   navigation?: ReactNode;
   /** A CatchTopBar over the body. */
@@ -38,6 +40,7 @@ export function CatchViewport({
   register = "app",
   sizeClass = "auto",
   fill = "window",
+  busy = false,
   navigation,
   topBar,
   overlay,
@@ -70,7 +73,7 @@ export function CatchViewport({
   );
   return (
     <CatchViewportContext.Provider value={value}>
-      <div className={styles.viewport} data-fill={fill} data-register={register} data-size={resolved} ref={ref}>
+      <div aria-busy={busy || undefined} className={styles.viewport} data-fill={fill} data-register={register} data-size={resolved} ref={ref}>
         {navigation != null ? <div className={styles.navigation}>{navigation}</div> : null}
         {topBar != null ? <div className={styles.top}>{topBar}</div> : null}
         <div className={styles.body} data-catch-viewport-body="" onScroll={onBodyScroll}>{children}</div>

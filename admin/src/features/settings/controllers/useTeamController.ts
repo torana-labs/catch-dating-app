@@ -97,8 +97,8 @@ export function useTeamController({
       await queryClient.invalidateQueries({
         queryKey: adminQueryKeys.adminRoles.assignments("active"),
       });
-      setDraft(null);
-      setNote("");
+      setDraft((now) => now === draft ? null : now);
+      setNote((now) => now === note ? "" : now);
       onError(null);
       onNotice("Saved. It can take up to an hour to reach every page they have open. Tell them yourself.");
       return true;
@@ -108,7 +108,7 @@ export function useTeamController({
     } finally {
       endOperation(operation);
     }
-  }, [beginOperation, endOperation, job, note, onError, onNotice,
+  }, [draft, beginOperation, endOperation, job, note, onError, onNotice,
     queryClient, saveMutation, selected, validationIssue]);
 
   return {

@@ -20,12 +20,20 @@ type AdminPendingOperationContextValue = {
 const AdminPendingOperationContext =
   createContext<AdminPendingOperationContextValue | null>(null);
 
-export function AdminPendingOperationProvider({children}: {children: ReactNode}) {
+/**
+ * One change saves at a time. A second one started meanwhile is refused, and `onRefused`
+ * runs once the first is done, after what that one says, so that nothing is dropped without a word.
+ */
+export function AdminPendingOperationProvider({children, onRefused}: {children: ReactNode; onRefused?: () => void}) {
   const activeOperation = useRef<OperationToken | null>(null);
+  const refused = useRef(false);
   const [operationPending, setOperationPending] = useState(false);
 
   const beginOperation = useCallback(() => {
-    if (activeOperation.current) return null;
+    if (activeOperation.current) {
+      refused.current = true;
+      return null;
+    }
     const token = Symbol("admin-operation");
     activeOperation.current = token;
     setOperationPending(true);
@@ -36,7 +44,11 @@ export function AdminPendingOperationProvider({children}: {children: ReactNode})
     if (activeOperation.current !== token) return;
     activeOperation.current = null;
     setOperationPending(false);
-  }, []);
+    if (refused.current) {
+      refused.current = false;
+      onRefused?.();
+    }
+  }, [onRefused]);
 
   useEffect(() => {
     if (!operationPending) return undefined;
