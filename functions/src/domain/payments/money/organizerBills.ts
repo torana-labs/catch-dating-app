@@ -127,8 +127,10 @@ async function actOnBill(deps: BillDeps, actor: AdminContext | null,
   const note = actor ? data.note?.trim() || null : autoSendNote;
   const after = await db.runTransaction(async (tx) => {
     const bill = (await tx.get(ref)).data() as Bill | undefined;
-    if (!bill) throw new HttpsError("not-found",
-      "We couldn't find that bill. It may have been removed.");
+    if (!bill) {
+      throw new HttpsError("not-found",
+        "We couldn't find that bill. It may have been removed.");
+    }
     if (bill.revision !== data.expectedRevision) {
       throw new HttpsError("aborted", "This bill changed. Review it again.");
     }

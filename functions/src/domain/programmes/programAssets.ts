@@ -112,8 +112,10 @@ async function resolveUploadAuthority(
     }
     const program = (await deps.firestore().collection("organizerPrograms")
       .doc(verified.payload.programId).get()).data();
-    if (!program) throw new HttpsError("not-found",
-      "We couldn't find that program. It may have been removed.");
+    if (!program) {
+      throw new HttpsError("not-found",
+        "We couldn't find that program. It may have been removed.");
+    }
     requireProgramMutable(program as {status: "active"});
     return {programId: verified.payload.programId,
       subject: verified.payload.householdId,

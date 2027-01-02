@@ -79,8 +79,10 @@ export async function applyHostRosterIntake(params: {
   const runtime = deps ?? defaultHostRosterIntakeApplyDeps();
   const draft = await runtime.store.get({sessionId: params.sessionId,
     hostUid: params.hostUid}, runtime.authorize);
-  if (!draft) throw new HttpsError("not-found",
-    "We couldn't find that guest list. It may have been removed.");
+  if (!draft) {
+    throw new HttpsError("not-found",
+      "We couldn't find that guest list. It may have been removed.");
+  }
 
   let payload: ImportEventAttendeesCallablePayload;
   let expectedReviewHash: string;

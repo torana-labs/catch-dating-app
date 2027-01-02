@@ -185,8 +185,10 @@ export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
   const organizer = organizerSnap.data() as OrganizerDocument | undefined;
-  if (!organizer) throw new HttpsError("not-found",
-    "We couldn't find that organizer. It may have been removed.");
+  if (!organizer) {
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
+  }
   return {event, organizer, organizerId,
     isHost: organizerCan(organizer, uid, ["events", "page"])};
 }

@@ -671,8 +671,10 @@ function requireOwnedForm(
   snapshot: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerFormDocument {
-  if (!snapshot.exists) throw new HttpsError("not-found",
-    "We couldn't find that form. It may have been removed.");
+  if (!snapshot.exists) {
+    throw new HttpsError("not-found",
+      "We couldn't find that form. It may have been removed.");
+  }
   const form = requireDoc<OrganizerFormDocument>(
     snapshot,
     "OrganizerFormDocument"

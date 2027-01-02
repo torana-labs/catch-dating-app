@@ -145,8 +145,10 @@ async function setLinks(
   const ref = db.collection("organizers").doc(data.organizerId);
   const saved = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) throw new HttpsError("not-found",
-      "We couldn't find that organizer. It may have been removed.");
+    if (!snap.exists) {
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
+    }
     const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
     requireOwnerViewCapability(organizer, uid, "links");
     const ownerLinks = storedOwnerLinks(data.links ?? [],
@@ -170,8 +172,10 @@ async function changeNotes(
   const noteId = data.noteId ?? "";
   const {notes, replay} = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) throw new HttpsError("not-found",
-      "We couldn't find that organizer. It may have been removed.");
+    if (!snap.exists) {
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
+    }
     const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
     requireOwnerViewCapability(organizer, uid, "links");
     const current = organizer.publicNotes;
@@ -212,8 +216,10 @@ async function setPhotoOrder(
   const ids = data.photoIds ?? [];
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) throw new HttpsError("not-found",
-      "We couldn't find that organizer. It may have been removed.");
+    if (!snap.exists) {
+      throw new HttpsError("not-found",
+        "We couldn't find that organizer. It may have been removed.");
+    }
     const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
     requireOwnerViewCapability(organizer, uid, "photos");
     const photos = organizer.organizerPhotos ?? [];
@@ -238,8 +244,10 @@ async function sendFollowerMessage(
   deps: OwnerPageDeps
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   const snap = await db.collection("organizers").doc(data.organizerId).get();
-  if (!snap.exists) throw new HttpsError("not-found",
-    "We couldn't find that organizer. It may have been removed.");
+  if (!snap.exists) {
+    throw new HttpsError("not-found",
+      "We couldn't find that organizer. It may have been removed.");
+  }
   const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
   requireOwnerViewCapability(organizer, uid, "messageFollowers");
   const now = deps.now();

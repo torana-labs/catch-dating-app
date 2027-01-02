@@ -146,8 +146,10 @@ export async function submitProgramGuestIdHandler(
     const household = householdSnap.data() as Record<string, unknown> |
       undefined;
     const guest = guestSnap.data() as Record<string, unknown> | undefined;
-    if (!program) throw new HttpsError("not-found",
-      "We couldn't find that program. It may have been removed.");
+    if (!program) {
+      throw new HttpsError("not-found",
+        "We couldn't find that program. It may have been removed.");
+    }
     requireProgramMutable(program as {status: "active"});
     const members = Array.isArray(household?.memberGuestIds) ?
       household!.memberGuestIds as unknown[] : [];

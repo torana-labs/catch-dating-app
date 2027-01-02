@@ -234,8 +234,10 @@ async function refresh(deps: HostMembershipCallableDeps, uid: string,
   const program = checkout.payment ? null : await db.runTransaction((tx) =>
     readProgram(db, tx, checkout.organizerId));
   const payment = checkout.payment ?? program?.payment;
-  if (!payment) throw new HttpsError("not-found",
-    "We couldn't find that payment. It may have been removed.");
+  if (!payment) {
+    throw new HttpsError("not-found",
+      "We couldn't find that payment. It may have been removed.");
+  }
   const provider = await providerFor(deps, checkout.organizerId,
     bindingOf(payment));
   const snapshot = await provider.fetchSubscription(

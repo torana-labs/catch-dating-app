@@ -288,8 +288,10 @@ async function requireEventManager(
   const eventRef = db.collection("events").doc(eventId);
   const eventSnap = transaction ? await transaction.get(eventRef) :
     await eventRef.get();
-  if (!eventSnap.exists) throw new HttpsError("not-found",
-    "We couldn't find that event. It may have been removed.");
+  if (!eventSnap.exists) {
+    throw new HttpsError("not-found",
+      "We couldn't find that event. It may have been removed.");
+  }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerRef = eventOrganizerRef(db, event);
   const organizer = requireEventOrganizer(transaction ?
