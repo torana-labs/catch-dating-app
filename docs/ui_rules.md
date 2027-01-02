@@ -337,6 +337,8 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind. A list does not mix a tall,
   featured form of a row with a compact one.
+- A row takes a tap anywhere between the sides of its box, and fills that width
+  while it is pressed.
 - The chosen row of a list beside its detail is a nested tile, 4 in from the
   sides of its box, so the box keeps its corners.
 - The time of a plan step has a column of its own before the dot; at large text
