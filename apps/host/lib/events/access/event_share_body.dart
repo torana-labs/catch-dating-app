@@ -36,6 +36,7 @@ class HostEventShareBody extends StatelessWidget {
     this.pending = false,
     this.workingLinkId,
     this.creating = false,
+    this.copyError,
     this.inviteError,
     this.createError,
   });
@@ -81,8 +82,9 @@ class HostEventShareBody extends StatelessWidget {
   /// The new link is being made.
   final bool creating;
 
-  /// Why the last command did not go through, each over what was pressed: the
-  /// named link whose Copy or Turn off it was, and making a new one.
+  /// Why the last command did not go through, each over what was pressed: Copy,
+  /// the named link whose Copy or Turn off it was, and making a new one.
+  final Object? copyError;
   final ({String linkId, Object error})? inviteError;
   final Object? createError;
 
@@ -101,6 +103,8 @@ class HostEventShareBody extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         children: [
+          if (copyError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           if (link == null && linkError != null)
             CatchLocalizedErrorBanner(
               linkError!,

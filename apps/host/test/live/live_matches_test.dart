@@ -328,7 +328,7 @@ void main() {
     await pump(tester, matchesBefore(HostMatchesStatus.ready));
     await tap(tester, key('host-matches-dock'));
     expect(contests.calls, ['draw']);
-    expect(find.textContaining("2 people aren't on a team"), findsOneWidget);
+    expect(find.textContaining('2 people aren’t on a team'), findsOneWidget);
   });
 
   testWidgets('before a draw the board says what is missing', (tester) async {

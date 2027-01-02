@@ -75,6 +75,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     ];
     keepNewestMutationFailure(ref, [
       ...mutations,
+      HostEventManageController.copyLinkMutation,
       HostEventManageController.shareLinkMutation,
     ]);
     final copying = ref.watch(HostEventManageController.copyInviteLinkMutation);
@@ -137,6 +138,9 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                 linkError: access?.error,
                 codeMissing: (access?.isSettledData ?? false) && link == null,
                 inviteOnly: inviteOnly,
+                copyError: failedMutationError(
+                  ref.watch(HostEventManageController.copyLinkMutation),
+                ),
                 inviteError: switch ((_pressedLinkId, inviteError)) {
                   (final linkId?, final error?) => (
                     linkId: linkId,
@@ -201,7 +205,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     if (link == null) return;
     final copied = context.l10n.hostEventsShareCopied;
     try {
-      await HostEventManageController.shareLinkMutation.run(
+      await HostEventManageController.copyLinkMutation.run(
         ref,
         (tx) => tx.get(clipboardControllerProvider).copyText(link),
       );

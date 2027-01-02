@@ -217,24 +217,26 @@ class EventRehearsalEntryStateScaffold extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => CatchScreen(
-    topBar: CatchTopBar(
-      variant: CatchTopBarVariant.tool,
-      title: context.l10n.hostEventRehearsalTitle,
-      back: const CatchTopBarBack(),
-    ),
-    body: CatchDataBody<EventRehearsalConfiguration>(
-      data: data,
-      sample: _sample,
-      lane: CatchPageBodySize.reading,
-      sectionsBuilder: (configuration) => [
-        EventRehearsalEntryPageBody(
-          configuration: configuration,
-          onChooseSource: () {},
-          onChooseScenario: () {},
-          onCustomise: () {},
-        ),
-      ],
+  Widget build(BuildContext context) => CatchRoot(
+    child: CatchScreen(
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: context.l10n.hostEventRehearsalTitle,
+        back: const CatchTopBarBack(),
+      ),
+      body: CatchDataBody<EventRehearsalConfiguration>(
+        data: data,
+        sample: _sample,
+        lane: CatchPageBodySize.reading,
+        sectionsBuilder: (configuration) => [
+          EventRehearsalEntryPageBody(
+            configuration: configuration,
+            onChooseSource: () {},
+            onChooseScenario: () {},
+            onCustomise: () {},
+          ),
+        ],
+      ),
     ),
   );
 }

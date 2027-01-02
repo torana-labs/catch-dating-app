@@ -7,7 +7,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The event's plan in board order: the format spotlight with its numbers, the
-/// run of show, teams and tables, and the event's options. Until the event is
+/// run of show and the event's options. Until the event is
 /// over each step opens its editor and Add a step adds one; the screen commits
 /// each edit.
 class HostEventPlanBody extends StatelessWidget {
@@ -101,7 +101,9 @@ class HostEventPlanBody extends StatelessWidget {
                         kind: state.unitKind.label,
                         size: state.unitSize ?? 0,
                       ),
-                      value: '${state.unitCount ?? '–'}',
+                      value: state.unitCount == null
+                          ? l10n.hostEventsPlanUnitsAsNeeded
+                          : '${state.unitCount}',
                     ),
                   CatchMetricTile.stat(
                     label: l10n.hostEventsPlanStepsLabel,
