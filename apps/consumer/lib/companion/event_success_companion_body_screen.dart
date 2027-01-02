@@ -54,6 +54,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final UserProfile userProfile;
   final EventParticipation participation;
   final List<PublicProfile> wingmanRequestCandidates;
+  final bool wingmanCandidatesLoading;
   final EventSuccessWingmanRequest? wingmanRequest;
   final EventSuccessCompatibilityResponse? compatibilityResponse;
   final EventSuccessFeedback? existingFeedback;
@@ -338,6 +339,7 @@ class _EventSuccessCompanionScreenState
       addMomentContent(
         WingmanRequestSection(
           candidates: screenState.wingmanCandidates,
+          loading: widget.wingmanCandidatesLoading,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
