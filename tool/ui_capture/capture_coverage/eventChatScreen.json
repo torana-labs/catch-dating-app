@@ -8,6 +8,7 @@
     "host_event_chat",
     "host_event_chat_menu",
     "host_event_chat_announcing",
+    "host_event_chat_hours",
     "host_event_chat_empty",
     "host_event_chat_loading",
     "host_event_chat_error"

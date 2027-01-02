@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
@@ -25,6 +27,9 @@ class _Commands extends Fake implements HostAudienceController {
   Map<String, String>? testVariables;
   Object? refusal;
 
+  /// Holds a test until the screen's test lets it go.
+  Completer<void>? gate;
+
   @override
   Future<HostMessagingSetup> disconnectWhatsapp({
     required String organizerId,
@@ -45,6 +50,7 @@ class _Commands extends Fake implements HostAudienceController {
   }) async {
     calls.add('test:$templateId:$toE164');
     testVariables = templateVariables;
+    if (gate case final gate?) await gate.future;
     if (refusal case final refusal?) throw refusal;
     return _setup();
   }
@@ -265,6 +271,39 @@ void main() {
     // The simplest approved message, never one that needs a picture.
     expect(commands.calls, ['test:template-2:+919800000001']);
     expect(commands.testVariables, {'name': '${Brand.name} test'});
+  });
+
+  testWidgets('Disconnect pressed while a test is sent waits for it', (
+    tester,
+  ) async {
+    final commands = await pump(
+      tester,
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+        templates: const [_simplest],
+      ),
+    );
+    commands.gate = Completer<void>();
+    await tester.ensureVisible(_button('phone'));
+    await tester.enterText(_button('phone'), '98000 00001');
+    await tester.pump();
+    await tester.ensureVisible(_button('test'));
+    await tester.tap(_button('test'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+    await tester.ensureVisible(_button('disconnect'));
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(commands.calls, hasLength(1));
+    commands.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(commands.calls.last, 'disconnect:connection-1');
   });
 
   testWidgets('what Meta or the phone refuses is said on the page, and a new '

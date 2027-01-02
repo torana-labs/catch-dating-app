@@ -7,6 +7,7 @@ import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
+import 'package:catch_pages/chat/widgets/event_chat_hours_sheet.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -28,22 +29,16 @@ class EventChatScreen extends ConsumerStatefulWidget {
   const EventChatScreen({
     super.key,
     required this.eventId,
-    this.pickSchedule,
     this.embedded = false,
   });
   final String eventId;
   final bool embedded;
-  final Future<({DateTime opensAt, DateTime closesAt})?> Function(BuildContext)?
-  pickSchedule;
   @override
   ConsumerState<EventChatScreen> createState() => _EventChatScreenState();
 }
 
 class _EventChatScreenState extends ConsumerState<EventChatScreen>
     with WidgetsBindingObserver {
-  /// The times picked for the chat could not be used. It stays over the
-  /// composer until something else is done to the chat.
-  bool _scheduleRefused = false;
   final _draft = TextEditingController();
   final _scroll = CatchMessageListController();
   String? _replyId, _reactionId;
@@ -111,9 +106,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
 
   Future<void> _send(String reviewedUid) async {
     final uid = ref.read(uidProvider).asData?.value;
-    if (uid != reviewedUid || !_begins()) {
-      return;
-    }
+    if (uid != reviewedUid) return;
     final text = _draft.text.trim();
     final reply = _replyId;
     final reviewed = ref
@@ -147,16 +140,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     unawaited(_scroll.showNewest());
   }
 
-  /// One change at a time: a second would be dropped after the person had
-  /// answered its questions, so it does not start. One that starts takes down
-  /// what was said about the last schedule.
-  bool _begins() {
-    final chat = ref.read(eventChatControllerProvider(widget.eventId));
-    if (chat.asData?.value.busy ?? true) return false;
-    if (_scheduleRefused) setState(() => _scheduleRefused = false);
-    return true;
-  }
-
   /// What the person answers in the sheet or dialog that [open] shows over the
   /// chat, which stays read under it. Null after the app was left meanwhile.
   Future<T?> _ask<T>(Future<T?> Function() open) async {
@@ -177,7 +160,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     EventChatAction action,
     String reviewedUid,
   ) async {
-    if (!_begins()) return;
     if (action != EventChatAction.schedule &&
         action != EventChatAction.archive) {
       await _controller.updateAccess(action, reviewedUid: reviewedUid);
@@ -193,15 +175,13 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     _ownedDialog = true;
     _dialogBackgrounded = false;
     try {
-      ({DateTime opensAt, DateTime closesAt})? window;
+      EventChatHours? window;
       if (action == EventChatAction.schedule) {
-        window = await (widget.pickSchedule ?? _pickSchedule)(context);
+        window = await showCatchBottomSheet<EventChatHours>(
+          context: context,
+          builder: (_) => EventChatHoursSheet(access: reviewed.access),
+        );
         if (!mounted || window == null) {
-          return;
-        }
-        if (!window.opensAt.isAfter(DateTime.now()) ||
-            !window.closesAt.isAfter(window.opensAt)) {
-          setState(() => _scheduleRefused = true);
           return;
         }
       } else {
@@ -222,7 +202,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           ref.read(uidProvider).asData?.value != reviewedUid ||
           latest == null ||
           latest.uid != reviewedUid ||
-          latest.busy ||
           latest.access.roomRevision != reviewed.access.roomRevision) {
         return;
       }
@@ -240,52 +219,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
   }
 
-  Future<({DateTime opensAt, DateTime closesAt})?> _pickSchedule(
-    BuildContext context,
-  ) async {
-    final now = DateTime.now();
-    final openDate = await showCatchDatePicker(
-      context: context,
-      initialDate: now.add(const Duration(days: 1)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (!context.mounted || openDate == null) return null;
-    final openTime = await showCatchTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(now),
-    );
-    if (!context.mounted || openTime == null) return null;
-    final closeDate = await showCatchDatePicker(
-      context: context,
-      initialDate: openDate,
-      firstDate: openDate,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (!context.mounted || closeDate == null) return null;
-    final closeTime = await showCatchTimePicker(
-      context: context,
-      initialTime: openTime,
-    );
-    if (!context.mounted || closeTime == null) return null;
-    return (
-      opensAt: DateTime(
-        openDate.year,
-        openDate.month,
-        openDate.day,
-        openTime.hour,
-        openTime.minute,
-      ),
-      closesAt: DateTime(
-        closeDate.year,
-        closeDate.month,
-        closeDate.day,
-        closeTime.hour,
-        closeTime.minute,
-      ),
-    );
-  }
-
   /// Keeps the room open below its own sheet or dialog: on a phone that is the
   /// route on top, and a room that went to the background takes no action.
   Future<void> _messageAction(
@@ -293,7 +226,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     EventChatMessage message,
     EventChatSafetyAction action,
   ) async {
-    if (!_begins()) return;
     final l = context.l10n;
     EventChatReportReason? reason;
     if (action == EventChatSafetyAction.report) {
@@ -389,7 +321,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           _replyId = null;
           _reactionId = null;
           _announcement = false;
-          _scheduleRefused = false;
         });
       }
     });
@@ -470,7 +401,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         reactionId: _reactionId,
         announcement: _announcement,
         notice: switch (state.failure) {
-          _ when _scheduleRefused => l.eventChatInvalidSchedule,
           final failure? => appErrorMessage(
             failure,
             l10n: l,
@@ -500,7 +430,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           setState(() => _reactionId = id);
         },
         onReaction: (message, reaction) {
-          if (!_begins()) return;
           setState(() => _reactionId = null);
           unawaited(
             _controller.react(message, reaction, reviewedUid: state.uid),

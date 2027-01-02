@@ -463,6 +463,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (failure case (final error?, final title))
           CatchPageBody(
             padding: CatchInsets.pageHorizontal.copyWith(
+              left: CatchRootScope.gutterOf(context),
+              right: CatchRootScope.gutterOf(context),
               bottom: CatchSpacing.s2,
             ),
             child: CatchLocalizedErrorBanner(

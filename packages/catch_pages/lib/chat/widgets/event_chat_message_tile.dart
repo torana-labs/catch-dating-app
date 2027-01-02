@@ -190,7 +190,7 @@ class EventChatReactionSection extends StatelessWidget {
   final EventChatReaction? selected;
   @override
   Widget build(BuildContext context) => CatchPageBody(
-    padding: CatchInsets.pageHorizontal,
+    padding: EdgeInsets.symmetric(horizontal: CatchRootScope.gutterOf(context)),
     child: CatchSection(
       title: context.l10n.eventChatReactionsTitle,
       action: CatchSectionAction(

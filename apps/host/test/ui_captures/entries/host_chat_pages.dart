@@ -457,6 +457,23 @@ final hostChatPageCaptures = <ScreenCaptureEntry>[
     },
   ),
   ScreenCaptureEntry(
+    id: 'host_event_chat_hours',
+    routeIds: const <String>['eventChatScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _chat(() async => _busyRoom()),
+    builder: (context) => _inShell(),
+    drive: (tester) async {
+      await tester.tap(find.byKey(const ValueKey('event-chat-menu')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Set opening hours'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save hours'));
+      await pumpFeatureUi(tester);
+    },
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_chat_announcing',
     routeIds: const <String>['eventChatScreen'],
     device: CaptureDevice.claudePhone390,

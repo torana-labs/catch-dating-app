@@ -9,6 +9,7 @@ import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
 import 'package:catch_pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_hours_sheet.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -284,60 +285,55 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
-  testWidgets('times that cannot be used say so and stay over the composer', (
-    tester,
-  ) async {
-    ScheduleFixtureController._actions.clear();
-    final router = GoRouter(
-      initialLocation: '/room',
-      routes: [
-        GoRoute(
-          path: '/room',
-          builder: (_, _) => EventChatScreen(
-            eventId: 'event',
-            pickSchedule: (_) async =>
-                (opensAt: DateTime(2020), closesAt: DateTime(2020)),
+  testWidgets(
+    'times that cannot be used say so in the sheet, and nothing is saved',
+    (tester) async {
+      ScheduleFixtureController._actions.clear();
+      final router = GoRouter(
+        initialLocation: '/room',
+        routes: [
+          GoRoute(
+            path: '/room',
+            builder: (_, _) => const EventChatScreen(eventId: 'event'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWith((_) => Stream.value('maya')),
+            eventChatControllerProvider(
+              'event',
+            ).overrideWith(ScheduleFixtureController.new),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
           ),
         ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((_) => Stream.value('maya')),
-          eventChatControllerProvider(
-            'event',
-          ).overrideWith(ScheduleFixtureController.new),
-        ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(findByTooltip('Chat actions'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Set opening hours'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save hours'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.text(
+          'Choose an opening time that’s still to come, and a closing time '
+          'after it.',
         ),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Chat actions'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Set opening hours'));
-    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
-    expect(ScheduleFixtureController._actions, isEmpty);
-    expect(
-      tester.getBottomLeft(find.byType(CatchNotice)).dy,
-      lessThanOrEqualTo(tester.getTopLeft(find.byType(CatchTextInput)).dy),
-    );
-
-    // The next thing done takes it down.
-    await tester.tap(findByTooltip('Chat actions'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Mute this chat'));
-    await pumpFeatureUi(tester);
-    expect(find.byType(CatchNotice), findsNothing);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-  testWidgets('schedule picker keeps room authority through modal and saves', (
+        findsOneWidget,
+      );
+      expect(ScheduleFixtureController._actions, isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets('the hours sheet keeps the chat open under it and saves', (
     tester,
   ) async {
     ScheduleFixtureController._actions.clear();
@@ -347,28 +343,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/room',
-          builder: (_, _) => EventChatScreen(
-            eventId: 'event',
-            pickSchedule: (context) async {
-              await showDialog<void>(
-                context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: const Text('Fixture schedule picker'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Use schedule'),
-                    ),
-                  ],
-                ),
-              );
-              final opensAt = DateTime.now().add(const Duration(days: 1));
-              return (
-                opensAt: opensAt,
-                closesAt: opensAt.add(const Duration(hours: 2)),
-              );
-            },
-          ),
+          builder: (_, _) => const EventChatScreen(eventId: 'event'),
         ),
       ],
     );
@@ -394,9 +369,12 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Set opening hours'));
     await pumpFeatureUi(tester);
-    expect(find.text('Fixture schedule picker'), findsOneWidget);
+    expect(find.byType(EventChatHoursSheet), findsOneWidget);
     expect(ScheduleFixtureController._foregroundStates, isNot(contains(false)));
-    await tester.tap(find.text('Use schedule'));
+    final opensAt = DateTime.now().add(const Duration(days: 1));
+    Navigator.of(
+      tester.element(find.byType(EventChatHoursSheet)),
+    ).pop((opensAt: opensAt, closesAt: opensAt.add(const Duration(hours: 2))));
     await pumpFeatureUi(tester);
     expect(ScheduleFixtureController._actions, [EventChatAction.schedule]);
     expect(tester.takeException(), isNull);
