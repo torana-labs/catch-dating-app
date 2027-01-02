@@ -44,7 +44,12 @@ class _Payments extends Fake implements DoorPaymentRepository {
   }
 }
 
-ProgramDoorView _view(ProgramFunctionAttendanceStatus? shah) {
+/// The door, with the Shahs as [shah] has them. With [open] everyone is invited
+/// and the Shahs never answered.
+ProgramDoorView _view(
+  ProgramFunctionAttendanceStatus? shah, {
+  bool open = false,
+}) {
   final view = staffDoorView();
   return ProgramDoorView(
     programId: view.programId,
@@ -52,11 +57,32 @@ ProgramDoorView _view(ProgramFunctionAttendanceStatus? shah) {
     functionId: view.functionId,
     serverTime: view.serverTime,
     accessExpiresAt: view.accessExpiresAt,
-    function: view.function,
+    function: !open
+        ? view.function
+        : ProgramDoorFunction(
+            name: view.function.name,
+            venueName: view.function.venueName,
+            invitationMode: ProgramFunctionInvitationMode.allGuests,
+            status: view.function.status,
+            checkInEnabled: true,
+            startsAt: view.function.startsAt,
+            endsAt: view.function.endsAt,
+            expectedCount: view.function.expectedCount,
+            checkedInCount: view.function.checkedInCount,
+          ),
     counts: view.counts,
     guests: [
       for (final guest in view.guests)
-        guest.guestId == 'shah' && shah != null ? guest.at(shah) : guest,
+        if (guest.guestId == 'shah' && open)
+          ProgramDoorGuest(
+            guestId: guest.guestId,
+            displayName: guest.displayName,
+            invited: true,
+            rsvpStatus: ProgramRsvpStatus.pending,
+            attendanceStatus: ProgramFunctionAttendanceStatus.expected,
+          )
+        else
+          guest.guestId == 'shah' && shah != null ? guest.at(shah) : guest,
     ],
     journal: view.journal,
   );
@@ -67,6 +93,7 @@ Future<_Payments> _pump(
   required String market,
   ProgramFunctionAttendanceStatus? shah,
   List<ProgramOperationOutboxEntry> refused = const [],
+  bool open = false,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -89,7 +116,7 @@ Future<_Payments> _pump(
           staffSangeetId,
         ).overrideWithValue(
           AsyncData((
-            value: _view(shah),
+            value: _view(shah, open: open),
             snapshotAt: null,
             snapshotExpiresAt: null,
           )),
@@ -259,6 +286,47 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text(why), findsOneWidget);
   });
+
+  testWidgets('a guest who never answered can be added as a walk-in once the '
+      'door refused them', (tester) async {
+    final entry = ProgramOperationOutboxEntry.doorAction(
+      programId: staffProgramId,
+      functionId: staffSangeetId,
+      guestId: 'shah',
+      action: 'checkIn',
+      clientOperationId: 'door_1',
+      createdAt: staffNightNow,
+    ).toJson();
+    final payments = await _pump(
+      tester,
+      market: 'np-p3-kathmandu',
+      open: true,
+      refused: [
+        ProgramOperationOutboxEntry.fromJson({
+          ...entry,
+          'status': 'needsReview',
+          'lastErrorCode': 'door-not-saved',
+        }),
+      ],
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('staff-door-guest-shah')),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('They never answered'), findsOneWidget);
+    await tester.tap(find.byTooltip('One more'));
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('staff-door-as-walk-in')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('staff-walk-in-add')));
+    await pumpFeatureUi(tester);
+    expect(payments.door, [
+      ('Ritu and Arvind Shah', 'walkIn', 2),
+      ('door_1', 'dismissed', null),
+    ]);
+  });
 }
 
 class _Door extends ProgramOperationsController {
@@ -281,6 +349,23 @@ class _Door extends ProgramOperationsController {
     String? note,
   }) async {
     recorded.add((guestId, action, partySize));
+    return true;
+  }
+
+  @override
+  Future<bool> walkIn({
+    required String functionId,
+    required String displayName,
+    int? partySize,
+    String? note,
+  }) async {
+    recorded.add((displayName, 'walkIn', partySize));
+    return true;
+  }
+
+  @override
+  Future<bool> dismissReview(String commandId) async {
+    recorded.add((commandId, 'dismissed', null));
     return true;
   }
 }

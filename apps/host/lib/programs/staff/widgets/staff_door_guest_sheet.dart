@@ -26,6 +26,7 @@ class StaffDoorGuestSheet extends StatefulWidget {
     required this.onNoShow,
     required this.onClose,
     this.onPayment,
+    this.onWalkIn,
     this.error,
   });
 
@@ -42,6 +43,10 @@ class StaffDoorGuestSheet extends StatefulWidget {
   /// Records what a walk-in paid; null for an invited guest, and until the
   /// currency is known.
   final VoidCallback? onPayment;
+
+  /// Adds them as a walk-in with how many came, where the server can't check
+  /// them in; null everywhere else.
+  final ValueChanged<int>? onWalkIn;
   final String? error;
 
   @override
@@ -74,6 +79,7 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
     final l10n = context.l10n;
     final guest = widget.guest;
     final isIn = guest.isCheckedIn;
+    final onWalkIn = widget.onWalkIn;
     return CatchFormScope(
       limits: _limits,
       child: CatchSheet.sections(
@@ -98,7 +104,17 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
                   fullWidth: true,
                   onPressed: pay,
                 ),
-              if (isIn)
+              if (onWalkIn != null)
+                CatchButton(
+                  key: const ValueKey<String>('staff-door-check-in'),
+                  label: l10n.hostStaffDoorCheckInCount(count: _party),
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  status: _statusOf(_Press.checkIn),
+                  onPressed: () =>
+                      _press(_Press.checkIn, () => widget.onCheckIn(_party)),
+                )
+              else if (isIn)
                 CatchButton(
                   key: const ValueKey<String>('staff-door-undo'),
                   label: l10n.hostStaffDoorUndoCheckIn,
@@ -129,16 +145,25 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
             l10n.hostStaffDoorPartyExpected(count: guest.partySize ?? 1),
         ].join(' · '),
         error: widget.error,
-        primary: CatchDockAction(
-          key: const ValueKey<String>('staff-door-check-in'),
-          label: isIn
-              ? l10n.hostProgramSave
-              : l10n.hostStaffDoorCheckInCount(count: _party),
-          loading: widget.saving && _pressed == _Press.checkIn,
-          onPressed: isIn && _party == (guest.partySize ?? 1)
-              ? null
-              : () => _press(_Press.checkIn, () => widget.onCheckIn(_party)),
-        ),
+        primary: onWalkIn != null
+            ? CatchDockAction(
+                key: const ValueKey<String>('staff-door-as-walk-in'),
+                label: l10n.hostStaffDoorAddWalkIn,
+                onPressed: widget.saving ? null : () => onWalkIn(_party),
+              )
+            : CatchDockAction(
+                key: const ValueKey<String>('staff-door-check-in'),
+                label: isIn
+                    ? l10n.hostProgramSave
+                    : l10n.hostStaffDoorCheckInCount(count: _party),
+                loading: widget.saving && _pressed == _Press.checkIn,
+                onPressed: isIn && _party == (guest.partySize ?? 1)
+                    ? null
+                    : () => _press(
+                        _Press.checkIn,
+                        () => widget.onCheckIn(_party),
+                      ),
+              ),
         secondary: CatchDockAction(
           label: l10n.hostStaffClose,
           onPressed: widget.onClose,

@@ -22712,6 +22712,8 @@
   "@hostStaffDoorErrorTitle": {"description": "Program door error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorAllIn": "Everyone on the list is checked in.",
   "@hostStaffDoorAllIn": {"description": "Staff door, under Expected once nobody is left to check in. A family may have come with fewer people than expected.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostStaffDoorNeverAnswered": "They never answered their invitation, so the door can’t check them in yet. Add them as a walk-in.",
+  "@hostStaffDoorNeverAnswered": {"description": "Staff door: a guest who never answered is refused by the server; a walk-in is what works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostStaffDoorOnlyInvitees": "Only people invited to {function} are on this list.",
   "@hostStaffDoorOnlyInvitees": {"description": "Program door line: the list holds only this function invitees.", "placeholders": {"function": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorSearch": "A family or a name",
