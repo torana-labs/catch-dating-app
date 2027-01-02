@@ -22,6 +22,7 @@ class HostMembershipSection extends StatelessWidget {
     required this.onAction,
     this.pendingActions = const {},
     this.renewal,
+    this.reopenFailed = false,
     this.error,
     this.onRenewal,
   });
@@ -36,6 +37,9 @@ class HostMembershipSection extends StatelessWidget {
 
   /// This membership's prepaid renewal, once the member started one.
   final MembershipRenewal? renewal;
+
+  /// Its payment page did not open again; said over the button that opens it.
+  final bool reopenFailed;
 
   /// Why the last change or renewal of this membership did not go through.
   final Object? error;
@@ -150,6 +154,11 @@ class HostMembershipSection extends StatelessWidget {
                   tone: CatchNoticeTone.warning,
                   icon: CatchIcons.warning,
                 ),
+        if (paying && reopenFailed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.membershipsReopenFailed,
+          ),
         if (paying)
           CatchNotice.inline(
             key: ValueKey('host-membership-renew-pending-${membership.id}'),

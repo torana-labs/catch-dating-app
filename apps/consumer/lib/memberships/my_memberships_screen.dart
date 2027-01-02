@@ -135,6 +135,20 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     }
   }
 
+  Future<void> _reopen(String membershipId, Uri url) async {
+    _forgetFailures(membershipId);
+    try {
+      await HostMembershipJoinController.reopenMutation.run(
+        ref,
+        (tx) =>
+            tx.get(hostMembershipJoinControllerProvider.notifier).reopen(url),
+      );
+    } on Object {
+      // The list says it at the membership.
+      return;
+    }
+  }
+
   /// The next thing tried at a membership takes down what failed there before.
   void _forgetFailures(String membershipId) {
     for (final action in [
@@ -142,6 +156,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
       if (_renewal?.membershipId == membershipId) ...[
         HostMembershipJoinController.startMutation,
         HostMembershipJoinController.refreshMutation,
+        HostMembershipJoinController.reopenMutation,
       ],
     ]) {
       if (ref.read(action).hasError) action.reset(ref);
@@ -182,9 +197,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         if (checkout != null) unawaited(_check(checkout));
       case MembershipRenewalStep.reopen:
         if (checkout?.authorizationUrl case final url?) {
-          unawaited(
-            ref.read(hostMembershipJoinControllerProvider.notifier).reopen(url),
-          );
+          unawaited(_reopen(membership.id, url));
         }
     }
   }
@@ -199,6 +212,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     final changes = ref.watch(myMembershipsControllerProvider);
     final start = ref.watch(HostMembershipJoinController.startMutation);
     final refresh = ref.watch(HostMembershipJoinController.refreshMutation);
+    final reopen = ref.watch(HostMembershipJoinController.reopenMutation);
     final renewal = _renewal;
     final renewalFailed = renewal == null
         ? null
@@ -247,6 +261,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
                     ? MembershipRenewalStep.check
                     : null,
               ),
+        reopenFailed: reopen.hasError,
         onRenewal: _onRenewal,
         onFindEvents: () => context.go(Routes.exploreScreen.path),
         onAction: (membership, action) async {
@@ -303,6 +318,7 @@ class MyMembershipsList extends StatelessWidget {
     this.pendingChanges = const [],
     this.failures = const {},
     this.renewal,
+    this.reopenFailed = false,
     this.onRenewal,
     this.onFindEvents,
   });
@@ -314,6 +330,7 @@ class MyMembershipsList extends StatelessWidget {
       pendingChanges = const [],
       failures = const {},
       renewal = null,
+      reopenFailed = false,
       onRenewal = null,
       onFindEvents = null;
 
@@ -331,6 +348,9 @@ class MyMembershipsList extends StatelessWidget {
   /// The prepaid renewal the member started. One payment page at a time: while
   /// a step is on its way, no other membership can be renewed.
   final MembershipRenewal? renewal;
+
+  /// The payment page of [renewal] did not open again.
+  final bool reopenFailed;
 
   /// Starts, checks or reopens a prepaid renewal; null offers none.
   final void Function(HostMembership membership, MembershipRenewalStep step)?
@@ -400,6 +420,8 @@ class MyMembershipsList extends StatelessWidget {
             renewal: renewal?.membershipId == row.membership.id
                 ? renewal
                 : null,
+            reopenFailed:
+                reopenFailed && renewal?.membershipId == row.membership.id,
             onRenewal: switch (onRenewal) {
               final onRenewal?
                   when renewal?.pending == null ||

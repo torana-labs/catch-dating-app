@@ -18,8 +18,8 @@ class MessagingPermissionsState {
     required this.page,
     this.loadingMore = false,
     this.pendingKeys = const {},
-    this.error,
-    this.failedKey,
+    this.failures = const {},
+    this.moreError,
   });
 
   /// Two senders with one purpose each, whose shape the page loads in.
@@ -53,24 +53,26 @@ class MessagingPermissionsState {
   /// The senders and single purposes being stopped, one after the other; see
   /// [keyFor].
   final Set<String> pendingKeys;
-  final Object? error;
 
-  /// What the [error] is about; null when more senders did not load.
-  final String? failedKey;
+  /// Why a sender or a single purpose was not stopped, by its key.
+  final Map<String, Object> failures;
+
+  /// Why more senders did not load.
+  final Object? moreError;
 
   MessagingPermissionsState _with({
     MessagingPermissionPage? page,
     bool? loadingMore,
     Set<String>? pendingKeys,
-    Object? error,
-    String? failedKey,
+    Map<String, Object>? failures,
+    Object? moreError,
   }) => MessagingPermissionsState(
     uid: uid,
     page: page ?? this.page,
     loadingMore: loadingMore ?? this.loadingMore,
     pendingKeys: pendingKeys ?? this.pendingKeys,
-    error: error,
-    failedKey: failedKey,
+    failures: failures ?? this.failures,
+    moreError: moreError,
   );
 
   static String keyFor(
@@ -89,8 +91,8 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   var _pending = <String>{};
   String? _uid;
 
-  /// A stop that failed since the permissions were last read.
-  ({String key, Object error})? _failure;
+  /// The stops that failed since the permissions were last read.
+  final _failures = <String, Object>{};
 
   /// How many stops are not answered yet, and what ends keeping this alive
   /// for them.
@@ -101,7 +103,7 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   Future<MessagingPermissionsState> build() async {
     _generation++;
     _requests.clear();
-    _failure = null;
+    _failures.clear();
     // Reading again lets go of what kept this alive for a stop that waits.
     _letGo = _waiting > 0 ? ref.keepAlive().close : null;
     final uid = await ref.watch(uidProvider.future);
@@ -121,8 +123,7 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
       uid: uid,
       page: named,
       pendingKeys: {..._pending},
-      error: _failure?.error,
-      failedKey: _failure?.key,
+      failures: {..._failures},
     );
   }
 
@@ -194,9 +195,6 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
       state = AsyncData(
         now._with(
           loadingMore: false,
-          // A stop that failed meanwhile still says so.
-          error: now.error,
-          failedKey: now.failedKey,
           page: MessagingPermissionPage(
             // The newer of the two: what was stopped meanwhile, or what came.
             catchPermission:
@@ -214,7 +212,7 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     } on Object catch (error) {
       if (_isCurrent(uid, generation)) {
         state = AsyncData(
-          state.requireValue._with(loadingMore: false, error: error),
+          state.requireValue._with(loadingMore: false, moreError: error),
         );
       }
     }
@@ -236,7 +234,10 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     if (!_stillAllows(current.page, permission, purpose)) return;
     final repository = ref.read(messagingPermissionRepositoryProvider);
     final pending = _pending..add(pendingKey);
-    state = AsyncData(current._with(pendingKeys: {...pending}));
+    _failures.remove(pendingKey);
+    state = AsyncData(
+      current._with(pendingKeys: {...pending}, failures: {..._failures}),
+    );
     _waiting++;
     _letGo ??= ref.keepAlive().close;
     Object? failure;
@@ -251,13 +252,13 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     pending.remove(pendingKey);
     if (ref.mounted && ref.read(uidProvider).asData?.value == uid) {
       // Said after reading again, when that is what goes on now.
-      if (failure != null) _failure = (key: pendingKey, error: failure);
+      if (failure != null) _failures[pendingKey] = failure;
       if (state.asData?.value case final now?) {
         state = AsyncData(
           now._with(
             pendingKeys: {...pending},
-            error: failure ?? now.error,
-            failedKey: failure == null ? now.failedKey : pendingKey,
+            failures: {..._failures},
+            moreError: now.moreError,
           ),
         );
       }
@@ -325,11 +326,7 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
       return;
     }
     state = AsyncData(
-      now._with(
-        page: now.page.replacing(saved),
-        error: now.error,
-        failedKey: now.failedKey,
-      ),
+      now._with(page: now.page.replacing(saved), moreError: now.moreError),
     );
   }
 }

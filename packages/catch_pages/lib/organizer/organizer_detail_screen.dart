@@ -28,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,6 +111,8 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
   Widget build(BuildContext context) {
     final OrganizerDetailScreen(:organizerId, :initialOrganizer) = widget;
     final vmAsync = ref.watch(organizerDetailViewModelProvider(organizerId));
+    // The page shows before this is read, and Message waits for it.
+    final profile = ref.watch(watchUserProfileProvider.future);
 
     final currentUidAsync = ref.watch(uidProvider);
     final currentUidState = catchAsyncStateFromAsyncValue(currentUidAsync);
@@ -195,9 +198,9 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         BuildContext buttonContext,
         OrganizerHostProfile host,
       ) async {
-        if (finishProfileFirst(
+        if (await finishProfileFirst(
           buttonContext,
-          profile: screenState.userProfile,
+          profile: profile,
           now: now,
           reason: ProfileCompletionReason.message,
           from: Routes.organizerDetailScreen.path.replaceFirst(
@@ -207,6 +210,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         )) {
           return;
         }
+        if (!buttonContext.mounted) return;
         await _messageHost(buttonContext, host);
       }
 

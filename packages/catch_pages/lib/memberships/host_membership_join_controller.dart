@@ -15,6 +15,9 @@ class HostMembershipJoinController extends _$HostMembershipJoinController {
   static final startMutation = Mutation<HostMembershipCheckout>();
   static final refreshMutation = Mutation<HostMembershipCheckout>();
 
+  /// Opening the payment page once more.
+  static final reopenMutation = Mutation<void>();
+
   @override
   void build() {}
 
@@ -40,6 +43,10 @@ class HostMembershipJoinController extends _$HostMembershipJoinController {
   Future<HostMembershipCheckout> refresh(String checkoutId) =>
       ref.read(hostMembershipRepositoryProvider).refreshCheckout(checkoutId);
 
-  Future<void> reopen(Uri authorizationUrl) =>
-      ref.read(externalLinkControllerProvider).openExternal(authorizationUrl);
+  Future<void> reopen(Uri authorizationUrl) async {
+    final opened = await ref
+        .read(externalLinkControllerProvider)
+        .openExternal(authorizationUrl);
+    if (!opened) throw StateError('The payment page did not open.');
+  }
 }

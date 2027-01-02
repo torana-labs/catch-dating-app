@@ -410,11 +410,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
-      void writeReview() => _writeReview(
-        event: event,
-        reviews: vm.reviews,
-        reviewer: reviewer,
-        now: now,
+      void writeReview() => unawaited(
+        _writeReview(
+          event: event,
+          reviews: vm.reviews,
+          reviewer: reviewer,
+          now: now,
+        ),
       );
       if (widget.opensReview &&
           !_openedReview &&
@@ -524,23 +526,16 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onMessageHost:
             !hostState.canMessage || hostUid == null || hostOrganizerId == null
             ? null
-            : () {
-                if (_finishesProfileFirst(
-                  ProfileCompletionReason.message,
+            : () => unawaited(
+                _messageHost(
+                  context,
+                  organizerId: hostOrganizerId,
+                  hostUid: hostUid,
+                  eventId: widget.eventId,
                   profile: reviewer,
                   now: now,
-                )) {
-                  return;
-                }
-                unawaited(
-                  _messageHost(
-                    context,
-                    organizerId: hostOrganizerId,
-                    hostUid: hostUid,
-                    eventId: widget.eventId,
-                  ),
-                );
-              },
+                ),
+              ),
       );
     } else if (vmState.isLoading) {
       title = opening?.title;

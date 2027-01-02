@@ -39,7 +39,7 @@ final class MessagingPermissionsControllerProvider
 }
 
 String _$messagingPermissionsControllerHash() =>
-    r'c4cc02eef3a880be9cd1b40ad8e39dbd01922566';
+    r'a13e4e238dccb2ecc504936397ec6d12b7c36fa2';
 
 abstract class _$MessagingPermissionsController
     extends $AsyncNotifier<MessagingPermissionsState> {

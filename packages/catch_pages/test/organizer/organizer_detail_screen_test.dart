@@ -70,15 +70,18 @@ List<Override> _overrides({
   required AsyncValue<OrganizerDetailViewModel?> viewModel,
   String? uid = 'runner-1',
   UserProfile? userProfile,
+  Stream<UserProfile?>? profile,
   bool isMember = false,
   FakeOrganizersRepository? repository,
 }) {
   return [
     uidProvider.overrideWith((ref) => Stream.value(uid)),
     watchUserProfileProvider.overrideWith(
-      (ref) => Stream.value(
-        userProfile ?? (uid == null ? null : buildUser(uid: uid)),
-      ),
+      (ref) =>
+          profile ??
+          Stream.value(
+            userProfile ?? (uid == null ? null : buildUser(uid: uid)),
+          ),
     ),
     organizerDetailViewModelProvider(organizerId).overrideWithValue(viewModel),
     organizersRepositoryProvider.overrideWith(
@@ -564,6 +567,38 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(repository.startedConversationOrganizerId, organizer.id);
+    expect(repository.startedConversationHostUid, 'host-2');
+    expect(find.textContaining('Chat '), findsOneWidget);
+  });
+
+  testWidgets('Message pressed before the profile is read waits for it', (
+    tester,
+  ) async {
+    final repository = FakeOrganizersRepository();
+    final profile = StreamController<UserProfile?>();
+    addTearDown(profile.close);
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: repository,
+        viewModel: AsyncData(_viewModel(organizer: organizer)),
+        profile: profile.stream,
+      ),
+    );
+    final message = find.text('Message');
+    await tester.scrollUntilVisible(message, 300);
+    await tester.tap(message);
+    await pumpFeatureUi(tester);
+    expect(repository.startedConversationHostUid, isNull);
+
+    profile.add(buildSocialReadyUser());
+    await pumpFeatureUi(tester);
     expect(repository.startedConversationHostUid, 'host-2');
     expect(find.textContaining('Chat '), findsOneWidget);
   });

@@ -335,6 +335,7 @@ void main() {
       required Object? Function() prepare,
       Object? Function()? refresh,
       Map<String, Object?>? another,
+      bool Function()? opens,
     }) async {
       final db = FakeFirebaseFirestore();
       await db
@@ -363,7 +364,7 @@ void main() {
                 mode = LaunchMode.platformDefault,
               }) async {
                 opened.add(uri);
-                return true;
+                return opens?.call() ?? true;
               }),
             ),
           ],
@@ -409,6 +410,59 @@ void main() {
       expect(harness.functions.payloads, hasLength(3));
       expect(find.byKey(_pendingKey), findsNothing);
       expect(find.byKey(_checkKey), findsNothing);
+    });
+
+    testWidgets('a payment page that does not open again says so', (
+      tester,
+    ) async {
+      var opens = true;
+      final harness = await pumpBody(
+        tester,
+        prepare: () => _checkout('open'),
+        opens: () => opens,
+      );
+      await tester.tap(find.byKey(_renewKey));
+      await pumpFeatureUi(tester);
+      opens = false;
+      final again = find.descendant(
+        of: find.byKey(_pendingKey),
+        matching: find.textContaining('again'),
+      );
+      await tester.tap(again.last);
+      await pumpFeatureUi(tester);
+      expect(harness.opened, hasLength(2));
+      const failed = 'The payment page didn’t open. Try again.';
+      expect(find.text(failed), findsOneWidget);
+
+      opens = true;
+      await tester.tap(again.last);
+      await pumpFeatureUi(tester);
+      expect(harness.opened, hasLength(3));
+      expect(find.text(failed), findsNothing);
+    });
+
+    testWidgets('renewing takes down that a pause did not work before', (
+      tester,
+    ) async {
+      await pumpBody(tester, prepare: () => _checkout('open'));
+      final pause = find.byKey(
+        const ValueKey('host-membership-pause-$testMembershipId'),
+      );
+      await tester.ensureVisible(pause);
+      await tester.tap(pause);
+      await pumpFeatureUi(tester);
+      await tester.tap(find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('Pause membership'),
+        ));
+      await pumpFeatureUi(tester);
+      const failed = 'We couldn’t update your membership';
+      expect(find.text(failed), findsOneWidget);
+
+      await tester.tap(find.byKey(_renewKey));
+      await pumpFeatureUi(tester);
+      expect(find.byKey(_pendingKey), findsOneWidget);
+      expect(find.text(failed), findsNothing);
     });
 
     testWidgets('a server refusal shows an error and opens nothing', (

@@ -18,7 +18,7 @@ MessagingPermissionsState _state({String? pendingKey, Object? error}) =>
     MessagingPermissionsState(
       uid: 'person',
       pendingKeys: {?pendingKey},
-      error: error,
+      moreError: error,
       page: MessagingPermissionPage(
         catchPermission: const MessagingPermission(
           organizerId: null,
@@ -113,8 +113,7 @@ void main() {
       MessagingPermissionsState(
         uid: 'person',
         page: _state().page,
-        error: StateError('synthetic'),
-        failedKey: 'organizer:rsvp:marketing',
+        failures: {'organizer:rsvp:marketing': StateError('synthetic')},
       ),
       (_) {},
       onWithdrawPurpose: (_, _) {},

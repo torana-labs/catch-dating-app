@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
@@ -14,14 +15,28 @@ bool needsFinishedProfile(UserProfile? profile, {required DateTime now}) =>
 
 /// Opens what is left of an unfinished [profile], and then [from] again. True
 /// when it did, and the press that asked for [reason] does nothing more.
-bool finishProfileFirst(
+///
+/// It waits until the profile is read: pressed before, a finished guest would
+/// be sent to the setup. One that can't be read does not hold the guest back;
+/// the server refuses what needs more.
+Future<bool> finishProfileFirst(
   BuildContext context, {
-  required UserProfile? profile,
+  required Future<UserProfile?> profile,
   required DateTime now,
   required ProfileCompletionReason reason,
   required String from,
-}) {
-  if (!needsFinishedProfile(profile, now: now)) return false;
+}) async {
+  final UserProfile? read;
+  try {
+    read = await profile.timeout(CachePolicies.defaultFirstLoad);
+  } on Object {
+    return false;
+  }
+  if (!needsFinishedProfile(read, now: now)) return false;
+  // Left meanwhile, or pressed twice and already open.
+  if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) {
+    return true;
+  }
   unawaited(
     context.push(profileCompletionLocation(from: from, reason: reason)),
   );

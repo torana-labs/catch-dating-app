@@ -49,10 +49,8 @@ final messagingPermissionsCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['messagingPermissionsScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _overrides(
-      () async => _state(
-        error: StateError('stop failed'),
-        failedKey: 'organizer:lantern',
-      ),
+      () async =>
+          _state(failures: {'organizer:lantern': StateError('stop failed')}),
     ),
     builder: (context) => const MessagingPermissionsScreen(),
   ),
@@ -76,13 +74,11 @@ class _CapturePermissions extends MessagingPermissionsController {
 
 MessagingPermissionsState _state({
   String? pendingKey,
-  Object? error,
-  String? failedKey,
+  Map<String, Object> failures = const {},
 }) => MessagingPermissionsState(
   uid: 'guest',
   pendingKeys: {?pendingKey},
-  error: error,
-  failedKey: failedKey,
+  failures: failures,
   page: MessagingPermissionPage(
     catchPermission: const MessagingPermission(
       organizerId: null,

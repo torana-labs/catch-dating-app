@@ -52,7 +52,7 @@ final class HostMembershipJoinControllerProvider
 }
 
 String _$hostMembershipJoinControllerHash() =>
-    r'aaa77df20b3bf13d50cfb1004da6cfa1633bde95';
+    r'fd536d422da3a12f096d0ebedd52760d3a2498d1';
 
 /// Starts a membership purchase: the server creates the subscription and the
 /// member authorizes the mandate on Razorpay's hosted page. Status arrives

@@ -160,6 +160,7 @@ class _HostMembershipJoinSheetState
         );
     final start = ref.watch(HostMembershipJoinController.startMutation);
     final refresh = ref.watch(HostMembershipJoinController.refreshMutation);
+    final reopen = ref.watch(HostMembershipJoinController.reopenMutation);
     final checkout = _checkout;
     final price = plan.priceFor(_interval) ?? 0;
     final failed = start.hasError
@@ -199,9 +200,14 @@ class _HostMembershipJoinSheetState
                       : l10n.membershipsJoinReopen(
                           provider: subscriptionProviderName,
                         ),
-                  onPressed: () => ref
-                      .read(hostMembershipJoinControllerProvider.notifier)
-                      .reopen(url),
+                  onPressed: () => HostMembershipJoinController.reopenMutation
+                      .run(
+                        ref,
+                        (tx) => tx
+                            .get(hostMembershipJoinControllerProvider.notifier)
+                            .reopen(url),
+                      )
+                      .ignore(),
                 ),
             ],
           )
@@ -264,7 +270,9 @@ class _HostMembershipJoinSheetState
       ],
       title: plan.name,
       subtitle: plan.description.isEmpty ? null : plan.description,
-      error: failed == null
+      error: reopen.hasError
+          ? l10n.membershipsReopenFailed
+          : failed == null
           ? null
           : mutationErrorMessage(
               failed,

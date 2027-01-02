@@ -16,30 +16,32 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
         opensReview: opensReview,
       );
 
-  bool _finishesProfileFirst(
+  Future<bool> _finishesProfileFirst(
     ProfileCompletionReason reason, {
     required UserProfile? profile,
     required DateTime now,
   }) => finishProfileFirst(
     context,
-    profile: profile,
+    // The page itself waits for the profile.
+    profile: Future.value(profile),
     now: now,
     reason: reason,
     from: _ownLocation(opensReview: reason == ProfileCompletionReason.review),
   );
 
-  void _writeReview({
+  Future<void> _writeReview({
     required Event event,
     required List<Review> reviews,
     required UserProfile? reviewer,
     required DateTime now,
-  }) {
-    if (_finishesProfileFirst(
+  }) async {
+    if (await _finishesProfileFirst(
           ProfileCompletionReason.review,
           profile: reviewer,
           now: now,
         ) ||
-        reviewer == null) {
+        reviewer == null ||
+        !mounted) {
       return;
     }
     unawaited(
@@ -112,7 +114,17 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     required String organizerId,
     required String hostUid,
     required String eventId,
+    required UserProfile? profile,
+    required DateTime now,
   }) async {
+    if (await _finishesProfileFirst(
+          ProfileCompletionReason.message,
+          profile: profile,
+          now: now,
+        ) ||
+        !context.mounted) {
+      return;
+    }
     setState(() => _messagedHost = true);
     final String matchId;
     try {

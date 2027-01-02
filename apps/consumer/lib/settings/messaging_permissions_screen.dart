@@ -76,22 +76,22 @@ class MessagingPermissionsPageBody extends StatelessWidget {
       sample: MessagingPermissionsState.sample,
       lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
-        final error = state.error;
-        final failure = error == null
-            ? null
-            : CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                title: state.failedKey == null
-                    ? null
-                    : l10n.messagingPermissionsStopFailed,
-                body: appErrorMessage(error, l10n: l10n),
-                actions: [
-                  CatchNoticeAction(
-                    label: l10n.messagingPermissionsRefresh,
-                    onPressed: onRefresh,
-                  ),
-                ],
-              );
+        final refresh = [
+          CatchNoticeAction(
+            label: l10n.messagingPermissionsRefresh,
+            onPressed: onRefresh,
+          ),
+        ];
+        // Each stop that failed says so over its own row.
+        final failures = {
+          for (final MapEntry(:key, :value) in state.failures.entries)
+            key: CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              title: l10n.messagingPermissionsStopFailed,
+              body: appErrorMessage(value, l10n: l10n),
+              actions: refresh,
+            ),
+        };
         return [
           CatchText(l10n.messagingPermissionsDescription),
           for (final permission in [
@@ -100,7 +100,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
           ])
             CatchSection(
               children: [
-                if (state.failedKey == permission.key) ?failure,
+                ?failures[permission.key],
                 CatchFactRow(
                   key: ValueKey(permission.key),
                   label: permission.organizerId == null
@@ -131,9 +131,10 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                 ),
                 for (final purpose in MessagingPermissionPurpose.values)
                   if (permission.purposes[purpose] case final decision?) ...[
-                    if (state.failedKey ==
-                        MessagingPermissionsState.keyFor(permission, purpose))
-                      ?failure,
+                    ?failures[MessagingPermissionsState.keyFor(
+                      permission,
+                      purpose,
+                    )],
                     CatchFactRow(
                       key: ValueKey('${permission.key}-${purpose.name}'),
                       label: switch (purpose) {
@@ -170,7 +171,12 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                   ],
               ],
             ),
-          if (state.failedKey == null) ?failure,
+          if (state.moreError case final error?)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(error, l10n: l10n),
+              actions: refresh,
+            ),
           if (state.page.nextCursor != null)
             CatchButton(
               label: l10n.messagingPermissionsMore,

@@ -135,8 +135,8 @@ void main() {
         container
             .read(messagingPermissionsControllerProvider)
             .requireValue
-            .error,
-        isNotNull,
+            .failures,
+        isNotEmpty,
       );
       final retry = controller.withdraw('one', _permission('one-grant'));
       expect(repository.withdrawals.last.$2, repository.withdrawals.first.$2);
@@ -152,7 +152,8 @@ void main() {
           .requireValue;
       expect(state.uid, 'two');
       expect(state.page.catchPermission.receiptId, 'two-grant');
-      expect(state.error, isNull);
+      expect(state.failures, isEmpty);
+      expect(state.moreError, isNull);
       expect(state.pendingKeys, isEmpty);
       await controller.withdraw('one', _permission('one-grant'));
       expect(repository.withdrawals, hasLength(2));
@@ -200,7 +201,8 @@ void main() {
         MessagingPermissionStatus.optedOut,
       );
       expect(state.page.nextCursor, isNull);
-      expect(state.error, isNull);
+      expect(state.failures, isEmpty);
+      expect(state.moreError, isNull);
     },
   );
 
@@ -389,7 +391,7 @@ void main() {
       state().page.organizers.single.effectiveStatus,
       MessagingPermissionStatus.optedOut,
     );
-    expect(state().failedKey, _permission('grant').key);
+    expect(state().failures.keys, [_permission('grant').key]);
     expect(state().pendingKeys, isEmpty);
   });
 
@@ -501,11 +503,11 @@ void main() {
     repository.withdrawals.first.$3.completeError(StateError('refused'));
     await first;
     await flushTestEventQueue();
-    expect(state().failedKey, _permission('grant').key);
-    repository.withdrawals.last.$3.complete(
-      _stopped(organizer, 'organizer-stop'),
-    );
+    expect(state().failures.keys, [_permission('grant').key]);
+    repository.withdrawals.last.$3.completeError(StateError('refused'));
     await second;
+    // Each at its own sender.
+    expect(state().failures.keys, [_permission('grant').key, organizer.key]);
     expect(state().pendingKeys, isEmpty);
   });
 }
