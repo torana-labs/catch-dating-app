@@ -103,7 +103,7 @@ void main() {
     test('shows the group chat with its closing date', () {
       final ready = _ready(chat: _chat(closesAt: DateTime(2026, 11, 18, 12)));
 
-      expect(ready.chat?.subtitle, contains('then read-only'));
+      expect(ready.chat?.subtitle, startsWith('Open until '));
     });
 
     test('hides the group chat the guest cannot open', () {

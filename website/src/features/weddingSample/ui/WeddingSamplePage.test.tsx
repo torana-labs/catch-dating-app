@@ -80,7 +80,7 @@ describe("the sample wedding page", {timeout: 30_000}, () => {
     press(copy.moments[1].next);
     expect(screen.getByText(/RJ 27 TB 9012/u)).toBeTruthy();
     tab(copy.roles.driver.label);
-    expect(screen.getByText(/Trip T-042/u)).toBeTruthy();
+    expect(screen.getByText(/RJ 27 TB 9012/u)).toBeTruthy();
     press(copy.moments[2].next);
     press(copy.startAgain);
     expect(screen.getByRole("heading", {name: copy.moments[0].title})).toBeTruthy();

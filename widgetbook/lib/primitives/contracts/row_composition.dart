@@ -232,7 +232,7 @@ Widget catchRowEndLayoutContractStates(BuildContext context) =>
                 maxScaleFactor: scale,
                 child: const CatchFactRow(
                   label: 'Practice the live screens',
-                  value: 'With pretend guests and your real plan',
+                  value: 'With made-up guests and your real plan',
                   action: CatchRowEndAction(
                     label: 'Practice now',
                     onPressed: widgetbookNoop,

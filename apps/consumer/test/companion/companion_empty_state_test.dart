@@ -93,4 +93,28 @@ void main() {
       expect(router.state.uri.toString(), place);
     });
   }
+
+  testWidgets('without a guide the door can still be checked in to', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: CompanionUnavailableState(
+          state: EventSuccessCompanionRouteState.message(
+            reason: EventSuccessCompanionRouteReason.checkIn,
+            title: 'Title',
+            message: 'Message',
+            event: event,
+          ),
+          onRetry: () {},
+          checkIn: (onPressed: () => pressed++, busy: false, error: null),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Check in'));
+    expect(pressed, 1);
+  });
 }

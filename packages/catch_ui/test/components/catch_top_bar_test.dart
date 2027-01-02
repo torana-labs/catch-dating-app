@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
@@ -625,6 +627,44 @@ void main() {
     await tester.tap(findByTooltip('Back'));
     await pumpUi(tester);
     expect(scopeBacks, 1);
+    expect(find.text('Record'), findsOneWidget);
+  });
+
+  testWidgets('a scope above the navigator answers for a page that is alone', (
+    tester,
+  ) async {
+    var lastBacks = 0;
+    const record = CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: 'Record',
+          back: CatchTopBarBack(),
+        ),
+        body: SizedBox(),
+      ),
+    );
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      CatchWorkspaceBackScope(
+        onBack: () => lastBacks += 1,
+        child: MaterialApp(navigatorKey: navigator, home: record),
+      ),
+    );
+    unawaited(
+      navigator.currentState!.push<void>(
+        MaterialPageRoute(builder: (_) => record),
+      ),
+    );
+    await pumpUi(tester);
+    await tester.tap(findByTooltip('Back'));
+    await pumpUi(tester);
+    expect(navigator.currentState!.canPop(), isFalse);
+    expect(lastBacks, 0);
+
+    await tester.tap(findByTooltip('Back'));
+    await pumpUi(tester);
+    expect(lastBacks, 1);
     expect(find.text('Record'), findsOneWidget);
   });
 

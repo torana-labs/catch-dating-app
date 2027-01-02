@@ -218,7 +218,7 @@
         "name": "density",
         "type": "enum",
         "required": false,
-        "tsType": "CatchIndexRowSize",
+        "tsType": "\"compact\" | \"regular\" | \"roomy\"",
         "values": [
           "compact",
           "regular",
@@ -282,7 +282,7 @@
         "name": "metaTone",
         "type": "enum",
         "required": false,
-        "tsType": "CatchIndexRowTone",
+        "tsType": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
         "values": [
           "neutral",
           "success",
