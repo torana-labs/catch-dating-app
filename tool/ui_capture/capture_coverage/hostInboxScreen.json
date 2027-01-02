@@ -12,6 +12,7 @@
     "host_inbox_uid_loading",
     "host_inbox_loading",
     "host_inbox_error",
+    "host_inbox_offline",
     "host_inbox_empty",
     "host_inbox_queries",
     "host_messaging_campaigns",

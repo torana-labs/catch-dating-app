@@ -51,10 +51,10 @@ test("organizer scopes cannot collide or cross organizers", () => {
     organizerPaymentPolicyId("Org"));
   assert.throws(() => organizerPaymentPolicyId("org/other"));
   assert.throws(() => selectPaymentRoute({app, organizer,
-    organizerId: "other", purpose: "formFee"}), /scope mismatch/);
+    organizerId: "other", purpose: "formFee"}), /Payment settings for this country couldn’t be read/u);
   assert.throws(() => selectPaymentRoute({app: {...app, organizerId: "org"},
     organizer: null, organizerId: "org", purpose: "formFee"}),
-  /Invalid payment/);
+  /Payment settings couldn’t be read/u);
 });
 
 test("unsupported Stripe does not fall back to Razorpay", async () => {
@@ -183,5 +183,5 @@ test("a market policy must name the organizer's country", () => {
     .policySource, "market");
   assert.throws(() => selectPaymentRoute({app, market: nepal, organizer: null,
     organizerCountry: "IN", organizerId: "org", purpose: "formFee"}),
-  /scope mismatch/);
+  /Payment settings for this country couldn’t be read/u);
 });

@@ -485,6 +485,23 @@ test("verified phone links an imported guest without reserving another seat",
       uid: "uid1"}), {key: h.key, revision: 1});
   });
 
+test("a seat already tied to the account gets its missing link back",
+  async () => {
+    const h = guestSeatStore();
+    await h.link();
+    const row = h.store.rows.get(`eventAttendees/${h.attendeeId}`)!;
+    row.linkedUid = null;
+    assert.deepEqual(await h.link(), {canonicalKey: h.key,
+      ledgerRevision: 4, replayed: true});
+    assert.equal(h.store.rows.get(`eventAttendees/${h.attendeeId}`)
+      ?.linkedUid, "uid1");
+    const proof = h.store.rows.get(`eventSeatVerifiedPhones/${
+      seatVerifiedPhoneProofId(eventId, "uid1")}`)!;
+    proof.phoneE164 = "+919999999998";
+    h.store.rows.get(`eventAttendees/${h.attendeeId}`)!.linkedUid = null;
+    await assert.rejects(h.link(), /stale evidence/u);
+  });
+
 test("verified UID enrolls invited guest without fabricating occupancy",
   async () => {
     const h = guestSeatStore();

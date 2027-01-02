@@ -138,7 +138,9 @@ function parseFormPayment(raw: unknown): Payment {
         payment.mode !== payment.routing.selection.mode ||
         (ownConnection ? payment.connectionId !== payment.routing.bindingId :
           payment.connectionId !== null)) {
-      throw new HttpsError("failed-precondition", "Payment binding changed.");
+      throw new HttpsError("failed-precondition",
+        "This payment doesn’t match the form any more. Contact the " +
+          "organizer.");
     }
   }
   return payment;

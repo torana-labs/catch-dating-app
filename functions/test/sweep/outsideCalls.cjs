@@ -6,6 +6,7 @@
 
 const {AsyncLocalStorage} = require("node:async_hooks");
 
+const SECRETS = "secretmanager.googleapis.com";
 const REFUSAL = "The sweep does not let calls leave this machine";
 const current = new AsyncLocalStorage();
 /**
@@ -18,13 +19,23 @@ function forgetProxy(env = process.env) {
   }
 }
 
-/** What a provider answers while a story says it does, by host. */
-const answers = new Map();
+/**
+ * Services that do answer, for as long as a story has them open. A web service
+ * gets what `fetch` got; Secret Manager gets the method's name and its request.
+ */
+const standIns = new Map();
 
-/** Has a provider answer until the returned function is called. */
+/** Has a service answer with what [answer] returns for each request. */
 function answerFor(host, answer) {
-  answers.set(host, answer);
-  return () => answers.delete(host);
+  standIns.set(host, host === SECRETS ? async (call, request) => await answer({call, request}) :
+    async (input, init) => Response.json(await answer({url: String(input.url ?? input), body: JSON.parse(init?.body ?? "null")})));
+}
+
+/** Asks an open stand-in. When its answer gets lost, it has still done what it was asked. */
+async function askStandIn(host, ...request) {
+  const answer = await standIns.get(host)(...request);
+  aboutToAnswer(host);
+  return answer;
 }
 
 class OutsideWorldError extends Error {
@@ -78,7 +89,7 @@ function noteOutside(host) {
 
 /** The host an error says was refused, for a client two calls share. */
 function refusedHost(error) {
-  return String(error?.message ?? "").match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
+  return `${error?.message ?? ""} ${error?.cause?.message ?? ""}`.match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
-module.exports = {OutsideWorldError, aboutToAnswer, answerFor, answers, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost};
+module.exports = {OutsideWorldError, SECRETS, aboutToAnswer, answerFor, askStandIn, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost, standIns};

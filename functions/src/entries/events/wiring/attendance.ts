@@ -30,6 +30,7 @@ import {validateMarkEventAttendanceCallablePayload} from
   "../../../platform/generated/validators/markEventAttendanceInput";
 import {validateSelfCheckInAttendanceCallablePayload} from
   "../../../platform/generated/validators/selfCheckInAttendanceInput";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 const markEventAttendanceDeps: MarkEventAttendanceDeps = {
   ...markEventAttendancePlatformDeps,
@@ -50,7 +51,7 @@ const eventAttendeeDeps: EventAttendeeDeps = {
     followHostAttendance(db, markEventAttendanceDeps, change)
       .catch((error: unknown) => {
         logger.error("A check-in's follow-up failed.",
-          {eventId: change.eventId, error});
+          {eventId: change.eventId, error: errorFacts(error)});
       }),
 };
 
