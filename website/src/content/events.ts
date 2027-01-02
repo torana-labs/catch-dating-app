@@ -220,7 +220,7 @@ export const eventPageCopy = {
     strict: "Full refund if you cancel at least 72 hours before the start.",
   },
   going: (count: number) => `${count} going`,
-  goingNote: "After the event, stay in touch with anyone who went.",
+  goingNote: "After the event, you can stay in touch with people you met.",
   booking: {
     label: "Booking",
     close: "Close",
