@@ -15,8 +15,7 @@ class EventAgeRangeField extends StatefulWidget {
     super.key,
     required this.minAgeController,
     required this.maxAgeController,
-    required this.minimumContract,
-    required this.maximumContract,
+    required this.field,
     this.onChangeEnd,
     this.enabled = true,
   });
@@ -26,8 +25,9 @@ class EventAgeRangeField extends StatefulWidget {
 
   final TextEditingController minAgeController;
   final TextEditingController maxAgeController;
-  final CatchContractFieldConstraints minimumContract;
-  final CatchContractFieldConstraints maximumContract;
+
+  /// What the form above calls the range; its limits hold the stored ages.
+  final Object field;
   final EventAgeRangeChanged? onChangeEnd;
   final bool enabled;
 
@@ -136,16 +136,6 @@ class _EventAgeRangeFieldState extends State<EventAgeRangeField> {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      widget.minimumContract.minimum == null ||
-          EventAgeRangeField.minimumAge >= widget.minimumContract.minimum!,
-      'The visible adult minimum cannot undercut the stored age contract.',
-    );
-    assert(
-      widget.maximumContract.maximum == null ||
-          EventAgeRangeField.maximumAge <= widget.maximumContract.maximum!,
-      'The visible age maximum cannot exceed the stored age contract.',
-    );
     final minLabel = _values.start.round().toString();
     final maxLabel = _values.end.round() == EventAgeRangeField.maximumAge
         ? '${EventAgeRangeField.maximumAge}+'
@@ -158,8 +148,8 @@ class _EventAgeRangeFieldState extends State<EventAgeRangeField> {
       ),
       child: CatchRangeInput(
         key: const ValueKey('event-age-range-slider'),
-        minimumContract: widget.minimumContract,
-        maximumContract: widget.maximumContract,
+        // No contract: the form above hands in the name.
+        field: widget.field,
         values: _values,
         min: EventAgeRangeField.minimumAge.toDouble(),
         max: EventAgeRangeField.maximumAge.toDouble(),

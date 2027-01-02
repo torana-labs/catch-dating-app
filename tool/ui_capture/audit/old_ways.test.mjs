@@ -29,12 +29,12 @@ test("comments, strings, classes and lookups are not calls", () => {
 });
 
 test("typed and named constructors count", () => {
-  assert.equal(count("final a = CatchStepperField(contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchSheet.contained(child: d);", "sheets"), 1);
 });
 
 test("a way with an option counts only the calls that pass it", () => {
-  assert.equal(count("final a = CatchTextField(label: a);", "contract"), 0);
-  assert.equal(count("final a = CatchTextField(label: a, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchStack(children: a);", "gap"), 0);
+  assert.equal(count("final a = CatchStack(children: a, gap: d);", "gap"), 1);
 });
 
 test("a failure said in a message that leaves counts, a success does not", () => {
@@ -123,7 +123,7 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
   for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.drops) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.drops || way.text) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 

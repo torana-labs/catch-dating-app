@@ -16,10 +16,12 @@ import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -252,10 +254,19 @@ enum _PaymentField { payee, link, instructions, way, currency }
 
 /// As long as the save takes them; the address and the link have their own
 /// checks.
-const _limits = <Object, CatchFieldLimits>{
-  _PaymentField.payee: CatchFieldLimits(maxLength: 256),
-  _PaymentField.link: CatchFieldLimits(maxLength: 2048),
-  _PaymentField.instructions: CatchFieldLimits(maxLength: 1000),
+final _limits = <Object, CatchFieldLimits>{
+  _PaymentField.payee: CatchContractConstraints
+      .updateOrganizerEventSetupDefaultsCallablePayloadChangesCollectionMethodsValueLocalTransferPayee
+      .limits
+      .whenGiven,
+  _PaymentField.link: CatchContractConstraints
+      .updateOrganizerEventSetupDefaultsCallablePayloadChangesCollectionMethodsValuePaymentLinkUrl
+      .limits
+      .whenGiven,
+  _PaymentField.instructions: CatchContractConstraints
+      .updateOrganizerEventSetupDefaultsCallablePayloadChangesPaymentInstructionsValue
+      .limits
+      .whenGiven,
 };
 
 /// How guests usually pay, then where their money goes besides a connected

@@ -23,6 +23,9 @@ final hostFormAutomationLimits = <Object, CatchFieldLimits>{
       .needed,
 };
 
+const _secretLimits = CatchContractConstraints
+    .createOrganizerFormAutomationCallablePayloadActionsItemsWebhookSecret;
+
 /// One step of a rule being edited: its kind and the setting that kind
 /// needs (a tag, an event, a webhook, or a draft message to hand off to).
 class HostFormAutomationActionDraft {
@@ -83,7 +86,8 @@ class HostFormAutomationActionDraft {
 
   bool get secretFits => secret.isEmpty
       ? keepSecret && url.trim() == originalUrl
-      : secret.length >= 32 && secret.length <= 256;
+      : secret.length >= _secretLimits.minLength! &&
+            secret.length <= _secretLimits.maxLength!;
 
   /// The step has every setting its kind needs.
   bool get complete => switch (kind) {
@@ -236,8 +240,8 @@ class HostFormAutomationActionSection extends StatelessWidget {
             ),
             CatchTextField(
               key: ValueKey('automation-secret-${action.id}'),
-              // No contract: blank keeps the saved one while the URL is
-              // unchanged; the draft checks the length of a new one.
+              // No contract: named, the box would cut a pasted secret to fit and
+              // save another one, so secretFits says when it is too long.
               label: l10n.hostAutomationWebhookSecret,
               help: l10n.hostAutomationSecretHelp,
               error: showErrors && !action.secretFits

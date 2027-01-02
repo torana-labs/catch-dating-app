@@ -442,7 +442,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
           for (final bound in range ? const [true, false] : const [null])
             if (number)
               CatchNumberField(
-                // No contract: the server checks it against its question.
+                // No contract: the schema leaves the filter open; Apply checks it.
                 key: ValueKey<String>('response-value-$key-$bound'),
                 label: boundLabel(bound),
                 value: boundValue(bound) as num?,
@@ -468,7 +468,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
                 },
                 child: CatchTextField(
                   field: _QueryField.text,
-                  // No contract: the server checks it against its question.
+                  // No contract: the schema leaves the filter open.
                   key: ValueKey<String>('response-value-$key-$bound'),
                   label: boundLabel(bound),
                   value: '${boundValue(bound) ?? ''}',

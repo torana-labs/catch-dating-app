@@ -22,7 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Consumer "My memberships": every paid membership, its savings, the
+/// Consumer "Your memberships": every paid membership, its savings, the
 /// self-serve pause, resume and cancel actions, and paying a prepaid
 /// membership's next period.
 class MyMembershipsScreen extends ConsumerWidget {

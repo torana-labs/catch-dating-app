@@ -168,16 +168,12 @@ final class HostResponseCondition extends HostResponsePredicate {
       case HostResponseOperator.numberGte:
       case HostResponseOperator.numberLt:
       case HostResponseOperator.numberLte:
-        if (value is! num ||
-            !(value as num).isFinite ||
-            (value as num).abs() > 1000000000) {
+        if (!_validNumber(value)) {
           throw ArgumentError('Enter a finite response number.');
         }
       case HostResponseOperator.numberBetween:
-        if (minimum is! num ||
-            maximum is! num ||
-            !(minimum as num).isFinite ||
-            !(maximum as num).isFinite ||
+        if (!_validNumber(minimum) ||
+            !_validNumber(maximum) ||
             (minimum as num) > (maximum as num)) {
           throw ArgumentError('Enter an ordered numeric range.');
         }
@@ -553,6 +549,10 @@ String _queryString(Map<String, Object?> map, String key) {
   }
   return value;
 }
+
+/// A number the server compares answers with.
+bool _validNumber(Object? value) =>
+    value is num && value.isFinite && value.abs() <= 1000000000;
 
 bool _validIsoDay(Object? value) {
   if (value is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {

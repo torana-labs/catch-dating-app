@@ -18,6 +18,7 @@ enum CreateField {
   inviteCode,
   maxMen,
   maxWomen,
+  ages,
   demandStep,
   demandMax,
   stepTitle,
@@ -75,6 +76,12 @@ final createFieldLimits = <CreateField, CatchFieldLimits>{
   CreateField.maxWomen: CatchContractConstraints
       .updateEventCallablePayloadFieldsConstraintsMaxWomen
       .limits,
+  CreateField.ages: CatchContractConstraints
+      .updateEventCallablePayloadFieldsConstraintsMinAge
+      .upTo(
+        CatchContractConstraints
+            .updateEventCallablePayloadFieldsConstraintsMaxAge,
+      ),
   CreateField.demandStep: CatchContractConstraints
       .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsStepAdjustmentInPaise
       .limits,

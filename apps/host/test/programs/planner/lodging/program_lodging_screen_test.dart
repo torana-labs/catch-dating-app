@@ -461,6 +461,51 @@ void main() {
     );
   });
 
+  for (final (sheet, label, save) in [
+    ('101', 'What the room has', 'Save this room'),
+    ('Add a guest', 'What the room needs', 'Save these dates'),
+  ]) {
+    testWidgets('$label: a 31st word and one of 81 letters are not saved', (
+      tester,
+    ) async {
+      await _pump(tester, FakeLodgingRepository());
+      await _tapButton(tester, 'Change dates, sharing and rooms');
+      await _tapButton(tester, sheet);
+      if (sheet == 'Add a guest') {
+        await _chooseGuest(tester, 'Local guest');
+        await _pickDay(tester, 'Arrival date', '1');
+        await _pickDay(tester, 'Checkout date', '3');
+      }
+      final features = find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is CatchFieldInput && w.label == label,
+        ),
+        matching: find.byType(EditableText),
+      );
+      await tester.ensureVisible(features);
+
+      for (final (text, error) in [
+        ([for (var i = 1; i <= 30; i++) 'need $i'].join(', '), null),
+        (
+          [for (var i = 1; i <= 31; i++) 'need $i'].join(', '),
+          'You can list up to 30.',
+        ),
+        ('step-free, ${'a' * 80}', null),
+        ('step-free, ${'a' * 81}', 'Keep each one to 80 characters.'),
+      ]) {
+        await tester.enterText(features, text);
+        await pumpFeatureUi(tester);
+        expect(
+          _button(tester, save).onPressed,
+          error == null ? isNotNull : isNull,
+        );
+        if (error != null) {
+          expect(find.textContaining(error, findRichText: true), findsWidgets);
+        }
+      }
+    });
+  }
+
   testWidgets('a room keeps what its sheet does not ask about', (tester) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);

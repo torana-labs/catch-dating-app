@@ -64,7 +64,7 @@ class _EventContestScoreSectionState extends State<EventContestScoreSection> {
         children: [
           for (final (index, side) in contest.sides.indexed)
             CatchNumberField(
-              // No contract: one of the two scores; the callable checks the pair.
+              // No contract: fewer digits than the server takes; no game counts more.
               key: ValueKey<String>('event-contest-score-$index'),
               field: _ScoreField.points,
               label: contestSide(context.l10n, board, side),

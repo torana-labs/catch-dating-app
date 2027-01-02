@@ -186,7 +186,6 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             ),
           CatchTextField.paragraph(
             key: const ValueKey('offer-payment-message'),
-            // No contract: an empty message clears the saved one.
             field: _OfferField.message,
             label: l10n.hostOfferPaymentMessage,
             help: l10n.hostOfferPaymentMessageHint,
@@ -214,7 +213,10 @@ final _offerLimits = {
       .configureEventOfferPreferencesCallablePayloadIntentsPaymentInstructionsValue
       .limits
       .needed,
-  _OfferField.message: const CatchFieldLimits(maxLength: 1000),
+  _OfferField.message: CatchContractConstraints
+      .configureEventOfferPreferencesCallablePayloadIntentsOfferMessageTemplateValue
+      .limits
+      .whenGiven,
 };
 
 /// How an offer in the chosen mode is confirmed, said plainly before the

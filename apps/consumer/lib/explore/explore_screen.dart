@@ -133,7 +133,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
     final filterButton = ExploreFilterRailState.from(
-      visibleFilters.copyWith(timeFilter: defaultExploreTimeFilter),
+      visibleFilters,
       l10n: l10n,
     );
     void selectCity(CityData selected) =>
@@ -160,8 +160,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       onOpenLocationSettings: _openLocationSettings,
       onFormatSelected: (format) =>
           ref.read(exploreFiltersProvider.notifier).setFormat(format),
-      onTimeSelected: (filter) =>
-          ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
       onOpenEntry: _openEntry,
       onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
       onOpenPerson: _openCrossPathsProfile,
@@ -169,6 +167,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       onOpenRecommendation: _openRecommendation,
       filterActions: ExploreFilterActions(
         showJoinedOnly: showAccountControls,
+        onTimeSelected: filtersNotifier.setTimeFilter,
         onDistanceFilterSelected: filtersNotifier.setDistanceFilter,
         onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
         onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
@@ -473,6 +472,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   viewModel: liveFeedState.value,
                   feedLoading: liveFeedState.isLoading,
                 ),
+                onTimeSelected: notifier.setTimeFilter,
                 // Without a place the distance stays as it was, and the sheet
                 // says why.
                 onDistanceFilterSelected: (filter) async {

@@ -1,6 +1,5 @@
-/// Presentation-neutral field constraints supplied by an app.
-///
-/// The app owns schema projection and the concrete field paths and values.
+/// What a schema says about one field. `CatchContractConstraints` holds the
+/// generated ones; `contract_limits.dart` turns one into a field's limits.
 class CatchContractFieldConstraints {
   const CatchContractFieldConstraints({
     required this.path,

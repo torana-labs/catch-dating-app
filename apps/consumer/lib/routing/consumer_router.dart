@@ -186,7 +186,7 @@ GoRouter consumerGoRouter(Ref ref) {
         name: Routes.myMembershipsLinkScreen.name,
         // The app-wide redirect runs first, so a signed-out cold open keeps
         // this link through sign-in. `m` names the membership the reminder
-        // is about; My memberships lists them all, and can scroll to that
+        // is about; Your memberships lists them all, and can scroll to that
         // one later.
         redirect: (context, state) => Routes.myMembershipsScreen.path,
       ),

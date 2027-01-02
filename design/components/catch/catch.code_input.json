@@ -117,14 +117,6 @@
         ]
       },
       {
-        "name": "contract",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchContractFieldConstraints?",
-        "tsType": "CatchContractFieldConstraints",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
         "name": "inputKey",
         "type": "object",
         "required": false,

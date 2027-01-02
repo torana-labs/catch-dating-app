@@ -272,7 +272,7 @@ void main() {
     });
   });
 
-  group('My memberships', () {
+  group('Your memberships', () {
     testWidgets('a Khalti renewal names Khalti and no mandate', (tester) async {
       await _pumpList(tester, _prepaid(), renewal: _renewal('open'));
       expect(find.text('Finish paying on Khalti'), findsOneWidget);

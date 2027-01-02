@@ -186,7 +186,7 @@ void main() {
       );
     });
 
-    test('My memberships sums each membership total', () {
+    test('Your memberships sums each membership total', () {
       final state = MyMembershipsState.from(
         memberships: [
           testMembership(status: 'expired', id: 'hm_old', savedInPaise: 1000),

@@ -95,14 +95,6 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                 l10n.eventsEventJoinedCelebrationScreenTitleYouReIn,
                 variant: CatchTextVariant.pageTitle,
               ),
-              if (paid != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchBadge(
-                    label: l10n.eventTicketPaid(amount: paid),
-                    tone: CatchBadgeTone.success,
-                  ),
-                ),
             ],
           ),
           CatchTicket(

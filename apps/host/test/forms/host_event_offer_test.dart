@@ -170,6 +170,14 @@ void main() {
     },
   );
 
+  test('a payment reference or note of two letters is not enough', () {
+    for (final fits in [hostOfferReferenceFits, hostOfferNoteFits]) {
+      expect(fits(' AB '), isFalse);
+      expect(fits('ABC'), isTrue);
+      expect(fits('A' * 241), isFalse);
+    }
+  });
+
   test(
     'reference and Host bank attestation cannot imply provider capture',
     () async {

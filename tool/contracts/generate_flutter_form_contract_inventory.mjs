@@ -13,20 +13,18 @@ const FIELD_BINDINGS = "contracts/forms/field_constraint_bindings.json";
 const FIELD_CONSTRAINTS_OUTPUT =
   "packages/platform/lib/schema_contracts/generated/field_constraints.g.dart";
 /**
- * What a person can type or pick wrong. A switch, a choice row, a card, a chip
- * and a search hold no wrong value, so they name no contract.
+ * What a person can type or pick wrong. Each finds its limits in the form above
+ * it, by the name it gives. A switch, a choice row, a card, a chip and a search
+ * hold no wrong value, so they name nothing.
  */
-const EDITABLE_SYMBOLS = new Set([
-  "rangeSlider",
-  "textField",
-  "numberField",
-  "moneyField",
-  "stepperField",
-  "phoneField",
-]);
-
-/** Fields that find their limits in the form above them, by the name they give. */
-const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField", "phoneField"]);
+const FORM_FIELDS = [
+  [/CatchRangeInput\s*\(/g, "rangeSlider"],
+  [/\bPhoneNumberField\s*\(/g, "phoneField"],
+  [/CatchTextField(?:\.paragraph)?\s*\(/g, "textField"],
+  [/CatchNumberField\s*\(/g, "numberField"],
+  [/CatchMoneyField\s*\(/g, "moneyField"],
+  [/CatchStepperField\s*\(/g, "stepperField"],
+];
 
 export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
   const callsites = [];
@@ -83,7 +81,7 @@ export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
  */
 export function scanFormLimits(source) {
   return [...source.matchAll(
-    /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\s*:\s*CatchContractConstraints\s*\.\s*\w+\s*\.\s*limits\b/g,
+    /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\s*:\s*CatchContractConstraints\s*\.\s*\w+\s*\.\s*(?:limits\b|upTo\()/g,
   )].map((match) => match[1]);
 }
 
@@ -94,91 +92,36 @@ function commentExemption(argumentsSource) {
 
 export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const results = [];
-  const patterns = [
-    {
-      expression: /CatchRangeInput\s*\(/g,
-      symbol: () => "rangeSlider",
-    },
-    {
-      expression: /\bPhoneNumberField\s*\(/g,
-      symbol: () => "phoneField",
-    },
-    {
-      expression: /CatchTextField(?:\.paragraph)?\s*\(/g,
-      symbol: () => "textField",
-    },
-    {
-      expression: /CatchNumberField\s*\(/g,
-      symbol: () => "numberField",
-    },
-    {
-      expression: /CatchMoneyField\s*\(/g,
-      symbol: () => "moneyField",
-    },
-    {
-      expression: /CatchStepperField\s*\(/g,
-      symbol: () => "stepperField",
-    },
-  ];
-  for (const pattern of patterns) {
+  for (const [expression, symbol] of FORM_FIELDS) {
+    expression.lastIndex = 0;
     let match;
-    while ((match = pattern.expression.exec(source)) != null) {
-      const symbol = pattern.symbol(match);
-      if (!EDITABLE_SYMBOLS.has(symbol)) continue;
-      const openIndex = pattern.expression.lastIndex - 1;
+    while ((match = expression.exec(source)) != null) {
+      const openIndex = expression.lastIndex - 1;
       const closeIndex = matchingDelimiter(source, openIndex, "(", ")");
       if (closeIndex == null) {
         throw new Error(`${file}:${lineAt(source, match.index)}: unclosed call`);
       }
       const argumentsSource = source.slice(openIndex + 1, closeIndex);
       if (source[skipTrivia(source, openIndex + 1)] === "{") {
-        pattern.expression.lastIndex = closeIndex + 1;
+        expression.lastIndex = closeIndex + 1;
         continue;
       }
-      const contract = namedArgumentExpression(argumentsSource, "contract");
-      // Shared widgets name computations with Builder; domain descriptors
-      // retain their value-serializer property. Keep the inventory key stable.
-      const contractValue = namedArgumentExpression(
-        argumentsSource,
-        "contractValueBuilder",
-      ) ?? namedArgumentExpression(argumentsSource, "contractValue");
-      const minimumContract = namedArgumentExpression(
-        argumentsSource,
-        "minimumContract",
-      );
-      const maximumContract = namedArgumentExpression(
-        argumentsSource,
-        "maximumContract",
-      );
-      const contractExemption = FORM_FIELD_SYMBOLS.has(symbol)
-        ? commentExemption(argumentsSource)
-        : null;
-      const field = FORM_FIELD_SYMBOLS.has(symbol)
-        ? namedArgumentExpression(argumentsSource, "field")
-        : null;
+      const field = namedArgumentExpression(argumentsSource, "field");
       results.push({
         file,
         line: lineAt(source, match.index),
         symbol,
-        contract,
-        contractValue,
-        minimumContract,
-        maximumContract,
-        contractExemption,
+        contractExemption: commentExemption(argumentsSource),
         ...(field == null ? {} : {field}),
       });
-      pattern.expression.lastIndex = closeIndex + 1;
+      expression.lastIndex = closeIndex + 1;
     }
   }
   return results.sort((left, right) => left.line - right.line);
 }
 
 function isBound(entry) {
-  if (entry.symbol === "rangeSlider") {
-    return entry.minimumContract != null && entry.maximumContract != null;
-  }
-  if (entry.field != null) return entry.limited === true;
-  return entry.contract != null;
+  return entry.limited === true;
 }
 
 function namedArgumentExpression(source, name) {
@@ -438,11 +381,7 @@ function run() {
         `${entry.file}:${entry.line}: ${entry.symbol} is missing ` +
           (entry.field != null
             ? `limits: no form gives ${entry.field} any from a contract`
-            : FORM_FIELD_SYMBOLS.has(entry.symbol)
-            ? "field:, the name its form gives it limits by, or a \"// No contract: <reason>\" comment"
-            : entry.symbol === "rangeSlider"
-            ? "generated minimum/maximum contract bindings"
-            : "a generated contract binding"),
+            : "field:, the name its form gives it limits by, or a \"// No contract: <reason>\" comment"),
       );
     }
     process.exitCode = 1;

@@ -189,13 +189,13 @@ void main() {
 
       // The one top bar, with no ground of its own, so the map is the screen.
       expect(find.byType(CatchTopBar), findsOneWidget);
-      expect(find.text('This week in Mumbai'), findsOneWidget);
+      expect(find.text('Next 7 days in Mumbai'), findsOneWidget);
       expect(
         tester
             .widget<AnimatedOpacity>(
               find
                   .ancestor(
-                    of: find.text('This week in Mumbai'),
+                    of: find.text('Next 7 days in Mumbai'),
                     matching: find.byType(AnimatedOpacity),
                   )
                   .first,
@@ -204,7 +204,7 @@ void main() {
         1,
       );
       expect(
-        tester.getSemantics(find.text('This week in Mumbai')),
+        tester.getSemantics(find.text('Next 7 days in Mumbai')),
         isSemantics(isHeader: true),
       );
       expect(_tooltip('Back to Explore'), findsOneWidget);
@@ -357,7 +357,7 @@ void main() {
       Finder onCard(String text) =>
           find.descendant(of: card, matching: find.text(text));
 
-      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+      expect(onCard('Nothing on in Mumbai in the next 7 days'), findsOneWidget);
       expect(onCard('New events show up here.'), findsOneWidget);
       expect(
         find.descendant(of: card, matching: find.byType(CatchButton)),
@@ -372,7 +372,7 @@ void main() {
       expect(onCard('Nothing matches your filters'), findsOneWidget);
       await tester.tap(onCard('Clear filters'));
       await pumpFeatureUi(tester);
-      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+      expect(onCard('Nothing on in Mumbai in the next 7 days'), findsOneWidget);
 
       filters.setDistanceFilter(ExploreDistanceFilter.oneKm);
       await pumpFeatureUi(tester);
@@ -380,7 +380,7 @@ void main() {
       expect(onCard('Look within 3 km'), findsOneWidget);
       await tester.tap(onCard('Show all'));
       await pumpFeatureUi(tester);
-      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+      expect(onCard('Nothing on in Mumbai in the next 7 days'), findsOneWidget);
     });
 
     testWidgets('a pin opens the sheet before the event page', (tester) async {

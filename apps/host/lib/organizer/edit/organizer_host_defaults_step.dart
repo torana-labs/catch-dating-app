@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 typedef EventPolicyDefaultsUpdate =
     EventPolicyDefaults Function(EventPolicyDefaults current);
 
-enum _PolicyField { maxMen, maxWomen }
+enum _PolicyField { maxMen, maxWomen, ages, demandStep, demandMax }
 
 final _limits = <Object, CatchFieldLimits>{
   _PolicyField.maxMen: CatchContractConstraints
@@ -20,6 +20,18 @@ final _limits = <Object, CatchFieldLimits>{
       .limits,
   _PolicyField.maxWomen: CatchContractConstraints
       .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen
+      .limits,
+  _PolicyField.ages: CatchContractConstraints
+      .createOrganizerCallablePayloadHostDefaultsEventPolicyMinAge
+      .upTo(
+        CatchContractConstraints
+            .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxAge,
+      ),
+  _PolicyField.demandStep: CatchContractConstraints
+      .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingStepInPaise
+      .limits,
+  _PolicyField.demandMax: CatchContractConstraints
+      .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingMaxInPaise
       .limits,
 };
 
@@ -233,6 +245,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 children: [
                   HostDemandAmountField(
                     key: const ValueKey<String>('policy-demand-step'),
+                    field: _PolicyField.demandStep,
                     label: l10n.hostCreateDemandStep,
                     amount: defaults.dynamicPricingStepInPaise,
                     currency: widget.currencyCode,
@@ -243,6 +256,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   ),
                   HostDemandAmountField(
                     key: const ValueKey<String>('policy-demand-max'),
+                    field: _PolicyField.demandMax,
                     label: l10n.hostCreateDemandMax,
                     amount: defaults.dynamicPricingMaxInPaise,
                     currency: widget.currencyCode,
@@ -259,10 +273,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
               EventAgeRangeField(
                 minAgeController: _minAgeController,
                 maxAgeController: _maxAgeController,
-                minimumContract: CatchContractConstraints
-                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMinAge,
-                maximumContract: CatchContractConstraints
-                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxAge,
+                field: _PolicyField.ages,
                 onChangeEnd: (minAge, maxAge) => _emit(
                   (current) => current.copyWith(minAge: minAge, maxAge: maxAge),
                 ),

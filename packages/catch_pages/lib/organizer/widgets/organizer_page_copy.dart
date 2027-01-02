@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/sentence_start.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -78,7 +79,7 @@ List<OrganizerPageFact> organizerPageFacts(
     if (page.formats.isNotEmpty)
       OrganizerPageFact(
         label: l10n.organizerPageFormats,
-        value: page.formats.join(', '),
+        value: page.formats.join(', ').sentenceStart,
       ),
     ...[
       ...page.facts,

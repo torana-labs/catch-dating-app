@@ -86,6 +86,20 @@ void main() {
     });
   }
 
+  testWidgets(
+    'a key with a space inside cannot be sent; spaces around it can',
+    (tester) async {
+      await _pump(tester, state: const HostKeyConnectionState(connections: []));
+      await tester.enterText(_inputFinder, 'live secret key example');
+      await pumpFeatureUi(tester);
+      expect(_button(tester, 'Connect Khalti').onPressed, isNull);
+
+      await tester.enterText(_inputFinder, ' live_secret_key_example ');
+      await pumpFeatureUi(tester);
+      expect(_button(tester, 'Connect Khalti').onPressed, isNotNull);
+    },
+  );
+
   testWidgets('a ready account shows its mode, checks again and confirms '
       'disconnect', (tester) async {
     final calls = await _pump(

@@ -109,6 +109,19 @@ void main() {
     expect(() => unknownChoice.validate([city, age]), throwsArgumentError);
   });
 
+  test('each end of a number range is bounded like a single number', () {
+    HostResponseCondition between(num minimum, num maximum) =>
+        HostResponseCondition(
+          questionId: 'age',
+          operator: HostResponseOperator.numberBetween,
+          minimum: minimum,
+          maximum: maximum,
+        );
+    between(-1000000000, 1000000000).validate(age);
+    expect(() => between(0, 2000000000).validate(age), throwsArgumentError);
+    expect(() => between(-2000000000, 0).validate(age), throwsArgumentError);
+  });
+
   test('twenty condition and three-level bounds mirror server limits', () {
     const condition = HostResponseCondition(
       questionId: 'city',

@@ -7,8 +7,10 @@ import 'package:catch_host_app/events/roster/host_roster_mapping_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/field_currency.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +21,15 @@ typedef GuestListRepreview =
       Map<HostRosterField, int?> mapping,
       GuestListFallbackRevenue? fallbackRevenue,
     );
+
+enum _ColumnsField { revenue }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ColumnsField.revenue: CatchContractConstraints
+      .importGuestListCallablePayloadInputFallbackRevenueAmountMinor
+      .limits
+      .whenGiven,
+};
 
 /// Shows the columns guests.import-list read, lets the host change them and
 /// add a fallback ticket price, and returns the preview to review: its rows
@@ -81,10 +92,15 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
     final amount => (amountMinor: amount, currency: _revenueCurrency),
   };
 
+  /// Whether the server takes the estimate; its field says what is wrong.
+  bool get _revenueFits =>
+      (_revenueMinor ?? 0) <= _limits[_ColumnsField.revenue]!.max!;
+
   /// Asks the server again once the host stops changing choices.
   void _choicesChanged() {
     setState(() {});
     _debounce?.cancel();
+    if (!_revenueFits) return;
     _debounce = Timer(CatchMotion.searchDebounce, _repreview);
   }
 
@@ -134,106 +150,114 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         preview.canReview &&
         !_checking &&
         _error == null &&
+        _revenueFits &&
         _debounce?.isActive != true;
     final hints = [
       for (final shape in preview.columnShapes) _shapeHint(context, shape),
     ];
-    return CatchSheet.sections(
-      [
-        if (_checking)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.neutral,
-            body: context.l10n.hostsGuestListChecking,
-          )
-        else
-          CatchNotice.inline(
-            title: preview.lines.isEmpty ? null : preview.headline,
-            body: preview.lines.isEmpty
-                ? preview.headline
-                : preview.lines.join('\n'),
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSheet.sections(
+        [
+          if (_checking)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.neutral,
+              body: context.l10n.hostsGuestListChecking,
+            )
+          else
+            CatchNotice.inline(
+              title: preview.lines.isEmpty ? null : preview.headline,
+              body: preview.lines.isEmpty
+                  ? preview.headline
+                  : preview.lines.join('\n'),
+            ),
+          CatchSection(
+            children: [
+              for (final field in HostRosterField.values)
+                HostRosterMappingField(
+                  field: field,
+                  headers: preview.headers,
+                  columnHints: hints,
+                  value: _mapping[field],
+                  onChanged: (value) {
+                    _mapping[field] = value;
+                    _choicesChanged();
+                  },
+                ),
+            ],
           ),
-        CatchSection(
-          children: [
-            for (final field in HostRosterField.values)
-              HostRosterMappingField(
-                field: field,
-                headers: preview.headers,
-                columnHints: hints,
-                value: _mapping[field],
-                onChanged: (value) {
-                  _mapping[field] = value;
+          CatchStack(
+            children: [
+              CatchMoneyField(
+                key: const ValueKey('host-guest-list-revenue-fallback'),
+                field: _ColumnsField.revenue,
+                label: context.l10n.hostsOperationalRosterRevenueFallbackAmount,
+                currency: fieldCurrency(_revenueCurrency),
+                amount: _revenueMinor,
+                optional: true,
+                help: widget.suggestedRevenueAmountMinor == null
+                    ? context.l10n.hostsOperationalRosterRevenueFallbackHelp
+                    : context.l10n
+                          .hostsOperationalRosterRevenueFallbackEventPrice(
+                            amount: EventFormatters.priceInPaise(
+                              widget.suggestedRevenueAmountMinor!,
+                              currencyCode: widget.defaultRevenueCurrency,
+                            ),
+                          ),
+                onChanged: (amount) {
+                  _revenueMinor = amount;
                   _choicesChanged();
                 },
               ),
-          ],
-        ),
-        CatchStack(
-          children: [
-            CatchMoneyField(
-              // No contract: the import takes the estimate with its rows.
-              key: const ValueKey('host-guest-list-revenue-fallback'),
-              label: context.l10n.hostsOperationalRosterRevenueFallbackAmount,
-              currency: fieldCurrency(_revenueCurrency),
-              amount: _revenueMinor,
-              optional: true,
-              help: widget.suggestedRevenueAmountMinor == null
-                  ? context.l10n.hostsOperationalRosterRevenueFallbackHelp
-                  : context.l10n
-                        .hostsOperationalRosterRevenueFallbackEventPrice(
-                          amount: EventFormatters.priceInPaise(
-                            widget.suggestedRevenueAmountMinor!,
-                            currencyCode: widget.defaultRevenueCurrency,
-                          ),
-                        ),
-              onChanged: (amount) {
-                _revenueMinor = amount;
-                _choicesChanged();
-              },
-            ),
-            CurrencyField(
-              key: const ValueKey('host-guest-list-revenue-currency'),
-              label: context.l10n.hostsOperationalRosterFieldCurrency,
-              value: _revenueCurrency,
-              onChanged: (currency) {
-                _revenueCurrency = currency;
-                _choicesChanged();
-              },
-            ),
-          ],
-        ),
-        if (ready + needsReview + left > 0)
-          CatchSection(
-            children: [
-              CatchFactRow(
-                label: [
-                  context.l10n.hostsOperationalRosterPreviewCount(count: ready),
-                  if (needsReview > 0)
-                    context.l10n.hostsOperationalRosterNeedsReviewCount(
-                      count: needsReview,
-                    ),
-                  if (left > 0)
-                    context.l10n.hostsOperationalRosterExcludedCount(
-                      count: left,
-                    ),
-                ].join(' · '),
-                value: preview.sampleNames.isEmpty
-                    ? null
-                    : preview.sampleNames.join('\n'),
+              CurrencyField(
+                key: const ValueKey('host-guest-list-revenue-currency'),
+                label: context.l10n.hostsOperationalRosterFieldCurrency,
+                value: _revenueCurrency,
+                onChanged: (currency) {
+                  _revenueCurrency = currency;
+                  _choicesChanged();
+                },
               ),
             ],
           ),
-      ],
-      title: context.l10n.hostsOperationalRosterImportTitle,
-      subtitle: context.l10n.hostsOperationalRosterImportSubtitle,
-      primary: CatchDockAction(
-        label: context.l10n.hostsGuestListReviewAction,
-        onPressed: canReview ? () => Navigator.of(context).pop(preview) : null,
+          if (ready + needsReview + left > 0)
+            CatchSection(
+              children: [
+                CatchFactRow(
+                  label: [
+                    context.l10n.hostsOperationalRosterPreviewCount(
+                      count: ready,
+                    ),
+                    if (needsReview > 0)
+                      context.l10n.hostsOperationalRosterNeedsReviewCount(
+                        count: needsReview,
+                      ),
+                    if (left > 0)
+                      context.l10n.hostsOperationalRosterExcludedCount(
+                        count: left,
+                      ),
+                  ].join(' · '),
+                  value: preview.sampleNames.isEmpty
+                      ? null
+                      : preview.sampleNames.join('\n'),
+                ),
+              ],
+            ),
+        ],
+        title: context.l10n.hostsOperationalRosterImportTitle,
+        subtitle: context.l10n.hostsOperationalRosterImportSubtitle,
+        primary: CatchDockAction(
+          label: context.l10n.hostsGuestListReviewAction,
+          onPressed: canReview
+              ? () => Navigator.of(context).pop(preview)
+              : null,
+        ),
+        error: error != null
+            ? appErrorMessage(error, l10n: context.l10n)
+            : preview.needsMapping
+            ? context.l10n.hostsGuestListNeedsName
+            : null,
       ),
-      error: error != null
-          ? appErrorMessage(error, l10n: context.l10n)
-          : preview.needsMapping
-          ? context.l10n.hostsGuestListNeedsName
-          : null,
     );
   }
 }

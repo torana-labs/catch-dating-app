@@ -89,7 +89,7 @@ void _registerProfilePromptsPageTests() {
 
       expect(find.text('Your answers aren’t saved yet'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+      await tester.tap(find.widgetWithText(CatchButton, 'Save'));
       await pumpOnboardingUi(tester);
 
       expect(continueCount, 1);

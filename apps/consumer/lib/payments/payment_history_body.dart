@@ -34,6 +34,7 @@ class PaymentHistoryBody extends StatelessWidget {
     return CatchDataBody<PaymentHistoryViewModel>(
       data: _data(context),
       sample: PaymentHistoryViewModel.sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (history) => [
         if (_refundsCopy(l10n, history.refundsOnTheirWay) case final refunds?)
           CatchNotice.inline(

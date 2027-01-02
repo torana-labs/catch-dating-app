@@ -1,5 +1,6 @@
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_courts_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -73,10 +74,10 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 title: l10n.hostFormatsCourtsCourts,
                 help: l10n.hostFormatsCourtsCourtsNote,
                 value: draft.courts,
-                // No contract: the plan keeps the number with its courts'
-                // names.
+                // No contract: fewer than the server's 200; the matches page
+                // sets the same number.
                 min: 1,
-                max: 12,
+                max: HostMatchesCourtsSheet.most,
                 decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
                 increaseSemanticLabel: l10n.hostFormatsMoreCourts,
                 onChanged: editable
@@ -88,8 +89,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 label: l10n.hostFormatsCourtsMinutes,
                 help: l10n.hostFormatsCourtsMinutesNote,
                 minutes: draft.minutes,
-                // No contract: a round shorter or longer than these is no
-                // game.
+                // No contract: shorter than the server's 180; longer is no game.
                 steps: [
                   for (var minutes = 5; minutes <= 30; minutes++) minutes,
                 ],

@@ -134,13 +134,11 @@ class CrossPathsEventContextCard extends StatelessWidget {
     required this.suggestion,
     required this.event,
     this.onEventSelected,
-    this.compact = false,
   });
 
   final CrossPathsSuggestion suggestion;
   final Event event;
   final VoidCallback? onEventSelected;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +158,7 @@ class CrossPathsEventContextCard extends StatelessWidget {
             children: [
               EventActivityBadge(
                 visual: visual,
-                size: compact ? 30 : 38,
+                size: 38,
                 iconSize: CatchIconSize.sm,
               ),
               gapW10,
@@ -177,7 +175,7 @@ class CrossPathsEventContextCard extends StatelessWidget {
                           ),
                       variant: CatchTextVariant.titleBar,
                       tone: CatchTextTone.primary,
-                      maxLines: compact ? 1 : 2,
+                      maxLines: 2,
                     ),
                     gapH4,
                     CatchText(
@@ -192,14 +190,16 @@ class CrossPathsEventContextCard extends StatelessWidget {
               ),
             ],
           ),
-          gapH10,
-          CatchButton(
-            label: context.l10n.crossPathsExploreCardActionSeeEvent,
-            leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: onEventSelected,
-          ),
+          if (onEventSelected != null) ...[
+            gapH10,
+            CatchButton(
+              label: context.l10n.crossPathsExploreCardActionSeeEvent,
+              leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onEventSelected,
+            ),
+          ],
         ],
       ),
     );
@@ -261,6 +261,7 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
     );
     final analytics = ref.read(appAnalyticsProvider);
     final pairInvitationEnabled = suggestion.event.pairHoldAvailable;
+    final bookFirst = !suggestion.viewerIsBooked && !pairInvitationEnabled;
     return CatchSheet.page(
       title: context.l10n.crossPathsProfilePreviewTitle,
       trailing: CatchIconAction.icon(
@@ -272,6 +273,13 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          CrossPathsEventContextCard(
+            suggestion: suggestion,
+            event: event,
+            // Without a place the button below opens the event already.
+            onEventSelected: bookFirst ? null : onEventSelected,
+          ),
+          gapH10,
           if (invitation?.status == CrossPathsInvitationStatus.pending) ...[
             CatchText(
               context.l10n.crossPathsInvitationStatusPending,
@@ -316,13 +324,6 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
               invitation,
               pairInvitationEnabled: pairInvitationEnabled,
             ),
-          ),
-          gapH10,
-          CrossPathsEventContextCard(
-            suggestion: suggestion,
-            event: event,
-            onEventSelected: onEventSelected,
-            compact: true,
           ),
         ],
       ),

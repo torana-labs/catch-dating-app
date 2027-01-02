@@ -32,6 +32,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -677,7 +678,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         saveLabel: grant
             ? l10n.hostFormsMembershipGrant
             : l10n.hostFormsMembershipRevokeSave,
-        maxLength: 2000,
+        maxLength: CatchContractConstraints
+            .decideOrganizerCommunityMembershipCallablePayloadReason
+            .maxLength,
         lines: 3,
         onSave: (reason) async {
           await hostFormMembershipMutation(application.applicationId).run(

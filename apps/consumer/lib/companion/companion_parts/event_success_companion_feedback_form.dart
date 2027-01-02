@@ -136,13 +136,16 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
 }
 
 /// The notes a guest writes in the companion.
-enum _GuestNoteField { wingman, feedback }
+enum _GuestNoteField { wingman, feedback, peopleMet }
 
 final _guestNoteLimits = <_GuestNoteField, CatchFieldLimits>{
   _GuestNoteField.wingman:
       CatchContractConstraints.eventSuccessWingmanRequestDocumentNote.limits,
   _GuestNoteField.feedback:
       CatchContractConstraints.eventSuccessFeedbackDocumentPrivateNote.limits,
+  _GuestNoteField.peopleMet: CatchContractConstraints
+      .eventSuccessFeedbackDocumentMetNewPeopleCount
+      .limits,
 };
 
 /// One question of the form, answered with one to five stars.
@@ -183,16 +186,18 @@ class CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStepperField(
-      title: l10n.eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
-      value: value,
-      contract: CatchContractConstraints
-          .eventSuccessFeedbackDocumentMetNewPeopleCount,
-      onChanged: onChanged,
-      decreaseSemanticLabel: l10n
-          .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
-      increaseSemanticLabel: l10n
-          .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
+    return CatchFormScope(
+      limits: _guestNoteLimits,
+      child: CatchStepperField(
+        title: l10n.eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
+        value: value,
+        field: _GuestNoteField.peopleMet,
+        onChanged: onChanged,
+        decreaseSemanticLabel: l10n
+            .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
+        increaseSemanticLabel: l10n
+            .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
+      ),
     );
   }
 }

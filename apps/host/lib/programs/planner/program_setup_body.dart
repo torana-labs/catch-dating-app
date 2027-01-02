@@ -150,7 +150,7 @@ class HostProgramSetupBody extends StatelessWidget {
             children: [
               CatchTextField(
                 key: ValueKey<String>('host-programme-setup-code-$revision'),
-                // No contract: HostProgramSetupDraft.codeReady checks the three letters.
+                // No contract: saved in capitals; codeReady checks the three letters.
                 label: l10n.hostProgramSetupCode,
                 value: draft.code,
                 optional: true,

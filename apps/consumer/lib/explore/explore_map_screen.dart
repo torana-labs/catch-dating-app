@@ -7,6 +7,7 @@ import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
+import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_location_links.dart';
@@ -288,12 +289,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     }
 
     final title = l10n.exploreMapTitle(
-      when: switch (filters.timeFilter) {
-        ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
-        ExploreTimeFilter.thisWeek =>
-          l10n.exploreExploreFilterRailLabelThisWeek,
-        ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
-      },
+      when: exploreTimeLabel(l10n, filters.timeFilter),
       city: city.label,
     );
     // Finding the guest starts with the nearest events.

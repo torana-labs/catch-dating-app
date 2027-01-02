@@ -6,6 +6,8 @@ import 'package:catch_pages/chat/event_profile_samples.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -173,7 +175,6 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
               children: [
                 CatchTextField(
                   key: const ValueKey('event-profile-first-name'),
-                  // No contract: the sharing contract caps the chosen name.
                   field: _SharedField.firstName,
                   label: l.eventProfileFirstName,
                   optional: true,
@@ -182,7 +183,6 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
                 ),
                 CatchTextField.paragraph(
                   key: const ValueKey('event-profile-introduction'),
-                  // No contract: the sharing contract caps the introduction.
                   field: _SharedField.introduction,
                   label: l.eventProfileIntroduction,
                   optional: true,
@@ -350,8 +350,15 @@ enum _Asked { preview, stop, more, card }
 
 enum _SharedField { firstName, introduction }
 
-/// The lengths `EventProfileSelection` takes.
-const _sharedLimits = <_SharedField, CatchFieldLimits>{
-  _SharedField.firstName: CatchFieldLimits(maxLength: 80),
-  _SharedField.introduction: CatchFieldLimits(maxLength: 500),
+/// Either may be left out. The draft trims them, so a space typed at an end is
+/// never sent.
+final _sharedLimits = <_SharedField, CatchFieldLimits>{
+  _SharedField.firstName: CatchContractConstraints
+      .updateEventChatProfileSharingCallablePayloadSelectionFirstName
+      .limits
+      .whenGiven,
+  _SharedField.introduction: CatchContractConstraints
+      .updateEventChatProfileSharingCallablePayloadSelectionIntroduction
+      .limits
+      .whenGiven,
 };

@@ -365,7 +365,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
             children: [
               CatchTextField(
                 key: const ValueKey<String>('host-program-journey-flight'),
-                // No contract: _flightReady checks the flight number.
+                // No contract: saved without spaces, in capitals; _flightReady checks it.
                 label: l10n.hostProgramJourneyFlight,
                 example: l10n.hostProgramJourneyFlightHint,
                 mode: CatchTextFieldMode.capitals,

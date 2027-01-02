@@ -113,6 +113,52 @@ void main() {
     },
   );
 
+  testWidgets('a ticket price over the most the import takes is not sent', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final asked = <GuestListFallbackRevenue?>[];
+    final ready = GuestListImportPreview.fromCallableData(
+      _response(needsMapping: false, nameColumn: 0, add: 1),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: HostGuestListColumnsSheet(
+            initial: ready,
+            repreview: (_, revenue) async {
+              asked.add(revenue);
+              return ready;
+            },
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final price = find.descendant(
+      of: find.byKey(const ValueKey('host-guest-list-revenue-fallback')),
+      matching: find.byType(EditableText),
+    );
+    CatchButton review() => tester.widget<CatchButton>(
+      find.widgetWithText(CatchButton, 'Review guests'),
+    );
+
+    await tester.enterText(price, '1000001');
+    await pumpFeatureUiFor(tester, CatchMotion.searchDebounce);
+    await pumpFeatureUi(tester);
+    expect(asked, isEmpty);
+    expect(review().onPressed, isNull);
+
+    await tester.enterText(price, '1000000');
+    await pumpFeatureUiFor(tester, CatchMotion.searchDebounce);
+    await pumpFeatureUi(tester);
+    expect(asked.single?.amountMinor, 100000000);
+    expect(review().onPressed, isNotNull);
+  });
+
   testWidgets('a long list says how many guests were left out', (tester) async {
     const leftOut =
         'Only the first 250 guests were read; 50 more rows were left out.';

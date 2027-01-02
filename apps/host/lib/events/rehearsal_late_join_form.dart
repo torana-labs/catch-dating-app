@@ -9,11 +9,21 @@ import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
 import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 enum _LateJoinField { button }
+
+/// A button left empty takes the place's own name.
+final _limits = <Object, CatchFieldLimits>{
+  _LateJoinField.button: CatchContractConstraints
+      .eventRehearsalActorDocumentAssistanceAutomationPlanLaterChoicesItemsLabel
+      .limits
+      .whenGiven,
+};
 
 /// One made-up late joiner, in reading order: whether their automatic
 /// messages are on and the latest directions, then the choices (the pace
@@ -213,10 +223,7 @@ class HostRehearsalLateJoinForm {
       ),
       if (points != null && points.length > 1)
         CatchFormScope(
-          limits: const {
-            // No contract: the practice plan bounds the button at 80.
-            _LateJoinField.button: CatchFieldLimits(maxLength: 80),
-          },
+          limits: _limits,
           child: CatchSection(
             children: [
               CatchControlField(
@@ -247,7 +254,6 @@ class HostRehearsalLateJoinForm {
                     key: ValueKey<String>(
                       'host-rehearsal-late-join-label-${point.alternativeId}',
                     ),
-                    // No contract: a practice plan's own button label.
                     field: _LateJoinField.button,
                     label: l10n.hostRehearsalLateJoinChoiceLabel(
                       place: point.label,

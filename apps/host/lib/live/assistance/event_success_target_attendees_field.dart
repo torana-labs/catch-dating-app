@@ -1,6 +1,16 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _TargetField { guests }
+
+final _limits = <Object, CatchFieldLimits>{
+  _TargetField.guests: CatchContractConstraints
+      .saveEventSuccessPlanSetupCallablePayloadSetupTargetAttendeeCount
+      .limits,
+};
 
 /// How many guests the plan is made for.
 class EventSuccessTargetAttendeesField extends StatelessWidget
@@ -24,20 +34,21 @@ class EventSuccessTargetAttendeesField extends StatelessWidget
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final title = l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees;
-    return CatchStepperField(
-      // No contract: the plan is made for a number, and nothing limits it.
-      title: title,
-      decreaseSemanticLabel: l10n.hostRunFewer(setting: title),
-      increaseSemanticLabel: l10n.hostRunMore(setting: title),
-      help: l10n
-          .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
-            recommendedMin: recommendedMin,
-            recommendedMax: recommendedMax,
-          ),
-      value: value,
-      min: 1,
-      max: 1000,
-      onChanged: enabled ? onChanged : null,
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchStepperField(
+        field: _TargetField.guests,
+        title: title,
+        decreaseSemanticLabel: l10n.hostRunFewer(setting: title),
+        increaseSemanticLabel: l10n.hostRunMore(setting: title),
+        help: l10n
+            .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
+              recommendedMin: recommendedMin,
+              recommendedMax: recommendedMax,
+            ),
+        value: value,
+        onChanged: enabled ? onChanged : null,
+      ),
     );
   }
 }

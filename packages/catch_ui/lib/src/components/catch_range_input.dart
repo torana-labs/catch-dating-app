@@ -1,12 +1,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Edits an ordered numeric interval through two independently movable ends.
 ///
-/// Owns contract-derived bounds, native range semantics and Catch track styling.
+/// Owns its bounds, native range semantics and Catch track styling.
 /// Callers own draft updates and end-of-drag persistence; the surrounding Field
 /// owns labels, validation and save orchestration.
 class CatchRangeInput extends StatelessWidget {
@@ -14,8 +14,7 @@ class CatchRangeInput extends StatelessWidget {
     super.key,
     required this.values,
     required this.onChanged,
-    this.minimumContract,
-    this.maximumContract,
+    this.field,
     this.onChangeEnd,
     this.min,
     this.max,
@@ -28,8 +27,10 @@ class CatchRangeInput extends StatelessWidget {
   final RangeValues values;
   final ValueChanged<RangeValues>? onChanged;
   final ValueChanged<RangeValues>? onChangeEnd;
-  final CatchContractFieldConstraints? minimumContract;
-  final CatchContractFieldConstraints? maximumContract;
+
+  /// What the form calls this range; its bounds and its step come from there
+  /// (`CatchFormScope`). [min], [max] and [divisions] may only narrow them.
+  final Object? field;
   final double? min;
   final double? max;
   final int? divisions;
@@ -41,23 +42,21 @@ class CatchRangeInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final onChanged = this.onChanged;
-    final effectiveMin = min ?? minimumContract?.minimum?.toDouble() ?? 0;
-    final effectiveMax = max ?? maximumContract?.maximum?.toDouble() ?? 100;
+    final limits = CatchFormScope.limitsOf(context, field);
+    final effectiveMin = min ?? limits.min?.toDouble() ?? 0;
+    final effectiveMax = max ?? limits.max?.toDouble() ?? 100;
     assert(
-      effectiveMin >= (minimumContract?.minimum ?? effectiveMin) &&
-          effectiveMax <= (maximumContract?.maximum ?? effectiveMax),
-      'A range cannot reach past what its contract takes.',
+      effectiveMin >= (limits.min ?? effectiveMin) &&
+          effectiveMax <= (limits.max ?? effectiveMax),
+      'A range cannot reach past what its form takes.',
     );
-    final contractStep =
-        minimumContract?.multipleOf ?? maximumContract?.multipleOf;
+    final step = limits.step;
     final effectiveDivisions =
         divisions ??
-        (contractStep == null
-            ? null
-            : ((effectiveMax - effectiveMin) / contractStep).round());
+        (step == null ? null : ((effectiveMax - effectiveMin) / step).round());
     assert(
       values.start >= effectiveMin && values.end <= effectiveMax,
-      'CatchRangeInput values must stay inside contract-derived bounds.',
+      'CatchRangeInput values must stay inside its bounds.',
     );
     final slider = SliderTheme(
       // A 4 px line2 track with an ink fill, and a 24 px surface thumb lifted

@@ -3357,11 +3357,11 @@ constant, the generator fails on a path no schema projects, and
 Dart source references. Constant names are settled against every projected
 field, so adding or removing a binding never renames another constant.
 
-The presentation-neutral `CatchContractFieldConstraints` and `CatchFieldLimits`
-value types live in `packages/catch_ui/lib/src/components/`.
-The generated app file imports that shared type and owns the concrete schema
-paths, values, and `CatchContractConstraints` lookup. The shared UI package
-does not import the generated app constants or the schema generator.
+`CatchContractFieldConstraints` lives beside the generated file, in
+`packages/platform/lib/schema_contracts/`. The UI package knows only
+`CatchFieldLimits`, plain numbers a form gives its fields through
+`CatchFormScope`. `contract_limits.dart` turns one into the other: `limits` for
+one field, `upTo` for a range whose two ends are fields of their own.
 
 `CatchFieldLimits` applies those constants at runtime. A text field stops at
 the longest text, counts to it and says what is wrong when its form is sent;
@@ -5523,7 +5523,7 @@ before/after difference, subtracting from the old membership and adding to the
 new one when a use moves, in one transaction with its `commandReceipts`
 dedupe receipt (retention `trigger`), so a redelivery changes nothing.
 `membershipStore.applySubscriptionSnapshot` carries both fields through every
-transition. My memberships reads only the member's memberships. The Consumer
+transition. Your memberships reads only the member's memberships. The Consumer
 cap check reads at most the plan's cap plus two of the member's booked uses for
 the organizer that start after the current hour (`uid`, `organizerId`,
 `state`, `eventStartMillis`), the same index the server's

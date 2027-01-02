@@ -118,6 +118,53 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a signing secret of 129 characters stays whole and is not sent',
+    (tester) async {
+      final forms = _Forms();
+      await _pump(
+        tester,
+        forms,
+        _Crm(),
+        HostFormAutomationEditor(
+          organizerId: 'org',
+          onSaved: () {},
+          onCancel: () {},
+        ),
+      );
+      await tester.enterText(_input('automation-name'), 'Tell our own system');
+      await _choose(tester, 'Action', 'Send signed webhook');
+      await tester.ensureVisible(_namedInput('Webhook URL'));
+      await tester.enterText(
+        _namedInput('Webhook URL'),
+        'https://example.com/hook',
+      );
+      await tester.ensureVisible(_namedInput('Signing secret'));
+      await tester.enterText(_namedInput('Signing secret'), 's' * 129);
+      await tester.tap(find.text('Save automation'));
+      await pumpFeatureUi(tester);
+
+      expect(forms.requests, isEmpty);
+      expect(
+        tester
+            .widget<EditableText>(_namedInput('Signing secret'))
+            .controller
+            .text,
+        's' * 129,
+      );
+      expect(
+        find.textContaining('32–128 characters', findRichText: true),
+        findsWidgets,
+      );
+
+      await tester.ensureVisible(_namedInput('Signing secret'));
+      await tester.enterText(_namedInput('Signing secret'), 's' * 128);
+      await tester.tap(find.text('Save automation'));
+      await pumpFeatureUi(tester);
+      expect(forms.actions!.single['webhookSecret'], 's' * 128);
+    },
+  );
+
   testWidgets('editing preserves a configured secret and expected revision', (
     tester,
   ) async {

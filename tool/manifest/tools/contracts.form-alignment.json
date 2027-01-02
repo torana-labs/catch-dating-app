@@ -33,7 +33,7 @@
         "tool/contracts/generate_flutter_form_contract_inventory.test.mjs",
         "apps/consumer/lib/profile/**"
       ],
-      "instruction": "Every editable canonical control and form-descriptor instance in the Consumer and Catch Host apps must bind generated CatchContractFieldConstraints instead of repeating length, required, pattern, collection, enum, format, or numeric constraints. Typed choices must declare their wire-value serializer, range controls must bind both endpoints, and genuinely non-editable disclosures must carry an explicit audited exemption."
+      "instruction": "Every field a person can type or pick wrong in the Consumer and Host apps names itself with field: and finds its limits in the CatchFormScope above it, which takes them from generated CatchContractConstraints and never repeats a length, pattern or bound. A range takes both of its ends with upTo. A field the server sets no limit for says so in a // No contract: <reason> comment."
     }
   ],
   "ciRequirements": {

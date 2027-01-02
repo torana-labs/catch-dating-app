@@ -9,94 +9,104 @@ import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Removable Explore filters that scroll beneath the pinned time-scope rail.
-class ExploreAppliedFilterRail extends StatelessWidget {
-  const ExploreAppliedFilterRail({
-    super.key,
-    required this.filters,
+/// The Filters sheet's choices as the applied-filter chips and the empty
+/// state's clear action use them.
+@immutable
+class ExploreFilterActions {
+  const ExploreFilterActions({
     required this.showJoinedOnly,
+    required this.onTimeSelected,
     required this.onDistanceFilterSelected,
     required this.onToggleJoinedOnly,
     required this.onToggleHighRatedOnly,
     required this.onToggleActivityTag,
     required this.onToggleArea,
+    required this.onClearFilters,
+  });
+
+  /// Following-only needs an account.
+  final bool showJoinedOnly;
+  final ValueChanged<ExploreTimeFilter> onTimeSelected;
+  final ValueChanged<ExploreDistanceFilter> onDistanceFilterSelected;
+  final VoidCallback onToggleJoinedOnly;
+  final VoidCallback onToggleHighRatedOnly;
+  final ValueChanged<String> onToggleActivityTag;
+  final ValueChanged<String> onToggleArea;
+  final VoidCallback onClearFilters;
+}
+
+/// The stretch of time a filter lists.
+String exploreTimeLabel(AppLocalizations l10n, ExploreTimeFilter filter) =>
+    switch (filter) {
+      ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
+      ExploreTimeFilter.thisWeek => l10n.exploreExploreFilterRailLabelThisWeek,
+      ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
+    };
+
+/// Removable Explore filters that scroll beneath the pinned time-scope rail.
+class ExploreAppliedFilterRail extends StatelessWidget {
+  const ExploreAppliedFilterRail({
+    super.key,
+    required this.filters,
+    required this.actions,
   });
 
   final ExploreFilterSelection filters;
-  final bool showJoinedOnly;
-  final ValueChanged<ExploreDistanceFilter>? onDistanceFilterSelected;
-  final VoidCallback? onToggleJoinedOnly;
-  final VoidCallback? onToggleHighRatedOnly;
-  final ValueChanged<String>? onToggleActivityTag;
-  final ValueChanged<String>? onToggleArea;
+  final ExploreFilterActions actions;
 
   @override
   Widget build(BuildContext context) {
-    final chips = <Widget>[];
-    if (filters.distanceFilter != ExploreDistanceFilter.any) {
-      final option = exploreDistanceFilterOptions(
-        context.l10n,
-      ).firstWhere((candidate) => candidate.value == filters.distanceFilter);
-      chips.add(
-        CatchChip.removable(
-          key: const ValueKey('explore-applied-distance'),
-          label: context.l10n.exploreExploreFilterRailAppliedDistance(
-            distance: option.label,
-          ),
-          onRemove: onDistanceFilterSelected == null
-              ? null
-              : () => onDistanceFilterSelected!(ExploreDistanceFilter.any),
-        ),
-      );
-    }
-    if (showJoinedOnly && filters.joinedOnly) {
-      chips.add(
-        CatchChip.removable(
-          key: const ValueKey('explore-applied-joined'),
-          label: context.l10n.exploreExploreFilterRailLabelJoinedOrganizers,
-          onRemove: onToggleJoinedOnly,
-        ),
-      );
-    }
-    if (filters.highRatedOnly) {
-      chips.add(
-        CatchChip.removable(
-          key: const ValueKey('explore-applied-rating'),
-          label: context.l10n.exploreExploreFilterRailLabelRated45,
-          onRemove: onToggleHighRatedOnly,
-        ),
-      );
-    }
-    final activityTag = filters.activityTag;
-    if (activityTag != null) {
-      chips.add(
-        CatchChip.removable(
-          key: const ValueKey('explore-applied-activity'),
-          label: _exploreActivityFilterLabel(activityTag),
-          onRemove: onToggleActivityTag == null
-              ? null
-              : () => onToggleActivityTag!(activityTag),
-        ),
-      );
-    }
-    final area = filters.area;
-    if (area != null) {
-      chips.add(
-        CatchChip.removable(
-          key: const ValueKey('explore-applied-area'),
-          label: area,
-          onRemove: onToggleArea == null ? null : () => onToggleArea!(area),
-        ),
-      );
-    }
-    if (chips.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final distance = exploreDistanceFilterOptions(
+      l10n,
+    ).firstWhere((option) => option.value == filters.distanceFilter);
     // The page body sets the gutter, so the chips line up with the format
     // chips above them.
     return CatchRail(
       key: const ValueKey('explore-applied-filter-row'),
-      label: context.l10n.exploreExploreFilterRailTitleExploreFilters,
+      label: l10n.exploreExploreFilterRailTitleExploreFilters,
       wrap: CatchRailMode.never,
-      children: chips,
+      children: [
+        if (filters.timeFilter != defaultExploreTimeFilter)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-time'),
+            label: exploreTimeLabel(l10n, filters.timeFilter),
+            onRemove: () => actions.onTimeSelected(defaultExploreTimeFilter),
+          ),
+        if (distance.value != ExploreDistanceFilter.any)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-distance'),
+            label: l10n.exploreExploreFilterRailAppliedDistance(
+              distance: distance.label,
+            ),
+            onRemove: () =>
+                actions.onDistanceFilterSelected(ExploreDistanceFilter.any),
+          ),
+        if (actions.showJoinedOnly && filters.joinedOnly)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-joined'),
+            label: l10n.exploreExploreFilterRailLabelJoinedOrganizers,
+            onRemove: actions.onToggleJoinedOnly,
+          ),
+        if (filters.highRatedOnly)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-rating'),
+            label: l10n.exploreExploreFilterRailLabelRated45,
+            onRemove: actions.onToggleHighRatedOnly,
+          ),
+        if (filters.activityTag case final activityTag?)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-activity'),
+            label: _exploreActivityFilterLabel(activityTag),
+            onRemove: () => actions.onToggleActivityTag(activityTag),
+          ),
+        if (filters.area case final area?)
+          CatchChip.removable(
+            key: const ValueKey('explore-applied-area'),
+            label: area,
+            onRemove: () => actions.onToggleArea(area),
+          ),
+      ],
     );
   }
 }
@@ -113,6 +123,7 @@ class ExploreFilterSheet extends StatelessWidget {
     super.key,
     this.filters = const ExploreFilterSelection(),
     this.state,
+    this.onTimeSelected,
     this.onDistanceFilterSelected,
     this.onToggleJoinedOnly,
     this.onToggleHighRatedOnly,
@@ -126,6 +137,7 @@ class ExploreFilterSheet extends StatelessWidget {
 
   final ExploreFilterSelection filters;
   final ExploreFilterSheetState? state;
+  final ValueChanged<ExploreTimeFilter>? onTimeSelected;
   final ValueChanged<ExploreDistanceFilter>? onDistanceFilterSelected;
   final VoidCallback? onToggleJoinedOnly;
   final VoidCallback? onToggleHighRatedOnly;
@@ -177,6 +189,22 @@ class ExploreFilterSheet extends StatelessWidget {
       [
         CatchSection(
           children: [
+            CatchChoiceField<ExploreTimeFilter>(
+              key: const ValueKey('explore-filter-time'),
+              label: l10n.exploreTimesLabel,
+              value: filters.timeFilter,
+              options: [
+                for (final filter in ExploreTimeFilter.values)
+                  CatchSelectionMenuItem(
+                    value: filter,
+                    label: exploreTimeLabel(l10n, filter),
+                  ),
+              ],
+              onChanged: onTimeSelected == null
+                  ? null
+                  : (picked) =>
+                        onTimeSelected!(picked ?? defaultExploreTimeFilter),
+            ),
             CatchChoiceField<ExploreDistanceFilter>(
               key: const ValueKey('explore-filter-distance'),
               label: l10n.exploreExploreFilterRailTextDistanceEventsOnly,
@@ -226,6 +254,7 @@ class ExploreFilterSheet extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.exploreExploreFilterRailTextOrganizers,
+          dividers: CatchSectionPlacement.none,
           children: [
             CatchRail(
               label: l10n.exploreExploreFilterRailTextOrganizers,
@@ -253,7 +282,6 @@ class ExploreFilterSheet extends StatelessWidget {
         ),
       ],
       title: l10n.exploreExploreFilterRailTitleExploreFilters,
-      subtitle: l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
       action: sheetState.activeCount == 0
           ? null
           : CatchSectionAction(

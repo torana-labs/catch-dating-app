@@ -175,7 +175,7 @@ void main() {
 
       expect(find.text('+91 90000 00015'), findsOneWidget);
       expect(find.byType(CatchCodeInput), findsOneWidget);
-      expect(find.text('Sent by text. Resend in 0:24'), findsOneWidget);
+      expect(find.text('Sent by text. Send again in 0:24'), findsOneWidget);
       expect(find.text('Send again'), findsNothing);
       expect(find.byKey(AuthFormKeys.sendCode), findsNothing);
       expect(find.byKey(AuthFormKeys.legal), findsNothing);

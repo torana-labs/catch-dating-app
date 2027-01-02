@@ -118,6 +118,14 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
     final arrival = _arrival;
     final departure = _departure;
     final days = programLodgingYears(arrival);
+    final featuresError = programLodgingFeaturesError(
+      l10n,
+      _features,
+      all: CatchContractConstraints
+          .programLodgingConfigDocumentRoomsItemsVerifiedFeatures,
+      each: CatchContractConstraints
+          .programLodgingConfigDocumentRoomsItemsVerifiedFeaturesItems,
+    );
     return CatchFormScope(
       limits: _limits,
       child: CatchSheet.sections(
@@ -202,11 +210,13 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
                 onChanged: (value) => setState(() => _occupants = value),
               ),
               CatchTextField(
-                // No contract: each word between commas is a feature of its own.
+                // No contract: each word is a feature of its own, and
+                // programLodgingFeaturesError checks them.
                 label: l10n.hostProgramLodgingRoomFeatures,
                 help: l10n.hostProgramLodgingFeaturesHelp,
                 optional: true,
                 value: _features,
+                error: featuresError,
                 onChanged: (value) => setState(() => _features = value),
               ),
               CatchDateField(
@@ -264,7 +274,8 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
                   departure == null ||
                   departure.compareTo(arrival) <= 0 ||
                   _zone.trim().isEmpty ||
-                  _roomType.trim().isEmpty
+                  _roomType.trim().isEmpty ||
+                  featuresError != null
               ? null
               : () => save(
                   () => widget.onSave((

@@ -9,7 +9,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One membership on My memberships: its plan, price and status, when it
+/// One membership on Your memberships: its plan, price and status, when it
 /// renews or ends, how long it has run and what it saved, a notice when
 /// billing stopped, and the self-serve actions the server accepts for its
 /// status. A prepaid membership also offers paying its next period once the

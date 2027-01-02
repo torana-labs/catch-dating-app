@@ -410,7 +410,7 @@ void main() {
       );
       expect(find.byKey(const ValueKey('explore-map')), findsOneWidget);
       expect(find.byType(CatchFloatingAction), findsNothing);
-      expect(find.text('This week in Mumbai · 2 events'), findsOneWidget);
+      expect(find.text('Next 7 days in Mumbai · 2 events'), findsOneWidget);
       expect(_section(ExploreSectionKind.tonight), findsNothing);
 
       final container = ProviderScope.containerOf(
@@ -421,6 +421,40 @@ void main() {
       expect(
         container.read(exploreFiltersProvider).timeFilter,
         ExploreTimeFilter.nextWeek,
+      );
+    });
+
+    testWidgets('a phone reaches the week after, and comes back', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-week');
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('saturday', organizer, DateTime(2026, 7, 4, 19))],
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreScreen)),
+      );
+      final more = find.byKey(const ValueKey('explore-week-after'));
+      await tester.ensureVisible(more);
+      await tester.pump();
+      await tester.tap(more);
+      await pumpFeatureUi(tester);
+      expect(
+        container.read(exploreFiltersProvider).timeFilter,
+        ExploreTimeFilter.nextWeek,
+      );
+      expect(more, findsNothing);
+      // The days show as a choice of their own, and one tap takes it back.
+      await tester.tap(find.byKey(const ValueKey('explore-applied-time')));
+      await pumpFeatureUi(tester);
+      expect(
+        container.read(exploreFiltersProvider).timeFilter,
+        ExploreTimeFilter.thisWeek,
       );
     });
 
@@ -679,7 +713,7 @@ void main() {
       final list = find.byKey(const ValueKey('explore-organizers'));
       await tester.ensureVisible(list);
       await tester.pump();
-      expect(find.text('Organizers near you'), findsOneWidget);
+      expect(find.text('Organizers in Mumbai'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('explore-organizer-club-3')),
         findsNothing,
@@ -737,6 +771,31 @@ void main() {
       await tester.tap(card);
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('event:picked'));
+    });
+
+    testWidgets('a wide window shows a picked event once', (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final organizer = buildOrganizer(id: 'club-wide-picks');
+      final day = DateTime(2026, 7, 4, 19);
+      await _pumpExplore(
+        tester,
+        uid: 'viewer-1',
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [
+              _item('picked', organizer, day),
+              _item('other', organizer, day),
+            ],
+          ),
+        ),
+        forYou: AsyncData([_pick('picked', day)]),
+      );
+
+      expect(find.byKey(const ValueKey('explore-for-you-picked')), findsOne);
+      expect(find.byKey(const ValueKey('explore-event-picked')), findsNothing);
+      expect(find.text('Next 7 days in Mumbai · 1 event'), findsOneWidget);
     });
 
     testWidgets('For you hides when nothing is picked', (tester) async {

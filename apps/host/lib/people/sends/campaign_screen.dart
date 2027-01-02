@@ -467,8 +467,8 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                 for (final name in blanks)
                   CatchTextField(
                     key: ValueKey<String>('host-campaign-blank-$name'),
-                    // No contract: the template names its own blanks, and the
-                    // contract limits the set of them, not each one.
+                    // No contract: the schema limits each value, but the generator
+                    // cannot name a map's values.
                     field: HostWhatsappTemplate,
                     label: hostCampaignPlainName(name),
                     value: _variables[name] ?? '',

@@ -189,15 +189,16 @@ void main() {
   });
 
   // A prepaid membership renewal reminder links /app/memberships?m=<id>.
-  testWidgets('a renewal reminder link opens My memberships on a cold start', (
-    tester,
-  ) async {
-    final router = await _pumpSignedInAt(tester, '/app/memberships?m=hm_1');
+  testWidgets(
+    'a renewal reminder link opens Your memberships on a cold start',
+    (tester) async {
+      final router = await _pumpSignedInAt(tester, '/app/memberships?m=hm_1');
 
-    expect(router.routeInformationProvider.value.uri.path, '/memberships');
-    expect(find.byType(MyMembershipsScreen), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(router.routeInformationProvider.value.uri.path, '/memberships');
+      expect(find.byType(MyMembershipsScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('a renewal reminder link opened signed out opens My '
       'memberships after sign-in', (tester) async {

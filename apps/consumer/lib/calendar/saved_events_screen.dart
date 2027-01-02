@@ -72,14 +72,12 @@ class SavedEventsScreen extends ConsumerWidget {
       data = saves == null ? const CatchData.loading() : CatchData.ready(saves);
     }
 
-    final count = saves?.upcoming.length ?? 0;
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('saved-events-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.eventsSavedEventsScreenTitleSavedEvents,
-          kicker: count == 0 ? null : l10n.eventsSavedCount(count: count),
           back: const CatchTopBarBack(),
         ),
         body: SavedEventsBody(

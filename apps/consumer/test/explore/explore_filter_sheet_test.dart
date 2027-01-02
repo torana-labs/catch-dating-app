@@ -184,15 +184,19 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => ExploreAppliedFilterRail(
               filters: filters,
-              showJoinedOnly: true,
-              onDistanceFilterSelected: (distance) => setState(
-                () => filters = filters.copyWith(distanceFilter: distance),
+              actions: ExploreFilterActions(
+                showJoinedOnly: true,
+                onTimeSelected: (_) {},
+                onDistanceFilterSelected: (distance) => setState(
+                  () => filters = filters.copyWith(distanceFilter: distance),
+                ),
+                onToggleJoinedOnly: () {},
+                onToggleHighRatedOnly: () {},
+                onToggleActivityTag: (_) {},
+                onToggleArea: (_) =>
+                    setState(() => filters = filters.copyWith(area: null)),
+                onClearFilters: () {},
               ),
-              onToggleJoinedOnly: null,
-              onToggleHighRatedOnly: null,
-              onToggleActivityTag: null,
-              onToggleArea: (area) =>
-                  setState(() => filters = filters.copyWith(area: null)),
             ),
           ),
         ),

@@ -180,7 +180,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
             for (final gender in SetupAboutState.genderOrder)
               CatchSelectionMenuItem(
                 value: gender,
-                label: _interestLabel(l10n, gender),
+                label: interestedInLabel(l10n, gender),
               ),
           ],
           onChanged: _pickInterest,
@@ -240,11 +240,4 @@ String _genderLabel(AppLocalizations l10n, Gender gender) => switch (gender) {
   Gender.man => l10n.onboardingSetupAboutGenderMan,
   Gender.nonBinary => l10n.onboardingSetupAboutGenderNonBinary,
   Gender.other => l10n.onboardingSetupAboutGenderAnother,
-};
-
-String _interestLabel(AppLocalizations l10n, Gender gender) => switch (gender) {
-  Gender.woman => l10n.onboardingSetupAboutInterestWomen,
-  Gender.man => l10n.onboardingSetupAboutInterestMen,
-  Gender.nonBinary => l10n.onboardingSetupAboutInterestNonBinary,
-  Gender.other => l10n.onboardingSetupAboutInterestAnother,
 };

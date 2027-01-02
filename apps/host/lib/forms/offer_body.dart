@@ -5,7 +5,9 @@ import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,9 +20,6 @@ String hostOfferStatusText(AppLocalizations l10n, HostOfferStatus? status) =>
       HostOfferStatus.expired => l10n.hostFormsOfferStatusExpired,
       null => l10n.hostFormsOfferStatusUnknown,
     };
-
-/// The longest reference or note the payment check records.
-const hostOfferReferenceLimit = 240;
 
 /// Offering a place in board order: which event (or a new one), then what
 /// the offer needs (people added to People, the event's terms, payment
@@ -197,21 +196,23 @@ class HostOfferBody extends StatelessWidget {
           ],
         ),
       if (state.stage == HostOfferStage.personalLinks)
-        CatchSection(
-          children: [
-            for (final person in state.personal)
-              CatchTextField(
-                // No contract: the offer command checks the organizer's own
-                // link, and no charge is started.
-                key: ValueKey<String>('host-offer-link-${person.id}'),
-                label: l10n.hostFormsOfferPaymentLink(
-                  name: person.name ?? l10n.hostFormsAnonymous,
+        CatchFormScope(
+          limits: _limits,
+          child: CatchSection(
+            children: [
+              for (final person in state.personal)
+                CatchTextField(
+                  key: ValueKey<String>('host-offer-link-${person.id}'),
+                  field: _OfferField.link,
+                  label: l10n.hostFormsOfferPaymentLink(
+                    name: person.name ?? l10n.hostFormsAnonymous,
+                  ),
+                  mode: CatchTextFieldMode.web,
+                  value: person.link,
+                  onChanged: (value) => onPersonalLink(person.id, value),
                 ),
-                mode: CatchTextFieldMode.web,
-                value: person.link,
-                onChanged: (value) => onPersonalLink(person.id, value),
-              ),
-          ],
+            ],
+          ),
         ),
       if (state.stage == HostOfferStage.review)
         ...hostOfferReviewSections(l10n, state: state),
@@ -557,11 +558,10 @@ List<Widget> hostOfferManualSections(
     ),
     if (manual.status == HostManualPaymentStatus.none)
       CatchFormScope(
-        limits: _manualLimits,
+        limits: _limits,
         child: CatchTextField(
           key: const ValueKey<String>('host-offer-reference'),
-          // No contract: a reference or a note, never a link or a token.
-          field: _ManualField.text,
+          field: _OfferField.reference,
           label: l10n.hostFormsOfferPaymentReference,
           help: l10n.hostEventOfferNoReservation,
           value: reference,
@@ -570,11 +570,10 @@ List<Widget> hostOfferManualSections(
       ),
     if (manual.status == HostManualPaymentStatus.evidenceSubmitted) ...[
       CatchFormScope(
-        limits: _manualLimits,
+        limits: _limits,
         child: CatchTextField(
           key: const ValueKey<String>('host-offer-review-note'),
-          // No contract: a reference or a note, never a link or a token.
-          field: _ManualField.text,
+          field: _OfferField.note,
           label: l10n.hostFormsOfferPaymentNote,
           value: note,
           onChanged: onNote,
@@ -590,8 +589,17 @@ List<Widget> hostOfferManualSections(
   ];
 }
 
-const _manualLimits = <Object, CatchFieldLimits>{
-  _ManualField.text: CatchFieldLimits(maxLength: hostOfferReferenceLimit),
+final _limits = <Object, CatchFieldLimits>{
+  _OfferField.link: CatchContractConstraints
+      .commitEventOffersCallablePayloadRowsItemsOrganizerPaymentLink
+      .limits
+      .needed,
+  _OfferField.reference: CatchContractConstraints
+      .mutateEventOfferCallablePayloadActionEvidenceReference
+      .limits,
+  _OfferField.note: CatchContractConstraints
+      .mutateEventOfferCallablePayloadActionReviewNote
+      .limits,
 };
 
 /// Letting the offered person in: check the place, then confirm.
@@ -646,4 +654,4 @@ class _HostOfferAdmission extends StatelessWidget {
   }
 }
 
-enum _ManualField { text }
+enum _OfferField { link, reference, note }

@@ -3,7 +3,9 @@ import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -212,6 +214,15 @@ Future<String?> showEventEntryNameSheet(
   builder: (_) => EventEntryNameSheet(kind: kind),
 );
 
+enum _EntryField { name }
+
+final _limits = <Object, CatchFieldLimits>{
+  _EntryField.name: CatchContractConstraints
+      .manageEventEntryCallablePayloadName
+      .limits
+      .whenGiven,
+};
+
 class EventEntryNameSheet extends StatefulWidget {
   const EventEntryNameSheet({super.key, required this.kind});
 
@@ -235,10 +246,9 @@ class _EventEntryNameSheetState extends State<EventEntryNameSheet> {
     return CatchSheet.sections(
       [
         CatchFormScope(
-          limits: const {EventEntryNameSheet: CatchFieldLimits(maxLength: 40)},
+          limits: _limits,
           child: CatchTextField(
-            // No contract: manageEventEntry checks the name; its limit is above.
-            field: EventEntryNameSheet,
+            field: _EntryField.name,
             label: l10n.eventEntryName,
             help: l10n.eventEntryNameHint,
             mode: CatchTextFieldMode.name,

@@ -4,6 +4,8 @@ import 'package:catch_forms/data/forms/host_event_offer_reads.dart';
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
+import 'package:catch_platform/schema_contracts/contract_field_constraints.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,6 +23,24 @@ enum HostOfferFlowStatus {
   committing,
   committed,
   failure,
+}
+
+/// Whether the server takes [text] as a guest's payment reference.
+bool hostOfferReferenceFits(String text) => _fits(
+  CatchContractConstraints
+      .mutateEventOfferCallablePayloadActionEvidenceReference,
+  text,
+);
+
+/// Whether the server takes [text] as the note of a payment check.
+bool hostOfferNoteFits(String text) => _fits(
+  CatchContractConstraints.mutateEventOfferCallablePayloadActionReviewNote,
+  text,
+);
+
+bool _fits(CatchContractFieldConstraints limits, String text) {
+  final length = text.trim().length;
+  return length >= limits.minLength! && length <= limits.maxLength!;
 }
 
 @immutable
@@ -291,8 +311,7 @@ class HostEventOfferController extends _$HostEventOfferController {
     if (!_active) throw StateError('Offer session is no longer active.');
     final normalized = reference.trim();
     if (offer.manualPayment.status != HostManualPaymentStatus.none ||
-        normalized.length < 3 ||
-        normalized.length > 240 ||
+        !hostOfferReferenceFits(normalized) ||
         RegExp(r'^[a-z]+://', caseSensitive: false).hasMatch(normalized)) {
       throw ArgumentError('Enter a new payment reference, not a URL.');
     }
@@ -362,8 +381,7 @@ class HostEventOfferController extends _$HostEventOfferController {
             HostManualPaymentStatus.evidenceSubmitted ||
         decision != HostManualPaymentStatus.hostAttestedReceived &&
             decision != HostManualPaymentStatus.rejected ||
-        normalized.length < 3 ||
-        normalized.length > 240 ||
+        !hostOfferNoteFits(normalized) ||
         decision == HostManualPaymentStatus.hostAttestedReceived &&
             !bankReceiptChecked) {
       throw ArgumentError('Check bank evidence and record a review reason.');

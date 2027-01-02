@@ -3281,7 +3281,7 @@ function renderDartFieldConstraints({schemaSpecs, schemaMap, bindings}) {
   ).join("\n");
 
   return `${dartGeneratedHeader()}
-import 'package:catch_ui/catch_ui.dart' show CatchContractFieldConstraints;
+import 'package:catch_platform/schema_contracts/contract_field_constraints.dart';
 
 /// App-owned field constraints for the schema fields that app forms bind to,
 /// as declared in contracts/forms/field_constraint_bindings.json.

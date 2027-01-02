@@ -10,8 +10,10 @@ import 'package:catch_host_app/events/widgets/event_defaults_field.dart';
 import 'package:catch_host_app/organizer/edit/demand_amount_field.dart';
 import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,11 +137,19 @@ Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
   path: _path,
 )
 Widget hostDemandAmountField(BuildContext context) => CatchPageBody.screen(
-  child: HostDemandAmountField(
-    label: 'Raise the price by',
-    amount: 25000,
-    currency: 'INR',
-    onSave: (_) {},
+  child: CatchFormScope(
+    limits: {
+      HostDemandAmountField: CatchContractConstraints
+          .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingStepInPaise
+          .limits,
+    },
+    child: HostDemandAmountField(
+      field: HostDemandAmountField,
+      label: 'Raise the price by',
+      amount: 25000,
+      currency: 'INR',
+      onSave: (_) {},
+    ),
   ),
 );
 

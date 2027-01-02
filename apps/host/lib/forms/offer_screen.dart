@@ -577,9 +577,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
             primary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentRecord,
               loading: busy,
-              onPressed: _reference.trim().isEmpty
-                  ? null
-                  : () => unawaited(controller.recordReference(_reference)),
+              onPressed: hostOfferReferenceFits(_reference)
+                  ? () => unawaited(controller.recordReference(_reference))
+                  : null,
             ),
           );
         case HostManualPaymentStatus.evidenceSubmitted:
@@ -588,7 +588,10 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
             primary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentAttest,
               loading: busy,
-              onPressed: !_bankChecked || manual.pendingDecision != null
+              onPressed:
+                  !_bankChecked ||
+                      manual.pendingDecision != null ||
+                      !hostOfferNoteFits(_manualNote)
                   ? null
                   : () => unawaited(
                       controller.review(
@@ -600,7 +603,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
             ),
             secondary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentReject,
-              onPressed: manual.pendingDecision != null
+              onPressed:
+                  manual.pendingDecision != null ||
+                      !hostOfferNoteFits(_manualNote)
                   ? null
                   : () => unawaited(
                       controller.review(

@@ -1,5 +1,6 @@
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -78,14 +79,14 @@ class _EventAgeRangeFieldFrameState extends State<_EventAgeRangeFieldFrame> {
 
   @override
   Widget build(BuildContext context) {
-    return EventAgeRangeField(
-      minAgeController: _minAgeController,
-      maxAgeController: _maxAgeController,
-      minimumContract:
-          CatchContractConstraints.createEventCallablePayloadConstraintsMinAge,
-      maximumContract:
-          CatchContractConstraints.createEventCallablePayloadConstraintsMaxAge,
-      enabled: widget.enabled,
+    return CatchFormScope(
+      limits: createFieldLimits,
+      child: EventAgeRangeField(
+        minAgeController: _minAgeController,
+        maxAgeController: _maxAgeController,
+        field: CreateField.ages,
+        enabled: widget.enabled,
+      ),
     );
   }
 }

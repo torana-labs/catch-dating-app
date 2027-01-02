@@ -25,7 +25,7 @@ class MyMembershipRow {
 /// What memberships in one currency saved, in its minor units.
 typedef MyMembershipsSavedTotal = ({String currency, int amountInPaise});
 
-/// Provider-free display state for My memberships.
+/// Provider-free display state for Your memberships.
 class MyMembershipsState {
   const MyMembershipsState({required this.rows, required this.savedTotals});
 

@@ -128,7 +128,7 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
         dock: CatchDock(
           primary: CatchDockAction(
             label: state.canContinue
-                ? context.l10n.onboardingProfilePromptsPageLabelContinue
+                ? context.l10n.onboardingSetupActionSave
                 : context.l10n.onboardingPromptsAnswer(
                     count: maxProfilePromptAnswers - state.answeredCount,
                   ),

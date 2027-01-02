@@ -3,5 +3,5 @@
   "status": "alias",
   "priority": "P3",
   "canonicalRouteId": "myMembershipsScreen",
-  "reason": "A prepaid membership renewal reminder's /app/memberships link redirects to My memberships; the screen is captured there."
+  "reason": "A prepaid membership renewal reminder's /app/memberships link redirects to Your memberships; the screen is captured there."
 }

@@ -41,7 +41,6 @@
       "instead": "Take the option out. A screen that needs it later brings it back.",
       "kept": {
         "catch_page_body.dart CatchPageBody.screen gutter": "The website's twin takes it too, and the two stay alike.",
-        "catch_contract_field_constraints.dart CatchContractFieldConstraints multipleOf": "A form's contract can ask for steps, and the range field reads it.",
         "catch_framework_error_state.dart CatchFrameworkErrorState showDebugDetails": "It is on while we build the app and off for people; the tests draw both.",
         "catch_text_field.dart CatchTextField onLeave": "The tests hear here that a field was left, once.",
         "catch_page_body.dart CatchPageBody.screen gap": "The tests of who scrolls stand sections edge to edge.",

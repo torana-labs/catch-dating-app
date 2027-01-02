@@ -1,3 +1,4 @@
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 /// Setup step 2, About: gender, who they'd like to meet (private), one prompt
@@ -41,3 +42,13 @@ class SetupAboutState {
   List<Gender> get orderedInterest =>
       List<Gender>.unmodifiable(genderOrder.where(interestedIn.contains));
 }
+
+/// How setup and the filters after an event name the people someone would
+/// like to meet.
+String interestedInLabel(AppLocalizations l10n, Gender gender) =>
+    switch (gender) {
+      Gender.woman => l10n.onboardingSetupAboutInterestWomen,
+      Gender.man => l10n.onboardingSetupAboutInterestMen,
+      Gender.nonBinary => l10n.onboardingSetupAboutInterestNonBinary,
+      Gender.other => l10n.onboardingSetupAboutInterestAnother,
+    };

@@ -115,18 +115,12 @@
         "notes": "Commits the final interval separately from per-drag draft updates."
       },
       {
-        "name": "minimumContract",
+        "name": "field",
         "type": "object",
         "required": false,
-        "dartType": "CatchContractFieldConstraints?",
-        "tsType": "CatchContractFieldConstraints"
-      },
-      {
-        "name": "maximumContract",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchContractFieldConstraints?",
-        "tsType": "CatchContractFieldConstraints"
+        "dartType": "Object?",
+        "tsType": "object",
+        "notes": "Flutter: what the form calls the range. Its CatchFormScope holds the bounds and the step."
       }
     ],
     "states": [

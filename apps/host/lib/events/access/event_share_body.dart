@@ -1,14 +1,18 @@
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The longest invite link name the server takes.
-const int hostEventInviteLabelLimit = 80;
-
 enum _ShareField { invite }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ShareField.invite:
+      CatchContractConstraints.createEventInviteLinkCallablePayloadLabel.limits,
+};
 
 /// Sharing a saved event: its link with Copy and Share and, for an
 /// invite-only night, named invite links, one per place the host shares it,
@@ -181,11 +185,7 @@ class HostEventShareBody extends StatelessWidget {
         ),
       if (inviteOnly)
         CatchFormScope(
-          limits: const {
-            _ShareField.invite: CatchFieldLimits(
-              maxLength: hostEventInviteLabelLimit,
-            ),
-          },
+          limits: _limits,
           child: CatchSection(
             footer: CatchStack(
               children: [
@@ -212,8 +212,6 @@ class HostEventShareBody extends StatelessWidget {
             children: [
               CatchTextField(
                 key: const ValueKey<String>('host-event-invite-new-label'),
-                // No contract: a name for the host's own link, which the
-                // create command checks.
                 field: _ShareField.invite,
                 label: l10n.hostEventsShareNewLabel,
                 example: l10n.hostEventsShareNewPlaceholder,

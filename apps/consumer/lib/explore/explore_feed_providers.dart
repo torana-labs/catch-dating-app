@@ -294,7 +294,9 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
           .where(
             (event) =>
                 event.isUpcomingAt(now) &&
-                selectedWindow.contains(event.startTime) &&
+                // A search finds events on any day.
+                (searchResult != null && normalizedQuery.isNotEmpty ||
+                    selectedWindow.contains(event.startTime)) &&
                 (format == null ||
                     catchFormatForActivity(event.activityKind) == format),
           )

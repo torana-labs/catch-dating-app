@@ -17,8 +17,12 @@
       "stop.address",
       "stop.title"
     ],
+    "commitEventOffersCallablePayload": [
+      "rows.items.organizerPaymentLink"
+    ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",
+      "intents.offerMessageTemplate.value",
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],
@@ -29,11 +33,12 @@
       "data.text"
     ],
     "createEventCallablePayload": [
-      "constraints.maxAge",
-      "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
       "itinerary.items.routeDistanceMeters"
+    ],
+    "createEventInviteLinkCallablePayload": [
+      "label"
     ],
     "createEventRehearsalCallablePayload": [
       "actorCount"
@@ -44,6 +49,8 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
+      "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
+      "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
       "hostDefaults.eventPolicy.maxAge",
       "hostDefaults.eventPolicy.maxMen",
       "hostDefaults.eventPolicy.maxWomen",
@@ -59,6 +66,7 @@
       "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
+      "actions.items.webhookSecret",
       "actions.items.webhookUrl",
       "name"
     ],
@@ -80,6 +88,9 @@
       "displayName",
       "partySize"
     ],
+    "decideOrganizerCommunityMembershipCallablePayload": [
+      "reason"
+    ],
     "dispatchProgramTripCallablePayload": [
       "plateDisplay"
     ],
@@ -100,6 +111,9 @@
       "meetingLocation.name",
       "meetingLocation.notes",
       "meetingLocation.placeId"
+    ],
+    "eventRehearsalActorDocument": [
+      "assistanceAutomation.plan.laterChoices.items.label"
     ],
     "eventSuccessFeedbackDocument": [
       "metNewPeopleCount",
@@ -128,6 +142,9 @@
       "rows.items.email",
       "rows.items.partySize"
     ],
+    "importGuestListCallablePayload": [
+      "input.fallbackRevenue.amountMinor"
+    ],
     "importProgramManifestCallablePayload": [
       "rows.items.displayName",
       "rows.items.householdLabel"
@@ -141,6 +158,9 @@
     ],
     "listOrganizerLumaEventsCallablePayload": [
       "apiKey"
+    ],
+    "manageEventEntryCallablePayload": [
+      "name"
     ],
     "manageEventMembershipRulesCallablePayload": [
       "earlyAccessHours",
@@ -158,11 +178,18 @@
       "plan.prices.monthly.amountPaise",
       "plan.trialDays"
     ],
+    "manageOrganizerKhaltiConnectionCallablePayload": [
+      "secretKey"
+    ],
     "manageOrganizerOwnerPageCallablePayload": [
       "text"
     ],
     "mobileFormState": [
       "suvbotTesterPhoneNumber"
+    ],
+    "mutateEventOfferCallablePayload": [
+      "action.evidenceReference",
+      "action.reviewNote"
     ],
     "mutateOrganizerContactCallablePayload": [
       "manualTags.items"
@@ -225,6 +252,8 @@
     ],
     "programLodgingConfigDocument": [
       "demand.items.beds",
+      "demand.items.requiredFeatures",
+      "demand.items.requiredFeatures.items",
       "labels.items.roomLabel",
       "parties.items.priority",
       "parties.items.requiredRoomType",
@@ -233,6 +262,8 @@
       "rooms.items.floor",
       "rooms.items.maxOccupants",
       "rooms.items.roomType",
+      "rooms.items.verifiedFeatures",
+      "rooms.items.verifiedFeatures.items",
       "rooms.items.wing",
       "rooms.items.zoneId"
     ],
@@ -271,6 +302,13 @@
     "reviewOrganizerApplicationCallablePayload": [
       "reviewNote"
     ],
+    "saveEventPlanStepCallablePayload": [
+      "step.hostInstruction",
+      "step.title"
+    ],
+    "saveEventSuccessPlanSetupCallablePayload": [
+      "setup.targetAttendeeCount"
+    ],
     "sendEventBroadcastCallablePayload": [
       "body"
     ],
@@ -306,6 +344,10 @@
       "fields.meetingPoint",
       "fields.privateAccess.inviteCode"
     ],
+    "updateEventChatProfileSharingCallablePayload": [
+      "selection.firstName",
+      "selection.introduction"
+    ],
     "updateEventRehearsalSetupCallablePayload": [
       "setup.attendeePrompt",
       "setup.hostGoal",
@@ -322,7 +364,10 @@
       "fields.organizerType"
     ],
     "updateOrganizerEventSetupDefaultsCallablePayload": [
+      "changes.collectionMethods.value.localTransfer.payee",
+      "changes.collectionMethods.value.paymentLink.url",
       "changes.offerMessageTemplate.value",
+      "changes.paymentInstructions.value",
       "changes.places.value"
     ],
     "updateOrganizerProgramCallablePayload": [

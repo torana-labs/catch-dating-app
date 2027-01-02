@@ -1,5 +1,6 @@
 // architecture: provider-free
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
@@ -9,6 +10,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_kernel/sentence_start.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
@@ -38,7 +40,6 @@ class ExploreBody extends StatefulWidget {
     required this.filterCount,
     required this.onFilter,
     required this.onFormatSelected,
-    required this.onTimeSelected,
     required this.onOpenEntry,
     required this.onOpenOrganizer,
     required this.onFollow,
@@ -69,7 +70,6 @@ class ExploreBody extends StatefulWidget {
   /// Opens the filter sheet, from the search field.
   final VoidCallback onFilter;
   final ValueChanged<CatchFormat?> onFormatSelected;
-  final ValueChanged<ExploreTimeFilter> onTimeSelected;
   final ValueChanged<ExploreEntry> onOpenEntry;
   final ValueChanged<ExploreOrganizerEntry> onOpenOrganizer;
   final ValueChanged<ExploreOrganizerEntry> onFollow;
@@ -111,13 +111,30 @@ class _ExploreBodyState extends State<ExploreBody> {
     final size = CatchRootScope.sizeClassOf(context);
     final expanded = size == CatchWindowSize.expanded;
     final compact = size == CatchWindowSize.compact;
-    final windowTitle = l10n.exploreWindowTitle(
-      when: _timeLabel(l10n, state.filters.timeFilter),
-      city: state.city.label,
-      count: state.entries.length,
-    );
+    final forYou = expanded ? state.allForYou : state.forYou;
+    // A wide window lists one group, without the picks over it.
+    final picked = {
+      for (final pick in forYou ?? const <ExploreEventRecommendation>[])
+        pick.event.id,
+    };
+    final listed = [
+      for (final entry in state.entries)
+        if (!expanded || !picked.contains(entry.id)) entry,
+    ];
+    // A search finds events on any day, so its list names no days.
+    final windowTitle = state.searching
+        ? l10n.exploreSearchEventsTitle
+        : l10n.exploreWindowTitle(
+            when: exploreTimeLabel(l10n, state.filters.timeFilter),
+            city: state.city.label,
+            count: listed.length,
+          );
     // A format is a filter too: the city may have other things on.
-    final filtered = state.sheetFilterCount > 0 || state.format != null;
+    final filtered = state.filters.hasActiveFilters;
+    // A wide window shows the days as chips of their own.
+    final applied = expanded
+        ? state.filters.copyWith(timeFilter: defaultExploreTimeFilter)
+        : state.filters;
     final windowEmpty = state.searching
         ? l10n.exploreSearchEmptyMessage
         : filtered
@@ -166,7 +183,6 @@ class _ExploreBodyState extends State<ExploreBody> {
     );
     // The editorial rails: events picked for the viewer, then Cross Paths
     // people, after the first group of the feed.
-    final forYou = expanded ? state.allForYou : state.forYou;
     final editorial = [
       if (forYou != null)
         CatchSection(
@@ -236,6 +252,20 @@ class _ExploreBodyState extends State<ExploreBody> {
                   ),
             onPressed: body.onLoadMore,
           );
+    void seeWeekAfter() =>
+        filterActions.onTimeSelected(ExploreTimeFilter.nextWeek);
+    // The list ends after seven days, and the city does not.
+    final last =
+        more ??
+        (state.searching ||
+                expanded ||
+                state.filters.timeFilter != defaultExploreTimeFilter
+            ? null
+            : CatchSectionMore(
+                key: const ValueKey<String>('explore-week-after'),
+                label: l10n.exploreSeeWeekAfter,
+                onPressed: seeWeekAfter,
+              ));
     return CatchDataBody<ExploreState?>(
       data: switch (state.status) {
         ExploreStatus.loading => const CatchData.loading(),
@@ -304,12 +334,19 @@ class _ExploreBodyState extends State<ExploreBody> {
                   variant: CatchButtonVariant.secondary,
                   onPressed: () => body.onFormatSelected(null),
                 )
-              else if (body.onChangeCity != null)
+              else ...[
                 CatchButton(
-                  label: l10n.exploreChangeCity,
+                  label: l10n.exploreSeeWeekAfter,
                   variant: CatchButtonVariant.secondary,
-                  onPressed: body.onChangeCity,
+                  onPressed: seeWeekAfter,
                 ),
+                if (body.onChangeCity != null)
+                  CatchButton(
+                    label: l10n.exploreChangeCity,
+                    variant: CatchButtonVariant.quiet,
+                    onPressed: body.onChangeCity,
+                  ),
+              ],
             ],
           ),
         ),
@@ -351,9 +388,10 @@ class _ExploreBodyState extends State<ExploreBody> {
                               key: ValueKey<String>(
                                 'explore-time-${filter.name}',
                               ),
-                              label: _timeLabel(l10n, filter),
+                              label: exploreTimeLabel(l10n, filter),
                               selected: state.filters.timeFilter == filter,
-                              onChanged: (_) => body.onTimeSelected(filter),
+                              onChanged: (_) =>
+                                  filterActions.onTimeSelected(filter),
                             ),
                         ],
                       ),
@@ -361,16 +399,8 @@ class _ExploreBodyState extends State<ExploreBody> {
                   )
                 : formats,
           if (state.status != ExploreStatus.launching &&
-              state.sheetFilterCount > 0)
-            ExploreAppliedFilterRail(
-              filters: state.filters,
-              showJoinedOnly: filterActions.showJoinedOnly,
-              onDistanceFilterSelected: filterActions.onDistanceFilterSelected,
-              onToggleJoinedOnly: filterActions.onToggleJoinedOnly,
-              onToggleHighRatedOnly: filterActions.onToggleHighRatedOnly,
-              onToggleActivityTag: filterActions.onToggleActivityTag,
-              onToggleArea: filterActions.onToggleArea,
-            ),
+              activeExploreFilterCount(applied) > 0)
+            ExploreAppliedFilterRail(filters: applied, actions: filterActions),
           if (body.failures.refresh case final error?)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
           if (body.failures.location case final failure?)
@@ -414,20 +444,20 @@ class _ExploreBodyState extends State<ExploreBody> {
             )
         else ...[
           if (expanded) ...editorial,
-          if (expanded)
+          if (expanded && (listed.isNotEmpty || picked.isEmpty || more != null))
             CatchSection(
               title: windowTitle,
               dividers: CatchSectionPlacement.spaced,
               empty: windowEmpty,
               more: more,
               children: [
-                if (state.entries.isNotEmpty)
+                if (listed.isNotEmpty)
                   CatchRail(
                     label: windowTitle,
                     wrap: CatchRailMode.always,
                     itemWidth: CatchLayout.recommendationRailItemMinWidth,
                     children: [
-                      for (final entry in state.entries)
+                      for (final entry in listed)
                         ExploreEventCard(
                           key: ValueKey<String>('explore-event-${entry.id}'),
                           entry: entry,
@@ -450,7 +480,7 @@ class _ExploreBodyState extends State<ExploreBody> {
                           ? l10n.exploreTonightEmpty
                           : l10n.exploreTonightEmptyFormat)
                     : windowEmpty,
-                more: section == state.sections.last ? more : null,
+                more: section == state.sections.last ? last : null,
                 children: [
                   // Tonight leads with full-width covers.
                   if (section.kind == ExploreSectionKind.tonight)
@@ -502,7 +532,7 @@ class _ExploreBodyState extends State<ExploreBody> {
               key: const ValueKey<String>('explore-organizers'),
               title: state.searching
                   ? l10n.exploreExploreFilterRailTextOrganizers
-                  : l10n.exploreOrganizersTitle,
+                  : l10n.exploreOrganizersTitle(city: state.city.label),
               columns: 2,
               more: organizers.length <= exploreOrganizerPreviewCount
                   ? null
@@ -571,37 +601,6 @@ String _sectionTitle(
   ExploreSectionKind.comingUp => l10n.exploreSectionComingUp,
   ExploreSectionKind.window => windowTitle,
 };
-
-/// The Filters sheet's choices as the applied-filter chips and the empty
-/// state's clear action use them.
-@immutable
-class ExploreFilterActions {
-  const ExploreFilterActions({
-    required this.showJoinedOnly,
-    required this.onDistanceFilterSelected,
-    required this.onToggleJoinedOnly,
-    required this.onToggleHighRatedOnly,
-    required this.onToggleActivityTag,
-    required this.onToggleArea,
-    required this.onClearFilters,
-  });
-
-  /// Following-only needs an account.
-  final bool showJoinedOnly;
-  final ValueChanged<ExploreDistanceFilter> onDistanceFilterSelected;
-  final VoidCallback onToggleJoinedOnly;
-  final VoidCallback onToggleHighRatedOnly;
-  final ValueChanged<String> onToggleActivityTag;
-  final ValueChanged<String> onToggleArea;
-  final VoidCallback onClearFilters;
-}
-
-String _timeLabel(AppLocalizations l10n, ExploreTimeFilter filter) =>
-    switch (filter) {
-      ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
-      ExploreTimeFilter.thisWeek => l10n.exploreExploreFilterRailLabelThisWeek,
-      ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
-    };
 
 String exploreFormatLabel(AppLocalizations l10n, CatchFormat? format) =>
     switch (format) {
@@ -767,7 +766,7 @@ String _joined(Iterable<String?> parts) => parts
     .join(' · ');
 
 /// Up to two of the organiser's own tags and its area, leaving out tags that
-/// only name the place. The host wrote the tags, so they stay as written.
+/// only name the place.
 String _organizerLine(Organizer organizer) {
   final area = organizer.area.trim();
   final places = {
@@ -781,5 +780,5 @@ String _organizerLine(Organizer organizer) {
         .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
         .take(2),
     area,
-  ]);
+  ]).sentenceStart;
 }

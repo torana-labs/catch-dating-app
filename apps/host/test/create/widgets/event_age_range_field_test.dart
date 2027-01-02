@@ -1,5 +1,5 @@
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,15 +19,15 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: EventAgeRangeField(
-            minAgeController: minController,
-            maxAgeController: maxController,
-            minimumContract: CatchContractConstraints
-                .createEventCallablePayloadConstraintsMinAge,
-            maximumContract: CatchContractConstraints
-                .createEventCallablePayloadConstraintsMaxAge,
-            onChangeEnd: (minAge, maxAge) =>
-                committed = (minAge: minAge, maxAge: maxAge),
+          body: CatchFormScope(
+            limits: createFieldLimits,
+            child: EventAgeRangeField(
+              minAgeController: minController,
+              maxAgeController: maxController,
+              field: CreateField.ages,
+              onChangeEnd: (minAge, maxAge) =>
+                  committed = (minAge: minAge, maxAge: maxAge),
+            ),
           ),
         ),
       ),
@@ -68,13 +68,13 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: EventAgeRangeField(
-            minAgeController: minController,
-            maxAgeController: maxController,
-            minimumContract: CatchContractConstraints
-                .createEventCallablePayloadConstraintsMinAge,
-            maximumContract: CatchContractConstraints
-                .createEventCallablePayloadConstraintsMaxAge,
+          body: CatchFormScope(
+            limits: createFieldLimits,
+            child: EventAgeRangeField(
+              minAgeController: minController,
+              maxAgeController: maxController,
+              field: CreateField.ages,
+            ),
           ),
         ),
       ),

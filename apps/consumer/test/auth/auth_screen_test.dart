@@ -374,7 +374,10 @@ void main() {
       expect(container.read(authControllerProvider).step, AuthStep.otp);
       await pumpFeatureUi(tester);
       expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
-      expect(find.textContaining('Sent by text. Resend in'), findsOneWidget);
+      expect(
+        find.textContaining('Sent by text. Send again in'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('phone form sends one code however often it is asked', (

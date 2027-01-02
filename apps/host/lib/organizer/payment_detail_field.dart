@@ -77,7 +77,7 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
       children: [
         if (mode == null)
           CatchTextField.paragraph(
-            // No contract: each detail's own save checks it.
+            // No contract: the page that names it hands in its limits.
             field: widget.field,
             label: widget.label,
             value: widget.typed,
@@ -88,7 +88,7 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
           )
         else
           CatchTextField(
-            // No contract: each detail's own save checks it.
+            // No contract: the page that names it hands in its limits.
             field: widget.field,
             label: widget.label,
             mode: mode,

@@ -116,7 +116,7 @@ void main() {
       expect(find.text('Carter Road Promenade'), findsOneWidget);
       expect(find.text('When'), findsOneWidget);
       expect(find.text('Paid'), findsOneWidget);
-      expect(find.text('Paid ₹299'), findsOneWidget);
+      expect(find.text('₹299'), findsOneWidget);
     });
 
     testWidgets('renders quick actions, heads up, and referral', (

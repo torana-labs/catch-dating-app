@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field_input.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
@@ -41,7 +40,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
     this.max,
     this.decreaseSemanticLabel,
     this.increaseSemanticLabel,
-    this.contract,
     this.inputKey,
   }) : assert(
          min == null || max == null || min <= max,
@@ -66,10 +64,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   final String? decreaseSemanticLabel;
   final String? increaseSemanticLabel;
 
-  /// The limits the saved record sets, where no [field], [min] or [max] does.
-  /// The box never says "Optional" from it: it always holds a number.
-  final CatchContractFieldConstraints? contract;
-
   /// The key of the text entry, for tests that type into it.
   final Key? inputKey;
 
@@ -92,8 +86,8 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
 
   void _readBounds() {
     final limits = CatchFormScope.limitsOf(context, widget.field);
-    final min = widget.min ?? (limits.min ?? widget.contract?.minimum)?.toInt();
-    final max = widget.max ?? (limits.max ?? widget.contract?.maximum)?.toInt();
+    final min = widget.min ?? limits.min?.toInt();
+    final max = widget.max ?? limits.max?.toInt();
     assert(min != null && max != null, 'CatchStepperField needs its bounds.');
     _min = min ?? 0;
     _max = max ?? widget.value;

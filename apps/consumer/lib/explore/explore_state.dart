@@ -286,11 +286,8 @@ class ExploreState {
   bool get searching => query.trim().isNotEmpty;
   CatchFormat? get format => filters.format;
 
-  /// Choices from the Filters sheet (distance, followed organisers, rating,
-  /// activity, area); the time and format chips are not counted.
-  int get sheetFilterCount => activeExploreFilterCount(
-    filters.copyWith(timeFilter: defaultExploreTimeFilter),
-  );
+  /// Choices from the Filters sheet; the format chips are not counted.
+  int get sheetFilterCount => activeExploreFilterCount(filters);
 }
 
 /// The "For you" picks Explore shows, or null to hide the rail. A picked

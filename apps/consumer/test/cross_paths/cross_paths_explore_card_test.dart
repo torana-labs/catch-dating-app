@@ -130,6 +130,9 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+    // Without a place, the one button that opens the event says why to.
+    expect(find.text('Book this event to invite them'), findsOneWidget);
+    expect(find.text('See the event'), findsNothing);
   });
 
   testWidgets('pair inventory offers an invitation before booking', (

@@ -3,10 +3,20 @@ import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 enum _StepField { title, note }
+
+final _limits = <Object, CatchFieldLimits>{
+  _StepField.title:
+      CatchContractConstraints.saveEventPlanStepCallablePayloadStepTitle.limits,
+  _StepField.note: CatchContractConstraints
+      .saveEventPlanStepCallablePayloadStepHostInstruction
+      .limits,
+};
 
 /// One run-of-show step in a sheet: what happens, how many
 /// minutes and the host's note, with Save step and, for a step already in
@@ -56,17 +66,12 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
     final title = _title.trim();
     final error = widget.saveError;
     return CatchFormScope(
-      // No contract: the plan's step texts, which the save checks as well.
-      limits: const {
-        _StepField.title: CatchFieldLimits(maxLength: 80),
-        _StepField.note: CatchFieldLimits(maxLength: 300),
-      },
+      limits: _limits,
       child: CatchSheet.sections(
         [
           CatchStack(
             children: [
               CatchTextField(
-                // No contract: see the limits above.
                 key: const ValueKey<String>('host-event-plan-step-title'),
                 field: _StepField.title,
                 label: l10n.hostEventsPlanStepTitle,
@@ -74,7 +79,6 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
                 onChanged: (value) => setState(() => _title = value),
               ),
               CatchTextField.paragraph(
-                // No contract: see the limits above.
                 key: const ValueKey<String>('host-event-plan-step-note'),
                 field: _StepField.note,
                 label: l10n.hostEventsPlanStepNote,

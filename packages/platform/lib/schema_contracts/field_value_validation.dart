@@ -1,4 +1,4 @@
-import 'package:catch_ui/catch_ui.dart' show CatchContractFieldConstraints;
+import 'package:catch_platform/schema_contracts/contract_field_constraints.dart';
 
 /// Validates an already parsed scalar/collection using generated field bounds.
 /// This is not an object/schema validator: callers still own cross-field rules,

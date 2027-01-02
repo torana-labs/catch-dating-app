@@ -89,17 +89,16 @@ void main() {
       MaterialApp(
         theme: CatchTheme.light,
         home: Scaffold(
-          body: CatchStepperField(
-            title: 'Rounds',
-            value: 4,
-            contract: const CatchContractFieldConstraints(
-              path: 'rounds',
-              minimum: 1,
-              maximum: 4,
+          body: CatchFormScope(
+            limits: const {'rounds': CatchFieldLimits(min: 1, max: 4)},
+            child: CatchStepperField(
+              title: 'Rounds',
+              value: 4,
+              field: 'rounds',
+              decreaseSemanticLabel: 'Fewer rounds',
+              increaseSemanticLabel: 'More rounds',
+              onChanged: (value) => changed = value,
             ),
-            decreaseSemanticLabel: 'Fewer rounds',
-            increaseSemanticLabel: 'More rounds',
-            onChanged: (value) => changed = value,
           ),
         ),
       ),

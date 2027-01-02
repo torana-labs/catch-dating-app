@@ -1,5 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/schema_contracts/contract_field_constraints.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:flutter/widgets.dart';
 
@@ -65,3 +66,20 @@ List<String> programLodgingFeatures(String text) => {
   for (final feature in text.split(','))
     if (feature.trim().isNotEmpty) feature.trim(),
 }.toList();
+
+/// Says which of the words between commas is too long for [each], or that there
+/// are more than [all] takes; null when they can be saved.
+String? programLodgingFeaturesError(
+  AppLocalizations l10n,
+  String text, {
+  required CatchContractFieldConstraints all,
+  required CatchContractFieldConstraints each,
+}) {
+  final features = programLodgingFeatures(text);
+  if (features.any((feature) => feature.length > each.maxLength!)) {
+    return l10n.hostProgramLodgingFeatureTooLong(count: each.maxLength!);
+  }
+  return features.length > all.maxItems!
+      ? l10n.hostProgramLodgingTooManyFeatures(count: all.maxItems!)
+      : null;
+}

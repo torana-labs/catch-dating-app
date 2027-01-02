@@ -50,7 +50,6 @@ Widget _body(ExploreState state) => CatchScreen(
     filterCount: state.sheetFilterCount,
     onFilter: () {},
     onFormatSelected: (_) {},
-    onTimeSelected: (_) {},
     onOpenEntry: (_) {},
     onOpenOrganizer: (_) {},
     onFollow: (_) {},
@@ -58,6 +57,7 @@ Widget _body(ExploreState state) => CatchScreen(
     onChangeCity: () {},
     filterActions: ExploreFilterActions(
       showJoinedOnly: true,
+      onTimeSelected: (_) {},
       onDistanceFilterSelected: (_) {},
       onToggleJoinedOnly: () {},
       onToggleHighRatedOnly: () {},

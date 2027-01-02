@@ -208,7 +208,7 @@ void main() {
         loadingIndices: const {},
       );
       expect(ready.canContinue, isTrue);
-      expect(ready.continueLabel(_l10n), 'Continue');
+      expect(ready.continueLabel(_l10n), 'Next');
       expect(ready.slotIntent(0).photo, readyPhotos.first);
       expect(ready.slotIntent(0).canDelete, isFalse);
 

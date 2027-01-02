@@ -42,7 +42,7 @@ class OnboardingPhotosState {
   String continueLabel(AppLocalizations l10n) => uploadingCount > 0
       ? l10n.onboardingPhotosUploading
       : canContinue
-      ? l10n.onboardingPhotosPageLabelContinue
+      ? l10n.onboardingSetupActionNext
       : l10n.onboardingPhotosAdd(count: minimumProfilePhotoCount - photoCount);
 
   OnboardingPhotoSlotIntent slotIntent(int index) {

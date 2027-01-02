@@ -21,7 +21,7 @@ test("known-bad missing binding is detected", () => {
   });
 
   assert.equal(results.length, 1);
-  assert.equal(results[0].contract, null);
+  assert.equal(results[0].field, undefined);
 });
 
 test("what holds no wrong value names no contract", () => {
@@ -35,40 +35,21 @@ test("what holds no wrong value names no contract", () => {
   assert.deepEqual(results, []);
 });
 
-test("records top-level generated bindings without accepting nested arguments", () => {
+test("records the name a field gives itself, not one of a field inside it", () => {
   const results = scanCatchFieldCalls({
     source: `
       CatchStepperField(
         title: 'Places',
-        contract: CatchContractConstraints.eventPlaces,
+        field: CreateField.places,
         onChanged: (_) => show(CatchStepperField(
           title: 'Nested',
-          contract: nestedContract,
+          field: CreateField.nested,
         )),
       );
     `,
   });
 
-  assert.deepEqual(
-    results.map((entry) => entry.contract),
-    ["CatchContractConstraints.eventPlaces"],
-  );
-});
-
-test("range sliders require both generated endpoint bindings", () => {
-  const results = scanCatchFieldCalls({
-    source: `
-      CatchRangeInput(
-        minimumContract: minimumContract,
-        values: values,
-        onChanged: onChanged,
-      );
-    `,
-  });
-
-  assert.equal(results.length, 1);
-  assert.equal(results[0].minimumContract, "minimumContract");
-  assert.equal(results[0].maximumContract, null);
+  assert.deepEqual(results.map((entry) => entry.field), ["CreateField.places"]);
 });
 
 test("inventory includes bound and unbound product callsites", () => {
@@ -77,24 +58,15 @@ test("inventory includes bound and unbound product callsites", () => {
     root,
     "lib/feature/form.dart",
     `
-      final bound = CatchNumberField(
-        label: 'Places',
-        contract: placesContract,
-        value: 4,
-        onChanged: null,
-      );
+      final limits = {
+        PlanField.places: CatchContractConstraints.places.limits,
+        PlanField.ages: CatchContractConstraints.minAge
+            .upTo(CatchContractConstraints.maxAge),
+      };
+      final bound = CatchNumberField(label: 'Places', field: PlanField.places);
       final unbound = CatchTextField(label: 'Name');
-      final range = CatchRangeInput(
-        minimumContract: minContract,
-        maximumContract: maxContract,
-        values: values,
-        onChanged: onChanged,
-      );
-      final missingRange = CatchRangeInput(
-        minimumContract: minContract,
-        values: values,
-        onChanged: onChanged,
-      );
+      final range = CatchRangeInput(field: PlanField.ages, values: values);
+      final missingRange = CatchRangeInput(field: PlanField.hours, values: values);
     `,
   );
   write(
@@ -114,7 +86,7 @@ test("an app-package form field cannot escape the missing-contract inventory", (
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-form-contracts-apps-"));
   try {
     write(root, "apps/host/lib/today/today_form.dart", "final field = CatchTextField(label: 'Name', value: name);");
-    write(root, "apps/consumer/lib/explore/explore_form.dart", "final field = CatchStepperField(title: 'Places', value: places, contract: placesContract);");
+    write(root, "apps/consumer/lib/explore/explore_form.dart", "final limits = {F.places: CatchContractConstraints.places.limits}; final field = CatchStepperField(title: 'Places', value: places, field: F.places);");
 
     const inventory = buildFormContractInventory({repoRoot: root});
 
@@ -196,7 +168,7 @@ test("a field that names itself is bound by its form's limits", () => {
         // No contract: a filter over the loaded list, never saved.
         label: 'Distance',
       );
-      CatchStepperField(contract: placesContract, title: 'Places');
+      CatchStepperField(title: 'Places');
     `);
     const {callsites, summary} = buildFormContractInventory({repoRoot: root});
     assert.deepEqual(callsites.map(({symbol, field, limited, contractExemption}) =>
@@ -207,7 +179,7 @@ test("a field that names itself is bound by its form's limits", () => {
       ["numberField", null, null, "a filter over the loaded list, never saved."],
       ["stepperField", null, null, null],
     ]);
-    assert.deepEqual([summary.boundCallsites, summary.exemptCallsites, summary.unboundCallsites], [2, 1, 2]);
+    assert.deepEqual([summary.boundCallsites, summary.exemptCallsites, summary.unboundCallsites], [1, 1, 3]);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
