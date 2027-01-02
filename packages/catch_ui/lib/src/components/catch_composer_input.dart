@@ -13,8 +13,8 @@ enum CatchComposerInputStatus { ready, sending }
 
 /// The system ChatComposer: the message field at the foot of a chat.
 ///
-/// A pill field on the tile with the send button after it, which stays
-/// disabled until there is text; [onSend] gets the trimmed text and the
+/// A rounded field on the tile with the send button after it, beside the last
+/// line as the text wraps. The button stays disabled until there is text; [onSend] gets the trimmed text and the
 /// field clears. A null [onSend] disables sending. [leading] goes before the
 /// field (add a photo). [controller] keeps the draft with the caller; without
 /// one the composer owns it. A [closedNote] replaces the field in a chat that
@@ -120,45 +120,56 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                   widget.onSend != null &&
                   !_sending &&
                   value.text.trim().isNotEmpty;
-              const pill = OutlineInputBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(CatchRadius.pill),
-                ),
+              // Fixed corners: round ends on one line, and a box, not an oval,
+              // once the text wraps.
+              const box = OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(CatchRadius.lg)),
                 borderSide: BorderSide.none,
               );
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: CatchSpacing.s2,
                 children: [
                   ?leading,
                   Expanded(
-                    child: CatchTextInput(
-                      controller: _controller,
-                      autofocus: widget.autofocus,
-                      maxLength: widget.maxLength,
-                      minLines: 1,
-                      maxLines: widget.maxLines,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: widget.placeholder,
-                        counterText: '',
-                        isDense: true,
-                        filled: true,
-                        fillColor: t.tile,
-                        constraints: const BoxConstraints(
-                          minHeight: GeneratedCatchSizeTokens.controlMd,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: CatchSpacing.s4,
-                          vertical: CatchSpacing.micro10,
-                        ),
-                        border: pill,
-                        enabledBorder: pill,
-                        focusedBorder: pill.copyWith(
-                          borderSide: BorderSide(
-                            color: t.focus,
-                            width: CatchStroke.focus,
+                    // As tall as the buttons' tap area, so one line of text
+                    // stands level with them.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: CatchSpacing.s12,
+                      ),
+                      child: Center(
+                        heightFactor: 1,
+                        child: CatchTextInput(
+                          controller: _controller,
+                          autofocus: widget.autofocus,
+                          maxLength: widget.maxLength,
+                          minLines: 1,
+                          maxLines: widget.maxLines,
+                          textCapitalization: TextCapitalization.sentences,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          decoration: InputDecoration(
+                            hintText: widget.placeholder,
+                            counterText: '',
+                            isDense: true,
+                            filled: true,
+                            fillColor: t.tile,
+                            constraints: const BoxConstraints(
+                              minHeight: GeneratedCatchSizeTokens.controlMd,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: CatchSpacing.s4,
+                              vertical: CatchSpacing.micro10,
+                            ),
+                            border: box,
+                            enabledBorder: box,
+                            focusedBorder: box.copyWith(
+                              borderSide: BorderSide(
+                                color: t.focus,
+                                width: CatchStroke.focus,
+                              ),
+                            ),
                           ),
                         ),
                       ),

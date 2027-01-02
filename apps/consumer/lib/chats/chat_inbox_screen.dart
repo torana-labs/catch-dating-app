@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -11,11 +12,11 @@ import 'package:catch_pages/inbox/chats_list_celebration_controller.dart';
 import 'package:catch_pages/inbox/chats_list_screen_state.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/widgets/chat_conversations_list.dart';
-import 'package:catch_pages/inbox/widgets/chats_empty_state.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -107,63 +108,56 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                       .setQuery,
                 )
               : null;
-          final noChats = ChatsEmptyState(
-            actions: [
-              CatchButton(
-                label: l.sharedActionFindEvents,
-                onPressed: () => context.go(Routes.exploreScreen.path),
+          // Loading rows, the error, the empty state or the rows. With nothing
+          // to search the empty state is centred in the view, as the Groups
+          // view's is.
+          final people = CatchDataBody<List<ChatThreadPreview>>(
+            header: search,
+            data: switch (screenState.displayState) {
+              ChatsListLoading() => const CatchData.loading(),
+              ChatsListError(:final error) => catchDataFailed(
+                context,
+                error,
+                failed: l.chatsFailed,
+                errorContext: AppErrorContext.chat,
+                onRetry: () => ref.retryFailedReads(
+                  error,
+                  composition: chatsListViewModelProvider,
+                ),
+              ),
+              ChatsListEmpty(:final kind) => CatchData.empty(switch (kind) {
+                ChatsListEmptyKind.noSearchResults => CatchEmptyState(
+                  icon: CatchIcons.chat,
+                  title: l.chatsEmptyStateNoSearchResultsTitle,
+                  message: l.chatsEmptyStateNoSearchResultsMessage,
+                ),
+                ChatsListEmptyKind.noThreads => CatchEmptyState(
+                  icon: CatchIcons.chat,
+                  title: l.chatsEmptyStateNoCatchesTitle,
+                  message: l.chatsEmptyStateNoCatchesMessage,
+                  actions: [
+                    CatchButton(
+                      label: l.sharedActionFindEvents,
+                      onPressed: () => context.go(Routes.exploreScreen.path),
+                    ),
+                  ],
+                ),
+              }),
+              ChatsListContent(:final viewModel) => CatchData.ready([
+                ...viewModel.newMatches,
+                ...viewModel.conversations,
+              ]),
+            },
+            sample: _sampleChats,
+            sectionsBuilder: (chats) => [
+              ChatConversationsList(
+                matches: chats,
+                selectedMatchId: split ? _matchId : null,
+                onThreadSelected: (preview) =>
+                    _openPerson(preview.matchId, split: split),
               ),
             ],
           );
-          // People: loading rows, the error, the empty state or the rows.
-          final Widget people = switch (screenState.displayState) {
-            // With nothing to search, the empty state is centred in the
-            // view, as the Groups view's is.
-            ChatsListEmpty(kind: ChatsListEmptyKind.noThreads)
-                when search == null =>
-              noChats,
-            final display => CatchPageBody.screen(
-              children: [
-                ?search,
-                switch (display) {
-                  ChatsListLoading() => CatchSkeleton.content(
-                    child: CatchSection(
-                      children: [
-                        for (var row = 0; row < 4; row++)
-                          CatchPersonRow(
-                            name: l.chatsViewPeople,
-                            support: l.chatsEmptyStateNoCatchesTitle,
-                          ),
-                      ],
-                    ),
-                  ),
-                  ChatsListError(:final error) => CatchLocalizedErrorState(
-                    error,
-                    context: AppErrorContext.chat,
-                    mode: CatchErrorStateMode.inline,
-                    onRetry: () => ref.retryFailedReads(
-                      error,
-                      composition: chatsListViewModelProvider,
-                    ),
-                  ),
-                  ChatsListEmpty(:final kind) => switch (kind) {
-                    ChatsListEmptyKind.noSearchResults =>
-                      const ChatsEmptyState.noSearchResults(),
-                    ChatsListEmptyKind.noThreads => noChats,
-                  },
-                  ChatsListContent(:final viewModel) => ChatConversationsList(
-                    matches: [
-                      ...viewModel.newMatches,
-                      ...viewModel.conversations,
-                    ],
-                    selectedMatchId: split ? _matchId : null,
-                    onThreadSelected: (preview) =>
-                        _openPerson(preview.matchId, split: split),
-                  ),
-                },
-              ],
-            ),
-          };
           final groups = EventChatDirectorySection(
             selectedEventId: split ? _eventId : null,
             onSelected: (eventId) => _openGroup(eventId, split: split),
@@ -279,3 +273,20 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
     );
   }
 }
+
+/// Made-up chats of the usual shape, loaded as grey shapes.
+final _sampleChats = [
+  for (var chat = 0; chat < 4; chat += 1)
+    ChatThreadPreview(
+      match: Match(id: '', user1Id: '', user2Id: '', createdAt: DateTime(2027)),
+      matchId: 'sample-$chat',
+      otherUid: '',
+      displayName: CatchSkeleton.samplePersonName,
+      photoUrl: null,
+      previewText: CatchSkeleton.sampleSupportingText,
+      timestamp: DateTime(2027),
+      unreadCount: 0,
+      hasConversation: true,
+      eventIds: const [],
+    ),
+];

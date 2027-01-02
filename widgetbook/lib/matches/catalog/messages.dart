@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_message_list.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/message_bubble.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
@@ -210,8 +212,17 @@ class _ChatMessageListFrameState extends State<_ChatMessageListFrame> {
                   event: widget.event,
                   scrollController: _scrollController,
                 ),
-                loading: () => const ChatMessageSkeleton(),
-                error: (_, _) => ChatMessageErrorState(onRetry: () {}),
+                loading: () => const ChatLoadingBody(),
+                error: (_, _) => ChatThreadStateBody(
+                  CatchData.failed(
+                    CatchErrorState(
+                      title: 'These messages didn’t load',
+                      message: 'Try again in a moment.',
+                      onRetry: () {},
+                      retryLabel: 'Try again',
+                    ),
+                  ),
+                ),
               ),
             ),
           );

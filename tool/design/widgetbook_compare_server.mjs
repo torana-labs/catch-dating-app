@@ -1527,7 +1527,6 @@ function buildCandidates() {
       names: [
         "CatchEmptyState",
         "ExploreEmptyState",
-        "ChatsEmptyState",
         "CatchesHubEmptyState",
         "HostEmptyState",
         "SwipeEmptyState",

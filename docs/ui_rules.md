@@ -365,9 +365,10 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   it. A tab's first screen keeps the tab bar, and the rail and sidebar never
   hide.
 - **The message box** is the last thing in a chat, and nothing sits on it as a
-  card. A choice about the next message is an icon in the box. While it is on, a
-  line above the box says what will happen, with a close to take it back, and it
-  is over once the message is sent.
+  card. Its corners are 20 however many lines it holds, and its buttons stay
+  at the last line. A choice about the next message is an icon in the box.
+  While it is on, a line above the box says what will happen, with a close to
+  take it back, and it is over once the message is sent.
 - One primary button per block, and none in a row. A question fills one of its
   answers: the one that answers it, or the first red one. Another red answer
   has an outline and red words.

@@ -157,7 +157,6 @@ class EventChatMessageTile extends StatelessWidget {
       footer: footer.isEmpty
           ? null
           : CatchStack(
-              gap: CatchStackGap.g4,
               align: isMe ? CatchStackAlign.end : CatchStackAlign.start,
               children: footer,
             ),

@@ -103,6 +103,7 @@ class CatchSkeleton extends StatelessWidget {
     return IgnorePointer(
       ignoring: enabled,
       child: ExcludeFocus(
+        // A keyboard can't get into a field or a row that isn't there yet.
         excluding: enabled,
         child: ExcludeSemantics(
           excluding: enabled,

@@ -1692,7 +1692,7 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(find.text('Try again in a moment.'), findsOneWidget);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       final buildsBeforeRetry = messageProviderBuilds;
 
       await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
