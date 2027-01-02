@@ -278,6 +278,12 @@ test("spotlights, nesting, header, edge and gap", () => {
   const c = count(e);
   assert.equal(c.edge, 1);
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
+  const faded = cleanPage();
+  const before = count(faded).gap;
+  const first = faded.pieces.find(p => p.n === "CatchSection").r;
+  faded.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, first[1] + first[3] + 28, 350, 100]});
+  faded.boxes.push({o: 0, r: [0, first[1] + first[3] + 4, 390, 20], k: "bg", c: "ffffffff", g: true, rad: 0, bw: 0, bs: 0, bc: "", sh: 0});
+  assert.equal(count(faded).gap, before, "the fade at the save bar is no part of the page");
 });
 
 /** A page whose sheet, as tall as a real one, covers its lower half. */

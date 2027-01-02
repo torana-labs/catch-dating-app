@@ -356,7 +356,8 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
   // or a button. The space is then measured to that part.
   const shown = [
     ...all.texts,
-    ...all.boxes.filter(painted),
+    // The fade at the save bar runs from side to side over the page under it.
+    ...all.boxes.filter(b => painted(b) && b.r[2] < W),
     ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i})),
   ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));
   for (const [parent, v] of byParent) {
