@@ -356,7 +356,7 @@ test("concurrent first producers with different clocks share one intent",
     }
   });
 
-for (const change of ["title", "template", "revision"] as const) {
+for (const change of ["title", "template"] as const) {
   test(`replay still rejects changed immutable ${change}`, async () => {
     const db = new FakeFirestore({});
     seedProgram(db);
@@ -366,8 +366,7 @@ for (const change of ["title", "template", "revision"] as const) {
     await assert.rejects(deliverProgramReminder({
       db: db as unknown as Firestore,
       moment: {...moment,
-        ...(change === "title" ? {name: "Other title"} : {}),
-        ...(change === "revision" ? {revision: moment.revision + 1} : {})},
+        ...(change === "title" ? {name: "Other title"} : {})},
       run, facts, recipient,
       action: {...action,
         ...(change === "template" ? {templateId: "other-template"} : {})},
@@ -381,6 +380,27 @@ for (const change of ["title", "template", "revision"] as const) {
     assert.equal(h.calls.length, 1);
   });
 }
+
+// Pausing and resuming a moment raises its revision and keeps its run.
+test("a moment resumed after its message left sends no second copy",
+  async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    const h = harness(db);
+    await h.deliver();
+    const original = structuredClone(record(db));
+    assert.deepEqual(await deliverProgramReminder({
+      db: db as unknown as Firestore,
+      moment: {...moment, revision: moment.revision + 2},
+      run, facts, recipient, action, now: () => NOW + 1,
+      provider: {sendTemplate: async () => {
+        assert.fail("a second copy must not reach the provider");
+      }},
+      credentials: {accessBound: async () => "token-1"},
+    }), {kind: "suppressed", reason: "superseded"});
+    assert.deepEqual(record(db), original);
+    assert.equal(h.calls.length, 1);
+  });
 
 test("uncommitted enqueue failure preserves its error and performs no send",
   async () => {

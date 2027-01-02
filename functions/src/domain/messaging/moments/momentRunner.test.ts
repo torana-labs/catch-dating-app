@@ -4,6 +4,7 @@ import * as admin from "firebase-admin";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/programFirestore";
 import {
   ingestTravelLegEvent,
+  replanMoment,
   runManualMoment,
   runMomentSweep,
   type MomentRunnerDeps,
@@ -180,6 +181,114 @@ test("moved function supersedes the planned run", async () => {
   const newRun = await (deps.firestore() as never as FakeFirestore)
     .doc(`${MOMENT_RUNS_COLLECTION}/m_sangeet_8_4700000`).get();
   assert.equal(newRun.exists, true);
+});
+
+/** Saves the moment the way pausing and resuming do, and plans it again. */
+async function saveAndReplan(db: FakeFirestore, moment: MomentDefinition,
+  now = 0): Promise<{created: number; superseded: number}> {
+  writeMoment(db, moment);
+  const {created, superseded} = await replanMoment(db as never, moment, now);
+  return {created, superseded};
+}
+const SANGEET_RUN = `${MOMENT_RUNS_COLLECTION}/m_sangeet_7_1100000`;
+
+test("a paused and resumed moment goes out once", async () => {
+  const db = new FakeFirestore({});
+  seedProgram(db);
+  db.updateDoc("programHouseholds/hh1", {messagingConsent: {granted: true}});
+  await saveAndReplan(db, sangeetReminder);
+  await saveAndReplan(db, {...sangeetReminder, status: "paused",
+    revision: 2});
+  assert.equal(db.getDoc(SANGEET_RUN)!.status, "superseded");
+  const resumed = {...sangeetReminder, revision: 3};
+  assert.deepEqual(await saveAndReplan(db, resumed),
+    {created: 1, superseded: 0});
+  assert.equal(db.getDoc(SANGEET_RUN)!.status, "planned");
+  const {deps, sent} = makeDeps(db, 1_100_000);
+  assert.equal((await runMomentSweep(deps)).runsFired, 1);
+  assert.equal(sent.length, 1);
+  // Once it went out, pausing and resuming again changes nothing.
+  await saveAndReplan(db, {...resumed, status: "paused", revision: 4},
+    1_100_000);
+  await saveAndReplan(db, {...resumed, revision: 5}, 1_100_000);
+  assert.equal(db.getDoc(SANGEET_RUN)!.status, "dispatched");
+  assert.equal((await runMomentSweep(deps)).runsFired, 0);
+  assert.equal(sent.length, 1);
+});
+
+test("a fixed time changed and changed back is planned again", async () => {
+  const db = new FakeFirestore({});
+  seedProgram(db);
+  const at = (atMillis: number, revision: number): MomentDefinition =>
+    ({...sangeetReminder, revision,
+      initiation: {kind: "scheduled", atMillis}});
+  await saveAndReplan(db, at(5_000_000, 1));
+  await saveAndReplan(db, at(6_000_000, 2));
+  await saveAndReplan(db, at(5_000_000, 3));
+  const status = (due: number) =>
+    db.getDoc(`${MOMENT_RUNS_COLLECTION}/m_sangeet_0_${due}`)!.status;
+  assert.equal(status(5_000_000), "planned");
+  assert.equal(status(6_000_000), "superseded");
+});
+
+test("a run that already reached someone stays closed after a pause",
+  async () => {
+    const resume = async (decision: string) => {
+      const db = new FakeFirestore({});
+      seedProgram(db);
+      await saveAndReplan(db, sangeetReminder);
+      db.setDoc(`${MOMENT_SENDS_COLLECTION}/m_sangeet_7_1100000_guest:g9`,
+        {momentId: "m_sangeet", recipientKey: "guest:g9", decision,
+          dayKey: "day-1", createdAtMillis: 0});
+      // Another run's send, sorted right behind, is not this run's.
+      db.setDoc(`${MOMENT_SENDS_COLLECTION}/m_sangeet_7_2100000_guest:g9`,
+        {momentId: "m_sangeet", recipientKey: "guest:g9", decision: "sent",
+          dayKey: "day-1", createdAtMillis: 0});
+      await saveAndReplan(db, {...sangeetReminder, status: "paused",
+        revision: 2});
+      await saveAndReplan(db, {...sangeetReminder, revision: 3});
+      return db.getDoc(SANGEET_RUN)!.status;
+    };
+    assert.equal(await resume("sent"), "superseded");
+    // Held back for one guest is not sent: the others still get theirs.
+    assert.equal(await resume("suppressed"), "planned");
+  });
+
+test("a run that was skipped or failed never comes back", async () => {
+  for (const status of ["skipped", "failed", "dispatched"]) {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    await saveAndReplan(db, sangeetReminder);
+    db.updateDoc(SANGEET_RUN, {status});
+    await saveAndReplan(db, {...sangeetReminder, revision: 2});
+    assert.equal(db.getDoc(SANGEET_RUN)!.status, status);
+  }
+});
+
+test("a sweep that read the moment before the pause plans nothing",
+  async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    await saveAndReplan(db, sangeetReminder);
+    await saveAndReplan(db, {...sangeetReminder, status: "paused",
+      revision: 2});
+    await replanMoment(db as never, sangeetReminder, 0);
+    assert.equal(db.getDoc(SANGEET_RUN)!.status, "superseded");
+  });
+
+test("pausing while a run goes out keeps it as sent", async () => {
+  const db = new FakeFirestore({});
+  seedProgram(db);
+  await saveAndReplan(db, sangeetReminder);
+  db.beforeCommit = async () => {
+    if (db.getDoc(SANGEET_RUN)!.status === "planned") {
+      db.updateDoc(SANGEET_RUN, {status: "dispatched"});
+    }
+  };
+  const counts = await saveAndReplan(db, {...sangeetReminder,
+    status: "paused", revision: 2});
+  assert.equal(db.getDoc(SANGEET_RUN)!.status, "dispatched");
+  assert.equal(counts.superseded, 0);
 });
 
 test("fresh non-travel scheduled and anchored edits replan normally",

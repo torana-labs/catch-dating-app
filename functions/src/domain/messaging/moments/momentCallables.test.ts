@@ -215,6 +215,16 @@ test("arming replans inline; pausing supersedes without a sweep",
       `organizerMomentRuns/${armed.moment.momentId}_7_1100000`).get();
     assert.equal((paused.data() as Record<string, unknown>).status,
       "superseded");
+    // Resuming plans the same occurrence again, and so does a repeated tap.
+    const params = {actorUid: "mgr", scope: programScope,
+      momentId: armed.moment.momentId};
+    await resumeOrganizerMomentHandler(deps, params);
+    await assert.rejects(resumeOrganizerMomentHandler(deps, params),
+      (error) => (error as {code?: string}).code === "failed-precondition");
+    const resumed = await db.doc(
+      `organizerMomentRuns/${armed.moment.momentId}_7_1100000`).get();
+    assert.equal((resumed.data() as Record<string, unknown>).status,
+      "planned");
   });
 
 test("editing an armed moment drops it back to draft", async () => {
