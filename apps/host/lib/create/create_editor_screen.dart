@@ -26,6 +26,7 @@ class CreateEditorScreen extends StatelessWidget {
     this.overlay,
     this.edit,
     this.header,
+    this.enableNetworkTiles = true,
   });
 
   final CreateFlowState state;
@@ -40,6 +41,9 @@ class CreateEditorScreen extends StatelessWidget {
   /// Above the form: an edit's scope notice.
   final Widget? header;
 
+  /// Whether the place's map draws its streets.
+  final bool enableNetworkTiles;
+
   @override
   Widget build(BuildContext context) {
     final step = state.step;
@@ -51,6 +55,7 @@ class CreateEditorScreen extends StatelessWidget {
       step: step,
       today: today,
       edit: edit,
+      enableNetworkTiles: enableNetworkTiles,
       showTitle: true,
     );
     final form = header == null

@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
+import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/edit/widgets/edit_event_review_sheet.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/events/event_membership_rules_fixture.dart';
 import '../../support/events/events_fixtures.dart';
+import '../shared/editor_step.dart';
 
 final _event = tonightEvent.copyWith(
   meetingPoint: 'Harbour Room, main bar',
@@ -82,7 +84,9 @@ Widget _plannedEditor() => EditEventScreen(
 );
 
 /// Opens a plan step's sheet over the editor by pressing [key].
+/// On a wide window the editor shows one of its steps at a time.
 Future<void> _openPlanStep(WidgetTester tester, Finder target) async {
+  await openEditorStep(tester, CreateStep.plan);
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);

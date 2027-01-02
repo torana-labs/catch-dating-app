@@ -4,6 +4,7 @@
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -34,6 +35,11 @@ final hostAdvocatesPhoneCapture = ScreenCaptureEntry(
     hostPeopleControllerProvider(
       HostPeopleRequest(organizerId: peopleOrganizer.id, more: _advocate),
     ).overrideWithValue(_advocates),
+    // On a wide window the first of them stands open beside the list.
+    hostPersonControllerProvider(
+      peopleOrganizer.id,
+      'advocate-0',
+    ).overrideWithValue(personState()),
   ],
   // The group is one of the filters, chosen in the filter sheet.
   drive: (tester) async {
