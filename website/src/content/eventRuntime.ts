@@ -6,8 +6,8 @@ export const eventRuntimeCopy = {
   // The RbWebLiveJoin, RbWebLive and RbWebLiveReveal boards (P4.6).
   getApp: guestAppActionLabel,
   getAppHref: guestAppHref,
-  joinKicker: (venue: string) => `Tonight · ${venue} · doors open`,
-  joinKickerUpcoming: (venue: string, time: string) => `Tonight · ${venue} · from ${time}`,
+  joinKicker: (venue: string) => `${venue} · doors open`,
+  joinKickerUpcoming: (venue: string, time: string) => `${venue} · from ${time}`,
   joinTitle: (eventTitle: string) => `Join ${eventTitle} on this phone`,
   joinLead: "No app needed. You'll see the rounds, the scores and your table here.",
   verified: "Verified",
@@ -16,7 +16,7 @@ export const eventRuntimeCopy = {
   nowKicker: "Now",
   nowStep: (index: number, total: number) => `Now · ${index} of ${total}`,
   minutesLeft: (minutes: number) => `${minutes} min left`,
-  stepMeterLabel: "Time through this part of the night",
+  stepMeterLabel: "Time through this step",
   revealMeterLabel: "Scores reveal countdown",
   helloKicker: "Your first hello",
   scoresAfterRound: (round: number) => `Scores after round ${round}`,
@@ -35,8 +35,8 @@ export const eventRuntimeCopy = {
   /** Until the guest app is on a store, both offer one message on launch instead (guestAppLive). */
   stayInTouch: guestAppLive ? `Get ${brand.name} to stay in touch` : "Tell me when the app is ready",
   noAppNote: guestAppLive ?
-    `No app needed tonight. Get ${brand.name} to keep your team's group chat and stay in touch after.` :
-    `No app needed tonight. The ${brand.name} app is on its way: leave your number and we'll message you when it's ready.`,
+    `No app needed. Get ${brand.name} to keep your team's group chat and stay in touch after.` :
+    `No app needed. The ${brand.name} app is on its way: leave your number and we'll message you when it's ready.`,
   thanks: (name: string) => name ? `Thanks for coming, ${name}.` : "Thanks for coming.",
   nextFrom: (organizer: string) => `Next from ${organizer}`,
   nextPlaces: (count: number) => count === 1 ? "1 place left" : `${count} places left`,
@@ -57,7 +57,7 @@ export const eventRuntimeCopy = {
   otpBody: "We sent it to the number you entered.",
   otpLabel: "6-digit code",
   confirmCode: "Open your event guide",
-  profileTitle: "A couple of details for tonight",
+  profileTitle: "A couple of details",
   preEventBody: "One answer, for this event only, helps the host get ready before anyone arrives.",
   paceBandLabel: "My comfortable pace",
   skillBandLabel: "My current playing level",
@@ -66,7 +66,7 @@ export const eventRuntimeCopy = {
   teamNameLabel: "Your team's name",
   teamNameHelp: "Joining friends? Type their team name.",
   teamNamePlaceholder: "For example: The Late Entries",
-  preEventSensitiveConsent: "Use this event-only answer to prepare groups, introductions, or Host logistics for tonight.",
+  preEventSensitiveConsent: "Use this answer to prepare groups, introductions and the host's plan for this event.",
   displayNameLabel: "First name or event name",
   genderLabel: "I describe myself as",
   interestedLabel: "I would like to meet",
@@ -74,7 +74,7 @@ export const eventRuntimeCopy = {
   preferenceSkipped: "You will receive neutral introductions, groups, and rotations. You can still use First Hello and ask the host for an introduction.",
   sensitiveConsent: "Use my gender and who-I-want-to-meet answers to power this event's introductions and group suggestions.",
   prefillConsent: `Save these answers as a private draft if I later join ${brand.name}. This does not create a public profile.`,
-  continueAction: "Join tonight",
+  continueAction: "Join the event",
   approvalTitle: "The host needs to approve this number",
   approvalBody: "We can't find this number on the guest list yet. Ask the host to approve it, then check again here.",
   refreshAction: "Check again",
@@ -82,7 +82,7 @@ export const eventRuntimeCopy = {
   venueBody: "This link opens your event guide, but it can't check you in. When you get there, scan the code on the host's screen.",
   runtimeEyebrow: "Live at your event",
   checkedInCount: (count: number) => `${count} checked in`,
-  runOfShowTitle: "Tonight",
+  runOfShowTitle: "The plan",
   movementTitle: "Route and pace groups",
   mappedRoute: (count: number) =>
     `${count} ${count === 1 ? "point" : "points"} on the route`,
@@ -148,7 +148,6 @@ export const eventRuntimeCopy = {
   conversationPrivacy: `Your choices stay private to you and ${brand.name}. The host receives counts and exclusion patterns, never who named whom.`,
   conversationSaved: "Saved.",
   conversationSkipped: "Skipped for now.",
-  feedbackTitle: "How was it?",
   feedbackBody: `Hosts only see totals from everyone's feedback. Your note and any safety concern stay with ${brand.name}.`,
   welcomeRating: "How welcome did you feel?",
   structureRating: "How well was it run?",
@@ -174,7 +173,7 @@ export const eventRuntimeCopy = {
   missingName: "Tell us what the host should call you.",
   missingSensitiveConsent: `Confirm that ${brand.name} may use these event-only answers before continuing.`,
   missingInterests: "Choose at least one answer for who you'd like to meet.",
-  missingPreEventAnswer: "Answer tonight's question first.",
+  missingPreEventAnswer: "Answer the question first.",
   genericError: "That didn't work. Try again, or ask the host for help.",
   eventUnavailable: "You can't check in with this link anymore.",
   verificationExpired: "That code has expired. Ask for a new one.",
@@ -210,7 +209,7 @@ export const eventRuntimeSocialMissionCopy = {
     "pairedRotations.light": "Ask your next partner what shot they are trying to improve.",
     "teamRotations.light": "Ask which round they wanted more questions from.",
     "seatedTable.light": "Ask what dish they would order again.",
-    "freeFormMixer.light": "Ask what answer from tonight surprised them.",
+    "freeFormMixer.light": "Ask what answer today surprised them.",
     "hostLedProgram.light": "Ask what made them say yes to this event.",
     "openFormat.light": "Ask what made them say yes to this event.",
     "shared.personal": "Take turns sharing something you changed your mind about lately, and why.",
@@ -220,7 +219,7 @@ export const eventRuntimeSocialMissionCopy = {
 
 export const eventRuntimeQuestionnairePacks = {
   balanced: {
-    title: "A little about tonight",
+    title: "A little about you",
     questions: [
       {id: "event_energy", prompt: "I'm most up for", options: [
         {id: "event_energy_easy_conversation", label: "Easy conversation"},
@@ -264,7 +263,7 @@ export const eventRuntimeQuestionnairePacks = {
     ],
   },
   earnest: {
-    title: "What feels good tonight",
+    title: "What feels good to you",
     questions: [
       {id: "earnest_connection", prompt: "I feel most connected when conversation is about", options: [
         {id: "earnest_connection_values", label: "Values"},

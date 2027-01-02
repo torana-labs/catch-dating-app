@@ -10,7 +10,7 @@ export const hostHomeCopy = {
   lead: "Your page, your events and what needs you next.",
   organizer: "Organizer",
   loading: "Loading your organizer…",
-  failed: "Your organizer could not load. Try again.",
+  failed: "Your organizer didn’t load",
   unread: "This could not load",
   partFailed: "Reload the page to try again.",
   retry: "Try again",

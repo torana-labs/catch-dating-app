@@ -50,7 +50,7 @@
 }
 .control:disabled { cursor: default; }
 /* A switch that is on keeps its look when it can't be changed. */
-.control:disabled[aria-checked="false"] { opacity: var(--catch-opacity-disabled); }
+.control:disabled[aria-checked="false"] { opacity: var(--catch-locked-opacity, var(--catch-opacity-disabled)); }
 .control:focus-visible {
   outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
   outline-offset: 3px;

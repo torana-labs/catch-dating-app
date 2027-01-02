@@ -12,7 +12,7 @@ export const eventReviewCopy = {
     title: "We can't find this event",
     lead: "It may belong to an organizer you don't manage. If your agent just made it, it appears here in a moment.",
   },
-  failed: "Your event could not load. Try again.",
+  failed: "Your event didn’t load",
   retry: "Try again",
   draftLead: "A private draft for {organizer}. Check it, change what you like, then approve it.",
   canceled: "This event is canceled.",

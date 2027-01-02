@@ -8,7 +8,6 @@ export const foodNeedLabels = {
 
 export const householdRsvpCopy = {
   brand: `${brand.name} home`, kicker: "You're invited",
-  loadingTitle: "Getting your invitation",
   loading: "Loading your household's invitation…",
   unavailableTitle: "This invitation link is unavailable",
   unavailableBody: "Open the latest link from your message. It may have expired or been replaced.",

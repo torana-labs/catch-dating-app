@@ -12,7 +12,8 @@
   margin: 0;
 }
 
-.metric { display: flex; flex-direction: column; gap: var(--catch-space-s1); min-width: 0; }
+/* The numbers of a line stand level, also where one label takes two lines. */
+.metric { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--catch-space-s1); min-width: 0; }
 
 .strip[data-recipe="tile"] .metric {
   padding: var(--catch-space-s4);

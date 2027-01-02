@@ -4,6 +4,8 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchChip,
+  CatchEmptyState,
+  CatchErrorState,
   CatchField,
   CatchFloorPlan,
   CatchForm,
@@ -145,20 +147,15 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return <CatchSkeleton count={4} label={copy.brand} shape="rows" />;
     case "failed":
       return (
-        <>
-          <JoinHead body={controller.status.message} title={copy.failedTitle} />
-          <CatchStack align="start">
-            <CatchButton label={copy.failedAction} onPressed={() => void controller.retryLoad()}
-              status={pending ? "loading" : "idle"} />
-          </CatchStack>
-        </>
+        <CatchErrorState isPageTitle message={controller.status.message} onRetry={() => void controller.retryLoad()}
+          retryLabel={copy.failedAction} retrying={pending} title={copy.failedTitle} />
       );
     case "unavailable":
       return (
         <>
-          <JoinHead body={copy.unavailableBody} title={copy.unavailableTitle} />
+          <CatchEmptyState actions={<CatchButton href="/help/" label={copy.helpAction} variant="quiet" />} icon="link"
+            isPageTitle message={copy.unavailableBody} title={copy.unavailableTitle} />
           <RuntimeStatus status={controller.status} />
-          <CatchButton fill href="/help/" label={copy.helpAction} variant="quiet" />
         </>
       );
     case "phone":
@@ -562,12 +559,12 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
         <CatchText as="h2" variant="display-lg">{current?.title ?? copy.runtimeEyebrow}</CatchText>
         {note ? <CatchText variant="body">{note}</CatchText> : null}
         {timed ? (
-          <CatchMeter fill="format" label={copy.stepMeterLabel} max={endsAt - startsAt} value={nowMillis - startsAt} />
+          <CatchMeter label={copy.stepMeterLabel} max={endsAt - startsAt} value={nowMillis - startsAt} />
         ) : null}
         {animation ? (
           <>
             <LottieAnimationControl progress={animation.progress} source={eventRuntimeVisualAssets[animation.assetId]} />
-            <CatchMeter fill="format" label={copy.revealMeterLabel} value={Math.round(frame.phaseProgress * 100)} />
+            <CatchMeter label={copy.revealMeterLabel} value={Math.round(frame.phaseProgress * 100)} />
           </>
         ) : null}
       </CatchStack>
@@ -699,12 +696,12 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
           <StandingsSection round={standingRound} standings={standings}
             title={copy.scoresAfterRound(standingRound.roundIndex + 1)} yours={yours} />
         ) : (
-          <CatchSection title={copy.standingsTitle}>
+          <CatchSection container="tile" title={copy.standingsTitle}>
             <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
           </CatchSection>
         )
       ) : lead && !assignments.length ? null : (
-        <CatchSection title={copy.assignmentTitle}>
+        <CatchSection container="tile" title={copy.assignmentTitle}>
           {revealBlocked ? (
             <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
           ) : assignments.length ? assignments.map((assignment) => (
@@ -894,7 +891,6 @@ function FeedbackTile({controller}: {controller: EventRuntimeController}) {
       }} pending={controller.pending}>
         <CatchStack gap={16}>
           <CatchStack gap={4}>
-            <CatchText tone="secondary" variant="label-kicker">{copy.feedbackTitle}</CatchText>
             <CatchText as="h2" variant="title-bar">{copy.feedbackEvent(controller.bootstrap!.event.title)}</CatchText>
             <CatchText tone="secondary" variant="body-small">{copy.feedbackBody}</CatchText>
           </CatchStack>
@@ -957,7 +953,7 @@ function StandingsSection({title, round, standings, yours}: {
   yours: ReadonlySet<string>;
 }) {
   return (
-    <CatchSection title={title}>
+    <CatchSection container="tile" title={title}>
       {round.entries.map((entry) => {
         const mine = yours.has(entry.unitLabel);
         return (
@@ -996,7 +992,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
   return (
     <>
       {itinerary.length ? (
-        <CatchSection dividers="none" timeline title={copy.runOfShowTitle}>
+        <CatchSection container="tile" dividers="none" timeline title={copy.runOfShowTitle}>
           {itinerary.map((item, index) => (
             <CatchIndexRow
               density="compact"
@@ -1012,7 +1008,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
       ) : null}
 
       {routePlan ? (
-        <CatchSection note={routePlan.path?.length ? copy.mappedRoute(routePlan.path.length) : undefined}
+        <CatchSection container="tile" note={routePlan.path?.length ? copy.mappedRoute(routePlan.path.length) : undefined}
           title={copy.movementTitle}>
           {paceGroups.map((group) => (
             <CatchIndexRow

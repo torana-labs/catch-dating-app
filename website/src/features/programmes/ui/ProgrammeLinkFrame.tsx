@@ -1,10 +1,11 @@
 import {
-  CatchButton,
+  CatchEmptyState,
+  CatchErrorState,
   CatchIcon,
-  CatchLoadingIndicator,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
@@ -46,32 +47,13 @@ export function ProgrammeLinkFrame<T>({
   const element = useLinkPageElement();
   let body: ReactNode;
   if (screen.kind === "loading") {
-    body = (
-      <>
-        <CatchText as="h1" variant="page-title">{copy.loadingTitle}</CatchText>
-        <CatchStack align="center" direction="row" gap={12}>
-          <CatchLoadingIndicator />
-          <CatchText role="status" tone="secondary" variant="body">{copy.loading}</CatchText>
-        </CatchStack>
-      </>
-    );
+    body = <CatchSkeleton count={4} label={copy.loading} shape="rows" />;
   } else if (screen.kind === "unavailable") {
-    const [heading, lead] = screen.reason === "expired" ? [copy.expiredTitle, copy.expiredBody] :
-      screen.reason === "network" ? [copy.networkTitle, copy.networkBody] : [copy.invalidTitle, copy.invalidBody];
-    body = (
-      <>
-        <CatchStack gap={8}>
-          <CatchText as="h1" variant="page-title">{heading}</CatchText>
-          <CatchText tone="secondary" variant="body">{lead}</CatchText>
-        </CatchStack>
-        {screen.reason === "network" ? (
-          <CatchStack align="start">
-            <CatchButton label={refreshing ? copy.refreshing : copy.refresh} onPressed={refresh}
-              status={refreshing ? "loading" : "idle"} />
-          </CatchStack>
-        ) : null}
-      </>
-    );
+    body = screen.reason === "network" ?
+      <CatchErrorState isPageTitle message={copy.networkBody} onRetry={refresh} retryLabel={copy.refresh} retrying={refreshing}
+        title={copy.networkTitle} /> :
+      <CatchEmptyState icon="link" isPageTitle message={screen.reason === "expired" ? copy.expiredBody : copy.invalidBody}
+        title={screen.reason === "expired" ? copy.expiredTitle : copy.invalidTitle} />;
   } else {
     body = children(screen.view);
   }

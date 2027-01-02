@@ -6,3 +6,9 @@
   padding: 0;
   border: 0;
 }
+
+/* While it saves only its button changes: what can't be used for a moment keeps its look. */
+.form[aria-busy="true"] {
+  --catch-field-disabled-opacity: 1;
+  --catch-locked-opacity: 1;
+}

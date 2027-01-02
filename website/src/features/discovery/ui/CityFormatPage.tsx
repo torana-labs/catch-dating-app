@@ -4,7 +4,7 @@ import {
   CatchButton,
   CatchCardGrid,
   CatchChip,
-  CatchEmptyState,
+  CatchErrorState,
   CatchFaqSection,
   CatchFeatureTile,
   CatchRoot,
@@ -118,7 +118,8 @@ function CityFormatPageSections({captures, page}: {captures: CaptureSlots; page:
         <CatchSurface aria-labelledby={heroTitleId} as="section" block="band">
           <CatchStack gap={24}>
             <CatchBandHeader kicker={page.hero.kicker} level={1} size="hero" title={page.hero.title} titleId={heroTitleId} />
-            <CatchEmptyState announce="polite" message={explorePageCopy.unavailableBody} surface title={explorePageCopy.unavailable} />
+            <CatchErrorState message={explorePageCopy.unavailableBody} mode="inline" onRetry={() => window.location.reload()}
+            retryLabel={explorePageCopy.retry} title={explorePageCopy.unavailable} />
           </CatchStack>
         </CatchSurface>
       ) : <>

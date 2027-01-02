@@ -34,8 +34,8 @@ export type CatchWebBandColor = (typeof catchWebBandColors)[number];
 export const catchWebBandPaddings = ["compact", "page"] as const;
 export type CatchWebBandPadding = (typeof catchWebBandPaddings)[number];
 
-/** A band's content width: the page's 1200, or the organizer page's 1080 (`profile`). */
-export type CatchSurfaceBandWidth = "content" | "profile";
+/** A band's content width: the page's 1200, the organizer page's 1080 (`profile`), or what a booking rail leaves beside it (`reading`). */
+export type CatchSurfaceBandWidth = "content" | "profile" | "reading";
 
 const isWebBandColor = (color: string | undefined): color is CatchWebBandColor =>
   catchWebBandColors.includes(color as CatchWebBandColor);

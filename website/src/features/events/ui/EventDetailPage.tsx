@@ -113,6 +113,7 @@ export function EventPageFrame({booking, children, cityLinks, mapImageUrl, onSha
   onShare?: () => void;
   view: EventPageView;
 }) {
+  const page = <EventPageMain mapImageUrl={mapImageUrl} onShare={onShare} view={view} />;
   return (
     <CatchRoot theme="day">
       <PublicSiteHeader newToCity={cityLinks?.newToCity} whatsOnHref={cityLinks?.whatsOnHref} />
@@ -121,13 +122,15 @@ export function EventPageFrame({booking, children, cityLinks, mapImageUrl, onSha
           * The band is the page container the booking aside measures to dock on a phone,
           * at the site's content width. From expanded up the booking keeps a 380px rail that
           * sticks while the page scrolls, and the page takes the rest (RbWebEventV2, E1).
-          * An event that is over or cancelled has no booking and keeps the same column.
+          * An event that is over or cancelled has no booking: its column stands in the middle.
           */}
-        <CatchSurface block="band" padding="compact">
-          <CatchStack collapseBelow="expanded" direction="row" gap={48} railWidth="narrow" stickyRail={!view.status}>
-            <EventPageMain mapImageUrl={mapImageUrl} onShare={onShare} view={view} />
-            {view.status ? null : booking}
-          </CatchStack>
+        <CatchSurface bandWidth={view.status ? "reading" : undefined} block="band" padding="compact">
+          {view.status ? page : (
+            <CatchStack collapseBelow="expanded" direction="row" gap={48} railWidth="narrow" stickyRail>
+              {page}
+              {booking}
+            </CatchStack>
+          )}
         </CatchSurface>
       </WebsitePageMain>
       <PublicSiteFooter cityFormats={cityLinks?.cityFormats} exploreHref={cityLinks?.whatsOnHref} />

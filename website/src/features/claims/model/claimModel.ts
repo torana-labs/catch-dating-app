@@ -26,8 +26,8 @@ export function claimWhileYouWaitItems(listing: DirectoryOrganizer | null) {
     {
       title: websiteCopy["claimmodel_0003"],
       body: listing ?
-        `Prepare the next ${listing.category.toLowerCase()} with capacity, price, admission rules, and waitlist plan.` :
-        "Prepare the next event with capacity, price, admission rules, and waitlist plan.",
+        `Think about your next ${listing.category.toLowerCase()}: the price, how many can come and how people get in.` :
+        "Think about the price, how many can come and how people get in.",
     },
     {
       title: websiteCopy["claimmodel_0022"],

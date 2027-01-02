@@ -44,7 +44,7 @@ export const tryItDraftsPageCopy = {
     message: "They may have been made with another number, or deleted after 30 days without use.",
     action: "Try a free tool",
   },
-  failed: "We couldn’t open your drafts. Check your connection and try again.",
+  failed: "Your drafts didn’t load",
   retry: "Try again",
   keep: {
     /** {date} is the last day they are kept. */

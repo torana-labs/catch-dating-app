@@ -1,4 +1,6 @@
 import {Children, type ReactNode} from "react";
+import {CatchIcon} from "./CatchIcon";
+import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchIconTile} from "./CatchIconTile";
 import {CatchText} from "./CatchText";
 import styles from "./CatchEmptyState.module.css";
@@ -9,8 +11,12 @@ export type CatchEmptyStateAnnouncement = "off" | "polite" | "assertive";
 export type CatchEmptyStateKind = "empty" | "done";
 
 export interface CatchEmptyStateProps {
+  /** A page's own empty state names what it is empty of; a section's has none. */
+  icon?: CatchIconName;
   title?: string;
   message?: string;
+  /** Web only: the state is all the page says, so its title is the page's h1. */
+  isPageTitle?: boolean;
   /** Buttons for the empty state; two or more wrap 12px apart. */
   actions?: ReactNode;
   surface?: boolean;
@@ -31,10 +37,11 @@ const doneGlyph = (
 
 /**
  * Flutter's CatchEmptyState: successful-empty content, stacked and centered
- * as CatchErrorState is, or inline, with optional actions. Only a cleared queue has an icon: above
+ * as CatchErrorState is, or inline, with optional actions. Its icon stands above
  * the stacked title, or in the inline title line.
  */
 export function CatchEmptyState({
+  icon: iconName,
   title,
   message,
   actions,
@@ -42,8 +49,9 @@ export function CatchEmptyState({
   variant = "stacked",
   announce = "off",
   kind = "empty",
+  isPageTitle = false,
 }: CatchEmptyStateProps) {
-  const icon = kind === "done" ? doneGlyph : null;
+  const icon = kind === "done" ? doneGlyph : iconName ? <CatchIcon name={iconName} size={24} /> : null;
   const actionList = Children.toArray(actions);
   const stacked = variant === "stacked";
   return (
@@ -59,7 +67,7 @@ export function CatchEmptyState({
       {title ? (
         <span className={styles.title}>
           {!stacked && icon ? <span aria-hidden="true" className={styles.inlineIcon}>{icon}</span> : null}
-          <CatchText align={stacked ? "center" : undefined} tone="primary" variant={stacked ? "title-bar" : "title-row"}>{title}</CatchText>
+          <CatchText align={stacked ? "center" : undefined} as={isPageTitle ? "h1" : "span"} tone="primary" variant={stacked ? "title-bar" : "title-row"}>{title}</CatchText>
         </span>
       ) : null}
       {message ? (

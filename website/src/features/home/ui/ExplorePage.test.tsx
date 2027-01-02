@@ -222,7 +222,7 @@ describe("Explore", {timeout: 20_000}, () => {
 
   it("says when plans could not load", () => {
     show({...homeCatalogFixture("mumbai"), phase: "unavailable"});
-    expect(screen.getByText("We couldn’t load plans right now.")).toBeTruthy();
+    expect(screen.getByText("The plans didn’t load")).toBeTruthy();
   });
 });
 

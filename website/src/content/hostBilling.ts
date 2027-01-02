@@ -21,7 +21,7 @@ export const hostBillingCopy = {
     message: `Billing appears here once you own an organizer on ${brand.name}.`,
   },
   notOwner: "Only the organizer's owner can see its billing.",
-  failed: "Your billing could not load. Try again.",
+  failed: "Your billing didn’t load",
   retry: "Try again",
   organizer: "Organizer",
   trial: {
@@ -70,7 +70,7 @@ export const hostBillingCopy = {
     to: "To",
     datesInvalid: "Choose dates in order, no more than a year apart.",
     loading: "Loading your message charges…",
-    failed: "Your message charges could not load. Try again.",
+    failed: "Your message charges didn’t load",
     empty: `No WhatsApp messages from ${brand.name}'s number in this period.`,
     noBill: "No billing cycle has ended yet.",
     delivered: `{count} WhatsApp messages delivered from ${brand.name}'s number`,

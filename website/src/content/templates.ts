@@ -1,4 +1,4 @@
 export const websiteTemplates = {
   listingHasOwner: (name: string) => `${name} already has owner context.`,
-  listingClaimUnavailable: (name: string) => `${name} is not accepting owner requests yet.`,
+  listingClaimUnavailable: (name: string) => `You can’t claim ${name} yet`,
 } as const;

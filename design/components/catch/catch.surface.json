@@ -55,7 +55,7 @@
         "pressable"
       ]
     },
-    "notes": "React takes children, href (the whole block is a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column."
+    "notes": "React takes children, href (the whole block is a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column, and reading to the one column of a page without its rail."
   },
   "design": {
     "figma": {

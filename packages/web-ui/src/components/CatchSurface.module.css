@@ -189,8 +189,16 @@
   );
 }
 
+/* One column of a page whose rail has nothing to hold: as wide as beside the rail, in the middle. */
+.surface[data-block="band"][data-band-width="reading"] {
+  padding-inline: max(
+    var(--catch-website-content-gutter),
+    calc((100% - var(--catch-website-content-max) + var(--catch-layout-stack-rail-narrow) + var(--catch-space-s12)) / 2)
+  );
+}
+
 @container catch-site (width < 600px) {
-  .surface[data-block="band"][data-band-width="profile"] { padding-inline: var(--catch-website-content-compact-gutter); }
+  .surface[data-block="band"]:is([data-band-width="profile"], [data-band-width="reading"]) { padding-inline: var(--catch-website-content-compact-gutter); }
 }
 
 /* The canvas's tint panel is paper (.pg .tint), and its ink panel the ink ground (.pg .ink). */

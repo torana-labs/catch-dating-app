@@ -121,7 +121,7 @@ describe("City format page", {timeout: 20_000}, () => {
 
   it("says plans are unavailable rather than show counts it does not have", () => {
     show(mumbaiLiveCatalog, "runClubs");
-    expect(screen.getByText("We couldn’t load plans right now.")).toBeTruthy();
+    expect(screen.getByText("The plans didn’t load")).toBeTruthy();
     expect(screen.queryByText("runs in the next 30 days")).toBeNull();
   });
 

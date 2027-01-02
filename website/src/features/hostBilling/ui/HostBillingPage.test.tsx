@@ -152,7 +152,7 @@ it("the owner picks a period, and dates only for a range of their own", () => {
 
 it("message charges load, fail and are empty without hiding the rest of billing", () => {
   render(<HostBillingView {...controller({messages: messages({state: "loading", charges: null})})} />);
-  expect(screen.getByText(copy.messages.loading)).toBeTruthy();
+  expect(screen.getByRole("progressbar", {name: copy.messages.loading})).toBeTruthy();
   cleanup();
   const failed = messages({state: "failed", charges: null});
   render(<HostBillingView {...controller({messages: failed})} />);

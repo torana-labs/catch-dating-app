@@ -2,6 +2,7 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchChoiceInput,
+  CatchErrorState,
   CatchField,
   CatchFlowLayout,
   CatchForm,
@@ -12,6 +13,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import type {FormEvent} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentConnectCopy as copy} from "../../../content/agents";
@@ -32,7 +34,7 @@ function head({phase, connection, organizer}: AgentConnectController): {title: s
   case "signedOut": return {title: copy.title, lead: copy.signedOut.lead};
   case "phoneNeeded": return {title: copy.title, lead: copy.phoneNeeded.lead};
   case "expired": return copy.expired;
-  case "failed": return {title: copy.title, lead: copy.failed};
+  case "failed": return {title: copy.title};
   case "noOrganizers": return {title: copy.noOrganizers.title, lead: copy.noOrganizers.lead};
   case "answered": return {title: fill(copy.answered.title, {agent}), lead: copy.answered.lead};
   case "unsafe": return {title: fill(copy.unsafe.title, {agent}), lead: copy.unsafe.lead};
@@ -67,9 +69,8 @@ export function AgentConnectView(props: AgentConnectController) {
               <SignInButton label={copy.phoneNeeded.action} onSignedIn={props.refresh} variant="primary" />
             </CatchStack>
           </CatchGroundCard> : null}
-          {phase === "failed" ? <CatchStack align="start">
-            <CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />
-          </CatchStack> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {phase === "noOrganizers" ? <NewOrganizer {...props} /> : null}
           {phase === "answered" ? <CatchStack align="start">
             <CatchButton label={copy.answered.action} onPressed={props.returnToAgent} variant="secondary" />

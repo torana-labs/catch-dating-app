@@ -16,6 +16,15 @@
   scrollbar-width: none;
 }
 
+/* On a phone's page it runs to the edges, as the card grid's rail does. */
+@container catch-site (width < 600px) {
+  .rail:not([data-wrap]) {
+    margin-inline: calc(-1 * var(--catch-website-content-compact-gutter));
+    padding-inline: var(--catch-website-content-compact-gutter);
+    scroll-padding-inline: var(--catch-website-content-compact-gutter);
+  }
+}
+
 .rail::-webkit-scrollbar { display: none; }
 .rail[data-auto] { gap: var(--catch-space-s2); }
 .item { min-width: 0; scroll-snap-align: start; }

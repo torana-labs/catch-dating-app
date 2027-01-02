@@ -3,7 +3,7 @@ import {
   type CatchBandGround,
   CatchBandHeader,
   CatchCardGrid,
-  CatchEmptyState,
+  CatchErrorState,
   CatchFaqSection,
   CatchFeatureTile,
   CatchHeroSection,
@@ -95,7 +95,8 @@ function NewToCityPageSections({captures, page}: {captures: CaptureSlots; page: 
         <CityAlertsCapture ground="paper" interests={notify.interests} kicker={notify.kicker} place={notify.place} title={notify.title} />
       ) : page.unavailable ? (
         <CatchSurface aria-label={page.plans.title} as="section" block="band" id={newcomerPlansAnchor}>
-          <CatchEmptyState announce="polite" message={explorePageCopy.unavailableBody} surface title={explorePageCopy.unavailable} />
+          <CatchErrorState message={explorePageCopy.unavailableBody} mode="inline" onRetry={() => window.location.reload()}
+            retryLabel={explorePageCopy.retry} title={explorePageCopy.unavailable} />
         </CatchSurface>
       ) : (
         <CatchCardGrid

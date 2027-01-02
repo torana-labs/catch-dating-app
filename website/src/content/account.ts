@@ -76,7 +76,7 @@ export const accountPageCopy = {
     note: "No passwords: we text you a code. Signing in does not subscribe you to marketing messages.",
   },
   loading: "Loading your account…",
-  failed: "Could not load your account. Please try again.",
+  failed: "Your account didn’t load",
   retry: "Try again",
   plans: {
     upcoming: "Upcoming",

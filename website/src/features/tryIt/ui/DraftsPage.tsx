@@ -1,6 +1,7 @@
 import {
   CatchButton,
   CatchEmptyState,
+  CatchErrorState,
   CatchFlowLayout,
   CatchGroundCard,
   CatchIndexRow,
@@ -10,6 +11,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {interpolateContent as fill} from "@content/interpolate";
 import {publicSiteCopy} from "@content/site";
 import {tryItCopy} from "@content/tryIt";
@@ -46,7 +48,8 @@ export function DraftsView(props: DraftsPageController) {
             </CatchGroundCard>
           ) : null}
           {phase === "failed" ? (
-            <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />} message={copy.failed} />
+            <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} />
           ) : null}
           {phase === "empty" ? (
             <CatchEmptyState actions={<CatchButton href="/tools/event-page-from-link/" label={copy.empty.action} variant="secondary" />}

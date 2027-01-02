@@ -76,8 +76,8 @@ export interface CatchBandHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 
   kickerAccent?: CatchKickerAccent;
   /** One or two sentences under the headline, in the secondary ink. */
   lead?: string;
-  /** Renders the headline as an h1 or an h2. Defaults to 2. */
-  level?: 1 | 2;
+  /** The headline's heading level. Defaults to 2. */
+  level?: 1 | 2 | 3;
   /** The canvas headline size; without one the headline takes the page-title role (38, 48 and 64px by size class). */
   size?: CatchBandHeaderSize;
   /** Defaults to start. */
@@ -127,7 +127,7 @@ export function CatchBandHeader({
         {kicker ? <CatchText {...kickerProps} align={textAlign}>{kicker}</CatchText> : null}
         <CatchText
           align={textAlign}
-          as={level === 1 ? "h1" : "h2"}
+          as={`h${level}`}
           className={styles.title}
           data-display={size}
           id={titleId}

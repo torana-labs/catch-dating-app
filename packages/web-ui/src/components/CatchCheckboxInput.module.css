@@ -26,7 +26,7 @@
   margin-block-start: calc((1lh - var(--catch-checkbox-box)) / 2);
 }
 .copy { display: flex; flex-direction: column; min-width: 0; gap: var(--catch-space-s1); }
-.field[data-disabled] { opacity: 0.40; cursor: default; }
+.field[data-disabled] { opacity: var(--catch-locked-opacity, 0.40); cursor: default; }
 /* A ticked box keeps its look when it can't be changed. */
 .field[data-disabled]:has(:checked) { opacity: 1; }
 .checkbox:focus-visible {

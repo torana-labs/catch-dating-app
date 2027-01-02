@@ -177,7 +177,7 @@ export function ClaimUrlStateSection({
         body={flow.pending.body}
         items={claimWhileYouWaitItems(listing)}
         kicker={websiteCopy["claimpagesections_0045"]}
-        title={listing ? `${listing.name} is already in owner review.` : "This claim is in owner review."}
+        title={listing ? `We’re already checking who runs ${listing.name}.` : "We’re already checking this claim."}
       />
     );
   }
@@ -196,7 +196,7 @@ export function ClaimUrlStateSection({
         {title: websiteCopy["claimpagesections_0036"], body: websiteCopy["claimpagesections_0042"]},
       ]}
       kicker={websiteCopy["claimpagesections_0062"]}
-      title={lookup ? `No claimable page matched "${lookup}".` : "No claimable page matched this link."}
+      title={lookup ? `We found no page to claim for “${lookup}”.` : "We found no page to claim for this link."}
     />
   );
 }

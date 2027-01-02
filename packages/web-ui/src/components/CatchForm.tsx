@@ -57,7 +57,7 @@ export const CatchForm = forwardRef<HTMLFormElement, CatchFormProps>(function Ca
   // submit never runs too, whether or not this form handles it.
   const submit: typeof onSubmit = nested ? (event) => {event.stopPropagation(); onSubmit?.(event);} : onSubmit;
   return (
-    <form {...props} aria-busy={pending || undefined} data-clarity-mask={true} onSubmit={submit} ref={element}>
+    <form {...props} aria-busy={pending || undefined} className={styles.form} data-clarity-mask={true} onSubmit={submit} ref={element}>
       <CatchFormNestingContext.Provider value>
         {bounded ? <fieldset className={styles.boundary} disabled={disabled}>{children}</fieldset> : children}
       </CatchFormNestingContext.Provider>

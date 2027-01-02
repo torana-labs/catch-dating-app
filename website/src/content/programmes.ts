@@ -10,7 +10,6 @@ import {brand} from "./brand.ts";
 export const programmeLinkCopy = {
   brand: brand.name,
   loading: "Opening your link…",
-  loadingTitle: "Just a moment",
   invalidTitle: "This link isn't available",
   invalidBody: "It may be mistyped or no longer shared. Ask whoever sent it for a new one.",
   expiredTitle: "This link has expired",

@@ -1,19 +1,21 @@
 import {
   CatchButton,
   CatchEmptyState,
+  CatchErrorState,
   CatchFlowLayout,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchMetricTile,
   CatchNotice,
   CatchPageTabBar,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {interpolateContent as fill} from "@content/interpolate";
 import {hostBillingCopy as copy} from "../../../content/hostBilling";
 import {hostHomeCopy} from "../../../content/hostHome";
@@ -67,19 +69,15 @@ export function HostBillingView(props: HostBillingController) {
           title={signedOut ? copy.signedOut.title : copy.title}
           wide={phase === "ready"}
         >
-          {phase === "loading" ? <CatchStack align="center" gap={8} role="status">
-            <CatchLoadingIndicator />
-            <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-          </CatchStack> : null}
+          {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {signedOut ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
-          {phase === "noOrganizers" ? <CatchEmptyState message={copy.noOrganizers.message}
+          {phase === "noOrganizers" ? <CatchEmptyState icon="people" message={copy.noOrganizers.message}
             title={copy.noOrganizers.title} /> : null}
-          {phase === "notOwner" ? <CatchEmptyState message={copy.notOwner} /> : null}
-          {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
-            message={copy.failed} /> : null}
+          {phase === "notOwner" ? <CatchEmptyState icon="locked" message={copy.notOwner} /> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {phase === "ready" ? <BillingSections {...props} /> : null}
         </CatchFlowLayout>
       </WebsitePageMain>

@@ -4,15 +4,17 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchChip,
+  CatchEmptyState,
+  CatchErrorState,
   CatchField,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchMomentField,
   CatchNumberField,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
@@ -318,22 +320,13 @@ export function HouseholdRsvpView({
           main={
             <CatchStack aria-labelledby={titleId} as="section" data-fields="boxed" gap="section">
               {screen.kind === "loading" ? (
-                <>
-                  <RsvpHead title={copy.loadingTitle} />
-                  <CatchStack align="center" direction="row" gap={12}>
-                    <CatchLoadingIndicator />
-                    <CatchText role="status" tone="secondary" variant="body">{copy.loading}</CatchText>
-                  </CatchStack>
-                </>
+                <CatchSkeleton count={4} label={copy.loading} shape="rows" />
               ) : screen.kind === "unavailable" ? (
-                <>
-                  <RsvpHead body={screen.reason === "network" ? copy.networkBody : copy.unavailableBody}
-                    title={screen.reason === "network" ? copy.networkTitle : copy.unavailableTitle} />
-                  <CatchStack align="start">
-                    <CatchButton label={refreshing ? copy.refreshing : copy.refresh} onPressed={refresh}
-                      status={refreshing ? "loading" : "idle"} />
-                  </CatchStack>
-                </>
+                screen.reason === "network" ?
+                  <CatchErrorState isPageTitle message={copy.networkBody} onRetry={refresh} retryLabel={copy.refresh} retrying={refreshing}
+                    title={copy.networkTitle} /> :
+                  <CatchEmptyState actions={<CatchButton label={copy.refresh} onPressed={refresh} status={refreshing ? "loading" : "idle"}
+                    variant="secondary" />} icon="link" isPageTitle message={copy.unavailableBody} title={copy.unavailableTitle} />
               ) : (
                 <RsvpReady credential={credential} icsUrl={icsUrl} refresh={refresh} refreshing={refreshing} screen={screen}
                   setConsent={setConsent} setResponse={setResponse} setTravel={setTravel} submit={submit} toggleFoodNeed={toggleFoodNeed} />

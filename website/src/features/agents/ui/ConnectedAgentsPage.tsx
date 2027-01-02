@@ -3,6 +3,7 @@ import {
   CatchCheckboxInput,
   CatchDialog,
   CatchEmptyState,
+  CatchErrorState,
   CatchFlowLayout,
   CatchGroundCard,
   CatchIndexRow,
@@ -13,6 +14,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentOutcomeLabels, connectedAgentsCopy as copy} from "../../../content/agents";
 import {hostHomeCopy} from "../../../content/hostHome";
@@ -57,9 +59,8 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
           {phase === "noOrganizers" ? <CatchEmptyState
             actions={<CatchButton href="/host/" label={copy.noOrganizers.action} variant="secondary" />}
             message={copy.noOrganizers.message} title={copy.noOrganizers.title} /> : null}
-          {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
-            message={copy.failed} /> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {phase === "ready" && organizer ? <>
             <Approvals {...props.approvals} />
             {/* Always here while the list is, so a screen reader hears what is put into it. */}

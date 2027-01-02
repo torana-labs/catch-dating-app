@@ -46,7 +46,7 @@ export function EventScreenView({controller}: {controller: EventScreenController
       <CatchViewport><WebsitePageMain id="event-screen">
         <CatchPageBody pb="s8" pt="s8">
           {status === "loading" ? <CatchSkeleton count={6} label={copy.loading} shape="rows" /> :
-            status === "gone" ? <CatchErrorState message={copy.goneBody} title={copy.goneTitle} /> :
+            status === "gone" ? <CatchEmptyState icon="link" message={copy.goneBody} title={copy.goneTitle} /> :
               status === "failed" || !screen ? <CatchErrorState message={copy.failedBody} title={copy.failedTitle} /> : (
                 <CatchStack gap={40}>
                   <CatchStack align="center" direction="row" gap={24} justify="between">
@@ -65,7 +65,7 @@ export function EventScreenView({controller}: {controller: EventScreenController
 }
 
 function Soon() {
-  return <CatchEmptyState message={copy.soon.body} title={copy.soon.title} />;
+  return <CatchEmptyState icon="time" message={copy.soon.body} title={copy.soon.title} />;
 }
 
 function Board({board, now, offline}: {board: EventBoard; now: number; offline: boolean}) {

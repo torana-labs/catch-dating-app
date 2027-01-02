@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchErrorState,
   CatchField,
   CatchFlowLayout,
   CatchForm,
@@ -11,6 +12,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {useState, type FormEvent} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
@@ -30,7 +32,7 @@ function head({phase, event, organizer}: EventReviewController): {title: string;
   switch (phase) {
   case "signedOut": return {title: copy.title, lead: copy.signedOut.lead};
   case "notFound": return copy.notFound;
-  case "failed": return {title: copy.title, lead: copy.failed};
+  case "failed": return {title: copy.title};
   case "loading": return {title: copy.title};
   case "canceled": return {title: event?.name ?? copy.title, lead: copy.canceled};
   case "past": return {title: event?.name ?? copy.title, lead: copy.past};
@@ -59,9 +61,8 @@ export function EventReviewView(props: EventReviewController) {
               <SignInButton label={copy.signedOut.action} variant="primary" />
             </CatchStack>
           </CatchGroundCard> : null}
-          {phase === "failed" ? <CatchStack align="start">
-            <CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />
-          </CatchStack> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {ready ? <ReviewSections {...ready} /> : null}
         </CatchFlowLayout>
       </WebsitePageMain>

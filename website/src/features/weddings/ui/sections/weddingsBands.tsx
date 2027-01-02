@@ -1,6 +1,7 @@
 import {
   CatchAccordion,
   CatchAppCaptureImage,
+  CatchBandHeader,
   CatchButton,
   CatchHeroShowcase,
   CatchIndexRow,
@@ -34,9 +35,7 @@ function Chapter({id, kicker, tone, title, body, points, children}: {
   return (
     <CatchStack align="center" collapseBelow="expanded" direction="row" equal gap={48}>
       <CatchStack gap={20}>
-        <CatchText tone={tone} variant="label-kicker">{kicker}</CatchText>
-        <CatchText as="h3" id={id} variant="display-lg">{title}</CatchText>
-        <CatchText variant="body-lead">{body}</CatchText>
+        <CatchBandHeader kicker={kicker} kickerTone={tone} lead={body} level={3} size="profile" title={title} titleId={id} />
         <Points points={points} />
       </CatchStack>
       <CatchStack gap={16}>{children}</CatchStack>
@@ -52,7 +51,7 @@ function Hero({screens}: {screens: Screens}) {
         <CatchStack gap={20}>
           <CatchText tone="danger" variant="label-kicker">{copy.hero.kicker}</CatchText>
           {/* One h1: the shorter line on a phone (owner, 9 Nov). */}
-          <CatchText as="h1" id="wed-hero-title" variant="display-hero" compactText={copy.hero.titleShort}>{copy.hero.title}</CatchText>
+          <CatchText as="h1" id="wed-hero-title" variant="hero" compactText={copy.hero.titleShort}>{copy.hero.title}</CatchText>
           <CatchText tone="secondary" variant="body-lead">{copy.hero.body}</CatchText>
           <CatchStack direction="row" gap={8} wrap>
             <CatchButton href="#apply" label={copy.hero.apply} />
@@ -72,8 +71,7 @@ function RunningOrder() {
     <CatchSurface aria-labelledby="wed-order-title" as="section" block="band" color="tile">
       <CatchStack align="end" collapseBelow="medium" direction="row" gap={24} justify="between">
         <CatchStack gap={8}>
-          <CatchText tone="secondary" variant="label-kicker">{order.kicker}</CatchText>
-          <CatchText as="h2" id="wed-order-title" variant="display-lg">{order.title}</CatchText>
+          <CatchBandHeader kicker={order.kicker} size="profile" title={order.title} titleId="wed-order-title" />
         </CatchStack>
         <CatchText tone="secondary" variant="body-meta">{order.illustrative}</CatchText>
       </CatchStack>
@@ -153,7 +151,7 @@ function Follow({screens}: {screens: Screens}) {
         </Chapter>
       </CatchSurface>
       <CatchSurface aria-labelledby="wed-ch5-title" as="section" block="band" color="ink">
-        <HeadingRow as="h3" body={weekend.body} id="wed-ch5-title" kicker={weekend.kicker} title={weekend.title} tone="warning" />
+        <HeadingRow level={3} body={weekend.body} id="wed-ch5-title" kicker={weekend.kicker} title={weekend.title} tone="warning" />
         <BrowserShot address={weekend.screen.address} screens={screens} slot={weekend.screen.slot} />
         <CatchRail itemWidth={230} label={weekend.staffLabel}>
           {weekend.staff.map((screen) => <PhoneShot key={screen.slot} screen={screen} screens={screens} size="fill" />)}
@@ -197,9 +195,8 @@ function MessagesAndFamily({screens}: {screens: Screens}) {
     <CatchSurface aria-labelledby="wed-messages-title" as="section" block="band" color="tile">
       <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={20}>
-          <CatchText tone="info" variant="label-kicker">{messages.kicker}</CatchText>
-          <CatchText as="h2" id="wed-messages-title" variant="display-lg">{messages.title}</CatchText>
-          <CatchText variant="body">{messages.body}</CatchText>
+          <CatchBandHeader kicker={messages.kicker} kickerTone="info" lead={messages.body} size="profile"
+            title={messages.title} titleId="wed-messages-title" />
           <CatchStack align="start" collapseBelow="medium" direction="row" equal gap={24}>
             {message ? <CatchAppCaptureImage {...message} caption={undefined} size="sm" /> : null}
             <CatchSection dividers="between" title={messages.listTitle}>
@@ -210,9 +207,7 @@ function MessagesAndFamily({screens}: {screens: Screens}) {
           </CatchStack>
         </CatchStack>
         <CatchStack gap={20}>
-          <CatchText tone="danger" variant="label-kicker">{family.kicker}</CatchText>
-          <CatchText as="h2" variant="display-lg">{family.title}</CatchText>
-          <CatchText variant="body">{family.body}</CatchText>
+          <CatchBandHeader kicker={family.kicker} kickerTone="danger" lead={family.body} size="profile" title={family.title} />
           <CatchStack align="start" collapseBelow="medium" direction="row" equal gap={24}>
             {familyScreen ? <CatchAppCaptureImage {...familyScreen} caption={undefined} size="sm" /> : null}
             <CatchStack gap={16}>
@@ -236,9 +231,7 @@ function Pricing() {
     <CatchSurface aria-labelledby="wed-pricing-title" as="section" block="band" color="games" id="pricing">
       <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={20}>
-          <CatchText variant="label-kicker">{pricing.kicker}</CatchText>
-          <CatchText as="h2" id="wed-pricing-title" variant="display-xl">{pricing.title}</CatchText>
-          <CatchText variant="body-lead">{pricing.body}</CatchText>
+          <CatchBandHeader kicker={pricing.kicker} lead={pricing.body} size="section" title={pricing.title} titleId="wed-pricing-title" />
           <CatchSection dividers="none" title={pricing.includedTitle}>
             {pricing.included.map((item) => <CatchIndexRow density="compact" icon="check" key={item} title={item} wrap />)}
           </CatchSection>
@@ -267,9 +260,7 @@ function Pilot({landing}: {landing: WeddingsLandingController}) {
     <CatchSurface aria-labelledby="wed-pilot-title" as="section" block="band" color="indigo" id="apply">
       <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={20}>
-          <CatchText variant="label-kicker">{pilot.kicker}</CatchText>
-          <CatchText as="h2" id="wed-pilot-title" variant="display-xl">{pilot.title}</CatchText>
-          <CatchText variant="body-lead">{pilot.body}</CatchText>
+          <CatchBandHeader kicker={pilot.kicker} lead={pilot.body} size="section" title={pilot.title} titleId="wed-pilot-title" />
           <CatchStepList steps={pilot.steps} />
         </CatchStack>
         <CatchStack gap={16}>
@@ -292,8 +283,7 @@ function Questions() {
     <CatchSurface aria-labelledby="wed-faq-title" as="section" block="band" id="questions">
       <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={12}>
-          <CatchText tone="success" variant="label-kicker">{faq.kicker}</CatchText>
-          <CatchText as="h2" id="wed-faq-title" variant="display-xl">{faq.title}</CatchText>
+          <CatchBandHeader kicker={faq.kicker} kickerTone="success" size="section" title={faq.title} titleId="wed-faq-title" />
           <CatchStack align="start"><CatchButton href="#apply" label={faq.apply} /></CatchStack>
         </CatchStack>
         <CatchAccordion exclusive items={faq.items} name="weddings-faq" size="lg" />

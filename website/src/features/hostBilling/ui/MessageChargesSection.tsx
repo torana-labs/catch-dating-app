@@ -3,14 +3,16 @@ import {
   CatchButton,
   CatchDateField,
   CatchEmptyState,
+  CatchErrorState,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchMetricTile,
   CatchPageTabBar,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {interpolateContent as fill} from "@content/interpolate";
 import {hostBillingCopy} from "../../../content/hostBilling";
 import {dayLabel, rupees} from "../model/hostBillingModel";
@@ -47,12 +49,9 @@ export function MessageChargesSection(props: MessageChargesController) {
         </CatchStack> : null}
         {state === "invalidDates" ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
           {copy.datesInvalid}</CatchText> : null}
-        {state === "loading" ? <CatchStack align="center" gap={8} role="status">
-          <CatchLoadingIndicator />
-          <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-        </CatchStack> : null}
-        {state === "failed" ? <CatchEmptyState message={copy.failed} variant="inline"
-          actions={<CatchButton label={hostBillingCopy.retry} onPressed={props.retry} variant="secondary" />} /> : null}
+        {state === "loading" ? <CatchSkeleton count={2} label={copy.loading} shape="rows" /> : null}
+        {state === "failed" ? <CatchErrorState message={loadFailedBody} mode="inline" onRetry={props.retry}
+          retryLabel={hostBillingCopy.retry} title={copy.failed} /> : null}
         {state === "ready" && charges ? charges.count > 0 ? <Charges charges={charges} /> :
           <CatchEmptyState message={period === "last" && charges.fromMillis === null ? copy.noBill : copy.empty}
             variant="inline" /> : null}

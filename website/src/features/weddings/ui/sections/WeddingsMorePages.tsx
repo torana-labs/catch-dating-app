@@ -1,4 +1,4 @@
-import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
+import {CatchBandHeader, CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {weddingsDetailOrder, weddingsDetailPages, weddingsPagesCopy as copy, type WeddingsDetailPageId} from "@content/weddingsPages";
 import {weddingSamplePath} from "@content/weddingsSample";
 
@@ -8,8 +8,7 @@ export function WeddingsMorePages({current}: {current?: WeddingsDetailPageId}) {
     <CatchSurface aria-labelledby="weddings-more-title" as="section" block="band" id="more">
       <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={16}>
-          <CatchText tone="info" variant="label-kicker">{copy.moreKicker}</CatchText>
-          <CatchText as="h2" id="weddings-more-title" variant="display-lg">{copy.moreTitle}</CatchText>
+          <CatchBandHeader kicker={copy.moreKicker} kickerTone="info" size="profile" title={copy.moreTitle} titleId="weddings-more-title" />
           <CatchSection dividers="between">
             {weddingsDetailOrder.filter((id) => id !== current).map((id) => {
               const page = weddingsDetailPages[id];
@@ -19,9 +18,7 @@ export function WeddingsMorePages({current}: {current?: WeddingsDetailPageId}) {
         </CatchStack>
         <CatchSurface block="spotlight" color="dinner">
           <CatchStack gap={16}>
-            <CatchText variant="label-kicker">{copy.sampleKicker}</CatchText>
-            <CatchText as="h3" variant="display-lg">{copy.sampleTitle}</CatchText>
-            <CatchText variant="body-lead">{copy.sampleBody}</CatchText>
+            <CatchBandHeader kicker={copy.sampleKicker} lead={copy.sampleBody} level={3} size="profile" title={copy.sampleTitle} />
             <CatchStack align="start"><CatchButton href={weddingSamplePath} label={copy.sampleAction} trailingIcon="forward" /></CatchStack>
           </CatchStack>
         </CatchSurface>

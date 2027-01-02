@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchErrorState,
   CatchFlowLayout,
   CatchGroundCard,
   CatchIndexRow,
@@ -12,6 +12,7 @@ import {
   CatchStoreButton,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import {hostHomeCopy as copy} from "@content/hostHome";
 import {draftReviewHref, hostStartCopy} from "@content/hostStart";
 import {hostWebAppHref, hostWebAppOrigin} from "@content/hostWebApp";
@@ -60,8 +61,8 @@ export function HostHomeView({webAppOrigin = hostWebAppOrigin, ...props}: HostHo
             <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
           {phase === "none" ? <CatchStack align="start"><CatchButton href={copy.none.href} label={copy.none.action} /></CatchStack> : null}
-          {phase === "failed" ? <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.retry} variant="secondary" />}
-            message={copy.failed} /> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.retry} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {phase === "ready" && organizer ? <>
             <Events {...props} organizer={organizer} webAppOrigin={webAppOrigin} />
             <Manage {...props} organizer={organizer} webAppOrigin={webAppOrigin} />

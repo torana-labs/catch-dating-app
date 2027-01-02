@@ -30,7 +30,7 @@ const definition = {
   title: "Join the Sunday run",
   description: "Easy 5 km along the seafront at 6:30, chai after. Tell us a little so we can put you in the right pace group.",
   identityPolicy: "anonymous", logicRules: [], sections: [section], payment: null,
-  appearance: {preset: "activity", activityKind: "run"},
+  appearance: {preset: "activity", activityKind: "socialRun"},
   consent: {consentCopy: "Share my answers with this organizer", retentionCopy: "Kept until you withdraw your response."},
 };
 const answers = {name: "Tara Menon", pace: "steady", note: "Coming back from a knee injury, so I’d like the 5 km loop for now."};

@@ -1,4 +1,4 @@
-import {CatchButton, CatchCtaSection, CatchRoot, CatchStack, CatchSurface, CatchText, type CatchSurfaceProps} from "@catch/web-ui";
+import {CatchBandHeader, CatchButton, CatchCtaSection, CatchRoot, CatchStack, CatchSurface, CatchText, type CatchSurfaceProps} from "@catch/web-ui";
 import {weddingsCopy} from "@content/weddings";
 import {weddingsDetailPages, weddingsPagesCopy as copy, type WeddingsDetailChapter, type WeddingsDetailPageId} from "@content/weddingsPages";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
@@ -19,9 +19,7 @@ function Chapter({chapter, index, screens}: {chapter: WeddingsDetailChapter; ind
     <CatchSurface aria-labelledby={titleId} as="section" block="band" color={grounds[index % grounds.length]} id={chapter.id}>
       <CatchStack align={screen ? "center" : "start"} collapseBelow="expanded" direction="row" equal gap={48}>
         <CatchStack gap={20}>
-          <CatchText tone="info" variant="label-kicker">{chapter.kicker}</CatchText>
-          <CatchText as="h2" id={titleId} variant="display-lg">{chapter.title}</CatchText>
-          <CatchText variant="body-lead">{chapter.body}</CatchText>
+          <CatchBandHeader kicker={chapter.kicker} kickerTone="info" lead={chapter.body} size="profile" title={chapter.title} titleId={titleId} />
           {screen ? points : null}
           {sample ? (
             <CatchStack align="start"><CatchButton href={sampleHref(sample.view)} label={sample.label} trailingIcon="forward" variant="secondary" /></CatchStack>

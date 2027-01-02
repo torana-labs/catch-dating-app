@@ -63,9 +63,9 @@ export const homePageCopy = {
   },
   /** "Start with what you feel like doing": the formats, each a link to the city's plans in it. */
   formats: {
-    eyebrow: "Something for every kind of evening",
+    eyebrow: "Something for every kind of day",
     title: "Start with what you feel like doing.",
-    lead: "Every plan has a host who’s there on the night.",
+    lead: "Every plan has a host who’s there to meet you.",
     cards: [
       {format: "run", title: "Runs and walks", body: "Pace groups and a first hello.", more: "Run clubs in {city}"},
       {format: "courts", title: "Racket sports", body: "Pickleball, padel, tennis, badminton.", more: "Courts in {city}"},
@@ -274,7 +274,7 @@ export const homePageCopy = {
   app: {
     eyebrow: "Get the app",
     title: "Your plans, your groups and your hosts, in your pocket.",
-    body: "Book in a couple of taps, get reminders and directions, and keep your group chat after the night.",
+    body: "Book in a couple of taps, get reminders and directions, and keep your group chat afterwards.",
     /** Until the app is on a store (guestAppLive), the band is a WhatsApp notice for the launch. */
     soonEyebrow: `The ${appName} app · coming soon`,
     soonTitle: "Be first in the app, and first to new plans.",
@@ -282,7 +282,7 @@ export const homePageCopy = {
     tiles: {
       book: {tag: "Book", body: "Book in a couple of taps."},
       reminders: {tag: "Reminders", body: "Where to meet, and a reminder 15 minutes before the start."},
-      chat: {tag: "Group chat", body: "Your group chat stays open after the night."},
+      chat: {tag: "Group chat", body: "Your group chat stays open for a week."},
       follow: {tag: "Follow", body: "The hosts you like, and their next plan first."},
       solo: {tag: "On your own?", body: "Hosts plan a group, a game or a first hello."},
       free: {tag: "Free to use", body: "Browsing is free. Hosts set the price of each plan."},

@@ -9,7 +9,6 @@ import {
   CatchForm,
   catchFormatOf,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchMetaRow,
   CatchMeter,
   CatchPageBody,
@@ -18,11 +17,13 @@ import {
   CatchPhoneCodeStep,
   CatchRoot,
   CatchSignatureInput,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
   useCatchPane,
 } from "@catch/web-ui";
+import {eventReviewCopy} from "../../../content/eventReview";
 import {eventDetailCopy} from "../../../content/events";
 import {useEffect, useId, useState, type FormEvent, type ReactNode} from "react";
 import {useParams} from "react-router";
@@ -131,16 +132,19 @@ function UnsplitOnly({children}: {children: ReactNode}) {
   return useCatchPane().split ? null : <>{children}</>;
 }
 
+const activityLabels: Readonly<Record<string, string | undefined>> = eventReviewCopy.activities;
+
 /** The board's organizer row: the logo (or initials), the name and the activity. */
 function OrganizerRow({controller}: {controller: Controller}) {
   const organizer = controller.form?.organizer;
   if (!organizer?.name) return null;
   const logoUrl = organizer.logoUrl?.trim() || undefined;
+  const activityKind = controller.form?.definition.appearance?.activityKind;
   return (
     <CatchIndexRow
       density="compact"
       leading={<CatchAvatar imageUrl={logoUrl} name={organizer.name} size={32} />}
-      subtitle={controller.form?.definition.appearance?.activityKind ?? undefined}
+      subtitle={activityLabels[activityKind ?? ""]}
       title={organizer.name}
     />
   );
@@ -184,7 +188,7 @@ function PublicFormStage({controller}: {controller: Controller}) {
   const definition = controller.form?.definition;
 
   if (controller.stage === "loading") {
-    return <FormLoading />;
+    return <CatchSkeleton count={4} label={publicFormsCopy.loading} shape="rows" />;
   }
   const checkPayment = controller.form ? (
     <CatchButton label={publicFormsCopy.paymentRecoveryAction} onPressed={controller.recoverPayment} variant="secondary" />
@@ -252,16 +256,7 @@ function PublicFormStage({controller}: {controller: Controller}) {
   if (controller.stage === "withdrawn") {
     return <FormHead body={publicFormsCopy.withdrawnBody} kicker={publicFormsCopy.completionKicker} title={publicFormsCopy.withdrawnTitle} />;
   }
-  return <FormLoading />;
-}
-
-function FormLoading() {
-  return (
-    <CatchStack align="center" direction="row" gap={12}>
-      <CatchLoadingIndicator />
-      <CatchText role="status" tone="secondary" variant="body">{publicFormsCopy.loading}</CatchText>
-    </CatchStack>
-  );
+  return <CatchSkeleton count={4} label={publicFormsCopy.loading} shape="rows" />;
 }
 
 function CompleteStage({controller}: {controller: Controller}) {

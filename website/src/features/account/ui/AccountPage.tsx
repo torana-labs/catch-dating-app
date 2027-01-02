@@ -3,6 +3,7 @@ import {
   CatchButton,
   CatchDateField,
   CatchEmptyState,
+  CatchErrorState,
   CatchField,
   CatchFlowLayout,
   CatchForm,
@@ -18,6 +19,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {loadFailedBody} from "@content/loadFailed";
 import type {ReactNode} from "react";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -89,9 +91,8 @@ export function AccountPageView(props: AccountPageViewProps) {
               <CatchText as="p" tone="secondary" variant="body-small">{copy.signedOut.note}</CatchText>
             </CatchStack>
           </Block> : null}
-          {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
-            message={copy.failed} /> : null}
+          {phase === "failed" ? <CatchErrorState message={loadFailedBody} onRetry={props.refresh} retryLabel={copy.retry}
+            title={copy.failed} /> : null}
           {ready ? <AccountTabPanel {...props} /> : null}
         </CatchFlowLayout>
       </WebsitePageMain>
@@ -123,7 +124,7 @@ function PlansTab({account, openPass}: AccountPageViewProps) {
   const {upcoming, past} = splitPlans(account?.plans ?? []);
   if (!upcoming.length && !past.length) {
     return <CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} variant="secondary" />}
-      message={copy.plans.emptyMessage} title={copy.plans.emptyTitle} />;
+      icon="event" message={copy.plans.emptyMessage} title={copy.plans.emptyTitle} />;
   }
   return (
     <>
@@ -196,7 +197,7 @@ function FollowingTab({account, unfollow, busy}: AccountPageViewProps) {
   return (
     <Block><CatchSection count={follows.length} dividers="between" title={copy.following.title}
       empty={<CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} variant="secondary" />}
-        message={copy.following.emptyMessage} title={copy.following.emptyTitle} />}>
+        icon="people" message={copy.following.emptyMessage} title={copy.following.emptyTitle} />}>
       {follows.map((follow) => (
         <CatchIndexRow
           action={{label: copy.following.unfollow, onPressed: busy ? undefined : () => void unfollow(follow.organizerId)}}
@@ -219,7 +220,7 @@ function ReviewsTab({account}: AccountPageViewProps) {
   return (
     <Block><CatchStack gap={12}>
       <CatchSection count={reviews.length} dividers="between" title={copy.reviews.title}
-        empty={<CatchEmptyState message={copy.reviews.emptyMessage} title={copy.reviews.emptyTitle} />}>
+        empty={<CatchEmptyState icon="rating" message={copy.reviews.emptyMessage} title={copy.reviews.emptyTitle} />}>
         {reviews.map((review) => {
           // A review of an event the guest's plans name leads with the event.
           const eventName = review.eventId ? eventNames.get(review.eventId) : undefined;
@@ -286,7 +287,7 @@ function MessagesTab({account, stopWhatsapp, busy}: AccountPageViewProps) {
   return (
     <Block><CatchStack gap={12}>
       <CatchSection count={rows.length} dividers="between" title={copy.messages.title}
-        empty={<CatchEmptyState message={copy.messages.emptyMessage} title={copy.messages.emptyTitle} />}>
+        empty={<CatchEmptyState icon="chat" message={copy.messages.emptyMessage} title={copy.messages.emptyTitle} />}>
         {rows.map((row) => (
           <CatchIndexRow
             action={row.whatsapp === "optedIn" ?

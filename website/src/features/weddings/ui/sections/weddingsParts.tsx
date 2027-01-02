@@ -1,5 +1,6 @@
 import {
   CatchAppCaptureImage,
+  CatchBandHeader,
   CatchDeviceFrame,
   CatchIndexRow,
   CatchSection,
@@ -73,21 +74,17 @@ export function PhoneShot({screens, screen: {slot, caption, detail}, size = "sm"
 }
 
 /** A section opening: a colored kicker over a display headline, across from its lead on a wide page. */
-export function HeadingRow({id, kicker, title, body, tone = "secondary", size = "display-xl", as = "h2"}: {
-  id?: string;
+export function HeadingRow({id, kicker, title, body, tone, level = 2}: {
+  id: string;
   kicker: string;
   title: string;
   body: string;
-  tone?: CatchTextTone;
-  size?: "display-xl" | "display-lg";
-  as?: "h2" | "h3";
+  tone: CatchTextTone;
+  level?: 2 | 3;
 }) {
   return (
     <CatchStack align="end" collapseBelow="expanded" direction="row" equal gap={48}>
-      <CatchStack gap={12}>
-        <CatchText tone={tone} variant="label-kicker">{kicker}</CatchText>
-        <CatchText as={as} id={id} variant={size}>{title}</CatchText>
-      </CatchStack>
+      <CatchBandHeader kicker={kicker} kickerTone={tone} level={level} size="section" title={title} titleId={id} />
       <CatchText tone="secondary" variant="body-lead">{body}</CatchText>
     </CatchStack>
   );

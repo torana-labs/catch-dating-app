@@ -120,9 +120,9 @@ export const listingRequestCopy = {
   },
   declarations: {
     accurate: "The information in this request is accurate and complete.",
-    authorised: "I am the person named, or I'm authorised to act for the organisation or rights holder. I understand a false or misleading request may be refused and may lead to liability under the law.",
+    authorised: "I am the person named, or I'm authorized to act for the organization or rights holder. I understand a false or misleading request may be refused and may lead to liability under the law.",
     contactConsent: `${brand.name} may contact me about this request at the email I gave.`,
-    goodFaith: "I believe in good faith that this use isn't authorised by the rights holder, their agent or the law.",
+    goodFaith: "I believe in good faith that this use isn't authorized by the rights holder, their agent or the law.",
     notLicensed: "The use isn't licensed and, as far as I know, isn't allowed by law.",
   },
   sent: {

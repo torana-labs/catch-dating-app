@@ -69,8 +69,9 @@ export const explorePageCopy = {
   noOrganizers: "No organizers match this search.",
   noOrganizersBody: "Try another name, or see every organizer in {city}.",
   clear: "Clear filters",
-  unavailable: "We couldn’t load plans right now.",
-  unavailableBody: "Please try again in a moment. Your filters are kept.",
+  unavailable: "The plans didn’t load",
+  unavailableBody: "Try again in a moment. Your filters are kept.",
+  retry: "Try again",
   liveCityAction: "See what’s on in {city}",
   meta: {
     title: `What’s on in {city} | ${brand.name}`,

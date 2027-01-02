@@ -60,13 +60,9 @@
 
 /*
  * The playbook kit's Follow card (KitCards org, .korg) for a tint band: a
- * white raised card, the next plan on a paper inset, and the footnote over
+ * white card, the next plan on a paper inset, and the footnote over
  * the action, which spans the card.
  */
-.card[data-ground="white"] {
-  box-shadow: var(--catch-elevation-card);
-}
-
 .card[data-ground="white"] .next {
   padding: var(--catch-space-micro10) var(--catch-space-s3);
   border-radius: var(--catch-radius-sm);
