@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {currencySymbol, formatCompactHomeAmount, formatHomeAmount, formatHomeMicros, formatMinorAmount, homeCurrency,
+import {currencySymbol, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, formatHomeMicros, formatMinorAmount, homeCurrency,
   isFreePrice, majorAmount, parseMajorAmount} from "./money";
 
 describe("money from the market catalog", () => {
@@ -42,5 +42,10 @@ describe("money from the market catalog", () => {
     expect(parseMajorAmount("4.999", "INR")).toBeNull();
     expect(parseMajorAmount("free", "INR")).toBeNull();
     expect(majorAmount(49_950, "INR")).toBe("499.5");
+  });
+
+  it("tells a money field its sign, decimals and grouping", () => {
+    expect(fieldCurrency("INR")).toEqual({symbol: "₹", decimals: 2, lakhs: true});
+    expect(fieldCurrency("USD")).toMatchObject({decimals: 2, lakhs: false});
   });
 });

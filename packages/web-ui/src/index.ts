@@ -213,6 +213,17 @@ export {CatchSignatureInput} from "./components/CatchSignatureInput";
 export type {CatchSignatureInputProps} from "./components/CatchSignatureInput";
 export {CatchFeatureTile} from "./components/CatchFeatureTile";
 export type {CatchFeatureTileProps} from "./components/CatchFeatureTile";
+export {CatchDateField} from "./components/CatchDateField";
+export type {CatchDateFieldProps} from "./components/CatchDateField";
+export {CatchMomentField} from "./components/CatchMomentField";
+export type {CatchMomentFieldProps} from "./components/CatchMomentField";
+export {CatchMoneyField} from "./components/CatchMoneyField";
+export type {CatchMoneyFieldProps} from "./components/CatchMoneyField";
+export {CatchNumberField} from "./components/CatchNumberField";
+export type {CatchNumberFieldProps} from "./components/CatchNumberField";
+export type {CatchCurrency} from "./components/catchNumberText";
+export {CatchTimeField} from "./components/CatchTimeField";
+export type {CatchTimeFieldProps} from "./components/CatchTimeField";
 export {CatchField} from "./components/CatchField";
 export type {CatchFieldCountryListProps} from "./components/CatchFieldCountryList";
 // The phone lane CatchField loads on first use; importing it here is for direct use only.
