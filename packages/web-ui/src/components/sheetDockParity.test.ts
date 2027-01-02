@@ -55,7 +55,7 @@ describe("CatchSheet parity", () => {
   it("sets the header copy in Flutter's roles", () => {
     expect(header).toContain("variant: CatchTextVariant.titleBar,");
     expect(sheetTs).toContain('variant="title-bar"');
-    expect(header).toContain("variant: CatchTextVariant.bodySmall,\n            tone: CatchTextTone.secondary,");
+    expect(header).toMatch(/variant: CatchTextVariant\.bodySmall,\s+tone: CatchTextTone\.secondary,/);
     expect(sheetTs).toContain('tone="secondary" variant="body-small"');
     expect(header).toContain("spacing: CatchSpacing.micro2,");
     expect(sheetCss).toMatch(/\.header \{[^}]*gap: var\(--catch-space-micro2\);/);

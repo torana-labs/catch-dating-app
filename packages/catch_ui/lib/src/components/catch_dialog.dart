@@ -44,11 +44,8 @@ Future<T?> showCatchAdaptiveDialog<T>({
     barrierColor: CatchTokens.of(
       context,
     ).ink.withValues(alpha: CatchOpacity.confirmDialogScrim),
-    builder: (context) => CatchDialog<T>.confirmation(
-      title: title,
-      message: message,
-      actions: actions,
-    ),
+    builder: (context) =>
+        CatchDialog<T>(title: title, message: message, actions: actions),
   );
 }
 
@@ -79,40 +76,31 @@ Future<bool?> showCatchConfirmDialog({
   );
 }
 
-/// Shared modal frame for slotted content and typed confirmation choices.
+/// A question over the page and its answers. Each answer closes the dialog
+/// with its own value.
 class CatchDialog<T> extends StatelessWidget {
   const CatchDialog({
     super.key,
     required this.title,
-    required Widget this.child,
+    required this.message,
     required this.actions,
-  }) : _confirmation = null;
-
-  const CatchDialog.confirmation({
-    super.key,
-    required this.title,
-    required String message,
-    required List<CatchDialogAction<T>> actions,
-  }) : child = null,
-       actions = const [],
-       _confirmation = (message: message, actions: actions);
+  });
 
   final String title;
-  final Widget? child;
-  final List<Widget> actions;
-  final _ConfirmationDialogConfig<T>? _confirmation;
+
+  /// Says more than the title; empty leaves no gap.
+  final String message;
+  final List<CatchDialogAction<T>> actions;
 
   @override
   Widget build(BuildContext context) {
-    final confirmation = _confirmation;
     // One answer is filled: the default one, or else the first that destroys
     // something. Another that does is outlined, in red words.
-    final answers = confirmation?.actions ?? const [];
     final filled =
-        answers.where((answer) => answer.isDefault).firstOrNull ??
-        answers.where((answer) => answer.isDestructive).firstOrNull;
+        actions.where((answer) => answer.isDefault).firstOrNull ??
+        actions.where((answer) => answer.isDestructive).firstOrNull;
     final actionButtons = [
-      for (final answer in answers)
+      for (final answer in actions)
         CatchButton(
           label: answer.label,
           variant: answer != filled
@@ -144,62 +132,36 @@ class CatchDialog<T> extends StatelessWidget {
               title,
               variant: CatchTextVariant.titleBar,
               tone: CatchTextTone.primary,
-              align: confirmation != null ? TextAlign.center : null,
+              align: TextAlign.center,
             ),
-            if (confirmation != null) ...[
-              if (confirmation.message.isNotEmpty) ...[
-                gapH10,
-                // A long question in large text scrolls, so its answers stay
-                // on the screen.
-                Flexible(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: CatchText(
-                      confirmation.message,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                      align: TextAlign.center,
-                    ),
+            if (message.isNotEmpty) ...[
+              gapH10,
+              // A long question in large text scrolls, so its answers stay
+              // on the screen.
+              Flexible(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: CatchText(
+                    message,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                    align: TextAlign.center,
                   ),
                 ),
-              ],
-              gapH20,
-              CatchStack(
-                direction: actionButtons.length > 2
-                    ? CatchStackDirection.column
-                    : CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: actionButtons.length <= 2,
-                children: actionButtons,
               ),
-            ] else ...[
-              gapH16,
-              // A tall child scrolls inside the dialog; the title and the
-              // actions stay put.
-              Flexible(
-                child: SingleChildScrollView(primary: false, child: child),
-              ),
-              if (actions.isNotEmpty) ...[
-                gapH20,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    for (final indexed in actions.indexed) ...[
-                      if (indexed.$1 > 0) gapW8,
-                      indexed.$2,
-                    ],
-                  ],
-                ),
-              ],
             ],
+            gapH20,
+            CatchStack(
+              direction: actionButtons.length > 2
+                  ? CatchStackDirection.column
+                  : CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              equal: actionButtons.length <= 2,
+              children: actionButtons,
+            ),
           ],
         ),
       ),
     );
   }
 }
-
-typedef _ConfirmationDialogConfig<T> = ({
-  String message,
-  List<CatchDialogAction<T>> actions,
-});

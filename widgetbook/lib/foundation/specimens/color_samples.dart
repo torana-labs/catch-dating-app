@@ -50,7 +50,7 @@ class _ColorTile extends StatelessWidget {
               ),
               gapH8,
               Text(spec.name, style: CatchTextStyles.statusLabel(context)),
-              gapH2,
+              SizedBox(height: CatchSpacing.micro2),
               Text(
                 widgetbookFoundationColorHex(spec.color),
                 style: CatchTextStyles.monoLabelS(context, color: t.ink2),

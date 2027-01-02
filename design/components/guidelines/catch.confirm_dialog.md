@@ -19,7 +19,6 @@ Fades and scales in over 160 ms.
 
 `catch.confirm_dialog`:
 - `CatchDialog`
-- `CatchDialog.confirmation`
 <!-- generated:flutter:end -->
 
 ## Replaces

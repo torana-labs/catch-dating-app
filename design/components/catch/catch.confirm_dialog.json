@@ -22,13 +22,12 @@
     "ConfirmationDialog",
     "ModalDialog"
   ],
-  "summary": "Canonical bounded modal frame with slotted content/actions and a typed confirmation recipe. The stable confirm_dialog ID now owns both former dialog contracts.",
+  "summary": "The question over a page and its typed answers.",
   "dart": {
     "symbol": "CatchDialog",
     "file": "packages/catch_ui/lib/src/components/catch_dialog.dart",
     "constructors": [
-      "CatchDialog",
-      "CatchDialog.confirmation"
+      "CatchDialog"
     ]
   },
   "design": {
@@ -60,17 +59,16 @@
         "name": "child",
         "type": "widget",
         "required": false,
-        "dartType": "Widget",
         "tsType": "ReactNode",
-        "notes": "Required non-null body for the default constructor; confirmation receives message instead."
+        "notes": "Web only: the content recipe's body."
       },
       {
         "name": "actions",
         "type": "list",
         "required": true,
-        "dartType": "List<Widget>",
+        "dartType": "List<CatchDialogAction<T>>",
         "tsType": "ReactNode",
-        "notes": "Default constructor receives List<Widget>; confirmation receives List<CatchDialogAction<T>> and owns typed Navigator results."
+        "notes": "Each answer closes the dialog with its own value."
       },
       {
         "name": "message",
@@ -78,7 +76,7 @@
         "required": false,
         "dartType": "String",
         "tsType": "string",
-        "notes": "Required by confirmation; an empty message omits supporting copy and its gap."
+        "notes": "An empty message leaves no gap."
       },
       {
         "name": "open",
@@ -115,21 +113,9 @@
       "no-message",
       "two-actions",
       "multi-action-stack",
-      "adaptive-material",
-      "short-form",
-      "multiline-form",
-      "actions",
-      "no-actions"
+      "adaptive-material"
     ],
     "slots": [
-      {
-        "name": "child",
-        "kind": "form-body",
-        "allowedComponents": [
-          "catch.field",
-          "catch.section"
-        ]
-      },
       {
         "name": "actions",
         "kind": "dialog-action-list",
@@ -180,9 +166,8 @@
       "catch.button"
     ],
     "notes": [
-      "Use the default constructor for slotted modal content/actions and CatchDialog<T>.confirmation for typed choices. Both share the same frame and title renderer.",
+      "A task with fields is a sheet or a page, never a dialog.",
       "Use showCatchAdaptiveDialog for runtime confirmations so iOS retains CupertinoAlertDialog and Material uses the shared confirmation recipe.",
-      "The stable catch.confirm_dialog ID subsumes the retired catch.form_dialog contract.",
       "Two confirmation actions are an equal CatchStack row, which stacks them when a label would not fit on one line; three or more are a column."
     ]
   },
@@ -203,7 +188,7 @@
   "roleNoun": "Dialog",
   "naming": {
     "useCase": "",
-    "reason": "Confirmation choices and compact form content share one bounded modal frame. A named confirmation recipe preserves typed results, centered copy and equal or stacked actions; the default constructor retains slotted body and trailing actions."
+    "reason": "One frame owns a question's width, centered copy, typed results and its equal or stacked answers."
   },
   "react": {
     "symbol": "CatchDialog",
@@ -253,7 +238,7 @@
         }
       ]
     },
-    "notes": "A native modal dialog. The confirmation recipe (the web default, Flutter's CatchDialog.confirmation) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is Flutter's default constructor: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."
+    "notes": "A native modal dialog. The confirmation recipe (the web default, Flutter's CatchDialog) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is the web's alone: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."
   },
   "system": {
     "name": "Dialog",

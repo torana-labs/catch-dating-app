@@ -122,7 +122,7 @@ class _ActivityColorTile extends StatelessWidget {
                       kind.label,
                       style: CatchTextStyles.statusLabel(context),
                     ),
-                    gapH2,
+                    SizedBox(height: CatchSpacing.micro2),
                     Text(
                       widgetbookFoundationColorHex(swatch.accent),
                       style: CatchTextStyles.monoLabelS(context, color: t.ink2),

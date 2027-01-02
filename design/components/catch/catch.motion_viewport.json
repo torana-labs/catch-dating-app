@@ -111,7 +111,9 @@
   "roleNoun": "Viewport",
   "naming": {
     "useCase": "Reveal",
-    "comparedWith": [],
-    "reason": "Owns effects driven by a caller-supplied Animation. The caller keeps the clock and the child."
+    "comparedWith": [
+      "catch.menu"
+    ],
+    "reason": "Owns an entrance driven by its caller's Animation. The menu's own fade runs on the menu's clock."
   }
 }
