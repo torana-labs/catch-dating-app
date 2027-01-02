@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_controller.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_page.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -189,7 +189,26 @@ class _HostProgramLodgingScreenState
       ),
     };
     const key = ValueKey<String>('host-programme-lodging-screen');
-    final topBar = CatchTopBar(
+    return CatchRoot(
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
+      // The board's list and rooms are panes that scroll themselves, under
+      // headers of their own; the frame scrolls every other view.
+      child: switch (body) {
+        HostProgramLodgingBody() => CatchScreen.fixed(key: key, body: body),
+        HostProgramLodgingSetupPage() => body,
+        _ => CatchScreen(
+          key: key,
+          topBar: _topBar(title, close),
+          body: body,
+          dock: dock,
+        ),
+      },
+    );
+  }
+
+  CatchTopBar _topBar(String? title, VoidCallback? close) {
+    final l10n = context.l10n;
+    return CatchTopBar(
       variant: CatchTopBarVariant.tool,
       back: close == null
           ? CatchTopBarBack(onPressed: _back)
@@ -200,14 +219,6 @@ class _HostProgramLodgingScreenState
             ),
       kicker: title == null ? null : l10n.hostProgramLodgingTitle,
       title: title ?? l10n.hostProgramLodgingTitle,
-    );
-    return CatchRoot(
-      format: ref.watch(hostProgramFormatProvider(widget.programId)),
-      // The board's list and rooms are panes that scroll themselves, under
-      // headers of their own; the frame scrolls every other view.
-      child: body is HostProgramLodgingBody
-          ? CatchScreen.fixed(key: key, body: body)
-          : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
     );
   }
 
@@ -323,15 +334,16 @@ class _HostProgramLodgingScreenState
       );
     }
     if (_editing case final editing?) {
-      return (
-        title: l10n.hostProgramLodgingSetup,
-        close: () => close(() {
-          setState(() => _editing = null);
-          _controller.refresh();
-        }),
-        dock: null,
-        body: HostProgramLodgingSetupBody(
+      return _planner(
+        HostProgramLodgingSetupPage(
           key: ObjectKey(editing),
+          topBar: _topBar(
+            l10n.hostProgramLodgingSetup,
+            () => close(() {
+              setState(() => _editing = null);
+              _controller.refresh();
+            }),
+          ),
           initial: editing,
           resolveDates: (arrival, departure) => _controller.resolveDates(
             editing.catalog.timezone,
