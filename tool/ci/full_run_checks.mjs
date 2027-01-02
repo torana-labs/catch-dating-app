@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The quick checks that so far only GitHub's full run showed: one command, all
-// of them at once, in about three minutes. A check that fails does not stop the
+// of them at once, in about six minutes. A check that fails does not stop the
 // others, and each says what to do about it.
 //
 //   node tool/ci/full_run_checks.mjs             # every check
@@ -20,7 +20,7 @@ export const CHECKS = [
     command: "dart run tool/audit/check_unused_dart.dart --check",
     fix: "Delete what it lists, with its gallery page, its tests and its component record. A kit piece that no screen draws yet waits for the change that draws it."},
   {id: "async-reads", what: "A screen reads a provider's answer with its loading and its failure",
-    command: "dart run tool/architecture/check_async_value_reads.dart --check",
+    command: "dart run tool/architecture/check_async_value_reads.dart --check", alone: true,
     fix: "Read it with catchAsyncStateFromAsyncValue, which keeps what was there while it loads again."},
   {id: "composition", what: "Every route and screen is built from the frame its record names",
     command: "dart run tool/architecture/check_ui_composition_contracts.dart --check",
@@ -51,18 +51,23 @@ export const CHECKS = [
     fix: "Write the route as the router's other routes are written, so the tool can read it."},
 ];
 
-/** Runs `checks`, at most `atOnce` together, longest first; the ones that failed with their output. */
+/**
+ * Runs `checks`, at most `atOnce` together, longest first; the ones that failed with their output.
+ * One that is `alone` needs most of the memory, so it waits for the others.
+ */
 export async function runChecks(checks, {exec, atOnce, log = console.log}) {
-  const waiting = [...checks];
+  const waiting = checks.filter(check => !check.alone);
+  const heavy = checks.filter(check => check.alone);
   const failed = [];
-  const worker = async () => {
-    for (let check = waiting.shift(); check; check = waiting.shift()) {
+  const worker = async list => {
+    for (let check = list.shift(); check; check = list.shift()) {
       const {status, output} = await exec(check);
       log(`${status === 0 ? "ok    " : "FAILED"} ${check.id}: ${check.what}`);
       if (status !== 0) failed.push({check, output});
     }
   };
-  await Promise.all(Array.from({length: Math.min(atOnce, checks.length)}, worker));
+  await Promise.all(Array.from({length: Math.min(atOnce, checks.length)}, () => worker(waiting)));
+  await worker(heavy);
   return failed;
 }
 
