@@ -20243,8 +20243,6 @@
   "@programsRoomsStatusCheckedOut": {"description": "Program operations copy: programsRoomsStatusCheckedOut.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen"},
   "programsRoomsStatusCancelled": "Canceled",
   "@programsRoomsStatusCancelled": {"description": "Program operations copy: programsRoomsStatusCancelled.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen"},
-  "hostResponseFilterSelectionLimit": "Choose up to {count, plural, =1{1 option} other{{count} options}} per question.",
-  "@hostResponseFilterSelectionLimit": {"description": "Shown only when a response filter selection exceeds the API limit.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "eventMatchingTitle": "Use your answers to help decide who you meet",
   "@eventMatchingTitle": {"description": "Participant choice heading for separate event-local answer use.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventMatchingDisclosure": "Choose whether Outmore can use each answer to help decide who you’re grouped with at this event. This doesn’t change who gets in or the safety rules.",

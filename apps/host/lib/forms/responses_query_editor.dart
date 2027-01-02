@@ -420,6 +420,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
             key: ValueKey<String>('response-value-$key'),
             label: l10n.hostResponseQueryValue,
             values: condition.values.toSet(),
+            max: HostResponseCondition.maxValues,
             options: [
               for (final MapEntry(key: value, value: label)
                   in field.options.entries)

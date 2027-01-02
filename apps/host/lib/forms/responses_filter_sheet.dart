@@ -123,14 +123,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
                     label: option.label,
                     values: answers[option.questionId] ?? const {},
                     optional: true,
-                    help:
-                        maxValues != null &&
-                            (answers[option.questionId]?.length ?? 0) >=
-                                maxValues
-                        ? l10n.hostResponseFilterSelectionLimit(
-                            count: maxValues,
-                          )
-                        : null,
+                    max: maxValues,
                     options: [
                       for (final MapEntry(key: value, value: label)
                           in option.options.entries)
@@ -140,12 +133,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
                         !answers.containsKey(option.questionId) &&
                             answers.length >= maxQuestions
                         ? null
-                        : (values) => onAnswers(
-                            option.questionId,
-                            maxValues == null
-                                ? values
-                                : values.take(maxValues).toSet(),
-                          ),
+                        : (values) => onAnswers(option.questionId, values),
                   ),
             ],
           ),
