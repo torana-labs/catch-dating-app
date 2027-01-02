@@ -4,7 +4,7 @@ import {
   CatchEmptyState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchSection,
   type CatchMetaEntry,
@@ -192,26 +192,17 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
   const placesLeft = Math.max(0, event.capacityLimit - event.bookedCount);
   return (
     <CatchStack gap={32}>
-      <CatchSection dividers="none" title="Checks">
+      <CatchSection title="Checks">
         {issues.length === 0 ? (
-          <CatchIndexRow title="Ready to save" titleVariant="body-small" />
+          <CatchFactRow label="Ready to save" />
         ) : issues.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
+          <CatchFactRow key={issue.id} label={issue.label} support={issue.detail} />
         ))}
-        <CatchIndexRow
-          subtitle="Editing this page never touches bookings"
-          title="Bookings unchanged"
-          titleVariant="body-small"
-        />
+        <CatchFactRow label="Bookings unchanged" support="Editing this page never touches bookings" />
       </CatchSection>
-      <CatchSection count={diffRows.length} dividers="none" empty="No changes yet." title="Your changes">
+      <CatchSection count={diffRows.length} empty="No changes yet." title="Your changes">
         {diffRows.length === 0 ? null : diffRows.map((row) => (
-          <CatchIndexRow
-            key={row.field}
-            subtitle={`${row.before} → ${row.after}`}
-            title={row.field}
-            titleVariant="body-small"
-          />
+          <CatchFactRow key={row.field} label={row.field} support={`${row.before} → ${row.after}`} />
         ))}
       </CatchSection>
       <CatchSection dividers="none" note="Updates when you save" title="In Explore">
@@ -260,23 +251,10 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
     setNote("");
   };
   return (
-    <CatchSection dividers="none" title="Pilots">
-      <CatchIndexRow
-        subtitle={event.hostActivation ?
+    <CatchSection title="Pilots">
+      <CatchFactRow label={reviewed ? "A real pilot event" : "Not marked as a real pilot event"} support={event.hostActivation ?
           `First activation counted ${stepTimeLabel(new Date(event.hostActivation.activatedAt).toISOString())}` :
-          "Save before the first check-in. The first check-in at a published event then counts as this organizer's activation, once. It doesn't start advertising or send guest data."}
-        title={reviewed ? "A real pilot event" : "Not marked as a real pilot event"}
-        titleMaxLines={2}
-        titleVariant="body-small"
-        trailing={(
-          <CatchButton
-            label={reviewed ? "Undo" : "Mark as real"}
-            onPressed={() => setOpen(true)}
-            size="sm"
-            variant="secondary"
-          />
-        )}
-      />
+          "Save before the first check-in. The first check-in at a published event then counts as this organizer's activation, once. It doesn't start advertising or send guest data."} action={{label: reviewed ? "Undo" : "Mark as real", onPressed: () => setOpen(true)}} />
       <CatchDialog
         cancel={{label: "Cancel", onPressed: close}}
         confirm={{

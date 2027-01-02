@@ -5,7 +5,7 @@ import {
   CatchCheckboxInput,
   CatchEmptyState, CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchMomentField,
   CatchMoneyField,
@@ -384,18 +384,16 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
         {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary"
           onPressed={() => setSheet("collection")} /> : null}
         {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" onPressed={() => setSheet("close")} /> : null}
-        <CatchSection title="Stage history" dividers="none" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
+        <CatchSection title="Stage history" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
           empty="No stage changes yet.">
-          {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="body-small"
-            title={`${entry.fromStage ? stageLabel(entry.fromStage) : "New"} to ${stageLabel(entry.toStage)}`}
-            subtitle={[day(entry.changedAt), entry.reason].filter(Boolean).join(" · ")} />)}
+          {record.history.map((entry) => <CatchFactRow key={`${entry.changedAt}:${entry.toStage}`} label={`${entry.fromStage ? stageLabel(entry.fromStage) : "New"} to ${stageLabel(entry.toStage)}`} support={[day(entry.changedAt), entry.reason].filter(Boolean).join(" · ")} />)}
         </CatchSection>
       </> : null}
-      <CatchSection title="Every deal with this host" dividers="none" note="Booked revenue stays unset until finance reconciles it."
+      <CatchSection title="Every deal with this host" note="Booked revenue stays unset until finance reconciles it."
         empty={model.reportFailed ? <CatchErrorState mode="inline" title="These could not be loaded"
           onRetry={model.retryReport} /> :
           model.reportLoading ? <CatchSkeleton label="Loading deals" shape="rows" /> : <CatchEmptyState icon="partner" title="No deals yet" />}>
-        {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="body-small" subtitle={reportSubtitle(row)} />)}
+        {model.reportRows.map((row) => <CatchFactRow key={row.opportunityId} label={stageLabel(row.stage)} support={reportSubtitle(row)} />)}
       </CatchSection>
       {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" onPressed={model.moreReport} /> : null}
       {shared && sheet === "pilot" ? <PilotSheet {...shared} /> : null}

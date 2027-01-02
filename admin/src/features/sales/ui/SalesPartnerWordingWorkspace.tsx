@@ -1,5 +1,5 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMomentField, CatchSheet,
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchFactRow, CatchMomentField, CatchSheet,
   CatchStack, CatchText,
   CatchSkeleton,
 } from "@catch/web-ui";
@@ -30,15 +30,10 @@ export function SalesPartnerWordingWorkspace({actorUid, access, partnerName, org
   const close = () => {wording.clearPreview(); wording.clearError(); setSheet(null);};
   return (
     <>
-      <CatchIndexRow title="Wording they can use" titleVariant="body-small"
-        subtitle={permissions.length ? `${permissions.length} allowed` : `${partnerName} has no approved wording about this host`}
-        {...(working ? {trailing: <CatchButton label="Allow wording" variant="secondary" size="sm"
-          onPressed={() => setSheet("allow")} />} : {})} />
+      <CatchFactRow label="Wording they can use" support={permissions.length ? `${permissions.length} allowed` : `${partnerName} has no approved wording about this host`}
+      action={working ? {label: "Allow wording", onPressed: () => setSheet("allow")} : undefined} />
       {permissions.map((permission) => (
-        <CatchIndexRow key={permission.grantId} title={campaignName(permission.campaignId)} titleVariant="body-small"
-          subtitle={`${partnerWordingChannelLabel(permission.channel)}, until ${day(permission.expiresAt)}`}
-          trailing={<CatchButton label="End" semanticsLabel={`End ${campaignName(permission.campaignId)}`}
-            variant="secondary" size="sm" onPressed={() => setSheet(permission)} />} />
+        <CatchFactRow key={permission.grantId} label={campaignName(permission.campaignId)} support={`${partnerWordingChannelLabel(permission.channel)}, until ${day(permission.expiresAt)}`} action={{label: "End", onPressed: () => setSheet(permission), semanticLabel: `End ${campaignName(permission.campaignId)}`}} />
       ))}
       {sheet === "allow" ? <AllowSheet wording={wording} partnerName={partnerName} organizerName={organizerName} onClose={close} /> : null}
       {sheet && sheet !== "allow" ? <EndSheet wording={wording} permission={sheet} partnerName={partnerName} onClose={close} /> : null}

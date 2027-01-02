@@ -1,4 +1,4 @@
-import {CatchButton, CatchDateField, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchErrorState, CatchField, CatchFactRow, CatchLinkRow, CatchSection, CatchStack} from "@catch/web-ui";
 import {useState} from "react";
 import type {InboxItemDetail} from "../api/inboxRepository";
 import type {InboxController} from "../controllers/useInboxController";
@@ -81,20 +81,16 @@ export function renderLeadSection({actions, controller, onCreateHost, replyHere}
           {actions.linkable ? <>
             <CatchField recipe="input" title="Search organizers" value={controller.hostQuery} onChanged={controller.setHostQuery}
               inputHint="Quayside Supper Club" />
-            {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
-              subtitle={match.city ?? undefined} selected={match.organizerId === actions.hostId} onTap={() => actions.setHostId(match.organizerId)} />)}
+            {controller.hostMatches.map((match) => <CatchLinkRow key={match.organizerId} title={match.name} support={match.city ?? undefined} selected={match.organizerId === actions.hostId} onTap={() => actions.setHostId(match.organizerId)} />)}
             {controller.hostSearchFailed ? <CatchErrorState mode="inline" title="Organizers could not be searched"
               onRetry={controller.retryHostSearch} /> : null}
           </> : null}
-          {canCreate ? <CatchIndexRow titleVariant="body-small" title="Not listed yet?"
-            subtitle="Start their listing. Once it's approved, this lead links to it."
-            action={{label: "Create host", onPressed: onCreateHost}} /> : null}
+          {canCreate ? <CatchFactRow label="Not listed yet?" support="Start their listing. Once it's approved, this lead links to it." action={{label: "Create host", onPressed: onCreateHost}} /> : null}
         </CatchSection>
       ) : null}
       {lead?.canFollowUp ? (
         <CatchSection title="Follow up" dividers="none">
-          {item.followUpAt ? <CatchIndexRow titleVariant="body-small" title={followUpDay(item.followUpAt)} subtitle="It's in Sales Today."
-            action={{label: "Clear", onPressed: actions.clearFollowUp}} /> : null}
+          {item.followUpAt ? <CatchFactRow label={followUpDay(item.followUpAt)} support="It's in Sales Today." action={{label: "Clear", onPressed: actions.clearFollowUp}} /> : null}
           <CatchStack gap={12}>
             <CatchDateField label="Follow up on" value={actions.day} onChanged={actions.setDay} />
             <CatchStack direction="row" gap={12} wrap>

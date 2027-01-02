@@ -1,4 +1,4 @@
-import {CatchButton, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchErrorState, CatchSection, CatchStack, CatchText, CatchSkeleton, CatchFactRow} from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AgentFeatureRequest} from "../api/agentFeatureRequestsRepository";
 import type {AgentFeatureRequestsController} from "../controllers/useAgentFeatureRequests";
@@ -29,9 +29,8 @@ export function AgentFeatureRequestsWorkspace({controller: {pages, requests}}: {
           <CatchText as="p" variant="body-small" tone="secondary">No agent has reported anything yet.</CatchText>
         ) : null}
         {requests.length ? <CatchStack gap={0}>{requests.map((request) => (
-          <CatchIndexRow key={request.featureRequestId} density="regular" title={request.request} subtitle={sourceOf(request)} wrap
-            body={request.offered ? `Offered instead: ${request.offered}` : undefined}
-            meta={`${fitLabels[request.fit]} · ${request.agentName} · ${shortDateLabel(request.at)}`} />
+          <CatchFactRow key={request.featureRequestId} label={request.request} value={request.offered ? `Offered instead: ${request.offered}` : undefined}
+            support={[sourceOf(request), `${fitLabels[request.fit]} · ${request.agentName} · ${shortDateLabel(request.at)}`].filter(Boolean).join(" · ")} />
         ))}</CatchStack> : null}
         {pages.hasNextPage ? <CatchButton label="Show more" variant="secondary"
           onPressed={pages.isFetchingNextPage ? null : () => void pages.fetchNextPage()} /> : null}

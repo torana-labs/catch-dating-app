@@ -5,7 +5,7 @@ import {
   CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchSection,
   CatchSheet,
   CatchText,
@@ -57,7 +57,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
           Only the cohorts this import added will be removed: {plan.cohortIdsRemoved.join(", ")}. Later work on the host
           remains.</CatchText> : null}
         {plan?.blockers.length ? <CatchSection title="Can't be corrected" count={plan.blockers.length}>
-          {plan.blockers.map((blocker) => <CatchIndexRow key={blocker} title={salesCorrectionBlocker(blocker)} titleVariant="body-small" />)}
+          {plan.blockers.map((blocker) => <CatchFactRow key={blocker} label={salesCorrectionBlocker(blocker)} />)}
         </CatchSection> : null}
         {c.canApply ? <>
           <CatchField recipe="input" title="Reason for correction" maxLines={2} value={c.reason} onChanged={c.setReason}

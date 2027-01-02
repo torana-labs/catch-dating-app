@@ -5,7 +5,7 @@ import {
   CatchDialog,
   CatchField,
   CatchIconAction,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMenu,
   type CatchMenuItem,
   type CatchMetaEntry,
@@ -54,10 +54,6 @@ const inSearchLabels: Record<string, string> = {
   indexReady: "Ready to list",
   indexed: "Listed",
 };
-
-function RowAction({label, onPressed}: {label: string; onPressed: () => void}) {
-  return <CatchButton label={label} onPressed={onPressed} {...smallButton} />;
-}
 
 function Facts({entries}: {entries: CatchMetaEntry[]}) {
   return <CatchMetaRow columns={1} entries={entries} />;
@@ -126,13 +122,12 @@ function LinksSection({form, setForm}: {
       title="Links on the page"
     >
       {links.length === 0 ? null : links.map((link, index) => (
-        <CatchIndexRow
+        <CatchFactRow
+          action={{label: "Edit", onPressed: () => setEditing(index), semanticLabel: `Edit ${link.label.trim() || "the new link"}`}}
           key={link.id}
-          subtitle={[link.url, link.pinned ? "pinned to the top" : null,
+          label={link.label.trim() || "New link"}
+          support={[link.url, link.pinned ? "pinned to the top" : null,
             link.showUntil ? `shows until ${monthDayTime(link.showUntil, readerTimeZone)}` : null].filter(Boolean).join(" · ")}
-          title={link.label.trim() || "New link"}
-          titleVariant="body-small"
-          trailing={<RowAction label="Edit" onPressed={() => setEditing(index)} />}
         />
       ))}
       {open && editing !== null ? (
@@ -172,14 +167,12 @@ function NotesSection({form, notes, setForm}: {
         const toggle = () => setForm({...form, removedNoteIds: removed ?
           form.removedNoteIds.filter((id) => id !== note.id) : [...form.removedNoteIds, note.id]});
         return (
-          <CatchIndexRow
+          <CatchFactRow
+            action={{label: removed ? "Keep" : "Remove", onPressed: toggle}}
             key={note.id}
-            subtitle={removed ? "Comes off when you save" :
+            label={note.text}
+            support={removed ? "Comes off when you save" :
               [shortDateLabel(note.createdAt), note.pinned ? "pinned to the top" : null].filter(Boolean).join(" · ")}
-            title={note.text}
-            titleVariant="body-small"
-            trailing={<RowAction label={removed ? "Keep" : "Remove"} onPressed={toggle} />}
-            wrap
           />
         );
       })}
@@ -191,12 +184,10 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
   const [open, setOpen] = useState(false);
   return (
     <>
-      <CatchIndexRow
-        subtitle={value || "None we have the right to use. The page shows the first letter of the name."}
-        title={title}
-        titleMaxLines={2}
-        titleVariant="body-small"
-        trailing={<RowAction label={value ? "Edit" : "Add"} onPressed={() => setOpen(true)} />}
+      <CatchFactRow
+        action={{label: value ? "Edit" : "Add", onPressed: () => setOpen(true), semanticLabel: `${value ? "Edit" : "Add"} ${title.toLowerCase()}`}}
+        label={title}
+        support={value || "None we have the right to use. The page shows the first letter of the name."}
       />
       <CatchDialog
         confirm={{label: "Done", onPressed: () => setOpen(false)}}
@@ -369,19 +360,19 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
     !saveBlockers.some((blocker) => blocker.id === issue.id));
   return (
     <CatchStack gap={32}>
-      <CatchSection dividers="none" title="Checks">
-        {saveBlockers.length === 0 ? <CatchIndexRow title="Ready to save" titleVariant="body-small" /> : null}
+      <CatchSection title="Checks">
+        {saveBlockers.length === 0 ? <CatchFactRow label="Ready to save" /> : null}
         {saveBlockers.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
+          <CatchFactRow key={issue.id} label={issue.label} support={issue.detail} />
         ))}
-        {!publishIssues.some((issue) => issue.severity === "blocker") ? <CatchIndexRow title="Ready to publish" titleVariant="body-small" /> : null}
+        {!publishIssues.some((issue) => issue.severity === "blocker") ? <CatchFactRow label="Ready to publish" /> : null}
         {publishOnly.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={`Before publishing: ${issue.detail}`} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
+          <CatchFactRow key={issue.id} label={issue.label} support={`Before publishing: ${issue.detail}`} />
         ))}
       </CatchSection>
-      <CatchSection count={diffRows.length} dividers="none" empty="No changes yet." title="Your changes">
+      <CatchSection count={diffRows.length} empty="No changes yet." title="Your changes">
         {diffRows.length === 0 ? null : diffRows.slice(0, 12).map((row) => (
-          <CatchIndexRow key={row.field} subtitle={`${row.before} → ${row.after}`} title={row.field} titleVariant="body-small" />
+          <CatchFactRow key={row.field} label={row.field} support={`${row.before} → ${row.after}`} />
         ))}
       </CatchSection>
       <CatchSection dividers="none" title="After you save">

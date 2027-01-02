@@ -97,7 +97,7 @@ it("offers copy only after server-reviewed draft and never claims delivery", asy
   const writeText = vi.fn(async () => undefined);
   vi.stubGlobal("navigator", {...navigator, clipboard: {writeText}});
   view();
-  fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
+  fireEvent.click(await screen.findByRole("button", {name: /^Private note/u}));
   fireEvent.click(await screen.findByRole("button", {name: "Copy the message"}));
   await waitFor(() => expect(api.copy).toHaveBeenCalledOnce());
   expect(vi.mocked(api.copy).mock.calls[0][0].expectedContentHash).toBe(hash);
@@ -216,7 +216,7 @@ for (const changedScope of ["actor", "host"] as const) {
     const writeText = vi.fn(async () => undefined);
     vi.stubGlobal("navigator", {...navigator, clipboard: {writeText}});
     const shown = view();
-    fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
+    fireEvent.click(await screen.findByRole("button", {name: /^Private note/u}));
     fireEvent.click(await screen.findByRole("button", {name: "Copy the message"}));
     shown.rerender(tree(false, changedScope === "actor" ? "employee-two" : "employee-one",
       changedScope === "host" ? "org-two" : "org-one"));
@@ -230,7 +230,7 @@ it("sends a waiting draft to Messages to be approved, and says why one was sent 
   const original = await api.draft("draft-one");
   vi.mocked(api.draft).mockResolvedValue({...original, status: "pending_review"});
   view();
-  fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
+  fireEvent.click(await screen.findByRole("button", {name: /^Private note/u}));
   expect((await screen.findByRole("link", {name: "Open it in Messages"})).getAttribute("href")).toBe("/sales/messages/draft-one");
   expect(screen.queryByRole("button", {name: /Approve exact|Copy approved/u})).toBeNull();
   act(() => client.setQueryData(["sales-intelligence", "employee-one", "org-one", "draft", "draft-one"],
@@ -247,9 +247,9 @@ it("shows a sent message whole, with its link's opens and automatic checks apart
     beforeSent: 0, lastPersonAt: null, capped: false}}, {...row!, draftId: "draft-two", link: null, linkNotice: null, linkOpens: null}]});
   vi.mocked(api.draft).mockResolvedValue({...await api.draft("draft-one"), sendText: `Approved text\n\n${url}`});
   view();
-  expect(await screen.findByText("Tracked link: No likely person yet · 2 likely automatic checks")).toBeTruthy();
-  expect(screen.getByText("No tracked link")).toBeTruthy();
-  fireEvent.click(screen.getAllByRole("button", {name: "Open draft"})[0]!);
+  expect(await screen.findByText(/Tracked link: No likely person yet · 2 likely automatic checks/u)).toBeTruthy();
+  expect(screen.getByText(/No tracked link/u)).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", {name: /^Private note/u})[0]!);
   expect(((await screen.findByLabelText("Message as it goes out")) as HTMLTextAreaElement).value).toBe(`Approved text\n\n${url}`);
   expect(screen.getByText("No likely person yet · 2 likely automatic checks")).toBeTruthy();
 });

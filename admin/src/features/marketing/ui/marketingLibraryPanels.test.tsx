@@ -42,8 +42,8 @@ describe("MarketingNewPost", () => {
       {...sampleSet, id: "one", title: "Mumbai plans this week", items: [{...samplePick, reviewState: "approved"}]},
       {...sampleSet, id: "two", title: "Indore plans this week"},
     ]);
-    expect(screen.getByText("Uses the 1 approved.")).toBeTruthy();
-    expect(screen.getByText("Uses the first three until you approve some.")).toBeTruthy();
+    expect(screen.getByText(/Uses the 1 approved\./u)).toBeTruthy();
+    expect(screen.getByText(/Uses the first three until you approve some\./u)).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", {name: /Create post/})[1]);
     expect(onCreateDraft).toHaveBeenCalledWith("event_highlights", "two");
   });

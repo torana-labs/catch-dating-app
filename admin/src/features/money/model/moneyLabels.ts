@@ -9,6 +9,9 @@ export {moneyNowMillis} from "../api/moneyRepository";
 /** A cell or fact tone, as the web-ui table and meta row read it. */
 export type MoneyTone = "secondary" | "success" | "warning" | "danger";
 
+/** The same tone for a badge, which has no muted one. */
+export const badgeTone = (tone: MoneyTone | undefined) => tone === "secondary" ? "neutral" : tone;
+
 export interface MoneyLabel {
   text: string;
   tone?: MoneyTone;

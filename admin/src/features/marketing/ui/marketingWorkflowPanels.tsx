@@ -7,7 +7,7 @@ import {
   CatchField,
   CatchFilePickerButton,
   CatchIconAction,
-  CatchIndexRow,
+  CatchFactRow,
   CatchNotice,
   CatchRail,
   CatchSection,
@@ -407,23 +407,14 @@ function MarketingAudit({
       title="Decisions"
     >
       {bridge.auditTrail.map((item) => (
-        <CatchIndexRow
-          body={item.note || undefined}
-          density="regular"
+        <CatchFactRow
           key={`${item.targetType}-${item.targetId}`}
-          subtitle={[decisionLabel(item.decision),  item.reviewedAt ? monthDayYear(item.reviewedAt, readerTimeZone) : null].filter(Boolean).join(" · ")}
-          title={decisionTarget(bridge, item.targetType, item.targetId)}
-          wrap
+          label={decisionTarget(bridge, item.targetType, item.targetId)}
+          support={[[decisionLabel(item.decision),  item.reviewedAt ? monthDayYear(item.reviewedAt, readerTimeZone) : null].filter(Boolean).join(" · "), item.note].filter(Boolean).join(" · ")}
         />
       ))}
       {local.map((item) => (
-        <CatchIndexRow
-          density="regular"
-          key={item.decisionPath}
-          subtitle={`${decisionLabel(item.decision)} · just now`}
-          title={decisionTarget(bridge, item.targetType, item.targetId)}
-          wrap
-        />
+        <CatchFactRow key={item.decisionPath} label={decisionTarget(bridge, item.targetType, item.targetId)} support={`${decisionLabel(item.decision)} · just now`} />
       ))}
     </CatchSection>
   );

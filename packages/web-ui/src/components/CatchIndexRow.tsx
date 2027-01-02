@@ -26,7 +26,15 @@ export type CatchIndexRowIconTone = CatchFormat | "neutral" | "success" | "warni
 /** A small action button on the right of the row. */
 export interface CatchIndexRowAction {
   label: string;
-  onPressed?: () => void;
+  /** Null while it can't be done. */
+  onPressed?: (() => void) | null;
+  /** Web only: the button is a link, such as to where a fact was found; `newTab` keeps this page open. */
+  href?: string;
+  newTab?: boolean;
+  /** The full words for a screen reader, where the label leaves out whom or what it is about. */
+  semanticLabel?: string;
+  /** It is being done: a spinner takes the label's place, and a tap does nothing. */
+  busy?: boolean;
   variant?: "secondary" | "primary";
 }
 
@@ -82,6 +90,8 @@ export interface CatchIndexRowProps {
   /** Lets the title and subtitle wrap instead of ending in "…". */
   wrap?: boolean;
   selected?: boolean;
+  /** The full words for a screen reader, where the title leaves something out. */
+  semanticLabel?: string;
   /** Flutter's titleStyle, as a CatchText role; the browse row only. */
   titleVariant?: CatchTextVariant;
   titleMaxLines?: number;
@@ -123,6 +133,7 @@ export function CatchIndexRow({
   density,
   wrap,
   selected = false,
+  semanticLabel,
   titleVariant,
   titleMaxLines = 1,
 }: CatchIndexRowProps) {
@@ -179,7 +190,9 @@ export function CatchIndexRow({
           <span className={styles.trailing}>
             {value != null ? <span className={styles.value}>{value}</span> : null}
             {trailing}
-            {action && showAction ? <CatchButton label={action.label} onPressed={action.onPressed ?? null} variant={action.variant ?? "secondary"} /> : null}
+            {action && showAction ? <CatchButton href={action.href} label={action.label} newTab={action.newTab}
+              onPressed={action.onPressed ?? (action.href ? undefined : null)}
+              semanticsLabel={action.semanticLabel} status={action.busy ? "loading" : "idle"} variant={action.variant ?? "secondary"} /> : null}
             {showChevron ? <span className={styles.chevron}><CatchIcon name="disclosure" size={16} /></span> : null}
           </span>
         </CatchRowEndContext.Provider>
@@ -200,10 +213,10 @@ export function CatchIndexRow({
     return <div {...shared} data-linked="">{content}</div>;
   }
   if (href !== undefined) {
-    return <a {...shared} href={href} onClick={onTap ?? undefined}>{content}</a>;
+    return <a {...shared} aria-label={semanticLabel} href={href} onClick={onTap ?? undefined}>{content}</a>;
   }
   if (onTap != null) {
-    return <button {...shared} onClick={onTap} type="button">{content}</button>;
+    return <button {...shared} aria-label={semanticLabel} onClick={onTap} type="button">{content}</button>;
   }
   return <div {...shared}>{content}</div>;
 }

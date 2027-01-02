@@ -3,7 +3,7 @@ import {
   CatchButton,
   CatchDock,
   CatchEmptyState, CatchErrorState,
-  CatchIndexRow,
+  CatchLinkRow, CatchTaskRow,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -98,14 +98,10 @@ function MessagesToday({approvals, approvalsFailed, retryApprovals, inHand, inHa
   if (!approvalsFailed && !inHandFailed && !waiting && !inHand.length) return null;
   return (
     <CatchSection title="Messages">
-      {approvalsFailed ? <CatchIndexRow density="regular" title="Messages to approve could not be loaded"
-        action={{label: "Try again", onPressed: retryApprovals}} /> : null}
-      {waiting ? <CatchIndexRow density="regular" title={waiting === 1 ? "1 message to approve" : `${waiting} messages to approve`}
-        subtitle={namedHosts(approvals?.approvals ?? [], waiting)} chevron onTap={() => onOpen(oldest ? {draftId: oldest.draftId} : "approve")} /> : null}
-      {inHandFailed ? <CatchIndexRow density="regular" title="Messages to send could not be loaded"
-        {...(retryInHand ? {action: {label: "Try again", onPressed: retryInHand}} : {})} /> : null}
-      {inHand.length ? <CatchIndexRow density="regular" title={inHand.length === 1 ? "1 message to send and report" : `${inHand.length} messages to send and report`}
-        subtitle={namedHosts(inHand, inHand.length)} chevron onTap={() => onOpen("send")} /> : null}
+      {approvalsFailed ? <CatchTaskRow title="Messages to approve could not be loaded" action={{label: "Try again", onPressed: retryApprovals}} /> : null}
+      {waiting ? <CatchLinkRow title={waiting === 1 ? "1 message to approve" : `${waiting} messages to approve`} support={namedHosts(approvals?.approvals ?? [], waiting)} onTap={() => onOpen(oldest ? {draftId: oldest.draftId} : "approve")} /> : null}
+      {inHandFailed ? <CatchTaskRow title="Messages to send could not be loaded" action={retryInHand ? {label: "Try again", onPressed: retryInHand} : undefined} /> : null}
+      {inHand.length ? <CatchLinkRow title={inHand.length === 1 ? "1 message to send and report" : `${inHand.length} messages to send and report`} support={namedHosts(inHand, inHand.length)} onTap={() => onOpen("send")} /> : null}
     </CatchSection>
   );
 }
@@ -115,9 +111,8 @@ function LeadsToday({rows, isFailed, retry, onOpen}: NonNullable<SalesTodayModel
   if (!rows.length && !isFailed) return null;
   return (
     <CatchSection title="Website leads to follow up" {...(isFailed ? {} : {count: rows.length})}>
-      {isFailed ? <CatchIndexRow density="regular" title="Leads to follow up could not be loaded" action={{label: "Try again", onPressed: retry}} /> : null}
-      {rows.map((lead) => <CatchIndexRow key={lead.itemId} density="regular" title={lead.title}
-        subtitle={[dueLabel(lead.followUpAt).text, lead.assigneeName].filter(Boolean).join(" · ")} chevron onTap={() => onOpen(lead.itemId)} />)}
+      {isFailed ? <CatchTaskRow title="Leads to follow up could not be loaded" action={{label: "Try again", onPressed: retry}} /> : null}
+      {rows.map((lead) => <CatchLinkRow key={lead.itemId} title={lead.title} support={[dueLabel(lead.followUpAt).text, lead.assigneeName].filter(Boolean).join(" · ")} onTap={() => onOpen(lead.itemId)} />)}
     </CatchSection>
   );
 }

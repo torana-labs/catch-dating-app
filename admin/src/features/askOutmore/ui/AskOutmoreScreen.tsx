@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchPageTabBar, CatchPaneLayout, CatchStack, CatchText, CatchWorkspaceHeader, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchPageTabBar, CatchPaneLayout, CatchStack, CatchText, CatchWorkspaceHeader, CatchSkeleton, CatchFactRow} from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AskOutmoreQuestion, AskOutmoreShow} from "../api/askOutmoreRepository";
 import type {AskOutmoreController} from "../controllers/useAskOutmoreController";
@@ -28,14 +28,11 @@ const dollars = (micros: number) => `US$${(micros / 1_000_000).toLocaleString("e
 
 function Question({question}: {question: AskOutmoreQuestion}) {
   return (
-    <CatchIndexRow
-      body={question.answer ?? undefined}
-      density="regular"
-      meta={[outcomes[question.outcome], shortDateLabel(question.at)].join(" · ")}
-      subtitle={[`Asked on ${question.path}`, question.city, question.format,
+    <CatchFactRow
+      label={question.question}
+      support={[outcomes[question.outcome], shortDateLabel(question.at), `Asked on ${question.path}`, question.city, question.format,
         question.sources.length ? `From ${question.sources.map((source) => source.path).join(", ")}` : null].filter(Boolean).join(" · ")}
-      title={question.question}
-      wrap
+      value={question.answer}
     />
   );
 }

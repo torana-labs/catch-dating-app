@@ -3,7 +3,7 @@ import {
   CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchSection,
   CatchSheet,
   CatchText,
@@ -71,14 +71,12 @@ function ChangeValueSheet({field, host, model, onClose}: {
 export function SalesHostDetailsWorkspace({host, model}: {host: SalesAccountDetail; model: SalesHostDetailsModel}) {
   const [changing, setChanging] = useState<SalesCustomFieldDefinition | null>(null);
   return (
-    <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})} dividers="none"
+    <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})}
       empty={model.privateFieldsFailed ? <CatchErrorState mode="inline" title="Private details could not be loaded"
         onRetry={model.retryPrivateFields} /> :
         model.privateFieldsLoading ? <CatchSkeleton label="Loading private details" shape="rows" /> :
           <CatchEmptyState icon="document" title="No private fields yet" message="Add them in Settings, under Sales." />}>
-      {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small"
-        subtitle={valueLabel(host.customValues?.find((item) => item.fieldId === field.fieldId)?.value)}
-        trailing={<CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setChanging(field)} />} />)}
+      {model.privateFields.map((field) => <CatchFactRow key={field.fieldId} label={field.label} support={valueLabel(host.customValues?.find((item) => item.fieldId === field.fieldId)?.value)} action={{label: "Change", onPressed: () => setChanging(field)}} />)}
       {changing ? <ChangeValueSheet field={changing} host={host} model={model} onClose={() => setChanging(null)} /> : null}
     </CatchSection>
   );

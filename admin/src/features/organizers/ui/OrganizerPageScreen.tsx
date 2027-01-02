@@ -2,7 +2,7 @@ import {
   CatchButton,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchLinkRow,
   CatchMetaRow,
   CatchPageTabBar,
   CatchPaneLayout,
@@ -75,15 +75,8 @@ function SalesRow({overview, onOpenSales}: {overview: OrganizerOverview; onOpenS
   const owner = overview.salesOwner?.name;
   const task = overview.nextTask;
   return (
-    <CatchIndexRow
-      onTap={onOpenSales}
-      subtitle={task ? `${task.dueAt ? `${eventWhenLabel(task.dueAt).split(" · ")[0]}: ` : ""}${task.title}` :
-        overview.nextAction ?? "No follow-up planned"}
-      title={owner ? `${owner} owns it` : "No one in Sales owns it"}
-      titleMaxLines={2}
-      titleVariant="body-small"
-      trailing={<CatchText as="span" tone="primary" variant="label-action">Open in Sales</CatchText>}
-    />
+    <CatchLinkRow title={owner ? `${owner} owns it` : "No one in Sales owns it"} support={task ? `${task.dueAt ? `${eventWhenLabel(task.dueAt).split(" · ")[0]}: ` : ""}${task.title}` :
+        overview.nextAction ?? "No follow-up planned"} value="Open in Sales" onTap={onOpenSales} />
   );
 }
 
@@ -116,13 +109,7 @@ function upcoming(overview: OrganizerOverview, links: OrganizerPageLinks) {
       title="Upcoming"
     >
       {overview.upcomingEvents.length === 0 ? null : overview.upcomingEvents.map((event) => (
-        <CatchIndexRow
-          key={event.key}
-          onTap={() => links.onOpenEvent(event.source, event.eventId)}
-          subtitle={eventWhenLabel(event.startTime)}
-          title={event.title}
-          titleVariant="body-small"
-        />
+        <CatchLinkRow key={event.key} title={event.title} support={eventWhenLabel(event.startTime)} onTap={() => links.onOpenEvent(event.source, event.eventId)} />
       ))}
     </CatchSection>
   );
@@ -206,14 +193,8 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
       aside: (
         <CatchStack gap={32}>
           {overview.pendingClaim ? (
-            <CatchSection dividers="none" title="Claim">
-              <CatchIndexRow
-                onTap={() => links.onOpenClaim(overview.pendingClaim!.requestId)}
-                subtitle={overview.pendingClaim.requesterRole ?? undefined}
-                title={`${overview.pendingClaim.requesterName ?? "Someone"} asked to claim it`}
-                titleVariant="body-small"
-                trailing={<CatchText as="span" tone="primary" variant="label-action">Review</CatchText>}
-              />
+            <CatchSection title="Claim">
+              <CatchLinkRow title={`${overview.pendingClaim.requesterName ?? "Someone"} asked to claim it`} support={overview.pendingClaim.requesterRole ?? undefined} value="Review" onTap={() => links.onOpenClaim(overview.pendingClaim!.requestId)} />
             </CatchSection>
           ) : null}
           {upcoming(overview, links)}

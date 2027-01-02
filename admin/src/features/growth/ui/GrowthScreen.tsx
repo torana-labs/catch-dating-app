@@ -5,7 +5,7 @@ import {
   CatchDock,
   CatchEmptyState, CatchErrorState,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchMetricSection,
   CatchPageTabBar,
@@ -175,14 +175,14 @@ function countBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, number> {
 function Callout({title, message}: {title: string; message: string}) {
   return (
     <CatchSection container="tile">
-      <CatchIndexRow subtitle={message} title={title} titleVariant="label-action" />
+      <CatchFactRow label={title} support={message} />
     </CatchSection>
   );
 }
 
 /** A statement row without an amount: what a word means here. */
 function Definition({title, subtitle}: {title: string; subtitle: string}) {
-  return <CatchIndexRow subtitle={subtitle} title={title} titleVariant="label-action" />;
+  return <CatchFactRow label={title} support={subtitle} />;
 }
 
 // ---------- Cohorts ----------
@@ -517,13 +517,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
           {nominator.organizers.map((organizer) => {
             const line = organizerLine(organizer);
             return (
-              <CatchIndexRow
-                key={organizer.organizerId}
-                subtitle={line.subtitle}
-                title={organizer.name}
-                titleVariant="label-action"
-                trailing={<CatchText as="span" variant="label-action">{line.value}</CatchText>}
-              />
+              <CatchFactRow key={organizer.organizerId} label={organizer.name} value={line.value} support={line.subtitle} />
             );
           })}
         </CatchSection>

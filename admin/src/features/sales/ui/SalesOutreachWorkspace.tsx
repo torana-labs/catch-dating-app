@@ -4,7 +4,7 @@ import {
   CatchDateField,
   CatchEmptyState, CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchLinkRow,
   CatchNumberField,
   CatchSection,
   CatchSheet,
@@ -245,15 +245,9 @@ export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOut
           onRetry={() => void status.refetch()} /> : null}
         {status.isPending ? <CatchSkeleton label="Loading outreach rules" shape="rows" /> : null}
         {status.data ? <CatchStack gap={12}>
-          <CatchIndexRow title="Daily outreach limits" titleVariant="body-small"
-            subtitle={policy ? `${policy.startingDailyCap} a day, +${policy.weeklyIncrease} a week, up to ${policy.maximumDailyCap}` : "Not set"}
-            onTap={() => setSheet("limits")} />
-          <CatchIndexRow title="Qualification policy" titleVariant="body-small"
-            subtitle={qualification ? `${qualification.policyId ?? "unnamed"} ${qualification.version ?? ""}` : "Not set"}
-            onTap={() => setSheet("qualification")} />
-          <CatchIndexRow title="Message templates" titleVariant="body-small"
-            subtitle={templates ? `${templates.items.length} templates` : "Not set"}
-            onTap={() => setSheet("templates")} />
+          <CatchLinkRow title="Daily outreach limits" support={policy ? `${policy.startingDailyCap} a day, +${policy.weeklyIncrease} a week, up to ${policy.maximumDailyCap}` : "Not set"} onTap={() => setSheet("limits")} />
+          <CatchLinkRow title="Qualification policy" support={qualification ? `${qualification.policyId ?? "unnamed"} ${qualification.version ?? ""}` : "Not set"} onTap={() => setSheet("qualification")} />
+          <CatchLinkRow title="Message templates" support={templates ? `${templates.items.length} templates` : "Not set"} onTap={() => setSheet("templates")} />
         </CatchStack> : null}
       </CatchSection>
       {sheet === "limits" ? <OutreachPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}

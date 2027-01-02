@@ -1,12 +1,11 @@
 import {monthDay, monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
-  CatchBadge,
-  CatchButton,
+    CatchButton,
   CatchCheckboxInput,
   CatchEmptyState, CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchLinkRow, CatchFactRow,
   CatchMetaRow,
   CatchMomentField,
   CatchPageTabBar,
@@ -19,6 +18,7 @@ import {
   type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
+  CatchPersonRow,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -505,26 +505,22 @@ function HostResearch({model}: {model: SalesHostsModel}) {
   const contactName = (contactId: string | null) => model.contacts.find((contact) => contact.contactId === contactId)?.displayName;
   return (
     <>
-      <CatchSection title="Evidence" {...(evidenceProblem(model) ? {} : {count: model.evidence.length})} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
+      <CatchSection title="Evidence" {...(evidenceProblem(model) ? {} : {count: model.evidence.length})} action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
           <CatchErrorState mode="inline" title="Evidence could not be loaded"
             onRetry={model.retryEvidence} /> :
           model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState icon="document" title="No evidence yet" />}>
-        {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="body-small"
-          subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
+        {model.evidence.map((item) => <CatchFactRow key={item.evidenceId} label={item.normalizedValue ?? item.excerpt ?? item.sourceRef} support={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
             `${evidenceConfidenceLabels[item.confidence]} confidence`].filter(Boolean).join(" · ")} />)}
       </CatchSection>
       {model.hasMoreEvidence ? <CatchButton label="Show more evidence" variant="secondary" size="sm" onPressed={model.moreEvidence} /> : null}
       {model.suggestions.length || model.suggestionsFailed ? (
-        <CatchSection title="Suggestions to review" dividers="none"
+        <CatchSection title="Suggestions to review"
           {...(model.suggestionsFailed ? {} : {count: model.suggestions.filter((proposal) => proposal.status === "pending").length})}
           empty={<CatchErrorState mode="inline" title="Suggestions could not be loaded"
             onRetry={model.retrySuggestions} />}>
-          {model.suggestions.map((proposal) => <CatchIndexRow key={proposal.proposalId} titleVariant="body-small"
-            title={proposal.evidence.normalizedValue ?? proposal.evidence.excerpt ?? proposal.evidence.sourceRef}
-            subtitle={[evidenceClaimLabels[proposal.evidence.claimKey], proposal.clientId ? "From the assistant" : "From staff",
-              proposal.status === "pending" ? "Waiting" : proposal.status === "accepted" ? "Accepted" : "Rejected"].join(" · ")}
-            onTap={() => setReviewingId(proposal.proposalId)} />)}
+          {model.suggestions.map((proposal) => <CatchLinkRow key={proposal.proposalId} title={proposal.evidence.normalizedValue ?? proposal.evidence.excerpt ?? proposal.evidence.sourceRef} support={[evidenceClaimLabels[proposal.evidence.claimKey], proposal.clientId ? "From the assistant" : "From staff",
+              proposal.status === "pending" ? "Waiting" : proposal.status === "accepted" ? "Accepted" : "Rejected"].join(" · ")} onTap={() => setReviewingId(proposal.proposalId)} />)}
         </CatchSection>
       ) : null}
       {model.hasMoreSuggestions ? <CatchButton label="Show more suggestions" variant="secondary" size="sm" onPressed={model.moreSuggestions} /> : null}
@@ -624,22 +620,19 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
       finished={host.tasks.filter((task) => task.status !== "open").map((task) => ({taskId: task.taskId, title: task.title,
         subtitle: `${taskKindLabels[task.kind]} · ${task.status.replace(/_/gu, " ")}${task.dueAt ? ` · ${date(task.dueAt)}` : ""}`}))} />;
   } else if (model.tab === "deals") {
-    body = <CatchStack gap={28}><CatchSection title="Deals" count={host.opportunities.length} dividers="none"
+    body = <CatchStack gap={28}><CatchSection title="Deals" count={host.opportunities.length}
       action={{label: "Start a deal", onPressed: () => setSheet({kind: "deal", deal: null})}}
       empty="No deal yet.">
-      {host.opportunities.map((item) => <CatchIndexRow key={item.opportunityId} title={stageLabel(item.stage)} titleVariant="body-small"
-        subtitle={[item.nextStep, item.nextStepAt ? date(item.nextStepAt) : null].filter(Boolean).join(" · ") || undefined}
-        trailing={<CatchButton label="Move" variant="secondary" size="sm" onPressed={() => setSheet({kind: "deal", deal: item})} />} />)}
+      {host.opportunities.map((item) => <CatchFactRow key={item.opportunityId} label={stageLabel(item.stage)} support={[item.nextStep, item.nextStepAt ? date(item.nextStepAt) : null].filter(Boolean).join(" · ") || undefined} action={{label: "Move", onPressed: () => setSheet({kind: "deal", deal: item})}} />)}
     </CatchSection>
       {model.commercial ? <SalesHostCommercialWorkspace model={model.commercial} deals={host.opportunities} evidence={model.evidence}
         evidenceProblem={evidenceProblem(model)} hasMoreEvidence={model.hasMoreEvidence} moreEvidence={model.moreEvidence} isAdminOwner={model.isAdminOwner} /> : null}
     </CatchStack>;
   } else {
     const list = model.tab === "conversations" ? conversations : notes;
-    body = <CatchSection title={model.tab === "conversations" ? "Conversations" : "Notes"} count={list.length} dividers="none"
+    body = <CatchSection title={model.tab === "conversations" ? "Conversations" : "Notes"} count={list.length}
       empty={<CatchEmptyState title={model.tab === "conversations" ? "No conversations logged" : "No notes yet"} />}>
-      {list.map((activity) => <CatchIndexRow key={activity.activityId} title={activity.note || activity.type} titleVariant="body-small"
-        subtitle={`${activity.type.replace(/_/gu, " ")} · ${date(activity.occurredAt)}`} />)}
+      {list.map((activity) => <CatchFactRow key={activity.activityId} label={activity.note || activity.type} support={`${activity.type.replace(/_/gu, " ")} · ${date(activity.occurredAt)}`} />)}
     </CatchSection>;
   }
   return (
@@ -662,14 +655,11 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         {reviewingContact ? <ContactReviewSheet key={reviewingContact.contactId} model={model} contact={reviewingContact} onClose={close} /> : null}
       </>}
       aside={<CatchStack gap={28}>
-        <CatchSection title="Next steps" count={openTasks.length} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "step"})}}
+        <CatchSection title="Next steps" count={openTasks.length} action={{label: "Add", onPressed: () => setSheet({kind: "step"})}}
           empty={<CatchEmptyState title="No next step" kind="done" />}>
-          {openTasks.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="body-small"
-            subtitle={`${taskKindLabels[task.kind]} · ${dueLabel(task.dueAt).text}`}
-            trailing={<CatchButton label="Done" variant="secondary" size="sm"
-              onPressed={model.isSaving ? null : () => void model.completeNextStep(task)} />} />)}
+          {openTasks.map((task) => <CatchFactRow key={task.taskId} label={task.title} support={`${taskKindLabels[task.kind]} · ${dueLabel(task.dueAt).text}`} action={{label: "Done", onPressed: model.isSaving ? null : () => void model.completeNextStep(task)}} />)}
         </CatchSection>
-        <CatchSection title="People" {...(peopleProblem(model) ? {} : {count: model.contacts.length})} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "person"})}}
+        <CatchSection title="People" {...(peopleProblem(model) ? {} : {count: model.contacts.length})} action={{label: "Add", onPressed: () => setSheet({kind: "person"})}}
           empty={model.contactsFailed ?
             <CatchErrorState mode="inline" title="People could not be loaded"
               onRetry={model.retryContacts} /> :
@@ -678,37 +668,28 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
             const {relationship} = contact;
             const review = contactReviewLabels[relationship.contactabilityStatus];
             const influence = decisionInfluences.find((entry) => entry.value === relationship.decisionInfluence && entry.value !== "unknown")?.label;
-            return <CatchIndexRow key={contact.contactId} title={contact.displayName} titleVariant="body-small"
-              subtitle={[relationship.role, influence, relationship.primary ? "Main contact" : null].filter(Boolean).join(" · ") || undefined}
-              {...(relationship.endpoints?.length ? {body: relationship.endpoints.map((endpoint) =>
-                `${endpointText(endpoint)}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`).join(" · ")} : {})}
-              footer={<CatchBadge tone={review.tone ?? "neutral"} label={review.text} />}
-              trailing={<CatchStack gap={8}>
-                <CatchButton label="Edit" semanticsLabel={`Edit ${contact.displayName}`} variant="secondary" size="sm"
-                  onPressed={() => setSheet({kind: "person", person: contact})} />
-                {model.canEditResearch ? <CatchButton label="Review" variant="secondary" size="sm"
-                  onPressed={() => setSheet({kind: "contact", contactId: contact.contactId})} /> : null}
-              </CatchStack>} />;
+            return <CatchPersonRow key={contact.contactId} name={contact.displayName} badge={{label: review.text, tone: review.tone ?? "neutral"}}
+              support={[relationship.role, influence, relationship.primary ? "Main contact" : null,
+                ...(relationship.endpoints ?? []).map((endpoint) =>
+                  `${endpointText(endpoint)}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`)].filter(Boolean).join(" · ")}
+              action={{label: "Edit", semanticLabel: `Edit ${contact.displayName}`, onPressed: () => setSheet({kind: "person", person: contact})}}
+              secondAction={model.canEditResearch ? {label: "Review", semanticLabel: `Review ${contact.displayName}`,
+                onPressed: () => setSheet({kind: "contact", contactId: contact.contactId})} : undefined} />;
           })}
         </CatchSection>
         {model.hasMoreContacts ? <CatchButton label="Show more people" variant="secondary" size="sm" onPressed={model.moreContacts} /> : null}
-        {model.importedRoutes.length ? <CatchSection title="From imports" count={model.importedRoutes.length} dividers="none">
-          {model.importedRoutes.map((route) => <CatchIndexRow key={`${route.kind}-${route.value}`} title={route.value} titleVariant="body-small"
-            subtitle={`${route.kind === "email" ? "Email" : "Phone"} listed in ${route.sourceId ?? "an import"} · not a contact yet`}
-            trailing={<CatchButton label="Add" variant="secondary" size="sm" onPressed={() => setSheet({kind: "person", imported: route})} />} />)}
+        {model.importedRoutes.length ? <CatchSection title="From imports" count={model.importedRoutes.length}>
+          {model.importedRoutes.map((route) => <CatchFactRow key={`${route.kind}-${route.value}`} label={route.value} support={`${route.kind === "email" ? "Email" : "Phone"} listed in ${route.sourceId ?? "an import"} · not a contact yet`} action={{label: "Add", onPressed: () => setSheet({kind: "person", imported: route})}} />)}
         </CatchSection> : null}
-        <CatchSection title="More" dividers="none">
-          <CatchIndexRow title="Edit host" titleVariant="body-small" subtitle="Summary, next action, research and owner" onTap={() => setSheet({kind: "edit"})} />
-          <CatchIndexRow title="Organizer page" titleVariant="body-small" onTap={onOpenOrganizer} />
+        <CatchSection title="More">
+          <CatchLinkRow title="Edit host" support="Summary, next action, research and owner" onTap={() => setSheet({kind: "edit"})} />
+          <CatchLinkRow title="Organizer page" onTap={onOpenOrganizer} />
           {model.renderPartnerAccess?.(host.account.organizerId, host.organizerSummary.name)}
-          <CatchIndexRow title="Account hold" titleVariant="body-small" subtitle={holdLabels[host.account.suppressionStatus ?? "clear"]}
-            trailing={model.canEditResearch ? <CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setSheet({kind: "hold"})} /> : undefined} />
-          {model.canEditResearch && !host.duplicate?.mergedInto ? <CatchIndexRow title="Merge into another host" titleVariant="body-small"
-            subtitle={host.duplicate?.merged.length ? `Holds ${host.duplicate.merged.map((row) => row.name).join(", ")}` : "When two records are one organizer"}
-            onTap={() => setSheet({kind: "merge"})} /> : null}
-          {model.canEditResearch ? <CatchIndexRow title="Fit and outreach" titleVariant="body-small" subtitle="Fit, reviewed wording and drafts to copy" onTap={onOpenFit} /> : null}
-          {model.isAdminOwner ? <CatchIndexRow title="Private demo" titleVariant="body-small" subtitle="A synthetic example to show this host" onTap={onOpenDemo} /> : null}
-          {model.isAdminOwner ? <CatchIndexRow title="Privacy" titleVariant="body-small" subtitle="Restrict this host's private Sales records" onTap={onOpenPrivacy} /> : null}
+          <CatchFactRow label="Account hold" support={holdLabels[host.account.suppressionStatus ?? "clear"]} action={model.canEditResearch ? {label: "Change", onPressed: () => setSheet({kind: "hold"})} : undefined} />
+          {model.canEditResearch && !host.duplicate?.mergedInto ? <CatchLinkRow title="Merge into another host" support={host.duplicate?.merged.length ? `Holds ${host.duplicate.merged.map((row) => row.name).join(", ")}` : "When two records are one organizer"} onTap={() => setSheet({kind: "merge"})} /> : null}
+          {model.canEditResearch ? <CatchLinkRow title="Fit and outreach" support="Fit, reviewed wording and drafts to copy" onTap={onOpenFit} /> : null}
+          {model.isAdminOwner ? <CatchLinkRow title="Private demo" support="A synthetic example to show this host" onTap={onOpenDemo} /> : null}
+          {model.isAdminOwner ? <CatchLinkRow title="Privacy" support="Restrict this host's private Sales records" onTap={onOpenPrivacy} /> : null}
         </CatchSection>
       </CatchStack>} />
   );

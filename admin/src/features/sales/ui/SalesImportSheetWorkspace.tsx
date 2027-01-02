@@ -6,7 +6,7 @@ import {
   CatchField,
   CatchFilePickerButton,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchIcon,
   CatchText,
   CatchMetaRow,
@@ -53,8 +53,7 @@ function AcceptedColumns() {
         </CatchText>
         <CatchButton label="Download a CSV template" variant="secondary" onPressed={downloadTemplate} />
       </CatchStack>}>
-      {salesImportColumns.map((column) => <CatchIndexRow key={column.key} title={column.title} titleVariant="body-small" wrap
-        subtitle={column.use} {...(column.required ? {status: "Required"} : {})} />)}
+      {salesImportColumns.map((column) => <CatchFactRow key={column.key} label={column.title} support={column.use} value={column.required ? "Required" : undefined} />)}
     </CatchSection>
   );
 }
@@ -64,8 +63,7 @@ function SkippedRows({groups, title = "Skipped"}: {groups: readonly SalesImportS
   if (!groups.length) return null;
   return (
     <CatchSection title={title} count={groups.reduce((sum, group) => sum + group.count, 0)}>
-      {groups.map((group) => <CatchIndexRow key={group.reason} titleVariant="body-small" titleMaxLines={3} wrap
-        title={`${rowCount(group.count)}: ${salesImportRowProblem(group.reason)}`} subtitle={group.names} />)}
+      {groups.map((group) => <CatchFactRow key={group.reason} label={`${rowCount(group.count)}: ${salesImportRowProblem(group.reason)}`} support={group.names} />)}
     </CatchSection>
   );
 }
@@ -226,9 +224,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           <CatchButton recipe="text" label={c.showAllRows ? "Hide the rows" : `See all ${preview.rows.length} rows in this batch`}
             onPressed={() => c.setShowAllRows(!c.showAllRows)} />
           {c.showAllRows ? <CatchSection title="This batch" count={preview.rows.length}>
-            {preview.rows.map((row) => <CatchIndexRow key={row.sourceRowId} titleVariant="body-small"
-              title={`${rowLabel(row.sourceRowId)}: ${c.nameOf(row.sourceRowId) ?? "Unnamed"}`}
-              subtitle={dispositionLabels[row.disposition] ?
+            {preview.rows.map((row) => <CatchFactRow key={row.sourceRowId} label={`${rowLabel(row.sourceRowId)}: ${c.nameOf(row.sourceRowId) ?? "Unnamed"}`} support={dispositionLabels[row.disposition] ?
                 [row.reason === "new_organizer" ? "New host, private, no page" : dispositionLabels[row.disposition],
                   row.identityMethod ? identityLabels[row.identityMethod] : null]
                   .filter(Boolean).join(", ") :

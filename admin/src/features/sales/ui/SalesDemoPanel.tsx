@@ -4,7 +4,7 @@ import {
   CatchCheckboxInput,
   CatchEmptyState, CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchMomentField,
   CatchSection,
@@ -228,12 +228,10 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
         {!sourceCurrent ? <CatchText tone="secondary" as="p" variant="body-small">We are checking that you may open this demo. If it doesn't open, load the latest.</CatchText> : null}
       </CatchStack>
       {sourceCurrent ? <CatchStack gap={12}>
-        <CatchSection title="Saved demos" dividers="none"
+        <CatchSection title="Saved demos"
           {...(controller.blueprintList.isError ? {empty: <CatchErrorState mode="inline" title="Saved demos could not be loaded"
             onRetry={() => void controller.blueprintList.refetch()} />} : {})}>
-          {controller.blueprintList.data?.rows.map((item) => <CatchIndexRow key={item.blueprintId} title={item.preview.headline} titleVariant="body-small"
-            subtitle={demoStates[item.state]}
-            trailing={<CatchButton {...small} label="Open" onPressed={locked ? null : () => selectBlueprint(item)} />} />)}
+          {controller.blueprintList.data?.rows.map((item) => <CatchFactRow key={item.blueprintId} label={item.preview.headline} support={demoStates[item.state]} action={{label: "Open", onPressed: locked ? null : () => selectBlueprint(item)}} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
           {controller.blueprintList.data?.nextCursor ? <CatchButton {...small} label="Next page of demos" onPressed={locked ? null :
@@ -284,16 +282,14 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             <CatchButton label="Make the link" onPressed={locked || !expiryValid || (contactKind !== "preview" && !contactValue.trim()) ? null : () => void issue()} />
           </CatchStack>
         </CatchSection> : null}
-        <CatchSection title="Links you made" dividers="none"
+        <CatchSection title="Links you made"
           {...(controller.invitationList.isError ? {empty: <CatchErrorState mode="inline" title="The links could not be loaded"
             onRetry={() => void controller.invitationList.refetch()} />} : {})}
           {...(controller.invitationList.isLoading ? {note: "Loading the links…"} :
             controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
               {note: selected ? "No one has a link to this demo yet." : "Save and approve this demo, then invite someone."})}>
-          {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="body-small"
-            title={item.revoked ? "Link taken back" : Date.parse(item.expiresAt) <= Date.now() ? "Link that ended" : "Link"}
-            subtitle={`Ends ${monthDayTime(item.expiresAt, readerTimeZone)} · tried ${item.sessionCount} of ${item.sessionCap} times`}
-            {...(!item.revoked ? {trailing: <CatchButton {...small} label="Take it back" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
+          {controller.invitationList.data?.rows.map((item) => <CatchFactRow key={item.invitationId} label={item.revoked ? "Link taken back" : Date.parse(item.expiresAt) <= Date.now() ? "Link that ended" : "Link"} support={`Ends ${monthDayTime(item.expiresAt, readerTimeZone)} · tried ${item.sessionCount} of ${item.sessionCap} times`}
+            action={item.revoked ? undefined : {label: "Take it back", onPressed: locked ? null : () => void controller.revoke(item.invitationId, item.revision)}} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>
           {controller.invitationList.data?.nextCursor ? <CatchButton {...small} label="Next page of links" onPressed={locked ? null :

@@ -1,6 +1,7 @@
 import {
-  CatchButton, CatchDialog, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchDialog, CatchErrorState, CatchField, CatchSection, CatchStack, CatchText,
   CatchSkeleton,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -57,11 +58,11 @@ export function AgentAppsWorkspace({controller}: {controller: AgentAppsControlle
             <CatchText as="p" variant="body-small" tone="secondary">No organizer has connected an agent.</CatchText>
           ) : null}
           {apps.data?.apps.length ? <CatchStack gap={0}>{apps.data.apps.map((app) => (
-            <CatchIndexRow key={app.appKey} density="regular" title={nameOf(app)} subtitle={addressOf(app)} wrap
-              status={app.block ? `Blocked ${shortDateLabel(app.block.blockedAt)}` : undefined} statusTone={app.block ? "danger" : undefined}
-              body={app.block?.reason} meta={usageOf(app)}
-              footer={<CatchButton label={app.block ? "Unblock" : "Block"} semanticsLabel={`${app.block ? "Unblock" : "Block"} ${nameOf(app)}`}
-                size="sm" variant="secondary" onPressed={isSaving ? null : () => ask(app)} />} />
+            <CatchFactRow key={app.appKey} label={nameOf(app)}
+              badge={app.block ? {label: `Blocked ${shortDateLabel(app.block.blockedAt)}`, tone: "danger"} : undefined}
+              support={[addressOf(app), app.block?.reason, usageOf(app)].filter(Boolean).join(" · ")}
+              action={{label: app.block ? "Unblock" : "Block", semanticLabel: `${app.block ? "Unblock" : "Block"} ${nameOf(app)}`,
+                onPressed: isSaving ? null : () => ask(app)}} />
           ))}</CatchStack> : null}
           {apps.data?.truncated ? <CatchText as="p" variant="body-small" tone="secondary">
             More agents are connected than this list counts, so the numbers are too low.

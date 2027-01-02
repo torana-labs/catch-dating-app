@@ -2,11 +2,12 @@ import {
   CatchButton,
   CatchEmptyState, CatchErrorState,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow, CatchLinkRow,
   CatchPaneLayout,
   CatchText,
   CatchWorkspaceHeader,
   CatchAdminLoadBoundary,
+  CatchSection,
 } from "@catch/web-ui";
 import type {
   NowDestination,
@@ -21,12 +22,6 @@ const toneColor: Record<NowTone, "danger" | "warning" | "secondary"> = {
   warning: "warning",
   neutral: "secondary",
 };
-
-function Waiting({item}: {item: NowItem}) {
-  return item.waiting ? (
-    <CatchText as="span" tone={toneColor[item.tone]} variant="label-action">{item.waiting}</CatchText>
-  ) : null;
-}
 
 // A plain number strip; PR 3's CatchStat replaces it.
 function Stat({label, value}: {label: string; value: number}) {
@@ -77,22 +72,15 @@ export function NowScreen({
     />
   );
   const asked = requests.length > 0 || requestsState === "error" ? (
-    <CatchStack gap={12}>
-      <CatchText as="h2" variant="title-row">From your assistants</CatchText>
+    <CatchSection title="From your assistants">
       {requestsState === "error" ? (
         <CatchErrorState mode="inline" title="Your assistants' requests could not be loaded"
           onRetry={isLoading ? null : onRefresh} />
       ) : null}
       {requests.map((request) => (
-        <CatchIndexRow
-          key={request.id}
-          onTap={onOpenRequest ? () => onOpenRequest(request.id) : null}
-          subtitle={request.subtitle}
-          title={request.title}
-          trailing={request.waiting ? <CatchText as="span" tone="secondary" variant="label-action">{request.waiting}</CatchText> : null}
-        />
+        <CatchLinkRow key={request.id} title={request.title} support={request.subtitle} value={request.waiting ? request.waiting : undefined} onTap={onOpenRequest ? () => onOpenRequest(request.id) : null} />
       ))}
-    </CatchStack>
+    </CatchSection>
   ) : null;
   if (!model) {
     return (
@@ -122,50 +110,34 @@ export function NowScreen({
         {model.completedProfiles !== null ? <Stat label="Completed profiles" value={model.completedProfiles} /> : null}
       </CatchStack>
       {asked}
-      <CatchStack gap={12}>
-        <CatchText as="h2" variant="title-row">Oldest first</CatchText>
+      <CatchSection title="Oldest first">
         {model.items.length === 0 ? (
           <CatchEmptyState kind="done" title={asked ? "Nothing else is waiting on you" : "Nothing is waiting on you"} />
         ) : model.items.map((item) => (
-          <CatchIndexRow
+          <CatchLinkRow
             key={item.id}
             onTap={canOpen(item.destination) ? () => onOpenItem(item) : null}
-            subtitle={item.subtitle}
+            support={item.subtitle}
             title={item.title}
-            trailing={<Waiting item={item} />}
+            value={item.waiting ?? undefined}
           />
         ))}
-      </CatchStack>
+      </CatchSection>
     </CatchStack>
   );
   const aside = (
     <CatchStack gap={28}>
-      <CatchStack gap={12}>
-        <CatchText as="h2" variant="title-row">By kind</CatchText>
+      <CatchSection title="By kind">
         {model.kinds.map((kind) => (
-          <CatchIndexRow
-            key={kind.destination}
-            onTap={canOpen(kind.destination) ? () => onOpenKind(kind.destination) : null}
-            subtitle={kind.summary}
-            title={kind.title}
-            trailing={<CatchText as="span" variant="label-action">{String(kind.count)}</CatchText>}
-          />
+          <CatchLinkRow key={kind.destination} title={kind.title} support={kind.summary} value={String(kind.count)} onTap={canOpen(kind.destination) ? () => onOpenKind(kind.destination) : null} />
         ))}
-      </CatchStack>
+      </CatchSection>
       {model.sources.length > 0 ? (
-        <CatchStack gap={12}>
-          <CatchText as="h2" variant="title-row">Data sources</CatchText>
+        <CatchSection title="Data sources">
           {model.sources.map((source) => (
-            <CatchIndexRow
-              key={source.id}
-              subtitle={source.detail}
-              title={source.title}
-              trailing={<CatchText as="span" tone={source.tone} variant="label-action">
-                {source.tone === "success" ? "Fresh" : source.tone === "warning" ? "Check" : "Blocked"}
-              </CatchText>}
-            />
+            <CatchFactRow key={source.id} label={source.title} badge={{label: source.tone === "success" ? "Fresh" : source.tone === "warning" ? "Check" : "Blocked", tone: source.tone}} support={source.detail} />
           ))}
-        </CatchStack>
+        </CatchSection>
       ) : null}
     </CatchStack>
   );

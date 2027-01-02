@@ -6,7 +6,7 @@ import {
   CatchDialog,
   CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchFactRow,
   type CatchMetricData,
   CatchMetricSection,
   CatchMoneyField,
@@ -16,6 +16,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   CatchSkeleton,
+  type CatchIndexRowAction,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import {currencyExponent, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
@@ -86,20 +87,8 @@ function compact(minor: number): string {
   return Math.abs(major) < 100_000 ? money(minor) : formatCompactHomeAmount(minor);
 }
 
-function Line({title, subtitle, amount, action}: {title: string; subtitle?: string; amount: string; action?: ReactNode}) {
-  return (
-    <CatchIndexRow
-      subtitle={subtitle}
-      title={title}
-      titleVariant="label-action"
-      trailing={(
-        <CatchStack align="center" direction="row" gap={12}>
-          <CatchText as="span" variant="label-action">{amount}</CatchText>
-          {action}
-        </CatchStack>
-      )}
-    />
-  );
+function Line({title, subtitle, amount, action}: {title: string; subtitle?: string; amount: string; action?: CatchIndexRowAction}) {
+  return <CatchFactRow action={action} label={title} support={subtitle} value={amount} />;
 }
 
 /**
@@ -190,7 +179,7 @@ export function FinanceScreen({
       <CatchSection title="What it cost">
         {costs.lines.map((line) => (
           <Line
-            action={editable.has(line.category) ? <CatchButton label="Change" onPressed={() => setEditing(line)} size="sm" variant="secondary" /> : undefined}
+            action={editable.has(line.category) ? {label: "Change", onPressed: () => setEditing(line)} : undefined}
             amount={money(line.amountMinor)}
             key={line.category}
             subtitle={line.category === "whatsapp" ?
@@ -231,11 +220,7 @@ export function FinanceScreen({
         />
       </CatchSection>
       <CatchSection container="tile">
-        <CatchIndexRow
-          subtitle="Admin keeps the ledger: bills, payments, credit and costs. Each month's export goes into Zoho Books, and the accountant files from there."
-          title="The books live with the accountant"
-          titleVariant="label-action"
-        />
+        <CatchFactRow label="The books live with the accountant" support="Admin keeps the ledger: bills, payments, credit and costs. Each month's export goes into Zoho Books, and the accountant files from there." />
       </CatchSection>
     </CatchStack>
   );

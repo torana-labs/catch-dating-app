@@ -1,6 +1,6 @@
 import {monthDayYear} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchDateField, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchNumberField, CatchSection, CatchSheet, CatchStack, CatchText,
+  CatchButton, CatchDateField, CatchEmptyState, CatchErrorState, CatchField, CatchFactRow, CatchNumberField, CatchSection, CatchSheet, CatchStack, CatchText,
   CatchSkeleton,
 } from "@catch/web-ui";
 import {marketLabel} from "../../../shared/config/launchMarkets";
@@ -36,10 +36,7 @@ function FoundingPlaces({controller}: {controller: FoundingPlacesController}) {
         onRetry={controller.refresh} /> : null}
       {loadState === "ready" && !offers.length ? <CatchEmptyState icon="city" title="No city is open"
         message="New hosts everywhere get the standard trial." /> : null}
-      {offers.map((offer) => <CatchIndexRow key={offer.marketId} density="regular" wrap title={marketLabel(offer.marketId)}
-        subtitle={placesLine(offer)}
-        trailing={<CatchButton label="Change" semanticsLabel={`Change ${marketLabel(offer.marketId)}`} variant="secondary" size="sm"
-          onPressed={() => controller.startChange(offer)} />} />)}
+      {offers.map((offer) => <CatchFactRow key={offer.marketId} label={marketLabel(offer.marketId)} support={placesLine(offer)} action={{label: "Change", onPressed: () => controller.startChange(offer), semanticLabel: `Change ${marketLabel(offer.marketId)}`}} />)}
     </CatchSection>
     {editor ? <FoundingPlacesSheet controller={controller} editor={editor} /> : null}
   </>;

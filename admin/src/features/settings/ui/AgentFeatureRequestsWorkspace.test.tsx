@@ -29,12 +29,12 @@ it("shows each request with where it came from, then the next page", async () =>
     .mockResolvedValueOnce({requests: [badges], nextCursor: null});
   draw();
   expect(await screen.findByText("Run a chess ladder.")).toBeTruthy();
-  expect(screen.getByText("Harbor Lane Runners · chess ladder")).toBeTruthy();
+  expect(screen.getByText(/^Harbor Lane Runners · chess ladder · /u)).toBeTruthy();
   expect(screen.getByText("Offered instead: A game night with scores.")).toBeTruthy();
-  expect(screen.getByText("Partly possible · Example Agent · 22 Dec")).toBeTruthy();
+  expect(screen.getByText(/Partly possible · Example Agent · 22 Dec$/u)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: "Show more"}));
   expect(await screen.findByText("Print name badges.")).toBeTruthy();
-  expect(screen.getByText("Organizer no longer listed")).toBeTruthy();
+  expect(screen.getByText(/^Organizer no longer listed/u)).toBeTruthy();
   expect(repository.listAgentFeatureRequests).toHaveBeenLastCalledWith(ladder.featureRequestId);
   expect(screen.queryByRole("button", {name: "Show more"})).toBeNull();
 });

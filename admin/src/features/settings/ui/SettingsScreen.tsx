@@ -1,5 +1,5 @@
 import {
-  CatchIndexRow,
+  CatchLinkRow,
   CatchPaneLayout,
   CatchSection,
   CatchWorkspaceHeader,
@@ -35,16 +35,9 @@ export function SettingsScreen({
       main={
         <>
           <CatchWorkspaceHeader title="Settings" />
-          <CatchSection dividers="none">
+          <CatchSection>
             {pages.map((page) => (
-              <CatchIndexRow
-                key={page.id}
-                onTap={() => onSelectPage(page.id)}
-                selected={page.id === selectedPage}
-                subtitle={page.subtitle}
-                title={page.title}
-                titleVariant="title-row"
-              />
+              <CatchLinkRow key={page.id} title={page.title} support={page.subtitle} selected={page.id === selectedPage} onTap={() => onSelectPage(page.id)} />
             ))}
           </CatchSection>
         </>

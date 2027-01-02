@@ -2,14 +2,13 @@ import {dateTime, readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dat
 import {brand} from "@catch/brand";
 import {
   CatchAdminLoadBoundary,
-  CatchBadge,
-  CatchButton,
+    CatchButton,
   CatchCheckboxInput,
   CatchDock,
   CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchLinkRow, CatchFactRow,
   CatchText,
   CatchMetaRow,
   CatchPaneLayout,
@@ -200,9 +199,9 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
             onPressed={() => undefined} size="sm" variant="secondary" />)}
         </CatchStack>
       ) : null}
-      <CatchSection title="Checks" dividers="none">
-        {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="body-small" subtitle={check.detail}
-          trailing={<CatchBadge tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
+      <CatchSection title="Checks">
+        {claimChecks(evidence).map((check) => <CatchFactRow key={check.title} label={check.title} support={check.detail}
+          badge={{label: check.passed ? "Fine" : "Check this", tone: check.passed ? "success" : "warning"}} />)}
       </CatchSection>
     </>
   );
@@ -378,10 +377,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
       <CatchSection title="How it got here" timeline={timeline(item, journey)} dividers="none" />
       {canWork && item.sourceKind === "salesInboundIntent" && (lead.lead?.canSendTemplate ?? true) ? (
         <CatchStack gap={12}>
-          <CatchSection title="WhatsApp follow-up" dividers="none">
-            <CatchIndexRow titleVariant="body-small" titleMaxLines={4}
-              title={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`}
-              subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
+          <CatchSection title="WhatsApp follow-up">
+            <CatchFactRow label={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`} support="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
           <CatchStack direction="row" gap={12} wrap>
             <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} variant="secondary"
@@ -466,23 +463,18 @@ function strongDuplicates(review: ListingReview) {
 function DuplicateCheck({review}: {review: ListingReview}) {
   const check = review.duplicateCheck;
   if (!check) {
-    return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="body-small" />;
+    return <CatchFactRow label="Not compared with listed organizers" support="Search Organizers before approving." />;
   }
   const scope = `${check.organizersCompared} published organizer${check.organizersCompared === 1 ? "" : "s"}` +
     (check.citySlug ? ` in ${marketLabel(check.citySlug)}` : " across every city");
   const truncated = check.truncated ? " Only the first ones were compared, so search Organizers too." : "";
   if (!review.listing.gaps.includes(possibleDuplicateGap) || check.candidates.length === 0) {
-    return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="body-small" />;
+    return <CatchFactRow label="No likely duplicate" support={`Compared with ${scope}: none looks like the same organizer.${truncated}`} />;
   }
   return (
-    <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
-      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="body-small"
-        subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
-        trailing={<CatchBadge tone="warning" label="Check" />} />
-      {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="body-small"
-        title={candidate.name ?? candidate.organizerId}
-        href={`/organizers/${encodeURIComponent(candidate.organizerId)}`}
-        subtitle={`${bandLabels[candidate.band] ?? candidate.band} · score ${candidate.score.toFixed(2)} · ${candidate.rationale}`} />)}
+    <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`}>
+      <CatchFactRow label={`${brand.name} may already list this organizer`} support={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`} badge={{label: "Check", tone: "warning"}} />
+      {check.candidates.map((candidate) => <CatchLinkRow key={candidate.organizerId} title={candidate.name ?? candidate.organizerId} support={`${bandLabels[candidate.band] ?? candidate.band} · score ${candidate.score.toFixed(2)} · ${candidate.rationale}`} href={`/organizers/${encodeURIComponent(candidate.organizerId)}`} />)}
     </CatchSection>
   );
 }
@@ -545,7 +537,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open city or wait.`,
               tone: "warning" as const, wide: true}] : []),
           ]} />
-          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={displayAdminCode(link.platform)} titleVariant="body-small" subtitle={link.url} href={link.url} />)}
+          {review.listing.links.map((link) => <CatchLinkRow key={link.url} title={displayAdminCode(link.platform)} support={link.url} href={link.url} />)}
         </CatchSection>
         <DuplicateCheck review={review} />
         {canApprove ? (
@@ -654,13 +646,12 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
             {label: "Where", value: [event.venue, event.address].filter(Boolean).join(", ") || "Not stated"},
             {label: "Price", value: event.priceLabel ?? "Not stated"},
           ]} />
-          <CatchIndexRow title={`Open on ${eventPlatformLabel(event.platform)}`} titleVariant="body-small" subtitle={event.sourceUrl} href={event.sourceUrl} />
-          <CatchIndexRow title={`Open ${organizer.name ?? "the organizer"}`} titleVariant="body-small"
-            href={`/organizers/${encodeURIComponent(organizer.organizerId)}`} />
+          <CatchLinkRow title={`Open on ${eventPlatformLabel(event.platform)}`} support={event.sourceUrl} href={event.sourceUrl} />
+          <CatchLinkRow title={`Open ${organizer.name ?? "the organizer"}`} href={`/organizers/${encodeURIComponent(organizer.organizerId)}`} />
         </CatchSection>
         {reasons.length ? (
-          <CatchSection title={blocked ? "Why it cannot publish" : "Left for you to check"} dividers="none">
-            {reasons.map((reason) => <CatchIndexRow key={reason} title={reason} titleVariant="body-small" />)}
+          <CatchSection title={blocked ? "Why it cannot publish" : "Left for you to check"}>
+            {reasons.map((reason) => <CatchFactRow key={reason} label={reason} />)}
           </CatchSection>
         ) : null}
         {blocked ? null : (

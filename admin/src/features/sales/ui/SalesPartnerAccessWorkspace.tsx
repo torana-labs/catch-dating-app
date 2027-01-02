@@ -1,6 +1,8 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
-import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchIndexRow, CatchMomentField, CatchSheet,
-  CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchMomentField, CatchSheet,
+  CatchStack, CatchText,
+  CatchFactRow,
+} from "@catch/web-ui";
 import {useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {PartnerAccess} from "../api/salesPartnerAccess";
@@ -45,15 +47,11 @@ export function SalesPartnerAccessWorkspace({actorUid, organizerId, organizerNam
   const offer = useSalesPartnerOfferController(actorUid, organizerId, access.access?.assignment?.revision ?? 0);
   const [sheet, setSheet] = useState<"offer" | "revoke" | null>(null);
   const state = access.access ? rowState(access.access) : null;
-  const trailing = access.loadError ?
-    <CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void access.refresh()} /> :
-    !state ? undefined :
-      state.live ? <CatchButton label="Revoke" variant="secondary" size="sm" onPressed={() => setSheet("revoke")} /> :
-        <CatchButton label="Offer" variant="secondary" size="sm" onPressed={() => setSheet("offer")} />;
+  const action = access.loadError ? {label: "Try again", onPressed: () => void access.refresh()} : !state ? undefined :
+    state.live ? {label: "Revoke", onPressed: () => setSheet("revoke")} : {label: "Offer", onPressed: () => setSheet("offer")};
   return (
     <>
-      <CatchIndexRow title="Referral partner" titleVariant="body-small"
-        subtitle={access.loadError ?? state?.subtitle ?? "Loading"} {...(trailing ? {trailing} : {})} />
+      <CatchFactRow label="Referral partner" support={access.loadError ?? state?.subtitle ?? "Loading"} action={action} />
       {access.access ? <SalesPartnerWordingWorkspace actorUid={actorUid} access={access.access}
         partnerName={partnerName(access.access)} organizerName={organizerName} /> : null}
       {sheet === "offer" ? <OfferSheet offer={offer} organizerName={organizerName} onClose={() => setSheet(null)} /> : null}

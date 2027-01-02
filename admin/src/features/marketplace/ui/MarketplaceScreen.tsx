@@ -2,10 +2,9 @@ import {longMonth, monthDay} from "@catch/web-data/dates";
 import {
   CatchAdminLoadBoundary,
   CatchBarIndicator,
-  CatchButton,
-  CatchErrorState,
+    CatchErrorState,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
@@ -212,14 +211,8 @@ function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrg
       </CatchSection>
       <CatchSection count={data.goingQuiet.length} empty={<CatchText as="p" tone="secondary" variant="body-meta">Every organizer is running events as usual.</CatchText>} title="Organizers going quiet">
         {data.goingQuiet.map((organizer) => (
-          <CatchIndexRow
-            key={organizer.organizerId}
-            subtitle={`No event in ${Math.round(organizer.daysSinceLastEvent / 7)} weeks · used to run ${Math.round(organizer.eventsPerMonthBefore)} a month` +
-              (organizer.salesOwnerName ? ` · ${organizer.salesOwnerName} looks after them` : "")}
-            title={organizer.name}
-            titleVariant="label-action"
-            trailing={<CatchButton label="Open" onPressed={() => onOpenOrganizer(organizer.organizerId)} size="sm" variant="secondary" />}
-          />
+          <CatchFactRow key={organizer.organizerId} label={organizer.name} support={`No event in ${Math.round(organizer.daysSinceLastEvent / 7)} weeks · used to run ${Math.round(organizer.eventsPerMonthBefore)} a month` +
+              (organizer.salesOwnerName ? ` · ${organizer.salesOwnerName} looks after them` : "")} action={{label: "Open", onPressed: () => onOpenOrganizer(organizer.organizerId)}} />
         ))}
       </CatchSection>
     </CatchStack>

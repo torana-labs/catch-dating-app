@@ -1,5 +1,5 @@
 import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchFactRow, CatchSection, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
 import type {SalesImportedHistoryRecord, SalesImportedHistoryRow} from "../model/salesHistoryTypes";
 import {useSalesHistoryController} from "../controllers/useSalesHistoryController";
@@ -46,17 +46,15 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
       <CatchText tone="secondary" as="p" variant="body-small">
         What earlier spreadsheets said. It may be out of date, and it doesn't mean we may contact them or that a message arrived.
       </CatchText>
-      <CatchSection title="From old spreadsheets" dividers="none"
+      <CatchSection title="From old spreadsheets"
         empty={c.records.isPending ? <CatchSkeleton label="Loading the old spreadsheets" shape="rows" /> : <CatchEmptyState icon="history" title="Nothing on this page" />}>
-        {records.map((record) => <CatchIndexRow key={record.recordId} title={record.sourceValue} titleVariant="body-small"
-          subtitle={[kindLabels[record.kind], `column ${record.sourceColumn}`, sourceDate(record),
+        {records.map((record) => <CatchFactRow key={record.recordId} label={record.sourceValue} support={[kindLabels[record.kind], `column ${record.sourceColumn}`, sourceDate(record),
             chronologyLabels[record.relativeChronology], `row ${record.sourceRowId}`].filter(Boolean).join(" · ")} />)}
       </CatchSection>
       <Paging back={c.recordBack.length > 0} next={Boolean(c.records.data?.nextCursor)} onBack={c.previousRecords} onNext={c.nextRecords} what="records" />
-      <CatchSection title="Rows we looked at" dividers="none"
+      <CatchSection title="Rows we looked at"
         empty={c.rows.isPending ? <CatchSkeleton label="Loading the rows" shape="rows" /> : <CatchEmptyState title="No rows on this page" />}>
-        {rows.map((row) => <CatchIndexRow key={row.rowId} title={dispositionLabels[row.disposition]} titleVariant="body-small"
-          subtitle={[row.reason, `row ${row.sourceRowId}`].join(" · ")} />)}
+        {rows.map((row) => <CatchFactRow key={row.rowId} label={dispositionLabels[row.disposition]} support={[row.reason, `row ${row.sourceRowId}`].join(" · ")} />)}
       </CatchSection>
       {c.rows.isSuccess ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
         On this page: {count("promoted")} kept, {count("skipped")} left out, {count("review_needed")} to check.
@@ -78,8 +76,8 @@ export function SalesHostHistoryWorkspace({actorUid, canSeeImported, finished, o
 }) {
   return (
     <CatchStack gap={28}>
-      <CatchSection title="Finished next steps" count={finished.length} dividers="none" empty="None finished yet.">
-        {finished.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="body-small" subtitle={task.subtitle} />)}
+      <CatchSection title="Finished next steps" count={finished.length} empty="None finished yet.">
+        {finished.map((task) => <CatchFactRow key={task.taskId} label={task.title} support={task.subtitle} />)}
       </CatchSection>
       {!canSeeImported ? null : dataMode() === "sample" ?
         <CatchSection title="From old spreadsheets" dividers="none">

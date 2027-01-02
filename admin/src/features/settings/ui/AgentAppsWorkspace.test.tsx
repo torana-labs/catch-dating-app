@@ -44,10 +44,10 @@ const ask = async (action: string) => {
 it("lists each app by where it leads, how many use it and why it is blocked", async () => {
   draw();
   expect(await screen.findByText("Example Agent")).toBeTruthy();
-  expect(screen.getByText("agent.example.com")).toBeTruthy();
-  expect(screen.getByText("14 connections at 9 organizers · Last active 22 Dec")).toBeTruthy();
-  expect(screen.getByText("Runs on the person's own computer")).toBeTruthy();
-  expect(screen.getByText("1 connection at 1 organizer · Last active 20 Dec")).toBeTruthy();
+  expect(screen.getByText(/^agent\.example\.com · /u)).toBeTruthy();
+  expect(screen.getByText(/14 connections at 9 organizers · Last active 22 Dec$/u)).toBeTruthy();
+  expect(screen.getByText(/^Runs on the person's own computer/u)).toBeTruthy();
+  expect(screen.getByText(/1 connection at 1 organizer · Last active 20 Dec$/u)).toBeTruthy();
   expect(screen.getByText("Blocked 21 Dec")).toBeTruthy();
   expect(screen.getByText("It kept answers.")).toBeTruthy();
 });

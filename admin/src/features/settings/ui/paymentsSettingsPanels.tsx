@@ -6,8 +6,7 @@ import {
   CatchCheckboxInput,
   CatchDialog,
   CatchField,
-  CatchIndexRow,
-  CatchMoneyField,
+    CatchMoneyField,
   CatchNumberField,
   CatchSection,
   CatchStack,
@@ -15,6 +14,9 @@ import {
   CatchWorkspaceHeader,
   CatchSkeleton,
   CatchErrorState,
+  CatchFactRow,
+  type CatchIndexRowAction,
+  type CatchRowBadge,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {MoneySettings} from "../api/paymentSettingsRepository";
@@ -80,28 +82,12 @@ const roleLabels: Record<MoneySettings["nominatorCredit"]["earningRoles"][number
   organizer: "organizers",
 };
 
-function Value({children, tone}: {children: ReactNode; tone?: "success" | "warning" | "secondary"}) {
-  return <CatchText as="span" tone={tone} variant="label-action">{children}</CatchText>;
+function Row({title, subtitle, value, badge, action}: {title: string; subtitle?: string; value?: string; badge?: CatchRowBadge; action?: CatchIndexRowAction}) {
+  return <CatchFactRow action={action} badge={badge} label={title} support={subtitle} value={value} />;
 }
 
-function Row({title, subtitle, value, action}: {title: string; subtitle?: string; value?: ReactNode; action?: ReactNode}) {
-  return (
-    <CatchIndexRow
-      subtitle={subtitle}
-      title={title}
-      titleVariant="label-action"
-      trailing={value || action ? (
-        <CatchStack align="center" direction="row" gap={12}>
-          {value}
-          {action}
-        </CatchStack>
-      ) : undefined}
-    />
-  );
-}
-
-function change(onPressed: (() => void) | null, label = "Change") {
-  return <CatchButton label={label} onPressed={onPressed} size="sm" variant="secondary" />;
+function change(onPressed: (() => void) | null, label = "Change"): CatchIndexRowAction {
+  return {label, onPressed};
 }
 
 /** Stands where settings would be until they load: what is missing, and a way to ask again. */
@@ -144,11 +130,11 @@ function TermsHistory({listing}: {listing: NonNullable<CommercialTermsController
             key={entry.revision}
             subtitle={previous ? changed.join(", ") || "Nothing changed" : entry.revision === 1 ? "First saved" : undefined}
             title={entry.reason}
-            value={<Value tone="secondary">{`${entry.revision} · ${monthDay(entry.createdAtMillis, "Asia/Kolkata")}`}</Value>}
+            value={`${entry.revision} · ${monthDay(entry.createdAtMillis, "Asia/Kolkata")}`}
           />
         );
       })}
-      {history.length > recentRevisions ? change(() => setShowAll(!showAll), showAll ? "Show fewer" : `Show all ${history.length}`) : null}
+      {history.length > recentRevisions ? <CatchButton label={showAll ? "Show fewer" : `Show all ${history.length}`} onPressed={() => setShowAll(!showAll)} size="sm" variant="secondary" /> : null}
     </CatchSection>
   );
 }
@@ -177,10 +163,10 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         title="Platform terms"
       >
         {termsMissing ? <NotLoaded read={terms} what="the terms" /> : <>
-          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={<Value>{value("rate")}</Value>} />
-          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={<Value>{platform ? `${value("cap")} a cycle` : "Not set"}</Value>} />
-          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
-          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={value("rate")} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={platform ? `${value("cap")} a cycle` : "Not set"} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={value("trialDays")} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"} />
         </>}
       </CatchSection>
       {listing ? <TermsHistory listing={listing} /> : null}
@@ -206,7 +192,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
               key={purpose}
               subtitle={inherits ? marketDefaultLabel : legacy ? legacyFormFeeLabel : current.route}
               title={routingPurposeLabels[purpose]}
-              value={<Value tone={mode === "Live" ? "success" : mode === "Off" ? "secondary" : "warning"}>{mode}</Value>}
+              badge={{label: mode, tone: mode === "Live" ? "success" : mode === "Off" ? "neutral" : "warning"}}
             />
           );
         }) : <NotLoaded read={routing} what="who collects" />}
@@ -224,36 +210,38 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
             action={change(() => onEdit("credit"))}
             subtitle={`The first nomination; it lapses if the organizer has not claimed within ${credit.lapseDays} days`}
             title="Who wins"
-            value={<Value>First nominator</Value>}
+            value="First nominator"
           />
           <Row
             action={change(() => onEdit("credit"))}
             subtitle={`Only on bills the organizer has paid; under ${homeAmount(credit.minimumPayoutMinor)} rolls over`}
             title="Paid"
-            value={<Value>{`By hand, around day ${credit.payoutDayOfMonth} of the month`}</Value>}
+            value={`By hand, around day ${credit.payoutDayOfMonth} of the month`}
           />
           <Row
             subtitle="Sales associates do not; their pay covers it. PAN collected when a partner joins."
             title="Who earns it"
-            value={<Value>{credit.earningRoles.map((role) => roleLabels[role]).join(", ")}</Value>}
+            value={credit.earningRoles.map((role) => roleLabels[role]).join(", ")}
           />
         </CatchSection>
       ) : null}
       {settings ? (
         <CatchSection container="tile" title="Tax and invoices">
-          <Row
-            action={<CatchCheckboxInput label="Registered" onChanged={money.isSaving ? null : (next) => setConfirmingGst(next)} semanticLabel="GST registered" value={settings.gstRegistered} />}
-            subtitle={settings.gstRegistered ? `On: bills add GST at ${percentOf(settings.gstRateBasisPoints)}.` :
+          <CatchField
+            body={settings.gstRegistered ? `On: bills add GST at ${percentOf(settings.gstRateBasisPoints)}.` :
               `Off: bills carry no GST. Turn on only when the accountant says ${brand.name} must register.`}
+            onChanged={money.isSaving ? null : (next) => setConfirmingGst(next)}
+            recipe="toggle"
             title="GST registered"
+            value={settings.gstRegistered}
           />
-          <Row subtitle="One unbroken sequence per financial year" title="Invoice numbers" value={<Value>{`Next: ${money.state?.nextInvoiceNumber ?? "—"}`}</Value>} />
-          <Row action={change(() => onEdit("credit"))} subtitle="Only for old bills by calendar month. Other bills are due 15 days after their 30 days end, and never less than a week after we send them" title="Bills due" value={<Value>{`Day ${settings.billDueDayOfMonth}`}</Value>} />
+          <Row subtitle="One unbroken sequence per financial year" title="Invoice numbers" value={`Next: ${money.state?.nextInvoiceNumber ?? "—"}`} />
+          <Row action={change(() => onEdit("credit"))} subtitle="Only for old bills by calendar month. Other bills are due 15 days after their 30 days end, and never less than a week after we send them" title="Bills due" value={`Day ${settings.billDueDayOfMonth}`} />
           <Row
             action={change(isExporting ? null : onExport, isExporting ? "Exporting" : "Download")}
             subtitle="Bills, payments, credit and costs, for the accountant to import into Zoho Books"
             title="Monthly export"
-            value={<Value>{`Last: ${lastMonthLabel}`}</Value>}
+            value={`Last: ${lastMonthLabel}`}
           />
         </CatchSection>
       ) : null}
@@ -324,7 +312,7 @@ function OrganizerSearch({terms, onOpen}: {terms: CommercialTermsController; onO
           title="Give an organizer their own terms"
           value={terms.searchText}
         />
-        {change(terms.canManage ? terms.search : null, "Find")}
+        <CatchButton label="Find" onPressed={terms.canManage ? terms.search : null} size="sm" variant="secondary" />
       </CatchStack>
       {terms.searchState === "loading" ? <CatchText as="p" tone="secondary" variant="body-meta">Searching organizers</CatchText> :
         terms.searchState === "error" ? <CatchText as="p" tone="danger" variant="body-meta">Organizers could not be searched. Try again.</CatchText> :
@@ -423,7 +411,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
               "New payments use them. Payments already taken keep their rate, but a new cap or message price also counts for new bills and for waiting bills that send by themselves."}
           </CatchText>
           <CatchSection title="What changes">
-            {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
+            {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={row.after} />)}
           </CatchSection>
           <Row subtitle={editor.reason.trim()} title="Reason" />
           {editor.unconfirmed ? <CatchText as="p" tone="warning" variant="body-meta">{brand.name} did not confirm the last save. Save again: it can't be saved twice.</CatchText> : null}
@@ -508,7 +496,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
         {header}
         <CatchStack gap={28}>
           <CatchSection title="What changes">
-            {changed.map((row) => <Row key={row.purpose} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
+            {changed.map((row) => <Row key={row.purpose} subtitle={`Now ${row.before}`} title={row.field} value={row.after} />)}
           </CatchSection>
           {editor.confirmations.map((confirmation) => (
             <CatchField

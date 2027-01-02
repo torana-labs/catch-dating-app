@@ -1,4 +1,4 @@
-import {CatchIndexRow, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchText, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchLinkRow, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchText, CatchWorkspaceHeader} from "@catch/web-ui";
 import {useState} from "react";
 import {featureStates, type FeatureStateEntry} from "../model/featureStates";
 import {
@@ -54,18 +54,7 @@ export function FeatureStatesScreen({entries = featureStates, onBack, today = ne
                 return group.length === 0 ? null : (
                   <CatchSection count={group.length} key={state} title={title}>
                     {group.map((entry) => (
-                      <CatchIndexRow
-                        density="regular"
-                        key={entry.id}
-                        onTap={() => setOpenId(entry.id)}
-                        selected={entry.id === open?.id}
-                        subtitle={featureStateSubtitle(entry, today)}
-                        title={entry.title}
-                        trailing={isReviewDue(entry, today) ? (
-                          <CatchText as="span" tone="warning" variant="label-action">Review</CatchText>
-                        ) : undefined}
-                        wrap
-                      />
+                      <CatchLinkRow key={entry.id} title={entry.title} support={featureStateSubtitle(entry, today)} badge={isReviewDue(entry, today) ? {label: "Review", tone: "warning"} : undefined} selected={entry.id === open?.id} onTap={() => setOpenId(entry.id)} />
                     ))}
                   </CatchSection>
                 );

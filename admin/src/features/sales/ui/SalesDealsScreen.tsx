@@ -1,4 +1,4 @@
-import {CatchErrorState, CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchErrorState, CatchLinkRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {dueLabel, stageLabel} from "../model/salesLabels";
 import type {SalesDealsController} from "../controllers/useSalesDealsController";
@@ -31,11 +31,10 @@ export function SalesDealsScreen({model, onOpenHost, companyTotals}: {
         model.isLoading ? <CatchSkeleton label="Loading deals" shape="rows" /> : null}
       {loaded ? <CatchRail label="Stages" itemWidth={232} wrap="never">
         {model.columns.map((column) => (
-          <CatchSection key={column.value} title={column.label} count={column.cards.length} dividers="none">
+          <CatchSection key={column.value} title={column.label} count={column.cards.length}>
             {column.cards.map(({deal, name}) => (
-              <CatchIndexRow key={deal.opportunityId} title={name} titleVariant="body-small" onTap={() => onOpenHost(deal.organizerId)}
-                subtitle={[deal.nextStep ?? stageLabel(deal.stage), deal.nextStepAt ? dueLabel(deal.nextStepAt).text : null]
-                  .filter(Boolean).join(" · ")} />
+              <CatchLinkRow key={deal.opportunityId} title={name} support={[deal.nextStep ?? stageLabel(deal.stage), deal.nextStepAt ? dueLabel(deal.nextStepAt).text : null]
+                  .filter(Boolean).join(" · ")} onTap={() => onOpenHost(deal.organizerId)} />
             ))}
           </CatchSection>
         ))}

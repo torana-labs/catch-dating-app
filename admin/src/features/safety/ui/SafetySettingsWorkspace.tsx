@@ -2,10 +2,11 @@ import {
   CatchButton,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchText,
   CatchWorkspaceHeader,
   CatchAdminLoadBoundary,
+  CatchSection,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SafetySettingsUpdate} from "../api/accountSafetyRepository";
@@ -16,19 +17,14 @@ import type {SafetySettingsController} from
 function Row({title, value, subtitle}: {title: string; value: string;
   subtitle?: string}) {
   return (
-    <CatchIndexRow subtitle={subtitle} title={title} titleVariant="body-small"
-      trailing={<CatchText as="span" variant="label-action">{value}
-      </CatchText>} />
+    <CatchFactRow label={title} value={value} support={subtitle} />
   );
 }
 
 function Section({title, children}: {title: string;
   children: React.ReactNode}) {
   return (
-    <CatchStack gap={12}>
-      <CatchText as="h2" variant="title-row">{title}</CatchText>
-      {children}
-    </CatchStack>
+    <CatchSection title={title}>{children}</CatchSection>
   );
 }
 

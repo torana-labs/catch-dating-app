@@ -51,7 +51,7 @@ it("lists the fields and imports, with no way to edit a field", async () => {
 it("lets only the owner correct an import or find a privacy case", async () => {
   draw(false);
   await screen.findByText("October list");
-  expect(screen.queryByRole("button", {name: "Correct"})).toBeNull();
+  expect(screen.queryByRole("button", {name: /^Correct /u})).toBeNull();
   expect(screen.queryByText("Find a host privacy case")).toBeNull();
   expect(screen.getByRole("button", {name: "Import a CSV"})).toBeTruthy();
 });
@@ -153,7 +153,7 @@ it("offers no correction for an import that added nothing", async () => {
     unresolved: 25, rejected: 0}}]});
   draw();
   expect(await screen.findByText(/^No hosts added, 25 skipped/u)).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Correct"})).toBeNull();
+  expect(screen.queryByRole("button", {name: /^Correct /u})).toBeNull();
 });
 
 const lead = {importId: "import-1", rowId: "004", sourceId: "october-list", sourceRowId: "row-6", reason: "new_organizer_needs_identity",
@@ -224,7 +224,7 @@ it("corrects one host from the import, not typed IDs", async () => {
   repository.previewSalesImportCompensation.mockResolvedValue({importId: "import-1", organizerId: "org-1", mode: "blocked",
     blockers: ["sibling_import_membership"], accountRevision: 1, cohortIdsRemoved: [], previewHash: "a", alreadyCompensated: false});
   draw();
-  fireEvent.click(await screen.findByRole("button", {name: "Correct"}));
+  fireEvent.click(await screen.findByRole("button", {name: /^Correct /u}));
   expect(screen.queryByLabelText("Applied import ID")).toBeNull();
   const host = await screen.findByLabelText("Host");
   fireEvent.change(host, {target: {value: "import-1|org-1"}});

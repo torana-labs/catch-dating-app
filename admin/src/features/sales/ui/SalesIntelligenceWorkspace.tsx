@@ -1,7 +1,9 @@
 import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow,
-  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText, CatchErrorState
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchMetaRow,
+  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText, CatchErrorState,
+  CatchFactRow,
+  CatchLinkRow,
 } from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
@@ -304,13 +306,13 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
         const selectionKey = `${row.clauseId}:${row.revision}`;
         const selected = citationSelections[selectionKey] ?? [];
         return <CatchStack key={row.clauseId} gap={8}>
-          <CatchIndexRow title={`${label(row.kind)} · ${row.text}`} titleVariant="body-small" subtitle={`${label(row.state)} · until ${date(row.validUntil)}`}
-            {...(isAdminOwner && row.state === "draft" ? {trailing: <CatchButton {...small} label="Approve" onPressed={locked ? null : () => void
+          <CatchFactRow label={`${label(row.kind)} · ${row.text}`} support={`${label(row.state)} · until ${date(row.validUntil)}`}
+            action={!isAdminOwner ? undefined : row.state === "draft" ? {label: "Approve", onPressed: locked ? null : () => void
               c.reviewClause(row.clauseId, row.revision, "approve",
                 (row.partnerCitationOptions ?? []).filter((citation) => selected.includes(citation.sourceHash))
-                  .map((citation) => ({evidenceId: citation.evidenceId, sourceHash: citation.sourceHash})))} />} : {})}
-            {...(isAdminOwner && row.state === "approved" ? {trailing: <CatchButton {...small} label="Withdraw" onPressed={locked ? null : () => void
-              c.reviewClause(row.clauseId, row.revision, "withdraw")} />} : {})} />
+                  .map((citation) => ({evidenceId: citation.evidenceId, sourceHash: citation.sourceHash})))} :
+              row.state === "approved" ? {label: "Withdraw", onPressed: locked ? null : () => void
+                c.reviewClause(row.clauseId, row.revision, "withdraw")} : undefined} />
           {isAdminOwner && row.state === "draft" ? (row.partnerCitationOptions ?? []).map((citation) =>
             <CatchCheckboxInput key={`${citation.evidenceId}:${citation.sourceHash}`}
               label={`Show this source to their referral partner: ${citation.sourceRef}${citation.excerpt ? `. It says: ${citation.excerpt}` : ""}`}
@@ -400,12 +402,11 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       </CatchStack> : null}
       <CatchText as="h3" variant="title-row">Saved drafts</CatchText>
       {c.drafts.isError ? <QueryProblem message="The saved drafts could not be loaded." retry={() => void c.drafts.refetch()} /> : null}
-      {c.drafts.data?.rows.length ? c.drafts.data.rows.map((row) => <CatchIndexRow key={row.draftId} title={row.subject ?? "Message draft"} titleVariant="body-small"
-        subtitle={`${label(row.status)} · ${date(row.createdAt)}`}
-        meta={row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined}
-        trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
+      {c.drafts.data?.rows.length ? c.drafts.data.rows.map((row) => <CatchLinkRow key={row.draftId} title={row.subject ?? "Message draft"}
+        support={[`${label(row.status)} · ${date(row.createdAt)}`, row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined].filter(Boolean).join(" · ")}
+        onTap={locked ? null : () => {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
-        }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchSkeleton count={2} label="Loading saved drafts" shape="rows" /> :
+        }} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchSkeleton count={2} label="Loading saved drafts" shape="rows" /> :
         <CatchEmptyState icon="document" title="No drafts have been prepared for this host." />}
       {c.draft.isError ? <QueryProblem message="This draft could not be loaded. Someone may have replaced it." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>

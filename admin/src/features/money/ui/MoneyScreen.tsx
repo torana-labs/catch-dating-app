@@ -6,8 +6,7 @@ import {
   CatchDock,
   CatchEmptyState,
   CatchStack,
-  CatchIndexRow,
-  CatchMetaRow,
+    CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
@@ -16,6 +15,7 @@ import {
   type CatchMetaEntry,
   type CatchTableColumn,
   type CatchWorkspaceHeaderFilterChip,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {formatMinorAmount} from "../../../shared/config/money";
@@ -443,8 +443,8 @@ function MoneyIssueInspector({
   );
 }
 
-function Amount({minor, empty}: {minor: number; empty?: boolean}) {
-  return <CatchText as="span" variant="label-action">{empty ? "—" : billAmount(minor)}</CatchText>;
+function amountText(minor: number, empty = false): string {
+  return empty ? "—" : billAmount(minor);
 }
 
 /** One bill: what it charges and why, the organizer's own costs, how it got here, and its decision bar. */
@@ -531,66 +531,58 @@ function MoneyBillInspector({
       <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         <CatchSection note={bill.invoiceNumber ?? "No invoice number until sent"} title="The bill">
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={`${sales.paymentCount} payments across ${sales.eventCount} ${sales.eventCount === 1 ? "event" : "events"}` +
+          <CatchFactRow
+              label="Ticket sales"
+              support={`${sales.paymentCount} payments across ${sales.eventCount} ${sales.eventCount === 1 ? "event" : "events"}` +
               (sales.refundedMinor > 0 ? `, after ${billAmount(sales.refundedMinor)} refunded` : "")}
-            title="Ticket sales"
-            trailing={<Amount minor={netSales} />}
-          />
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={commissionNotes}
-            title={`Commission at ${percent(commission.rateBasisPoints)}`}
-            trailing={<Amount minor={commission.amountMinor} />}
-          />
+              value={amountText(netSales)}
+            />
+          <CatchFactRow
+              label={`Commission at ${percent(commission.rateBasisPoints)}`}
+              support={commissionNotes}
+              value={amountText(commission.amountMinor)}
+            />
           {credit ? (
-            <CatchIndexRow
-              titleVariant="label-action"
-              subtitle={credit.subtitle}
-              title={credit.title}
-              trailing={<Amount empty={!bill.refundCredit?.appliedMinor} minor={-(bill.refundCredit?.appliedMinor ?? 0)} />}
+            <CatchFactRow
+              label={credit.title}
+              support={credit.subtitle}
+              value={amountText(-(bill.refundCredit?.appliedMinor ?? 0), !bill.refundCredit?.appliedMinor)}
             />
           ) : null}
           {bill.messages ? (
-            <CatchIndexRow
-              titleVariant="label-action"
-              subtitle={`${bill.messages.count.toLocaleString("en-IN")} delivered from ${brand.name}'s number, at what WhatsApp charged. Outside the cap and the free month`}
-              title="WhatsApp messages"
-              trailing={<Amount minor={bill.messages.amountMinor} />}
+            <CatchFactRow
+              label="WhatsApp messages"
+              support={`${bill.messages.count.toLocaleString("en-IN")} delivered from ${brand.name}'s number, at what WhatsApp charged. Outside the cap and the free month`}
+              value={amountText(bill.messages.amountMinor)}
             />
           ) : null}
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :
+          <CatchFactRow
+              label="GST"
+              support={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :
               gstRegistered ? `None: this bill was made before ${brand.name} registered` : `None: ${brand.name} is not GST-registered yet`}
-            title="GST"
-            trailing={<Amount empty={gst.amountMinor === 0} minor={gst.amountMinor} />}
-          />
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={bill.status === "paid" ? paidLabel(bill) :
+              value={amountText(gst.amountMinor, gst.amountMinor === 0)}
+            />
+          <CatchFactRow
+              label={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
+              support={bill.status === "paid" ? paidLabel(bill) :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Nothing to pay for this time" :
                 bill.status === "sent" ? payPage ? "Emailed to the owner if we could. If they don't have it, send them the page above" : "There is no page to pay on yet. Send a reminder to make one" :
                   "They pay by UPI or card"}
-            title={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
-            trailing={<Amount empty={bill.status === "free"} minor={bill.totalMinor} />}
-          />
+              value={amountText(bill.totalMinor, bill.status === "free")}
+            />
         </CatchSection>
         <CatchSection note="for their records" title="Their costs">
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by their payment provider from their account; ${brand.name} never sees this money`}
-            title="Payment fees"
-            trailing={<Amount minor={sales.providerFeeMinor} />}
-          />
-          <CatchIndexRow
-            titleVariant="label-action"
-            subtitle={`In ${billPeriod(bill)}; already off ticket sales`}
-            title="Refunds"
-            trailing={<Amount empty={sales.refundedMinor === 0} minor={sales.refundedMinor} />}
-          />
+          <CatchFactRow
+              label="Payment fees"
+              support={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by their payment provider from their account; ${brand.name} never sees this money`}
+              value={amountText(sales.providerFeeMinor)}
+            />
+          <CatchFactRow
+              label="Refunds"
+              support={`In ${billPeriod(bill)}; already off ticket sales`}
+              value={amountText(sales.refundedMinor, sales.refundedMinor === 0)}
+            />
         </CatchSection>
         <CatchSection timeline={billJourney(bill, nowMillis)} title="How it got here" />
         {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}

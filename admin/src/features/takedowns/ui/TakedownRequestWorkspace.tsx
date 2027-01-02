@@ -2,7 +2,7 @@ import {
   CatchButton,
   CatchEmptyState, CatchErrorState,
   CatchField,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchSection,
   CatchStack,
@@ -61,7 +61,7 @@ function Deadlines({request, now}: {request: TakedownRequest; now: number}) {
     <CatchSection title="Deadlines" dividers="between">
       {rows.map((row) => {
         const due = row.done ? null : deadlineLabel(row.due, now);
-        return <CatchIndexRow key={row.title} subtitle={row.done ? "Done" : due?.text} title={row.title} />;
+        return <CatchFactRow key={row.title} label={row.title} support={row.done ? "Done" : due?.text} />;
       })}
     </CatchSection>
   );

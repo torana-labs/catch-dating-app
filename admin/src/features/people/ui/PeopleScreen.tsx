@@ -4,7 +4,7 @@ import {
   CatchButton,
   CatchDateField,
   CatchEmptyState, CatchErrorState,
-  CatchIndexRow,
+  CatchFactRow,
   type CatchMetricData,
   CatchMetricSection,
   CatchPageTabBar,
@@ -54,9 +54,7 @@ function tableRow(row: PersonRow): PersonTableRow {
 
 function Fact({label, value}: {label: string; value: string}) {
   return (
-    <CatchIndexRow title={label} titleVariant="body-small"
-      trailing={<CatchText as="span" variant="label-action">{value}
-      </CatchText>} />
+    <CatchFactRow label={label} value={value} />
   );
 }
 
@@ -85,14 +83,14 @@ export function PeopleScreen({
           <CatchWorkspaceHeader kicker="People" title={person.name ??
             person.uid} />
           <CatchStack gap={28}>
-            <CatchStack gap={12}>
-              <Fact label="User id" value={person.uid} />
+            <CatchSection>
+              <Fact label="User ID" value={person.uid} />
               <Fact label="Record" value={`users/${person.uid}`} />
               <Fact label="Phone" value={person.phone ?? "Not given"} />
               <Fact label="City" value={person.city ?? "Not given"} />
               <Fact label="Account"
                 value={person.deleted ? "Deleted" : "Active"} />
-            </CatchStack>
+            </CatchSection>
             <CatchButton
               label="Account actions in Safety"
               onPressed={() => onOpenSafety(person.uid)}
@@ -297,15 +295,13 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
         empty={<CatchText as="p" tone="secondary" variant="body-meta">None
         </CatchText>} title="Tips they would see">
         {report.coachingTipRefs.map((tip) => (
-          <CatchIndexRow key={tip.id}
-            title={displayAdminCode(tip.copyKey)} titleVariant="body-small" />
+          <CatchFactRow key={tip.id} label={displayAdminCode(tip.copyKey)} />
         ))}
       </CatchSection>
       <CatchSection note={`${report.dataQuality.filter((row) =>
         row.state !== "ok").length} warnings`} title="Can we trust the numbers?">
-        {report.dataQuality.map((row) => ( <CatchIndexRow key={row.id} status={row.state === "ok" ? "Good" : "Check it"}
-            statusTone={row.state === "ok" ? "success" : "warning"}
-            subtitle={row.detail} title={displayAdminCode(row.id)} titleVariant="body-small" />
+        {report.dataQuality.map((row) => ( <CatchFactRow key={row.id} badge={{label: row.state === "ok" ? "Good" : "Check it", tone: row.state === "ok" ? "success" : "warning"}}
+            label={displayAdminCode(row.id)} support={row.detail} />
         ))}
       </CatchSection>
     </CatchStack>

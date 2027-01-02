@@ -3,7 +3,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMomentField,
   CatchMoneyField,
   CatchNumberField,
@@ -91,7 +91,7 @@ function Select<T extends string>({title, value, options, onChanged}: {
 }
 
 function Fact({title, value}: {title: string; value: string}) {
-  return <CatchIndexRow subtitle={value} title={title} titleVariant="label-action" />;
+  return <CatchFactRow label={title} support={value} />;
 }
 
 function Warning({children}: {children: string}) {
@@ -152,15 +152,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
             <Fact title="Used so far" value={`${count.format(entitlement.meters.flightDaysUsed)} flight days · ${count.format(entitlement.meters.waConversationsUsed)} WhatsApp conversations`} />
             {entitlement.grants.length === 0 ? <CatchText as="p" tone="secondary" variant="body-meta">No plan has been granted to this organizer.</CatchText> : null}
             {entitlement.grants.map((grant) => (
-              <CatchIndexRow
-                key={grant.grantId}
-                subtitle={`${grantStatus(grant)} · ${count.format(grant.quantityRemaining)} of ${count.format(grant.quantityTotal)} left · ${grantWindow(grant)}`}
-                title={grant.skuLabel}
-                titleVariant="label-action"
-                trailing={grant.revoked ? undefined : (
-                  <CatchButton label="Take back" onPressed={() => controller.setRevokeTargetGrantId(grant.grantId)} size="sm" variant="secondary" />
-                )}
-              />
+              <CatchFactRow key={grant.grantId} label={grant.skuLabel} support={`${grantStatus(grant)} · ${count.format(grant.quantityRemaining)} of ${count.format(grant.quantityTotal)} left · ${grantWindow(grant)}`} action={grant.revoked ? undefined : {label: "Take back", onPressed: () => controller.setRevokeTargetGrantId(grant.grantId)}} />
             ))}
           </CatchSection>
         ) : null}

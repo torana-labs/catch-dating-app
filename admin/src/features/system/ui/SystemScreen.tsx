@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchIndexRow,
+  CatchLinkRow,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -10,6 +10,7 @@ import {
   useCatchPane,
   type CatchTableColumn,
   CatchSkeleton,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {
@@ -112,13 +113,7 @@ function SignalRows({onSignalSelected, signals, title}: {
   return (
     <CatchSection title={title}>
       {signals.map((signal) => (
-        <CatchIndexRow
-          key={signal.id}
-          onTap={() => onSignalSelected(signal.id)}
-          subtitle={`${signal.source} · ${signal.owner}`}
-          title={signal.label}
-          trailing={<CatchText as="span" tone={signal.tone} variant="label-action">{signalWord[signal.tone]}</CatchText>}
-        />
+        <CatchLinkRow key={signal.id} title={signal.label} support={`${signal.source} · ${signal.owner}`} badge={{label: signalWord[signal.tone], tone: signal.tone}} onTap={() => onSignalSelected(signal.id)} />
       ))}
     </CatchSection>
   );
@@ -230,15 +225,12 @@ export function SystemScreen({
       <CatchWorkspaceHeader back={{label: "Back to activity", close: true, onPressed: () => setHealthOpen(false)}} title="Health" />
       <CatchSection title="Data sources">
         {sources.map((source) => (
-          <CatchIndexRow
+          <CatchFactRow
+            action={source.failed ? {label: "Try again", onPressed: () => onRetrySource(source.id), semanticLabel: `Try ${source.title} again`} : undefined}
+            badge={source.failed ? undefined : {label: sourceWord[source.tone], tone: source.tone}}
             key={source.id}
-            subtitle={source.subtitle}
-            title={source.title}
-            trailing={source.failed ? (
-              <CatchButton label="Try again" onPressed={() => onRetrySource(source.id)} size="sm" variant="secondary" />
-            ) : (
-              <CatchText as="span" tone={source.tone} variant="label-action">{sourceWord[source.tone]}</CatchText>
-            )}
+            label={source.title}
+            support={source.subtitle}
           />
         ))}
       </CatchSection>

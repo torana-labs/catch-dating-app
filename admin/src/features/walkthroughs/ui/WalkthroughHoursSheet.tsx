@@ -1,5 +1,5 @@
 import {monthDayYear, shortWeekday} from "@catch/web-data/dates";
-import {CatchButton, CatchDateField, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchField, CatchFactRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import type {WalkthroughHours} from "../../../shared/api/walkthroughsApi";
 import {durationLabel, hoursProblem, timeChoices, weekdayLabels, withSaved} from "../model/walkthroughHours";
@@ -95,9 +95,7 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
         </CatchSection>
         <CatchSection title="Days off" dividers="none">
           <CatchStack gap={12}>
-            {hours.closedDates.map((date) => <CatchIndexRow key={date} title={dateLabel(date)} titleVariant="body-small"
-              trailing={<CatchButton label="Remove" semanticsLabel={`Remove ${dateLabel(date)}`} variant="secondary" size="sm"
-                onPressed={() => change({closedDates: hours.closedDates.filter((other) => other !== date)})} />} />)}
+            {hours.closedDates.map((date) => <CatchFactRow key={date} label={dateLabel(date)} action={{label: "Remove", onPressed: () => change({closedDates: hours.closedDates.filter((other) => other !== date)}), semanticLabel: `Remove ${dateLabel(date)}`}} />)}
             <CatchDateField label="A day with no walkthroughs" value={closedDate} onChanged={setClosedDate} />
             <CatchStack direction="row">
               <CatchButton label="Add day off" variant="secondary"

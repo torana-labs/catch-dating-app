@@ -1,4 +1,4 @@
-import {CatchIndexRow, CatchPaneLayout, CatchSection, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchLinkRow, CatchPaneLayout, CatchSection, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {AdminAreaRender} from "../adminAreaKit";
 
 const render: AdminAreaRender = ({navigate, navigation}) => {
@@ -11,7 +11,7 @@ const render: AdminAreaRender = ({navigate, navigation}) => {
         main={sections.map((section) => (
           <CatchSection key={section ?? ""} title={section}>
             {items.filter((item) => item.section === section).map((item) => (
-              <CatchIndexRow
+              <CatchLinkRow
                 href={item.href}
                 icon={item.icon}
                 key={item.value}

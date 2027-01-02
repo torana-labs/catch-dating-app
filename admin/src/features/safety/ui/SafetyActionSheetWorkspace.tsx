@@ -4,7 +4,7 @@ import {
   CatchChoiceTile,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchTaskRow,
   CatchSheet,
   CatchText,
   CatchSkeleton,
@@ -92,8 +92,7 @@ export function SafetyActionSheetWorkspace({
             values={sheet.reasons}
           />
         ) : sheet.reasonsState === "error" ? (
-          <CatchIndexRow title="The rules could not be loaded"
-            action={{label: "Try again", onPressed: sheet.retryReasons}} />
+          <CatchTaskRow title="The rules could not be loaded" action={{label: "Try again", onPressed: sheet.retryReasons}} />
         ) : (
           <CatchSkeleton label="Loading the rules" shape="rows" />
         )}

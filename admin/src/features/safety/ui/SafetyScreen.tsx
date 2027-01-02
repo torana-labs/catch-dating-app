@@ -4,13 +4,16 @@ import {
   CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchTaskRow,
   CatchPaneLayout,
   CatchTable,
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
   CatchSkeleton,
+  CatchFactRow,
+  type CatchRowBadge,
+  CatchSection,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 
@@ -67,16 +70,8 @@ const actionChips: Array<{kind: AccountKindFilter; label: string}> = [
   {kind: "suspend", label: "Suspensions"}, {kind: "ban", label: "Bans"},
 ];
 
-function Fact({label, value, tone}: {label: string; value: string;
-  tone?: SafetyTone}) {
-  return (
-    <CatchIndexRow
-      title={label}
-      titleVariant="body-small"
-      trailing={<CatchText as="span" tone={tone ?? "primary"}
-        variant="label-action">{value}</CatchText>}
-    />
-  );
+function Fact({label, value, badge}: {label: string; value: string; badge?: CatchRowBadge}) {
+  return <CatchFactRow label={label} badge={badge} value={value} />;
 }
 
 function Block({title, children}: {title: string; children: ReactNode}) {
@@ -166,8 +161,8 @@ export function SafetyScreen({
         views={views}
       />
       {failed.map(({title, source}) => (
-        <CatchIndexRow action={{label: "Try again",
-          onPressed: () => void source.refresh()}} key={title} title={title} />
+        <CatchTaskRow key={title} title={title} action={{label: "Try again",
+          onPressed: () => void source.refresh()}} />
       ))}
       {shown.length === 0 ? failed.length === 2 ? null : (
         missing.length > failed.length ? <CatchSkeleton label="Loading cases" shape="rows" /> :
@@ -287,9 +282,9 @@ function CaseDetail({
         title={displayAdminQueueTitle(item.title)}
       />
       <CatchStack gap={28}>
-        <Block title="The case">
-          <Fact label="Due" tone={item.sla.state === "overdue" ||
-            item.sla.state === "due_soon" ? "danger" : undefined}
+        <CatchSection title="The case">
+          <Fact label="Due" badge={item.sla.state === "overdue" ? {label: "Overdue", tone: "danger"} :
+            item.sla.state === "due_soon" ? {label: "Due soon", tone: "warning"} : undefined}
           value={item.sla.dueAt ? dateTime(item.sla.dueAt, "Asia/Kolkata") : "Not set"} />
           {facts.map((field) => (
             <Fact key={field.label} label={field.label} value={field.value} />
@@ -297,15 +292,15 @@ function CaseDetail({
           <Fact label="Assigned to"
             value={item.assignment.assigneeUid ? "Someone on the team" : "No one yet"} />
           {item.priorHistory.length > 0 ? (
-            <Fact label="Before this" tone="warning" value={
+            <Fact label="Before this" value={
               item.priorHistory.map((signal) =>
                 `${signal.count} ${signal.label.toLowerCase()}`).join(", ")} />
           ) : null}
-        </Block>
+        </CatchSection>
         {ids.length > 0 ? (
-          <Block title="To look it up">
+          <CatchSection title="To look it up">
             {ids.map((entry) => <Fact key={entry.label} label={entry.label} value={entry.value} />)}
-          </Block>
+          </CatchSection>
         ) : null}
         <Block title="Decide">
           <CatchField
@@ -478,11 +473,12 @@ function ActionDetail({
     <>
       <CatchWorkspaceHeader kicker="Account actions" title={name} />
       <CatchStack gap={28}>
-        <Block title={actionName(action.kind)}>
-          {accountActionFacts(action).map((fact) => (
-            <Fact key={fact.label} {...fact} />
+        <CatchSection title={actionName(action.kind)}>
+          {accountActionFacts(action).map(({label, value, tone}) => (
+            <Fact key={label} label={label} value={value}
+              badge={tone && tone !== "secondary" ? {label: "Check this", tone} : undefined} />
           ))}
-        </Block>
+        </CatchSection>
         <Block title="What they were told">
           <CatchText as="p" variant="body-small">{action.messageToUser}</CatchText>
         </Block>

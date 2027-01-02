@@ -248,3 +248,7 @@
 .date[data-format="games"] { --catch-row-date-fill: var(--catch-format-games-accent); }
 .date[data-format="courts"] { --catch-row-date-fill: var(--catch-format-courts-accent); }
 .date[data-format="nightsOut"] { --catch-row-date-fill: var(--catch-format-nights-out-accent); }
+
+/* The quiet register (Admin) sets a row a size down, as it does its tables. */
+:global([data-register="quiet"]) .row[data-density] .title { font-size: 14px; }
+:global([data-register="quiet"]) .row[data-density] :is(.value, .text) { font-size: 14px; }

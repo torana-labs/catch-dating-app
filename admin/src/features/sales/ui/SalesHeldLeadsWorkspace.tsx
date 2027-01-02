@@ -1,6 +1,6 @@
 import {brand} from "@catch/brand";
 import {
-  CatchButton, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchNotice, CatchSection, CatchSheet, CatchStack,
+  CatchButton, CatchEmptyState, CatchErrorState, CatchField, CatchLinkRow, CatchMetaRow, CatchNotice, CatchSection, CatchSheet, CatchStack,
   CatchText,
   CatchSkeleton,
 } from "@catch/web-ui";
@@ -47,10 +47,8 @@ export function SalesHeldLeadsWorkspace({controller, onOpen}: {
       {state === "loading" ? <CatchSkeleton label="Loading leads" shape="rows" /> : null}
       {state === "empty" ? <CatchEmptyState icon="people" title="No leads are waiting"
         message="Imported rows that can't be tied to a host wait here." /> : null}
-      {leads.map((lead) => <CatchIndexRow key={`${lead.importId}:${lead.rowId}`} title={heldLeadTitle(lead)} titleVariant="body-small"
-        subtitle={[missing[lead.reason] ?? salesImportRowProblem(lead.reason), heldLeadDetails(lead).city,
-          salesImportName(lead.sourceId)].filter(Boolean).join(" · ")}
-        onTap={() => onOpen(lead)} />)}
+      {leads.map((lead) => <CatchLinkRow key={`${lead.importId}:${lead.rowId}`} title={heldLeadTitle(lead)} support={[missing[lead.reason] ?? salesImportRowProblem(lead.reason), heldLeadDetails(lead).city,
+          salesImportName(lead.sourceId)].filter(Boolean).join(" · ")} onTap={() => onOpen(lead)} />)}
       {heldLeads.hasNextPage ? <CatchButton recipe="text" label="Show older leads"
         onPressed={heldLeads.isFetchingNextPage ? null : () => void heldLeads.fetchNextPage()} /> : null}
     </CatchSection>

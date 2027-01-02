@@ -5,7 +5,7 @@ import {useSalesFitQueueController} from
 import type {FitQueueEntry, FitQueueView} from
   "../model/salesFitQueueTypes";
 import {holdLabels} from "../model/salesLabels";
-import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchIndexRow, CatchPageTabBar, CatchSection, CatchTable, CatchText, type CatchTableColumn, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchFactRow, CatchPageTabBar, CatchSection, CatchTable, CatchText, type CatchTableColumn, CatchSkeleton} from "@catch/web-ui";
 
 const views: Array<{id: FitQueueView; label: string}> = [
   {id: "ranked", label: "Scored"},
@@ -102,9 +102,7 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
         {c.lastBatch.rows.filter((row) => row.result === "needs_review").length}
         {" "}need someone to check their sources.
       </CatchText> : null}
-      {c.lastBatch?.rows.filter((row) => row.result === "needs_review").map((row) => <CatchIndexRow key={row.organizerId} titleVariant="body-small"
-        title={row.reason || "A source needs checking."}
-        trailing={<CatchButton {...small} label="Open host" onPressed={() => onOpenHost(row.organizerId)} />} />)}
+      {c.lastBatch?.rows.filter((row) => row.result === "needs_review").map((row) => <CatchFactRow key={row.organizerId} label={row.reason || "A source needs checking."} action={{label: "Open host", onPressed: () => onOpenHost(row.organizerId)}} />)}
     </CatchStack>
   </CatchSection>;
 }

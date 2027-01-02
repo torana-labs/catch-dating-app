@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import type {ReactNode} from "react";
 import {
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow, CatchLinkRow,
   CatchMetaRow,
   CatchPageTabBar,
   CatchPaneLayout,
@@ -34,13 +34,8 @@ function fact(label: string, value: string, tone?: ToneText["tone"]): CatchMetaE
 
 function organizerRow(name: string, onOpen: () => void) {
   return (
-    <CatchSection dividers="none" title="Organizer">
-      <CatchIndexRow
-        onTap={onOpen}
-        title={name}
-        titleVariant="body-small"
-        trailing={<CatchText as="span" tone="primary" variant="label-action">Open</CatchText>}
-      />
+    <CatchSection title="Organizer">
+      <CatchLinkRow title={name} value="Open" onTap={onOpen} />
     </CatchSection>
   );
 }
@@ -62,9 +57,9 @@ function catchOverview(record: Extract<EventPageRecord, {source: "catch"}>, onOp
   ];
   const bookings = (
     <CatchSection title="Bookings">
-      <CatchIndexRow title="Booked" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{eventBookedLabel(event)}</CatchText>} />
-      <CatchIndexRow title="Waitlist" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{String(event.waitlistedCount)}</CatchText>} />
-      <CatchIndexRow title="Checked in" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{String(event.checkedInCount)}</CatchText>} />
+      <CatchFactRow label="Booked" value={eventBookedLabel(event)} />
+      <CatchFactRow label="Waitlist" value={String(event.waitlistedCount)} />
+      <CatchFactRow label="Checked in" value={String(event.checkedInCount)} />
     </CatchSection>
   );
   return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{bookings}</CatchStack>,
@@ -91,22 +86,10 @@ function importedOverview(record: Extract<EventPageRecord, {source: "imported"}>
   ];
   const checks = (
     <CatchSection title="Checks">
-      <CatchIndexRow
-        subtitle={event.importPolicyAcknowledged ? "The import rules were agreed to" : "Not agreed yet"}
-        title="Import rules"
-        titleVariant="body-small"
-      />
-      <CatchIndexRow
-        subtitle={event.ownerSafeCopyReviewed ? "Reviewed" : "Not reviewed yet"}
-        title="Words the organizer would be happy with"
-        titleVariant="body-small"
-      />
-      <CatchIndexRow
-        subtitle={event.duplicateCandidateCount === 0 ? "None found" :
-          `${event.duplicateCandidateCount} other listings of the same event`}
-        title="Duplicates"
-        titleVariant="body-small"
-      />
+      <CatchFactRow label="Import rules" support={event.importPolicyAcknowledged ? "The import rules were agreed to" : "Not agreed yet"} />
+      <CatchFactRow label="Words the organizer would be happy with" support={event.ownerSafeCopyReviewed ? "Reviewed" : "Not reviewed yet"} />
+      <CatchFactRow label="Duplicates" support={event.duplicateCandidateCount === 0 ? "None found" :
+          `${event.duplicateCandidateCount} other listings of the same event`} />
     </CatchSection>
   );
   return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{checks}</CatchStack>, aside: null,

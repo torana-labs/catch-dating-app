@@ -1,4 +1,4 @@
-import {CatchCheckboxInput, CatchField, CatchIndexRow, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchCheckboxInput, CatchField, CatchFactRow, CatchStack, CatchText} from "@catch/web-ui";
 import {adminAgentAreas} from "../../../generated/adminActionCatalog";
 import type {AssistantAccess, AssistantOrganizer, AssistantPermission} from "../api/assistantConnectionRepository";
 import {useAssistantOrganizerSearch} from "../controllers/useAssistantOrganizerSearch";
@@ -52,16 +52,14 @@ function OrganizerPicker({chosen, onChanged}: {chosen: AssistantOrganizer[]; onC
   return (
     <CatchStack gap={12}>
       {chosen.map((organizer) => (
-        <CatchIndexRow key={organizer.organizerId} title={organizer.name} titleVariant="body-small" subtitle={organizer.city ?? undefined}
-          action={{label: "Remove", onPressed: () => onChanged(chosen.filter((entry) => entry !== organizer))}} />
+        <CatchFactRow key={organizer.organizerId} label={organizer.name} support={organizer.city ?? undefined} action={{label: "Remove", onPressed: () => onChanged(chosen.filter((entry) => entry !== organizer))}} />
       ))}
       {chosen.length < 30 ? <CatchField recipe="input" title="Search hosts" value={query} onChanged={setQuery}
         inputHint="Host name" helperText="Up to 30 hosts" /> : null}
       {organizers.isError ? <CatchText as="p" variant="body-small" tone="secondary">Hosts couldn't be loaded. Try the search again.</CatchText> : null}
       {organizers.data && !found.length ? <CatchText as="p" variant="body-small" tone="secondary">No other hosts in Sales match.</CatchText> : null}
       {chosen.length < 30 ? found.slice(0, 5).map((organizer) => (
-        <CatchIndexRow key={organizer.organizerId} title={organizer.name} titleVariant="body-small" subtitle={organizer.city ?? undefined}
-          action={{label: "Add", onPressed: () => {
+        <CatchFactRow key={organizer.organizerId} label={organizer.name} support={organizer.city ?? undefined} action={{label: "Add", onPressed: () => {
             onChanged([...chosen, organizer]);
             setQuery("");
           }}} />
@@ -74,11 +72,9 @@ function OrganizerPicker({chosen, onChanged}: {chosen: AssistantOrganizer[]; onC
 function HostsScope({value, onChanged}: {value: AssistantAccessChoice; onChanged: (next: AssistantAccessChoice) => void}) {
   const {organizers} = value;
   return organizers === null ? (
-    <CatchIndexRow title="Works on every host in Sales" titleVariant="body-small" subtitle="Including the ones it adds"
-      action={{label: "Limit to some", onPressed: () => onChanged({...value, organizers: []})}} />
+    <CatchFactRow label="Works on every host in Sales" support="Including the ones it adds" action={{label: "Limit to some", onPressed: () => onChanged({...value, organizers: []})}} />
   ) : <>
-    <CatchIndexRow title="Works only on the hosts below" titleVariant="body-small" subtitle="It can't find or add any others"
-      action={{label: "Cover every host", onPressed: () => onChanged({...value, organizers: null})}} />
+    <CatchFactRow label="Works only on the hosts below" support="It can't find or add any others" action={{label: "Cover every host", onPressed: () => onChanged({...value, organizers: null})}} />
     <OrganizerPicker chosen={organizers} onChanged={(next) => onChanged({...value, organizers: next})} />
   </>;
 }

@@ -1,6 +1,7 @@
 import {
-  CatchButton, CatchDock, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchTable, CatchText,
+  CatchDock, CatchErrorState, CatchField, CatchMetaRow, CatchSection, CatchSkeleton, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -82,13 +83,13 @@ export function SalesProposalWorkspace({card, controller, onClose, onSelect}: {
             helperText="The rest comes from your templates." />}
       </CatchSection>
       <CatchSection title="Evidence" count={card.evidence.length} note="Approving accepts it">
-        {card.evidence.map((row, index) => <CatchIndexRow key={`${row.sourceRef}:${index}`} density="regular" wrap
-          title={row.excerpt ?? evidenceClaimLabels[row.claimKey]}
-          body={[evidenceClaimLabels[row.claimKey], confidenceLabels[row.confidence], row.inferred ? "Inferred" : null,
+        {card.evidence.map((row, index) => <CatchFactRow key={`${row.sourceRef}:${index}`}
+          label={row.excerpt ?? evidenceClaimLabels[row.claimKey]}
+          value={[evidenceClaimLabels[row.claimKey], confidenceLabels[row.confidence], row.inferred ? "Inferred" : null,
             row.supports ? "Behind the opening line" : null, row.accepted ? "Already accepted" : null].filter(Boolean).join(" · ")}
-          meta={`${row.sourceRef} · seen ${shortDateLabel(row.observedAt)}`}
-          trailing={/^https?:\/\//u.test(row.sourceRef) ?
-            <CatchButton label="Open" semanticsLabel={`Open source ${index + 1}`} variant="secondary" size="sm" href={row.sourceRef} newTab onPressed={() => undefined} /> : undefined} />)}
+          support={`${row.sourceRef} · seen ${shortDateLabel(row.observedAt)}`}
+          action={/^https?:\/\//u.test(row.sourceRef) ?
+            {label: "Open", href: row.sourceRef, newTab: true, semanticLabel: `Open source ${index + 1}`} : undefined} />)}
       </CatchSection>
     </>
     {!canDecide ? <CatchText as="p" variant="body-small" tone="secondary">Only the owner can approve a new host.</CatchText> :

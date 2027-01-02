@@ -126,7 +126,7 @@ const save = () => screen.getByRole<HTMLButtonElement>("button", {name: "Save"})
 it("a review for drafts needs evidence about that person and a reason", async () => {
   const current = peopleModel();
   render(peopleScreen(current));
-  fireEvent.click(screen.getByRole("button", {name: "Review"}));
+  fireEvent.click(screen.getByRole("button", {name: /^Review /u}));
   fireEvent.change(screen.getByLabelText(/^Status/u), {target: {value: "draft_reviewed"}});
   fireEvent.change(screen.getByLabelText(/^Why/u), {target: {value: "Checked their site"}});
   expect(save().disabled).toBe(true);
@@ -139,7 +139,7 @@ it("a review for drafts needs evidence about that person and a reason", async ()
 it("evidence about someone else doesn't count, and more can be loaded for the review", () => {
   const moreEvidence = vi.fn();
   render(peopleScreen(peopleModel({evidence: [{...aboutKavya, contactId: "someone-else"}], hasMoreEvidence: true, moreEvidence})));
-  fireEvent.click(screen.getByRole("button", {name: "Review"}));
+  fireEvent.click(screen.getByRole("button", {name: /^Review /u}));
   fireEvent.change(screen.getByLabelText(/^Status/u), {target: {value: "draft_reviewed"}});
   expect(screen.queryByLabelText(/^Evidence about them/u)).toBeNull();
   fireEvent.click(within(document.querySelector("dialog") as HTMLElement).getByRole("button", {name: "Show more evidence"}));
@@ -149,7 +149,7 @@ it("evidence about someone else doesn't count, and more can be loaded for the re
 it("a change made while reviewing is seen first, and the latest clears the old decision", () => {
   const current = peopleModel();
   const {rerender} = render(peopleScreen(current));
-  fireEvent.click(screen.getByRole("button", {name: "Review"}));
+  fireEvent.click(screen.getByRole("button", {name: /^Review /u}));
   fireEvent.change(screen.getByLabelText(/^Status/u), {target: {value: "held"}});
   fireEvent.change(screen.getByLabelText(/^Why/u), {target: {value: "Asked us to wait"}});
   rerender(peopleScreen({...current, contacts: [person(2, "suppressed")]}));
@@ -164,7 +164,7 @@ it("a change made while reviewing is seen first, and the latest clears the old d
 it("a sales associate can add someone and sees their status, but can't review them", () => {
   render(peopleScreen(peopleModel({canEditResearch: false, contacts: [person(1, "held")]})));
   expect(screen.getByText("On hold")).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Review"})).toBeNull();
+  expect(screen.queryByRole("button", {name: /^Review /u})).toBeNull();
   expect(screen.queryByText("Fit and outreach")).toBeNull();
 });
 
@@ -367,7 +367,7 @@ it("editing a person keeps every other way to reach them, and leaves them alone 
     contactabilityStatus: "unknown", sendAuthority: false, endpoints: [verified, second]}} as SalesContact;
   const current = peopleModel({contacts: [kavya], savePerson: vi.fn().mockResolvedValue(true)});
   render(peopleScreen(current));
-  expect(screen.getByText("kavya@example.test · bookings@example.test (unverified)")).toBeTruthy();
+  expect(screen.getByText(/kavya@example\.test · bookings@example\.test \(unverified\)/u)).toBeTruthy();
   const open = () => fireEvent.click(screen.getByRole("button", {name: "Edit Kavya Rao"}));
   open();
   expect(screen.queryByLabelText(/^Name/u)).toBeNull();
@@ -442,7 +442,7 @@ it("says evidence and the outreach rules that come with it could not be loaded",
   const failed = {contacts: [person], evidenceFailed: true};
   render(screenFor(model(failed)));
   expect(sectionCount("Evidence could not be loaded")).not.toMatch(/0/u);
-  fireEvent.click(screen.getByRole("button", {name: "Review"}));
+  fireEvent.click(screen.getByRole("button", {name: /^Review /u}));
   expect(screen.getByText("Evidence could not be loaded.")).toBeTruthy();
   expect(screen.queryByText(/^Add evidence about them/u)).toBeNull();
   cleanup();

@@ -2,7 +2,7 @@ import {
   CatchButton,
   CatchDialog,
   CatchEmptyState, CatchErrorState,
-  CatchIndexRow,
+  CatchIndexRow, CatchFactRow,
   CatchPaneLayout,
   CatchSection,
   CatchStack,
@@ -171,8 +171,7 @@ export function NotifySignupsScreen({controller, onExport}: {controller: NotifyS
             <CatchSection empty={<CatchText as="p" tone="secondary" variant="body-small">No one has exported numbers yet.</CatchText>}
               title="Who exported numbers">
               {data.recentExports.length === 0 ? null : data.recentExports.map((item) => (
-                <CatchIndexRow key={`${item.atMillis} ${item.byUid}`} subtitle={item.label}
-                  title={item.byUid} value={`${people(item.people)}, ${date(item.atMillis)}`} />
+                <CatchFactRow key={`${item.atMillis} ${item.byUid}`} label={item.byUid} value={`${people(item.people)}, ${date(item.atMillis)}`} support={item.label} />
               ))}
             </CatchSection>
           </CatchStack>

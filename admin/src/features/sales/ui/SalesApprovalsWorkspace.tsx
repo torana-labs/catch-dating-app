@@ -1,6 +1,7 @@
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchStack, CatchTable, CatchText,
+  CatchDock, CatchEmptyState, CatchErrorState, CatchField, CatchMetaRow, CatchSection, CatchSkeleton, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -97,11 +98,11 @@ export function SalesApprovalWorkspace({card, controller, onClose, onSelect}: {
         </CatchSection>
       )}
       <CatchSection title="What it rests on" count={sources.length} empty="No evidence is linked.">
-        {sources.map((source, index) => <CatchIndexRow key={`${source.sourceRef}:${index}`} density="regular" title={source.claim} wrap
-          body={source.excerpt && source.excerpt !== source.claim ? source.excerpt : undefined}
-          meta={`${source.sourceRef} · seen ${shortDateLabel(source.observedAt)}`}
-          trailing={/^https?:\/\//u.test(source.sourceRef) ?
-            <CatchButton label="Open" semanticsLabel={`Open the source for ${source.claim}`} variant="secondary" size="sm" href={source.sourceRef} newTab onPressed={() => undefined} /> : undefined} />)}
+        {sources.map((source, index) => <CatchFactRow key={`${source.sourceRef}:${index}`} label={source.claim}
+          value={source.excerpt && source.excerpt !== source.claim ? source.excerpt : undefined}
+          support={`${source.sourceRef} · seen ${shortDateLabel(source.observedAt)}`}
+          action={/^https?:\/\//u.test(source.sourceRef) ?
+            {label: "Open", href: source.sourceRef, newTab: true, semanticLabel: `Open the source for ${source.claim}`} : undefined} />)}
       </CatchSection>
     </>
     {words ? (

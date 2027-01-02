@@ -43,7 +43,7 @@ describe("Settings → Payments", () => {
   it("turns GST on only after the dialog confirms", async () => {
     const value = money();
     renderPayments(value);
-    fireEvent.click(screen.getByRole("checkbox", {name: "GST registered"}));
+    fireEvent.click(screen.getByRole("switch", {name: "GST registered"}));
     expect(value.save).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", {name: "Turn GST on"}));
     expect(value.save).toHaveBeenCalledTimes(1);

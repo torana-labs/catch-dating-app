@@ -5,7 +5,7 @@ import {
   CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow, CatchLinkRow,
   CatchSheet,
   CatchText,
   CatchWorkspaceHeader,
@@ -47,15 +47,8 @@ export function TeamSettingsWorkspace({
             <CatchErrorState mode="inline" title="The team could not be loaded"
               onRetry={team.retry} />
           ) : team.members.map((member) => (
-            <CatchIndexRow
-              key={member.targetUid}
-              onTap={() => onOpenPerson(member.targetUid)}
-              subtitle={[jobTitle(jobOf(member.roles)), member.email]
-                .filter(Boolean).join(" · ")}
-              title={member.displayName ?? member.email ?? member.targetUid}
-              trailing={<CatchText as="span" tone="secondary"
-                variant="body-small">Change</CatchText>}
-            />
+            <CatchLinkRow key={member.targetUid} title={member.displayName ?? member.email ?? member.targetUid} support={[jobTitle(jobOf(member.roles)), member.email]
+                .filter(Boolean).join(" · ")} value="Change" onTap={() => onOpenPerson(member.targetUid)} />
           ))}
         </CatchStack>
         <CatchStack gap={12}>
@@ -79,8 +72,7 @@ export function TeamSettingsWorkspace({
             What each role can do
           </CatchText>
           {TEAM_JOBS.filter((job) => job.job !== "none").map((job) => (
-            <CatchIndexRow key={job.job} subtitle={job.subtitle}
-              title={job.title} />
+            <CatchFactRow key={job.job} label={job.title} support={job.subtitle} />
           ))}
         </CatchStack>
       </CatchStack>

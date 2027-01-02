@@ -5,13 +5,14 @@ import {
   CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
   CatchPaneLayout,
   CatchTable,
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
   CatchAdminLoadBoundary,
+  CatchSection,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {
@@ -151,9 +152,8 @@ export function SupportScreen({
 function Fact({label, value, tone}: {label: string; value: string;
   tone?: "warning"}) {
   return (
-    <CatchIndexRow title={label} titleVariant="body-small"
-      trailing={<CatchText as="span" tone={tone ?? "primary"}
-        variant="label-action">{value}</CatchText>} />
+    <CatchFactRow label={label} badge={tone ? {label: "Long wait", tone} : undefined}
+      value={value} />
   );
 }
 
@@ -202,7 +202,7 @@ function ConversationDetail({
     <>
       <CatchWorkspaceHeader kicker="Support" title={conversation.subject} />
       <CatchStack gap={28}>
-        <CatchStack gap={12}>
+        <CatchSection>
           <Fact label={supportFromLabel(conversation)} value={name} />
           <Fact label="Channel" value={`${channelLabel[conversation.channel]}` +
             ` · ${conversation.contactAddress}`} />
@@ -215,24 +215,17 @@ function ConversationDetail({
             <Fact key={link.path} label={linkKinds[link.kind]}
               value={link.label} />
           ))}
-        </CatchStack>
-        <CatchStack gap={12}>
-          <CatchText as="h2" variant="title-row">Conversation</CatchText>
+        </CatchSection>
+        <CatchSection title="Conversation">
           {detail.messages.map((message) => {
             const delivery = supportDeliveryLabel(message.deliveryState);
             return (
-              <CatchIndexRow
-                key={message.messageId}
-                subtitle={[supportMessageAuthor(message, name),
+              <CatchFactRow key={message.messageId} label={message.text} support={[supportMessageAuthor(message, name),
                   timeLabel(message.atMillis), delivery]
-                  .filter(Boolean).join(" · ")}
-                title={message.text}
-                titleMaxLines={6}
-                titleVariant="body-small"
-              />
+                  .filter(Boolean).join(" · ")} />
             );
           })}
-        </CatchStack>
+        </CatchSection>
         <CatchStack gap={12}>
           <CatchText as="h2" variant="title-row">Reply</CatchText>
           {inbox.savedReplies.length > 0 ? (

@@ -46,6 +46,12 @@
   "react": {
     "symbol": "CatchIndexRow",
     "file": "packages/web-ui/src/components/CatchIndexRow.tsx",
+    "additionalSymbols": [
+      "CatchLinkRow",
+      "CatchFactRow",
+      "CatchTaskRow",
+      "CatchPersonRow"
+    ],
     "api": "styled",
     "storybook": {
       "status": "ready",
@@ -62,7 +68,7 @@
         "dark"
       ]
     },
-    "notes": "onTap makes the row a button and the web-only href makes it a link; with neither it is passive, as Flutter disables it. selected is aria-current. Leading and trailing stay passive inside a link or button row. Keyboard focus adds an inset ring on the web, where the 4% overlay alone is too faint. The footer lays its children in one wrapping line 8px apart. The SystemRows story shows it: with a density (compact, regular, roomy) it is the system ListRow: leading icon, date, marker, rank or time; body, meta and progress under the title; value, status, action and chevron on the right; no line of its own."
+    "notes": "onTap makes the row a button and the web-only href makes it a link; with neither it is passive, as Flutter disables it. selected is aria-current. Leading and trailing stay passive inside a link or button row. Keyboard focus adds an inset ring on the web, where the 4% overlay alone is too faint. The footer lays its children in one wrapping line 8px apart. The SystemRows story shows it: with a density (compact, regular, roomy) it is the system ListRow: leading icon, date, marker, rank or time; body, meta and progress under the title; value, status, action and chevron on the right; no line of its own. The rows by job (CatchLinkRow opens something, CatchFactRow is a label and its value, CatchTaskRow waits for someone, CatchPersonRow is one person) have the apps' names and options and draw this row; Admin uses them."
   },
   "design": {
     "figma": {

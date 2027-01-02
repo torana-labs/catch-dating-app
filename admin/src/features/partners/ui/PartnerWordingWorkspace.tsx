@@ -1,5 +1,5 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
-import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
+import {CatchButton, CatchFactRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {useState} from "react";
 import {campaignName, partnerWordingChannelLabel} from "../../../shared/domain/partnerWording";
 import type {PartnerLead, PartnerWordingGrant} from "../api/partnerRepository";
@@ -32,10 +32,7 @@ function PartnerWordingRow({actorUid, grant, organizerName, isCurrentSession}: {
     }
   };
   return <CatchStack gap={12}>
-    <CatchIndexRow title={campaignName(grant.campaignId)}
-      subtitle={[organizerName, partnerWordingChannelLabel(grant.channel), `until ${until}`].filter(Boolean).join(" · ")}
-      trailing={<CatchButton label={open ? "Close" : "Read"} size="sm" variant="secondary"
-        onPressed={() => {setOpen(!open); setCopied(null);}} />} />
+    <CatchFactRow label={campaignName(grant.campaignId)} support={[organizerName, partnerWordingChannelLabel(grant.channel), `until ${until}`].filter(Boolean).join(" · ")} action={{label: open ? "Close" : "Read", onPressed: () => {setOpen(!open); setCopied(null);}}} />
     {c.error ? <CatchStack gap={12}>
       <CatchText as="p" tone="danger" variant="body-small" role="alert">{c.error}</CatchText>
       <CatchStack direction="row"><CatchButton label="Try again" variant="secondary" onPressed={c.refresh} /></CatchStack>

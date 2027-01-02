@@ -7,7 +7,7 @@ import {
   CatchEmptyState,
   CatchField,
   CatchForm,
-  CatchIndexRow,
+  CatchIndexRow, CatchFactRow,
   CatchMetaRow,
   CatchMetricSection,
   CatchNotice,
@@ -240,14 +240,7 @@ function EventPickStep({bridge, draft}: {bridge: MarketingOpsBridge; draft: Mark
           {verifiedEventCandidates(bridge.eventCandidates).map((event) => {
             const inDraft = includedIds.has(event.id);
             return (
-              <CatchIndexRow
-                density="regular"
-                key={event.id}
-                status={inDraft ? "In this post" : "Not used"}
-                statusTone={inDraft ? "success" : "secondary"}
-                subtitle={`${displayAdminCode(event.category)} · ${event.neighborhood} · ${monthDay(event.startDate, "UTC")}`}
-                title={event.title}
-              />
+              <CatchFactRow key={event.id} label={event.title} support={`${displayAdminCode(event.category)} · ${event.neighborhood} · ${monthDay(event.startDate, "UTC")}`} value={inDraft ? "In this post" : "Not used"} />
             );
           })}
         </CatchSection>
@@ -385,12 +378,7 @@ function ComplianceStep({
     <>
       <CatchSection title="Check before you post">
         {checks.map((check) => (
-          <CatchIndexRow
-            density="compact"
-            key={check}
-            
-            title={check}
-          />
+          <CatchFactRow key={check} label={check} />
         ))}
         <CatchCheckboxInput
           label={`I checked that we may use every picture in this post, or that it is ${brand.name}'s own.`}

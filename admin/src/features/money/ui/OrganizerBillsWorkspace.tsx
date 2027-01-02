@@ -5,7 +5,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchStack,
-  CatchIndexRow,
+  CatchLinkRow, CatchFactRow,
   CatchMetaRow,
   CatchSection,
   CatchText,
@@ -17,6 +17,7 @@ import {
   billState,
   moneyNowMillis,
   monthLabel,
+  badgeTone,
   billAmount,
   trialLabel,
 } from "../model/moneyLabels";
@@ -28,13 +29,7 @@ import {
 
 function amountRow(title: string, amount: string, subtitle?: string) {
   return (
-    <CatchIndexRow
-      key={title}
-      subtitle={subtitle}
-      title={title}
-      titleVariant="body-small"
-      trailing={<CatchText as="span" variant="label-action">{amount}</CatchText>}
-    />
+    <CatchFactRow key={title} label={title} value={amount} support={subtitle} />
   );
 }
 
@@ -111,20 +106,9 @@ export function OrganizerBillsWorkspace({
         {bills.map((bill) => {
           const state = billState(bill, nowMillis, held);
           return (
-            <CatchIndexRow
-              key={bill.billId}
-              onTap={() => onOpenBill(bill.billId)}
-              subtitle={`${billAmount(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
+            <CatchLinkRow key={bill.billId} title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`} support={`${billAmount(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
                 (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "") +
-                (bill.messages ? ` · ${billAmount(bill.messages.amountMinor)} for messages` : "")}
-              title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`}
-              titleVariant="body-small"
-              trailing={(
-                <CatchText as="span" tone={state.tone ?? "primary"} variant="label-action">
-                  {state.text}
-                </CatchText>
-              )}
-            />
+                (bill.messages ? ` · ${billAmount(bill.messages.amountMinor)} for messages` : "")} badge={{label: state.text, tone: badgeTone(state.tone)}} onTap={() => onOpenBill(bill.billId)} />
           );
         })}
       </CatchSection>

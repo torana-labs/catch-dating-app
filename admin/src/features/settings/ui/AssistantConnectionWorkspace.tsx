@@ -1,7 +1,8 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchButton, CatchEmptyState, CatchErrorState, CatchFactRow, CatchSection, CatchStack, CatchText,
   CatchSkeleton,
+  CatchChoiceTile,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {errorText} from "../../../shared/errors/errorText";
@@ -57,12 +58,11 @@ function ConnectionRequest({controller, data, roles}: {
         </CatchText>
         {data.assistants.length ? (
           <CatchStack gap={12}>
-            <CatchIndexRow title="A new assistant account" titleVariant="body-small" subtitle={isOwner ? "Approving creates it" : "The Owner approves it first"}
-              status={clientId === null ? "Chosen" : undefined} selected={clientId === null} onTap={() => choose(null)} />
+            <CatchChoiceTile title="A new assistant account" subtitle={isOwner ? "Approving creates it" : "The Owner approves it first"}
+              selected={clientId === null} onTap={() => choose(null)} />
             {data.assistants.map((assistant) => (
-              <CatchIndexRow key={assistant.clientId} title={assistant.displayName} titleVariant="body-small"
-                subtitle={delegationLine(assistant)} status={clientId === assistant.clientId ? "Chosen" : undefined} selected={clientId === assistant.clientId}
-                onTap={() => choose(assistant)} />
+              <CatchChoiceTile key={assistant.clientId} title={assistant.displayName} subtitle={delegationLine(assistant)}
+                selected={clientId === assistant.clientId} onTap={() => choose(assistant)} />
             ))}
           </CatchStack>
         ) : null}
@@ -98,7 +98,7 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId, rol
             To connect an assistant app, add this address to it as a custom connector. Its approval
             opens here. It acts for you, and can do only what you could.
           </CatchText>
-          <CatchIndexRow title={mcpUrl} titleVariant="body-small" subtitle="Admin MCP address" />
+          <CatchFactRow label={mcpUrl} support="Admin MCP address" />
         </CatchStack>
       </CatchSection>
     );

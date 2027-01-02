@@ -5,7 +5,7 @@ import {
   CatchEmptyState,
   CatchField,
   CatchForm,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMomentField,
   CatchNotice,
   CatchPaneLayout,
@@ -122,7 +122,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
         </CatchStack></CatchForm>
       </CatchStack></CatchSection>
       <CatchSection title="Organizers you suggested">
-        {data.submissions.length ? data.submissions.map((s) => <CatchIndexRow key={s.intentId} title={s.name} value={submissionLabels[s.status]} />) :
+        {data.submissions.length ? data.submissions.map((s) => <CatchFactRow key={s.intentId} label={s.name} value={submissionLabels[s.status]} />) :
           <CatchEmptyState title="None yet. Start with one organizer you can introduce." variant="inline" />}
       </CatchSection>
     </>}

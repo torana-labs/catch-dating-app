@@ -1,11 +1,10 @@
 import {monthDay} from "@catch/web-data/dates";
 import {
   CatchAppCaptureImage,
-  CatchButton,
-  CatchEmptyState,
+    CatchEmptyState,
   CatchField,
   CatchForm,
-  CatchIndexRow,
+  CatchFactRow,
   CatchMetaRow,
   CatchMetricSection,
   CatchNotice,
@@ -14,6 +13,7 @@ import {
   CatchStack,
   CatchSurface,
   CatchText,
+  CatchTaskRow,
 } from "@catch/web-ui";
 import type {DecisionHandler} from "../../../shared/controllers/marketingReviewDecisionHelpers";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
@@ -53,25 +53,13 @@ function MarketingEventLibrary({bridge, ...actions}: {bridge: MarketingOpsBridge
           </CatchText>
           <CatchSection empty="No public events in the next 7 days.">
             {events.map((event) => (
-              <CatchIndexRow
-                body={event.publicDescription}
-                density="regular"
+              <CatchFactRow
+                action={event.sourceUrl ? {label: "Page", href: event.sourceUrl, newTab: true, semanticLabel: `Page for ${event.title}`} : undefined}
+                badge={{label: reviewStateLabel(event.reviewState)}}
                 key={event.id}
-                meta={[event.venue, event.neighborhood, monthDay(event.startDate, "UTC"), event.price].filter(Boolean).join(" · ")}
-                subtitle={[displayAdminCode(event.category), reviewStateLabel(event.reviewState), ...event.warnings].join(" · ")}
-                title={event.title}
-                trailing={event.sourceUrl ? (
-                  <CatchButton
-                    href={event.sourceUrl}
-                    label="Page"
-                    newTab
-                    semanticsLabel={`Page for ${event.title}`}
-                    size="sm"
-                    trailingIcon="openExternal"
-                    variant="secondary"
-                  />
-                ) : undefined}
-                wrap
+                label={event.title}
+                support={[event.publicDescription, displayAdminCode(event.category), event.venue, event.neighborhood,
+                  monthDay(event.startDate, "UTC"), event.price, ...event.warnings].filter(Boolean).join(" · ")}
               />
             ))}
           </CatchSection>
@@ -234,54 +222,26 @@ function MarketingNewPost({
   return (
     <CatchSection>
       {bridge.recommendationSets.length === 0 ? (
-        <CatchIndexRow
-          body="No public events in the next 7 days."
-          density="roomy"
-          icon="date"
-          title="Events this week"
-          wrap
-        />
+        <CatchFactRow label="Events this week" support="No public events in the next 7 days." />
       ) : bridge.recommendationSets.map((set) => {
         const usable = set.items.filter((item) => !isLeftOut(item));
         const approved = usable.filter((item) => item.reviewState === "approved").length;
         return (
-          <CatchIndexRow
+          <CatchTaskRow
             action={usable.length > 0 ? createAction("event_highlights", set.id) : undefined}
-            body={approved > 0 ? `Uses the ${approved} approved.` : "Uses the first three until you approve some."}
-            density="roomy"
-            icon="date"
             key={set.id}
-            subtitle={`${usable.length} ${usable.length === 1 ? "event" : "events"}`}
+            support={[`${usable.length} ${usable.length === 1 ? "event" : "events"}`, approved > 0 ? `Uses the ${approved} approved.` : "Uses the first three until you approve some."].join(" · ")}
             title={set.title}
-            wrap
           />
         );
       })}
-      <CatchIndexRow
-        action={createAction("feature_explainer")}
-        body={`${bridge.appFeatureMedia?.summary.activeCaptures ?? 0} app screenshots to choose from.`}
-        density="roomy"
-        icon="photo"
-        subtitle="Three screenshots with a line each"
-        title="What the app does"
-        wrap
-      />
-      <CatchIndexRow
-        body="One organizer and what they run. Not built yet."
-        density="roomy"
-        icon="people"
-        title="Organizer spotlight"
-        value="Soon"
-        wrap
-      />
-      <CatchIndexRow
-        body="One event in detail. Not built yet."
-        density="roomy"
-        icon="announce"
-        title="Event spotlight"
-        value="Soon"
-        wrap
-      />
+      <CatchTaskRow
+            action={createAction("feature_explainer")}
+            support={["Three screenshots with a line each", `${bridge.appFeatureMedia?.summary.activeCaptures ?? 0} app screenshots to choose from.`].join(" · ")}
+            title="What the app does"
+          />
+      <CatchFactRow label="Organizer spotlight" support="One organizer and what they run. Not built yet." value="Soon" />
+      <CatchFactRow label="Event spotlight" support="One event in detail. Not built yet." value="Soon" />
     </CatchSection>
   );
 }
@@ -309,12 +269,7 @@ function MarketingWeek({bridge}: {bridge: MarketingOpsBridge}) {
       {bridge.recommendationSets.map((set) => (
         <CatchSection key={set.id} title={set.title}>
           {set.items.filter((item) => !isLeftOut(item)).map((item) => (
-            <CatchIndexRow
-              density="compact"
-              key={item.id}
-              subtitle={[reviewStateLabel(item.reviewState), ...item.warnings].join(" · ")}
-              title={item.title}
-            />
+            <CatchFactRow key={item.id} label={item.title} support={[reviewStateLabel(item.reviewState), ...item.warnings].join(" · ")} />
           ))}
         </CatchSection>
       ))}

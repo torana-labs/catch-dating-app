@@ -2,6 +2,7 @@ import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchDialog, CatchErrorState, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
   CatchSkeleton,
+  CatchFactRow,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -94,8 +95,7 @@ function AssistantActivitySheet({clientId, name, onClose}: {clientId: string; na
           onRetry={() => void pages.refetch()} /> : null}
         {pages.data && !entries.length ? <CatchText as="p" variant="body-small" tone="secondary">Nothing in the last 30 days.</CatchText> : null}
         {entries.map((entry) => (
-          <CatchIndexRow key={entry.activityId} title={actionLabel(entry.action)} titleVariant="body-small"
-            subtitle={timeLabel(entry.at)} status={outcomes[entry.outcome]} />
+          <CatchFactRow key={entry.activityId} label={actionLabel(entry.action)} support={timeLabel(entry.at)} value={outcomes[entry.outcome]} />
         ))}
         {pages.hasNextPage ? <CatchButton label="Show more" variant="secondary"
           onPressed={pages.isFetchingNextPage ? null : () => void pages.fetchNextPage()} /> : null}
@@ -147,8 +147,7 @@ export function ConnectedAssistantsWorkspace({controller, currentUserUid, roles}
           <CatchText as="p" variant="body-small" tone="secondary">{isOwner ? "No assistant has access to Admin." : "You haven't connected an assistant."}</CatchText>
         ) : null}
         {assistants.data?.waiting.map((request) => (
-          <CatchIndexRow key={request.approvalId} density="regular" title={request.agentName} status="Waiting for the Owner"
-            body="Once they approve, start the connection again from the app." />
+          <CatchFactRow key={request.approvalId} label={request.agentName} badge={{label: "Waiting for the Owner"}} support="Once they approve, start the connection again from the app." />
         ))}
         {assistants.data?.assistants.map((assistant) => (
           <CatchIndexRow key={assistant.clientId} density="regular" title={nameOf(assistant)} status={statusLine(assistant)}

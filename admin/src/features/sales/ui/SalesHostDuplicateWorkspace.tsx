@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchField, CatchLinkRow, CatchFactRow, CatchSection, CatchSheet, CatchStack, CatchText, CatchPersonRow} from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesAccountDetail, SalesDuplicateDecision} from "../model/salesTypes";
 import {useSalesHostSearch} from "../controllers/useSalesHostSearch";
@@ -30,22 +30,22 @@ function DuplicateNotice({host, model, onMerge}: {
   const into = duplicate?.mergedInto;
   const other = duplicate?.mayRepeat;
   if (into) {
-    return <CatchSection title="Merged" dividers="none">
-      <CatchIndexRow title={into.name} titleVariant="body-small" wrap subtitle={`${name} is archived. This is the host that was kept.`}
-        trailing={<CatchButton label="Open" semanticsLabel={`Open ${into.name}`} variant="secondary" size="sm" href={hostPath(into.organizerId)} onPressed={() => undefined} />}
-        footer={<CatchButton label="Undo the merge" variant="secondary" size="sm" onPressed={model.isSaving ? null :
-          () => void model.settleDuplicate(account.revision, into.organizerId, "undo", "Merge undone.")} />} />
+    return <CatchSection title="Merged">
+      <CatchPersonRow name={into.name} square support={`${name} is archived. This is the host that was kept.`}
+        action={{label: "Open", href: hostPath(into.organizerId), semanticLabel: `Open ${into.name}`}}
+        secondAction={{label: "Undo the merge", onPressed: model.isSaving ? null :
+          () => void model.settleDuplicate(account.revision, into.organizerId, "undo", "Merge undone.")}} />
     </CatchSection>;
   }
   if (!other) return null;
   return <CatchSection title="Same organizer?" dividers="none">
-    <CatchIndexRow title={other.name} titleVariant="body-small" wrap subtitle={`${name} may be a second record of this host.`}
-      trailing={<CatchButton label="Open" semanticsLabel={`Open ${other.name}`} variant="secondary" size="sm" href={hostPath(other.organizerId)} newTab onPressed={() => undefined} />}
-      footer={<CatchStack gap={8} direction="row">
-        <CatchButton label="Merge" size="sm" variant="secondary" onPressed={model.isSaving ? null : onMerge} />
-        <CatchButton label="Not the same" variant="secondary" size="sm" onPressed={model.isSaving ? null :
-          () => void model.settleDuplicate(account.revision, other.organizerId, "different", "Compared, and they are different organizers.")} />
-      </CatchStack>} />
+    <CatchPersonRow name={other.name} square support={`${name} may be a second record of this host.`}
+      action={{label: "Open", href: hostPath(other.organizerId), newTab: true, semanticLabel: `Open ${other.name}`}} />
+    <CatchStack gap={8} direction="row">
+      <CatchButton label="Merge" size="sm" variant="secondary" onPressed={model.isSaving ? null : onMerge} />
+      <CatchButton label="Not the same" variant="secondary" size="sm" onPressed={model.isSaving ? null :
+        () => void model.settleDuplicate(account.revision, other.organizerId, "different", "Compared, and they are different organizers.")} />
+    </CatchStack>
   </CatchSection>;
 }
 
@@ -71,13 +71,11 @@ function MergeSheet({host, model, onClose}: {
           {name} is archived and the other host is kept. Messages sent to either count for both, so nobody is written to twice.
           Nothing is deleted. You can undo it, but a hold copied to the other host stays.
         </CatchText>
-        {kept ? <CatchIndexRow title={kept.name} titleVariant="body-small" subtitle="The host to keep"
-          trailing={<CatchButton label="Change" semanticsLabel="Choose another host" variant="secondary" size="sm" onPressed={() => setKept(null)} />} /> : <>
+        {kept ? <CatchFactRow label={kept.name} support="The host to keep" action={{label: "Change", onPressed: () => setKept(null), semanticLabel: "Choose another host"}} /> : <>
           <CatchField recipe="input" title="Host to keep" inputHint="Name or city" value={text} onChanged={setText} />
           {search.isFailed ? <CatchText as="p" variant="body-small" role="alert">Hosts could not be searched. Try again.</CatchText> :
             search.enabled && !search.isLoading && !search.hosts.length ? <CatchEmptyState title="No other host matches" /> :
-              search.hosts.map((row) => <CatchIndexRow key={row.organizerId} title={row.name} titleVariant="body-small"
-                subtitle={row.city ?? undefined} onTap={() => setKept({organizerId: row.organizerId, name: row.name})} />)}
+              search.hosts.map((row) => <CatchLinkRow key={row.organizerId} title={row.name} support={row.city ?? undefined} onTap={() => setKept({organizerId: row.organizerId, name: row.name})} />)}
         </>}
         <CatchField recipe="input" title="Why they are the same" maxLines={2} maxLength={500} value={reason} onChanged={setReason} />
       </CatchStack>

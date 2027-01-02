@@ -6,7 +6,9 @@ import {
   CatchDialog,
   CatchField,
   CatchStack,
-  CatchIndexRow,
+  CatchFactRow,
+  CatchPersonRow,
+  CatchTaskRow,
   CatchSection,
   CatchSheet,
   CatchWorkspaceHeader,
@@ -65,7 +67,7 @@ const HANDLE = /^[a-z0-9._]{1,30}$/u;
 
 /** Stands where a list would be when it did not load. */
 const failedRow = (title: string, retry: (() => void) | undefined) => (
-  <CatchIndexRow title={title} titleVariant="body-small" action={retry ? {label: "Try again", onPressed: retry} : undefined} />
+  <CatchTaskRow title={title} action={retry ? {label: "Try again", onPressed: retry} : undefined} />
 );
 
 function policyState(policy: SupplyIntakePolicy): [string, CatchBadgeTone] {
@@ -153,20 +155,14 @@ function ListingProgramSection({model, onFlip}: {model: IntakeListingProgramMode
   return (
     <CatchSection title="Listings we make ourselves" container="tile" note={model.isLoading ? "Loading…" : undefined}>
       {model.loadFailed ? failedRow("The switch could not be loaded", model.retry) : null}
-      {program ? <CatchIndexRow title={program.paused ? "Paused" : "Running"} titleVariant="body-small"
-        subtitle={program.paused ? `Nominations and approvals of listings ${brand.name} sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
+      {program ? <CatchFactRow label="Right now" badge={{label: program.paused ? "Paused" : "Running", tone: program.paused ? "danger" : "success"}}
+        support={program.paused ? `Nominations and approvals of listings ${brand.name} sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
           `Nominations and approvals of listings ${brand.name} sourced go through. New ones go in the group ${program.defaultCohortId}.`}
-        footer={<CatchBadge tone={program.paused ? "danger" : "success"} label={program.paused ? "Paused" : "Running"} />}
-        trailing={<CatchButton label={program.paused ? "Resume" : "Pause"} variant="secondary" size="sm" onPressed={onFlip} />} /> : null}
-      <CatchIndexRow title="Live organizers without a format" titleVariant="body-small"
-        subtitle={report ? `${report.withoutFormat} of ${report.live} live organizers list no format the city pages count.` +
+        action={{label: program.paused ? "Resume" : "Pause", onPressed: onFlip}} /> : null}
+      <CatchFactRow label="Live organizers without a format" support={report ? `${report.withoutFormat} of ${report.live} live organizers list no format the city pages count.` +
           (report.truncated ? " Only the first ones were read." : "") :
-          "They count toward no city-by-format page. Counts only; no names."}
-        trailing={<CatchButton label={model.isCounting ? "Counting" : report ? "Count again" : "Count"} variant="secondary" size="sm"
-          onPressed={model.isCounting ? null : () => void model.countWithoutFormat()} />} />
-      {report?.cities.map((city) => <CatchIndexRow key={city.citySlug} title={marketLabel(city.citySlug)} titleVariant="body-small"
-        subtitle={`${city.live} live · ${city.withFormat} with a format`}
-        trailing={`${city.withoutFormat} without`} />)}
+          "They count toward no city-by-format page. Counts only; no names."} action={{label: model.isCounting ? "Counting" : report ? "Count again" : "Count", onPressed: model.isCounting ? null : () => void model.countWithoutFormat()}} />
+      {report?.cities.map((city) => <CatchFactRow key={city.citySlug} label={marketLabel(city.citySlug)} support={`${city.live} live · ${city.withFormat} with a format`} value={`${city.withoutFormat} without`} />)}
     </CatchSection>
   );
 }
@@ -249,44 +245,32 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
           {policies.loadFailed ? failedRow("What Intake does could not be loaded", policies.retry) : null}
           {policies.policies.map((policy) => {
             const [label, tone] = policyState(policy);
-            return <CatchIndexRow key={policy.gapId} title={policy.label} titleVariant="body-small"
-              subtitle={policy.decision?.note ? `${policy.enables} Last decision: ${policy.decision.note}` : policy.enables}
-              footer={<CatchBadge tone={tone} label={label} />}
-              trailing={<CatchButton label="Decide" variant="secondary" size="sm" onPressed={() => setDeciding(policy)} />} />;
+            return <CatchFactRow key={policy.gapId} label={policy.label} badge={{label, tone}} support={policy.decision?.note ? `${policy.enables} Last decision: ${policy.decision.note}` : policy.enables}
+              action={{label: "Decide", onPressed: () => setDeciding(policy), semanticLabel: `Decide about ${policy.label}`}} />;
           })}
         </CatchSection>
         {aiTest ? (
           <CatchSection title="AI reading for try-it imports" container="tile"
             note="Reads a link a visitor pastes when the usual reader cannot. A test sends one fixed, fictional request and counts against the monthly cap.">
-            <CatchIndexRow title="Check sign-in" titleVariant="body-small"
-              subtitle={aiTest.lastResult?.from === "signIn" ? aiTest.lastResult.text : "Checks that we can sign in to the AI service. Spends nothing."}
-              trailing={<CatchButton label="Check sign-in" variant="secondary" size="sm" status={aiTest.running === "signIn" ? "loading" : undefined}
-                onPressed={aiTest.running === "liveCall" ? null : () => void aiTest.run(true)} />} />
-            <CatchIndexRow title="Make one live call" titleVariant="body-small"
-              subtitle={aiTest.lastResult?.from === "liveCall" ? aiTest.lastResult.text : "A real model call through the same path visitors use. Up to 5 a day."}
-              trailing={<CatchButton label="Run test call" variant="secondary" size="sm" status={aiTest.running === "liveCall" ? "loading" : undefined}
-                onPressed={aiTest.running === "signIn" ? null : () => void aiTest.run(false)} />} />
+            <CatchFactRow label="Check sign-in" support={aiTest.lastResult?.from === "signIn" ? aiTest.lastResult.text : "Checks that we can sign in to the AI service. Spends nothing."} action={{label: "Check sign-in", onPressed: aiTest.running === "liveCall" ? null : () => void aiTest.run(true), busy: aiTest.running === "signIn"}} />
+            <CatchFactRow label="Make one live call" support={aiTest.lastResult?.from === "liveCall" ? aiTest.lastResult.text : "A real model call through the same path visitors use. Up to 5 a day."} action={{label: "Run test call", onPressed: aiTest.running === "signIn" ? null : () => void aiTest.run(false), busy: aiTest.running === "liveCall"}} />
           </CatchSection>
         ) : null}
         {limits.length || policies.loadFailed ? (
           <CatchSection title="Limits" container="tile">
             {policies.loadFailed ? failedRow("Limits could not be loaded", policies.retry) : null}
-            {limits.map((limit) => <CatchIndexRow key={limit.label} title={limit.label} titleVariant="body-small"
-              trailing={String(limit.value)} />)}
+            {limits.map((limit) => <CatchFactRow key={limit.label} label={limit.label} value={String(limit.value)} />)}
           </CatchSection>
         ) : null}
         <CatchSection title="Who can nominate" count={nominators.loadFailed || nominators.isLoading ? undefined : nominators.nominators.length}
           action={{label: "Add someone", onPressed: () => setAdding(true)}}
           note={nominators.isLoading ? "Loading…" : undefined}
-          empty={<CatchIndexRow title="Nobody can nominate by message yet." />}>
+          empty={<CatchFactRow label="Nobody can nominate by message yet." />}>
           {nominators.loadFailed ? failedRow("Who can nominate could not be loaded", nominators.retry) : null}
-          {nominators.nominators.map((nominator) => <CatchIndexRow key={nominator.nominatorId}
-            title={nominator.displayName} titleVariant="body-small"
-            subtitle={[nominator.role === "associate" ? "Sales associate" : "Partner", nominator.defaultMarket ? marketLabel(nominator.defaultMarket) : null,
+          {nominators.nominators.map((nominator) => <CatchPersonRow key={nominator.nominatorId} name={nominator.displayName} support={[nominator.role === "associate" ? "Sales associate" : "Partner", nominator.defaultMarket ? marketLabel(nominator.defaultMarket) : null,
               nominatorSender(nominator).replace(/^the /u, "")].filter(Boolean).join(" · ")}
-            trailing={<CatchBadge tone={nominator.active ? "success" : "neutral"}
-              label={nominator.active ? "Can nominate" : "Switched off"} />} />)}
-          <CatchIndexRow title="Messages from anyone else" titleVariant="body-small" subtitle="Go to Support, not to Intake" />
+            badge={{label: nominator.active ? "Can nominate" : "Switched off", tone: nominator.active ? "success" : "neutral"}} />)}
+          <CatchFactRow label="Messages from anyone else" support="Go to Support, not to Intake" />
         </CatchSection>
         <CatchSection title="Launch cities" note={'Nominations elsewhere wait as "Outside launch cities"'} dividers="none">
           <CatchStack gap={8} direction="row">
