@@ -26,7 +26,7 @@ class EventAssistanceCheckpointRequestSheet extends ConsumerWidget {
     final owner = eventAssistanceCheckpointRequestControllerProvider(scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is CheckpointRequestForm ? state : null;
+    final form = state.form;
     void reload() {
       if (form != null) {
         controller.reload();
@@ -57,10 +57,7 @@ class EventAssistanceCheckpointRequestSheet extends ConsumerWidget {
       title: context.l10n.eventAssistanceCheckpointRequestTitle,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        CheckpointRequestUnavailable(:final error) => error,
-        CheckpointRequestIdle() || CheckpointRequestForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final l10n = context.l10n;

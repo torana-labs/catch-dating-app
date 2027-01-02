@@ -8,25 +8,16 @@ part of 'event_rehearsal_pending_help.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice help requests whose decision has no confirmed answer yet.
 
 @ProviderFor(EventRehearsalPendingHelp)
 final eventRehearsalPendingHelpProvider = EventRehearsalPendingHelpProvider._();
 
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice help requests whose decision has no confirmed answer yet.
 final class EventRehearsalPendingHelpProvider
     extends
         $NotifierProvider<EventRehearsalPendingHelp, Set<RehearsalHelpScope>> {
-  /// Discovery references only. Each case editor owns its command and retry.
-  /// A server page may omit a case whose save succeeded without confirmation.
-  /// Session lifetime: pending case discovery survives closed sheets until
-  /// confirmation, and ends with the signed-in period.
+  /// Practice help requests whose decision has no confirmed answer yet.
   EventRehearsalPendingHelpProvider._()
     : super(
         from: null,
@@ -55,12 +46,9 @@ final class EventRehearsalPendingHelpProvider
 }
 
 String _$eventRehearsalPendingHelpHash() =>
-    r'13d9e0ed52b7fd45ef4dcec22a460d000a94734d';
+    r'1b1de039f325dccbd61ceddc5698d0b541de5af7';
 
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice help requests whose decision has no confirmed answer yet.
 
 abstract class _$EventRehearsalPendingHelp
     extends $Notifier<Set<RehearsalHelpScope>> {

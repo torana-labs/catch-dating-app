@@ -1,20 +1,22 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_request_provider.g.dart';
 
-final class EventAssistanceCheckpointRequestSession {
-  EventAssistanceCheckpointRequestSession._(this.account, this.view);
-  final AuthenticatedSession account;
-  final EventAssistanceCheckpointRequestReview view;
-  bool _current = true;
-  bool get isCurrent => _current;
+final class EventAssistanceCheckpointRequestSession
+    extends LiveViewReview<EventAssistanceCheckpointRequestReview> {
+  EventAssistanceCheckpointRequestSession._(super.account, super.view);
+  @override
+  bool get canDecide => view.canAct;
 }
 
 const checkpointRequestSessionChanged = BackendOperationException(
@@ -28,80 +30,40 @@ const checkpointRequestSessionChanged = BackendOperationException(
   ),
 );
 
-void requireCheckpointRequestAccount(Ref ref, AuthenticatedSession expected) {
-  if (!ref.mounted) throw checkpointRequestSessionChanged;
-  final auth = ref.read(authenticatedSessionProvider);
-  final authState = catchAsyncStateFromAsyncValue(auth);
-  if (!authState.isSettledData || !identical(authState.value, expected)) {
-    throw checkpointRequestSessionChanged;
-  }
-}
-
 /// The route consumes this outer provider; old-account data is never rendered.
 @riverpod
 class EventAssistanceCheckpointRequest
-    extends _$EventAssistanceCheckpointRequest {
+    extends _$EventAssistanceCheckpointRequest
+    with LiveAccountRead {
   @override
   AsyncValue<EventAssistanceCheckpointRequestSession> build(
     EventAssistanceCheckpointScope scope,
-  ) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if ((authState.isLoading || authState.isRefreshing || authState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (authState.error != null) {
-      return AsyncError(authState.error!, authState.stackTrace!);
-    }
-    final page = ref.watch(
-      eventAssistanceCheckpointRequestForAccountProvider(
-        scope,
-        account: authState.value!,
-      ),
-    );
-    final pageState = catchAsyncStateFromAsyncValue(page);
-    if ((pageState.isLoading || pageState.isRefreshing || pageState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (pageState.error != null) {
-      return AsyncError(pageState.error!, pageState.stackTrace!);
-    }
-    return page;
-  }
+  ) => start();
+
+  @override
+  ProviderBase<AsyncValue<EventAssistanceCheckpointRequestSession>> readFor(
+    AuthenticatedSession account,
+  ) => eventAssistanceCheckpointRequestForAccountProvider(
+    scope,
+    account: account,
+  );
 
   /// Restarts the checkpoint and group listeners only after they ended in an
   /// error; healthy ones already deliver every change.
+  @override
   void reload() {
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if (!authState.isSettledData || authState.value == null) {
-      return;
-    }
-    final account = authState.value!;
-    if (ref
-        .read(
+    reloadAccountRead(
+      ref,
+      (account) =>
           eventAssistanceCheckpointForAccountProvider(scope, account: account),
-        )
-        .hasError) {
-      ref.invalidate(
-        eventAssistanceCheckpointForAccountProvider(scope, account: account),
-      );
-    }
-    if (ref
-        .read(
-          eventAssistanceDepartureForAccountProvider(
-            scope.group,
-            account: account,
-          ),
-        )
-        .hasError) {
-      ref.invalidate(
-        eventAssistanceDepartureForAccountProvider(
-          scope.group,
-          account: account,
-        ),
-      );
-    }
+    );
+    reloadAccountRead(
+      ref,
+      (account) => eventAssistanceDepartureForAccountProvider(
+        scope.group,
+        account: account,
+      ),
+    );
   }
 }
 
@@ -137,7 +99,7 @@ eventAssistanceCheckpointRequestForAccount(
     return const AsyncLoading();
   }
   try {
-    requireCheckpointRequestAccount(ref, account);
+    requireLiveAccount(ref, account, checkpointRequestSessionChanged);
     if (!checkpointSession.isCurrent ||
         operatorSession.view.actorUid != account.uid) {
       throw checkpointRequestSessionChanged;
@@ -149,7 +111,7 @@ eventAssistanceCheckpointRequestForAccount(
         operator: operatorSession.view,
       ),
     );
-    ref.onDispose(() => session._current = false);
+    ref.onDispose(() => session.retire());
     return AsyncData(session);
   } on Object catch (error, stackTrace) {
     return AsyncError(error, stackTrace);

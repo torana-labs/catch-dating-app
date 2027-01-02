@@ -8,29 +8,20 @@ part of 'event_rehearsal_pending_deliveries.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice messages whose handoff has no confirmed answer yet.
 
 @ProviderFor(EventRehearsalPendingDeliveries)
 final eventRehearsalPendingDeliveriesProvider =
     EventRehearsalPendingDeliveriesProvider._();
 
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice messages whose handoff has no confirmed answer yet.
 final class EventRehearsalPendingDeliveriesProvider
     extends
         $NotifierProvider<
           EventRehearsalPendingDeliveries,
           Set<RehearsalDeliveryScope>
         > {
-  /// Discovery references only. Each delivery controller owns its command and retry.
-  /// A server page may omit a message whose handoff succeeded without confirmation.
-  /// Session lifetime: pending delivery discovery survives closed sheets until
-  /// confirmation, and ends with the signed-in period.
+  /// Practice messages whose handoff has no confirmed answer yet.
   EventRehearsalPendingDeliveriesProvider._()
     : super(
         from: null,
@@ -59,12 +50,9 @@ final class EventRehearsalPendingDeliveriesProvider
 }
 
 String _$eventRehearsalPendingDeliveriesHash() =>
-    r'9560512d52e673bb79cb7babba3494ddc79ef584';
+    r'7d754d28d31b347e1190628ca9b3e119f5684b05';
 
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Practice messages whose handoff has no confirmed answer yet.
 
 abstract class _$EventRehearsalPendingDeliveries
     extends $Notifier<Set<RehearsalDeliveryScope>> {

@@ -73,7 +73,7 @@ final class EventAssistanceDepartureHistoryProvider
 }
 
 String _$eventAssistanceDepartureHistoryHash() =>
-    r'dd8d28fe1187d578d21068f2fdb9431daab0b1bd';
+    r'102270b00604a3e11b33a040b367c09c06f4a2f1';
 
 /// Account-scoped pages never render a previous sign-in's history on refresh.
 
@@ -224,7 +224,7 @@ final class EventAssistanceDepartureHistoryForAccountProvider
 }
 
 String _$eventAssistanceDepartureHistoryForAccountHash() =>
-    r'aea95d8a730ff2bc281de88faf6fe3e1ff2cf769';
+    r'25ef79ec61989d2c6df2153790f229bd16b751bb';
 
 /// One history page for one sign-in period: Firestore listeners on the
 /// group's view and the page of departure views. No cache tags or lifetime;

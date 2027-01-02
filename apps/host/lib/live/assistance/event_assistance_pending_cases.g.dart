@@ -8,29 +8,20 @@ part of 'event_assistance_pending_cases.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Help requests whose decision has no confirmed answer yet.
 
 @ProviderFor(EventAssistancePendingCases)
 final eventAssistancePendingCasesProvider =
     EventAssistancePendingCasesProvider._();
 
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Help requests whose decision has no confirmed answer yet.
 final class EventAssistancePendingCasesProvider
     extends
         $NotifierProvider<
           EventAssistancePendingCases,
           Set<EventAssistanceCaseScope>
         > {
-  /// Discovery references only. Each case editor owns its command and retry.
-  /// A server page may omit a case whose save succeeded without confirmation.
-  /// Session lifetime: pending case discovery survives closed sheets until
-  /// confirmation, and ends with the signed-in period.
+  /// Help requests whose decision has no confirmed answer yet.
   EventAssistancePendingCasesProvider._()
     : super(
         from: null,
@@ -61,12 +52,9 @@ final class EventAssistancePendingCasesProvider
 }
 
 String _$eventAssistancePendingCasesHash() =>
-    r'537b23474e4b5e0c3bb9c27e5773c777b5da90ea';
+    r'bdfe5987f37edf41b85ec43c2bed61705a29063f';
 
-/// Discovery references only. Each case editor owns its command and retry.
-/// A server page may omit a case whose save succeeded without confirmation.
-/// Session lifetime: pending case discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Help requests whose decision has no confirmed answer yet.
 
 abstract class _$EventAssistancePendingCases
     extends $Notifier<Set<EventAssistanceCaseScope>> {

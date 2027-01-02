@@ -8,20 +8,23 @@ part of 'event_assistance_runtime_editor.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One event owns one pending automation decision across page refresh and sheet closure.
+/// One event owns one pending automation decision across page refresh and sheet
+/// closure.
 
 @ProviderFor(EventAssistanceRuntimeEditor)
 final eventAssistanceRuntimeEditorProvider =
     EventAssistanceRuntimeEditorFamily._();
 
-/// One event owns one pending automation decision across page refresh and sheet closure.
+/// One event owns one pending automation decision across page refresh and sheet
+/// closure.
 final class EventAssistanceRuntimeEditorProvider
     extends
         $NotifierProvider<
           EventAssistanceRuntimeEditor,
           AssistanceRuntimeEditorState
         > {
-  /// One event owns one pending automation decision across page refresh and sheet closure.
+  /// One event owns one pending automation decision across page refresh and sheet
+  /// closure.
   EventAssistanceRuntimeEditorProvider._({
     required EventAssistanceRuntimeEditorFamily super.from,
     required EventAssistanceRuntimeScope super.argument,
@@ -68,9 +71,10 @@ final class EventAssistanceRuntimeEditorProvider
 }
 
 String _$eventAssistanceRuntimeEditorHash() =>
-    r'5ed7a7c7e343a86c00871f3fa332dedb5841c630';
+    r'361ffb6d10767f45666a763c2448d979bc1764a6';
 
-/// One event owns one pending automation decision across page refresh and sheet closure.
+/// One event owns one pending automation decision across page refresh and sheet
+/// closure.
 
 final class EventAssistanceRuntimeEditorFamily extends $Family
     with
@@ -90,7 +94,8 @@ final class EventAssistanceRuntimeEditorFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One event owns one pending automation decision across page refresh and sheet closure.
+  /// One event owns one pending automation decision across page refresh and sheet
+  /// closure.
 
   EventAssistanceRuntimeEditorProvider call(
     EventAssistanceRuntimeScope scope,
@@ -100,7 +105,8 @@ final class EventAssistanceRuntimeEditorFamily extends $Family
   String toString() => r'eventAssistanceRuntimeEditorProvider';
 }
 
-/// One event owns one pending automation decision across page refresh and sheet closure.
+/// One event owns one pending automation decision across page refresh and sheet
+/// closure.
 
 abstract class _$EventAssistanceRuntimeEditor
     extends $Notifier<AssistanceRuntimeEditorState> {

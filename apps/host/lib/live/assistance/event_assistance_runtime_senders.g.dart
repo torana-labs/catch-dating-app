@@ -67,7 +67,7 @@ final class EventAssistanceRuntimeSendersProvider
 }
 
 String _$eventAssistanceRuntimeSendersHash() =>
-    r'bb2b64b3543fc4c3d1b51f20f61a3033a295a1e0';
+    r'364d944dbf44ad9d6bce54b254615c46493a997e';
 
 final class EventAssistanceRuntimeSendersFamily extends $Family
     with

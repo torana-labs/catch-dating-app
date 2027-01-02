@@ -74,7 +74,7 @@ final class EventAssistanceCheckpointRequestProvider
 }
 
 String _$eventAssistanceCheckpointRequestHash() =>
-    r'2a46aa23305b03bb3a1e8387aeb1a278ebe6e732';
+    r'e668b4038d5b24a0547f4c3113441035c9ba9093';
 
 /// The route consumes this outer provider; old-account data is never rendered.
 
@@ -232,7 +232,7 @@ final class EventAssistanceCheckpointRequestForAccountProvider
 }
 
 String _$eventAssistanceCheckpointRequestForAccountHash() =>
-    r'a0bc8f780468c0c64c82b47bc8d1fffbea7a32dd';
+    r'fd487e1c7882e6df5628f0a9ad0235fcd52dea50';
 
 /// The checkpoint request review: the checkpoint view and the group's view
 /// (the manager's authority) composed on the phone, with no document of its

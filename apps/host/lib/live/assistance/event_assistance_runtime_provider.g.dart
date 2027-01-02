@@ -65,7 +65,7 @@ final class EventAssistanceRuntimeProvider
 }
 
 String _$eventAssistanceRuntimeHash() =>
-    r'a9ee4e2e44e36025ea4aea6ec825db48d0fad5dd';
+    r'6aa304822486c29c7e9fbf8d40fc638a3d5add24';
 
 final class EventAssistanceRuntimeFamily extends $Family
     with
@@ -152,7 +152,7 @@ final class EventAssistanceRuntimeForAccountProvider
   /// one.
   EventAssistanceRuntimeForAccountProvider._({
     required EventAssistanceRuntimeForAccountFamily super.from,
-    required (EventAssistanceRuntimeScope, {EventAssistanceAccount account})
+    required (EventAssistanceRuntimeScope, {AuthenticatedSession account})
     super.argument,
   }) : super(
          retry: noAutomaticRetry,
@@ -182,7 +182,7 @@ final class EventAssistanceRuntimeForAccountProvider
   Stream<AssistanceRuntimeSession> create(Ref ref) {
     final argument =
         this.argument
-            as (EventAssistanceRuntimeScope, {EventAssistanceAccount account});
+            as (EventAssistanceRuntimeScope, {AuthenticatedSession account});
     return eventAssistanceRuntimeForAccount(
       ref,
       argument.$1,
@@ -203,7 +203,7 @@ final class EventAssistanceRuntimeForAccountProvider
 }
 
 String _$eventAssistanceRuntimeForAccountHash() =>
-    r'fc895987a4283c740c7ee05e2710cd7e4013d558';
+    r'afdd232868583b99a1355344ad94c677e02d226b';
 
 /// The event's automation for one sign-in period, without sender choices.
 /// It is a Firestore listener: no cache tags or lifetime, and writes never
@@ -214,7 +214,7 @@ final class EventAssistanceRuntimeForAccountFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<AssistanceRuntimeSession>,
-          (EventAssistanceRuntimeScope, {EventAssistanceAccount account})
+          (EventAssistanceRuntimeScope, {AuthenticatedSession account})
         > {
   EventAssistanceRuntimeForAccountFamily._()
     : super(
@@ -232,7 +232,7 @@ final class EventAssistanceRuntimeForAccountFamily extends $Family
 
   EventAssistanceRuntimeForAccountProvider call(
     EventAssistanceRuntimeScope query, {
-    required EventAssistanceAccount account,
+    required AuthenticatedSession account,
   }) => EventAssistanceRuntimeForAccountProvider._(
     argument: (query, account: account),
     from: this,

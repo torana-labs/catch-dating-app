@@ -67,7 +67,7 @@ final class EventAssistanceLateJoinSettingProvider
 }
 
 String _$eventAssistanceLateJoinSettingHash() =>
-    r'd0e9254ad89bfbdd2647ae2ac2591c84b6c2b7da';
+    r'770c2b2941d38dc37ed07c7e677b76a8314643ec';
 
 final class EventAssistanceLateJoinSettingFamily extends $Family
     with
@@ -152,7 +152,7 @@ final class EventAssistanceLateJoinSettingForAccountProvider
   /// delivery is a new session and retires the previous one.
   EventAssistanceLateJoinSettingForAccountProvider._({
     required EventAssistanceLateJoinSettingForAccountFamily super.from,
-    required (EventAssistanceGroupScope, {EventAssistanceAccount account})
+    required (EventAssistanceGroupScope, {AuthenticatedSession account})
     super.argument,
   }) : super(
          retry: noAutomaticRetry,
@@ -183,7 +183,7 @@ final class EventAssistanceLateJoinSettingForAccountProvider
   Stream<LateJoinSettingSession> create(Ref ref) {
     final argument =
         this.argument
-            as (EventAssistanceGroupScope, {EventAssistanceAccount account});
+            as (EventAssistanceGroupScope, {AuthenticatedSession account});
     return eventAssistanceLateJoinSettingForAccount(
       ref,
       argument.$1,
@@ -204,7 +204,7 @@ final class EventAssistanceLateJoinSettingForAccountProvider
 }
 
 String _$eventAssistanceLateJoinSettingForAccountHash() =>
-    r'ddd8eec99b02112eac72cf620007e078dc2f2f00';
+    r'aa8cd6131e41bdce88cbcbd9ddc02a12b1bb60fa';
 
 /// The group's late-join setting for one sign-in period. It is a Firestore
 /// listener: no cache tags or lifetime, and writes never invalidate it. Each
@@ -214,7 +214,7 @@ final class EventAssistanceLateJoinSettingForAccountFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<LateJoinSettingSession>,
-          (EventAssistanceGroupScope, {EventAssistanceAccount account})
+          (EventAssistanceGroupScope, {AuthenticatedSession account})
         > {
   EventAssistanceLateJoinSettingForAccountFamily._()
     : super(
@@ -231,7 +231,7 @@ final class EventAssistanceLateJoinSettingForAccountFamily extends $Family
 
   EventAssistanceLateJoinSettingForAccountProvider call(
     EventAssistanceGroupScope query, {
-    required EventAssistanceAccount account,
+    required AuthenticatedSession account,
   }) => EventAssistanceLateJoinSettingForAccountProvider._(
     argument: (query, account: account),
     from: this,

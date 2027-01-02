@@ -8,20 +8,23 @@ part of 'event_assistance_checkpoint_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+/// One recorded departure owns one pending checkpoint report across review
+/// refresh and sheet closure.
 
 @ProviderFor(EventAssistanceCheckpointController)
 final eventAssistanceCheckpointControllerProvider =
     EventAssistanceCheckpointControllerFamily._();
 
-/// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+/// One recorded departure owns one pending checkpoint report across review
+/// refresh and sheet closure.
 final class EventAssistanceCheckpointControllerProvider
     extends
         $NotifierProvider<
           EventAssistanceCheckpointController,
           CheckpointEditorState
         > {
-  /// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+  /// One recorded departure owns one pending checkpoint report across review
+  /// refresh and sheet closure.
   EventAssistanceCheckpointControllerProvider._({
     required EventAssistanceCheckpointControllerFamily super.from,
     required EventAssistanceCheckpointScope super.argument,
@@ -70,9 +73,10 @@ final class EventAssistanceCheckpointControllerProvider
 }
 
 String _$eventAssistanceCheckpointControllerHash() =>
-    r'5772a014d698c179009deacb0196ea0b6394cd03';
+    r'9ccdbe31afd5e297770afcb67090fbc12ff0d780';
 
-/// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+/// One recorded departure owns one pending checkpoint report across review
+/// refresh and sheet closure.
 
 final class EventAssistanceCheckpointControllerFamily extends $Family
     with
@@ -92,7 +96,8 @@ final class EventAssistanceCheckpointControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+  /// One recorded departure owns one pending checkpoint report across review
+  /// refresh and sheet closure.
 
   EventAssistanceCheckpointControllerProvider call(
     EventAssistanceCheckpointScope scope,
@@ -105,7 +110,8 @@ final class EventAssistanceCheckpointControllerFamily extends $Family
   String toString() => r'eventAssistanceCheckpointControllerProvider';
 }
 
-/// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+/// One recorded departure owns one pending checkpoint report across review
+/// refresh and sheet closure.
 
 abstract class _$EventAssistanceCheckpointController
     extends $Notifier<CheckpointEditorState> {

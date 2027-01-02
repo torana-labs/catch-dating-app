@@ -64,7 +64,7 @@ final class EventAssistanceCasesProvider
 }
 
 String _$eventAssistanceCasesHash() =>
-    r'ccc24999e198cd330f8398092454931175993680';
+    r'2dde50805391770b5fa0afaae4e1b81d1b082c4f';
 
 final class EventAssistanceCasesFamily extends $Family
     with
@@ -148,7 +148,7 @@ final class EventAssistanceCasesForAccountProvider
   /// triggers deliver their result.
   EventAssistanceCasesForAccountProvider._({
     required EventAssistanceCasesForAccountFamily super.from,
-    required (EventAssistanceCaseQuery, {EventAssistanceAccount account})
+    required (EventAssistanceCaseQuery, {AuthenticatedSession account})
     super.argument,
   }) : super(
          retry: noAutomaticRetry,
@@ -178,7 +178,7 @@ final class EventAssistanceCasesForAccountProvider
   Stream<EventAssistanceCasesSession> create(Ref ref) {
     final argument =
         this.argument
-            as (EventAssistanceCaseQuery, {EventAssistanceAccount account});
+            as (EventAssistanceCaseQuery, {AuthenticatedSession account});
     return eventAssistanceCasesForAccount(
       ref,
       argument.$1,
@@ -199,7 +199,7 @@ final class EventAssistanceCasesForAccountProvider
 }
 
 String _$eventAssistanceCasesForAccountHash() =>
-    r'ba65437331005cfd6ac964a1149564c43fd0fbe0';
+    r'25488d9d4f20491d5e326ffa0242d09e4ded99c7';
 
 /// The help-request page read owner. It is a Firestore listener: it declares
 /// no cache tags or lifetime, and commands never invalidate it; the case view
@@ -209,7 +209,7 @@ final class EventAssistanceCasesForAccountFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<EventAssistanceCasesSession>,
-          (EventAssistanceCaseQuery, {EventAssistanceAccount account})
+          (EventAssistanceCaseQuery, {AuthenticatedSession account})
         > {
   EventAssistanceCasesForAccountFamily._()
     : super(
@@ -226,7 +226,7 @@ final class EventAssistanceCasesForAccountFamily extends $Family
 
   EventAssistanceCasesForAccountProvider call(
     EventAssistanceCaseQuery query, {
-    required EventAssistanceAccount account,
+    required AuthenticatedSession account,
   }) => EventAssistanceCasesForAccountProvider._(
     argument: (query, account: account),
     from: this,

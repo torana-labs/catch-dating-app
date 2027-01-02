@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provi
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_deliveries.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_assistance_delivery_change.dart';
@@ -75,7 +76,7 @@ void main() {
   test(
     'only a current page can open a review, and opening never submits',
     () async {
-      expect(state(), isA<AssistanceDeliveryIdle>());
+      expect(state(), isA<LiveDecisionIdle>());
       await expectLater(
         controller().takeOver(),
         throwsA(isA<BackendOperationException>()),
@@ -286,9 +287,9 @@ void main() {
     () async {
       controller().open(review);
       await signIn(null);
-      expect(state(), isA<AssistanceDeliveryUnavailable>());
+      expect(state(), isA<LiveDecisionUnavailable>());
       await signIn('host-1');
-      expect(state(), isA<AssistanceDeliveryIdle>());
+      expect(state(), isA<LiveDecisionIdle>());
       expect(
         () => controller().open(review),
         throwsA(isA<BackendOperationException>()),
@@ -341,9 +342,9 @@ void main() {
       auth.addError(StateError('Auth unavailable'));
       await container.pump();
       subscription = container.listen(provider, (_, _) {});
-      expect(state(), isA<AssistanceDeliveryUnavailable>());
+      expect(state(), isA<LiveDecisionUnavailable>());
       await signIn('host-1');
-      expect(state(), isA<AssistanceDeliveryIdle>());
+      expect(state(), isA<LiveDecisionIdle>());
       expect(
         () => controller().open(review),
         throwsA(isA<BackendOperationException>()),

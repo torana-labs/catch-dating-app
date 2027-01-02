@@ -68,7 +68,7 @@ final class EventAssistanceDepartureEditorProvider
 }
 
 String _$eventAssistanceDepartureEditorHash() =>
-    r'ff6bd64f3a4a6343d90ceb8c4ac5ae3068c238c3';
+    r'58aaa6bc6e799c2d67208cc7bbf277198185deb6';
 
 /// One group owns its unresolved departure across review refresh and closure.
 

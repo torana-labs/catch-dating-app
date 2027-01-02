@@ -1,7 +1,8 @@
-import 'dart:math';
-
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_departure.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
@@ -27,18 +28,18 @@ class EventAssistanceDepartureController
   @override
   void build() {
     // Retain the account provider while a standalone mutation owns this controller.
-    ref.listen(eventAssistanceDepartureAccountProvider, (_, _) {});
+    ref.listen(authenticatedSessionProvider, (_, _) {});
   }
 
   Future<EventAssistanceDepartureRosterReview> reviewRoster(
     EventDepartureSession session,
     EventAssistanceDepartureRosterSelection selection,
   ) async {
-    requireDepartureAccount(ref, session.account);
+    requireLiveAccount(ref, session.account, departureSessionChanged);
     final result = await ref
         .read(eventAssistanceDepartureRepositoryProvider)
         .reviewRoster(session.view, selection);
-    requireDepartureAccount(ref, session.account);
+    requireLiveAccount(ref, session.account, departureSessionChanged);
     if (!identical(result.snapshot, session.view)) {
       throw const FormatException(
         'Departure roster review belongs to another snapshot.',
@@ -53,12 +54,12 @@ class EventAssistanceDepartureController
     EventAssistanceDepartureRosterReview? roster,
     AssistanceDepartureCheckpointRequest? checkpoint,
   }) {
-    requireDepartureAccount(ref, session.account);
+    requireLiveAccount(ref, session.account, departureSessionChanged);
     return EventDeparturePendingAction._(
       session,
       EventAssistanceDepartureChange.prepare(
         snapshot: session.view,
-        operationId: 'departure:${_randomId()}',
+        operationId: newLiveWriteId('departure:'),
         destination: destination,
         roster: roster,
         checkpoint: checkpoint,
@@ -69,11 +70,11 @@ class EventAssistanceDepartureController
   Future<EventAssistanceGroupProgressResult> confirm(
     EventDeparturePendingAction action,
   ) async {
-    requireDepartureAccount(ref, action.session.account);
+    requireLiveAccount(ref, action.session.account, departureSessionChanged);
     final result = await ref
         .read(eventAssistanceDepartureRepositoryProvider)
         .confirm(action.change);
-    requireDepartureAccount(ref, action.session.account);
+    requireLiveAccount(ref, action.session.account, departureSessionChanged);
     action.change.requireResult(result);
     refreshGroupDuty(ref, action.session.view.scope);
     // The group's view is a listener; the trigger delivers this departure.
@@ -85,8 +86,8 @@ class EventAssistanceDepartureController
     required EventDepartureSession session,
     required String alternativeId,
   }) {
-    requireDepartureAccount(ref, session.account);
-    final id = _randomId();
+    requireLiveAccount(ref, session.account, departureSessionChanged);
+    final id = newLiveWriteId('');
     return EventAssistanceRouteChange.prepare(
       snapshot: session.view,
       operationId: 'route:$id',
@@ -99,23 +100,15 @@ class EventAssistanceDepartureController
     EventDepartureSession session,
     EventAssistanceRouteChange change,
   ) async {
-    requireDepartureAccount(ref, session.account);
+    requireLiveAccount(ref, session.account, departureSessionChanged);
     if (!identical(change.snapshot, session.view)) {
       throw const FormatException('Route change belongs to another review.');
     }
     final result = await ref
         .read(eventAssistanceDepartureRepositoryProvider)
         .changeRoute(change);
-    requireDepartureAccount(ref, session.account);
+    requireLiveAccount(ref, session.account, departureSessionChanged);
     // The group's view is a listener; the trigger delivers the new route.
     return result;
   }
-}
-
-String _randomId() {
-  final random = Random.secure();
-  return List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ).join();
 }

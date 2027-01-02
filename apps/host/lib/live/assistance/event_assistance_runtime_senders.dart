@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -84,12 +85,12 @@ class EventAssistanceRuntimeSenders extends _$EventAssistanceRuntimeSenders {
   Future<void> _load(int epoch) async {
     if (!ref.mounted || epoch != _epoch) return;
     try {
-      requireRuntimeReviewAccount(ref, review.account);
+      requireLiveAccount(ref, review.account, runtimeReviewSessionChanged);
       final page = await ref
           .read(eventAssistanceRuntimeCommandsProvider)
           .fetchSenderPage(review.view.scope, cursors: const {});
       if (!ref.mounted || epoch != _epoch) return;
-      requireRuntimeReviewAccount(ref, review.account);
+      requireLiveAccount(ref, review.account, runtimeReviewSessionChanged);
       final base = review.view;
       // Status and the configure window are evaluated by different clocks
       // in the listened view and the callable; the reviewed automation is

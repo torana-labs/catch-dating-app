@@ -8,29 +8,20 @@ part of 'event_assistance_pending_deliveries.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Messages whose handoff has no confirmed answer yet.
 
 @ProviderFor(EventAssistancePendingDeliveries)
 final eventAssistancePendingDeliveriesProvider =
     EventAssistancePendingDeliveriesProvider._();
 
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Messages whose handoff has no confirmed answer yet.
 final class EventAssistancePendingDeliveriesProvider
     extends
         $NotifierProvider<
           EventAssistancePendingDeliveries,
           Set<EventAssistanceDeliveryScope>
         > {
-  /// Discovery references only. Each delivery controller owns its command and retry.
-  /// A server page may omit a message whose handoff succeeded without confirmation.
-  /// Session lifetime: pending delivery discovery survives closed sheets until
-  /// confirmation, and ends with the signed-in period.
+  /// Messages whose handoff has no confirmed answer yet.
   EventAssistancePendingDeliveriesProvider._()
     : super(
         from: null,
@@ -62,12 +53,9 @@ final class EventAssistancePendingDeliveriesProvider
 }
 
 String _$eventAssistancePendingDeliveriesHash() =>
-    r'973da8d122e5321a15c0229e2beda113d77c9820';
+    r'43989324697e002fcaa3c4ba54eb5870f56b143a';
 
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Messages whose handoff has no confirmed answer yet.
 
 abstract class _$EventAssistancePendingDeliveries
     extends $Notifier<Set<EventAssistanceDeliveryScope>> {

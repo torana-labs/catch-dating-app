@@ -26,10 +26,7 @@ class EventAssistanceVisitSheet extends ConsumerWidget {
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
 
-    final form = switch (state) {
-      final AccountabilityForm form => form,
-      AccountabilityIdle() || AccountabilityUnavailable() => null,
-    };
+    final form = state.form;
     void reload() {
       if (form != null) {
         controller.reload();
@@ -43,10 +40,7 @@ class EventAssistanceVisitSheet extends ConsumerWidget {
       unavailableTitle: context.l10n.eventAssistanceVisitReview,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        AccountabilityUnavailable(:final error) => error,
-        AccountabilityIdle() || AccountabilityForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final view = form?.result?.view ?? review.view;

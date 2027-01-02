@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_live/domain/event_assistance_runtime_result.dart';
 import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
@@ -258,11 +259,11 @@ void main() {
       );
       await signIn(null);
       await signIn('host-1');
-      expect(container.read(editor), isA<AssistanceRuntimeIdle>());
+      expect(container.read(editor), isA<LiveDecisionIdle>());
       repository.writes.single.result.complete(confirmation(0));
       await failed;
       await complete(1);
-      expect(container.read(editor), isA<AssistanceRuntimeIdle>());
+      expect(container.read(editor), isA<LiveDecisionIdle>());
       await expectLater(
         notifier.submit(),
         throwsA(isA<BackendOperationException>()),

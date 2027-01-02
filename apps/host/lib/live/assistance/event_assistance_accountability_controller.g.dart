@@ -8,20 +8,23 @@ part of 'event_assistance_accountability_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+/// One guest owns one pending visit result across groups, checkpoints and sheet
+/// closure: a review of another group or checkpoint cannot replace it.
 
 @ProviderFor(EventAssistanceAccountabilityController)
 final eventAssistanceAccountabilityControllerProvider =
     EventAssistanceAccountabilityControllerFamily._();
 
-/// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+/// One guest owns one pending visit result across groups, checkpoints and sheet
+/// closure: a review of another group or checkpoint cannot replace it.
 final class EventAssistanceAccountabilityControllerProvider
     extends
         $NotifierProvider<
           EventAssistanceAccountabilityController,
           AccountabilityEditorState
         > {
-  /// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+  /// One guest owns one pending visit result across groups, checkpoints and sheet
+  /// closure: a review of another group or checkpoint cannot replace it.
   EventAssistanceAccountabilityControllerProvider._({
     required EventAssistanceAccountabilityControllerFamily super.from,
     required EventAssistanceGuestScope super.argument,
@@ -70,9 +73,10 @@ final class EventAssistanceAccountabilityControllerProvider
 }
 
 String _$eventAssistanceAccountabilityControllerHash() =>
-    r'f94023da65ef2c73c7f5d92f0b17632a8832b0b2';
+    r'bae06ad57682418575689248a47fe05069c91c7e';
 
-/// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+/// One guest owns one pending visit result across groups, checkpoints and sheet
+/// closure: a review of another group or checkpoint cannot replace it.
 
 final class EventAssistanceAccountabilityControllerFamily extends $Family
     with
@@ -92,7 +96,8 @@ final class EventAssistanceAccountabilityControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+  /// One guest owns one pending visit result across groups, checkpoints and sheet
+  /// closure: a review of another group or checkpoint cannot replace it.
 
   EventAssistanceAccountabilityControllerProvider call(
     EventAssistanceGuestScope guest,
@@ -105,7 +110,8 @@ final class EventAssistanceAccountabilityControllerFamily extends $Family
   String toString() => r'eventAssistanceAccountabilityControllerProvider';
 }
 
-/// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+/// One guest owns one pending visit result across groups, checkpoints and sheet
+/// closure: a review of another group or checkpoint cannot replace it.
 
 abstract class _$EventAssistanceAccountabilityController
     extends $Notifier<AccountabilityEditorState> {

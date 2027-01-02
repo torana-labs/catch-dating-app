@@ -8,20 +8,23 @@ part of 'event_assistance_participation_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One guest owns one pending participation decision across review refresh and closure.
+/// One guest owns one pending participation decision across review refresh and
+/// closure.
 
 @ProviderFor(EventAssistanceParticipationEditor)
 final eventAssistanceParticipationEditorProvider =
     EventAssistanceParticipationEditorFamily._();
 
-/// One guest owns one pending participation decision across review refresh and closure.
+/// One guest owns one pending participation decision across review refresh and
+/// closure.
 final class EventAssistanceParticipationEditorProvider
     extends
         $NotifierProvider<
           EventAssistanceParticipationEditor,
           EventParticipationEditorState
         > {
-  /// One guest owns one pending participation decision across review refresh and closure.
+  /// One guest owns one pending participation decision across review refresh and
+  /// closure.
   EventAssistanceParticipationEditorProvider._({
     required EventAssistanceParticipationEditorFamily super.from,
     required EventAssistanceGuestScope super.argument,
@@ -72,9 +75,10 @@ final class EventAssistanceParticipationEditorProvider
 }
 
 String _$eventAssistanceParticipationEditorHash() =>
-    r'729ba870fc45c3fa6ca1ba19c7cf3980c4a52a5b';
+    r'213ff3e4e1069663860ba3d29a1f1383e14e3550';
 
-/// One guest owns one pending participation decision across review refresh and closure.
+/// One guest owns one pending participation decision across review refresh and
+/// closure.
 
 final class EventAssistanceParticipationEditorFamily extends $Family
     with
@@ -94,7 +98,8 @@ final class EventAssistanceParticipationEditorFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One guest owns one pending participation decision across review refresh and closure.
+  /// One guest owns one pending participation decision across review refresh and
+  /// closure.
 
   EventAssistanceParticipationEditorProvider call(
     EventAssistanceGuestScope scope,
@@ -105,7 +110,8 @@ final class EventAssistanceParticipationEditorFamily extends $Family
   String toString() => r'eventAssistanceParticipationEditorProvider';
 }
 
-/// One guest owns one pending participation decision across review refresh and closure.
+/// One guest owns one pending participation decision across review refresh and
+/// closure.
 
 abstract class _$EventAssistanceParticipationEditor
     extends $Notifier<EventParticipationEditorState> {

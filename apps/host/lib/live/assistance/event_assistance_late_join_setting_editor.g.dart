@@ -8,20 +8,23 @@ part of 'event_assistance_late_join_setting_editor.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+/// One event or group owns one pending late arrival preference across page
+/// refresh and sheet closure.
 
 @ProviderFor(EventAssistanceLateJoinSettingEditor)
 final eventAssistanceLateJoinSettingEditorProvider =
     EventAssistanceLateJoinSettingEditorFamily._();
 
-/// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+/// One event or group owns one pending late arrival preference across page
+/// refresh and sheet closure.
 final class EventAssistanceLateJoinSettingEditorProvider
     extends
         $NotifierProvider<
           EventAssistanceLateJoinSettingEditor,
           LateJoinSettingEditorState
         > {
-  /// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+  /// One event or group owns one pending late arrival preference across page
+  /// refresh and sheet closure.
   EventAssistanceLateJoinSettingEditorProvider._({
     required EventAssistanceLateJoinSettingEditorFamily super.from,
     required EventAssistanceGroupScope super.argument,
@@ -70,9 +73,10 @@ final class EventAssistanceLateJoinSettingEditorProvider
 }
 
 String _$eventAssistanceLateJoinSettingEditorHash() =>
-    r'6837e9e29dbceb422678f529156518d0060acf5e';
+    r'8b69d04974d0657847812a3bc5d629a1e17706e3';
 
-/// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+/// One event or group owns one pending late arrival preference across page
+/// refresh and sheet closure.
 
 final class EventAssistanceLateJoinSettingEditorFamily extends $Family
     with
@@ -92,7 +96,8 @@ final class EventAssistanceLateJoinSettingEditorFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+  /// One event or group owns one pending late arrival preference across page
+  /// refresh and sheet closure.
 
   EventAssistanceLateJoinSettingEditorProvider call(
     EventAssistanceGroupScope scope,
@@ -105,7 +110,8 @@ final class EventAssistanceLateJoinSettingEditorFamily extends $Family
   String toString() => r'eventAssistanceLateJoinSettingEditorProvider';
 }
 
-/// One event or group owns one pending late arrival preference across page refresh and sheet closure.
+/// One event or group owns one pending late arrival preference across page
+/// refresh and sheet closure.
 
 abstract class _$EventAssistanceLateJoinSettingEditor
     extends $Notifier<LateJoinSettingEditorState> {

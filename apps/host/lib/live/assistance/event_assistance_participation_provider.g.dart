@@ -71,7 +71,7 @@ final class EventAssistanceParticipationReviewProvider
 }
 
 String _$eventAssistanceParticipationReviewHash() =>
-    r'1fe84022986fb52f8a72eb50d3ec25af8548789d';
+    r'f0d3eddf8df013537e2ec05bc3ed1e8d3e1a1caa';
 
 /// The route consumes this outer provider; old-account data is never rendered.
 
@@ -204,7 +204,7 @@ final class EventAssistanceParticipationForAccountProvider
 }
 
 String _$eventAssistanceParticipationForAccountHash() =>
-    r'9ca3b33ab6ae24a429a5b28310ad15931253b276';
+    r'1f4c018edec3e08d83cd93cde1ec15b85b1e7d67';
 
 final class EventAssistanceParticipationForAccountFamily extends $Family
     with

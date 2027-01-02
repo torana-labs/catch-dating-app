@@ -1,331 +1,84 @@
-import 'dart:async';
-import 'dart:math';
-
-import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_assistance_accountability_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_accountability_controller.g.dart';
 
-sealed class AccountabilityEditorState {
-  const AccountabilityEditorState();
-  bool get canDismiss => switch (this) {
-    AccountabilityForm(:final phase) =>
-      phase != EventAssistancePhase.submitting,
-    AccountabilityIdle() || AccountabilityUnavailable() => true,
-  };
-}
+typedef AccountabilityEditorState =
+    LiveDecisionState<
+      EventAssistanceAccountabilitySession,
+      EventAssistanceAccountabilityChange,
+      EventAssistanceAccountabilityResult
+    >;
+typedef AccountabilityForm =
+    LiveDecisionForm<
+      EventAssistanceAccountabilitySession,
+      EventAssistanceAccountabilityChange,
+      EventAssistanceAccountabilityResult
+    >;
 
-final class AccountabilityIdle extends AccountabilityEditorState {
-  const AccountabilityIdle();
-}
-
-final class AccountabilityUnavailable extends AccountabilityEditorState {
-  const AccountabilityUnavailable(this.error);
-  final Object error;
-}
-
-final class AccountabilityForm extends AccountabilityEditorState {
-  const AccountabilityForm._(
-    this._review, {
-    this.phase = EventAssistancePhase.ready,
-    this.change,
-    this.result,
-    this.error,
-  });
-  final EventAssistanceAccountabilitySession _review;
-  EventAssistanceAccountabilitySession get review => _review;
-  final EventAssistancePhase phase;
-  final EventAssistanceAccountabilityChange? change;
-  final EventAssistanceAccountabilityResult? result;
-  final Object? error;
-  bool get canSelect =>
-      phase == EventAssistancePhase.ready && review.view.canResolve;
-  bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == EventAssistancePhase.retryRequired;
-  bool get canReload =>
-      phase == EventAssistancePhase.ready ||
-      phase == EventAssistancePhase.refreshRequired;
-  AccountabilityForm _after(
-    EventAssistancePhase phase, {
-    required EventAssistanceAccountabilityChange change,
-    EventAssistanceAccountabilityResult? result,
-    Object? error,
-  }) => AccountabilityForm._(
-    _review,
-    phase: phase,
-    change: change,
-    result: result,
-    error: error,
-  );
-}
-
-/// One guest owns one pending visit result across groups, checkpoints and sheet closure.
+/// One guest owns one pending visit result across groups, checkpoints and sheet
+/// closure: a review of another group or checkpoint cannot replace it.
 @riverpod
 class EventAssistanceAccountabilityController
-    extends _$EventAssistanceAccountabilityController {
-  int _epoch = 0;
-  AuthenticatedSession? _account;
-  Future<EventAssistanceAccountabilityResult>? _inFlight;
-  EventAssistanceAccountabilityChange? _pending;
-  void Function()? _releasePending;
+    extends _$EventAssistanceAccountabilityController
+    with LiveDecisions {
+  @override
+  AccountabilityEditorState build(EventAssistanceGuestScope guest) => start();
 
   @override
-  AccountabilityEditorState build(EventAssistanceGuestScope guest) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    _epoch++;
-    _account = null;
-    _clearPending();
-    _inFlight = null;
-    ref.onDispose(() {
-      _epoch++;
-      _clearPending();
-    });
-    if (!authState.isSettledData || authState.value == null) {
-      return AccountabilityUnavailable(
-        authState.error ?? accountabilitySessionChanged,
-      );
-    }
-    _account = switch (auth) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => throw error,
-      AsyncLoading() => throw AssertionError(),
-    };
-    return const AccountabilityIdle();
-  }
+  LiveDecisionWords get words => const LiveDecisionWords(
+    sessionChanged: accountabilitySessionChanged,
+    other: 'Choose the reviewed guest.',
+    stale: 'Reload the current visit accountability.',
+    nothingChosen: 'Review a visit result before continuing.',
+    nothingToRetry: 'There is no visit result to retry.',
+  );
 
-  bool _current(AuthenticatedSession account, int epoch) {
-    if (!ref.mounted || epoch != _epoch || !identical(_account, account)) {
-      return false;
-    }
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    return authState.isSettledData && identical(authState.value, account);
-  }
+  @override
+  bool belongs(EventAssistanceAccountabilitySession review) =>
+      review.view.scope.guest == guest;
 
-  void _requireReview(EventAssistanceAccountabilitySession review) {
-    if (!_current(review.account, _epoch)) throw accountabilitySessionChanged;
-    final page = ref.read(
-      eventAssistanceAccountabilityProvider(review.view.scope),
-    );
-    if (review.view.scope.guest != guest ||
-        page.isLoading ||
-        page.hasError ||
-        !review.isCurrent ||
-        !identical(page.asData?.value, review)) {
-      throw const ValidationException(
-        'Reload the current visit accountability.',
-      );
-    }
-  }
+  @override
+  AsyncValue<Object?> readOf(EventAssistanceAccountabilitySession review) =>
+      ref.read(eventAssistanceAccountabilityProvider(review.view.scope));
 
-  /// Another group or checkpoint review cannot replace this guest’s unresolved decision.
-  void open(EventAssistanceAccountabilitySession review) {
-    if (!_current(review.account, _epoch)) throw accountabilitySessionChanged;
-    if (review.view.scope.guest != guest) {
-      throw const ValidationException('Choose the reviewed guest.');
-    }
-    if (_pending != null || _inFlight != null) return;
-    _requireReview(review);
-    state = AccountabilityForm._(review);
-  }
-
-  /// A new review is allowed only when no earlier decision is unresolved.
-  void reload() {
-    final form = state;
-    if (form is! AccountabilityForm ||
-        !form.canReload ||
-        _pending != null ||
-        _inFlight != null) {
-      return;
-    }
-    ref
-        .read(
-          eventAssistanceAccountabilityProvider(
-            form.review.view.scope,
-          ).notifier,
-        )
-        .reload();
-    state = const AccountabilityIdle();
-  }
-
-  void select(AssistanceVisitDisposition? disposition) {
-    final form = state;
-    if (form is! AccountabilityForm || !form.canSelect || _pending != null) {
-      return;
-    }
-    try {
-      _requireReview(form.review);
-      final random = Random.secure();
-      final id = List.generate(
-        16,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
-      final change = disposition == null
-          ? null
-          : EventAssistanceAccountabilityChange(
-              snapshot: form.review.view,
-              disposition: disposition,
-              operationId: 'accountability:$id',
-            );
-      state = AccountabilityForm._(form.review, change: change);
-    } catch (error) {
-      state = AccountabilityForm._(form.review, error: error);
-    }
-  }
-
-  Future<EventAssistanceAccountabilityResult> submit() {
-    final form = state;
-    if (form is! AccountabilityForm || !_current(form.review.account, _epoch)) {
-      return Future.error(accountabilitySessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (form.result case final result?) return Future.value(result);
-    if (!form.canSubmit || _pending != null) {
-      return Future.error(
-        const ValidationException('Review a visit result before continuing.'),
-      );
-    }
-    try {
-      _requireReview(form.review);
-      return _submit(form, form.change!);
-    } catch (error, stackTrace) {
-      return Future.error(error, stackTrace);
-    }
-  }
-
-  Future<EventAssistanceAccountabilityResult> retry() {
-    final form = state;
-    if (form is! AccountabilityForm || !_current(form.review.account, _epoch)) {
-      return Future.error(accountabilitySessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (!form.canRetry || _pending == null) {
-      return Future.error(
-        const ValidationException('There is no visit result to retry.'),
-      );
-    }
-    return _submit(form, _pending!);
-  }
-
-  Future<EventAssistanceAccountabilityResult> _submit(
-    AccountabilityForm form,
+  @override
+  Future<EventAssistanceAccountabilityResult> send(
     EventAssistanceAccountabilityChange change,
-  ) {
-    final epoch = _epoch;
-    final completion = Completer<EventAssistanceAccountabilityResult>();
-    final tracked = completion.future;
-    _inFlight = tracked;
-    _pending = change;
-    _retainPending(form.review.account);
-    state = form._after(EventAssistancePhase.submitting, change: change);
-    unawaited(
-      _apply(form, change, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stackTrace) {
-              completion.completeError(error, stackTrace);
-            },
-          )
-          .whenComplete(() {
-            if (identical(_inFlight, tracked)) _inFlight = null;
-          }),
-    );
-    return tracked;
-  }
+  ) => ref.read(eventAssistanceAccountabilityRepositoryProvider).apply(change);
 
-  void _retainPending(AuthenticatedSession account) {
-    if (_releasePending != null) return;
-    final lease = ref.keepAlive();
-    // A kept-alive sheet can have paused provider dependencies. This temporary
-    // strong subscription detects unseen sign-out/account changes while pending.
-    final auth = ref.container.listen(authenticatedSessionProvider, (_, next) {
-      if (next.isLoading ||
-          next.hasError ||
-          !identical(next.asData?.value, account)) {
-        _epoch++;
-        _account = null;
-        _inFlight = null;
-        _clearPending();
-        if (ref.mounted) ref.invalidateSelf();
-      }
-    });
-    _releasePending = () {
-      auth.close();
-      lease.close();
-    };
-  }
-
-  void _clearPending() {
-    _pending = null;
-    final release = _releasePending;
-    _releasePending = null;
-    release?.call();
-  }
-
-  void _publish(AccountabilityForm form) {
-    // Error/ready callbacks can act before the previous async stack unwinds.
-    _inFlight = null;
-    state = form;
-  }
-
-  Future<EventAssistanceAccountabilityResult> _apply(
-    AccountabilityForm form,
+  @override
+  void checkResult(
+    EventAssistanceAccountabilitySession review,
     EventAssistanceAccountabilityChange change,
-    int epoch,
-  ) async {
-    try {
-      final result = await ref
-          .read(eventAssistanceAccountabilityRepositoryProvider)
-          .apply(change);
-      if (!_current(form.review.account, epoch)) {
-        throw accountabilitySessionChanged;
-      }
-      change.requireResult(result);
-      refreshGroupDuty(ref, change.snapshot.scope.group);
-      _clearPending();
-      _publish(
-        form._after(EventAssistancePhase.saved, change: change, result: result),
-      );
-      return result;
-    } catch (error) {
-      if (_current(form.review.account, epoch)) {
-        final definitive =
-            error is AppException &&
-            {
-              'aborted',
-              'permission-denied',
-              'unauthenticated',
-              'sign-in-required',
-              'session-changed',
-              'failed-precondition',
-              'not-found',
-              'invalid-argument',
-              'callable-unavailable',
-            }.contains(error.code);
-        if (definitive) {
-          _clearPending();
-        }
-        _publish(
-          form._after(
-            definitive
-                ? EventAssistancePhase.refreshRequired
-                : EventAssistancePhase.retryRequired,
-            change: change,
-            error: error,
+    EventAssistanceAccountabilityResult result,
+  ) => change.requireResult(result);
+
+  @override
+  void readAgain(EventAssistanceAccountabilitySession review) => ref
+      .read(eventAssistanceAccountabilityProvider(review.view.scope).notifier)
+      .reload();
+
+  @override
+  void afterSave(
+    EventAssistanceAccountabilitySession review,
+    EventAssistanceAccountabilityChange change,
+  ) => refreshGroupDuty(ref, change.snapshot.scope.group);
+
+  void select(AssistanceVisitDisposition? disposition) => stage(
+    (review) => disposition == null
+        ? null
+        : EventAssistanceAccountabilityChange(
+            snapshot: review.view,
+            disposition: disposition,
+            operationId: newLiveWriteId('accountability:'),
           ),
-        );
-      }
-      rethrow;
-    }
-  }
+  );
 }

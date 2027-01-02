@@ -69,7 +69,7 @@ final class EventAssistanceDeliveriesProvider
 }
 
 String _$eventAssistanceDeliveriesHash() =>
-    r'45b8f8152daf61d1915c027b97a72437a81db7a6';
+    r'2d416a0fb0c452f30c20c5c91e4bcf619537436e';
 
 final class EventAssistanceDeliveriesFamily extends $Family
     with
@@ -155,7 +155,7 @@ final class EventAssistanceDeliveriesForAccountProvider
   /// view triggers deliver their result.
   EventAssistanceDeliveriesForAccountProvider._({
     required EventAssistanceDeliveriesForAccountFamily super.from,
-    required (EventAssistanceDeliveryQuery, {EventAssistanceAccount account})
+    required (EventAssistanceDeliveryQuery, {AuthenticatedSession account})
     super.argument,
   }) : super(
          retry: noAutomaticRetry,
@@ -186,7 +186,7 @@ final class EventAssistanceDeliveriesForAccountProvider
   Stream<EventAssistanceDeliveriesSession> create(Ref ref) {
     final argument =
         this.argument
-            as (EventAssistanceDeliveryQuery, {EventAssistanceAccount account});
+            as (EventAssistanceDeliveryQuery, {AuthenticatedSession account});
     return eventAssistanceDeliveriesForAccount(
       ref,
       argument.$1,
@@ -207,7 +207,7 @@ final class EventAssistanceDeliveriesForAccountProvider
 }
 
 String _$eventAssistanceDeliveriesForAccountHash() =>
-    r'4e27c28a3dc7dc81b2bddb2d00456363a17ae1d3';
+    r'e24590dd774aeef7fcea1a2de25f4c1aa8d0d04d';
 
 /// The delivery page read owner. It is a Firestore listener: it declares no
 /// cache tags or lifetime, and commands never invalidate it; the delivery
@@ -217,7 +217,7 @@ final class EventAssistanceDeliveriesForAccountFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<EventAssistanceDeliveriesSession>,
-          (EventAssistanceDeliveryQuery, {EventAssistanceAccount account})
+          (EventAssistanceDeliveryQuery, {AuthenticatedSession account})
         > {
   EventAssistanceDeliveriesForAccountFamily._()
     : super(
@@ -234,7 +234,7 @@ final class EventAssistanceDeliveriesForAccountFamily extends $Family
 
   EventAssistanceDeliveriesForAccountProvider call(
     EventAssistanceDeliveryQuery query, {
-    required EventAssistanceAccount account,
+    required AuthenticatedSession account,
   }) => EventAssistanceDeliveriesForAccountProvider._(
     argument: (query, account: account),
     from: this,

@@ -9,57 +9,6 @@ part of 'event_assistance_departure_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(eventAssistanceDepartureAccount)
-final eventAssistanceDepartureAccountProvider =
-    EventAssistanceDepartureAccountProvider._();
-
-final class EventAssistanceDepartureAccountProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<EventDepartureAccount>,
-          AsyncValue<EventDepartureAccount>,
-          AsyncValue<EventDepartureAccount>
-        >
-    with $Provider<AsyncValue<EventDepartureAccount>> {
-  EventAssistanceDepartureAccountProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'eventAssistanceDepartureAccountProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$eventAssistanceDepartureAccountHash();
-
-  @$internal
-  @override
-  $ProviderElement<AsyncValue<EventDepartureAccount>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  AsyncValue<EventDepartureAccount> create(Ref ref) {
-    return eventAssistanceDepartureAccount(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AsyncValue<EventDepartureAccount> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<AsyncValue<EventDepartureAccount>>(
-        value,
-      ),
-    );
-  }
-}
-
-String _$eventAssistanceDepartureAccountHash() =>
-    r'b418529a30e4906b38363e12587c52e6297cfff3';
-
 @ProviderFor(EventAssistanceDeparture)
 final eventAssistanceDepartureProvider = EventAssistanceDepartureFamily._();
 
@@ -117,7 +66,7 @@ final class EventAssistanceDepartureProvider
 }
 
 String _$eventAssistanceDepartureHash() =>
-    r'0cecbe53fb093cd9acd814c3cd10f68e3f5da3ab';
+    r'3926065a2462470e77eb5e69056e9e1f7ebb12b7';
 
 final class EventAssistanceDepartureFamily extends $Family
     with
@@ -207,7 +156,7 @@ final class EventAssistanceDepartureForAccountProvider
   /// instead of being replaced in the background.
   EventAssistanceDepartureForAccountProvider._({
     required EventAssistanceDepartureForAccountFamily super.from,
-    required (EventAssistanceGroupScope, {EventDepartureAccount account})
+    required (EventAssistanceGroupScope, {AuthenticatedSession account})
     super.argument,
   }) : super(
          retry: noAutomaticRetry,
@@ -238,7 +187,7 @@ final class EventAssistanceDepartureForAccountProvider
   Stream<EventDepartureSession> create(Ref ref) {
     final argument =
         this.argument
-            as (EventAssistanceGroupScope, {EventDepartureAccount account});
+            as (EventAssistanceGroupScope, {AuthenticatedSession account});
     return eventAssistanceDepartureForAccount(
       ref,
       argument.$1,
@@ -259,7 +208,7 @@ final class EventAssistanceDepartureForAccountProvider
 }
 
 String _$eventAssistanceDepartureForAccountHash() =>
-    r'b4eeea46c3a6179808773ffe0107c3b2696eb432';
+    r'0ada5f9a14a0550afea6b3e0615c1e9f3e3ad0d7';
 
 /// The group's departure view for one sign-in period. It is a Firestore
 /// listener: it declares no cache tags or lifetime and writes never
@@ -271,7 +220,7 @@ final class EventAssistanceDepartureForAccountFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<EventDepartureSession>,
-          (EventAssistanceGroupScope, {EventDepartureAccount account})
+          (EventAssistanceGroupScope, {AuthenticatedSession account})
         > {
   EventAssistanceDepartureForAccountFamily._()
     : super(
@@ -290,7 +239,7 @@ final class EventAssistanceDepartureForAccountFamily extends $Family
 
   EventAssistanceDepartureForAccountProvider call(
     EventAssistanceGroupScope scope, {
-    required EventDepartureAccount account,
+    required AuthenticatedSession account,
   }) => EventAssistanceDepartureForAccountProvider._(
     argument: (scope, account: account),
     from: this,

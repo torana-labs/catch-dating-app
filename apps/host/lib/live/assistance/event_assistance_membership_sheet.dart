@@ -41,10 +41,7 @@ class EventAssistanceMembershipSheet extends ConsumerWidget {
       unavailableTitle: context.l10n.eventAssistanceGroupReview,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        MembershipUnavailable(:final error) => error,
-        MembershipIdle() || MembershipForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) => EventAssistanceMembershipForm(
         key: ObjectKey(review),

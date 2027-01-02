@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provi
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
@@ -108,7 +109,7 @@ void main() {
       final session = await review();
       final actions = editor(session)..select(reassignReporter);
       actions.reload();
-      expect(container.read(command), isA<CheckpointRequestIdle>());
+      expect(container.read(command), isA<LiveDecisionIdle>());
       await settleReview();
       expect(repository.reads, 1);
       expect(permissions.reads, 1);

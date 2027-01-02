@@ -1,338 +1,83 @@
-import 'dart:async';
-import 'dart:math';
-
-import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_controller.g.dart';
 
-sealed class CheckpointEditorState {
-  const CheckpointEditorState();
-  bool get canDismiss => switch (this) {
-    CheckpointForm(:final phase) => phase != EventAssistancePhase.submitting,
-    CheckpointIdle() || CheckpointUnavailable() => true,
-  };
-}
+typedef CheckpointEditorState =
+    LiveDecisionState<
+      EventAssistanceCheckpointSession,
+      EventAssistanceCheckpointChange,
+      EventAssistanceCheckpointResult
+    >;
+typedef CheckpointForm =
+    LiveDecisionForm<
+      EventAssistanceCheckpointSession,
+      EventAssistanceCheckpointChange,
+      EventAssistanceCheckpointResult
+    >;
 
-final class CheckpointIdle extends CheckpointEditorState {
-  const CheckpointIdle();
-}
-
-final class CheckpointUnavailable extends CheckpointEditorState {
-  const CheckpointUnavailable(this.error);
-  final Object error;
-}
-
-final class CheckpointForm extends CheckpointEditorState {
-  const CheckpointForm._(
-    this._review, {
-    this.phase = EventAssistancePhase.ready,
-    this.change,
-    this.result,
-    this.error,
-  });
-  final EventAssistanceCheckpointSession _review;
-  EventAssistanceCheckpointSession get review => _review;
-  final EventAssistancePhase phase;
-  final EventAssistanceCheckpointChange? change;
-  final EventAssistanceCheckpointResult? result;
-  final Object? error;
-  bool get canSelect =>
-      phase == EventAssistancePhase.ready && review.view.canReport;
-  bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == EventAssistancePhase.retryRequired;
-  bool get canReload =>
-      phase == EventAssistancePhase.ready ||
-      phase == EventAssistancePhase.refreshRequired ||
-      phase == EventAssistancePhase.saved;
-  CheckpointForm _after(
-    EventAssistancePhase phase, {
-    required EventAssistanceCheckpointChange change,
-    EventAssistanceCheckpointResult? result,
-    Object? error,
-  }) => CheckpointForm._(
-    _review,
-    phase: phase,
-    change: change,
-    result: result,
-    error: error,
-  );
-}
-
-/// One recorded departure owns one pending checkpoint report across review refresh and sheet closure.
+/// One recorded departure owns one pending checkpoint report across review
+/// refresh and sheet closure.
 @riverpod
 class EventAssistanceCheckpointController
-    extends _$EventAssistanceCheckpointController {
-  int _epoch = 0;
-  AuthenticatedSession? _account;
-  Future<EventAssistanceCheckpointResult>? _inFlight;
-  EventAssistanceCheckpointChange? _pending;
-  void Function()? _releasePending;
+    extends _$EventAssistanceCheckpointController
+    with LiveDecisions {
+  @override
+  CheckpointEditorState build(EventAssistanceCheckpointScope scope) => start();
 
   @override
-  CheckpointEditorState build(EventAssistanceCheckpointScope scope) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    _epoch++;
-    _account = null;
-    _clearPending();
-    _inFlight = null;
-    ref.onDispose(() {
-      _epoch++;
-      _clearPending();
-    });
-    if (!authState.isSettledData || authState.value == null) {
-      return CheckpointUnavailable(authState.error ?? checkpointSessionChanged);
-    }
-    _account = switch (auth) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => throw error,
-      AsyncLoading() => throw AssertionError(),
-    };
-    return const CheckpointIdle();
-  }
+  LiveDecisionWords get words => const LiveDecisionWords(
+    sessionChanged: checkpointSessionChanged,
+    other: 'Choose the reviewed checkpoint departure.',
+    stale: 'Reload the current checkpoint arrivals.',
+    nothingChosen: 'Review a checkpoint report before continuing.',
+    nothingToRetry: 'There is no checkpoint report to retry.',
+  );
 
-  bool _current(AuthenticatedSession account, int epoch) {
-    if (!ref.mounted || epoch != _epoch || !identical(_account, account)) {
-      return false;
-    }
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    return authState.isSettledData && identical(authState.value, account);
-  }
+  @override
+  bool belongs(EventAssistanceCheckpointSession review) =>
+      review.view.scope == scope;
 
-  void _requireReview(EventAssistanceCheckpointSession review) {
-    if (!_current(review.account, _epoch)) throw checkpointSessionChanged;
-    final page = ref.read(eventAssistanceCheckpointProvider(review.view.scope));
-    if (review.view.scope != scope ||
-        page.isLoading ||
-        page.hasError ||
-        !review.isCurrent ||
-        !identical(page.asData?.value, review)) {
-      throw const ValidationException(
-        'Reload the current checkpoint arrivals.',
-      );
-    }
-  }
+  @override
+  AsyncValue<Object?> readOf(EventAssistanceCheckpointSession review) =>
+      ref.read(eventAssistanceCheckpointProvider(scope));
 
-  /// A refreshed roster cannot replace this departure’s unresolved report.
-  void open(EventAssistanceCheckpointSession review) {
-    if (!_current(review.account, _epoch)) throw checkpointSessionChanged;
-    if (review.view.scope != scope) {
-      throw const ValidationException(
-        'Choose the reviewed checkpoint departure.',
-      );
-    }
-    if (_pending != null || _inFlight != null) return;
-    _requireReview(review);
-    state = CheckpointForm._(review);
-  }
-
-  void reload() {
-    if (!ref.mounted) return;
-    final form = state;
-    if (form is! CheckpointForm ||
-        !form.canReload ||
-        _pending != null ||
-        _inFlight != null) {
-      return;
-    }
-    _refresh();
-    state = const CheckpointIdle();
-  }
-
-  void select(AssistanceCheckpointObservation? decision) {
-    final form = state;
-    if (form is! CheckpointForm || !form.canSelect || _pending != null) {
-      return;
-    }
-    try {
-      _requireReview(form.review);
-      final random = Random.secure();
-      final id = List.generate(
-        16,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
-      final change = decision == null
-          ? null
-          : EventAssistanceCheckpointChange(
-              snapshot: form.review.view,
-              decision: decision,
-              actorUid: form.review.account.uid,
-              operationId: 'checkpoint:$id',
-            );
-      state = CheckpointForm._(form.review, change: change);
-    } catch (error) {
-      state = CheckpointForm._(form.review, error: error);
-    }
-  }
-
-  Future<EventAssistanceCheckpointResult> submit() {
-    final form = state;
-    if (form is! CheckpointForm || !_current(form.review.account, _epoch)) {
-      return Future.error(checkpointSessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (form.result case final result?) return Future.value(result);
-    if (!form.canSubmit || _pending != null) {
-      return Future.error(
-        const ValidationException(
-          'Review a checkpoint report before continuing.',
-        ),
-      );
-    }
-    try {
-      _requireReview(form.review);
-      return _submit(form, form.change!);
-    } catch (error, stackTrace) {
-      return Future.error(error, stackTrace);
-    }
-  }
-
-  Future<EventAssistanceCheckpointResult> retry() {
-    final form = state;
-    if (form is! CheckpointForm || !_current(form.review.account, _epoch)) {
-      return Future.error(checkpointSessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (!form.canRetry || _pending == null) {
-      return Future.error(
-        const ValidationException('There is no checkpoint report to retry.'),
-      );
-    }
-    return _submit(form, _pending!);
-  }
-
-  Future<EventAssistanceCheckpointResult> _submit(
-    CheckpointForm form,
+  @override
+  Future<EventAssistanceCheckpointResult> send(
     EventAssistanceCheckpointChange change,
-  ) {
-    final epoch = _epoch;
-    final completion = Completer<EventAssistanceCheckpointResult>();
-    final tracked = completion.future;
-    _inFlight = tracked;
-    _pending = change;
-    _retainPending(form.review.account);
-    state = form._after(EventAssistancePhase.submitting, change: change);
-    unawaited(
-      _apply(form, change, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stackTrace) {
-              completion.completeError(error, stackTrace);
-            },
-          )
-          .whenComplete(() {
-            if (identical(_inFlight, tracked)) _inFlight = null;
-          }),
-    );
-    return tracked;
-  }
+  ) => ref.read(eventAssistanceCheckpointRepositoryProvider).apply(change);
 
-  void _retainPending(AuthenticatedSession account) {
-    if (_releasePending != null) return;
-    final lease = ref.keepAlive();
-    // A kept-alive sheet can have paused provider dependencies. This temporary
-    // strong subscription detects unseen sign-out/account changes while pending.
-    final auth = ref.container.listen(authenticatedSessionProvider, (_, next) {
-      if (next.isLoading ||
-          next.hasError ||
-          !identical(next.asData?.value, account)) {
-        _epoch++;
-        _account = null;
-        _inFlight = null;
-        _clearPending();
-        if (ref.mounted) ref.invalidateSelf();
-      }
-    });
-    _releasePending = () {
-      auth.close();
-      lease.close();
-    };
-  }
-
-  void _clearPending() {
-    _pending = null;
-    final release = _releasePending;
-    _releasePending = null;
-    release?.call();
-  }
-
-  /// The checkpoint view is a listener that delivers every write; it is
-  /// restarted only after it ended in an error.
-  void _refresh() {
-    final account = _account!;
-    if (ref
-        .read(
-          eventAssistanceCheckpointForAccountProvider(scope, account: account),
-        )
-        .hasError) {
-      ref.invalidate(
-        eventAssistanceCheckpointForAccountProvider(scope, account: account),
-      );
-    }
-  }
-
-  void _publish(CheckpointForm form) {
-    // Error/ready callbacks can act before the previous async stack unwinds.
-    _inFlight = null;
-    state = form;
-  }
-
-  Future<EventAssistanceCheckpointResult> _apply(
-    CheckpointForm form,
+  @override
+  void checkResult(
+    EventAssistanceCheckpointSession review,
     EventAssistanceCheckpointChange change,
-    int epoch,
-  ) async {
-    try {
-      final result = await ref
-          .read(eventAssistanceCheckpointRepositoryProvider)
-          .apply(change);
-      if (!_current(form.review.account, epoch)) {
-        throw checkpointSessionChanged;
-      }
-      change.requireResult(result);
-      refreshGroupDuty(ref, change.snapshot.scope.group);
-      _clearPending();
-      _publish(
-        form._after(EventAssistancePhase.saved, change: change, result: result),
-      );
-      return result;
-    } catch (error) {
-      if (_current(form.review.account, epoch)) {
-        final definitive =
-            error is AppException &&
-            {
-              'aborted',
-              'permission-denied',
-              'unauthenticated',
-              'sign-in-required',
-              'session-changed',
-              'failed-precondition',
-              'not-found',
-              'invalid-argument',
-              'callable-unavailable',
-            }.contains(error.code);
-        if (definitive) _clearPending();
-        _publish(
-          form._after(
-            definitive
-                ? EventAssistancePhase.refreshRequired
-                : EventAssistancePhase.retryRequired,
-            change: change,
-            error: error,
+    EventAssistanceCheckpointResult result,
+  ) => change.requireResult(result);
+
+  @override
+  void readAgain(EventAssistanceCheckpointSession review) =>
+      ref.read(eventAssistanceCheckpointProvider(scope).notifier).reload();
+
+  @override
+  void afterSave(
+    EventAssistanceCheckpointSession review,
+    EventAssistanceCheckpointChange change,
+  ) => refreshGroupDuty(ref, change.snapshot.scope.group);
+
+  void select(AssistanceCheckpointObservation? decision) => stage(
+    (review) => decision == null
+        ? null
+        : EventAssistanceCheckpointChange(
+            snapshot: review.view,
+            decision: decision,
+            actorUid: review.account.uid,
+            operationId: newLiveWriteId('checkpoint:'),
           ),
-        );
-      }
-      rethrow;
-    }
-  }
+  );
 }

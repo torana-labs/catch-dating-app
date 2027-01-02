@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_account.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -233,7 +232,7 @@ void main() {
       );
       expect(
         first.account,
-        same(container.read(eventAssistanceAccountProvider).requireValue),
+        same(container.read(authenticatedSessionProvider).requireValue),
       );
       await signIn(null);
       expect(container.read(query).hasValue, isFalse);

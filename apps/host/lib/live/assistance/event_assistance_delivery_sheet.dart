@@ -27,7 +27,7 @@ class EventAssistanceDeliverySheet extends ConsumerWidget {
     final owner = eventAssistanceDeliveryControllerProvider(scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is AssistanceDeliveryForm ? state : null;
+    final form = state.form;
     final privateReadDenied =
         pageState.error is PermissionException ||
         pageState.error is SignInRequiredException;
@@ -42,7 +42,7 @@ class EventAssistanceDeliverySheet extends ConsumerWidget {
           ? page
           : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: state is AssistanceDeliveryUnavailable ? state.error : null,
+      unavailable: state.unavailable,
       onReload: reload,
       builder: (context, session, run, failure) {
         final newer = pageState.isSettledData

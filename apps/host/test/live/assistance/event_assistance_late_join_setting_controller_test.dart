@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_late_join_settin
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_settings.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
@@ -274,11 +275,11 @@ void main() {
       );
       await signIn(null);
       await signIn('host-1');
-      expect(container.read(editor), isA<LateJoinSettingIdle>());
+      expect(container.read(editor), isA<LiveDecisionIdle>());
       repository.writes.single.result.complete(confirmation(0));
       await failed;
       await complete(1);
-      expect(container.read(editor), isA<LateJoinSettingIdle>());
+      expect(container.read(editor), isA<LiveDecisionIdle>());
       await expectLater(
         notifier.submit(),
         throwsA(isA<BackendOperationException>()),

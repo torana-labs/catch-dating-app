@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:catch_host_app/live/assistance/event_assistance_departure_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/domain/event_assistance_departure.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_departure_editor.g.dart';
@@ -100,51 +100,25 @@ final class EventDepartureForm extends EventDepartureEditorState {
 /// One group owns its unresolved departure across review refresh and closure.
 @riverpod
 class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
-  Future<EventAssistanceGroupProgressResult>? _confirmation;
+  final _write =
+      LiveWrite<
+        EventDeparturePendingAction,
+        EventAssistanceGroupProgressResult
+      >(sessionChanged: departureSessionChanged);
   Future<EventAssistanceDepartureRosterReview>? _review;
-  EventDeparturePendingAction? _pending;
-  EventDepartureAccount? _account;
-  int _epoch = 0;
-  void Function()? _releasePending;
 
   @override
   EventDepartureEditorState build(EventAssistanceGroupScope scope) {
-    final auth = ref.watch(eventAssistanceDepartureAccountProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
     ref.watch(eventAssistanceDepartureControllerProvider);
-    _epoch++;
-    _account = null;
-    _confirmation = null;
     _review = null;
-    _clearPending();
-    ref.onDispose(() {
-      _epoch++;
-      _clearPending();
-    });
-    if (!authState.isSettledData || authState.value == null) {
-      return EventDepartureFormUnavailable._(
-        authState.error ?? departureSessionChanged,
-      );
-    }
-    _account = switch (auth) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => throw error,
-      AsyncLoading() => throw AssertionError(),
+    return switch (_write.bind(ref)) {
+      null => const EventDepartureFormIdle(),
+      final error => EventDepartureFormUnavailable._(error),
     };
-    return const EventDepartureFormIdle();
-  }
-
-  bool _current(EventDepartureAccount account, int epoch) {
-    if (!ref.mounted || epoch != _epoch || !identical(_account, account)) {
-      return false;
-    }
-    final auth = ref.read(eventAssistanceDepartureAccountProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    return authState.isSettledData && identical(authState.value, account);
   }
 
   void _requireReview(EventDepartureSession session) {
-    if (!_current(session.account, _epoch)) throw departureSessionChanged;
+    if (!_write.isCurrent(session.account)) throw departureSessionChanged;
     final page = ref.read(eventAssistanceDepartureProvider(scope));
     if (session.view.scope != scope ||
         !session.isCurrent ||
@@ -156,22 +130,18 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
   }
 
   void open(EventDepartureSession session) {
-    if (!_current(session.account, _epoch)) throw departureSessionChanged;
+    if (!_write.isCurrent(session.account)) throw departureSessionChanged;
     if (session.view.scope != scope) {
       throw const ValidationException('Choose the reviewed group.');
     }
-    if (_pending != null || _confirmation != null || _review != null) return;
+    if (_write.isBusy || _review != null) return;
     _requireReview(session);
     state = EventDepartureForm._(session: session);
   }
 
   void reload() {
     final form = _form;
-    if (form == null ||
-        !form.canReload ||
-        _pending != null ||
-        _confirmation != null ||
-        _review != null) {
+    if (form == null || !form.canReload || _write.isBusy || _review != null) {
       return;
     }
     ref.read(eventAssistanceDepartureProvider(scope).notifier).reload();
@@ -179,14 +149,14 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
   }
 
   EventDepartureForm? get _form => switch (state) {
-    final EventDepartureForm form when _current(form.session.account, _epoch) =>
+    final EventDepartureForm form when _write.isCurrent(form.session.account) =>
       form,
     _ => null,
   };
 
   EventDepartureForm? get _editable {
     final form = _form;
-    if (form == null || !form.canEdit || _pending != null) return null;
+    if (form == null || !form.canEdit || _write.pending != null) return null;
     try {
       _requireReview(form.session);
       return form;
@@ -273,7 +243,7 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
       );
       return Future.error(error, stack);
     }
-    final epoch = _epoch;
+    final epoch = _write.epoch;
     final completion = Completer<EventAssistanceDepartureRosterReview>();
     final tracked = completion.future;
     _review = tracked;
@@ -284,17 +254,7 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
       phase: EventDepartureFormPhase.reviewingRoster,
     );
     state = reviewing;
-    unawaited(
-      _reviewRoster(reviewing, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stack) =>
-                completion.completeError(error, stack),
-          )
-          .whenComplete(() {
-            if (identical(_review, tracked)) _review = null;
-          }),
-    );
+    completion.complete(_reviewRoster(reviewing, epoch));
     return tracked;
   }
 
@@ -306,7 +266,7 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
       final roster = await ref
           .read(eventAssistanceDepartureControllerProvider.notifier)
           .reviewRoster(reviewing.session, reviewing.selection!);
-      if (!_current(reviewing.session.account, epoch)) {
+      if (!_write.isCurrent(reviewing.session.account, epoch)) {
         throw departureSessionChanged;
       }
       _requireReview(reviewing.session);
@@ -319,10 +279,10 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
       );
       return roster;
     } catch (error) {
-      if (_current(reviewing.session.account, epoch)) {
+      if (_write.isCurrent(reviewing.session.account, epoch)) {
         _review = null;
         state = reviewing._withPhase(
-          _needsFreshReview(error) || !reviewing.session.isCurrent
+          isLiveWriteRefusal(error) || !reviewing.session.isCurrent
               ? EventDepartureFormPhase.refreshRequired
               : EventDepartureFormPhase.choosing,
           error: error,
@@ -336,7 +296,7 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
   Future<EventAssistanceGroupProgressResult> submit() {
     final form = _form;
     if (form == null) return Future.error(departureSessionChanged);
-    if (_confirmation case final pending?) return pending;
+    if (_write.running case final pending?) return pending;
     if (form.result case final result?) return Future.value(result);
     if (!form.canSubmit) {
       return Future.error(
@@ -347,7 +307,7 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
     }
     late final EventDeparturePendingAction action;
     try {
-      if (_pending case final pending?) {
+      if (_write.pending case final pending?) {
         action = pending;
       } else {
         _requireReview(form.session);
@@ -367,111 +327,31 @@ class EventAssistanceDepartureEditor extends _$EventAssistanceDepartureEditor {
       );
       return Future.error(error, stack);
     }
-    final epoch = _epoch;
-    final completion = Completer<EventAssistanceGroupProgressResult>();
-    final tracked = completion.future;
-    _confirmation = tracked;
-    _pending = action;
-    _retainPending(form.session.account);
-    final submitted = form._withPhase(
-      EventDepartureFormPhase.submitting,
+    void publish(
+      EventDepartureFormPhase phase, {
+      EventAssistanceGroupProgressResult? result,
+      Object? error,
+    }) => state = form._withPhase(
+      phase,
       action: action,
+      result: result,
+      error: error,
     );
-    state = submitted;
-    unawaited(
-      _confirm(submitted, action, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stack) =>
-                completion.completeError(error, stack),
-          )
-          .whenComplete(() {
-            if (identical(_confirmation, tracked)) _confirmation = null;
-          }),
-    );
-    return tracked;
-  }
-
-  void _retainPending(EventDepartureAccount account) {
-    if (_releasePending != null) return;
-    final lease = ref.keepAlive();
-    // A closed sheet may pause dependencies; this subscription still observes
-    // sign-out and same-UID reauthentication while an outcome is unresolved.
-    final auth = ref.container.listen(eventAssistanceDepartureAccountProvider, (
-      _,
-      next,
-    ) {
-      if (next.isLoading ||
-          next.hasError ||
-          !identical(next.asData?.value, account)) {
-        _epoch++;
-        _account = null;
-        _confirmation = null;
-        _review = null;
-        _clearPending();
-        if (ref.mounted) ref.invalidateSelf();
-      }
-    });
-    _releasePending = () {
-      auth.close();
-      lease.close();
-    };
-  }
-
-  void _clearPending() {
-    _pending = null;
-    final release = _releasePending;
-    _releasePending = null;
-    release?.call();
-  }
-
-  Future<EventAssistanceGroupProgressResult> _confirm(
-    EventDepartureForm submitted,
-    EventDeparturePendingAction action,
-    int epoch,
-  ) async {
-    try {
-      final result = await ref
+    return _write.run(
+      form.session.account,
+      action,
+      send: () => ref
           .read(eventAssistanceDepartureControllerProvider.notifier)
-          .confirm(action);
-      if (!_current(action.session.account, epoch)) {
-        throw departureSessionChanged;
-      }
-      action.change.requireResult(result);
-      _clearPending();
-      _confirmation = null;
-      state = submitted._withPhase(
-        EventDepartureFormPhase.saved,
-        result: result,
-      );
-      return result;
-    } catch (error) {
-      if (_current(action.session.account, epoch)) {
-        final definitive = _needsFreshReview(error);
-        if (definitive) _clearPending();
-        _confirmation = null;
-        state = submitted._withPhase(
-          definitive
-              ? EventDepartureFormPhase.refreshRequired
-              : EventDepartureFormPhase.retryRequired,
-          error: error,
-        );
-      }
-      rethrow;
-    }
+          .confirm(action),
+      check: action.change.requireResult,
+      started: () => publish(EventDepartureFormPhase.submitting),
+      saved: (result) => publish(EventDepartureFormPhase.saved, result: result),
+      failed: (error, {required refused}) => publish(
+        refused
+            ? EventDepartureFormPhase.refreshRequired
+            : EventDepartureFormPhase.retryRequired,
+        error: error,
+      ),
+    );
   }
 }
-
-bool _needsFreshReview(Object error) =>
-    error is AppException &&
-    {
-      'aborted',
-      'permission-denied',
-      'unauthenticated',
-      'sign-in-required',
-      'session-changed',
-      'failed-precondition',
-      'not-found',
-      'invalid-argument',
-      'callable-unavailable',
-    }.contains(error.code);

@@ -8,29 +8,20 @@ part of 'event_assistance_pending_settings.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Discovery references only. Each settings editor owns its command and retry.
-/// Current event setup may omit a group whose setting save remains unconfirmed.
-/// Session lifetime: pending setting discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Groups whose late arrival setting has no confirmed answer yet.
 
 @ProviderFor(EventAssistancePendingSettings)
 final eventAssistancePendingSettingsProvider =
     EventAssistancePendingSettingsProvider._();
 
-/// Discovery references only. Each settings editor owns its command and retry.
-/// Current event setup may omit a group whose setting save remains unconfirmed.
-/// Session lifetime: pending setting discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Groups whose late arrival setting has no confirmed answer yet.
 final class EventAssistancePendingSettingsProvider
     extends
         $NotifierProvider<
           EventAssistancePendingSettings,
           Set<EventAssistanceGroupScope>
         > {
-  /// Discovery references only. Each settings editor owns its command and retry.
-  /// Current event setup may omit a group whose setting save remains unconfirmed.
-  /// Session lifetime: pending setting discovery survives closed sheets until
-  /// confirmation, and ends with the signed-in period.
+  /// Groups whose late arrival setting has no confirmed answer yet.
   EventAssistancePendingSettingsProvider._()
     : super(
         from: null,
@@ -61,12 +52,9 @@ final class EventAssistancePendingSettingsProvider
 }
 
 String _$eventAssistancePendingSettingsHash() =>
-    r'7809554be0e075ea65614d75afb317aaf5d0613c';
+    r'27e49225c29a86348b1d98a4ea5a1d7d6cf7d77c';
 
-/// Discovery references only. Each settings editor owns its command and retry.
-/// Current event setup may omit a group whose setting save remains unconfirmed.
-/// Session lifetime: pending setting discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Groups whose late arrival setting has no confirmed answer yet.
 
 abstract class _$EventAssistancePendingSettings
     extends $Notifier<Set<EventAssistanceGroupScope>> {

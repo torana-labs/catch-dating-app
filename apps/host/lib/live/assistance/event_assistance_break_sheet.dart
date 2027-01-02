@@ -38,10 +38,7 @@ class EventAssistanceBreakSheet extends ConsumerWidget {
       title: guestName,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        EventParticipationUnavailable(:final error) => error,
-        EventParticipationIdle() || EventParticipationForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       // The editor keeps why a save failed, so the sheet has no more to add.
       builder: (_, review, _, _) => EventAssistanceBreakForm(

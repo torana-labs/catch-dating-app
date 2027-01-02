@@ -1,22 +1,23 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_assistance_participation_repository.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_participation_provider.g.dart';
 
-final class EventParticipationSession {
-  EventParticipationSession._(this.account, this.view);
-  final AuthenticatedSession account;
-  final EventAssistanceParticipationView view;
-  bool _current = true;
-  bool get isCurrent => _current;
+final class EventParticipationSession
+    extends LiveViewReview<EventAssistanceParticipationView> {
+  EventParticipationSession._(super.account, super.view);
+  @override
+  bool get canDecide => isCurrent && view.canChange;
 }
 
 const participationSessionChanged = BackendOperationException(
@@ -30,66 +31,23 @@ const participationSessionChanged = BackendOperationException(
   ),
 );
 
-void requireParticipationAccount(Ref ref, AuthenticatedSession expected) {
-  if (!ref.mounted) throw participationSessionChanged;
-  final auth = ref.read(authenticatedSessionProvider);
-  final authState = catchAsyncStateFromAsyncValue(auth);
-  if (!authState.isSettledData || !identical(authState.value, expected)) {
-    throw participationSessionChanged;
-  }
-}
-
 /// The route consumes this outer provider; old-account data is never rendered.
 @riverpod
 class EventAssistanceParticipationReview
-    extends _$EventAssistanceParticipationReview {
+    extends _$EventAssistanceParticipationReview
+    with LiveAccountRead {
   @override
-  AsyncValue<EventParticipationSession> build(EventAssistanceGuestScope scope) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if ((authState.isLoading || authState.isRefreshing || authState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (authState.error != null) {
-      return AsyncError(authState.error!, authState.stackTrace!);
-    }
-    final page = ref.watch(
-      eventAssistanceParticipationForAccountProvider(
-        scope,
-        account: switch (auth) {
-          AsyncData(:final value) => value,
-          AsyncError(:final error) => throw error,
-          AsyncLoading() => throw AssertionError(),
-        },
-      ),
-    );
-    final pageState = catchAsyncStateFromAsyncValue(page);
-    if ((pageState.isLoading || pageState.isRefreshing || pageState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (pageState.error != null) {
-      return AsyncError(pageState.error!, pageState.stackTrace!);
-    }
-    return page;
-  }
+  AsyncValue<EventParticipationSession> build(
+    EventAssistanceGuestScope scope,
+  ) => start();
 
-  void reload() {
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if (!authState.isSettledData || authState.value == null) {
-      return;
-    }
-    ref.invalidate(
-      eventAssistanceParticipationForAccountProvider(
-        scope,
-        account: switch (auth) {
-          AsyncData(:final value) => value,
-          AsyncError(:final error) => throw error,
-          AsyncLoading() => throw AssertionError(),
-        },
-      ),
-    );
-  }
+  @override
+  ProviderBase<AsyncValue<EventParticipationSession>> readFor(
+    AuthenticatedSession account,
+  ) => eventAssistanceParticipationForAccountProvider(scope, account: account);
+
+  @override
+  bool get isListener => false;
 }
 
 @riverpod
@@ -100,16 +58,16 @@ Future<EventParticipationSession> eventAssistanceParticipationForAccount(
 }) async {
   ref.watch(authenticatedSessionProvider);
   ref.providesTags({EventBreaksTag(scope.eventId)});
-  requireParticipationAccount(ref, account);
+  requireLiveAccount(ref, account, participationSessionChanged);
   final view = await ref
       .watch(eventAssistanceParticipationRepositoryProvider)
       .fetch(scope);
-  requireParticipationAccount(ref, account);
+  requireLiveAccount(ref, account, participationSessionChanged);
   if (view.scope != scope) {
     throw const FormatException('Foreign participation review.');
   }
   final session = EventParticipationSession._(account, view);
-  ref.onDispose(() => session._current = false);
+  ref.onDispose(() => session.retire());
   return session;
 }
 

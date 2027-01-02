@@ -1,40 +1,14 @@
-import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/live_pending_index.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_pending_deliveries.g.dart';
 
-/// Discovery references only. Each delivery controller owns its command and retry.
-/// A server page may omit a message whose handoff succeeded without confirmation.
-/// Session lifetime: pending delivery discovery survives closed sheets until
-/// confirmation, and ends with the signed-in period.
+/// Messages whose handoff has no confirmed answer yet.
 @riverpod
 class EventAssistancePendingDeliveries
-    extends _$EventAssistancePendingDeliveries {
-  AuthenticatedSession? _account;
+    extends _$EventAssistancePendingDeliveries
+    with LivePendingIndex<EventAssistanceDeliveryScope> {
   @override
-  Set<EventAssistanceDeliveryScope> build() {
-    ref.retainForCurrentSession();
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    _account = !authState.isSettledData ? null : authState.value;
-    return const {};
-  }
-
-  void retain(
-    EventAssistanceDeliveryScope scope,
-    AuthenticatedSession account,
-  ) {
-    if (!identical(_account, account)) return;
-    state = Set.unmodifiable({...state, scope});
-  }
-
-  void release(
-    EventAssistanceDeliveryScope scope,
-    AuthenticatedSession? account,
-  ) {
-    if (!identical(_account, account) || !state.contains(scope)) return;
-    state = Set.unmodifiable({...state}..remove(scope));
-  }
+  Set<EventAssistanceDeliveryScope> build() => start();
 }

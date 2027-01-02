@@ -27,7 +27,7 @@ class EventAssistanceLateJoinSheet extends ConsumerWidget {
     final owner = eventAssistanceLateJoinSettingEditorProvider(scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is LateJoinSettingForm ? state : null;
+    final form = state.form;
     final privateReadDenied =
         pageState.error is PermissionException ||
         pageState.error is SignInRequiredException ||
@@ -49,7 +49,7 @@ class EventAssistanceLateJoinSheet extends ConsumerWidget {
       title: context.l10n.eventAssistanceLateJoinTitle,
       value: form == null || privateReadDenied ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: state is LateJoinSettingFormUnavailable ? state.error : null,
+      unavailable: state.unavailable,
       onReload: reload,
       builder: (context, session, run, failure) {
         final fresh = pageState.isSettledData ? pageState.value : null;

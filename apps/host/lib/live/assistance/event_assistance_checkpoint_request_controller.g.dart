@@ -8,20 +8,23 @@ part of 'event_assistance_checkpoint_request_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One departure owns one pending request action across review refresh and sheet closure.
+/// One departure owns one pending request action across review refresh and sheet
+/// closure.
 
 @ProviderFor(EventAssistanceCheckpointRequestController)
 final eventAssistanceCheckpointRequestControllerProvider =
     EventAssistanceCheckpointRequestControllerFamily._();
 
-/// One departure owns one pending request action across review refresh and sheet closure.
+/// One departure owns one pending request action across review refresh and sheet
+/// closure.
 final class EventAssistanceCheckpointRequestControllerProvider
     extends
         $NotifierProvider<
           EventAssistanceCheckpointRequestController,
           CheckpointRequestEditorState
         > {
-  /// One departure owns one pending request action across review refresh and sheet closure.
+  /// One departure owns one pending request action across review refresh and sheet
+  /// closure.
   EventAssistanceCheckpointRequestControllerProvider._({
     required EventAssistanceCheckpointRequestControllerFamily super.from,
     required EventAssistanceCheckpointScope super.argument,
@@ -70,9 +73,10 @@ final class EventAssistanceCheckpointRequestControllerProvider
 }
 
 String _$eventAssistanceCheckpointRequestControllerHash() =>
-    r'9aca3305faea8802ab586426645c53c4b9d12e13';
+    r'b1e8331f50cca6a72acc59f2ee53ebf08205e67f';
 
-/// One departure owns one pending request action across review refresh and sheet closure.
+/// One departure owns one pending request action across review refresh and sheet
+/// closure.
 
 final class EventAssistanceCheckpointRequestControllerFamily extends $Family
     with
@@ -92,7 +96,8 @@ final class EventAssistanceCheckpointRequestControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One departure owns one pending request action across review refresh and sheet closure.
+  /// One departure owns one pending request action across review refresh and sheet
+  /// closure.
 
   EventAssistanceCheckpointRequestControllerProvider call(
     EventAssistanceCheckpointScope scope,
@@ -105,7 +110,8 @@ final class EventAssistanceCheckpointRequestControllerFamily extends $Family
   String toString() => r'eventAssistanceCheckpointRequestControllerProvider';
 }
 
-/// One departure owns one pending request action across review refresh and sheet closure.
+/// One departure owns one pending request action across review refresh and sheet
+/// closure.
 
 abstract class _$EventAssistanceCheckpointRequestController
     extends $Notifier<CheckpointRequestEditorState> {
