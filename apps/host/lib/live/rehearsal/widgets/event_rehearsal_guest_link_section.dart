@@ -106,21 +106,21 @@ class EventRehearsalRunSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final main = switch (session.status) {
+    final runs = switch (session.status) {
       EventRehearsalStatus.draft || EventRehearsalStatus.ready => (
         l10n.hostEventRehearsalStart,
         EventRehearsalControlAction.start,
-        CatchButtonVariant.primary,
+        true,
       ),
       EventRehearsalStatus.running => (
         l10n.hostEventRehearsalPause,
         EventRehearsalControlAction.pause,
-        CatchButtonVariant.secondary,
+        false,
       ),
       EventRehearsalStatus.paused => (
         l10n.hostEventRehearsalResume,
         EventRehearsalControlAction.resume,
-        CatchButtonVariant.primary,
+        true,
       ),
       EventRehearsalStatus.complete || EventRehearsalStatus.expired => null,
     };
@@ -129,51 +129,46 @@ class EventRehearsalRunSection extends StatelessWidget {
       footer: EventRehearsalCommandsBody(
         busy: isLoading,
         commands: [
-          if (main case (final label, final action, final variant))
+          if (runs case (final label, final action, final main))
             (
               id: 'practice.run.${action.name}',
               label: label,
-              variant: variant,
+              main: main,
               onPressed: () => onControl(action, null),
             ),
           if (session.hasStarted &&
               session.status != EventRehearsalStatus.complete)
-            for (final (label, action, minutes, variant) in [
+            for (final (label, action, minutes) in [
               (
                 l10n.hostEventRehearsalPrevious,
                 EventRehearsalControlAction.previous,
                 null,
-                CatchButtonVariant.quiet,
               ),
               (
                 l10n.hostEventRehearsalNext,
                 EventRehearsalControlAction.advance,
                 null,
-                CatchButtonVariant.secondary,
               ),
               (
                 l10n.hostEventRehearsalAdvanceFive,
                 EventRehearsalControlAction.advanceClock,
                 5,
-                CatchButtonVariant.secondary,
               ),
               (
                 l10n.hostEventRehearsalAdvanceFifteen,
                 EventRehearsalControlAction.advanceClock,
                 15,
-                CatchButtonVariant.secondary,
               ),
               (
                 l10n.hostEventRehearsalComplete,
                 EventRehearsalControlAction.complete,
                 null,
-                CatchButtonVariant.danger,
               ),
             ])
               (
                 id: 'practice.run.${action.name}.$minutes',
                 label: label,
-                variant: variant,
+                main: false,
                 onPressed: () => onControl(action, minutes),
               ),
         ],
