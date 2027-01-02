@@ -197,7 +197,8 @@ export type GroupingEngineInputs<T extends AssignmentParticipant> =
   Pick<AssignmentEngineContext<T>, "participants" | "blockedPairs" |
     "topology" | "constraints" | "rotationPolicy" | "softFeatures" |
     "attributeObjectives" | "arrivalGroupPolicy"> &
-  Required<Pick<AssignmentEngineContext<T>, "assignmentAlgorithm" |
+  Pick<AssignmentEngineContext<T>, "assignmentAlgorithm"> &
+  Required<Pick<AssignmentEngineContext<T>,
     "compatibilityPolicy" | "matchingObjective">>;
 
 /** Turns an event's settings and guests into one engine request. */
@@ -223,7 +224,9 @@ export function groupingEngineInputs<T extends AssignmentParticipant>(params: {
     topology: own === null || own.unitSizes.length === 0 ? params.topology :
       {...params.topology, unitSizes: own.unitSizes,
         groupCount: own.unitSizes.length, maxGroupSize: own.unitSizes[0]},
-    assignmentAlgorithm,
+    // With no way of its own, the setup's pairs or teams say how.
+    assignmentAlgorithm: assignmentAlgorithm === "none" ? undefined :
+      assignmentAlgorithm,
     compatibilityPolicy,
     matchingObjective,
     constraints: own === null ? constraints : {...constraints,
