@@ -291,9 +291,7 @@ class _ProfilePhotoEditorScreenState
                   align: TextAlign.center,
                 ),
         ),
-        // The one thing to fill in, so it needn't say it is optional.
-        body: CatchFormScope(
-          limits: const {},
+        body: CatchFormScope.nothingRequired(
           child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
             if (_pickError case final error?) CatchLocalizedErrorBanner(error),
             AspectRatio(

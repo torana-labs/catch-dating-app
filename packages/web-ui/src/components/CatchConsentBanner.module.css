@@ -82,40 +82,6 @@
   content: "";
 }
 
-/*
- * A category another one includes is locked on, not unavailable: its words
- * keep their colors and only the native box shows the lock, still ticked.
- */
-.category[data-locked] > label {
-  opacity: 1;
-}
-
-/*
- * The browser draws a disabled box pale grey, its tick hard to see. A locked
- * box is drawn instead: filled in the tertiary ink with a tick in the surface
- * color, clearly ticked yet unlike the ink box one can change. The input
- * stays a native disabled checkbox, so it is announced as ticked and
- * unavailable. Forced colors keep the system's own drawing.
- */
-@media (forced-colors: none) {
-  .category[data-locked] input:disabled {
-    display: inline-grid;
-    place-content: center;
-    appearance: none;
-    border-radius: calc(var(--catch-checkbox-box) / 6);
-    background: var(--catch-theme-ink3);
-  }
-
-  .category[data-locked] input:disabled::after {
-    inline-size: calc(var(--catch-checkbox-box) * 0.3);
-    block-size: calc(var(--catch-checkbox-box) * 0.55);
-    border: solid var(--catch-theme-surface);
-    border-width: 0 var(--catch-stroke-focus-ring) var(--catch-stroke-focus-ring) 0;
-    content: "";
-    transform: translateY(-12%) rotate(45deg);
-  }
-}
-
 @media (width < 600px) {
   .banner {
     /* With 48px buttons this keeps the first layer at 120px or less, so the page stays in view. */

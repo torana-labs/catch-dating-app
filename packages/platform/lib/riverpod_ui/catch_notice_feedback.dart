@@ -35,9 +35,11 @@ void showCatchNotice(
 }
 
 /// Publishes a localized transient failure and preserves an explicit retry.
+/// Its [title] says what failed, such as "Your answer wasn’t saved".
 void showCatchNoticeError(
   BuildContext context,
   Object error, {
+  String? title,
   AppErrorContext errorContext = AppErrorContext.generic,
   VoidCallback? onRetry,
   String? dedupeKey,
@@ -57,10 +59,12 @@ void showCatchNoticeError(
           id: 'feedback.${_feedbackSequence++}',
           // With nothing under the title and no button, the title is the whole
           // sentence.
-          title: descriptor.detail == null && retry == null
-              ? descriptor.message
-              : descriptor.title,
-          message: descriptor.detail,
+          title:
+              title ??
+              (descriptor.detail == null && retry == null
+                  ? descriptor.message
+                  : descriptor.title),
+          message: title == null ? descriptor.detail : descriptor.message,
           icon: descriptor.icon,
           tone: CatchNoticeTone.danger,
           actionLabel: retry == null ? null : descriptor.retryLabel,

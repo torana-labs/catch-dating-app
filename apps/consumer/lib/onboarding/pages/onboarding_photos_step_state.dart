@@ -38,27 +38,12 @@ class OnboardingPhotosState {
 
   bool get canDeletePhotos => photoCount > minimumProfilePhotoCount;
 
-  String? continueHint(AppLocalizations l10n) {
-    if (uploadingCount > 0) {
-      return l10n.onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos;
-    }
-
-    final remainingPhotos = minimumProfilePhotoCount - photoCount;
-    if (remainingPhotos > 0) {
-      final label = photoCount == 0
-          ? l10n.onboardingPhotosStart(count: remainingPhotos)
-          : remainingPhotos == 1
-          ? l10n.onboardingPhotosPageStateLabel1MorePhoto
-          : l10n.onboardingPhotosPageStateLabelRemainingphotosMorePhotos(
-              remainingPhotos: remainingPhotos,
-            );
-      return l10n.onboardingPhotosPageStateVisiblecopyAddLabelToContinue(
-        label: label,
-      );
-    }
-
-    return null;
-  }
+  /// Goes on, or says what is missing.
+  String continueLabel(AppLocalizations l10n) => uploadingCount > 0
+      ? l10n.onboardingPhotosUploading
+      : canContinue
+      ? l10n.onboardingPhotosPageLabelContinue
+      : l10n.onboardingPhotosAdd(count: minimumProfilePhotoCount - photoCount);
 
   OnboardingPhotoSlotIntent slotIntent(int index) {
     return OnboardingPhotoSlotIntent(

@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
@@ -22,7 +23,7 @@ enum CatchPaneLayoutMode { listDetail, feed, editor, operations }
 /// 360, live cap 1040.
 ///
 /// - editor: the form in the 600 px lane with the 320 px preview on its right
-///   and the step list on its left from 960 px; below that the form alone,
+///   and the step list on its left from 920 px; below that the form alone,
 ///   since the top bar's step carries the position.
 /// - operations: the live console capped at 1040 px, with the 360 px live
 ///   pane beside it from 960 px.
@@ -54,7 +55,9 @@ class CatchPaneLayout extends StatelessWidget {
   static double splitWidthOf(CatchPaneLayoutMode pattern) => switch (pattern) {
     CatchPaneLayoutMode.listDetail => 600,
     CatchPaneLayoutMode.feed => 960,
-    CatchPaneLayoutMode.editor => 960,
+    // A form of 320 between the steps and the preview. It stands inside the
+    // page's own sides, so a window of 1,024 shows all three.
+    CatchPaneLayoutMode.editor => 920,
     CatchPaneLayoutMode.operations => 960,
   };
 
@@ -91,7 +94,6 @@ class CatchPaneLayout extends StatelessWidget {
         final steps = children.length > 2 ? children[2] : null;
         final gap = steps == null ? CatchSpacing.s12 : CatchSpacing.s10;
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: gap,
           children: [
@@ -147,7 +149,12 @@ class CatchPaneLayout extends StatelessWidget {
                 width: secondPaneWidthOf(pattern),
                 child: DecoratedBox(
                   decoration: BoxDecoration(border: Border(right: line)),
-                  child: main,
+                  child: CatchPaneEdgeViewport(
+                    start: CatchRootScope.gutterFor(
+                      CatchWindowSize.fromWidth(secondPaneWidthOf(pattern)),
+                    ),
+                    child: main,
+                  ),
                 ),
               ),
               Expanded(child: second),
