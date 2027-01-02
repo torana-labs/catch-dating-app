@@ -27,8 +27,8 @@ export function CatchAdminLoadBoundary({state, what, error, onRetry, empty, rows
 }) {
   if (state === "loading") return <CatchSkeleton count={rows} label={`Loading ${what}`} shape="rows" />;
   if (state === "error") {
-    return <CatchErrorState message={error || "Check your connection, then try again."} mode="inline"
-      onRetry={onRetry} retryLabel="Try again" title={`${sentence(what)} could not be loaded`} />;
+    return <CatchErrorState message={error} mode="inline" onRetry={onRetry}
+      title={`${sentence(what)} could not be loaded`} />;
   }
   if (empty) return <>{empty}</>;
   return <>{typeof children === "function" ? children() : children}</>;

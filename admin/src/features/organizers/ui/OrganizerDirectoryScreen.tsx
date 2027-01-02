@@ -6,6 +6,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {OrganizerDirectoryRow} from "../api/organizerRecordsRepository";
@@ -100,7 +101,7 @@ export function OrganizerDirectoryScreen({
   const {filters, views} = controller;
   let main;
   if (controller.loadState === "loading") {
-    main = <CatchText as="p" tone="secondary" variant="body-small">Loading organizers</CatchText>;
+    main = <CatchSkeleton label="Loading organizers" shape="rows" />;
   } else if (controller.loadState === "error") {
     main = <CatchText as="p" tone="danger" variant="body-small">{controller.loadError ?? "Organizers could not load."}</CatchText>;
   } else if (controller.rows.length === 0) {

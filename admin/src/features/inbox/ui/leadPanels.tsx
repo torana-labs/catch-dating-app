@@ -1,4 +1,4 @@
-import {CatchButton, CatchDateField, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchStack} from "@catch/web-ui";
+import {CatchButton, CatchDateField, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack} from "@catch/web-ui";
 import {useState} from "react";
 import type {InboxItemDetail} from "../api/inboxRepository";
 import type {InboxController} from "../controllers/useInboxController";
@@ -83,8 +83,8 @@ export function renderLeadSection({actions, controller, onCreateHost, replyHere}
               inputHint="Quayside Supper Club" />
             {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
               subtitle={match.city ?? undefined} selected={match.organizerId === actions.hostId} onTap={() => actions.setHostId(match.organizerId)} />)}
-            {controller.hostSearchFailed ? <CatchEmptyState title="Organizers could not be searched"
-              actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retryHostSearch} />} /> : null}
+            {controller.hostSearchFailed ? <CatchErrorState mode="inline" title="Organizers could not be searched"
+              onRetry={controller.retryHostSearch} /> : null}
           </> : null}
           {canCreate ? <CatchIndexRow titleVariant="body-small" title="Not listed yet?"
             subtitle="Start their listing. Once it's approved, this lead links to it."

@@ -1,8 +1,9 @@
 import {weekdayDayMonthTime} from "@catch/web-data/dates";
 import {webUrl} from "@catch/brand";
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
+  CatchButton, CatchDock, CatchEmptyState, CatchErrorState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchMetaEntry, type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {walkthroughConfirmationText, type WalkthroughBooking} from "../../../shared/api/walkthroughsApi";
@@ -35,9 +36,10 @@ export function WalkthroughsScreen({controller, selectedId, onSelect}: {
   const {list, bookings, hours, selected, view} = controller;
   const [editing, setEditing] = useState(false);
   const body = list.isError && !list.data ? (
-    <CatchEmptyState title="Walkthroughs could not be loaded" message="Nothing was changed."
-      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void list.refetch()} />} />
-  ) : !list.data ? <CatchEmptyState title="Loading walkthroughs…" announce="polite" /> :
+    <CatchErrorState mode="inline" title="Walkthroughs could not be loaded"
+      message="Nothing was changed."
+      onRetry={() => void list.refetch()} />
+  ) : !list.data ? <CatchSkeleton label="Loading walkthroughs" shape="rows" /> :
     !bookings.length ? <CatchEmptyState title={view === "upcoming" ? "No walkthroughs booked" : "No walkthroughs in the last 60 days"}
       message={view === "upcoming" ? "When a host picks a time on the website, it shows here and in the Inbox." : undefined} /> : (
       <CatchTable columns={columns} label="Walkthroughs" rowKey="key" density="compact" selectedKey={selectedId}
@@ -62,8 +64,8 @@ export function WalkthroughsScreen({controller, selectedId, onSelect}: {
       detail={selected ? <WalkthroughDetail key={selected.bookingId} booking={selected} controller={controller} onClose={() => onSelect(null)} /> :
         selectedId && list.data ? <>
           <CatchWorkspaceHeader title="Walkthrough" back={{label: "Back to walkthroughs", onPressed: () => onSelect(null), close: true}} />
-          <CatchEmptyState title="This walkthrough isn't in this list" message="Look under Coming up and Past. Past goes back 60 days." />
-        </> : <CatchEmptyState title="Pick a walkthrough" message="Who booked it and how to reach them opens here." />} />
+          <CatchEmptyState icon="date" title="This walkthrough isn't in this list" message="Look under Coming up and Past. Past goes back 60 days." />
+        </> : <CatchEmptyState icon="date" title="Pick a walkthrough" message="Who booked it and how to reach them opens here." />} />
     {editing && hours ? renderWalkthroughHoursSheet({hours, isSaving: controller.isSaving, onClose: () => setEditing(false),
       onSave: controller.saveHours, revision: controller.revision}) : null}
   </>;

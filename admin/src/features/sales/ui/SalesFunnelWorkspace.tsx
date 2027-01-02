@@ -1,6 +1,6 @@
 import {monthDayTime, monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
-import {CatchButton, CatchEmptyState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn, CatchSkeleton} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
 import {lifecycleLabels, stageLabel} from "../model/salesLabels";
 import {useSalesFunnelController} from "../controllers/useSalesFunnelController";
@@ -48,9 +48,9 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
       <CatchStack gap={12}>
         <CatchText as="p" tone="secondary" variant="body-small">All active Sales hosts at one snapshot, including hosts on an outreach hold.
           Archived and privacy-restricted hosts are excluded.</CatchText>
-        {report.isPending ? <CatchText as="p" tone="secondary" variant="body-small">Loading company totals…</CatchText> : null}
-        {report.isError ? <CatchEmptyState title="Company totals couldn't be loaded" message="Check your connection and try again."
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void report.refetch()} />} /> : null}
+        {report.isPending ? <CatchSkeleton label="Loading company totals" shape="rows" /> : null}
+        {report.isError ? <CatchErrorState mode="inline" title="Company totals couldn't be loaded"
+          onRetry={() => void report.refetch()} /> : null}
         {value ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.
         {" "}As of {monthDayTime(value.asOf, readerTimeZone)}.</CatchText>

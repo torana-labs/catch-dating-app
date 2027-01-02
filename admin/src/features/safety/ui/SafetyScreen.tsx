@@ -1,7 +1,7 @@
 import {dateTime} from "@catch/web-data/dates";
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -10,6 +10,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 
@@ -168,11 +169,8 @@ export function SafetyScreen({
           onPressed: () => void source.refresh()}} key={title} title={title} />
       ))}
       {shown.length === 0 ? failed.length === 2 ? null : (
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {missing.length > failed.length ? "Loading cases" :
-            failed.length > 0 ? "Nothing else is waiting." :
-              "Nothing is waiting."}
-        </CatchText>
+        missing.length > failed.length ? <CatchSkeleton label="Loading cases" shape="rows" /> :
+          <CatchEmptyState kind="done" title={failed.length > 0 ? "Nothing else is waiting" : "Nothing is waiting"} />
       ) : (
         <CatchTable
           columns={caseColumns}
@@ -200,16 +198,13 @@ export function SafetyScreen({
         views={views}
       />
       {actions.loadState === "error" ? (
-        <CatchEmptyState
-          actions={<CatchButton label="Try again" onPressed={actions.refresh} variant="secondary" />}
-          title={`${view === "appeals" ? "Appeals" : "Account actions"} could not be loaded`}
-        />
+        <CatchErrorState mode="inline" title={`${view === "appeals" ? "Appeals" : "Account actions"} could not be loaded`}
+          onRetry={actions.refresh} />
+      ) : actions.loadState === "loading" ? (
+        <CatchSkeleton label="Loading account actions" shape="rows" />
       ) : actionRows.length === 0 ? (
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {actions.loadState === "loading" ? "Loading account actions" :
-            view === "appeals" ? "No appeals are waiting." :
-              "No account actions are in force."}
-        </CatchText>
+        view === "appeals" ? <CatchEmptyState kind="done" title="No appeals are waiting" /> :
+          <CatchEmptyState icon="safety" title="No account actions are in force" />
       ) : (
         <CatchTable
           columns={actionColumns}
@@ -269,17 +264,12 @@ function CaseDetail({
       <>
         <CatchWorkspaceHeader kicker="Safety" title="Case" />
         {triage.detailError && !triage.isDetailLoading ? (
-          <CatchEmptyState
-            actions={<CatchButton label="Try again"
-              onPressed={triage.refreshDetail} variant="secondary" />}
+          <CatchErrorState mode="inline" title="This case could not be loaded"
             message={triage.detailError}
-            title="This case could not be loaded"
-          />
+            onRetry={triage.refreshDetail} />
         ) : (
-          <CatchText as="p" tone="secondary" variant="body-small">
-            {triage.isDetailLoading ? "Loading the case" :
-              "This case is no longer available."}
-          </CatchText>
+          triage.isDetailLoading ? <CatchSkeleton label="Loading the case" shape="rows" /> :
+            <CatchEmptyState icon="safety" title="This case is no longer available" />
         )}
       </>
     );
@@ -380,13 +370,9 @@ function AccessDetail({access}: {access: AccessReviewController}) {
   const details = access.selectedDetails;
   const row = access.selected;
   const failedDetail = access.detailError && !access.isDetailLoading ? (
-    <CatchEmptyState
-      actions={<CatchButton label="Try again"
-        onPressed={() => void access.refreshDetail()}
-        variant="secondary" />}
+    <CatchErrorState mode="inline" title="This application could not be loaded"
       message={access.detailError}
-      title="This application could not be loaded"
-    />
+      onRetry={() => void access.refreshDetail()} />
   ) : null;
   if (!row) {
     return (
@@ -394,9 +380,7 @@ function AccessDetail({access}: {access: AccessReviewController}) {
         <CatchWorkspaceHeader kicker="Safety · launch access"
           title="Application" />
         {failedDetail ?? (
-          <CatchText as="p" tone="secondary" variant="body-small">
-            Loading the application
-          </CatchText>
+          <CatchSkeleton label="Loading the application" shape="rows" />
         )}
       </>
     );
@@ -424,9 +408,8 @@ function AccessDetail({access}: {access: AccessReviewController}) {
               ) : null}
             </>
           ) : failedDetail ?? (
-            <CatchText as="p" tone="secondary" variant="body-small">
-              {access.isDetailLoading ? "Loading the application" : row.detail}
-            </CatchText>
+            access.isDetailLoading ? <CatchSkeleton label="Loading the application" shape="rows" /> :
+              <CatchText as="p" tone="secondary" variant="body-small">{row.detail}</CatchText>
           )}
         </Block>
         <Block title="Decide">

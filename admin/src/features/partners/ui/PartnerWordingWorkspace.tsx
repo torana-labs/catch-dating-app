@@ -1,5 +1,5 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
-import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {useState} from "react";
 import {campaignName, partnerWordingChannelLabel} from "../../../shared/domain/partnerWording";
 import type {PartnerLead, PartnerWordingGrant} from "../api/partnerRepository";
@@ -40,7 +40,7 @@ function PartnerWordingRow({actorUid, grant, organizerName, isCurrentSession}: {
       <CatchText as="p" tone="danger" variant="body-small" role="alert">{c.error}</CatchText>
       <CatchStack direction="row"><CatchButton label="Try again" variant="secondary" onPressed={c.refresh} /></CatchStack>
     </CatchStack> : c.ended ? <CatchText as="p" tone="secondary" variant="body-small">This permission has ended. Don't use its wording.</CatchText> :
-      open && !c.assets ? <CatchText as="p" tone="secondary" variant="body-small">Loading the wording</CatchText> : null}
+      open && !c.assets ? <CatchSkeleton label="Loading the wording" shape="rows" /> : null}
     {c.assets?.map((asset) => <CatchStack key={asset.assetId} gap={8}>
       <CatchText as="p" variant="body-small">{asset.text}</CatchText>
       <CatchStack direction="row"><CatchButton label={copied === asset.assetId ? "Copied" : "Copy"} variant="secondary"

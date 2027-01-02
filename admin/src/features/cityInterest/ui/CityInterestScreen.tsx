@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchStack,
   CatchMetricSection,
   CatchPaneLayout,
@@ -10,6 +10,7 @@ import {
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import type {CityInterest} from "../api/cityInterestRepository";
 import type {CityInterestController} from "../controllers/useCityInterestController";
@@ -86,9 +87,10 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="Interest by city could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading interest by city</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="Interest by city could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading interest by city" shape="rows" />}
           pattern="feed"
         />
       </>
@@ -99,7 +101,7 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
       {header}
       <CatchPaneLayout
         main={data.cities.length === 0 ? (
-          <CatchEmptyState message="When someone asks to hear when their city opens, it shows here." title="No one is waiting yet" />
+          <CatchEmptyState icon="people" message="When someone asks to hear when their city opens, it shows here." title="No one is waiting yet" />
         ) : (
           <CatchStack gap={28}>
             <CatchMetricSection label="Interest at a glance" metrics={metrics(data.totals)} />

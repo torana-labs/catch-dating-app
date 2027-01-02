@@ -16,6 +16,7 @@ function editor(overrides: Partial<OrganizerPageEditorController> = {}): Organiz
   return {
     organizer,
     loadFailed: false,
+    retry: vi.fn(),
     form: formFromOrganizerProfile(organizer),
     setForm: vi.fn(),
     diffRows: [],

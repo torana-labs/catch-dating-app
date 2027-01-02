@@ -15,6 +15,7 @@ import {
   CatchText,
   type CatchTopBarProps,
   useCatchViewport,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -216,9 +217,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
   // page's measured viewport says whether two fields fit side by side.
   const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   if (!form || !organizer) {
-    return <CatchText as="p" tone={loadFailed ? "danger" : "secondary"} variant="body-small">
-      {loadFailed ? "This page couldn't be loaded." : "Loading the organizer"}
-    </CatchText>;
+    return <CatchAdminLoadBoundary onRetry={editor.retry} state={loadFailed ? "error" : "loading"} what="this page">{null}</CatchAdminLoadBoundary>;
   }
   const update = <K extends keyof OrganizerPublishingFormState>(key: K, value: OrganizerPublishingFormState[K]) =>
     setForm({...form, [key]: value});

@@ -47,6 +47,7 @@ function PageRoute({eventId, onNavigate, source, tab}: {
         topBar: eventPageEditorPanels.eventPageEditorTopBar(editor),
       } : null}
       loadError={controller.loadError}
+      onRetry={controller.refresh}
       onBack={() => onNavigate("/events")}
       onOpenOrganizer={(organizerId) => onNavigate(`/organizers/${encodeURIComponent(organizerId)}`)}
       onTabChanged={(next) => onNavigate(next === "overview" ? base : `${base}/${next}`)}

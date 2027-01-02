@@ -34,5 +34,5 @@ export function EventPublishingWorkspace({
 }) {
   return controller.selectedExternalEventId ? (
     <eventPublishingDirectoryPanels.ExternalEventDetailView controller={controller} />
-  ) : <CatchEmptyState title="Open an imported event from Events." />;
+  ) : <CatchEmptyState icon="event" title="Open an imported event from Events." />;
 }

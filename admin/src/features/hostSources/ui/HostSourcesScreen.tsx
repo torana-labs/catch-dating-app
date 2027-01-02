@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
@@ -10,6 +10,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import type {HostSources, HostSourcesRange} from "../api/hostSourcesRepository";
 import type {HostSourcesController} from "../controllers/useHostSourcesController";
@@ -70,9 +71,10 @@ export function HostSourcesScreen({controller}: {controller: HostSourcesControll
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="Where hosts come from could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading where hosts come from</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="Where hosts come from could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading where hosts come from" shape="rows" />}
           pattern="feed"
         />
       </>
@@ -86,7 +88,7 @@ export function HostSourcesScreen({controller}: {controller: HostSourcesControll
       {header}
       <CatchPaneLayout
         main={totals.leads === 0 ? (
-          <CatchEmptyState message={["When a host fills in a form, books a walkthrough or starts a draft, it shows here.", left ? `${left}.` : null].filter(Boolean).join(" ")}
+          <CatchEmptyState icon="people" message={["When a host fills in a form, books a walkthrough or starts a draft, it shows here.", left ? `${left}.` : null].filter(Boolean).join(" ")}
             title="No host leads in this range" />
         ) : (
           <CatchStack gap={28}>

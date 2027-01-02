@@ -10,6 +10,7 @@ import {
   CatchText,
   type CatchMetaEntry,
   type CatchTopBarProps,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {launchMarketForId} from "../../../shared/config/launchMarkets";
@@ -95,7 +96,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
   const {diffRows, event, form, issues, update} = editor;
   if (editor.loadFailed) return loadFailure("This event could not be loaded", editor);
   if (!event || !form) {
-    return <CatchText as="p" tone="secondary" variant="body-small">Loading the event</CatchText>;
+    return <CatchSkeleton label="Loading the event" shape="rows" />;
   }
   const facts: CatchMetaEntry[] = [
     {label: "Starts", value: eventWhenLabel(event.startTime)},

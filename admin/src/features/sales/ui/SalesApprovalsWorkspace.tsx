@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchStack, CatchTable, CatchText,
+  CatchButton, CatchDock, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
@@ -28,8 +28,9 @@ export function SalesApprovalsWorkspace({controller, selectedDraftId, onSelect}:
 }) {
   const {approvals, rows, moreWaiting} = controller;
   if (approvals.isError && !approvals.data) {
-    return <CatchEmptyState title="Messages could not be loaded" message="Nothing was approved or sent back."
-      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void approvals.refetch()} />} />;
+    return <CatchErrorState mode="inline" title="Messages could not be loaded"
+      message="Nothing was approved or sent back."
+      onRetry={() => void approvals.refetch()} />;
   }
   if (!approvals.data) return <CatchSkeleton label="Loading messages" shape="rows" />;
   if (!rows.length) {
@@ -95,7 +96,7 @@ export function SalesApprovalWorkspace({card, controller, onClose, onSelect}: {
           </CatchStack>
         </CatchSection>
       )}
-      <CatchSection title="What it rests on" count={sources.length} empty={<CatchEmptyState title="No evidence is linked" />}>
+      <CatchSection title="What it rests on" count={sources.length} empty="No evidence is linked.">
         {sources.map((source, index) => <CatchIndexRow key={`${source.sourceRef}:${index}`} density="regular" title={source.claim} wrap
           body={source.excerpt && source.excerpt !== source.claim ? source.excerpt : undefined}
           meta={`${source.sourceRef} · seen ${shortDateLabel(source.observedAt)}`}

@@ -12,6 +12,7 @@ import {
   CatchViewport,
   type CatchMetaEntry,
   type CatchTopBarProps,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {eventWhenLabel} from "../../../shared/domain/recordDates";
 import {
@@ -118,6 +119,7 @@ function importedOverview(record: Extract<EventPageRecord, {source: "imported"}>
  */
 export function EventPageScreen({
   loadError,
+  onRetry,
   onBack,
   onOpenOrganizer,
   onTabChanged,
@@ -128,6 +130,7 @@ export function EventPageScreen({
   tab,
 }: {
   loadError: string | null;
+  onRetry: () => void;
   onBack: () => void;
   onOpenOrganizer: (organizerId: string) => void;
   onTabChanged: (tab: EventPageTab) => void;
@@ -162,9 +165,7 @@ export function EventPageScreen({
       <>
         {top}
         <CatchPaneLayout
-          main={<CatchText as="p" tone={loadError ? "danger" : "secondary"} variant="body-small">
-            {loadError ?? "Loading the event"}
-          </CatchText>}
+          main={<CatchAdminLoadBoundary error={loadError} onRetry={onRetry} state={loadError ? "error" : "loading"} what="the event">{null}</CatchAdminLoadBoundary>}
           pattern="reading"
         />
       </>

@@ -1,7 +1,7 @@
 import {
   CatchButton,
   CatchDialog,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchIndexRow,
   CatchPaneLayout,
   CatchSection,
@@ -10,6 +10,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {Fragment, useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -104,7 +105,7 @@ function GroupPane({controller, data, group}: {controller: NotifySignupsControll
     <>
       <CatchWorkspaceHeader back={{label: "Close", close: true, onPressed: () => controller.open(null)}}
         note={people(group.people)} title={`${group.label}, ${noticeLabel[group.notice].toLowerCase()}`} />
-      {controller.groupLoading ? <CatchText as="p" tone="secondary" variant="body-small">Loading people</CatchText> : (
+      {controller.groupLoading ? <CatchSkeleton label="Loading people" shape="rows" /> : (
         <CatchStack gap={28}>
           {data.opening ? <OpeningSection canApprove={data.canApproveOpening} controller={controller}
             key={data.opening.reviewHash} opening={data.opening} /> : null}
@@ -136,9 +137,10 @@ export function NotifySignupsScreen({controller, onExport}: {controller: NotifyS
       <>
         <CatchWorkspaceHeader title="Get notified" />
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="Sign-ups could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading sign-ups</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="Sign-ups could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading sign-ups" shape="rows" />}
           pattern="feed"
         />
       </>
@@ -158,7 +160,7 @@ export function NotifySignupsScreen({controller, onExport}: {controller: NotifyS
         detail={group ? <GroupPane controller={controller} data={data} group={group} /> : undefined}
         detailOpen={group !== null}
         main={data.groups.length === 0 ? (
-          <CatchEmptyState message="When someone leaves their number on the homepage or the app page, it shows here." title="No one has asked yet" />
+          <CatchEmptyState icon="people" message="When someone leaves their number on the homepage or the app page, it shows here." title="No one has asked yet" />
         ) : (
           <CatchStack gap={28}>
             <CatchTable<GroupRow> columns={group ? narrowColumns : groupColumns} density="compact" label="Sign-ups by city" rowKey="key" rows={rows}

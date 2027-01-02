@@ -2,7 +2,7 @@ import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchDateField,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchNumberField,
@@ -10,6 +10,7 @@ import {
   CatchSheet,
   CatchStack,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
@@ -218,12 +219,12 @@ export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachC
     <>
       <CatchSection title="In hand" {...(status.data ? {count: items.length} : {})} dividers="none"
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
-        {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
-        {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach…</CatchText> : null}
+        {status.isError ? <CatchErrorState mode="inline" title="Outreach status could not be loaded"
+          onRetry={() => void status.refetch()} /> : null}
+        {status.isPending ? <CatchSkeleton label="Loading outreach" shape="rows" /> : null}
         {status.data ? <CatchText as="p" variant="body-small" tone="secondary" role="status">{outreachStatusLine(status.data)}</CatchText> : null}
         {held ? <CatchText as="p" variant="body-small" tone="secondary">{held}</CatchText> : null}
-        {status.data && !items.length ? <CatchEmptyState title="No messages in hand" message={nothingInHand(status.data)} /> : null}
+        {status.data && !items.length ? <CatchEmptyState icon="conversations" title="No messages in hand" message={nothingInHand(status.data)} /> : null}
       </CatchSection>
       {(status.data?.unconfirmed?.items ?? []).map((item) =>
         <UnconfirmedOutreachRow key={item.draftId} controller={controller} item={item} />)}
@@ -240,9 +241,9 @@ export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOut
   return (
     <>
       <CatchSection title="Outreach rules" container="tile">
-        {status.isError ? <CatchEmptyState title="Outreach rules could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void status.refetch()} />} /> : null}
-        {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach rules…</CatchText> : null}
+        {status.isError ? <CatchErrorState mode="inline" title="Outreach rules could not be loaded"
+          onRetry={() => void status.refetch()} /> : null}
+        {status.isPending ? <CatchSkeleton label="Loading outreach rules" shape="rows" /> : null}
         {status.data ? <CatchStack gap={12}>
           <CatchIndexRow title="Daily outreach limits" titleVariant="body-small"
             subtitle={policy ? `${policy.startingDailyCap} a day, +${policy.weeklyIncrease} a week, up to ${policy.maximumDailyCap}` : "Not set"}

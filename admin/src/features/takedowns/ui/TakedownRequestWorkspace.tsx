@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchMetaRow,
@@ -8,6 +8,7 @@ import {
   CatchStack,
   CatchText,
   type CatchMetaEntry,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import type {TakedownDeclineReason, TakedownInfoTemplate, TakedownOutcome, TakedownRequest} from "../api/takedownRepository";
 import {
@@ -118,7 +119,7 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
             <CatchButton status={controller.busy ? "loading" : "idle"} label="Decision stands" onPressed={() => controller.decideAppeal("upheld")} />
             <CatchButton label="Overturn and decide again" onPressed={() => controller.decideAppeal("overturned")} variant="secondary" />
           </>
-        ) : <CatchEmptyState message="Someone other than the decider decides the appeal." title="Waiting for a second reviewer" />
+        ) : <CatchEmptyState icon="pending" message="Someone other than the decider decides the appeal." title="Waiting for a second reviewer" />
       ) : null}
       {request.status !== "closed" ? note : null}
     </CatchSection>
@@ -138,10 +139,10 @@ export function TakedownRequestWorkspace({requestId, onError, onNotice, onChange
   now?: number;
 }) {
   const controller = useTakedownRequestController({requestId, onError, onNotice, onChanged});
-  if (controller.failed) return <CatchEmptyState title="This request could not be loaded"
-    actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} />;
+  if (controller.failed) return <CatchErrorState mode="inline" title="This request could not be loaded"
+    onRetry={controller.retry} />;
   const request = controller.detail?.request;
-  if (!request) return <CatchText as="p" tone="secondary" variant="body-small">Loading the request</CatchText>;
+  if (!request) return <CatchSkeleton label="Loading the request" shape="rows" />;
   return (
     <>
       <CatchMetaRow columns={2} entries={requestFacts(request, now)} />

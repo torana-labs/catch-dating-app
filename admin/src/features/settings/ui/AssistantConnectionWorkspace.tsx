@@ -1,6 +1,7 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {errorText} from "../../../shared/errors/errorText";
@@ -40,7 +41,7 @@ function ConnectionRequest({controller, data, roles}: {
     setChoice(emptyAccessChoice);
   };
   if (controller.askedOwner) {
-    return <CatchEmptyState title="Sent to the Owner" message={`They'll see what ${data.clientName} may do and who it acts for. ` +
+    return <CatchEmptyState icon="pending" title="Sent to the Owner" message={`They'll see what ${data.clientName} may do and who it acts for. ` +
       "Once they approve, start the connection again from the app and choose this assistant."} />;
   }
   const approve = () => void controller.answer("approve", {
@@ -102,11 +103,11 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId, rol
       </CatchSection>
     );
   }
-  if (request.isPending) return <CatchText as="p" variant="body-small" tone="secondary">Loading the connection request…</CatchText>;
+  if (request.isPending) return <CatchSkeleton label="Loading the connection request" shape="rows" />;
   if (request.isError || !request.data) {
-    return <CatchEmptyState title="This connection request could not be opened"
+    return <CatchErrorState mode="inline" title="This connection request could not be opened"
       message={[errorText(request.error, ""), "If trying again doesn't help, start the connection again from the assistant app."].filter(Boolean).join(" ")}
-      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void request.refetch()} />} />;
+      onRetry={() => void request.refetch()} />;
   }
   return <ConnectionRequest controller={controller} data={request.data} roles={roles} />;
 }

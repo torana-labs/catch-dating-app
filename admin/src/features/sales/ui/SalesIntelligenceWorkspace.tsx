@@ -1,7 +1,8 @@
 import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow,
-  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
+  CatchMomentField, CatchNumberField, CatchSection, CatchSkeleton, CatchStack, CatchText, CatchErrorState
+} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import {selectChoices} from "../model/salesLabels";
@@ -26,7 +27,7 @@ function date(value: string): string {
     monthDayYear(parsed, readerTimeZone);
 }
 function QueryProblem({message, retry}: {message: string; retry: () => void}) {
-  return <CatchEmptyState title={message} actions={<CatchButton variant="secondary" label="Try again" onPressed={retry} />} />;
+  return <CatchErrorState mode="inline" title={message} onRetry={retry} />;
 }
 
 const claimOptions: Array<{value: EvidenceClaim; label: string}> = [
@@ -86,7 +87,7 @@ export function SalesIntelligenceWorkspace({organizerId, organizerName,
   currentUserUid, isAdminOwner, api}: {organizerId: string;
     organizerName: string; currentUserUid: string; isAdminOwner: boolean;
     api?: IntelligenceApi}) {
-  if (!api && dataMode() === "sample") return <CatchEmptyState title="Fit and private outreach" message="Fit and drafts require live Admin records. Sample hosts can't be scored." />;
+  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Fit and private outreach" message="Fit and drafts require live Admin records. Sample hosts can't be scored." />;
   return <IntelligenceBody key={`${currentUserUid}:${organizerId}`}
     organizerId={organizerId} organizerName={organizerName}
     currentUserUid={currentUserUid} isAdminOwner={isAdminOwner} api={api} />;
@@ -244,7 +245,7 @@ function FitPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       {c.catalog.isError ? <QueryProblem message="Current fit policy could not load." retry={() => void c.catalog.refetch()} /> : null}
       {c.score.isError ? <QueryProblem message="Current fit could not be evaluated." retry={() => void c.score.refetch()} /> : null}
       {!policy && !c.catalog.isPending && !c.catalog.isError ?
-        <CatchEmptyState title="An Admin owner must add a reviewed private fit policy before this host can be scored." /> : null}
+        <CatchEmptyState icon="locked" title="An Admin owner must add a reviewed private fit policy before this host can be scored." /> : null}
       {policy ? <>
         <CatchMetaRow columns={2} entries={[
           {label: "Policy", value: `${policy.version} · ${label(policy.status)}`},
@@ -326,8 +327,9 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
                 [selectionKey]: checked ? [...(current[selectionKey] ?? []), citation.sourceHash] :
                   (current[selectionKey] ?? []).filter((value) => value !== citation.sourceHash)}))} />) : null}
         </CatchStack>;
-      }) : <CatchEmptyState title={c.catalog.isSuccess ? "No reviewed wording is available for this host." :
-        c.catalog.isError ? "Reviewed wording could not be loaded." : "Loading reviewed wording…"} />}
+      }) : c.catalog.isSuccess ? <CatchEmptyState icon="document" title="No reviewed wording for this host" /> :
+        c.catalog.isError ? <CatchErrorState mode="inline" title="Reviewed wording could not be loaded" onRetry={() => void c.catalog.refetch()} /> :
+          <CatchSkeleton label="Loading reviewed wording" shape="rows" />}
       {isAdminOwner ? <>
         <CatchText as="h3" variant="title-row">Prepare an exact sentence for review</CatchText>
         <CatchField recipe="select" title="Sentence purpose" value={kind} onChanged={(value) => setKind((value ?? "") as typeof kind)}
@@ -412,7 +414,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
         }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchSkeleton count={2} label="Loading saved drafts" shape="rows" /> :
-        <CatchEmptyState title="No drafts have been prepared for this host." />}
+        <CatchEmptyState icon="document" title="No drafts have been prepared for this host." />}
       {c.draft.isError ? <QueryProblem message="This draft could not be loaded. It may no longer be current." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>
         <CatchText as="h3" variant="title-row">Review exact draft</CatchText>

@@ -297,7 +297,7 @@ it("says nothing is missing before the policy and wording have been read", async
   vi.mocked(api.catalog).mockReturnValue(new Promise(() => {}));
   view(true);
   expect(await screen.findByText("Loading the private fit policy…")).toBeTruthy();
-  expect(screen.getByText("Loading reviewed wording…")).toBeTruthy();
+  expect(screen.getByLabelText("Loading reviewed wording")).toBeTruthy();
   expect(screen.queryByText(/No private fit policy|No reviewed wording|needs a qualified/u)).toBeNull();
 });
 

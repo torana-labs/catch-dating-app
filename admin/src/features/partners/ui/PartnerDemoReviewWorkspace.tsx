@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchSection, CatchStack, CatchStepList, CatchText,
+  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchSection, CatchStack, CatchStepList, CatchText, CatchErrorState, CatchSkeleton
 } from "@catch/web-ui";
 import {useEffect, useState} from "react";
 import {submitForm} from "../../../shared/ui/submitForm";
@@ -28,8 +28,9 @@ function ReviewBody(props: Parameters<typeof PartnerDemoReviewWorkspace>[0]) {
       <CatchButton label="Refresh private previews" onPressed={operationPending || c.busy ? null : () => void c.refresh()} variant="secondary" />
       {c.ticket && <CatchButton label="Retry unchanged preview proposal" onPressed={operationPending || c.busy || !c.data ? null : () => void c.retry()} variant="secondary" />}
     </CatchStack>
-    {c.data?.rows.length ? null : <CatchEmptyState variant="inline" title={c.data ? "No current preview has been separately shared with you." :
-      c.query.isError ? "Private previews could not be loaded. Refresh them to try again." : "Checking for shared previews…"} />}
+    {c.data?.rows.length ? null : c.data ? <CatchEmptyState icon="document" title="No preview is shared with you" /> :
+      c.query.isError ? <CatchErrorState mode="inline" title="Private previews could not be loaded" onRetry={() => void c.refresh()} /> :
+        <CatchSkeleton label="Loading shared previews" shape="rows" />}
   </CatchStack></CatchSection>}
     {retained?.rows.map((row) => <PreviewEditor key={`${row.blueprintId}:${row.previewHash}:${row.proposalRevision}`} row={row}
       visible={visible && !!c.data} disabled={operationPending || c.busy || !!c.ticket} propose={c.propose} />)}

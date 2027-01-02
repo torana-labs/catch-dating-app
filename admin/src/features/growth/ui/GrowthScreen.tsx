@@ -4,7 +4,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDock,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchStack,
   CatchIndexRow,
   CatchMetaRow,
@@ -414,7 +414,7 @@ function creditCell(row: NominatorRow): {text: string; tone?: Tone} {
 
 function NominatorTable({controller, onSelect}: {controller: GrowthController; onSelect: (uid: string) => void}) {
   if (controller.nominators.length === 0) {
-    return <CatchEmptyState message="Nominators appear once someone nominates an organizer who is listed." title="No nominators" />;
+    return <CatchEmptyState icon="partner" message="Nominators appear once someone nominates an organizer who is listed." title="No nominators" />;
   }
   const rows: NominatorTableRow[] = controller.nominators.map((row) => ({
       key: row.uid,
@@ -507,8 +507,9 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
       <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         {controller.creditsFailed && nominator.role !== "associate" ? (
-          <CatchEmptyState title="Credit details could not be loaded" message="The amounts here are from the growth report."
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retryCredits} />} />
+          <CatchErrorState mode="inline" title="Credit details could not be loaded"
+            message="The amounts here are from the growth report."
+            onRetry={controller.retryCredits} />
         ) : null}
         {waiting.length > 0 && nominator.role !== "associate" ? (
           <Callout message={`${waiting.map((organizer) => organizer.name).join(", ")} ${waiting.length === 1 ? "has" : "have"} a bill not paid yet, so that credit waits until they pay.`} title="More credit is waiting on bills" />

@@ -1,7 +1,8 @@
 import {brand} from "@catch/brand";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchNotice, CatchSection, CatchSheet, CatchStack,
+  CatchButton, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchNotice, CatchSection, CatchSheet, CatchStack,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesHeldLead, SalesImportPreview} from "../model/salesTypes";
@@ -41,11 +42,10 @@ export function SalesHeldLeadsWorkspace({controller, onOpen}: {
   const state = salesListState(heldLeads, leads.length);
   return (
     <CatchSection title="Leads to check" container="tile" {...(state === "rows" && !heldLeads.hasNextPage ? {count: leads.length} : {})}>
-      {state === "error" || heldLeads.isRefetchError ? <CatchEmptyState
-        title={state === "error" ? "Leads could not be loaded" : "This list could not be refreshed"}
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void heldLeads.refetch()} />} /> : null}
-      {state === "loading" ? <CatchText as="p" variant="body-small" tone="secondary" role="status">Loading leads…</CatchText> : null}
-      {state === "empty" ? <CatchEmptyState title="No leads are waiting"
+      {state === "error" || heldLeads.isRefetchError ? <CatchErrorState mode="inline" title={state === "error" ? "Leads could not be loaded" : "This list could not be refreshed"}
+        onRetry={() => void heldLeads.refetch()} /> : null}
+      {state === "loading" ? <CatchSkeleton label="Loading leads" shape="rows" /> : null}
+      {state === "empty" ? <CatchEmptyState icon="people" title="No leads are waiting"
         message="Imported rows that can't be tied to a host wait here." /> : null}
       {leads.map((lead) => <CatchIndexRow key={`${lead.importId}:${lead.rowId}`} title={heldLeadTitle(lead)} titleVariant="body-small"
         subtitle={[missing[lead.reason] ?? salesImportRowProblem(lead.reason), heldLeadDetails(lead).city,

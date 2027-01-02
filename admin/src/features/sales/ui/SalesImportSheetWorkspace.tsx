@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchFilePickerButton,
   CatchStack,
@@ -201,10 +201,9 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
                 add, until the ones before it are applied.
               </CatchText>
             </CatchStack> : c.forecast.isFetching ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking the whole file…</CatchText> :
-              <CatchEmptyState title="The whole file could not be forecast"
+              <CatchErrorState mode="inline" title="The whole file could not be forecast"
                 message={c.fileProblem || `${salesErrorMessage(c.forecast.error, "The check did not finish. Try again.")} Each batch is still checked before you apply it.`}
-                {...(c.fileProblem ? {} : {actions: <CatchButton label="Try again" variant="secondary"
-                  onPressed={() => void c.forecast.refetch()} />})} />}
+                onRetry={c.fileProblem ? null : () => void c.forecast.refetch()} />}
           </CatchSection> : null}
         {shown ? <>
           <CatchSection title={`Batch ${shownBatch} is applied`}>
@@ -216,8 +215,9 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           body={`${rowCount(c.skippedForChoice)} will be skipped because adding new hosts is off.`}
           actions={c.hasApplied || isSaving ? [] : [{label: "Add them as new hosts", onPressed: () => c.setCreateMissing(true)}]} /> : null}
         {c.preview.isFetching && !preview ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking this batch…</CatchText> : null}
-        {c.preview.isError ? <CatchEmptyState title="This batch could not be checked" message={salesErrorMessage(c.preview.error, "Nothing was added or updated. Try again.")}
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void c.preview.refetch()} />} /> : null}
+        {c.preview.isError ? <CatchErrorState mode="inline" title="This batch could not be checked"
+          message={salesErrorMessage(c.preview.error, "Nothing was added or updated. Try again.")}
+          onRetry={() => void c.preview.refetch()} /> : null}
         {preview ? <>
           <CatchSection title={`Batch ${c.batch + 1} of ${c.batchCount}`}>
             <CatchMetaRow columns={2} entries={[{label: "Rows", value: inBatch}, ...outcomeFacts(counts)]} />

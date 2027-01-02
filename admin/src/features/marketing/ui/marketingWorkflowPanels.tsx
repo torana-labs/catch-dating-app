@@ -410,7 +410,7 @@ function MarketingAudit({
   return (
     <CatchSection
       count={bridge.auditTrail.length + local.length}
-      empty={<CatchEmptyState title="No review has been recorded yet." variant="inline" />}
+      empty="No review has been recorded yet."
       title="Review receipts"
     >
       {bridge.auditTrail.map((item) => (

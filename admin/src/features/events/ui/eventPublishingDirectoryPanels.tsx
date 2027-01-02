@@ -21,7 +21,7 @@ function ExternalEventDetailView({controller}: {controller: EventPublishingContr
               tone="danger"
             />
           ) : event ? null : (
-            <CatchEmptyState
+            <CatchEmptyState icon="event"
               message="This record was not found in the current external-event inventory. Refresh the inventory or return to the list and select another event."
               title="External event unavailable"
             />

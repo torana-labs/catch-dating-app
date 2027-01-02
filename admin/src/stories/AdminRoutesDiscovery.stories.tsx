@@ -37,7 +37,7 @@ const storyDiscoverySettings: DiscoverySettingsController = {
       homeClaimAction: false,
     },
   },
-  loadState: "ready", isSaving: false, canEdit: true, save: async () => true,
+  loadState: "ready", refresh: () => undefined, isSaving: false, canEdit: true, save: async () => true,
 };
 
 export const DiscoverySettingsWorkspaceStory: Story = {

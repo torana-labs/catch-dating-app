@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchSkeleton, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {dueLabel, stageLabel} from "../model/salesLabels";
 import type {SalesDealsController} from "../controllers/useSalesDealsController";
@@ -26,8 +26,8 @@ export function SalesDealsScreen({model, onOpenHost, companyTotals}: {
         views={{items: [{value: "team", label: "Team", ...count(model.counts.team)}, {value: "mine", label: "Mine", ...count(model.counts.mine)}],
           value: model.scope, label: "Whose deals", onChanged: (value) => model.setScope(value as "team" | "mine")}}
         filters={{search: {placeholder: "Search hosts", value: model.search, onChanged: model.setSearch}}} />
-      {model.isFailed ? <CatchEmptyState title="Deals could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry ?? null} />} /> :
+      {model.isFailed ? <CatchErrorState mode="inline" title="Deals could not be loaded"
+        onRetry={model.retry} /> :
         model.isLoading ? <CatchSkeleton label="Loading deals" shape="rows" /> : null}
       {loaded ? <CatchRail label="Stages" itemWidth={232} wrap="never">
         {model.columns.map((column) => (

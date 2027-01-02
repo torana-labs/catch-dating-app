@@ -27,6 +27,7 @@ import {
 export interface OrganizerPageEditorController {
   organizer: AdminOrganizerDetails | null;
   loadFailed: boolean;
+  retry: () => void;
   form: OrganizerPublishingFormState | null;
   setForm: (form: OrganizerPublishingFormState) => void;
   diffRows: OrganizerDiffRow[];
@@ -158,6 +159,7 @@ export function useOrganizerPageEditorController(
   return {
     organizer,
     loadFailed: detail.isError && !organizer,
+    retry: () => void detail.refetch(),
     form,
     setForm,
     diffRows,

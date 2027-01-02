@@ -2,7 +2,7 @@ import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchDock,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchIndexRow,
   CatchMetaRow,
   CatchPaneLayout,
@@ -70,8 +70,8 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
         {label: "City", value: account ? account.organizerSummary.city ?? "Not set" : unread},
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
-      {model.accountFailed ? <CatchEmptyState title="This host's history could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryAccount ?? null} />} /> : null}
+      {model.accountFailed ? <CatchErrorState mode="inline" title="This host's history could not be loaded"
+        onRetry={model.retryAccount} /> : null}
       <CatchSection title="How it got here" timeline={steps} dividers="none" />
       {task.status === "open" ? (
         <CatchDock recipe="pane"
@@ -130,7 +130,6 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
 }) {
   const [note, setNote] = useState("");
   const loaded = model.loadState === "ready";
-  const retry = {actions: <CatchButton label="Try again" variant="secondary" onPressed={model.retry ?? null} />};
   const rows: Row[] = model.rows.map((task) => {
     const due = dueLabel(task.dueAt);
     return {
@@ -165,12 +164,12 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
           model.loadState === "loading" ? <CatchSkeleton label="Loading tasks" shape="rows" /> :
-            model.loadState === "error" ? <CatchEmptyState title="Tasks could not be loaded" {...retry} /> :
+            model.loadState === "error" ? <CatchErrorState mode="inline" title="Tasks could not be loaded" onRetry={model.retry} /> :
               leads && (leads.rows.length || leads.isFailed) ? null :
                 <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
       detail={model.selected && selectedTaskId ? inspector(model, model.selected, note, setNote, () => onSelect(null)) :
-        selectedTaskId && model.loadState === "error" ? <CatchEmptyState title="This task could not be loaded" {...retry} /> :
+        selectedTaskId && model.loadState === "error" ? <CatchErrorState mode="inline" title="This task could not be loaded" onRetry={model.retry} /> :
         selectedTaskId && model.loadState === "loading" ? <CatchSkeleton label="Loading this task" shape="rows" /> :
         <CatchEmptyState title="Pick a task" message="Its host and what happened so far open here." />}
     />

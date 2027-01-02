@@ -11,6 +11,7 @@ import {
   CatchToggleInput,
   CatchWorkspaceHeader,
   useCatchViewport,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {
@@ -109,10 +110,7 @@ export function DiscoverySettingsWorkspace({
     return (
       <>
         <CatchWorkspaceHeader kicker="Settings" title="Discovery" />
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {settings.loadState === "error" ?
-            "Discovery settings didn't load." : "Loading discovery settings"}
-        </CatchText>
+        <CatchAdminLoadBoundary onRetry={settings.refresh} state={settings.loadState === "error" ? "error" : "loading"} what="discovery settings">{null}</CatchAdminLoadBoundary>
       </>
     );
   }

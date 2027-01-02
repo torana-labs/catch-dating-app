@@ -50,7 +50,7 @@ function MarketingEventLibrary({bridge, ...actions}: {bridge: MarketingOpsBridge
             Every event here already has a public page. To change one, open it
             in Events.
           </CatchText>
-          <CatchSection empty={<CatchEmptyState title="No public events in the next 7 days." variant="inline" />}>
+          <CatchSection empty="No public events in the next 7 days.">
             {events.map((event) => (
               <CatchIndexRow
                 body={event.publicDescription}

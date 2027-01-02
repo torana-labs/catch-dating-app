@@ -78,9 +78,9 @@ function HostOwnPage({uid, ownWorkOnly, isAdminOwner, selectedId, hostPage, onOp
   const {name, isLoading} = useSalesHostName(organizerId);
   let body = null;
   if (hostPage === "fit") {
-    if (ownWorkOnly) body = <CatchEmptyState title="Only the owner and admins can open this" />;
+    if (ownWorkOnly) body = <CatchEmptyState icon="locked" title="Only the owner and admins can open this" />;
     else if (!isLoading) body = <SalesIntelligenceWorkspace organizerId={organizerId} organizerName={name ?? "this host"} currentUserUid={uid ?? ""} isAdminOwner={isAdminOwner} />;
-  } else if (!isAdminOwner) body = <CatchEmptyState title="Only the owner can open this" />;
+  } else if (!isAdminOwner) body = <CatchEmptyState icon="locked" title="Only the owner can open this" />;
   else if (!isLoading && hostPage === "demo") {
     body = <SalesDemoWorkspace key={`${uid}:${organizerId}`} organizerId={organizerId} organizerName={name ?? ""} isAdminOwner currentUserUid={uid ?? ""} />;
   } else if (!isLoading) {
@@ -96,7 +96,7 @@ function HostOwnPage({uid, ownWorkOnly, isAdminOwner, selectedId, hostPage, onOp
 function FitQueue({uid, ownWorkOnly, onOpenHost, onSelect}: Props) {
   return <CatchPaneLayout pattern="wide-table" main={<>
     <CatchWorkspaceHeader title="Reviewed fit" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
-    {ownWorkOnly ? <CatchEmptyState title="Only the owner and admins can open this" /> : renderSalesFitQueueWorkspace(uid ?? "", onOpenHost)}
+    {ownWorkOnly ? <CatchEmptyState icon="locked" title="Only the owner and admins can open this" /> : renderSalesFitQueueWorkspace(uid ?? "", onOpenHost)}
   </>} />;
 }
 
@@ -156,7 +156,7 @@ function SalesTabs({area}: {area: SalesScreenArea}) {
 export function SalesRouteScreen({area, ...props}: Props & {area: SalesScreenArea}) {
   const screen = area === "hosts" ? (props.hostPage === "fit-queue" ? <FitQueue {...props} /> :
     props.selectedId && props.hostPage !== "main" && props.hostPage !== "add" ? <HostOwnPage {...props} /> : <Hosts {...props} />) : area === "deals" ? <Deals {...props} /> :
-    area === "messages" ? (props.ownWorkOnly ? <CatchEmptyState title="Only the owner and admins can open this" /> : <Messages {...props} />) : area === "leads" ? props.leads : area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
+    area === "messages" ? (props.ownWorkOnly ? <CatchEmptyState icon="locked" title="Only the owner and admins can open this" /> : <Messages {...props} />) : area === "leads" ? props.leads : area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
   if (props.ownWorkOnly || area === "nominations") return <>{screen}</>;
   return <>
     <SalesTabs area={area} />

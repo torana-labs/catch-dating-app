@@ -2,7 +2,7 @@ import {monthDayTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -11,6 +11,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {
@@ -101,8 +102,8 @@ export function SupportScreen({
         <ConversationDetail adMatching={adMatching} detail={inbox.detail}
           inbox={inbox} nowMs={nowMs} userUid={userUid} />
       ) : inbox.detailState === "error" ? (
-        <CatchEmptyState title="This conversation could not be loaded"
-          actions={<CatchButton label="Try again" onPressed={inbox.retryDetail} variant="secondary" />} />
+        <CatchErrorState mode="inline" title="This conversation could not be loaded"
+          onRetry={inbox.retryDetail} />
       ) : undefined}
       detailOpen={detailOpen && (inbox.detail !== null || inbox.detailState === "error")}
       main={
@@ -127,11 +128,9 @@ export function SupportScreen({
             }}
           />
           {rows.length === 0 ? (
-            <CatchText as="p" tone="secondary" variant="body-small">
-              {inbox.loadState === "loading" ? "Loading conversations" :
-                inbox.loadState === "error" ? "Conversations couldn't be loaded." :
-                "No one is waiting."}
-            </CatchText>
+            <CatchAdminLoadBoundary onRetry={inbox.retry} state={inbox.loadState} what="conversations">
+              <CatchEmptyState kind="done" title="No one is waiting" />
+            </CatchAdminLoadBoundary>
           ) : (
             <CatchTable
               columns={columns}

@@ -125,7 +125,7 @@ it("never says there are no imports while a read is running", async () => {
   repository.listSalesImports.mockReturnValue(again.promise);
   draw(true, vi.fn(), client);
   expect(screen.queryByText("No imports yet")).toBeNull();
-  expect(screen.getByText("Loading imports…")).toBeTruthy();
+  expect(screen.getByLabelText("Loading imports")).toBeTruthy();
   again.finish({rows: [settled], nextCursor: null});
   expect(await screen.findByText("October list")).toBeTruthy();
   expect(screen.queryByText("Loading imports…")).toBeNull();

@@ -4,7 +4,7 @@ import {useSalesFitQueueController} from
   "../controllers/useSalesFitQueueController";
 import type {FitQueueEntry, FitQueueView} from
   "../model/salesFitQueueTypes";
-import {CatchButton, CatchEmptyState, CatchStack, CatchIndexRow, CatchPageTabBar, CatchSection, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchIndexRow, CatchPageTabBar, CatchSection, CatchTable, CatchText, type CatchTableColumn, CatchSkeleton} from "@catch/web-ui";
 
 const views: Array<{id: FitQueueView; label: string}> = [
   {id: "ranked", label: "Reviewed fit"},
@@ -81,10 +81,10 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
         Candidates have a current reviewed score, a matching qualification policy,
         and no account hold or duplicate review. Review the contact and all current
         source details before any outreach activity.</CatchText> : null}
-      {c.page.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading reviewed fit…</CatchText> : null}
-      {c.page.isError ? <CatchEmptyState title={c.view === "outreach_review_candidate" ?
-        "The current qualification policy or fit queue could not be checked." : "Current fit could not be loaded."}
-        actions={<CatchButton variant="secondary" label="Try again" onPressed={() => void c.page.refetch()} />} /> : null}
+      {c.page.isPending ? <CatchSkeleton label="Loading reviewed fit" shape="rows" /> : null}
+      {c.page.isError ? <CatchErrorState mode="inline" title={c.view === "outreach_review_candidate" ?
+               "The current qualification policy or fit queue could not be checked." : "Current fit could not be loaded."}
+        onRetry={() => void c.page.refetch()} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.page.data?.omittedExpiredInPage ? <CatchText tone="secondary" as="p" variant="body-small" role="status">

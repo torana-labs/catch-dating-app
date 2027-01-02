@@ -13,6 +13,7 @@ import {
 export interface MessagingStopsController {
   stops: MessagingStops | null;
   loadState: "loading" | "error" | "ready";
+  refresh: () => void;
   isSaving: boolean;
   canEdit: boolean;
   /** Saves the full list of stopped channels. */
@@ -55,6 +56,7 @@ export function useMessagingStopsController({canEdit, onError, onNotice}: {
     queryClient]);
   return {
     stops: query.data ?? null,
+    refresh: () => void query.refetch(),
     loadState: query.isPending ? "loading" : query.isError ? "error" :
       "ready",
     isSaving: mutation.isPending,

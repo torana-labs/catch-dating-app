@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchFilePickerButton} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchErrorState, CatchField, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchFilePickerButton, CatchSkeleton} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import type {PrivacyApi, PrivacyBlocker} from "../model/salesPrivacyTypes";
@@ -35,7 +35,7 @@ export function renderSalesPrivacyWorkspace({actorUid, isAdminOwner,
   isAdminOwner: boolean; organizerId: string; organizerName?: string;
   api?: PrivacyApi}) {
   if (!isAdminOwner) return null;
-  if (dataMode() === "sample") return <CatchEmptyState title="Private Sales privacy"
+  if (dataMode() === "sample") return <CatchEmptyState icon="locked" title="Private Sales privacy"
     message="This owner-only workflow requires live Admin records. Sample hosts cannot be restricted or processed." />;
   return <OwnerPrivacyCase key={`${actorUid}:${organizerId}`} actorUid={actorUid}
     organizerId={organizerId} organizerName={organizerName ?? "this organizer"} api={api} />;
@@ -122,9 +122,9 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
       <CatchText tone="secondary" as="p" variant="body-small">This workflow restricts private Sales processing and reviews an internal
         cleanup. It does not delete product organizers, Forms, finance evidence,
         audit records, external exports, or copies held by other systems.</CatchText>
-      {c.caseQuery.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading the current privacy case…</CatchText> : null}
-      {c.caseQuery.isError ? <CatchEmptyState title="The current case could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void c.caseQuery.refetch()} />} /> : null}
+      {c.caseQuery.isPending ? <CatchSkeleton label="Loading the current privacy case" shape="rows" /> : null}
+      {c.caseQuery.isError ? <CatchErrorState mode="inline" title="The current case could not be loaded"
+        onRetry={() => void c.caseQuery.refetch()} /> : null}
       {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       {c.pending ? <CatchStack gap={8}>

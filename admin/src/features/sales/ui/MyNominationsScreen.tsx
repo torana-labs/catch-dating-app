@@ -3,7 +3,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchDock,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -77,11 +77,11 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
         {rows.length ? <CatchTable columns={columns} rows={rows} label="My nominations" rowKey="key" selectedKey={selectedItemId}
           onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
           model.isLoading ? <CatchSkeleton label="Loading your nominations" shape="rows" /> :
-          model.error ? <CatchEmptyState title="Your nominations could not be loaded"
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry} />} /> :
-          <CatchEmptyState title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
+          model.error ? <CatchErrorState mode="inline" title="Your nominations could not be loaded"
+            onRetry={model.retry} /> :
+          <CatchEmptyState icon="partner" title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
       </>}
-      detail={selectedItemId === null ? <CatchEmptyState title="Pick a nomination" message="Every step it took opens here." /> : detail ? <>
+      detail={selectedItemId === null ? <CatchEmptyState icon="partner" title="Pick a nomination" message="Every step it took opens here." /> : detail ? <>
         <CatchWorkspaceHeader title={detail.item.title} kicker="My nominations" back={{label: "Back", onPressed: () => onSelect(null), close: true}} />
         <CatchMetaRow columns={2} entries={[
           {label: "Sent", value: day(detail.item.waitingSince)},
@@ -92,8 +92,8 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
         <CatchSection title="How it got here" timeline={steps} dividers="none" />
         {detail.item.type === "stuck" ? <CatchDock recipe="pane" primary={{label: "Send another link", onPressed: onNominate}}
           next="You can't approve listings; ops and the owner do" /> : null}
-      </> : model.detailError ? <CatchEmptyState title="This nomination could not be opened"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryDetail} />} /> :
+      </> : model.detailError ? <CatchErrorState mode="inline" title="This nomination could not be opened"
+        onRetry={model.retryDetail} /> :
         <CatchSkeleton count={2} label="Loading this nomination" shape="rows" />}
     />
   );

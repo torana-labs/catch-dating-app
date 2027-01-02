@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchMetricSection,
   CatchPaneLayout,
   CatchSection,
@@ -9,6 +9,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {StoppedDraft} from "../api/stoppedDraftsRepository";
@@ -85,9 +86,10 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="Stopped drafts could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading stopped drafts</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="Stopped drafts could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading stopped drafts" shape="rows" />}
           pattern="wide-table"
         />
       </>
@@ -99,7 +101,7 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
       {header}
       <CatchPaneLayout
         main={data.rows.length === 0 ? (
-          <CatchEmptyState message="When someone confirms their phone, starts a draft with a website tool and leaves, it shows here." title="No stopped drafts" />
+          <CatchEmptyState icon="document" message="When someone confirms their phone, starts a draft with a website tool and leaves, it shows here." title="No stopped drafts" />
         ) : (
           <CatchStack gap={28}>
             <CatchMetricSection label="Stopped drafts at a glance" metrics={[

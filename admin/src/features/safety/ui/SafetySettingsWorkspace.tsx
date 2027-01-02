@@ -5,6 +5,7 @@ import {
   CatchIndexRow,
   CatchText,
   CatchWorkspaceHeader,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SafetySettingsUpdate} from "../api/accountSafetyRepository";
@@ -48,13 +49,7 @@ export function SafetySettingsWorkspace({
     return (
       <>
         <CatchWorkspaceHeader kicker="Settings" title="Safety" />
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {settings.loadState === "error" ? "Safety settings didn't load." :
-            "Loading safety settings"}
-        </CatchText>
-        {settings.loadState === "error" ? (
-          <CatchButton label="Try again" onPressed={settings.refresh} variant="secondary" />
-        ) : null}
+        <CatchAdminLoadBoundary onRetry={settings.refresh} state={settings.loadState === "error" ? "error" : "loading"} what="safety settings">{null}</CatchAdminLoadBoundary>
       </>
     );
   }

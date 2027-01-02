@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 const storyStops: MessagingStopsController = {
   stops: {channels: ["whatsapp"], updatedAtMillis: Date.parse("2026-12-28T09:30:00.000Z"),
     updatedByUid: "sample-owner"},
-  loadState: "ready", isSaving: false, canEdit: true, save: async () => true,
+  loadState: "ready", refresh: () => undefined, isSaving: false, canEdit: true, save: async () => true,
 };
 
 export const MessagingStopsWorkspaceStory: Story = {

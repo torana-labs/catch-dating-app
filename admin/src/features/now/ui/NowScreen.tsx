@@ -1,11 +1,12 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchStack,
   CatchIndexRow,
   CatchPaneLayout,
   CatchText,
   CatchWorkspaceHeader,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import type {
   NowDestination,
@@ -79,8 +80,8 @@ export function NowScreen({
     <CatchStack gap={12}>
       <CatchText as="h2" variant="title-row">From your assistants</CatchText>
       {requestsState === "error" ? (
-        <CatchEmptyState title="Your assistants' requests could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={isLoading ? null : onRefresh} />} />
+        <CatchErrorState mode="inline" title="Your assistants' requests could not be loaded"
+          onRetry={isLoading ? null : onRefresh} />
       ) : null}
       {requests.map((request) => (
         <CatchIndexRow
@@ -100,7 +101,7 @@ export function NowScreen({
         <CatchPaneLayout
           main={(
             <CatchStack gap={28}>
-              <CatchText as="p" tone={error ? "danger" : "secondary"} variant="body-small">{error ?? "Loading what needs you"}</CatchText>
+              <CatchAdminLoadBoundary error={error} onRetry={onRefresh} state={error ? "error" : "loading"} what="what needs you">{null}</CatchAdminLoadBoundary>
               {asked}
             </CatchStack>
           )}
@@ -124,7 +125,7 @@ export function NowScreen({
       <CatchStack gap={12}>
         <CatchText as="h2" variant="title-row">Oldest first</CatchText>
         {model.items.length === 0 ? (
-          <CatchText as="p" tone="secondary" variant="body-small">{asked ? "Nothing else is waiting on you." : "Nothing is waiting on you."}</CatchText>
+          <CatchEmptyState kind="done" title={asked ? "Nothing else is waiting on you" : "Nothing is waiting on you"} />
         ) : model.items.map((item) => (
           <CatchIndexRow
             key={item.id}

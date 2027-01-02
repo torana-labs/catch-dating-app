@@ -3,7 +3,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchMetaRow,
@@ -13,6 +13,7 @@ import {
   CatchSheet,
   CatchStack,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -187,7 +188,7 @@ function QuoteSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, 
       <CatchField recipe="input" title="Exactly what's included" maxLines={3} maxLength={2000} value={draft.scope} onChanged={(scope) => set({scope})} />
       <CatchMomentField label="Valid until" value={draft.validUntil} onChanged={(next) => set({validUntil: next})} />
       <CatchSection title="What it's based on" dividers="none" note="Choose recorded evidence about this host."
-        empty={evidenceProblem ?? <CatchEmptyState title="No evidence yet" message="Add evidence on Overview first." />}>
+        empty={evidenceProblem ?? <CatchEmptyState icon="document" title="No evidence yet" message="Add evidence on Overview first." />}>
         {evidence.map((item) => <CatchCheckboxInput key={item.evidenceId} label={`${evidenceClaimLabels[item.claimKey]}: ${item.sourceRef}`}
           value={draft.facts.includes(item.evidenceId)}
           onChanged={(on) => set({facts: on ? [...draft.facts, item.evidenceId] : draft.facts.filter((id) => id !== item.evidenceId)})} />)}
@@ -341,8 +342,8 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
       {options.length > 1 ? <CatchField recipe="select" title="Deal" value={model.dealId ?? ""} values={options.map((option) => option.id)}
         itemLabelBuilder={(id) => stageLabel(options.find((option) => option.id === id)?.stage ?? id)}
         onChanged={(value) => model.selectDeal(value)} /> : null}
-      {model.recordFailed ? <CatchEmptyState title="This deal's terms could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryRecord} />} /> : null}
+      {model.recordFailed ? <CatchErrorState mode="inline" title="This deal's terms could not be loaded"
+        onRetry={model.retryRecord} /> : null}
       {record ? <>
         <CatchSection title="Pilot" dividers="none" action={{label: pilot ? "Edit" : "Plan a pilot", onPressed: () => setSheet("pilot")}}>
           {pilot ? <CatchMetaRow columns={2} entries={[
@@ -354,7 +355,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
             ...(pilot.endsAt ? [{label: "Ends", value: day(pilot.endsAt)}] : []),
             ...(pilot.reviewEvidence ? [{label: "Reviewed from", value: pilot.reviewEvidence.sourceRef, wide: true}] : []),
             ...(pilot.outcomeEvidence ? [{label: "Outcome from", value: pilot.outcomeEvidence.sourceRef, wide: true}] : []),
-          ]} /> : <CatchEmptyState title="No pilot planned" />}
+          ]} /> : <CatchEmptyState icon="partner" title="No pilot planned" />}
         </CatchSection>
         <CatchSection title="Quote" dividers="none" {...(quote?.status === "accepted_reviewed" ? {} :
           {action: {label: quote ? "New version" : "Write a quote", onPressed: () => setSheet("quote")}})}>
@@ -365,7 +366,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
             {label: "Valid until", value: day(terms.validUntil)},
             ...(record.approvedDecision ? [{label: "Approved from", value: record.approvedDecision.evidence.sourceRef, wide: true}] : []),
             ...(record.acceptedDecision ? [{label: "Accepted from", value: record.acceptedDecision.evidence.sourceRef, wide: true}] : []),
-          ]} /> : <CatchEmptyState title="No quote yet" />}
+          ]} /> : <CatchEmptyState icon="receipt" title="No quote yet" />}
         </CatchSection>
         {quote && quote.status !== "accepted_reviewed" ? <CatchButton label={quote.status === "draft" ? "Approve this quote" : "Record acceptance"}
           variant="secondary" onPressed={() => setSheet("decision")} /> : null}
@@ -378,22 +379,22 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, evidencePr
             {label: "Proof", value: paid.evidence.sourceRef, wide: true},
             {label: "Provider", value: "Not confirmed"},
             ...(won ? [{label: "Deal", value: "Closed as won", tone: "success" as const}] : []),
-          ]} /> : <CatchEmptyState title="No payment recorded" message="Payment stays unknown until the owner records it." />}
+          ]} /> : <CatchEmptyState icon="receipt" title="No payment recorded" message="Payment stays unknown until the owner records it." />}
         </CatchSection>
         {isAdminOwner && quote?.status === "accepted_reviewed" && !paid ? <CatchButton label="Record what the host paid" variant="secondary"
           onPressed={() => setSheet("collection")} /> : null}
         {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" onPressed={() => setSheet("close")} /> : null}
         <CatchSection title="Stage history" dividers="none" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
-          empty={<CatchEmptyState title="No stage changes yet" />}>
+          empty="No stage changes yet.">
           {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="body-small"
             title={`${entry.fromStage ? stageLabel(entry.fromStage) : "New"} to ${stageLabel(entry.toStage)}`}
             subtitle={[day(entry.changedAt), entry.reason].filter(Boolean).join(" · ")} />)}
         </CatchSection>
       </> : null}
       <CatchSection title="Every deal with this host" dividers="none" note="Booked revenue stays unset until finance reconciles it."
-        empty={model.reportFailed ? <CatchEmptyState title="These could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryReport} />} /> :
-          <CatchEmptyState title={model.reportLoading ? "Loading deals…" : "No deals yet"} />}>
+        empty={model.reportFailed ? <CatchErrorState mode="inline" title="These could not be loaded"
+          onRetry={model.retryReport} /> :
+          model.reportLoading ? <CatchSkeleton label="Loading deals" shape="rows" /> : <CatchEmptyState icon="partner" title="No deals yet" />}>
         {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="body-small" subtitle={reportSubtitle(row)} />)}
       </CatchSection>
       {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" onPressed={model.moreReport} /> : null}

@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchTable, CatchText,
+  CatchButton, CatchDock, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
@@ -28,8 +28,9 @@ export function SalesProposalsWorkspace({controller, selectedId, onSelect}: {
 }) {
   const {moreWaiting, proposals, rows} = controller;
   if (proposals.isError && !proposals.data) {
-    return <CatchEmptyState title="New hosts could not be loaded" message="Nothing was approved or sent back."
-      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void proposals.refetch()} />} />;
+    return <CatchErrorState mode="inline" title="New hosts could not be loaded"
+      message="Nothing was approved or sent back."
+      onRetry={() => void proposals.refetch()} />;
   }
   if (proposals.isPending) return <CatchSkeleton label="Loading new hosts" shape="rows" />;
   if (!rows.length) return null;

@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchButton, CatchEmptyState, CatchStack, CatchIndexRow, CatchSection, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
 import type {SalesImportedHistoryRecord} from "../model/salesHistoryTypes";
 import {useSalesHistoryController} from "../controllers/useSalesHistoryController";
@@ -25,10 +25,10 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
   const count = (disposition: string) => rows.filter((row) => row.disposition === disposition).length;
   if (c.rows.isError || c.records.isError) {
     return <CatchSection title="Imported source history" dividers="none">
-      <CatchEmptyState title="Imported history is unavailable for this host or your current access"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => {
-          void c.rows.refetch(); void c.records.refetch();
-        }} />} />
+      <CatchErrorState mode="inline" title="Imported history is unavailable for this host or your current access"
+        onRetry={() => {
+                 void c.rows.refetch(); void c.records.refetch();
+               }} />
     </CatchSection>;
   }
   return (
@@ -38,7 +38,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
         or a current next step. Unknown source dates stay unknown.
       </CatchText>
       <CatchSection title="Imported source history" dividers="none"
-        empty={<CatchEmptyState title={c.records.isPending ? "Loading imported history…" : "No promoted records on this page"} />}>
+        empty={c.records.isPending ? <CatchSkeleton label="Loading imported history" shape="rows" /> : <CatchEmptyState icon="history" title="No promoted records on this page" />}>
         {records.map((record) => <CatchIndexRow key={record.recordId} title={record.sourceValue} titleVariant="body-small"
           subtitle={[`${record.kind} · ${record.sourceColumn}`, sourceDate(record), record.relativeChronology.replaceAll("_", " "),
             `source ${record.sourceId}/${record.sourceRowId}`, `import ${record.importId}`, `review ${record.promotionVersion}`,
@@ -46,7 +46,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
       </CatchSection>
       <Paging back={c.recordBack.length > 0} next={Boolean(c.records.data?.nextCursor)} onBack={c.previousRecords} onNext={c.nextRecords} what="records" />
       <CatchSection title="Reviewed source rows" dividers="none"
-        empty={<CatchEmptyState title={c.rows.isPending ? "Loading source rows…" : "No reviewed source rows on this page"} />}>
+        empty={c.rows.isPending ? <CatchSkeleton label="Loading source rows" shape="rows" /> : <CatchEmptyState title="No reviewed source rows on this page" />}>
         {rows.map((row) => <CatchIndexRow key={row.rowId} title={row.disposition.replaceAll("_", " ")} titleVariant="body-small"
           subtitle={[row.reason, `source row ${row.sourceRowId}`, `import ${row.importId}`, `review ${row.promotionVersion}`].join(" · ")} />)}
       </CatchSection>
@@ -71,12 +71,12 @@ export function SalesHostHistoryWorkspace({actorUid, canSeeImported, finished, o
 }) {
   return (
     <CatchStack gap={28}>
-      <CatchSection title="Finished next steps" count={finished.length} dividers="none" empty={<CatchEmptyState title="None finished yet" />}>
+      <CatchSection title="Finished next steps" count={finished.length} dividers="none" empty="None finished yet.">
         {finished.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="body-small" subtitle={task.subtitle} />)}
       </CatchSection>
       {!canSeeImported ? null : dataMode() === "sample" ?
         <CatchSection title="Imported source history" dividers="none">
-          <CatchEmptyState title="Sample hosts have no imported history" />
+          <CatchEmptyState icon="history" title="Sample hosts have no imported history" />
         </CatchSection> :
         <ImportedHistory key={`${actorUid}:${organizerId}`} actorUid={actorUid} organizerId={organizerId} />}
     </CatchStack>

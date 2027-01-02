@@ -3,7 +3,7 @@ import {
   CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchStack,
   CatchIndexRow,
   CatchMetricSection,
@@ -128,7 +128,8 @@ export function MarketplaceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchEmptyState message={data.unavailableReason ?? "The warehouse could not be read. Try again later."} title="The marketplace numbers are not available" />}
+          main={<CatchErrorState mode="inline" title="The marketplace numbers are not available"
+            message={data.unavailableReason ?? "The warehouse could not be read. Try again later."} />}
           pattern="feed"
         />
       </>

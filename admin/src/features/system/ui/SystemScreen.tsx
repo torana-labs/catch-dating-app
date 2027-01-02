@@ -9,6 +9,7 @@ import {
   CatchWorkspaceHeader,
   useCatchPane,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {
@@ -198,7 +199,7 @@ export function SystemScreen({
       />
       {activityError ? <CatchText as="p" tone="danger" variant="body-meta">{activityError}</CatchText> : null}
       {isActivityLoading ? (
-        <CatchText as="p" tone="secondary" variant="body-meta">Loading activity</CatchText>
+        <CatchSkeleton label="Loading activity" shape="rows" />
       ) : rows.length > 0 ? (
         <CatchTable
           columns={columns}

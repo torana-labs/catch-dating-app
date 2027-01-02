@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchPaneLayout,
@@ -8,6 +8,7 @@ import {
   CatchStack,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -51,9 +52,10 @@ export function TestRecordsScreen({controller}: {controller: TestRecordsControll
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="Test records could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading test records</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="Test records could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading test records" shape="rows" />}
           pattern="feed"
         />
       </>

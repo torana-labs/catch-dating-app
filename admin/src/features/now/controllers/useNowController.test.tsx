@@ -88,8 +88,8 @@ describe("Now, when one part did not load", () => {
     vi.mocked(loadNowRequests).mockRejectedValueOnce(new Error("The connection dropped."));
     draw();
     expect(await screen.findByText("Your assistants' requests could not be loaded")).toBeTruthy();
-    await screen.findByText("Nothing else is waiting on you.");
-    expect(screen.queryByText("Nothing is waiting on you.")).toBeNull();
+    await screen.findByText("Nothing else is waiting on you");
+    expect(screen.queryByText("Nothing is waiting on you")).toBeNull();
     const asked = vi.mocked(loadNowRequests).mock.calls.length;
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     await waitFor(() => expect(vi.mocked(loadNowRequests).mock.calls.length).toBe(asked + 1));
@@ -100,6 +100,6 @@ describe("Now, when one part did not load", () => {
     vi.mocked(loadNowRequests).mockResolvedValueOnce([]);
     draw();
     expect(await screen.findByText("The queues are not answering.")).toBeTruthy();
-    expect(screen.queryByText("Nothing is waiting on you.")).toBeNull();
+    expect(screen.queryByText("Nothing is waiting on you")).toBeNull();
   });
 });

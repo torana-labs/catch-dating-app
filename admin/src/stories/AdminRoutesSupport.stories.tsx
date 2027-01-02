@@ -42,7 +42,7 @@ const storySupportInbox: SupportInboxController = {
   },
   savedReplies: [{replyId: "sample-reply-looking", title: "Looking into it",
     body: "Sorry about that. I'm looking at it now and will reply here.", active: true, updatedAtMillis: 0}],
-  savedRepliesFailed: false, retryDetail: noop, retrySavedReplies: noop,
+  savedRepliesFailed: false, retry: noop, retryDetail: noop, retrySavedReplies: noop,
   loadState: "ready", detailState: "ready", isSaving: false,
   setView: noop, setAudience: noop, select: noop,
   reply: async () => true, sendReply: async () => true, addNote: async () => true, logEmail: async () => true,

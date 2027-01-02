@@ -2,13 +2,14 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
   CatchSection,
   CatchSheet,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import type {SalesImportCompensationInput} from "../model/salesTypes";
 import {salesErrorMessage, selectChoices} from "../model/salesLabels";
@@ -36,16 +37,17 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
         <CatchText tone="secondary" as="p" variant="body-small">
           Correct one host at a time. The original import record and its source rows stay in place.
         </CatchText>
-        {c.hostsFailed ? <CatchEmptyState title="This import's hosts could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={c.retryHosts} />} /> : null}
-        {c.isLoadingHosts ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Loading this import's hosts…</CatchText> : null}
-        {!c.isLoadingHosts && !c.hostsFailed && !c.hosts.length ? <CatchEmptyState title="This import added or updated no hosts" /> : null}
+        {c.hostsFailed ? <CatchErrorState mode="inline" title="This import's hosts could not be loaded"
+          onRetry={c.retryHosts} /> : null}
+        {c.isLoadingHosts ? <CatchSkeleton label="Loading this import's hosts" shape="rows" /> : null}
+        {!c.isLoadingHosts && !c.hostsFailed && !c.hosts.length ? <CatchEmptyState icon="history" title="This import added or updated no hosts" /> : null}
         {c.hosts.length ? <CatchField recipe="select" title="Host" value={c.selected}
           inputMode={isSaving ? "inactive" : "editable"} onChanged={(value) => c.setSelected(value ?? "")}
           {...selectChoices(c.hosts.map((host) => ({value: c.hostKey(host), label: host.name})))} /> : null}
         {c.plan.isFetching && !plan ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Planning the correction…</CatchText> : null}
-        {c.plan.isError ? <CatchEmptyState title="The correction could not be planned" message={salesErrorMessage(c.plan.error, "Nothing was changed. Try again.")}
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void c.plan.refetch()} />} /> : null}
+        {c.plan.isError ? <CatchErrorState mode="inline" title="The correction could not be planned"
+          message={salesErrorMessage(c.plan.error, "Nothing was changed. Try again.")}
+          onRetry={() => void c.plan.refetch()} /> : null}
         {plan?.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           This host is already corrected. Refresh their Sales record to see where it stands.</CatchText> : null}
         {plan?.mode === "archive_companion" && !plan.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small">

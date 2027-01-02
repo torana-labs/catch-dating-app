@@ -13,6 +13,7 @@ import {
   type CatchTopBarProps,
   type CatchMetaEntry,
   type CatchSectionStep,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {eventWhenLabel, stepTimeLabel} from "../../../shared/domain/recordDates";
@@ -233,12 +234,14 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
 export function OrganizerPageScreen({
   links,
   loadError,
+  onRetry,
   overview,
   editor,
   tab,
 }: {
   links: OrganizerPageLinks;
   loadError: string | null;
+  onRetry: () => void;
   overview: OrganizerOverview | null;
   /**
    * The Page tab: its form, what sits beside it, the top bar's Save changes and Discard, and its
@@ -277,9 +280,7 @@ export function OrganizerPageScreen({
       <>
         {top}
         <CatchPaneLayout
-          main={<CatchText as="p" tone={loadError ? "danger" : "secondary"} variant="body-small">
-            {loadError ?? "Loading the organizer"}
-          </CatchText>}
+          main={<CatchAdminLoadBoundary error={loadError} onRetry={onRetry} state={loadError ? "error" : "loading"} what="the organizer">{null}</CatchAdminLoadBoundary>}
           pattern="reading"
         />
       </>

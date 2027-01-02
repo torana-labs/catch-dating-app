@@ -68,8 +68,8 @@ it("withdraws private wording and all outreach controls when the current prepara
 it("says preparation is being checked before it says it is unavailable", () => {
   state.controller.prepared = null; state.controller.preparation = {isFetching: true, isError: false};
   const view = render(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByText("Checking preparation and access…")).toBeTruthy();
+  expect(screen.getByLabelText("Loading your preparation")).toBeTruthy();
   state.controller.preparation = {isFetching: false, isError: true};
   view.rerender(<PartnerOutreachWorkspace {...props} />);
-  expect(screen.getByText(/^Current preparation is unavailable/u)).toBeTruthy();
+  expect(screen.getByText("Your preparation could not be loaded")).toBeTruthy();
 });

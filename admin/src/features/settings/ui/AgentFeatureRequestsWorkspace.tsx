@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchIndexRow, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchSection, CatchStack, CatchText, CatchSkeleton} from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AgentFeatureRequest} from "../api/agentFeatureRequestsRepository";
 import type {AgentFeatureRequestsController} from "../controllers/useAgentFeatureRequests";
@@ -20,10 +20,10 @@ export function AgentFeatureRequestsWorkspace({controller: {pages, requests}}: {
         <CatchText as="p" variant="body-small" tone="secondary">
           Requests organizers made that no tool covers, as their agents described them. Agents don't always report one.
         </CatchText>
-        {pages.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading requests…</CatchText> : null}
+        {pages.isPending ? <CatchSkeleton label="Loading requests" shape="rows" /> : null}
         {pages.isError ? (
-          <CatchEmptyState title="Requests couldn't be loaded" message="Check your connection and try again."
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void pages.refetch()} />} />
+          <CatchErrorState mode="inline" title="Requests couldn't be loaded"
+            onRetry={() => void pages.refetch()} />
         ) : null}
         {pages.isSuccess && requests.length === 0 ? (
           <CatchText as="p" variant="body-small" tone="secondary">No agent has reported anything yet.</CatchText>

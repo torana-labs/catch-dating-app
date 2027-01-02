@@ -38,6 +38,7 @@ export interface SupportInboxController {
   setView: (view: SupportView) => void;
   setAudience: (audience: SupportAudience | null) => void;
   select: (conversationId: string | null) => void;
+  retry: () => void;
   retryDetail: () => void;
   retrySavedReplies: () => void;
   /** Records a reply sent another way (email, or WhatsApp while sending is off). */
@@ -193,6 +194,7 @@ export function useSupportInboxController({
     }, []),
     setAudience,
     select: setChosenId,
+    retry: () => void list.refetch(),
     retryDetail: () => void detail.refetch(),
     retrySavedReplies: () => void replies.refetch(),
     reply: useCallback((text: string, savedReplyId: string | null = null) =>

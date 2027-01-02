@@ -5,14 +5,15 @@ import styles from "./CatchErrorState.module.css";
 
 export type CatchErrorStateMode = "fullScreen" | "inline";
 
-interface CatchErrorStateBase {
+export interface CatchErrorStateProps {
   title: string;
-  message: string;
+  /** What happened and what still holds; null or none asks to check the connection. */
+  message?: string | null;
   mode?: CatchErrorStateMode;
+  /** Null while trying again makes no sense, such as for someone without access. */
+  onRetry?: (() => void) | null;
+  retryLabel?: string;
 }
-
-export type CatchErrorStateProps = CatchErrorStateBase &
-  ({onRetry?: undefined; retryLabel?: string} | {onRetry: () => void; retryLabel: string});
 
 // Lucide "rotate-cw" (ISC).
 const retryGlyph = (
@@ -26,12 +27,12 @@ const retryGlyph = (
  * CatchEmptyState is with its icon in red, with an optional retry. Full screen centres
  * it in at most 420px; inline inherits its section's containment.
  */
-export function CatchErrorState({title, message, mode = "fullScreen", onRetry, retryLabel}: CatchErrorStateProps) {
+export function CatchErrorState({title, message, mode = "fullScreen", onRetry, retryLabel = "Try again"}: CatchErrorStateProps) {
   return (
     <div className={styles.error} data-mode={mode}>
       <span className={styles.medallion}><CatchIconTile recipe="error" /></span>
       <CatchText align="center" tone="primary" variant="title-bar">{title}</CatchText>{" "}
-      <CatchText as="p" tone="secondary" maxLines={8} align="center" variant="body">{message}</CatchText>
+      <CatchText as="p" tone="secondary" maxLines={8} align="center" variant="body">{message || "Check your connection, then try again."}</CatchText>
       {onRetry ? (
         <div className={styles.actions}>
           <CatchButton label={retryLabel} leading={retryGlyph} onPressed={onRetry} size="lg" />

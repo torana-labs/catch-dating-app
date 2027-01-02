@@ -114,7 +114,7 @@ describe("takedown request workspace", () => {
   it("says a request did not load and opens it on another try", async () => {
     vi.mocked(getTakedownRequest).mockRejectedValueOnce(new Error("The connection dropped."));
     draw(sampleTakedownDetail);
-    expect(screen.getByText("Loading the request")).toBeTruthy();
+    expect(screen.getByLabelText("Loading the request")).toBeTruthy();
     await screen.findByText("This request could not be loaded");
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(await screen.findByText("LR-K7Q2M9TX")).toBeTruthy();

@@ -7,6 +7,7 @@ import {
   CatchIndexRow,
   CatchSheet,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {
   ACTION_STEPS,
@@ -94,9 +95,7 @@ export function SafetyActionSheetWorkspace({
           <CatchIndexRow title="The rules could not be loaded"
             action={{label: "Try again", onPressed: sheet.retryReasons}} />
         ) : (
-          <CatchText as="p" tone="secondary" variant="body-small">
-            Loading the rules
-          </CatchText>
+          <CatchSkeleton label="Loading the rules" shape="rows" />
         )}
         <CatchField
           helperText="Plain words. Never name who reported them."

@@ -13,6 +13,8 @@ import {
   CatchStack,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
+  CatchErrorState,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {MoneySettings} from "../api/paymentSettingsRepository";
@@ -104,13 +106,9 @@ function change(onPressed: (() => void) | null, label = "Change") {
 
 /** Stands where settings would be until they load: what is missing, and a way to ask again. */
 function NotLoaded({what, read}: {what: string; read: Pick<CommercialTermsController, "loadState" | "loadError"> & {canManage?: boolean; refresh?: () => void}}) {
-  if (read.loadState !== "error") return <CatchText as="p" tone="secondary" variant="body-small">{`Loading ${what}`}</CatchText>;
-  return (
-    <Row
-      action={read.refresh && read.canManage !== false ? change(read.refresh, "Try again") : undefined}
-      title={read.loadError ?? "This could not be loaded."}
-    />
-  );
+  if (read.loadState !== "error") return <CatchSkeleton label={`Loading ${what}`} shape="rows" />;
+  return <CatchErrorState mode="inline" title={`${what.charAt(0).toUpperCase()}${what.slice(1)} could not be loaded`} message={read.loadError}
+    onRetry={read.canManage === false ? null : read.refresh} />;
 }
 
 function percentOf(basisPoints: number): string {

@@ -1,6 +1,7 @@
 import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchDialog, CatchEmptyState, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
+  CatchButton, CatchDialog, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -88,9 +89,9 @@ function AssistantActivitySheet({clientId, name, onClose}: {clientId: string; na
   return (
     <CatchSheet open onClose={onClose} title={`What ${name} did`} subtitle="The last 30 days">
       <CatchStack gap={12}>
-        {pages.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading what it did…</CatchText> : null}
-        {pages.isError ? <CatchEmptyState title="This couldn't be loaded" message="Check your connection and try again."
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void pages.refetch()} />} /> : null}
+        {pages.isPending ? <CatchSkeleton label="Loading what it did" shape="rows" /> : null}
+        {pages.isError ? <CatchErrorState mode="inline" title="This couldn't be loaded"
+          onRetry={() => void pages.refetch()} /> : null}
         {pages.data && !entries.length ? <CatchText as="p" variant="body-small" tone="secondary">Nothing in the last 30 days.</CatchText> : null}
         {entries.map((entry) => (
           <CatchIndexRow key={entry.activityId} title={actionLabel(entry.action)} titleVariant="body-small"
@@ -137,10 +138,10 @@ export function ConnectedAssistantsWorkspace({controller, currentUserUid, roles}
   return (
     <>
       <CatchSection title="Connected assistants">
-        {assistants.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading assistants…</CatchText> : null}
+        {assistants.isPending ? <CatchSkeleton label="Loading assistants" shape="rows" /> : null}
         {assistants.isError ? (
-          <CatchEmptyState title="Assistants couldn't be loaded" message="Check your connection and try again."
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void assistants.refetch()} />} />
+          <CatchErrorState mode="inline" title="Assistants couldn't be loaded"
+            onRetry={() => void assistants.refetch()} />
         ) : null}
         {assistants.data?.assistants.length === 0 ? (
           <CatchText as="p" variant="body-small" tone="secondary">{isOwner ? "No assistant has access to Admin." : "You haven't connected an assistant."}</CatchText>

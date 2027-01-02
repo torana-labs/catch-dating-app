@@ -4,6 +4,7 @@ import {
   CatchStack,
   CatchText,
   CatchWorkspaceHeader,
+  CatchAdminLoadBoundary,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {MessagingChannel} from "../api/messagingStopsRepository";
@@ -57,10 +58,7 @@ export function MessagingStopsWorkspace({settings}: {
         title="Messages"
       />
       {!saved ? (
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {settings.loadState === "error" ? "Message channels didn't load." :
-            "Loading message channels"}
-        </CatchText>
+        <CatchAdminLoadBoundary onRetry={settings.refresh} state={settings.loadState === "error" ? "error" : "loading"} what="message channels">{null}</CatchAdminLoadBoundary>
       ) : (
         <CatchStack gap={12}>
           <CatchText as="p" tone="secondary" variant="body-small">

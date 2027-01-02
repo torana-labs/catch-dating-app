@@ -4,7 +4,7 @@ import {
   CatchBadge,
   CatchButton,
   CatchCheckboxInput,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchMetaRow,
@@ -133,7 +133,7 @@ function listProblem(name: string, {failed, loading, retry}: {failed: boolean; l
       <CatchButton label="Try again" variant="secondary" onPressed={retry} />
     </>;
   }
-  return loading ? <CatchText as="p" variant="body-small" role="status">{`Loading ${name.toLowerCase()}…`}</CatchText> : null;
+  return loading ? <CatchSkeleton label={`Loading ${name.toLowerCase()}`} shape="rows" /> : null;
 }
 const peopleProblem = (model: SalesHostsModel) =>
   listProblem("People", {failed: model.contactsFailed, loading: model.contactsLoading === true, retry: model.retryContacts});
@@ -507,8 +507,9 @@ function HostResearch({model}: {model: SalesHostsModel}) {
     <>
       <CatchSection title="Evidence" {...(evidenceProblem(model) ? {} : {count: model.evidence.length})} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
-          <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryEvidence} />} /> :
-          model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState title="No evidence yet" />}>
+          <CatchErrorState mode="inline" title="Evidence could not be loaded"
+            onRetry={model.retryEvidence} /> :
+          model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState icon="document" title="No evidence yet" />}>
         {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="body-small"
           subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
             `${evidenceConfidenceLabels[item.confidence]} confidence`].filter(Boolean).join(" · ")} />)}
@@ -517,7 +518,8 @@ function HostResearch({model}: {model: SalesHostsModel}) {
       {model.suggestions.length || model.suggestionsFailed ? (
         <CatchSection title="Suggestions to review" dividers="none"
           {...(model.suggestionsFailed ? {} : {count: model.suggestions.filter((proposal) => proposal.status === "pending").length})}
-          empty={<CatchEmptyState title="Suggestions could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retrySuggestions} />} />}>
+          empty={<CatchErrorState mode="inline" title="Suggestions could not be loaded"
+            onRetry={model.retrySuggestions} />}>
           {model.suggestions.map((proposal) => <CatchIndexRow key={proposal.proposalId} titleVariant="body-small"
             title={proposal.evidence.normalizedValue ?? proposal.evidence.excerpt ?? proposal.evidence.sourceRef}
             subtitle={[evidenceClaimLabels[proposal.evidence.claimKey], proposal.clientId ? "From the assistant" : "From staff",
@@ -624,7 +626,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
   } else if (model.tab === "deals") {
     body = <CatchStack gap={28}><CatchSection title="Deals" count={host.opportunities.length} dividers="none"
       action={{label: "Start a deal", onPressed: () => setSheet({kind: "deal", deal: null})}}
-      empty={<CatchEmptyState title="No deal yet" />}>
+      empty="No deal yet.">
       {host.opportunities.map((item) => <CatchIndexRow key={item.opportunityId} title={stageLabel(item.stage)} titleVariant="body-small"
         subtitle={[item.nextStep, item.nextStepAt ? date(item.nextStepAt) : null].filter(Boolean).join(" · ") || undefined}
         trailing={<CatchButton label="Move" variant="secondary" size="sm" onPressed={() => setSheet({kind: "deal", deal: item})} />} />)}
@@ -669,8 +671,9 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         </CatchSection>
         <CatchSection title="People" {...(peopleProblem(model) ? {} : {count: model.contacts.length})} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "person"})}}
           empty={model.contactsFailed ?
-            <CatchEmptyState title="People could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryContacts} />} /> :
-            model.contactsLoading ? <CatchSkeleton count={2} label="Loading people" shape="rows" /> : <CatchEmptyState title="Nobody yet" />}>
+            <CatchErrorState mode="inline" title="People could not be loaded"
+              onRetry={model.retryContacts} /> :
+            model.contactsLoading ? <CatchSkeleton count={2} label="Loading people" shape="rows" /> : <CatchEmptyState icon="people" title="Nobody yet" />}>
           {model.contacts.map((contact) => {
             const {relationship} = contact;
             const review = contactReviewLabels[relationship.contactabilityStatus];
@@ -731,8 +734,9 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
   if (selectedOrganizerId) {
     return <CatchPaneLayout pattern="reading" main={<>
       <CatchWorkspaceHeader title="Host" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
-      {model.hostFailed ? <CatchEmptyState title="This host could not be loaded" message="It may not be in Sales, or the connection failed."
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryHost} />} /> :
+      {model.hostFailed ? <CatchErrorState mode="inline" title="This host could not be loaded"
+        message="It may not be in Sales, or the connection failed."
+        onRetry={model.retryHost} /> :
         <CatchSkeleton label="Loading this host" shape="rows" />}
     </>} />;
   }
@@ -768,8 +772,8 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
           {model.hasNextPage ? <CatchButton label="More" variant="secondary" size="sm" onPressed={model.nextPage} /> : null}
         </>} />
       {rows.length ? <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
-        model.isFailed ? <CatchEmptyState title="Hosts could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry} />} /> :
+        model.isFailed ? <CatchErrorState mode="inline" title="Hosts could not be loaded"
+          onRetry={model.retry} /> :
           model.isLoading ? <CatchSkeleton label="Loading hosts" shape="rows" /> :
             <CatchEmptyState title={filtered ? "No hosts match" : "No hosts yet"} announce="polite"
               message={filtered ? "Try another name, or clear the filters." : "Add one, or import a list."} />}

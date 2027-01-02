@@ -1,6 +1,6 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -8,6 +8,7 @@ import {
   CatchSheet,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesCustomFieldDefinition, SalesCustomFieldType, SalesHeldLead} from "../model/salesTypes";
@@ -94,10 +95,10 @@ function FieldsSection({controller, onAdd}: {controller: SalesSettingsController
   const rows = customFields.data?.rows ?? [];
   return (
     <CatchSection title="Private host fields" {...(customFields.data ? {count: rows.length} : {})} container="tile" action={{label: "Add a field", onPressed: onAdd}}>
-      {customFields.isError ? <CatchEmptyState title="Fields could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void customFields.refetch()} />} /> : null}
-      {customFields.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading fields…</CatchText> : null}
-      {customFields.isSuccess && !rows.length ? <CatchEmptyState title="No private fields yet"
+      {customFields.isError ? <CatchErrorState mode="inline" title="Fields could not be loaded"
+        onRetry={() => void customFields.refetch()} /> : null}
+      {customFields.isPending ? <CatchSkeleton label="Loading fields" shape="rows" /> : null}
+      {customFields.isSuccess && !rows.length ? <CatchEmptyState icon="document" title="No private fields yet"
         message="Sales fill these in on a host. Hosts never see them." /> : null}
       {rows.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small" subtitle={fieldSummary(field)} />)}
     </CatchSection>
@@ -112,11 +113,11 @@ function ImportsSection({canCorrect, controller, currentUserUid, onCorrect, onIm
   const state = salesListState(imports, groups.length);
   return (
     <CatchSection title="Imports" {...(state === "rows" ? {count: groups.length} : {})} container="tile" action={{label: "Import a CSV", onPressed: onImport}}>
-      {state === "error" || imports.isRefetchError ? <CatchEmptyState title={state === "error" ? "Imports could not be loaded" :
-        "This list could not be refreshed"}
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void imports.refetch()} />} /> : null}
-      {state === "loading" ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Loading imports…</CatchText> : null}
-      {state === "empty" ? <CatchEmptyState title="No imports yet" /> : null}
+      {state === "error" || imports.isRefetchError ? <CatchErrorState mode="inline" title={state === "error" ? "Imports could not be loaded" :
+               "This list could not be refreshed"}
+        onRetry={() => void imports.refetch()} /> : null}
+      {state === "loading" ? <CatchSkeleton label="Loading imports" shape="rows" /> : null}
+      {state === "empty" ? <CatchEmptyState icon="history" title="No imports yet" /> : null}
       {groups.map((group) => <CatchIndexRow key={group.sourceId} title={group.name} titleVariant="body-small"
         subtitle={salesImportSummary(group, currentUserUid)}
         {...(canCorrect && group.added + group.updated ? {trailing: <CatchButton label="Correct" variant="secondary" size="sm" onPressed={() => onCorrect(group)} />} : {})} />)}
@@ -147,8 +148,8 @@ function PrivacySection({controller, onOpen}: {controller: SalesSettingsControll
         <CatchField recipe="input" title="Host name" value={privacyText} onChanged={setPrivacyText}
           helperText="Includes hosts no longer in Sales. Opening one changes nothing." />
         {privacyQuery.length >= 2 && matches.isPending ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Searching hosts…</CatchText> : null}
-        {matches.isError ? <CatchEmptyState title="Host search failed"
-          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void matches.refetch()} />} /> : null}
+        {matches.isError ? <CatchErrorState mode="inline" title="Host search failed"
+          onRetry={() => void matches.refetch()} /> : null}
         {matches.data?.length === 0 ? <CatchEmptyState title="No matching hosts" /> : null}
         {matches.data?.map((row) => <CatchIndexRow key={row.organizerId} title={row.name} titleVariant="body-small"
           {...(row.cityName ? {subtitle: row.cityName} : {})} onTap={() => onOpen(row.organizerId)} />)}

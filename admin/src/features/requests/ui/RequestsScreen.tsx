@@ -1,6 +1,7 @@
 import {
-  CatchDock, CatchButton, CatchEmptyState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
+  CatchDock, CatchButton, CatchEmptyState, CatchErrorState, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AssistantRequest} from "../../../shared/api/assistantRequestsApi";
@@ -23,9 +24,10 @@ export function RequestsScreen({controller, selectedId, onSelect}: {
 }) {
   const {requests, rows, selected} = controller;
   const list = requests.isError && !requests.data ? (
-    <CatchEmptyState title="Requests could not be loaded" message="Nothing was approved or declined."
-      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void requests.refetch()} />} />
-  ) : !requests.data ? <CatchEmptyState title="Loading requests…" announce="polite" /> :
+    <CatchErrorState mode="inline" title="Requests could not be loaded"
+      message="Nothing was approved or declined."
+      onRetry={() => void requests.refetch()} />
+  ) : !requests.data ? <CatchSkeleton label="Loading requests" shape="rows" /> :
     !rows.length ? <CatchEmptyState kind="done" title="Nothing to approve" message="When your assistant prepares a change, it waits here for you." /> : (
       <CatchTable columns={columns} label="Requests to approve" rowKey="key" density="compact" selectedKey={selectedId}
         onRowPressed={(row) => onSelect(row.key)} rows={rows.map((request) => ({key: request.approvalId,

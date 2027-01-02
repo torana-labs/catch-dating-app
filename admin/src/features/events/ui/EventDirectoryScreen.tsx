@@ -8,6 +8,7 @@ import {
   CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import type {EventDirectoryRow} from "../api/eventDirectoryRepository";
 import {
@@ -83,7 +84,7 @@ function EventTable({
   forOrganizer?: boolean;
 }) {
   if (controller.loadState === "loading") {
-    return <CatchText as="p" tone="secondary" variant="body-small">Loading events</CatchText>;
+    return <CatchSkeleton label="Loading events" shape="rows" />;
   }
   if (controller.loadState === "error") {
     return <CatchText as="p" tone="danger" variant="body-small">{controller.loadError ?? "Events could not load."}</CatchText>;

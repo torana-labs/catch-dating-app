@@ -29,6 +29,7 @@ function controller(
       defaults,
     },
     loadState: "ready",
+    refresh: vi.fn(),
     isSaving: false,
     canEdit: true,
     save: vi.fn(async () => true),

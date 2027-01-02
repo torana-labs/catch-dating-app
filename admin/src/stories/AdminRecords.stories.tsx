@@ -104,6 +104,7 @@ export const OrganizerPageRouteStory: Story = {
     <OrganizerPageScreen
       links={organizerLinks}
       loadError={null}
+      onRetry={() => undefined}
       overview={sampleGetOrganizerOverview({organizerId: "moonmoth"})}
       editor={null}
       tab="overview"
@@ -118,6 +119,7 @@ export const OrganizerMoneyRouteStory: Story = {
     <OrganizerPageScreen
       links={organizerLinks}
       loadError={null}
+      onRetry={() => undefined}
       overview={sampleGetOrganizerOverview({organizerId: "mumbai-padel-social"})}
       editor={null}
       tab="money"
@@ -149,6 +151,7 @@ export const EventPageRouteStory: Story = {
   render: () => (
     <EventPageScreen
       loadError={null}
+      onRetry={() => undefined}
       onBack={noop}
       onOpenOrganizer={noop}
       onTabChanged={noop}
@@ -162,7 +165,7 @@ export const EventPageRouteStory: Story = {
 function sampleOrganizerEditor(organizer: AdminOrganizerDetails): OrganizerPageEditorController {
   return {
     organizer,
-    loadFailed: false,
+    loadFailed: false, retry: () => undefined,
     form: {...formFromOrganizerProfile(organizer), headline: "Run first, then the party"},
     setForm: noop,
     diffRows: [{field: "Headline", before: "empty", after: "Run first, then the party"}],
@@ -194,6 +197,7 @@ export const OrganizerPageEditorStory: Story = {
         }}
         links={organizerLinks}
         loadError={null}
+        onRetry={() => undefined}
         overview={sampleGetOrganizerOverview({organizerId: "moonmoth"})}
         tab="page"
       />
@@ -233,6 +237,7 @@ export const EventPageEditorStory: Story = {
           topBar: eventPageEditorPanels.eventPageEditorTopBar(editor),
         }}
         loadError={null}
+        onRetry={() => undefined}
         onBack={noop}
         onOpenOrganizer={noop}
         onTabChanged={noop}
@@ -250,6 +255,7 @@ export const EventPilotReviewStory: Story = {
   render: () => (
     <EventPageScreen
       loadError={null}
+      onRetry={() => undefined}
       onBack={noop}
       onOpenOrganizer={noop}
       onTabChanged={noop}
@@ -267,6 +273,7 @@ export const ImportedEventPageRouteStory: Story = {
   render: () => (
     <EventPageScreen
       loadError={null}
+      onRetry={() => undefined}
       onBack={noop}
       onOpenOrganizer={noop}
       onTabChanged={noop}

@@ -1,5 +1,6 @@
 import {
-  CatchButton, CatchDialog, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchButton, CatchDialog, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -47,10 +48,10 @@ export function AgentAppsWorkspace({controller}: {controller: AgentAppsControlle
           <CatchText as="p" variant="body-small" tone="secondary">
             Apps organizers connected to their own accounts. Blocking one stops it for every organizer. This list shows counts, not what an agent did.
           </CatchText>
-          {apps.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading apps…</CatchText> : null}
+          {apps.isPending ? <CatchSkeleton label="Loading apps" shape="rows" /> : null}
           {apps.isError ? (
-            <CatchEmptyState title="Apps couldn't be loaded" message="Check your connection and try again."
-              actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void apps.refetch()} />} />
+            <CatchErrorState mode="inline" title="Apps couldn't be loaded"
+              onRetry={() => void apps.refetch()} />
           ) : null}
           {apps.data?.apps.length === 0 ? (
             <CatchText as="p" variant="body-small" tone="secondary">No organizer has connected an agent.</CatchText>

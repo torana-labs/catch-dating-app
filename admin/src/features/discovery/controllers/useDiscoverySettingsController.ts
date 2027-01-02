@@ -16,6 +16,7 @@ export const HOME_ORGANIZERS_MINIMUM_RANGE = {min: 1, max: 24} as const;
 export interface DiscoverySettingsController {
   snapshot: DiscoverySettingsSnapshot | null;
   loadState: "loading" | "error" | "ready";
+  refresh: () => void;
   isSaving: boolean;
   canEdit: boolean;
   save: (update: DiscoverySettingsUpdate) => Promise<boolean>;
@@ -102,6 +103,7 @@ export function useDiscoverySettingsController({
     queryClient]);
   return {
     snapshot: query.data ?? null,
+    refresh: () => void query.refetch(),
     loadState: query.isPending ? "loading" : query.isError ? "error" :
       "ready",
     isSaving: mutation.isPending,

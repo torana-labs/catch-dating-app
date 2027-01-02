@@ -161,6 +161,6 @@ it("says evidence could not be loaded in a quote and a pilot, never that there i
 
 it("says the host's deals are loading, not that there are none", () => {
   render(view(model(record(), {reportLoading: true})));
-  expect(screen.getByText("Loading deals…")).toBeTruthy();
+  expect(screen.getByLabelText("Loading deals")).toBeTruthy();
   expect(screen.queryByText("No deals yet")).toBeNull();
 });

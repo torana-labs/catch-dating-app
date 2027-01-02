@@ -1,4 +1,6 @@
 import {Children, type ReactNode} from "react";
+import type {CatchIconName} from "../icons/catchIconRoles";
+import {CatchIcon} from "./CatchIcon";
 import {CatchIconTile} from "./CatchIconTile";
 import {CatchText} from "./CatchText";
 import styles from "./CatchEmptyState.module.css";
@@ -9,6 +11,8 @@ export type CatchEmptyStateAnnouncement = "off" | "polite" | "assertive";
 export type CatchEmptyStateKind = "empty" | "done";
 
 export interface CatchEmptyStateProps {
+  /** What is missing, in the grey circle of the stacked state; a magnifier when none is named. */
+  icon?: CatchIconName;
   title?: string;
   message?: string;
   /** Buttons for the empty state; two or more wrap 12px apart. */
@@ -31,10 +35,12 @@ const doneGlyph = (
 
 /**
  * Flutter's CatchEmptyState: successful-empty content, stacked and centered
- * as CatchErrorState is, or inline, with optional actions. Only a cleared queue has an icon: above
- * the stacked title, or in the inline title line.
+ * as CatchErrorState is with its icon in grey, or inline, with optional
+ * actions. A cleared queue has a tick, above the stacked title or in the
+ * inline title line.
  */
 export function CatchEmptyState({
+  icon: name = "noResults",
   title,
   message,
   actions,
@@ -43,9 +49,9 @@ export function CatchEmptyState({
   announce = "off",
   kind = "empty",
 }: CatchEmptyStateProps) {
-  const icon = kind === "done" ? doneGlyph : null;
   const actionList = Children.toArray(actions);
   const stacked = variant === "stacked";
+  const icon = kind === "done" ? doneGlyph : stacked ? <CatchIcon name={name} size={24} /> : null;
   return (
     <div
       aria-live={announce === "off" ? undefined : announce}

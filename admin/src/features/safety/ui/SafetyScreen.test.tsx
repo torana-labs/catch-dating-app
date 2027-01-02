@@ -90,7 +90,7 @@ describe("SafetyScreen", () => {
     vi.mocked(loadSafetyTriageItem).mockRejectedValueOnce(Object.assign(
       new Error("Safety queue item not found."), {code: "functions/not-found"}));
     mount({selectedTargetPath: "reports/no-such-report"});
-    expect(await screen.findByText("This case is no longer available.", {}, {timeout: 4000})).toBeTruthy();
+    expect(await screen.findByText("This case is no longer available", {}, {timeout: 4000})).toBeTruthy();
   });
 
   it("lists open cases with launch access and opens one in the URL",
@@ -143,7 +143,7 @@ describe("SafetyScreen", () => {
       vi.mocked(loadSafetyTriageItem).mockRejectedValueOnce(dropped);
       mount({selectedTargetPath: "reports/report-2"});
       await screen.findByText("This case could not be loaded");
-      expect(screen.queryByText("This case is no longer available."))
+      expect(screen.queryByText("This case is no longer available"))
         .toBeNull();
       fireEvent.click(screen.getByRole("button", {name: "Try again"}));
       expect(await screen.findByRole("heading",

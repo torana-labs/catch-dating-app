@@ -4,7 +4,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDialog,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   type CatchMetricData,
@@ -15,6 +15,7 @@ import {
   CatchStack,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import {currencyExponent, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
@@ -138,9 +139,10 @@ export function FinanceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="This month could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading the month</CatchText>}
+          main={controller.loadState === "error" ? <CatchErrorState mode="inline" title="This month could not be loaded"
+            message={controller.loadError ?? undefined}
+            onRetry={controller.retry} /> :
+            <CatchSkeleton label="Loading the month" shape="rows" />}
           pattern="feed"
         />
       </>

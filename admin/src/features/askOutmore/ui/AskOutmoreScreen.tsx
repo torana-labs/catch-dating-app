@@ -1,4 +1,4 @@
-import {CatchButton, CatchEmptyState, CatchIndexRow, CatchPageTabBar, CatchPaneLayout, CatchStack, CatchText, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchErrorState, CatchIndexRow, CatchPageTabBar, CatchPaneLayout, CatchStack, CatchText, CatchWorkspaceHeader, CatchSkeleton} from "@catch/web-ui";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AskOutmoreQuestion, AskOutmoreShow} from "../api/askOutmoreRepository";
 import type {AskOutmoreController} from "../controllers/useAskOutmoreController";
@@ -42,10 +42,10 @@ function Question({question}: {question: AskOutmoreQuestion}) {
 
 function Questions({controller}: {controller: AskOutmoreController}) {
   const {questions, loadState, show} = controller;
-  if (loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading questions…</CatchText>;
+  if (loadState === "loading") return <CatchSkeleton label="Loading questions" shape="rows" />;
   if (loadState === "error") {
-    return <CatchEmptyState title="Questions could not be loaded" message="Check your connection and try again."
-      actions={<CatchButton label="Try again" onPressed={controller.retry} variant="secondary" />} />;
+    return <CatchErrorState mode="inline" title="Questions could not be loaded"
+      onRetry={controller.retry} />;
   }
   if (questions.length === 0) return <CatchEmptyState title="Nothing here" message={empty[show]} />;
   return (

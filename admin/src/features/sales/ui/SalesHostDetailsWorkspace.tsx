@@ -1,12 +1,13 @@
 import {
   CatchButton,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
   CatchSection,
   CatchSheet,
   CatchText,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../model/salesTypes";
@@ -71,10 +72,10 @@ export function SalesHostDetailsWorkspace({host, model}: {host: SalesAccountDeta
   const [changing, setChanging] = useState<SalesCustomFieldDefinition | null>(null);
   return (
     <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})} dividers="none"
-      empty={model.privateFieldsFailed ? <CatchEmptyState title="Private details could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryPrivateFields} />} /> :
-        model.privateFieldsLoading ? <CatchEmptyState title="Loading private details…" /> :
-          <CatchEmptyState title="No private fields yet" message="Add them in Settings, under Sales." />}>
+      empty={model.privateFieldsFailed ? <CatchErrorState mode="inline" title="Private details could not be loaded"
+        onRetry={model.retryPrivateFields} /> :
+        model.privateFieldsLoading ? <CatchSkeleton label="Loading private details" shape="rows" /> :
+          <CatchEmptyState icon="document" title="No private fields yet" message="Add them in Settings, under Sales." />}>
       {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small"
         subtitle={valueLabel(host.customValues?.find((item) => item.fieldId === field.fieldId)?.value)}
         trailing={<CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setChanging(field)} />} />)}

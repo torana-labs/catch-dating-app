@@ -1,6 +1,8 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchMomentField, CatchSheet,
-  CatchStack, CatchText} from "@catch/web-ui";
+  CatchStack, CatchText,
+  CatchSkeleton,
+} from "@catch/web-ui";
 import {useEffect, useId, useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {campaignName, partnerWordingChannelLabel, partnerWordingChannels, type PartnerWordingChannel} from
@@ -83,7 +85,7 @@ function AllowSheet({wording: c, partnerName, organizerName, onClose}: {
         {c.choicesError ? <CatchStack gap={12}>
           <CatchText as="p" tone="danger" variant="body-small" role="alert">{c.choicesError}</CatchText>
           <CatchStack direction="row"><CatchButton label="Try again" variant="secondary" onPressed={c.reloadChoices} /></CatchStack>
-        </CatchStack> : !c.choices ? <CatchText as="p" tone="secondary" variant="body-small">Loading approved wording</CatchText> :
+        </CatchStack> : !c.choices ? <CatchSkeleton label="Loading approved wording" shape="rows" /> :
           !c.choices.length ? <CatchEmptyState variant="inline"
             title="No approved wording to share. Approve some under Drafting first." /> :
             <CatchStack gap={12}>

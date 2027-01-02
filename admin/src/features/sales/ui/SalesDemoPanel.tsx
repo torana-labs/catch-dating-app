@@ -2,7 +2,7 @@ import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchCheckboxInput,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   CatchMetaRow,
@@ -81,8 +81,8 @@ function validOrigin(): string | null {
 export function SalesDemoWorkspace({organizerId, organizerName, isAdminOwner,
   currentUserUid, api}: {organizerId: string; organizerName: string;
   isAdminOwner: boolean; currentUserUid: string; api?: DemoManagementApi}) {
-  if (!isAdminOwner) return <CatchEmptyState title="Private workflow example" message="An Admin owner can prepare and issue private demos." />;
-  if (!api && dataMode() === "sample") return <CatchEmptyState title="Private workflow example" message="Private demos require live Admin records. Sample hosts can't issue them." />;
+  if (!isAdminOwner) return <CatchEmptyState icon="locked" title="Private workflow example" message="An Admin owner can prepare and issue private demos." />;
+  if (!api && dataMode() === "sample") return <CatchEmptyState icon="locked" title="Private workflow example" message="Private demos require live Admin records. Sample hosts can't issue them." />;
   return <OwnerDemoPanel key={`${currentUserUid}:${organizerId}`}
     organizerId={organizerId} organizerName={organizerName}
     currentUserUid={currentUserUid} api={api} />;
@@ -229,8 +229,8 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
       </CatchStack>
       {sourceCurrent ? <CatchStack gap={12}>
         <CatchSection title="Saved examples" dividers="none"
-          {...(controller.blueprintList.isError ? {empty: <CatchEmptyState title="Saved examples could not be loaded"
-            actions={<CatchButton variant="secondary" label="Try again" onPressed={() => void controller.blueprintList.refetch()} />} />} : {})}>
+          {...(controller.blueprintList.isError ? {empty: <CatchErrorState mode="inline" title="Saved examples could not be loaded"
+            onRetry={() => void controller.blueprintList.refetch()} />} : {})}>
           {controller.blueprintList.data?.rows.map((item) => <CatchIndexRow key={item.blueprintId} title={item.preview.headline} titleVariant="body-small"
             subtitle={`${item.state} · revision ${item.revision}`}
             trailing={<CatchButton {...small} label="Open" onPressed={locked ? null : () => selectBlueprint(item)} />} />)}
@@ -288,8 +288,8 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
           </CatchStack>
         </CatchSection> : null}
         <CatchSection title="Invitations" dividers="none"
-          {...(controller.invitationList.isError ? {empty: <CatchEmptyState title="Invitations could not be loaded"
-            actions={<CatchButton variant="secondary" label="Try again" onPressed={() => void controller.invitationList.refetch()} />} />} : {})}
+          {...(controller.invitationList.isError ? {empty: <CatchErrorState mode="inline" title="Invitations could not be loaded"
+            onRetry={() => void controller.invitationList.refetch()} />} : {})}
           {...(controller.invitationList.isLoading ? {note: "Loading invitations…"} :
             controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
               {note: selected ? "Nobody has been invited to try this example." : "Save this example to invite someone to try it."})}>
@@ -501,9 +501,9 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       <CatchButton variant="secondary" label="Refresh sharing scope" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />
       {c.ticket ? <CatchButton variant="secondary" label="Retry unchanged sharing action" onPressed={operationPending || c.busy || !value ? null : () => void c.retry()} /> : null}
-      {!value ? refused ? <CatchEmptyState title="A current accepted partner and reviewed canonical preview are required." /> :
-        c.query.isError ? <CatchEmptyState title="Partner sharing could not be loaded"
-          actions={<CatchButton variant="secondary" label="Try again" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />} /> :
+      {!value ? refused ? <CatchEmptyState icon="locked" title="A current accepted partner and reviewed canonical preview are required." /> :
+        c.query.isError ? <CatchErrorState mode="inline" title="Partner sharing could not be loaded"
+          onRetry={operationPending || c.busy ? null : () => void c.refresh()} /> :
           <CatchText as="p" variant="body-small" role="status">Checking the assigned partner and preview…</CatchText> : <>
         <CatchMetaRow columns={2} entries={[
           {label: "Recipient account", value: value.partnerUid},

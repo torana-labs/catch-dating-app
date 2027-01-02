@@ -234,7 +234,7 @@ function EventPickStep({bridge, draft}: {bridge: MarketingOpsBridge; draft: Mark
         <CatchText as="p" tone="secondary" variant="body-small">
           The events this post names, and the others it could have named.
         </CatchText>
-        <CatchSection empty={<CatchEmptyState title="No public events this week." variant="inline" />}>
+        <CatchSection empty="No public events this week.">
           {verifiedEventCandidates(bridge.eventCandidates).map((event) => {
             const inDraft = includedIds.has(event.id);
             return (

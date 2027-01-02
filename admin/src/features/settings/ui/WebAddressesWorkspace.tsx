@@ -1,5 +1,6 @@
 import {
-  CatchButton, CatchDialog, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchWorkspaceHeader,
+  CatchButton, CatchDialog, CatchEmptyState, CatchErrorState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -82,10 +83,10 @@ export function WebAddressesWorkspace({controller}: {controller: WebAddressesCon
         <CatchText as="p" variant="body-small" tone="secondary">
           Addresses organizers use for their own page. One that looks like another brand, or asks for logins or payments, waits here for your check.
         </CatchText>
-        {addresses.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading addresses…</CatchText> : null}
+        {addresses.isPending ? <CatchSkeleton label="Loading addresses" shape="rows" /> : null}
         {addresses.isError ? (
-          <CatchEmptyState title="Addresses couldn't be loaded" message="Check your connection and try again."
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void addresses.refetch()} />} />
+          <CatchErrorState mode="inline" title="Addresses couldn't be loaded"
+            onRetry={() => void addresses.refetch()} />
         ) : null}
         {addresses.isSuccess && domains.length === 0 ? (
           <CatchText as="p" variant="body-small" tone="secondary">No organizer has added an address.</CatchText>

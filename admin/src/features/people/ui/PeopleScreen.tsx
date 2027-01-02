@@ -3,7 +3,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDateField,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchIndexRow,
   type CatchMetricData,
@@ -16,6 +16,7 @@ import {
   type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {PeopleSearchController} from
@@ -120,17 +121,14 @@ export function PeopleScreen({
             title="People"
           />
           {search.loadState === "idle" ? (
-            <CatchText as="p" tone="secondary" variant="body-small">
-              Search by name, the last digits of a phone number, or a user
-              id.
-            </CatchText>
+            <CatchEmptyState icon="search" title="Find a person"
+              message="Search by name, the last digits of a phone number, or a user id." />
           ) : search.loadState === "error" ? (
-            <CatchEmptyState title="People could not be searched"
-              actions={<CatchButton label="Try again" onPressed={search.retry} variant="secondary" />} />
+            <CatchErrorState mode="inline" title="People could not be searched"
+              onRetry={search.retry} />
           ) : rows.length === 0 ? (
-            <CatchText as="p" tone="secondary" variant="body-small">
-              {search.loadState === "loading" ? "Searching" : "No one matches."}
-            </CatchText>
+            search.loadState === "loading" ? <CatchSkeleton label="Searching" shape="rows" /> :
+              <CatchEmptyState title="No one matches" />
           ) : (
             <CatchTable
               columns={columns}

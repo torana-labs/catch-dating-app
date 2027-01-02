@@ -2,13 +2,14 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchChoiceTile,
-  CatchEmptyState,
+  CatchEmptyState, CatchErrorState,
   CatchField,
   CatchStack,
   CatchIndexRow,
   CatchSheet,
   CatchText,
   CatchWorkspaceHeader,
+  CatchSkeleton,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {jobOf, jobTitle, TEAM_JOBS} from "../model/teamJobs";
@@ -41,15 +42,10 @@ export function TeamSettingsWorkspace({
             {team.loadState === "ready" ? `People · ${team.members.length}` : "People"}
           </CatchText>
           {team.loadState === "loading" ? (
-            <CatchText as="p" tone="secondary" variant="body-small">
-              Loading the team
-            </CatchText>
+            <CatchSkeleton label="Loading the team" shape="rows" />
           ) : team.loadState === "error" ? (
-            <CatchEmptyState
-              actions={<CatchButton label="Try again"
-                onPressed={team.retry ?? null} variant="secondary" />}
-              title="The team could not be loaded"
-            />
+            <CatchErrorState mode="inline" title="The team could not be loaded"
+              onRetry={team.retry} />
           ) : team.members.map((member) => (
             <CatchIndexRow
               key={member.targetUid}

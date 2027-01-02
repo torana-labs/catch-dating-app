@@ -56,6 +56,7 @@ function PageRoute({canChangeTerms, onNavigate, organizerId, renderBills, render
         publicPageUrl: (canonicalPath) => `${publicSiteOrigin}${canonicalPath}`,
       }}
       loadError={controller.loadError}
+      onRetry={controller.refresh}
       overview={controller.overview}
       editor={tab === "page" ? {
         main: <organizerPageEditorPanels.OrganizerPageEditorForm editor={editor} />,
