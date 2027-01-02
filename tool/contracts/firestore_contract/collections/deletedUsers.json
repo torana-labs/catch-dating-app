@@ -8,9 +8,16 @@
   "read": "server/admin only",
   "write": "server only",
   "exportedFunctions": [
+    "previewAccountDeletion",
     "requestAccountDeletion"
   ],
   "operations": [
+    {
+      "id": "owner_account_deletion_preview",
+      "type": "callable",
+      "owner": "authenticated owner",
+      "function": "previewAccountDeletion"
+    },
     {
       "id": "owner_account_deletion_request",
       "type": "callable",
