@@ -6,7 +6,6 @@ import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -208,27 +207,31 @@ class HostMatchesBody extends StatelessWidget {
     // While one change is on its way the board keeps its look and waits; what
     // scrolls stands around that.
     final waits = change.running != null;
-    final wide =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    final top = [?offline, if (redraw == null) ?leftOut];
-    return AbsorbPointer(
-      absorbing: waits,
-      child: wide
-          ? CatchPageBody.sections(
-              [...top, onNow, upNext, done],
-              aside: [needsYou, ?missing, finish, ?redraw, tools],
-            )
-          : CatchPageBody.sections([
-              ...top,
-              needsYou,
-              onNow,
-              upNext,
-              ?missing,
-              finish,
-              done,
-              ?redraw,
-              tools,
-            ]),
+    // The side column shows by the width the page itself has.
+    return CatchViewport.box(
+      builder: (context, page) {
+        final wide = CatchPageBody.hasAsideAt(page.width);
+        final top = [?offline, if (redraw == null) ?leftOut];
+        return AbsorbPointer(
+          absorbing: waits,
+          child: wide
+              ? CatchPageBody.sections(
+                  [...top, onNow, upNext, done],
+                  aside: [needsYou, ?missing, finish, ?redraw, tools],
+                )
+              : CatchPageBody.sections([
+                  ...top,
+                  needsYou,
+                  onNow,
+                  upNext,
+                  ?missing,
+                  finish,
+                  done,
+                  ?redraw,
+                  tools,
+                ]),
+        );
+      },
     );
   }
 }
