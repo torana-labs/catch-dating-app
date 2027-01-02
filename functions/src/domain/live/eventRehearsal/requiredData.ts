@@ -96,7 +96,8 @@ export function preparePracticeRequiredDataRequest(
   if (fields.length !== command.fieldIds.length || fields.some((field) =>
     state.completedFieldIds.includes(field))) {
     throw new HttpsError("failed-precondition",
-      "Only current missing practice fields can be requested.");
+      "This guest has already answered that. Refresh to see what’s still " +
+        "missing.");
   }
   const revision = state.requestRevision + 1;
   const virtualNow = Timestamp.fromMillis(now);
@@ -130,7 +131,7 @@ export function applyPracticeRequiredDataSubmission(
     !request.fieldIds.includes(field) ||
     state.completedFieldIds.includes(field))) {
     throw new HttpsError("failed-precondition",
-      "Submit only fields from the current practice request.");
+      "The question changed. Refresh and answer again.");
   }
   const completedFieldIds = canonicalFields([
     ...state.completedFieldIds,

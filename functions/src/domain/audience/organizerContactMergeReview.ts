@@ -133,7 +133,9 @@ export function nextMergeReviewDecision(params: {
   if (params.existing &&
       (params.existing.organizerId !== params.organizerId ||
        !samePair(params.existing.contactIds, params.contactIds))) {
-    throw new HttpsError("already-exists", "Review decision id is in use.");
+    throw new HttpsError("already-exists",
+      "This was already saved with different details. Refresh and try " +
+        "again.");
   }
   if ((params.existing?.revision ?? null) !== params.expectedRevision) {
     throw new HttpsError(

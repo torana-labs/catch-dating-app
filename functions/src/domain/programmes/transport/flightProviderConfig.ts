@@ -75,7 +75,7 @@ export function loadFlightCleanupConfig():
 
 export function flightProviderUnavailable(): never {
   throw new HttpsError("failed-precondition",
-    "Flight sync is not configured. Use manual arrival updates.");
+    "Flight updates aren’t available yet. Update arrivals by hand.");
 }
 
 function secret(value: unknown, minimum: number): value is string {

@@ -185,7 +185,7 @@ export async function createEventInviteLinkHandler(
           !event.runtimeAccess.publicRuntimeId)) {
       throw new HttpsError(
         "failed-precondition",
-        "Enable the event runtime before creating a runtime link."
+        "Turn on check-in for this event before making a check-in link."
       );
     }
 
@@ -338,7 +338,7 @@ export async function createAttendeeInviteLinkHandler(
         !edge || edge.organizerId !== organizerId || !edge.contactId) {
       throw new HttpsError(
         "failed-precondition",
-        "Audience identity is still being prepared. Try again shortly."
+        "This audience is still being prepared. Try again in a few minutes."
       );
     }
     const [existingLinkSnap, existingSecretSnap] = await Promise.all([
@@ -381,7 +381,7 @@ export async function createAttendeeInviteLinkHandler(
           !event.runtimeAccess.publicRuntimeId)) {
       throw new HttpsError(
         "failed-precondition",
-        "This event does not have an active event runtime."
+        "Check-in isn’t on for this event."
       );
     }
     const siteLink = deps.siteLinks ?? INVITE_SITE_LINKS_ENABLED ?
