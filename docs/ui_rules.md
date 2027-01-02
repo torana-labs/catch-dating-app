@@ -242,7 +242,7 @@ together), `bar20`, `styles`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
-| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
+| Notice | The pale tint of its tone, 16 corners, its icon first. In a grey box no tint and no box: the icon alone has the color | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
@@ -259,6 +259,8 @@ together), `bar20`, `styles`; the raw text style lints.
   inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
   where it is, and `CatchMetricSection` lays several out.
 - Never a box inside a box of the same grey.
+- In a box only a thing of its own has a box again: a field, figures, a message
+  shown word for word, a code to scan, a photo.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.
   It never announces it, and the block below does not say it again.
 - A tile is never empty. With no data it shows one line of text or is left

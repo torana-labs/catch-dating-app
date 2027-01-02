@@ -122,7 +122,7 @@ void main() {
   }
 
   for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
-    testWidgets('a neutral message shows on what it sits on, ${theme.name}', (
+    testWidgets('in a grey box a message has no box of its own, ${theme.name}', (
       tester,
     ) async {
       final notice = CatchNotice.inline(
@@ -140,8 +140,15 @@ void main() {
       expect(fill(tester, face()), tokens.nested);
 
       await pump(tester, CatchSurface(child: notice), theme: theme);
-      expect(fill(tester, box.first), tokens.nested);
-      expect(fill(tester, face()), tokens.tile);
+      final look = tester.widget<DecoratedBox>(box.first).decoration;
+      expect((look as BoxDecoration).color, isNull);
+      expect(fill(tester, face()), tokens.nested);
+      // Its icon stands on the box's own text edge.
+      expect(
+        tester.getTopLeft(find.byType(Icon)).dx -
+            tester.getTopLeft(find.byType(CatchSurface)).dx,
+        CatchSpacing.s4,
+      );
     });
 
     testWidgets('a message that floats shows its icon circle, ${theme.name}', (
