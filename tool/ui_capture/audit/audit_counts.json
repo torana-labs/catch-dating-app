@@ -158,7 +158,7 @@
       "header": 16,
       "brandFont": 11,
       "edge": 13,
-      "gap": 9,
+      "gap": 0,
       "badgeSentence": 45,
       "looseRow": 0,
       "repeat": 0,
@@ -243,9 +243,6 @@
       "hostFormResponseDetailScreen": {
         "styles": 3
       },
-      "hostFormTemplatesScreen": {
-        "gap": 4
-      },
       "hostHomeScreen": {
         "textPair": 3,
         "badgeSentence": 1,
@@ -253,7 +250,6 @@
       },
       "hostInboxScreen": {
         "textPair": 3,
-        "gap": 3,
         "styles": 1
       },
       "hostOrganizerHostAccessScreen": {
@@ -266,9 +262,9 @@
         "nestBox": 3
       },
       "hostOrganizerScreen": {
+        "size": 1,
         "textPair": 18,
-        "styles": 2,
-        "size": 1
+        "styles": 2
       },
       "hostOrganizersScreen": {
         "textPair": 3
@@ -313,9 +309,6 @@
       },
       "hostWorkEventScreen": {
         "styles": 1
-      },
-      "hostWorkHotelScreen": {
-        "gap": 2
       },
       "hostWorkImportScreen": {
         "nestBox": 1

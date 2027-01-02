@@ -10,14 +10,14 @@ void main() {
       bool stale = false,
     }) => HostOfferState(
       stage: stage,
-      failed: failed,
+      error: failed ? Exception('offline') : null,
       busy: busy,
       stale: stale,
     ).nothingToSend;
 
     expect(nothing(), isTrue);
-    expect(nothing(error: Exception('offline')), isTrue);
-    expect(nothing(stage: HostOfferStage.loading, error: Exception('offline')), isTrue);
+    expect(nothing(failed: true), isTrue);
+    expect(nothing(stage: HostOfferStage.loading, failed: true), isTrue);
     expect(nothing(stage: HostOfferStage.loading), isFalse);
     expect(nothing(busy: true), isFalse);
     expect(nothing(stale: true), isFalse);

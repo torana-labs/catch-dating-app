@@ -25172,7 +25172,7 @@
   "afterEventYourGroup": "Your team",
   "@afterEventYourGroup": {"description": "Person row subtitle: they were on your team or table.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventYourGroupNamed": "Your team · {group}",
-  "@afterEventYourGroupNamed": {"description": "Person row subtitle: they were on your named team or table.", "placeholders": {"group": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "@afterEventYourGroupNamed": {"description": "Names your own team: under someone who was on it, and as the heading over its people in your matches.", "placeholders": {"group": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPersonCityAge": "{city} · {age}",
   "@afterEventPersonCityAge": {"description": "Person row subtitle: city and age.", "placeholders": {"city": {"type": "String"}, "age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPersonAge": "{age}",

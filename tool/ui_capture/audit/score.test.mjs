@@ -363,6 +363,30 @@ test("the space between two sections ends at whatever stands between them", () =
   assert.deepEqual(between(() => {}, {y: 360, w: 1024}), [], "sections stand 40 apart on a wide window");
 });
 
+test("a section in a form's scope is measured like one without", () => {
+  const scoped = y => {
+    const m = cleanPage();
+    m.pieces.push({i: 7, n: "CatchFormScope", p: -1, r: [20, y, 350, 100]});
+    m.pieces.push({i: 8, n: "CatchSection", p: 7, r: [20, y, 350, 100]});
+    m.pieces.push({i: 9, n: "CatchSection", p: -1, r: [20, y + 128, 350, 100]});
+    return scoreMeasurement(m, rules).findings.gap.map(g => g.value);
+  };
+  assert.deepEqual(scoped(348), []);
+  assert.deepEqual(scoped(332), [12]);
+});
+
+test("the parts of one section may stand 12 apart", () => {
+  const nested = between => {
+    const m = cleanPage();
+    m.pieces.push({i: 7, n: "CatchSection", p: -1, r: [20, 348, 350, 200 + between]});
+    m.pieces.push({i: 8, n: "CatchSection", p: 7, r: [20, 348, 350, 100]});
+    m.pieces.push({i: 9, n: "CatchSection", p: 7, r: [20, 448 + between, 350, 100]});
+    return scoreMeasurement(m, rules).findings.gap.map(g => g.value);
+  };
+  assert.deepEqual(nested(12), []);
+  assert.deepEqual(nested(20), [20]);
+});
+
 test("badge sentences are found, and a list inside a tile is fine", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 200, 200, 22], label: "Opens on Friday at six"});

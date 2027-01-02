@@ -156,9 +156,10 @@
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["piece", "minWidthShare", "pageEdge", "box", "boxPadding", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
+      "required": ["piece", "through", "minWidthShare", "pageEdge", "box", "boxPadding", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
       "properties": {
         "piece": {"type": "string"},
+        "through": {"$ref": "#/$defs/names"},
         "minWidthShare": {"type": "number", "minimum": 0, "maximum": 1},
         "pageEdge": {"type": "number", "minimum": 0},
         "box": {"type": "string", "minLength": 1},

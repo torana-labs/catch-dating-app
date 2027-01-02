@@ -350,8 +350,11 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
   }
   const byParent = new Map();
   for (const p of secs) {
-    if (!byParent.has(p.p)) byParent.set(p.p, []);
-    byParent.get(p.p).push(p);
+    // A scope around a section draws nothing: the section stands where it does.
+    let parent = p.p;
+    while (se.through.includes(d.byId.get(parent)?.n)) parent = d.byId.get(parent).p;
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(p);
   }
   const gaps = [];
   // A page also has parts that are no section, such as a photo, a line of text
@@ -364,10 +367,12 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
     ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i, piece: true})),
   ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));
   for (const [parent, v] of byParent) {
-    const grouped = chain(d, parent).find(p => !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s)))?.n === se.group;
+    // Boxes that belong together stand closer: in a stack, or as the parts of
+    // one section.
+    const around = chain(d, parent);
+    const grouped = around.find(p => !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s)))?.n === se.group || around.some(p => p.n === se.piece);
     const right = [se.gap, ...(W >= se.wideFrom ? [se.wideGap] : []), ...(grouped ? [se.groupGap] : [])];
-    const around = new Set(chain(d, parent));
-    const held = (o, piece) => chain(d, o).slice(piece ? 1 : 0).some(p => p.n === se.piece && !around.has(p));
+    const held = (o, piece) => chain(d, o).slice(piece ? 1 : 0).some(p => p.n === se.piece && !around.includes(p));
     v.sort((a, b) => a.r[1] - b.r[1]);
     for (let i = 0; i + 1 < v.length; i++) {
       const end = v[i].r[1] + v[i].r[3];
