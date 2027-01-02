@@ -24,14 +24,14 @@
       "looseRow": 0,
       "repeat": 2,
       "rowLook": 0,
-      "switchers": 1,
+      "switchers": 0,
       "styles": 24,
       "boxEdge": 8,
       "controlSize": 0,
-      "cut": 23,
+      "cut": 21,
       "broken": 0,
       "overflow": 0,
-      "cutLargeText": 4,
+      "cutLargeText": 3,
       "brokenLargeText": 0,
       "overflowLargeText": 0,
       "samePicture": 0,
@@ -44,8 +44,7 @@
       },
       "chatScreen": {
         "size": 2,
-        "header": 2,
-        "cut": 2
+        "header": 2
       },
       "crossPathsInvitationScreen": {
         "textPair": 1,
@@ -84,10 +83,8 @@
         "header": 2,
         "edge": 2,
         "badgeSentence": 48,
-        "switchers": 1,
         "styles": 9,
-        "cut": 1,
-        "cutLargeText": 1
+        "cut": 1
       },
       "hostAppEventDetailScreen": {
         "edge": 1,
@@ -153,10 +150,10 @@
       "styles": 45,
       "boxEdge": 1,
       "controlSize": 0,
-      "cut": 48,
+      "cut": 14,
       "broken": 0,
       "overflow": 0,
-      "cutLargeText": 1,
+      "cutLargeText": 0,
       "brokenLargeText": 0,
       "overflowLargeText": 0,
       "samePicture": 0,
@@ -180,9 +177,6 @@
         "rowLook": 1,
         "styles": 21
       },
-      "hostAppEventMomentsScreen": {
-        "cut": 3
-      },
       "hostApplicationDetailScreen": {
         "styles": 1
       },
@@ -198,18 +192,9 @@
         "edge": 1,
         "badgeSentence": 2
       },
-      "hostEventCloseOutScreen": {
-        "cut": 2
-      },
-      "hostEventGuestSourcesScreen": {
-        "cut": 6
-      },
       "hostEventPlanScreen": {
         "gap": 1,
         "cut": 4
-      },
-      "hostEventPublicationScreen": {
-        "cut": 6
       },
       "hostEventRehearsalPracticeScreen": {
         "styles": 1
@@ -218,18 +203,9 @@
         "header": 1,
         "edge": 1
       },
-      "hostEventRehearsalScreen": {
-        "cut": 1
-      },
-      "hostEventReviewsScreen": {
-        "cut": 4
-      },
       "hostEventRosterScreen": {
         "primaryScreen": 1,
         "styles": 6
-      },
-      "hostEventShareScreen": {
-        "cut": 4
       },
       "hostEventsScreen": {
         "textPair": 18,
@@ -238,7 +214,7 @@
       "hostFormBuilderScreen": {
         "textPair": 3,
         "styles": 1,
-        "cut": 3
+        "cut": 2
       },
       "hostFormPreviewScreen": {
         "brandFont": 3
@@ -258,17 +234,14 @@
         "textPair": 3,
         "gap": 3,
         "styles": 1,
-        "cut": 3,
-        "cutLargeText": 1
+        "cut": 3
       },
       "hostOrganizerScreen": {
         "textPair": 18,
-        "styles": 2,
-        "cut": 4
+        "styles": 2
       },
       "hostOrganizersScreen": {
-        "textPair": 3,
-        "cut": 3
+        "textPair": 3
       },
       "hostProgramGuestsScreen": {
         "edge": 1
