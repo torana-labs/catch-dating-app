@@ -82,7 +82,7 @@ void main() {
     final gesture = await tester.startGesture(
       box.centerLeft + const Offset(4, 0),
     );
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(kPressTimeout * 2);
     final band = find.byKey(CatchRowPressSurface.overlayKey);
     expect(
       (tester.widget<DecoratedBox>(band).decoration as BoxDecoration).color,
@@ -100,7 +100,7 @@ void main() {
         onTap: () => fail('It is opening already.'),
       ),
     ]);
-    await tester.tap(find.text('Sales'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Sales')));
     await _tapEnds(tester, find.byType(CatchLinkRow));
   });
 
