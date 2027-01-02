@@ -201,6 +201,7 @@ import 'entries/event_consent_sheets.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_matches.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
+import 'entries/event_team_link.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
 import 'entries/guest_checked_in_quiz.dart';
@@ -4989,6 +4990,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...paymentConfirmationCaptures,
   ...eventConsentSheetsCaptures,
   ...eventSuccessCompanionMatchesCaptures,
+  ...eventTeamLinkCaptures,
   ScreenCaptureEntry(
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],

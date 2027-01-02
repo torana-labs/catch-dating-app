@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -122,13 +123,13 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.text('Notices from Outmore didn’t load'), findsOneWidget);
+    expect(find.text('Notices from ${Brand.name} didn’t load'), findsOneWidget);
     expect(find.text('Nothing new'), findsNothing);
 
     notices = Stream.value(const []);
     await tester.tap(find.text('Try again'));
     await pumpFeatureUi(tester);
-    expect(find.text('Notices from Outmore didn’t load'), findsNothing);
+    expect(find.text('Notices from ${Brand.name} didn’t load'), findsNothing);
     expect(find.text('Nothing new'), findsOneWidget);
   });
 }
