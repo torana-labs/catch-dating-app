@@ -38,9 +38,11 @@ interface EventSuccessFeedbackDocument {
   eventId: string;
   organizerId: string;
   uid: string;
-  welcomeRating: number;
-  structureRating: number;
-  metNewPeopleCount: number;
+  // Only what the guest was asked is stored.
+  overallRating?: number;
+  welcomeRating?: number;
+  structureRating?: number;
+  metNewPeopleCount?: number;
   safetyConcern: boolean;
   privateNote?: string | null;
   createdAt?: FirebaseFirestore.Timestamp;
@@ -62,6 +64,8 @@ export interface EventSuccessScorecardDocument {
   chatStartedCount: number;
   averageWelcomeRating: number;
   averageStructureRating: number;
+  /** Absent while nobody gave an overall rating. */
+  averageOverallRating?: number;
   safetyIncidentCount: number;
   conversationGraph: EventSuccessConversationGraphAggregate;
   funnel: EventHostFunnelMetrics;
@@ -238,7 +242,11 @@ export async function refreshEventSuccessScorecard(
   await db
     .collection(eventSuccessScorecardsCollection)
     .doc(eventId)
-    .set(scorecard, {merge: true});
+    .set({
+      // A merge keeps what isn't named, such as the last overall rating.
+      averageOverallRating: admin.firestore.FieldValue.delete(),
+      ...scorecard,
+    }, {merge: true});
 }
 
 /**
@@ -267,6 +275,8 @@ export function buildEventSuccessScorecard(params: {
   const activeMatches = matches.filter(
     (match) => isDatingMatch(match) && match.status === "active"
   );
+  const averageOverallRating =
+    average(feedback.map((item) => item.overallRating));
   const funnel = params.funnel ?? emptyFunnelMetrics({
     bookedCount: event.bookedCount ?? 0,
     checkedInCount,
@@ -283,7 +293,7 @@ export function buildEventSuccessScorecard(params: {
     checkedInCount,
     feedbackCount,
     attendeesWhoMetTwoPlusPeople: feedback.filter(
-      (item) => item.metNewPeopleCount >= 2
+      (item) => (item.metNewPeopleCount ?? 0) >= 2
     ).length,
     catchSentCount: catchAggregates.catchSentCount,
     attendeesWhoCaughtSomeone: catchAggregates.attendeesWhoCaughtSomeone,
@@ -299,6 +309,7 @@ export function buildEventSuccessScorecard(params: {
     averageStructureRating: average(
       feedback.map((item) => item.structureRating)
     ),
+    ...(averageOverallRating > 0 ? {averageOverallRating} : {}),
     safetyIncidentCount: feedbackCount >= MIN_FEEDBACK_FOR_HOST_SAFETY_COUNT ?
       safetyIncidentCount :
       0,
@@ -989,11 +1000,13 @@ function undirectedPairKey(uidA: string, uidB: string): string {
 
 /**
  * Computes the average of positive finite ratings.
- * @param {number[]} values Raw rating values.
- * @return {number} Average rating, or zero when no rating exists.
+ * @param {Array<number | undefined>} values One per record, undefined where
+ * the guest wasn't asked.
+ * @return {number} Average of the ratings given, or zero when there is none.
  */
-function average(values: number[]): number {
-  const valid = values.filter((value) => Number.isFinite(value) && value > 0);
+function average(values: Array<number | undefined>): number {
+  const valid = values.filter((value): value is number =>
+    typeof value === "number" && Number.isFinite(value) && value > 0);
   if (valid.length === 0) return 0;
   return valid.reduce((sum, value) => sum + value, 0) / valid.length;
 }

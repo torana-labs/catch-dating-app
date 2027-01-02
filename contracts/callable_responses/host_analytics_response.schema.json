@@ -370,6 +370,12 @@
               "minimum": 0,
               "maximum": 5
             },
+            "averageOverallRating": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Absent while nobody gave an overall rating."
+            },
             "conversationGraph": {
               "type": "object",
               "additionalProperties": false,

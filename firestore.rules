@@ -3760,15 +3760,19 @@ service cloud.firestore {
         && isValidEventSuccessPlan(eventId, request.resource.data);
     }
 
+    function optionalFeedbackNumber(data, field, least, most) {
+      return !hasField(data, field)
+        || (data[field] is number && data[field] >= least && data[field] <= most);
+    }
+
     function isValidEventSuccessFeedback(feedbackId, data) {
       return data.keys().hasOnly([
-          'eventId', 'organizerId', 'uid', 'welcomeRating', 'structureRating',
-          'metNewPeopleCount', 'safetyConcern',
+          'eventId', 'organizerId', 'uid', 'overallRating', 'welcomeRating',
+          'structureRating', 'metNewPeopleCount', 'safetyConcern',
           'privateNote', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasAll([
-          'eventId', 'organizerId', 'uid', 'welcomeRating', 'structureRating',
-          'metNewPeopleCount', 'safetyConcern',
+          'eventId', 'organizerId', 'uid', 'safetyConcern',
           'createdAt', 'updatedAt'
         ])
         && exists(/databases/$(database)/documents/events/$(data.eventId))
@@ -3777,16 +3781,15 @@ service cloud.firestore {
         && data.organizerId == get(/databases/$(database)/documents/events/$(data.eventId)).data.organizerId
         && get(/databases/$(database)/documents/events/$(data.eventId)).data.endTime <= request.time
         && hasCheckedInEventSuccessAccess(data.eventId, data.uid)
-        && data.welcomeRating is number
-        && data.welcomeRating >= 1
-        && data.welcomeRating <= 5
-        && data.structureRating is number
-        && data.structureRating >= 1
-        && data.structureRating <= 5
-        && data.metNewPeopleCount is number
-        && data.metNewPeopleCount >= 0
-        && data.metNewPeopleCount <= 100
+        && optionalFeedbackNumber(data, 'overallRating', 1, 5)
+        && optionalFeedbackNumber(data, 'welcomeRating', 1, 5)
+        && optionalFeedbackNumber(data, 'structureRating', 1, 5)
+        && optionalFeedbackNumber(data, 'metNewPeopleCount', 0, 100)
         && data.safetyConcern is bool
+        // Only what was asked is kept, but a record must say something.
+        && (data.safetyConcern || data.keys().hasAny([
+          'overallRating', 'welcomeRating', 'structureRating'
+        ]))
         && optionalString(data, 'privateNote')
         && (!hasField(data, 'privateNote') || data.privateNote == null || data.privateNote.size() <= 500)
         && data.createdAt is timestamp

@@ -1,3 +1,4 @@
+import * as admin from "firebase-admin";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {
@@ -385,6 +386,8 @@ test(
       chatStartedCount: 0,
       averageWelcomeRating: 0,
       averageStructureRating: 0,
+      // A merge would keep the last one after nobody's rating is left.
+      averageOverallRating: admin.firestore.FieldValue.delete(),
       safetyIncidentCount: 0,
       conversationGraph: {
         responseCount: 0,
@@ -535,6 +538,43 @@ test(
     assert.equal(writes["eventInviteLinks/link-1"], undefined);
   }
 );
+
+test("each average counts only guests who were asked that question", () => {
+  const ids = {eventId: "event-1", organizerId: "club-1",
+    safetyConcern: false};
+  const scorecard = (feedback: Record<string, unknown>[]) =>
+    buildEventSuccessScorecard({
+      eventId: "event-1",
+      event: {organizerId: "club-1", bookedCount: 10,
+        checkedInCount: 8} as EventDocument,
+      feedback: feedback.map((answers, index) =>
+        ({...ids, uid: `user-${index}`, ...answers})),
+      matches: [],
+      updatedAt: "SERVER_TIMESTAMP" as never,
+    });
+
+  const mixed = scorecard([
+    {welcomeRating: 5, structureRating: 4, metNewPeopleCount: 3},
+    {overallRating: 2},
+    {overallRating: 3},
+    {safetyConcern: true},
+  ]);
+  assert.equal(mixed.averageWelcomeRating, 5);
+  assert.equal(mixed.averageStructureRating, 4);
+  assert.equal(mixed.averageOverallRating, 2.5);
+  assert.equal(mixed.attendeesWhoMetTwoPlusPeople, 1);
+  assert.equal(mixed.feedbackCount, 4);
+
+  // Nobody was asked about the welcome: 0 reads as "no ratings".
+  const overallOnly = scorecard([{overallRating: 2}]);
+  assert.equal(overallOnly.averageWelcomeRating, 0);
+  assert.equal(overallOnly.averageStructureRating, 0);
+  assert.equal(overallOnly.attendeesWhoMetTwoPlusPeople, 0);
+
+  const older = scorecard([
+    {welcomeRating: 5, structureRating: 4, metNewPeopleCount: 3}]);
+  assert.equal("averageOverallRating" in older, false);
+});
 
 test("writeEventSafetyReportIfNeeded stores safety review", async () => {
   const writes: Record<string, unknown> = {};

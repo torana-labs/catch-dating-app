@@ -3812,7 +3812,7 @@ rather than embedded in event-type logic.
 | Collection | Owner and visibility |
 |---|---|
 | `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`), and `messages` and `guestPhotos` through `saveEventGuestOptions` at any time. `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
-| `eventSuccessFeedback/{eventId_uid}` | Attendee-owned decomposed post-event feedback. Raw notes and safety details are private to attendee/backend. |
+| `eventSuccessFeedback/{eventId_uid}` | Attendee-owned post-event feedback. It keeps an answer only to a question the guest was asked, so each rating is optional, and a record needs at least one rating or a safety concern. Each average in the scorecard counts only the guests who gave that rating. Raw notes and safety details are private to attendee/backend. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Server-written post-event conversation edges. Only the subject attendee may get the deterministic document; Hosts, other attendees, lists, and every direct client write are denied. |
 | `eventSafetyReports/{feedbackId}` | Backend-owned Catch-private safety mirror for concerning feedback. |
 | `eventSuccessPreferences/{eventId_uid}` | Attendee-owned live-guidance opt-outs. |

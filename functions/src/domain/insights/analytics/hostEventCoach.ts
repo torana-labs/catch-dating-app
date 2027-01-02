@@ -122,6 +122,7 @@ export function buildHostEventCoach(
     return null;
   }
   const stored = data as Record<string, unknown>;
+  const overall = clamp(stored.averageOverallRating, 0, 5);
   const checkedIn = count(stored.checkedInCount);
   if (floor > 0 && checkedIn < floor) {
     return {
@@ -141,6 +142,7 @@ export function buildHostEventCoach(
       catchRate: clamp(stored.catchRate, 0, 1),
       averageWelcomeRating: clamp(stored.averageWelcomeRating, 0, 5),
       averageStructureRating: clamp(stored.averageStructureRating, 0, 5),
+      ...(overall >= 1 ? {averageOverallRating: overall} : {}),
       conversationGraph: counts(stored.conversationGraph, conversationFields),
       funnel: counts(stored.funnel, funnelFields),
     } as NonNullable<HostEventCoach["scorecard"]>,

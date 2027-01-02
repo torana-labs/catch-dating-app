@@ -108,6 +108,13 @@
       "maximum": 5,
       "x-catch-ownership": "trigger-owned"
     },
+    "averageOverallRating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Absent while nobody gave an overall rating.",
+      "x-catch-ownership": "trigger-owned"
+    },
     "safetyIncidentCount": {
       "type": "integer",
       "minimum": 0,

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_success_feedback.schema.json",
   "title": "EventSuccessFeedbackDocument",
-  "description": "Attendee-owned decomposed post-event feedback stored at eventSuccessFeedback/{eventId_uid}. Raw notes and safety concerns are private to the attendee and backend safety/coaching pipelines.",
+  "description": "Attendee-owned post-event feedback stored at eventSuccessFeedback/{eventId_uid}. It holds an answer only to a question the guest was asked, so every rating is optional; a record has at least one rating or safetyConcern true. Raw notes and safety concerns are private to the attendee and backend safety/coaching pipelines.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventSuccessFeedback",
@@ -21,9 +21,6 @@
     "eventId",
     "organizerId",
     "uid",
-    "welcomeRating",
-    "structureRating",
-    "metNewPeopleCount",
     "safetyConcern",
     "createdAt",
     "updatedAt"
@@ -39,6 +36,13 @@
     },
     "uid": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "overallRating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How the event was as a whole, for a guest asked only that.",
       "x-catch-ownership": "callable-owned"
     },
     "welcomeRating": {

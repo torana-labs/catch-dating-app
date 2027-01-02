@@ -447,6 +447,46 @@ describe("firestore.rules", () => {
       );
     });
 
+    it("keeps only what a guest was asked, and refuses a record that says nothing", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({
+          status: "attended",
+          attendedAt: Timestamp.fromDate(new Date("2026-05-02T02:30:00.000Z")),
+        }),
+      );
+      const save = (answers) => {
+        const {welcomeRating: _w, structureRating: _s, metNewPeopleCount: _m, privateNote: _p, ...rest} = eventSuccessFeedback();
+        return setDoc(
+          doc(authedDb("runner-1"), "eventSuccessFeedback", "event-1_runner-1"),
+          {...rest, safetyConcern: false, ...answers},
+        );
+      };
+
+      for (const answers of [
+        {overallRating: 4},
+        {safetyConcern: true},
+        {welcomeRating: 4},
+        // What today's apps and website send.
+        {welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2},
+      ]) await assertSucceeds(save(answers));
+
+      for (const answers of [
+        {},
+        {metNewPeopleCount: 2},
+        {privateNote: "Lovely evening."},
+        {overallRating: 0},
+        {overallRating: 6},
+        {overallRating: "4"},
+        {overallRating: null},
+        {overallRating: 4, welcomeRating: 9},
+        {overallRating: 4, metNewPeopleCount: -1},
+        {overallRating: 4, venueRating: 4},
+      ]) await assertFails(save(answers));
+    });
+
     it("keeps raw attendee feedback private from hosts and unrelated users", async () => {
       await seed(["organizers", "club-1"], organizer());
       await seed(["events", "event-1"], event());

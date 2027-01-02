@@ -75,6 +75,15 @@ test("unusable stored values read as zero or clamp into range", () => {
   assert.equal(coach?.scorecard?.mutualMatchCount, 0);
 });
 
+test("an overall rating is there only when somebody gave one", () => {
+  const overall = (averageOverallRating?: unknown) =>
+    buildHostEventCoach({...scorecard, averageOverallRating}, 10)?.scorecard;
+  assert.equal(overall(3.5)?.averageOverallRating, 3.5);
+  for (const none of [undefined, 0, "four"]) {
+    assert.equal("averageOverallRating" in (overall(none) ?? {}), false);
+  }
+});
+
 test("both coach shapes satisfy the response contract", () => {
   const properties = (hostAnalyticsCallableResponseSchema as {
     properties: Record<string, Record<string, unknown>>;
@@ -82,6 +91,7 @@ test("both coach shapes satisfy the response contract", () => {
   const validate = lazyValidator<unknown>(properties.eventCoach);
   for (const coach of [
     buildHostEventCoach(scorecard, 10),
+    buildHostEventCoach({...scorecard, averageOverallRating: 3.5}, 10),
     buildHostEventCoach({...scorecard, checkedInCount: 2}, 10),
   ]) {
     assert.equal(validate(coach), true, JSON.stringify(validate.errors));

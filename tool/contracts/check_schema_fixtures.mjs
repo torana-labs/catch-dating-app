@@ -115,6 +115,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/event_success_compatibility_response_doc.json", "eventSuccessCompatibilityResponseDocumentSchema"],
   ["valid/event_success_conversation_graph_doc.json", "eventSuccessConversationGraphDocumentSchema"],
   ["valid/event_success_feedback_doc.json", "eventSuccessFeedbackDocumentSchema"],
+  ["valid/event_success_feedback_doc_overall_only.json", "eventSuccessFeedbackDocumentSchema"],
   ["valid/event_success_late_arrival_doc.json", "eventSuccessLateArrivalDocumentSchema"],
   ["valid/event_success_plan_doc.json", "eventSuccessPlanDocumentSchema"],
   ["valid/event_success_plan_doc_run_settings.json", "eventSuccessPlanDocumentSchema"],
