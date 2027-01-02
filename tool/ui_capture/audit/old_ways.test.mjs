@@ -12,10 +12,10 @@ test("a call is read with its own options, not those of what it holds", () => {
   const calls = catchCalls(`
     Widget body() => CatchStack(
       gap: CatchStackGap.g8,
-      children: [CatchButton(label: wide ? a : b, size: CatchButtonSize.sm)],
+      children: [CatchButton(label: wide ? a : b, fullWidth: true)],
     );
   `);
-  assert.deepEqual(calls.map(c => [c.name, c.options]), [["CatchStack", ["gap", "children"]], ["CatchButton", ["label", "size"]]]);
+  assert.deepEqual(calls.map(c => [c.name, c.options]), [["CatchStack", ["gap", "children"]], ["CatchButton", ["label", "fullWidth"]]]);
   assert.equal(calls[1].line, 4);
 });
 
@@ -36,9 +36,8 @@ test("typed and named constructors count", () => {
 });
 
 test("a way with an option counts only the calls that pass it", () => {
-  assert.equal(count("final a = CatchButton(label: 'x');", "buttonSize"), 0);
-  assert.equal(count("final a = CatchButton.text(label: 'x', size: s);", "buttonSize"), 1);
-  assert.equal(count("final a = CatchButtonRow(size: s);", "buttonSize"), 0, "a longer name is another piece");
+  assert.equal(count("final a = CatchField.input(copy: c);", "contract"), 0);
+  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
 });
 
 test("a failure said in a message that leaves counts, a success does not", () => {

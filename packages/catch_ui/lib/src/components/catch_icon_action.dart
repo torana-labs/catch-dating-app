@@ -14,9 +14,8 @@ enum CatchIconActionStatus { enabled, disabled }
 
 /// Canonical icon-only action with one focus, feedback and count owner.
 ///
-/// Defaults to the 44-point bordered visual. Top bars use [navSize], while
-/// [targetExtentFor] separately owns the platform-sized hit/focus allocation.
-/// Photo/map overlays use [CatchIconActionVariant.float]. Counted actions use
+/// Defaults to the 44-point bordered visual; [targetExtentFor] separately owns
+/// the platform-sized hit/focus allocation. Photo/map overlays use [CatchIconActionVariant.float]. Counted actions use
 /// [counted] so callers provide a typed count instead of composing a string
 /// badge around the button.
 ///
@@ -110,10 +109,9 @@ class CatchIconAction extends StatefulWidget implements CatchRowControl {
        liveRegion = false;
 
   static const double defaultSize = CatchLayout.iconButtonSize;
-  static const double navSize = CatchLayout.iconButtonNavSize;
 
   /// Layout and hit extent, distinct from the visible square's extent.
-  /// Ancestor chrome must reserve this extent rather than [navSize].
+  /// Ancestor chrome must reserve this extent rather than [defaultSize].
   static double targetExtentFor(double visualExtent) =>
       math.max(visualExtent, CatchPlatformTokens.minimumInteractiveExtent);
 

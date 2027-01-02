@@ -8,12 +8,9 @@ extension _ButtonMeasures on CatchButton {
   bool get _bare =>
       variant == CatchButtonVariant.quiet && !fullWidth && !_row && !_text;
 
-  /// Whether it is the small button, in the fill of a row's button.
-  bool get _small => _row || size == CatchButtonSize.sm && !_bare;
-
   _ButtonSizeSpec get _spec => _bare
       ? _ButtonSizeSpec.words
-      : _small
+      : _row
       ? _ButtonSizeSpec.row
       : _ButtonSizeSpec.page;
 

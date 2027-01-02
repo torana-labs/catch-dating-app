@@ -257,7 +257,7 @@
     "notes": [
       "Design handoff must include tooltip/action label when used as an accessible command.",
       "Use CatchIconAction.counted for integer overlays; zero hides and values above 99 clamp through CatchCountBadge.",
-      "defaultSize and navSize both select the current 44-point visual diameter. One outer gesture/focus owner supplies the larger platform target; hover/press tint is painted inside the opaque visual rather than hidden behind it.",
+      "defaultSize selects the current 44-point visual diameter. One outer gesture/focus owner supplies the larger platform target; hover/press tint is painted inside the opaque visual rather than hidden behind it.",
       "One IconAction owns raw-child, themed-glyph, counted and closed toolbar recipes. Toolbar owns the 44-point outlined visual and 24-point glyph. CatchTopBar rejects per-control styling even through generic or menu wrappers; bar-level overlay tone owns contrast. Flexible body/media recipes remain valid outside canonical app bars."
     ]
   },

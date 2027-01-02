@@ -5,7 +5,6 @@ import 'package:catch_ui/src/components/catch_button_content_row.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
-import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -32,7 +31,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     required this.label,
     required this.onPressed,
     this.variant = CatchButtonVariant.primary,
-    this.size = CatchButtonSize.lg,
     this.leading,
     this.trailing,
     this.status = CatchButtonStatus.idle,
@@ -57,7 +55,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _chosen = null,
        _faceHeight = null,
        _floatingIcon = null,
-       value = null,
        _floating = false;
 
   /// The button a list row ends in, and the one under an in-page notice: a
@@ -140,20 +137,17 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
        alignment = Alignment.center,
-       value = null,
        _floating = false,
        variant = CatchButtonVariant.quiet,
-       size = CatchButtonSize.sm,
        backgroundColor = null,
        foregroundColor = null;
 
-  /// Floating action with optional value text: a pill with a soft shadow and no
+  /// Floating action: a pill with a soft shadow and no
   /// outline, the labelled partner of [CatchIconActionVariant.float].
   CatchButton.floating({
     super.key,
     IconData? icon,
     required this.label,
-    this.value,
     this.trailing,
     required VoidCallback this.onPressed,
     this.semanticsLabel,
@@ -182,7 +176,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _faceHeight = null,
        leading = null,
        variant = CatchButtonVariant.secondary,
-       size = CatchButtonSize.lg,
        status = CatchButtonStatus.idle,
        fullWidth = false,
        backgroundColor = null,
@@ -216,10 +209,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _chosen = null,
        _faceHeight = null,
        _floatingIcon = null,
-       value = null,
        _floating = false,
        variant = CatchButtonVariant.quiet,
-       size = CatchButtonSize.lg,
        fullWidth = false;
 
   final bool _text;
@@ -261,16 +252,12 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   final String label;
   final VoidCallback? onPressed;
   final CatchButtonVariant variant;
-  final CatchButtonSize size;
   final CatchButtonStatus status;
   final Widget? leading;
   final Widget? trailing;
   @override
   final bool fullWidth;
   final String? semanticsLabel;
-
-  /// Floating recipe's secondary text, preserving caller casing and wrapping.
-  final String? value;
 
   final CatchButtonTone tone;
   final Color? disabledForegroundColor;
@@ -372,55 +359,27 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
     if (widget._floating) {
       final icon = widget._floatingIcon;
       final label = widget.label;
-      final value = widget.value;
-      final content = LayoutBuilder(
-        builder: (context, constraints) {
-          final hasValue = value != null && value.isNotEmpty;
-          // Beside a value both keep to one line; the label gives way first.
-          final style = CatchTextStyles.control(context, color: t.ink);
-          final labelText = Text(
-            label,
-            maxLines: hasValue ? 1 : null,
-            overflow: hasValue ? TextOverflow.ellipsis : null,
-            style: style,
-          );
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-              minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+      final content = ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: CatchPlatformTokens.minimumInteractiveExtent,
+          minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: CatchSpacing.s2,
+          children: [
+            if (icon != null)
+              Icon(icon, size: CatchLayout.countPillIconSize, color: t.ink),
+            Flexible(
+              child: Text(
+                label,
+                style: CatchTextStyles.control(context, color: t.ink),
+              ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null)
-                  Icon(icon, size: CatchLayout.countPillIconSize, color: t.ink),
-                if (icon != null) gapW8,
-                Flexible(child: labelText),
-                if (hasValue) ...[
-                  gapW6,
-                  Text(
-                    '·',
-                    style: CatchTextStyles.buttonSm(context, color: t.ink3),
-                  ),
-                  gapW6,
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth / 2,
-                    ),
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style,
-                    ),
-                  ),
-                ],
-                if (widget.trailing case final trailing?) ...[gapW8, trailing],
-              ],
-            ),
-          );
-        },
+            ?widget.trailing,
+          ],
+        ),
       );
 
       final pill = CatchPaintSurface(
@@ -456,14 +415,13 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
     var palette = _ButtonPalette.from(widget.variant, t);
     final ground = CatchRootScope.groundOf(context);
     final secondary = widget.variant == CatchButtonVariant.secondary;
-    final inRowFill = widget._row || widget._small && secondary;
     final filledSecondary =
         secondary &&
-        (inRowFill ||
+        (widget._row ||
             ground == CatchGround.tile ||
             ground == CatchGround.colour ||
             ground == CatchGround.nightTile);
-    if (inRowFill) {
+    if (widget._row) {
       palette = _ButtonPalette.row(ground, t);
     } else if (filledSecondary) {
       palette = palette.secondaryOn(ground, t);

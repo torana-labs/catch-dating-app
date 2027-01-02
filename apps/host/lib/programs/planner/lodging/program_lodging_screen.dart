@@ -286,17 +286,14 @@ class _HostProgramLodgingScreenState
       return (
         title: l10n.hostProgramLodgingMembershipTitle,
         close: () => close(_closeMembership),
-        body: AbsorbPointer(
-          absorbing: view.busy && _savingMembership,
-          child: HostProgramLodgingMembershipBody(
-            catalog: setup.catalog!,
-            membership: membership,
-            selectedGroups: _membershipGroups,
-            loading: view.busy && !_savingMembership,
-            error: _savingMembership ? null : error,
-            onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
-            onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
-          ),
+        body: HostProgramLodgingMembershipBody(
+          catalog: setup.catalog!,
+          membership: membership,
+          selectedGroups: _membershipGroups,
+          loading: view.busy && !_savingMembership,
+          error: _savingMembership ? null : error,
+          onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
+          onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
         ),
         dock: membership == null
             ? null
