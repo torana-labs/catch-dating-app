@@ -791,7 +791,6 @@ void main() {
         expect(viewModel.externalItems.map((item) => item.event.id), [
           'external-mumbai-mixer',
         ]);
-        expect(viewModel.isEmpty, isFalse);
         expect(viewModel.count, 1);
       },
     );

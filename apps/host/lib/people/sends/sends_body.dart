@@ -117,7 +117,7 @@ class HostSendsBody extends StatelessWidget {
       else if (!broken && history!.items.isEmpty)
         CatchEmptyState(
           key: const ValueKey<String>('host-sends-empty'),
-          icon: CatchIcons.send,
+          icon: CatchIcons.chat,
           title: l10n.hostSendsEmpty,
           message: l10n.hostSendsEmptyHelp,
           actions: [

@@ -1,6 +1,5 @@
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/memberships/host_membership_plans_section.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
@@ -29,9 +28,9 @@ export 'package:catch_pages/organizer/widgets/organizer_rail_section.dart'
 /// order the website shares (contracts/catalogs/public_page_layout.json).
 ///
 /// A phone stacks them under a cover that bleeds to the edges. Wider windows
-/// run the cover and who they are across the page, then two columns: a wide
-/// rail at the start with the next event and their links, and the rest beside
-/// it. Below the expanded size class the columns stack in the same order.
+/// run the cover and who they are across the page. Where two columns fit, what
+/// a guest does here comes first and the rest stands beside it; on a narrower
+/// page they stack in the same order.
 class OrganizerDetailBody extends StatelessWidget {
   const OrganizerDetailBody({
     super.key,
@@ -93,127 +92,72 @@ class OrganizerDetailBody extends StatelessWidget {
   final OrganizerLinkHandler? onLinkSelected;
   final OrganizerContactActionHandler? onContactSelected;
 
+  /// What a guest does here: follow, book the next date, pick a later one. On a
+  /// page with two columns it is the first, and what the organizer is like
+  /// stands beside it.
+  static const _toDo = {
+    OrganizerPageSection.follow,
+    OrganizerPageSection.nextUp,
+    OrganizerPageSection.links,
+    OrganizerPageSection.moreDates,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final page = state.page;
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final opening = this.opening;
-    List<Widget> draw(Iterable<OrganizerPageSection> sections) => [
-      for (final section in sections)
-        if (state.shows(section))
-          CatchSkeleton.content(
-            enabled:
-                loading &&
-                !(opening != null && section == OrganizerPageSection.heading),
-            child: OrganizerDetailSection(section: section, body: this),
-          ),
-    ];
-
     const layout = OrganizerPageLayout.page;
-    final hero = draw(layout.hero);
-    final rail = draw(layout.rail);
-    final closing = [
-      // The ways out of a page built from public pages come after the page.
-      if (!page.isClaimed)
-        OrganizerClaimSection(page: page, onClaim: onClaim, onReport: onReport),
-    ];
-
-    if (compact) {
-      return CatchStack(
-        gap: CatchStackGap.none,
-        children: [
-          OrganizerTopSection(body: this, bleed: true),
-          CatchPageBody(
-            child: CatchStack(
-              gap: CatchStackGap.section,
-              children: [
-                CatchStack(gap: CatchStackGap.g20, children: hero),
-                ...rail,
-                ...draw(layout.main),
-                ...closing,
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
-    // The margins grow with the window, so the page starts where its bar does.
-    return CatchPageBody.screen(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: GeneratedCatchWebsiteTokens.profileContentMax,
-          ),
-          child: CatchStack(
-            gap: CatchStackGap.section,
-            children: [
-              OrganizerTopSection(body: this, bleed: false),
-              ...draw(
-                layout.hero.where(
-                  (section) => section != OrganizerPageSection.follow,
-                ),
+    final sections = [...layout.hero, ...layout.rail, ...layout.main];
+    final heading = OrganizerDetailSection(
+      section: OrganizerPageSection.heading,
+      body: this,
+    );
+    final top = OrganizerTopSection(body: this, bleed: compact);
+    final page = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (compact) top else CatchPageBody.sections([top, heading]),
+        CatchPageBody.sections(
+          [
+            if (compact) heading,
+            for (final section in sections)
+              if (_toDo.contains(section))
+                OrganizerDetailSection(section: section, body: this),
+          ],
+          aside: [
+            for (final section in sections)
+              if (section != OrganizerPageSection.heading &&
+                  !_toDo.contains(section))
+                OrganizerDetailSection(section: section, body: this),
+            // The ways out of a page built from public pages come after it.
+            if (!state.page.isClaimed)
+              OrganizerClaimSection(
+                page: state.page,
+                onClaim: onClaim,
+                onReport: onReport,
               ),
-              // The first column holds what a guest does here: follow, book
-              // the next date, pick a later one. What the organizer is like
-              // stands beside it. Below expanded they stack in the order the
-              // phone has.
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g48,
-                collapseBelow: CatchWindowSize.expanded,
-                railSide: CatchStackPlacement.start,
-                railWidth: CatchStackSize.wide,
-                children: [
-                  CatchStack(
-                    gap: CatchStackGap.section,
-                    children: [
-                      CatchStack(
-                        gap: CatchStackGap.g16,
-                        children: [
-                          ...draw(
-                            layout.hero.where(
-                              (section) =>
-                                  section == OrganizerPageSection.follow,
-                            ),
-                          ),
-                          ...rail,
-                        ],
-                      ),
-                      ...draw(
-                        layout.main.where(
-                          (section) =>
-                              section == OrganizerPageSection.moreDates,
-                        ),
-                      ),
-                    ],
-                  ),
-                  CatchStack(
-                    gap: CatchStackGap.section,
-                    children: [
-                      ...draw(
-                        layout.main.where(
-                          (section) =>
-                              section != OrganizerPageSection.moreDates,
-                        ),
-                      ),
-                      ...closing,
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
+          ],
         ),
+      ],
+    );
+    if (compact) return page;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth:
+              GeneratedCatchWebsiteTokens.profileContentMax +
+              CatchRootScope.gutterOf(context) * 2,
+        ),
+        child: page,
       ),
     );
   }
 }
 
 /// One section of [body]'s page. The switch names them all, so a section
-/// added to the shared layout has to be drawn here too.
+/// added to the shared layout has to be drawn here too. One the page has
+/// nothing for draws nothing, and the page leaves no gap for it.
 class OrganizerDetailSection extends StatelessWidget {
   const OrganizerDetailSection({
     super.key,
@@ -227,9 +171,10 @@ class OrganizerDetailSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = body.state;
+    if (!state.shows(section)) return const SizedBox.shrink();
     final page = state.page;
     final selectEvent = body.onEventSelected;
-    return switch (section) {
+    final child = switch (section) {
       OrganizerPageSection.heading => OrganizerIdentitySection(
         page: page,
         preview: state.isPreview,
@@ -288,6 +233,10 @@ class OrganizerDetailSection extends StatelessWidget {
         messageFailure: body.messageFailure,
       ),
     };
+    // What the tapped card said about them stays readable.
+    final known =
+        body.opening != null && section == OrganizerPageSection.heading;
+    return CatchSkeleton.content(enabled: body.loading && !known, child: child);
   }
 }
 
@@ -312,55 +261,17 @@ class OrganizerTopSection extends StatelessWidget {
     // photo opens on grey, with the name where it will stay.
     if (body.opening case final opening?) {
       return page.coverUrl == null
-          ? OrganizerOpeningHeader(page: page, bleed: bleed, preview: preview)
+          ? OrganizerColorHeader(
+              page: page,
+              color: CatchSurfaceColor.tile,
+              bleed: bleed,
+              preview: preview,
+            )
           : OrganizerPageCover.opening(opening, bleed: bleed);
     }
     return CatchSkeleton.content(
       enabled: body.loading,
       child: OrganizerHeroImage(page: page, bleed: bleed, preview: preview),
-    );
-  }
-}
-
-/// The top of a page that is still loading and has no photo: the heading on
-/// the grey band that will take the organizer's color.
-class OrganizerOpeningHeader extends StatelessWidget {
-  const OrganizerOpeningHeader({
-    super.key,
-    required this.page,
-    required this.bleed,
-    required this.preview,
-  });
-
-  /// See [OrganizerPageHeader.preview].
-  final bool preview;
-
-  final OrganizerPage page;
-
-  /// Runs to the edges and up under the bar, as on a phone.
-  final bool bleed;
-
-  @override
-  Widget build(BuildContext context) {
-    final heading = OrganizerPageHeader(page: page, preview: preview);
-    if (!bleed) {
-      return CatchSurface(padding: CatchSurfacePadding.lg, child: heading);
-    }
-    return CatchSurface(
-      block: CatchSurfaceBlock.band,
-      color: CatchSurfaceColor.tile,
-      padding: CatchSurfacePadding.lg,
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          SizedBox(
-            height:
-                MediaQuery.paddingOf(context).top +
-                CatchTopBarTokens.controlExtent,
-          ),
-          heading,
-        ],
-      ),
     );
   }
 }

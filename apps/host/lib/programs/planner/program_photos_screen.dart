@@ -119,6 +119,8 @@ class _HostProgramPhotosScreenState
                   body: l10n.hostProgramPhotosFailed,
                 )
               : null,
+          // The albums can be looked at while a photo goes up.
+          pageWaits: false,
           primary: CatchDockAction(
             key: const ValueKey<String>('host-photos-add'),
             label: l10n.hostProgramPhotosAdd,

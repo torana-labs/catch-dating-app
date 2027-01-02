@@ -8,7 +8,6 @@ import 'package:catch_ui/src/components/catch_selection_sheet.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
-import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One choice from a list: the box shows the chosen one and opens the rest.
@@ -132,7 +131,6 @@ class _CatchChoiceFieldState<T extends Object>
             ),
       ],
       onSelected: (picked, _) {
-        if (picked != widget.value) catchSelectionHaptic();
         _pick(picked);
       },
       builder: (context, menu, _) => CatchPickerField(

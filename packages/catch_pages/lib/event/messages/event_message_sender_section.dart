@@ -59,8 +59,7 @@ class EventMessageSenderSection extends ConsumerWidget {
           senderNavigation.selectedSenderId ?? '',
         );
         void choose(String id) => run(() => owner.choose(senderNavigation, id));
-        final navigation = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        final navigation = CatchStack(
           children: [
             if (senderNavigation.isEarlier &&
                 senderNavigation.configuredSenderId != null)
@@ -80,9 +79,9 @@ class EventMessageSenderSection extends ConsumerWidget {
                     : null,
               ),
             if (senderNavigation.isEarlier)
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
+              CatchStack(
+                direction: CatchStackDirection.row,
+                wrap: true,
                 children: [
                   if (selectedIndex > 0)
                     CatchButton(
