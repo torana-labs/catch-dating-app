@@ -594,6 +594,9 @@ AppShellTestOverrides appShellTestOverrides({
         watchAttendedEventCardsProvider(
           uid,
         ).overrideWithValue(AsyncData(guestEventCardsOf(attendedEvents))),
+        watchSavedEventCardsProvider(
+          uid,
+        ).overrideWithValue(const AsyncData([])),
         watchActivityNotificationsProvider(
           uid,
         ).overrideWithValue(const AsyncData([])),
