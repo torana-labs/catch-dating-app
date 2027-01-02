@@ -341,12 +341,10 @@ Rows use a 40-unit marker/avatar, a 12-unit leading gap, 8-unit vertical padding
 a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
 layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
-Field caption and value extents derive from typography, so a scale change also
-updates disclosure and save-status alignment.
 
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
-records and conversations alike. A row a person types in or switches is a
-`CatchField`. Record text has natural height. Status moves below content at
+records and conversations alike. A switch is a `CatchSettingRow`, and what a
+person types stands in a field with its own box. Record text has natural height. Status moves below content at
 enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
 communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -714,9 +712,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
   only on the organizer share card and the Explore photo card (`CatchPolaroid`).
-- `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  A value with one action of its own, such as copying a reference, is a
-  `CatchFactRow`. `CatchFieldLanes` remains for headerless editors. A native text or choice control, message bubble, map canvas, media,
+- `CatchIndexRow` owns what a row does, its states and what a screen reader
+  hears. A value with one action of its own, such as copying a reference, is a
+  `CatchFactRow`. A native text or choice control, message bubble, map canvas, media,
   chart or global navigation rail is not an ordinary row; those keep their own
   primitive and can still be a section's child.
 - Loading keeps the loaded section and wraps its real rows in
@@ -726,15 +724,10 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
-- Every text row of a `CatchFormList` is confirmed with Done and left with
-  Cancel, so sibling rows cannot mix ways to save. Text editors keep
-  the outlined Cancel and existing field chrome; their character count occupies
-  the leading side of the commit row. Short errors replace the caption while
-  retaining the input's accessible name; longer errors wrap naturally. Generated
-  value constraints supply the localized Optional label. An emptied optional
-  value uses Clear as its commit action, while its domain adapter owns whether
-  absence is encoded as null or an empty string. Hints share value typography
-  and use the shared secondary text color.
+- Fields that save by themselves do it one way: what is typed when its box is
+  left, what is picked at once. No field has a Done or Cancel of its own. The
+  label stays over the box, and an error takes the help's place under it. An
+  example in an empty box shares the value's type in the secondary ink.
 
 
 The API boundary is the first enforcement layer: duplicate placement variants
@@ -778,29 +771,26 @@ API changes, and update the relevant geometry matrix when the relationship
 between families changes. Do not copy exhaustive component states into the
 matrix or create a second geometry registry.
 
-### 7.3 CatchField doctrine
+### 7.3 Field doctrine
 
-`CatchField`/`CatchSection` own ordinary list rows as well as editable values:
-people, event inventory, records, conversation summaries, settings and forms.
-Sections carry grouping and
-geometry. Expressive media, celebration, hero, charts and message bubbles retain their
-specialized primitives, and can be a section's children.
-A screen can combine both families without making content widgets own row state.
+Each kind of value has a field of its own: `CatchTextField`, `CatchNumberField`,
+`CatchMoneyField`, `CatchStepperField`, `CatchDateField`, `CatchTimeField`,
+`CatchDurationField`, `CatchChoiceField`, `CatchMultiChoiceField`,
+`CatchPhoneField`, and `CatchPickerField` or `CatchControlField` around
+anything else. All draw a label over one box, with help or an error under it.
+Nothing opens in place: a value with more to it opens a sheet.
 
-New `CatchField` modes or slots require a `docs/widget_catalog.md` entry, a
-Widgetbook contract story, and a behavior-contract test beside the other field
-tests (`packages/catch_ui/test/components/`, or
+A list row is a `CatchIndexRow` or one of its named rows, never a field.
+Expressive media, celebration, hero, charts and message bubbles keep their
+specialized primitives and can be a section's children.
+
+A new kind of field, or a new option on one, comes with its Widgetbook contract
+story and a behavior test beside the other field tests
+(`packages/catch_ui/test/components/`, or
 `packages/platform/test/catch_ui/components/` when it needs Catch's copy or
 theme) in the same PR.
 
-The cross-stack vocabulary is machine-readable at
-`design/components/catch.components.json#interactionContracts`. Flutter owns
-the exact mode, slot, save-state, and section-variant names; React surfaces map
-native components onto those semantics rather than sharing implementation.
-The optional `build/reports/field_facade_inventory.json` report is generated
-from the live Flutter API and carries this doctrine's forbidden storytelling
-surfaces for review. Run `npm run design:fields:facades:check` after changing
-the field or section API.
+The website draws every kind through one React component, `CatchField`.
 
 One of several terse labels is a `CatchChoiceField`, several of them a
 `CatchMultiChoiceField`. Page-level scalar filters follow the option-group/adaptive

@@ -43,7 +43,7 @@ test("owned renderers require exact source, library, owner, method and return ty
       file, library: file, owner: null, name, returnType: "Widget",
     };
     assert.equal(isOwnedCompositionRenderer(factory), true);
-    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchField"}), false);
+    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchTextField"}), false);
   }
 });
 

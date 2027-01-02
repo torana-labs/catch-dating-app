@@ -4,7 +4,7 @@
   "version": 1,
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
-    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
     "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},

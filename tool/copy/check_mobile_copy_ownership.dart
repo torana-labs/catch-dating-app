@@ -645,8 +645,8 @@ const route = '/events';
   }
   const conditionalSource = '''
 Widget build() => Column(children: [
-  CatchField.read(title: state == 'published' ? l10n.published : l10n.private),
-  CatchField.read(title: key == 'expectedAmountMinor' ? 'Amount' : 'Fallback'),
+  CatchFactRow(label: state == 'published' ? l10n.published : l10n.private),
+  CatchFactRow(label: key == 'expectedAmountMinor' ? 'Amount' : 'Fallback'),
   Text(state == 'private' ? 'Private event' : 'Published event'),
 ]);
 ''';
@@ -683,7 +683,7 @@ Widget build() => CatchSkeleton.content(
   child: Column(children: [
     Text(CatchSkeleton.sampleQuestionText),
     Text('Unowned loading question'),
-    CatchField.read(title: 'Unowned loading title'),
+    CatchFactRow(label: 'Unowned loading title'),
   ]),
 );
 ''';
@@ -734,8 +734,8 @@ class DisplayState {
 }
 
 Widget buildForm(BuildContext context) => Column(children: [
-  CatchField.input(
-    onValidate: (_) => 'Please choose your city',
+  FormField<String>(
+    validator: (_) => 'Please choose your city',
   ),
   CatchButton(
     label: helper('wire-key'),

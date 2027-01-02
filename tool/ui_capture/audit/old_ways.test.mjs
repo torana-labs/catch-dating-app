@@ -29,10 +29,9 @@ test("comments, strings, classes and lookups are not calls", () => {
 });
 
 test("typed and named constructors count", () => {
-  assert.equal(count("final a = CatchField<String>.read(title: 'x', copy: c);", "fieldRows"), 1);
-  assert.equal(count("final a = CatchField.read(title: 'x', copy: c);", "copy"), 1);
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "fieldRows"), 0, "an input is not a row");
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchChoiceInput<String>(mode: CatchChipMode.single);", "pickOneChip"), 1);
+  assert.equal(count("final a = CatchSearchField.bar(copy: c);", "copy"), 1);
+  assert.equal(count("final a = CatchStepperField(contract: d);", "contract"), 1);
 });
 
 test("a way with an option counts only the calls that pass it", () => {
@@ -51,7 +50,7 @@ test("a failure said in a message that leaves counts, a success does not", () =>
 test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
   assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
   assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
-  assert.equal(count("CatchField.input(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("CatchTextField(enabled: !state.isPending);", "handBusy"), 1);
   assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
 });

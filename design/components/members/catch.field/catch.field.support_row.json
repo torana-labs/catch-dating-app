@@ -13,7 +13,7 @@
     "conceptId": "catch.field",
     "parentConceptId": "catch.field",
     "qualifier": "layout",
-    "decisionRef": "pattern-family:field-disclosure-actions"
+    "decisionRef": "pattern-family:field-content-and-labels"
   },
   "level": "L3",
   "roleNoun": "Row",

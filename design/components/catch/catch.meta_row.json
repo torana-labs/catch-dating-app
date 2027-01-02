@@ -142,9 +142,9 @@
   "naming": {
     "useCase": "Meta",
     "comparedWith": [
-      "catch.field"
+      "catch.index_row"
     ],
-    "reason": "Passive compact facts may appear inside larger content. A field is one answer of a form, with a label and a box."
+    "reason": "A line of small facts, an icon before each, inside a row, a card or a page. It does nothing when tapped. IndexRow is the row of a list and may open something."
   },
   "surfaceComparisons": [
     {

@@ -17,12 +17,7 @@ const FIELD_CONSTRAINTS_OUTPUT =
  * and a search hold no wrong value, so they name no contract.
  */
 const EDITABLE_SYMBOLS = new Set([
-  "control",
-  "input",
-  "inputActions",
   "rangeSlider",
-  "select",
-  "formTextRow",
   "textField",
   "numberField",
   "moneyField",
@@ -101,17 +96,8 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const results = [];
   const patterns = [
     {
-      expression:
-        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|select)\s*\(/g,
-      symbol: (match) => match[1],
-    },
-    {
       expression: /CatchRangeInput\s*\(/g,
       symbol: () => "rangeSlider",
-    },
-    {
-      expression: /CatchFormTextRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formTextRow",
     },
     {
       expression: /\bPhoneNumberField\s*\(/g,
@@ -149,9 +135,7 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
         pattern.expression.lastIndex = closeIndex + 1;
         continue;
       }
-      // A form row that saves by itself takes its own limits.
-      const contract = namedArgumentExpression(argumentsSource, "contract") ??
-        (symbol === "formTextRow" ? namedArgumentExpression(argumentsSource, "limits") : null);
+      const contract = namedArgumentExpression(argumentsSource, "contract");
       // Shared widgets name computations with Builder; domain descriptors
       // retain their value-serializer property. Keep the inventory key stable.
       const contractValue = namedArgumentExpression(
@@ -459,9 +443,6 @@ function run() {
             ? "field:, the name its form gives it limits by, or a \"// No contract: <reason>\" comment"
             : entry.symbol === "rangeSlider"
             ? "generated minimum/maximum contract bindings"
-            : entry.symbol.includes("Choice") ||
-              entry.symbol.includes("ChoiceDescriptor")
-            ? "a generated contract binding and contractValue serializer"
             : "a generated contract binding"),
       );
     }

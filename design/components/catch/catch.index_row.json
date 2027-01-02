@@ -435,9 +435,9 @@
   "naming": {
     "useCase": "Index",
     "comparedWith": [
-      "catch.field"
+      "catch.meta_row"
     ],
-    "reason": "Compact command and category entries remain the menu/navigation exception. A field is one answer of a form, with a label and a box."
+    "reason": "A row of a list: it may open something, and ends in a chevron, a value, a badge or a control. MetaRow is a line of small facts inside a row or a card and does nothing."
   },
   "surfaceComparisons": [
     {

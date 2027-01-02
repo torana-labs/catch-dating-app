@@ -21,16 +21,7 @@
     "catch_event_detail_prefers_photo_thumbnail": [
       "catch.event_detail_sections"
     ],
-    "catch_field_divider_is_section_owned": [
-      "catch.field"
-    ],
     "catch_field_geometry_is_section_owned": [
-      "catch.field"
-    ],
-    "catch_field_owns_row_interaction": [
-      "catch.field"
-    ],
-    "catch_field_requires_section_context": [
       "catch.field"
     ],
     "catch_icon_button_requires_tooltip": [
@@ -216,9 +207,6 @@
     ],
     "catch_use_canonical_feedback": [
       "catch.notice"
-    ],
-    "catch_use_named_catch_field_constructor": [
-      "catch.field"
     ],
     "catch_use_section_list": [
       "catch.section"

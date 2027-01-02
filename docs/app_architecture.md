@@ -98,11 +98,9 @@ and loading semantics. The separate `shimmer` package is removed in the same
 migration. Engine imports remain internal to `catch_ui`. `AppTheme` remains
 an app adapter that adds the activity-domain palette to `CatchTheme`; it does
 not define another theme.
-The field API, form editors, constraints and input-bound policies live in
-`catch_ui`. Typed choices use named constructors such as
-`CatchField<T>.select`; record configuration preserves const construction and
-one keyed widget identity. The one-file D6 budget exception belongs only to
-its constructor facade; state and renderers retain the ordinary size limit.
+The fields and the limits they keep to (`CatchFieldLimits`) live in `catch_ui`.
+Each kind of value has a field of its own, and the typed ones share one box,
+`CatchFieldInput`.
 App-generated schema constants supply their concrete paths and values; callers
 retain localized validation copy and save orchestration.
 `CatchLocalizedErrorState`, scaffold, sliver and inline adapters map app errors
@@ -1101,10 +1099,8 @@ Screen composition should be predictable:
 Row pages use a full-width body.
 `CatchSection.rows` owns the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
-rounded group. Section alone owns headers and between-row rules. `CatchField`
-owns interaction and takes sealed `CatchRecordLayout` or
-`CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
-cannot accept callbacks. A value with an action of its own, such as Copy, is a
+rounded group. Section alone owns headers and between-row rules.
+`CatchIndexRow` owns what a row does. A value with an action of its own, such as Copy, is a
 `CatchFactRow`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
@@ -1543,7 +1539,7 @@ beside the rest, and below that it follows them. The screen frame owns the page
 scroll, its terminal clearance and the field-visibility obstruction. Inside a
 part of a page, such as a sheet or a form, `CatchStack` with the section gap
 spaces sections. Section delimiters stay with `CatchSection`, and the layout
-never splits a section or teaches `CatchField` about the viewport.
+never splits a section or tells a field about the viewport.
 
 **Workspace geometry and input**
 
@@ -1859,15 +1855,10 @@ Team) draws `CatchViewScreen`:
   clamp, 20 pt gutter and 16 pt body start. A view may supply a larger semantic
   content extent when its records carry several operational columns; that
   changes only the centered lane, not scroll ownership.
-- Expandable fields reuse the nearest existing vertical scroll position. A body
-  that sits behind shell chrome publishes the obstruction through
-  `CatchFieldVisibilityScope` and supplies enough terminal scroll extent for its
-  final field to clear that chrome. `CatchField` drives the chosen position
-  frame by frame with the same duration and curve as the disclosure geometry so
-  newly available extent is consumed without an end snap. Rapid close cancels
-  the drive, direct user scrolling wins, reduced motion jumps immediately, and
-  a zero-duration final correction covers any residual clamp. Do not add a
-  second `ScrollController` to implement this.
+- A body that sits behind shell chrome publishes what is covered through
+  `CatchFieldVisibilityScope` and leaves enough room under its last field. The
+  field being typed in then scrolls clear of the bar by itself; do not add a
+  second `ScrollController` for it.
 
 ### Current Screen Layout Decisions
 
@@ -3532,13 +3523,8 @@ qualifier today.
   root, view-switching and pushed screens all draw it, and `CatchViewScreen`
   switches peer views inside it without creating another Scaffold. Its
   `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
-  `CatchSelectionField` is the form-value and validation member used by
-  `CatchField.select`. It owns a nullable selection and reconciles removed
-  options and delegates the panel to `CatchMenu`.
-  `CatchFieldTrailingRow` owns the field's bounded trailing lane; it composes
-  the status indicator and toggle input while `CatchFieldRow` owns the full
-  leading/body/trailing layout. Its native input suffix recipe retains clear
-  action precedence, fallback content and native target spacing.
+  `CatchPickerField` is the box of every picked value, and `CatchFieldInput`
+  that of every typed one; both draw `CatchFieldBoxLayout`.
   `CatchSearchField` owns browse-query editing and clear behavior, separately
   from form validation and commit orchestration. It is always open, in a bar
   as on a page.
@@ -3563,12 +3549,6 @@ qualifier today.
   Justify are Stack's axes (`CatchStackGap`, `CatchStackDirection`,
   `CatchStackAlign`, `CatchStackJustify`). Color names a palette choice,
   such as a format, ink or tile, never a raw colour.
-  Field context options name their actual scope owner:
-  `CatchDividedFieldInteractionScopeMode` selects section interaction policy;
-  `CatchFieldGeometryScopeMode` assigns the content gutter; and
-  `CatchFieldGeometryScopeVariant` publishes the resolved paint silhouette.
-  Policy and resolved geometry stay distinct: only a contained section can
-  establish a section clip, and gutter ownership does not imply a paint shape.
   Editorial display sizes are the `CatchTextStylesSize` axis of the typography
   foundation.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
@@ -4359,8 +4339,7 @@ comment in its first 20 lines; no file passes 2,500 lines, exemption or not.
 The reason lives next to the code it excuses, so there is no baseline file to
 refresh. Today's exemptions are the Host route table in
 `apps/host/lib/routing/host_router.dart` (the route inventory requires every Host `GoRoute`
-there), the `CatchField` facade in
-`packages/catch_ui/lib/src/components/catch_field.dart`, and two pre-existing
+there) and two pre-existing
 monoliths that should be split before they grow further.
 
 Known generated suffixes and configured localization outputs are excluded; a
@@ -5498,78 +5477,36 @@ class CalendarEventSummary {
 }
 ```
 
-### Exhibit ARCH-FORM-DESCRIPTOR-001: Typed Form Row Orchestration
+### Exhibit ARCH-FORM-FIELDS-001: A Form Of Typed Fields
 
-<!-- exhibit-freshness: ARCH-FORM-DESCRIPTOR-001 owner=recursive_audit_loop -->
+<!-- exhibit-freshness: ARCH-FORM-FIELDS-001 owner=recursive_audit_loop -->
 
 Reference files:
 
-- `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormSingleChoiceField` members
-- `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
+- `packages/catch_ui/lib/src/components/catch_form_scope.dart`
+- `packages/platform/lib/forms/contract_limits.dart`
+- `apps/consumer/lib/profile/widgets/profile_saved_field.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
-- `apps/host/lib/organizer/page_edit_body.dart`
-- `packages/platform/test/catch_ui/patterns/catch_form_descriptors_test.dart`
-- `apps/host/test/organizer/contract_alignment_test.dart`
-- `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
-- on-demand `build/reports/flutter_form_contract_inventory.json`
 - `tool/contracts/generate_flutter_form_contract_inventory.mjs`
 
-Use this pattern when multiple form surfaces need the same row mapping,
-single-expanded-field behavior, and per-field patch save loop. Feature state
-owns labels, values, validation policy, and typed patch factories. The shared
-`CatchFormList<P>` owns canonical `CatchField` composition, accordion
-wiring, pending/error presentation, and one `Future<bool> Function(P)` save
-delegate.
+A form names its fields in an enum and gives one `CatchFormScope` the limits of
+each, from the generated contract. A field finds its own by `field:`, so no
+field is told its limits and the kit never sees a contract. The screen's state
+holds the values and decides which fields apply. An inactive field must not
+validate or reach the record only because its draft was kept. See
+[`design_language.md` §7.4](design_language.md#74-conditional-hierarchy) for how
+one question follows another.
 
-The descriptor family is shared, provider-free data. Its generic visitor retains
-each choice row's item type; the form list owns all row construction, schema
-assertions and editor keys inside `build`. Descriptors have no rendering methods.
+A form saves from its own button. Where each answer saves by itself, as in the
+guest profile, one wrapper does it for every field: `ProfileSavedField` saves
+what is typed once the box is left and what is picked at once, keeps typed words
+that did not save beside the reason and Try again, and puts a failed pick back.
+The controller sends the saves one after another.
 
-`CatchFormChoiceField` drafts several choices in the row and saves them with
-Done. `CatchFormSingleChoiceField` opens its list in a sheet and saves a pick at
-once; a save that fails brings the saved choice back. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
-the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
-and localized error interpretation remain caller-owned.
-
-Every text row is a staged editor saved with Done and left with Cancel, so
-sibling rows in one form section cannot drift between commit models.
-
-The mapper accepts the section's `title` but does not forward colors, divider roles/insets, gaps, lead/first
-position, or internal-divider switches. `CatchSection` owns those
-visual defaults and infers its field divider alignment. If a form genuinely
-needs a different section role, add a reviewed semantic composition rather
-than reopening raw styling parameters on the descriptor mapper.
-
-The consumer Profile About You section remains the descriptor reference
-prototype. Host Club Identity and Contact are the first promoted descriptor
-adopter: both sections use typed `UpdateOrganizerPatch` descriptors and one save
-delegate. Running/Lifestyle retain their existing self-profile descriptors, and
-onboarding retains its step-specific composition.
-
-A form's feature state decides which fields apply. An inactive field must not
-validate as an active input or affect submitted behavior merely because its
-draft value was retained, and collapsing an active editor does not deactivate
-it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy)
-for the presentation rule and required visual review.
-
-Schema-derived configuration is broader than descriptor adoption. Every
-control in both installable apps that can hold a wrong value binds a generated
-field contract: text, number and phone fields, steppers, range sliders, a
-sign-in code, and the choices of a form descriptor. A switch, a choice row, a
-card, a chip and a search can't hold one, so they name none. The generated
-Flutter form-contract inventory is the exhaustive boundary; descriptor
-migration may continue incrementally without reopening contract drift.
-
-```dart
-CatchFormList<UpdateUserProfilePatch>(
-  title: context.l10n.userProfileProfileTabTitleAboutYou,
-  rows: editState.aboutSectionRows,
-  accordion: _fieldAccordion,
-  onSave: _saveAboutPatch,
-  errorTextBuilder: _profileSaveErrorText,
-)
-```
+Every control in both installable apps that can hold a wrong value binds a
+generated field contract: text, number, money and phone fields, steppers and
+range sliders. A switch, a choice, a card, a chip and a search can't hold one,
+so they name none. The generated inventory lists them all.
 
 ### Exhibit ARCH-DATA-CURSOR-001: Bounded Cursor Read Window
 

@@ -398,10 +398,9 @@
   "level": "L3",
   "roleNoun": "Field",
   "naming": {
-    "useCase": "",
+    "useCase": "Text",
     "comparedWith": [
-      "catch.search_field",
-      "catch.field.text_input"
+      "catch.search_field"
     ],
     "reason": "The labelled answer of a form. TextInput is the bare editor inside it, and SearchField is a query without a label. Each other kind of value is a member with its own class, so a call can only ask for what that value has."
   },
