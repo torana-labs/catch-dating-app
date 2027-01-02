@@ -118,11 +118,13 @@ export async function dispatchProgramTripHandler(
           receipt.actorUid !== actorUid) {
         throw new HttpsError(
           "aborted",
-          "This operation id was already used for a different request.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       if (!receipt.tripId) {
         throw new HttpsError("failed-precondition",
-          "Dispatch receipt has no trip. Reconcile before retrying.");
+          "We couldn’t confirm this car left. Check Trips before sending it " +
+            "again.");
       }
       const tripSnap = await tx.get(
         db.collection("transportTrips").doc(receipt.tripId));
@@ -132,7 +134,8 @@ export async function dispatchProgramTripHandler(
           trip.clientOperationId !== data.clientOperationId ||
           trip.departedByUid !== actorUid) {
         throw new HttpsError("failed-precondition",
-          "Dispatch receipt no longer identifies a trip in this program.");
+          "We couldn’t confirm this car left. Check Trips before sending it " +
+            "again.");
       }
       result = {
         tripId: receipt.tripId!,
@@ -206,7 +209,8 @@ export async function dispatchProgramTripHandler(
         (vehicleAssignment.organizerId !== access.program.organizerId ||
         vehicleAssignment.plateNormalized !== plateNormalized)) {
       throw new HttpsError("failed-precondition",
-        "Vehicle assignment ownership changed. Reconcile before dispatch.");
+        "This car’s record couldn’t be read. Use another car, and contact " +
+          "support.");
     }
     if (vehicleAssignment?.status === "active") {
       throw new HttpsError("already-exists",
@@ -269,7 +273,8 @@ export async function dispatchProgramTripHandler(
           transportAssignmentId(assignment.programId, assignment.legId) !==
             snap.id)) {
         throw new HttpsError("failed-precondition",
-          "Journey assignment ownership changed. Reconcile before dispatch.");
+          "One of these guests’ trips couldn’t be read. Leave them out, and " +
+            "contact support.");
       }
       if (assignment && assignment.status === "active") {
         throw new HttpsError(
@@ -279,7 +284,7 @@ export async function dispatchProgramTripHandler(
     }
     if (new Set(legs.map((leg) => leg.doc.guestId)).size !== legs.length) {
       throw new HttpsError("failed-precondition",
-        "A guest cannot occupy multiple manifest rows on the same trip.");
+        "The same guest is on this trip twice. Remove one.");
     }
     const guestSnaps = await Promise.all(legs.map((leg) =>
       tx.get(db.collection("programGuests").doc(leg.doc.guestId))));
@@ -291,7 +296,8 @@ export async function dispatchProgramTripHandler(
           typeof guest.displayName !== "string" ||
           guest.displayName.length < 1 || guest.displayName.length > 140) {
         throw new HttpsError("failed-precondition",
-          "A manifest guest needs reconciliation before dispatch.");
+          "One of these guests’ details couldn’t be read. Leave them out, " +
+            "and contact support.");
       }
       guests.set(snap.id, guest);
     }
@@ -306,7 +312,8 @@ export async function dispatchProgramTripHandler(
           party.organizerId !== access.program.organizerId ||
           party.legIds?.length !== members.length) {
         throw new HttpsError("failed-precondition",
-          "The complete travel party must be ready on the same manifest.");
+          "People traveling together have to leave in the same car. Choose " +
+            "the whole party.");
       }
       validateTravelPartyMembership(snap.id, party,
         new Map(members.map((leg) => [leg.id, leg.doc])));
@@ -332,9 +339,10 @@ export async function dispatchProgramTripHandler(
       vehicleClass, passengerCount, luggageUnits, capabilities)) {
       throw new HttpsError(
         "failed-precondition",
-        `Manifest exceeds ${vehicleClass.label} capabilities or capacity ` +
-        `(${passengerCount}/${vehicleClass.passengerCapacity} seats, ` +
-        `${luggageUnits}/${vehicleClass.luggageCapacity} luggage).`);
+        `This group doesn’t fit ${vehicleClass.label}: ${passengerCount} of ` +
+          `${vehicleClass.passengerCapacity} seats and ${luggageUnits} of ` +
+          `${vehicleClass.luggageCapacity} bags. Choose a bigger car or ` +
+          "fewer guests.");
     }
     const now = deps.now();
     if (data.departedAtMillis != null &&
@@ -511,7 +519,8 @@ async function tripActionHandler(
           receipt.actorUid !== actorUid) {
         throw new HttpsError(
           "aborted",
-          "This operation id was already used for a different request.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       result = {entityId: data.tripId, revision: receipt.resultRevision,
         alreadyApplied: true};
@@ -536,7 +545,8 @@ async function tripActionHandler(
         vehicleAssignment.plateNormalized !== trip.plateNormalized ||
         vehicleAssignment.programId !== data.programId) {
       throw new HttpsError("failed-precondition",
-        "Vehicle assignment changed. Reconcile the trip before continuing.");
+        "This car’s trip changed on another screen. Refresh to see the " +
+          "latest.");
     }
     const assignmentSnaps = await Promise.all(trip.legIds.map((legId) =>
       tx.get(db.collection("transportActiveAssignments")
@@ -556,7 +566,8 @@ async function tripActionHandler(
           leg.organizerId !== access.program.organizerId ||
           leg.readiness !== "dispatched") {
         throw new HttpsError("failed-precondition",
-          "Trip assignments changed. Reload and reconcile before continuing.");
+          "The guests on this trip changed on another screen. Refresh to " +
+            "see the latest.");
       }
     }
     const tripUpdate: Record<string, unknown> = {

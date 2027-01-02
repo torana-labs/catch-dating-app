@@ -214,15 +214,16 @@ export async function generateEventSuccessPodsHandler(
     db, eventId, kind: GROUPS_KIND, managerUid: uid,
   });
 
-  const primitives = eventSuccessPrimitivesFor(event.eventFormat);
-  if (primitives.assignmentResolution.status === "unsupported") {
-    throw new HttpsError(
-      "failed-precondition",
-      primitives.assignmentResolution.reason
-    );
+  const structure = engineInputsForPlan(plan, event.eventFormat);
+  const {assignmentAlgorithm, assignmentResolution} =
+    eventSuccessPrimitivesFor(event.eventFormat);
+  // People who enter as pairs or teams get them, whatever kind of event it is.
+  const entersInGroups = assignmentAlgorithm === "none" &&
+    structure.entry.kind !== "person";
+  if (assignmentResolution.status === "unsupported" && !entersInGroups) {
+    throw new HttpsError("failed-precondition", assignmentResolution.reason);
   }
 
-  const structure = engineInputsForPlan(plan, event.eventFormat);
   const {guests, blockedPairs} = await loadGroupingGuests({
     db,
     eventId,

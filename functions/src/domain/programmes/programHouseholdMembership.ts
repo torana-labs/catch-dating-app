@@ -14,7 +14,7 @@ export function householdMemberIds(doc: ProgramHouseholdDocument): string[] {
       ids.some((value) => typeof value !== "string" || !value) ||
       new Set(ids).size !== ids.length) {
     throw new HttpsError("failed-precondition",
-      "Household membership needs reconciliation.");
+      "This household’s guest list has a mistake. Contact support.");
   }
   return ids;
 }
@@ -42,7 +42,8 @@ export function planHouseholdMembership(
     if (!household || household.programId !== programId ||
         household.organizerId !== organizerId) {
       throw new HttpsError("failed-precondition",
-        "Household ownership needs reconciliation.");
+        "This household isn’t in this program any more. Refresh and try " +
+          "again.");
     }
     const ids = householdMemberIds(household);
     if (!members.has(id)) members.set(id, new Set(ids));

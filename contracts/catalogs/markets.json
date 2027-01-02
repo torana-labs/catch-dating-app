@@ -167,8 +167,8 @@
       "latitude": 13.0827,
       "longitude": 80.2707,
       "aliases": ["chennai", "madras"],
-      "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
+      "lifecycle": "live",
+      "surfaces": {"profileSelectable": true, "hostCreatable": true, "eventCreatable": true, "exploreVisible": true, "websiteListed": true}
     },
     {
       "marketId": "in-wb-kolkata",
@@ -183,8 +183,8 @@
       "latitude": 22.5726,
       "longitude": 88.3639,
       "aliases": ["kolkata", "calcutta"],
-      "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
+      "lifecycle": "live",
+      "surfaces": {"profileSelectable": true, "hostCreatable": true, "eventCreatable": true, "exploreVisible": true, "websiteListed": true}
     },
     {
       "marketId": "in-mh-pune",
@@ -215,9 +215,9 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 23.0225,
       "longitude": 72.5714,
-      "aliases": ["ahmedabad"],
-      "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
+      "aliases": ["ahmedabad", "gandhinagar"],
+      "lifecycle": "live",
+      "surfaces": {"profileSelectable": true, "hostCreatable": true, "eventCreatable": true, "exploreVisible": true, "websiteListed": true}
     },
     {
       "marketId": "in-ga-goa",
@@ -232,8 +232,8 @@
       "latitude": 15.4909,
       "longitude": 73.8278,
       "aliases": ["goa", "panaji", "panjim"],
-      "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
+      "lifecycle": "live",
+      "surfaces": {"profileSelectable": true, "hostCreatable": true, "eventCreatable": true, "exploreVisible": true, "websiteListed": true}
     },
     {
       "marketId": "in-tr-agartala",
@@ -456,22 +456,6 @@
       "latitude": 21.1938,
       "longitude": 81.3509,
       "aliases": ["durg-bhilai", "durg", "bhilai"],
-      "lifecycle": "hidden",
-      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": false}
-    },
-    {
-      "marketId": "in-gj-gandhinagar",
-      "cityId": "in-gj-gandhinagar",
-      "slug": "gandhinagar",
-      "label": "Gandhinagar",
-      "cityLabel": "Gandhinagar",
-      "regionCode": "GJ",
-      "regionName": "Gujarat",
-      "countryIsoCode": "IN",
-      "timeZone": "Asia/Kolkata",
-      "latitude": 23.2156,
-      "longitude": 72.6369,
-      "aliases": ["gandhinagar"],
       "lifecycle": "hidden",
       "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": false}
     },

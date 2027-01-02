@@ -519,9 +519,6 @@ function stripeClient(
     retrieveCheckoutSession: async () => {
       throw new Error("retrieveCheckoutSession should not be called.");
     },
-    createRefund: async () => {
-      throw new Error("createRefund should not be called.");
-    },
     ...overrides,
   };
 }

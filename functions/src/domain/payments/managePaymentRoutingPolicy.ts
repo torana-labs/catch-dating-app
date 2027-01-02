@@ -89,7 +89,8 @@ async function managePaymentRoutingPolicyWork(
         before.scope !== scope ||
         (before.countryIsoCode ?? null) !== countryIsoCode)) {
       throw new HttpsError("failed-precondition",
-        "Payment policy scope mismatch.");
+        "Payment settings for this country couldn’t be read. Contact " +
+          "support.");
     }
     if (data.action === "read") {
       return project(policyId, data.organizerId, countryIsoCode, before);
