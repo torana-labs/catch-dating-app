@@ -108,3 +108,50 @@ test("staff see what a deleted guest is owed, and send it once",
     assert.deepEqual(sent, ["owed:12345"]);
     assert.equal((await db.collection("moneyIssueResolutions").get()).size, 1);
   });
+
+test("a booking paid twice: staff record the extra payment as given back",
+  {skip: !emulator}, async () => {
+    await db.doc("organizers/organizer-2").set({name: "Lantern Lane Social"});
+    await db.doc("events/event-2").set({name: "Lantern Walk",
+      organizerId: "organizer-2", status: "active"});
+    await db.doc("eventBookings/event-2_guest-2").set({eventId: "event-2",
+      uid: "guest-2", status: "signedUp", paymentId: "first"});
+    for (const paymentId of ["first", "extra"]) {
+      await db.doc(`guestPayments/${paymentId}`).set({purpose: "booking",
+        userId: "guest-2", status: "completed", amount: 40_000,
+        currency: "INR", paymentId, eventId: "event-2",
+        deletionBlockedAtMillis: now - 5});
+    }
+    const call = (data: Record<string, unknown>) =>
+      adminManagePaymentIssuesHandler({
+        auth: {uid: "operator", token: {adminOwner: true}},
+        data: {action: "list", view: "open", issueId: null, note: null,
+          ...data},
+      } as unknown as CallableRequest<unknown>, {db: () => db,
+        now: () => now,
+        reconcile: async () => assert.fail("no checkout to check"),
+        recordRefund: async () => assert.fail("not a checkout")});
+    const ofBooking = (issues: Awaited<ReturnType<typeof call>>["issues"]) =>
+      issues.filter((issue) => issue.eventId === "event-2");
+    // The payment the booking stands on isn't offered.
+    const [issue, ...others] = ofBooking((await call({})).issues);
+    assert.equal(others.length, 0);
+    assert.equal(issue.issueId, "payments:extra");
+    assert.equal(issue.subtitle, "App payment · Lantern Walk");
+    assert.equal(issue.organizerName, "Lantern Lane Social");
+    assert.deepEqual([issue.canRecordRefund, issue.canSendRefund],
+      [true, false]);
+
+    const press = {action: "recordRefund", issueId: issue.issueId};
+    await assert.rejects(call(press), /how the guest was refunded/u);
+    await assert.rejects(call({...press, issueId: "payments:first",
+      note: "Sent back"}), /no longer open/u);
+    const answer = await call({...press, note: "Sent back at the provider"});
+    assert.equal(answer.outcome?.statusAfter, "refunded");
+    assert.deepEqual(ofBooking(answer.issues), []);
+    assert.equal((await db.doc("guestPayments/extra").get()).get("status"),
+      "refunded");
+    assert.equal((await db.doc("guestPayments/first").get()).get("status"),
+      "completed");
+    await assert.rejects(call({...press, note: "Again"}), /no longer open/u);
+  });

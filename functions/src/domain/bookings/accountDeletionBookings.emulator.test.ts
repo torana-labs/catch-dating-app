@@ -27,6 +27,7 @@ import {requestAccountDeletionHandler, type AccountDeletionDeps} from
   "../safety/accountDeletion";
 import {cancelBookingsBeforeDeletion, type DeletionBookingDeps,
   UNFINISHED_PAYMENT_MESSAGE} from "./accountDeletionBookings";
+import {recordDuplicatePaymentRefund} from "./duplicatePayments";
 import {pastDeletionRefunds, startPastDeletionRefund,
   type PastDeletionRefund} from "./pastDeletionRefunds";
 import {LegacyRefundReviewRequired} from "../payments/legacyRefunds/errors";
@@ -460,8 +461,19 @@ emulated("a booking only staff can cancel reaches them by itself",
     assert.equal((await paymentOf("pay_native"))?.deletionBlockedAtMillis,
       blocked);
 
-    // Staff settle the second payment; the mark does not get in the way.
-    await db.doc("guestPayments/pay_second").update({status: "refunded"});
+    // Only the extra payment can be recorded as given back, and only once.
+    await assert.rejects(recordDuplicatePaymentRefund(db, "pay_native",
+      blocked + 6), /has changed/u);
+    assert.equal(await recordDuplicatePaymentRefund(db, "pay_second",
+      blocked + 6), "refunded");
+    await assert.rejects(recordDuplicatePaymentRefund(db, "pay_second",
+      blocked + 7), /has changed/u);
+    await assert.rejects(recordDuplicatePaymentRefund(db, "pay_native",
+      blocked + 7), /has changed/u);
+    assert.equal((await paymentOf("pay_second"))?.cancellationRefund,
+      undefined);
+    assert.equal((await paymentOf("pay_native"))?.deletionBlockedAtMillis,
+      undefined);
     await job.run();
     await assertGone(job);
     assert.equal((await paymentOf("pay_native"))?.cancellationRefund.state,

@@ -71,6 +71,7 @@ describe("Money", () => {
     [{kind: "refund", status: "completed", canSendRefund: true}, /^Their account was deleted/u, "Send the refund"],
     [{kind: "refund", status: "reviewRequired", canSendRefund: false}, /^This can't be sent from here/u, "Close"],
     [{kind: "review", status: "completed", canSendRefund: false}, /^Nothing can be sent from here/u, "Close"],
+    [{kind: "review", status: "completed", canSendRefund: false, canRecordRefund: true}, /^This booking was paid twice/u, "Record a refund made elsewhere"],
   ] as const)("says what to do about %o with the button it has", (patch, words, button) => {
     const issue = {...open.issues[0], source: "payments" as const, canConfirmBooking: false, canRecordRefund: false, ...patch};
     renderMoney("issues", billsController(""), issuesController(0, {rows: [issue], selected: issue, next: null}));

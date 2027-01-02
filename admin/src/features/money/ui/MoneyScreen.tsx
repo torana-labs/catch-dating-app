@@ -336,6 +336,9 @@ function issueGuidance(issue: MoneyIssue): string {
   if (issue.kind === "refund" && !issue.canSendRefund && !issue.canRecordRefund) {
     return "This can't be sent from here. Pay it back in the payment provider's dashboard, then close this and say what you did.";
   }
+  if (issue.source === "payments" && issue.kind === "review" && issue.canRecordRefund) {
+    return "This booking was paid twice, so it can't be canceled and the account can't be deleted. Pay this payment back in the payment provider's dashboard, then record it here and say how. Recording sends no money.";
+  }
   if (issue.kind === "review" && stillBooked) {
     return "Nothing can be sent from here. Look up the payment at the provider and settle it there, then close this with what you did.";
   }
@@ -420,7 +423,7 @@ function MoneyIssueInspector({
         {label: "Close", onPressed: isActing || (issue.canSendRefund && note.trim() === "") ? null : () => void run(onCloseIssue)} :
         undefined}
       next={next ? `Then: ${next.title}` : undefined}
-      note={{label: "Note", placeholder: issue.canRecordRefund ? "What you did, or how the organizer refunded the guest" : "What you did", value: note,
+      note={{label: "Note", placeholder: issue.canRecordRefund && issue.source !== "payments" ? "What you did, or how the organizer refunded the guest" : "What you did", value: note,
         onChanged: setNote, required: !issue.canConfirmBooking && !issue.canSendRefund}}
       primary={issue.canConfirmBooking ?
         {label: issue.source === "membership" ? "Check the payment" : "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
