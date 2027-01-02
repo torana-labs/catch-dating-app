@@ -21,7 +21,7 @@ export function useNewEventController({organizerId, format, canImport, onSaved}:
   const [mode, setMode] = useState<"typed" | "link">("typed");
   const [fields, setFields] = useState<NewEventFields>({...emptyNewEvent, format});
   const [problems, setProblems] = useState<NewEventProblems>({});
-  const saving = useMutation({retry: false, gcTime: 0, mutationFn: async (event: NewEventFields): Promise<SavedDraft> => {
+  const saving = useMutation({retry: false, gcTime: 0, mutationFn: async (event: NewEventFields & {date: string; time: string}): Promise<SavedDraft> => {
     const name = event.name.trim().replace(/\s+/gu, " ").slice(0, 120);
     const place = event.place.trim().slice(0, 240);
     const eventId = await client.draftEvent({organizerId, name, localDate: event.date, localStartTime: event.time,
@@ -42,7 +42,8 @@ export function useNewEventController({organizerId, format, canImport, onSaved}:
       event?.preventDefault();
       const found = newEventProblems(fields, new Date());
       setProblems(found);
-      if (Object.keys(found).length === 0 && !saving.isPending) saving.mutate(fields);
+      const {date, time} = fields;
+      if (date && time && Object.keys(found).length === 0 && !saving.isPending) saving.mutate({...fields, date, time});
     },
     saving: saving.isPending,
     error: saving.error ? HostStartError.from(saving.error) : null,

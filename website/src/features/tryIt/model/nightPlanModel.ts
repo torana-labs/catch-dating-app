@@ -27,11 +27,8 @@ export function isNightPlanFormat(value: string | null): value is NightPlanForma
 }
 
 /** The head count as typed, when it is a whole number night.plan takes; otherwise null. */
-export function nightPlanGuestCount(typed: string): number | null {
-  const value = typed.trim().replace(/[,\s]/gu, "");
-  if (!/^\d{1,4}$/u.test(value)) return null;
-  const count = Number(value);
-  return count >= NIGHT_PLAN_MIN_GUESTS && count <= NIGHT_PLAN_MAX_GUESTS ? count : null;
+export function nightPlanTakesGuests(count: number | null): count is number {
+  return count !== null && count >= NIGHT_PLAN_MIN_GUESTS && count <= NIGHT_PLAN_MAX_GUESTS;
 }
 
 /** The singular or plural form, filled with the values it names ("1 pair" names no size). */

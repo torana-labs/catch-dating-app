@@ -35,7 +35,7 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
   const busy = useRef(false);
   const [displayName, setDisplayName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"details" | "code">("details");
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
@@ -50,7 +50,7 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
         live.current.epoch++;
         // Keep the entered details across this form's own first OTP sign-in.
         if (previous !== null) {
-          setDisplayName(""); setDateOfBirth(""); setCode(""); setStage("details");
+          setDisplayName(""); setDateOfBirth(null); setCode(""); setStage("details");
           challenge.current?.clear(); challenge.current = null;
           setStatus({message: "", tone: ""});
         }

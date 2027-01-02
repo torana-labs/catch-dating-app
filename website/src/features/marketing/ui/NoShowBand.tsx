@@ -1,6 +1,7 @@
-import {CatchCtaSection, CatchField, CatchForm, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchCtaSection, CatchForm, CatchGroundCard, CatchMoneyField, CatchNumberField, CatchStack, CatchText} from "@catch/web-ui";
 import {hostLandingCopy} from "@content/hostLanding";
 import {interpolateContent as fill} from "@content/interpolate";
+import {wholeMarketCurrency} from "@content/markets/money";
 import {formatNoShowCount as count, formatNoShowMoney as money} from "../model/noShowCalculatorModel";
 import {useNoShowCalculator} from "../controllers/useNoShowCalculator";
 
@@ -15,9 +16,6 @@ const copy = hostLandingCopy.noShow;
  */
 export function NoShowBand({id}: {id: string}) {
   const {inputs, figures, ...set} = useNoShowCalculator();
-  const field = (title: string, value: string, onChanged: (value: string) => void) => (
-    <CatchField keyboardType="number" onChanged={onChanged} recipe="input" title={title} value={value} />
-  );
   const answer = figures.free ?
     {label: copy.free, value: count(figures.emptyPerYear), note: copy.freeNote} :
     {label: copy.cost, value: money(figures.costPerYear), note: fill(copy.costNote, {count: count(figures.emptyPerMonth)})};
@@ -29,12 +27,12 @@ export function NoShowBand({id}: {id: string}) {
           <CatchForm aria-label={copy.title} noValidate onSubmit={(event) => event.preventDefault()}>
             <CatchStack gap={20}>
               <CatchStack direction="row" equal gap={12}>
-                {field(copy.fields.events, inputs.events, set.setEvents)}
-                {field(copy.fields.places, inputs.places, set.setPlaces)}
+                <CatchNumberField label={copy.fields.events} onChanged={set.setEvents} value={inputs.events} />
+                <CatchNumberField label={copy.fields.places} onChanged={set.setPlaces} value={inputs.places} />
               </CatchStack>
               <CatchStack direction="row" equal gap={12}>
-                {field(copy.fields.rate, String(inputs.rate), set.typeRate)}
-                {field(copy.fields.price, inputs.price, set.setPrice)}
+                <CatchNumberField label={copy.fields.rate} onChanged={set.typeRate} value={inputs.rate} />
+                <CatchMoneyField amount={inputs.price} currency={wholeMarketCurrency} label={copy.fields.price} onChanged={set.setPrice} />
               </CatchStack>
               <CatchGroundCard ground="coral">
                 <CatchStack aria-live="polite" gap={2} role="status">

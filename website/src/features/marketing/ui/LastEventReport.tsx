@@ -1,10 +1,12 @@
 import {
-  CatchField,
   CatchGroundCard,
   CatchMetricTile,
+  CatchMoneyField,
+  CatchNumberField,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import {marketCurrency, wholeMarketCurrency} from "@content/markets/money";
 import {hostFeeCalculatorCopy, hostPricingFacts} from "@content/pricing";
 import {
   formatLastEventCount as count,
@@ -26,7 +28,7 @@ import {useLastEventReport} from "../controllers/useLastEventReport";
 export const lastEventReportLabelKeys = [
   "inputsTitle", "sold", "soldHint", "price", "priceHint", "priceHelp", "came", "cameHint",
   "feeTitle", "feePercent", "feePercentHelp", "feePerTicket", "feePerTicketHelp", "privacyNote",
-  "errorNotNumber", "errorNotWhole", "errorTooLarge", "errorCameMoreThanSold",
+  "errorTooLarge", "errorCameMoreThanSold",
   "resultsTitle", "emptyResults", "fixResults", "summary",
   "sales", "salesNote", "showUp", "showUpNote", "showUpNone",
   "feesTitle", "freeNote", "currentFee", "currentFeeNote", "currentFeeMissing",
@@ -41,8 +43,6 @@ function fill(template: string, values: Readonly<Record<string, string>>): strin
 }
 
 const problemLabels: Record<LastEventFieldProblem, LastEventReportLabelKey> = {
-  notNumber: "errorNotNumber",
-  notWhole: "errorNotWhole",
   tooLarge: "errorTooLarge",
   cameMoreThanSold: "errorCameMoreThanSold",
 };
@@ -53,7 +53,7 @@ const fieldMaxima: Record<LastEventField, string> = {
   price: money(lastEventInputLimits.price),
   came: count(lastEventInputLimits.sold),
   feePercent: `${lastEventInputLimits.feePercent}%`,
-  feePerTicket: money(lastEventInputLimits.feePerTicket),
+  feePerTicket: money(lastEventInputLimits.feePerTicket / 100),
 };
 
 export interface LastEventReportProps {
@@ -97,17 +97,15 @@ export function LastEventReport({labels, lead}: LastEventReportProps) {
       <CatchStack gap={16}>
         {lead ? <CatchText as="p" tone="secondary" variant="body">{lead}</CatchText> : null}
         <CatchText as="h3" variant="title-row">{text("inputsTitle")}</CatchText>
-        <CatchField errorText={error("sold")} inputHint={text("soldHint")} keyboardType="number" maxLength={9}
-          onChanged={tool.setSold} recipe="input" title={text("sold")} value={inputs.sold} />
-        <CatchField errorText={error("price")} helperText={text("priceHelp")} inputHint={text("priceHint")} keyboardType="number" maxLength={11}
-          onChanged={tool.setPrice} prefixText="₹" recipe="input" title={text("price")} value={inputs.price} />
-        <CatchField errorText={error("came")} inputHint={text("cameHint")} keyboardType="number" maxLength={9}
-          onChanged={tool.setCame} recipe="input" title={text("came")} value={inputs.came} />
+        <CatchNumberField error={error("sold")} hint={text("soldHint")} label={text("sold")} onChanged={tool.setSold} value={inputs.sold} />
+        <CatchMoneyField amount={inputs.price} currency={wholeMarketCurrency} error={error("price")} help={text("priceHelp")} hint={text("priceHint")}
+          label={text("price")} onChanged={tool.setPrice} />
+        <CatchNumberField error={error("came")} hint={text("cameHint")} label={text("came")} onChanged={tool.setCame} value={inputs.came} />
         <CatchText as="h3" variant="title-row">{text("feeTitle")}</CatchText>
-        <CatchField errorText={error("feePercent")} helperText={text("feePercentHelp")} keyboardType="decimal" maxLength={6}
-          onChanged={tool.setFeePercent} recipe="input" suffixText="%" title={text("feePercent")} value={inputs.feePercent} />
-        <CatchField errorText={error("feePerTicket")} helperText={text("feePerTicketHelp")} keyboardType="decimal" maxLength={9}
-          onChanged={tool.setFeePerTicket} prefixText="₹" recipe="input" title={text("feePerTicket")} value={inputs.feePerTicket} />
+        <CatchNumberField decimals={2} error={error("feePercent")} help={text("feePercentHelp")} label={text("feePercent")}
+          onChanged={tool.setFeePercent} unit="%" value={inputs.feePercent} />
+        <CatchMoneyField amount={inputs.feePerTicket} currency={marketCurrency} error={error("feePerTicket")} help={text("feePerTicketHelp")}
+          label={text("feePerTicket")} onChanged={tool.setFeePerTicket} />
         <CatchText aria-live="polite" as="p" role="status" variant="body">{status}</CatchText>
         <CatchText tone="secondary" variant="body-meta">{text("privacyNote")}</CatchText>
       </CatchStack>

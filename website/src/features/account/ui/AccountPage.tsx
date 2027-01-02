@@ -1,6 +1,7 @@
 import {
   CatchAdaptiveSheet,
   CatchButton,
+  CatchDateField,
   CatchEmptyState,
   CatchField,
   CatchFlowLayout,
@@ -262,8 +263,8 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
             <CatchIndexRow density="compact" status={copy.details.phoneVerified} statusTone="success" title={copy.details.phone}
               value={details.phone ? catchPhoneDisplay(details.phone) : ""} />
           </CatchSection>
-          <CatchField helperText={copy.details.birthHint} keyboardType="date" onChanged={details.setBirth} recipe="input"
-            title={copy.details.birth} value={details.birth} />
+          <CatchDateField autoComplete="bday" help={copy.details.birthHint} label={copy.details.birth} onChanged={details.setBirth}
+            value={details.birth} />
           <CatchStack align="start">
             <CatchButton label={copy.details.save} onPressed={noop} type="submit" />
           </CatchStack>

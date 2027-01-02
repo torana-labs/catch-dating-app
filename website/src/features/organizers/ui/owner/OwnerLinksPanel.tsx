@@ -1,24 +1,10 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchIconAction, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchIconAction, CatchMomentField, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../../content/ownerView";
 import {ownerDayLabel, renderOwnerNotice} from "./OwnerInsightsPanel";
 import {linkedVideoOf} from "../../model/linkedVideo";
 import type {OwnerViewController} from "../../controllers/useOwnerViewController";
 
 const copy = ownerViewCopy.links;
-
-/** `datetime-local` value from an ISO time, in the visitor's zone. */
-function localInput(iso: string | null): string {
-  if (!iso) return "";
-  const at = new Date(iso);
-  if (Number.isNaN(at.getTime())) return "";
-  return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
-
-function isoFromLocal(value: string): string | null {
-  if (!value) return null;
-  const at = new Date(value);
-  return Number.isNaN(at.getTime()) ? null : at.toISOString();
-}
 
 /**
  * The link editor: every owner link with its clicks in the last 30 days,
@@ -64,9 +50,8 @@ export function OwnerLinksPanel({controller, readAt}: {controller: OwnerViewCont
                   title={copy.subtitleField} value={link.subtitle ?? ""} />
                 <CatchField inputHint={copy.urlHint} keyboardType="url" onChanged={(value) => links.change(index, {url: value})}
                   recipe="input" title={copy.urlField} value={link.url} />
-                <CatchField helperText={copy.showUntilHelp} keyboardType="datetime"
-                  onChanged={(value) => links.change(index, {showUntil: isoFromLocal(value)})} recipe="input"
-                  title={copy.showUntilField} value={localInput(link.showUntil)} />
+                <CatchMomentField help={copy.showUntilHelp} label={copy.showUntilField}
+                  onChanged={(showUntil) => links.change(index, {showUntil})} value={link.showUntil} />
                 <CatchCheckboxInput label={copy.pinned} onChanged={(value) => links.change(index, {pinned: value})} value={link.pinned} />
               </CatchSurface>
             );

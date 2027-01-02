@@ -17,26 +17,26 @@ export const lastEventInputLimits = {
   price: 1_000_000,
   /** The current tool's fee, as a percentage of ticket sales. */
   feePercent: 100,
-  /** The current tool's fee on each ticket, in rupees. */
-  feePerTicket: 10_000,
+  /** The current tool's fee on each ticket, in paise. */
+  feePerTicket: 1_000_000,
 } as const;
 
-/** What the host typed. Each field stays a string, so an empty field is allowed while they type. */
+/** What the host typed; null is a field they have not filled in. */
 export interface LastEventInputs {
-  readonly sold: string;
+  readonly sold: number | null;
   /** The ticket price in whole rupees; 0 is a free event. */
-  readonly price: string;
-  readonly came: string;
+  readonly price: number | null;
+  readonly came: number | null;
   /** The current tool's fee as a percentage of ticket sales, up to two decimals; empty when it has none. */
-  readonly feePercent: string;
-  /** The current tool's fee on each ticket sold, in rupees, up to two decimals; empty when it has none. */
-  readonly feePerTicket: string;
+  readonly feePercent: number | null;
+  /** The current tool's fee on each ticket sold, in paise; empty when it has none. */
+  readonly feePerTicket: number | null;
 }
 
 export type LastEventField = keyof LastEventInputs;
 
 /** Why a field cannot be used as typed. */
-export type LastEventFieldProblem = "notNumber" | "notWhole" | "tooLarge" | "cameMoreThanSold";
+export type LastEventFieldProblem = "tooLarge" | "cameMoreThanSold";
 
 /** Every figure the report shows, before formatting. */
 export interface LastEventFigures {
@@ -63,67 +63,35 @@ export interface LastEventReport {
   readonly figures: LastEventFigures | null;
 }
 
-type Parsed = {readonly kind: "empty"} | {readonly kind: "value"; readonly value: number} | {readonly kind: "problem"; readonly problem: LastEventFieldProblem};
-
-/**
- * A typed amount: spaces, commas and a leading ₹ are ignored. Empty is
- * empty; a negative number, letters or more than `decimals` decimal places
- * is a problem, as is anything above `max`.
- */
-export function parseLastEventNumber(input: string, max: number, decimals = 0): Parsed {
-  const cleaned = input.replace(/[\s,]/gu, "").replace(/^₹/u, "");
-  if (!cleaned) return {kind: "empty"};
-  if (!/^\d+(?:\.\d*)?$|^\.\d+$/u.test(cleaned)) return {kind: "problem", problem: "notNumber"};
-  const [, fraction = ""] = cleaned.split(".");
-  if (fraction.replace(/0+$/u, "").length > decimals) return {kind: "problem", problem: decimals === 0 ? "notWhole" : "notNumber"};
-  const value = Number(cleaned);
-  if (!Number.isFinite(value)) return {kind: "problem", problem: "notNumber"};
-  if (value > max) return {kind: "problem", problem: "tooLarge"};
-  return {kind: "value", value};
-}
-
 /**
  * The current tool's fee on the event, in whole rupees: its percentage of
  * the ticket sales plus its amount on each ticket sold, worked in paise and
  * rounded to the nearest rupee.
  */
 export function currentToolFee(sales: number, sold: number, feePercent: number, feePerTicket: number): number {
-  const paise = Math.round(sales * feePercent) + Math.round(sold * feePerTicket * 100);
+  const paise = Math.round(sales * feePercent) + sold * feePerTicket;
   return Math.round(paise / 100);
 }
 
 /** The report for what the host typed. */
 export function lastEventReport(inputs: LastEventInputs): LastEventReport {
-  const parsed: Record<LastEventField, Parsed> = {
-    sold: parseLastEventNumber(inputs.sold, lastEventInputLimits.sold),
-    price: parseLastEventNumber(inputs.price, lastEventInputLimits.price),
-    came: parseLastEventNumber(inputs.came, lastEventInputLimits.sold),
-    feePercent: parseLastEventNumber(inputs.feePercent, lastEventInputLimits.feePercent, 2),
-    feePerTicket: parseLastEventNumber(inputs.feePerTicket, lastEventInputLimits.feePerTicket, 2),
-  };
+  const {sold, price, came, feePercent, feePerTicket} = inputs;
+  const most: Record<LastEventField, number> = {...lastEventInputLimits, came: lastEventInputLimits.sold};
   const problems: Partial<Record<LastEventField, LastEventFieldProblem>> = {};
-  for (const [field, value] of Object.entries(parsed) as [LastEventField, Parsed][]) {
-    if (value.kind === "problem") problems[field] = value.problem;
+  for (const [field, max] of Object.entries(most) as [LastEventField, number][]) {
+    if ((inputs[field] ?? 0) > max) problems[field] = "tooLarge";
   }
-  const {sold, price, came, feePercent, feePerTicket} = parsed;
-  if (sold.kind === "value" && came.kind === "value" && came.value > sold.value) problems.came = "cameMoreThanSold";
-  if (Object.keys(problems).length > 0 || sold.kind !== "value" || price.kind !== "value" || came.kind !== "value") {
-    return {problems, figures: null};
-  }
-  const sales = sold.value * price.value;
+  if (sold !== null && came !== null && came > sold) problems.came = "cameMoreThanSold";
+  if (Object.keys(problems).length > 0 || sold === null || price === null || came === null) return {problems, figures: null};
+  const sales = sold * price;
   const catchQuote = hostFeeQuote(sales);
-  const percent = feePercent.kind === "value" ? feePercent.value : null;
-  const perTicket = feePerTicket.kind === "value" ? feePerTicket.value : null;
-  const currentFee = percent === null && perTicket === null ? null : currentToolFee(sales, sold.value, percent ?? 0, perTicket ?? 0);
+  const currentFee = feePercent === null && feePerTicket === null ? null : currentToolFee(sales, sold, feePercent ?? 0, feePerTicket ?? 0);
   return {
     problems,
     figures: {
-      sold: sold.value,
-      price: price.value,
-      came: came.value,
-      sales,
-      free: price.value === 0,
-      showUpRate: sold.value > 0 ? (came.value / sold.value) * 100 : null,
+      sold, price, came, sales,
+      free: price === 0,
+      showUpRate: sold > 0 ? (came / sold) * 100 : null,
       catchQuote,
       currentFee,
       difference: currentFee === null ? null : currentFee - catchQuote.fee,

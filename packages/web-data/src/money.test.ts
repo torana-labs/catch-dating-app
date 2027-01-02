@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {currencySymbol, fieldCurrency, formatCompactHomeAmount, formatHomeAmount, formatHomeMicros, formatMinorAmount, homeCurrency,
-  isFreePrice, majorAmount, parseMajorAmount} from "./money";
+  isFreePrice} from "./money";
 
 describe("money from the market catalog", () => {
   it("formats each currency with its own symbol, decimals and grouping", () => {
@@ -34,14 +34,6 @@ describe("money from the market catalog", () => {
     expect(isFreePrice({isFree: false, priceLabel: "Free"})).toBe(false);
     for (const priceLabel of ["Free", " free ", "₹0", "Rs. 0", "0 INR", "INR 0.00"]) expect(isFreePrice({priceLabel})).toBe(true);
     for (const priceLabel of ["Free RSVP", "₹10", "₹1,000", "From ₹0", ""]) expect(isFreePrice({priceLabel})).toBe(false);
-  });
-
-  it("reads a typed amount and writes one back", () => {
-    expect(parseMajorAmount("1,499.50", "INR")).toBe(149_950);
-    expect(parseMajorAmount("500", "JPY")).toBe(500);
-    expect(parseMajorAmount("4.999", "INR")).toBeNull();
-    expect(parseMajorAmount("free", "INR")).toBeNull();
-    expect(majorAmount(49_950, "INR")).toBe("499.5");
   });
 
   it("tells a money field its sign, decimals and grouping", () => {

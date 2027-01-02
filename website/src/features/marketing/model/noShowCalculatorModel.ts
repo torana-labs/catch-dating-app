@@ -17,18 +17,18 @@ export const noShowInputLimits = {
   costPerHead: 1_000_000,
 } as const;
 
-/** What the host typed or slid. Text fields stay strings, so an empty field is allowed while they type. */
+/** What the host typed or slid. Null is an empty field. */
 export interface NoShowInputs {
   /** Places or tickets at each event. */
-  readonly places: string;
+  readonly places: number | null;
   /** Events a month. */
-  readonly events: string;
+  readonly events: number | null;
   /** The ticket price in whole rupees; 0 is a free event. */
-  readonly price: string;
+  readonly price: number | null;
   /** On a free event: what each held place costs the host (food, space). */
-  readonly costPerHead: string;
+  readonly costPerHead: number | null;
   /** The host's no-show rate today, as a percentage. */
-  readonly rate: number;
+  readonly rate: number | null;
   /** The rate the host wants to see the sums at, as a percentage: their own what-if. */
   readonly target: number;
 }
@@ -65,17 +65,8 @@ export interface NoShowFigures {
   readonly savedPerMonth: number;
 }
 
-/**
- * A typed whole number, or 0: spaces, commas and a leading currency sign are
- * ignored, decimals are dropped, and anything else (empty, negative, letters)
- * is 0. Clamped to `max`.
- */
-export function parseWholeNumber(input: string, max: number): number {
-  const cleaned = input.replace(/[\s,]/gu, "").replace(/^₹/u, "");
-  if (!/^\d+(?:\.\d*)?$/u.test(cleaned)) return 0;
-  const value = Math.floor(Number(cleaned));
-  return Number.isFinite(value) ? Math.min(value, max) : 0;
-}
+/** What a field counts toward the sums: nothing while it is empty, and never more than `max`. */
+const upTo = (max: number, value: number | null): number => Math.min(value ?? 0, max);
 
 /** A percentage from a slider or a typed value: whole, between 0 and 100; anything else is 0. */
 export function clampRate(rate: number): number {
@@ -89,11 +80,11 @@ function places(count: number): number {
 
 /** Every figure the calculator shows, from the host's inputs. */
 export function noShowFigures(inputs: NoShowInputs): NoShowFigures {
-  const placesPerEvent = parseWholeNumber(inputs.places, noShowInputLimits.places);
-  const events = parseWholeNumber(inputs.events, noShowInputLimits.events);
-  const price = parseWholeNumber(inputs.price, noShowInputLimits.price);
-  const costPerHead = parseWholeNumber(inputs.costPerHead, noShowInputLimits.costPerHead);
-  const rate = clampRate(inputs.rate);
+  const placesPerEvent = upTo(noShowInputLimits.places, inputs.places);
+  const events = upTo(noShowInputLimits.events, inputs.events);
+  const price = upTo(noShowInputLimits.price, inputs.price);
+  const costPerHead = upTo(noShowInputLimits.costPerHead, inputs.costPerHead);
+  const rate = clampRate(inputs.rate ?? 0);
   const target = Math.min(clampRate(inputs.target), rate);
   const free = price === 0;
   const costPerEmptyPlace = free ? costPerHead : price;

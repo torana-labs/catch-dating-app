@@ -30,7 +30,7 @@ function flowWith(client: ReturnType<typeof scriptedTryItClient>, extra: Partial
   return {flow, rehearse, state: () => flow.getState(), stage: () => flow.getState().stage};
 }
 
-async function plan(flow: ReturnType<typeof flowWith>["flow"], format = "run", guests = "32") {
+async function plan(flow: ReturnType<typeof flowWith>["flow"], format = "run", guests = 32) {
   flow.setFormat(format);
   flow.setGuests(guests);
   await flow.submit();
@@ -48,7 +48,7 @@ describe("plan-a-night flow", () => {
     await flow.submit();
     expect(state().fields).toEqual({format: "formatRequired", guests: "guestsInvalid"});
     flow.setFormat("karaoke");
-    flow.setGuests("1001");
+    flow.setGuests(1001);
     await flow.submit();
     expect(state().fields).toEqual({format: "formatRequired", guests: "guestsInvalid"});
     expect(client.calls).toHaveLength(0);

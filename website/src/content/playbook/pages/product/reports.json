@@ -236,14 +236,6 @@
             "text": "No sign-in. Nothing you type is sent or saved."
           },
           {
-            "key": "errorNotNumber",
-            "text": "Enter a number."
-          },
-          {
-            "key": "errorNotWhole",
-            "text": "Enter a whole number."
-          },
-          {
             "key": "errorTooLarge",
             "text": "Enter {max} or less."
           },

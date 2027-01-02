@@ -7,6 +7,7 @@ import {
   CatchForm,
   CatchIndexRow,
   CatchNotice,
+  CatchNumberField,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
@@ -140,12 +141,12 @@ function Nobody({board, sheet}: {board: EventBoard; sheet: JudgeSheet}) {
 function MarkForm({turn, range, busy, onBegin, onSave}: {
   turn: JudgedTurn; range: JudgeSheet["range"]; busy: boolean; onBegin: () => void; onSave: (mark: number, note: string) => void;
 }) {
-  const [typed, setTyped] = useState(turn.mark === null ? "" : String(turn.mark));
+  const [typed, setTyped] = useState(turn.mark);
   const [note, setNote] = useState(turn.note ?? "");
   const [problem, setProblem] = useState(false);
   const choices = markChoices(range);
   const mark = typedMark(typed, range);
-  const choose = (value: string) => { onBegin(); setProblem(false); setTyped(value); };
+  const choose = (value: number | null) => { onBegin(); setProblem(false); setTyped(value); };
   return (
     <CatchForm aria-label={copy.yourMark} data-fields="boxed" noValidate onSubmit={(event) => {
       event.preventDefault();
@@ -159,14 +160,14 @@ function MarkForm({turn, range, busy, onBegin, onSave}: {
               <CatchText tone="secondary" variant="body-small">{copy.markRange(range.minimum, range.maximum)}</CatchText>
             </CatchStack>
             <CatchStack aria-label={copy.yourMark} direction="row" gap={8} role="radiogroup" wrap>
-              {choices.map((choice) => <CatchChip key={choice} kind="choice" label={String(choice)} onPressed={() => choose(String(choice))}
+              {choices.map((choice) => <CatchChip key={choice} kind="choice" label={String(choice)} onPressed={() => choose(choice)}
                 selected={mark === choice} />)}
             </CatchStack>
             {problem ? <CatchText role="alert" tone="danger" variant="body-small">{copy.markHint(range.minimum, range.maximum)}</CatchText> : null}
           </CatchStack>
         ) : (
-          <CatchField errorText={problem ? copy.markHint(range.minimum, range.maximum) : null} helperText={copy.markRange(range.minimum, range.maximum)}
-            keyboardType="number" maxLength={3} onChanged={choose} recipe="input" title={copy.yourMark} value={typed} />
+          <CatchNumberField error={problem ? copy.markHint(range.minimum, range.maximum) : null} help={copy.markRange(range.minimum, range.maximum)}
+            label={copy.yourMark} onChanged={choose} value={typed} />
         )}
         <CatchField maxLength={1000} maxLines={3} onChanged={(value) => { onBegin(); setNote(value); }} recipe="input" title={copy.note} value={note} />
         <CatchText tone="secondary" variant="body-small">{copy.privacy}</CatchText>
