@@ -50,6 +50,15 @@ test("one address stops at about 300 a minute and leaves the form open",
     assert.equal(await allowed(200, () => ({address: "198.51.100.7"})), 200);
   });
 
+test("an address made up by the caller doesn't get around the limit",
+  async (t) => {
+    const {allowed} = door(t);
+    // The caller's own entry comes first, the address Google saw last.
+    const passed = await allowed(1500, (index) =>
+      ({address: `203.0.113.${index % 250}, 192.0.2.1`}));
+    assert.ok(passed > 250 && passed <= 300, `${passed} passed`);
+  });
+
 test("many addresses together stop at about 1,000 a minute per form",
   async (t) => {
     const {allowed} = door(t);

@@ -31,3 +31,20 @@ export function clientAddress(request: CallableRequest<unknown>): string {
     ?.split(",")[0]?.trim();
   return first || raw?.ip || "unknown";
 }
+
+/**
+ * The network address Google saw the call come from, for a hashed rate-limit
+ * key only. A caller can write anything into `x-forwarded-for`; Google's front
+ * end adds the address it saw behind that, so this reads the last entry. Only
+ * for functions the browser calls directly: behind a proxy of ours the last
+ * entry would be the proxy.
+ * @param {CallableRequest<unknown>} request The callable request.
+ * @return {string} The address, or "unknown".
+ */
+export function observedAddress(request: CallableRequest<unknown>): string {
+  const raw = request.rawRequest;
+  const forwarded = raw?.headers?.["x-forwarded-for"];
+  const last = (Array.isArray(forwarded) ? forwarded.join(",") : forwarded)
+    ?.split(",").at(-1)?.trim();
+  return last || raw?.ip || "unknown";
+}

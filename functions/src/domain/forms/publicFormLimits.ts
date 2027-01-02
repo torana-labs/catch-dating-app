@@ -3,7 +3,7 @@ import * as logger from "firebase-functions/logger";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import type {checkRateLimit, RateLimitConfig} from
   "../../platform/callables/rateLimit";
-import {clientAddress, limiterKey} from
+import {limiterKey, observedAddress} from
   "../../platform/callables/requestLimits";
 
 const minuteMs = 60 * 1000;
@@ -34,7 +34,7 @@ export async function limitPublicFormCall(params: {
     return check(db, request.auth.uid, action, perAccount);
   }
   // The address first: one that is refused must not use up the form's limit.
-  await countCrowd(db, limiterKey("ip", clientAddress(request)), action,
+  await countCrowd(db, limiterKey("ip", observedAddress(request)), action,
     perAddress);
   await countCrowd(db, `public-form:${publicFormId}`, action, perForm);
 }
