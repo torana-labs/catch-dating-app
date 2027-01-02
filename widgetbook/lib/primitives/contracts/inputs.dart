@@ -31,7 +31,10 @@ Widget catchControlShellContractStates(BuildContext context) {
         tone: tone,
         enabled: enabled,
 
-        child: Text(label, style: CatchTextStyles.bodyS(context, color: t.ink)),
+        child: Text(
+          label,
+          style: CatchTextStyles.fieldRowValue(context, color: t.ink),
+        ),
       ),
     );
   }

@@ -45,7 +45,7 @@ Widget catchMarkerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMarker',
     contractId: 'catch.marker',
-    states: const ['dot', 'ring', 'check', 'number', 'tones', 'format', 'live'],
+    states: const ['dot', 'ring', 'check', 'tones', 'format', 'live'],
     children: [
       _state(
         context,

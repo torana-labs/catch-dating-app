@@ -19,10 +19,6 @@ Widget catchDialogContractStates(BuildContext context) {
       'two-actions',
       'multi-action-stack',
       'adaptive-material',
-      'short-form',
-      'multiline-form',
-      'actions',
-      'no-actions',
     ],
     children: [
       WidgetbookContractStateCard(
