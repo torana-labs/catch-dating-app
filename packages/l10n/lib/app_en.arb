@@ -2244,6 +2244,8 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
+  "dashboardActivityNoticesFailed": "Notices from Outmore didn’t load",
+  "@dashboardActivityNoticesFailed": {"description": "Notifications: title over why the safety notices from the team did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.activity"},
   "dashboardHomeKicker": "{date} · {city}",
   "@dashboardHomeKicker": {
     "description": "Home top bar kicker: today's date and the guest's city.",
