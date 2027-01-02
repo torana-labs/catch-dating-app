@@ -68,8 +68,6 @@ export interface CatchMenuPanelProps<T> extends CatchMenuBase<T> {
 export interface CatchMenuAnchoredProps<T> extends CatchMenuBase<T> {
   recipe: "anchored";
   builder: (controller: CatchMenuController) => ReactNode;
-  /** Moves the panel from its anchored place, in px, as Flutter's alignmentOffset. */
-  alignmentOffset?: {x: number; y: number};
   /** Web only: which trigger edge the panel lines up with. */
   align?: "start" | "end";
 }
@@ -176,7 +174,7 @@ export function CatchMenu<T>(props: CatchMenuProps<T>) {
   return <AnchoredMenu {...props} id={id} />;
 }
 
-function AnchoredMenu<T>({align = "start", alignmentOffset, builder, id, items, label, onSelected, width}: CatchMenuAnchoredProps<T> & {id: string}) {
+function AnchoredMenu<T>({align = "start", builder, id, items, label, onSelected, width}: CatchMenuAnchoredProps<T> & {id: string}) {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<{place: "below" | "above"; maxHeight?: number; shiftX?: number}>({place: "below"});
   const anchor = useRef<HTMLDivElement>(null);
@@ -232,9 +230,7 @@ function AnchoredMenu<T>({align = "start", alignmentOffset, builder, id, items, 
       ref: button,
     },
   };
-  const offsetX = (alignmentOffset?.x ?? 0) + (placement.shiftX ?? 0);
-  const offsetY = alignmentOffset?.y ?? 0;
-  const offset = offsetX || offsetY ? {transform: `translate(${offsetX}px, ${offsetY}px)`} : {};
+  const offset = placement.shiftX ? {transform: `translate(${placement.shiftX}px, 0px)`} : {};
 
   return (
     <div className={styles.anchor} data-align={align} ref={anchor}>

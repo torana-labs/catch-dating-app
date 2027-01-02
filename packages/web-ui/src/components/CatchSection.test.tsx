@@ -39,8 +39,7 @@ describe("CatchSection", () => {
     const placement = (section: React.ReactElement) =>
       (render(section).container.querySelector("[data-dividers]") as HTMLElement).dataset.dividers;
     expect(placement(<CatchSection dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
-    expect(placement(<CatchSection columns={2} dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
-    expect(placement(<CatchSection columns={2} dividers="all"><span>Asha</span></CatchSection>)).toBe("none");
+    expect(placement(<CatchSection dividers="all"><span>Asha</span></CatchSection>)).toBe("all");
   });
 
   it("tints the tile's own list, not a list inside one of its rows", () => {

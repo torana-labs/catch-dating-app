@@ -100,6 +100,6 @@
         "long-title"
       ]
     },
-    "notes": "CatchFormStepReviewItem is a plain object and CatchFormStepListStatus a string union (needsInformation). The column direction is a CatchIndexRow per step with a CatchBadge for its status, a button that reports the index when onStepSelected is given, and passive otherwise. label is the list's accessible name; current, the step in progress (aria-current); and direction row, the website flow's progress rail (the playbook kit's flow steps), passive numbered pills with a check on complete steps and each status read after its title. Website StepRail remains the componentId adapter until its callers move to this component."
+    "notes": "CatchFormStepReviewItem is a plain object and CatchFormStepListStatus a string union (needsInformation). The column direction is a CatchIndexRow per step with a CatchBadge for its status, and always passive: no web page opens a step from its list, as onStepSelected does in the apps. label is the list's accessible name; current, the step in progress (aria-current); and direction row, the website flow's progress rail (the playbook kit's flow steps), passive numbered pills with a check on complete steps and each status read after its title. Website StepRail remains the componentId adapter until its callers move to this component."
   }
 }

@@ -2,8 +2,7 @@
 
 import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandColor, catchBandKickerAccent} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
-import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
+import {CatchBandHeader} from "./CatchBandHeader";
 import {CatchFeatureTile} from "./CatchFeatureTile";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchMarker} from "./CatchMarker";
@@ -32,7 +31,7 @@ export interface CatchTabSectionMoment {
 
 /** One tab or step. */
 export interface CatchTabSectionItem {
-  /** Unique within the section; selected and onChanged use it. */
+  /** Unique within the section; defaultSelected uses it. */
   id: string;
   /** The tab's or step's name. */
   label: string;
@@ -52,26 +51,18 @@ export interface CatchTabSectionItem {
   media?: ReactNode;
 }
 
-export interface CatchTabSectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title" | "onChange"> {
+export interface CatchTabSectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
   /** The headline. Resolved copy; the caller localizes it. */
   title: string;
-  /** Defaults to 2. */
-  level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
-  kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** Defaults to tabs. */
   layout?: CatchTabSectionLayout;
   items: readonly CatchTabSectionItem[];
   /** The tab list's or step list's accessible name. */
   tabsLabel: string;
-  /** The chosen item's id, when the page owns the choice. */
-  selected?: string;
-  /** The first chosen item when the section owns the choice; defaults to the first item. */
+  /** The item open at first; defaults to the first item. */
   defaultSelected?: string;
-  onChanged?: (id: string) => void;
   /** Centres the header and the tab bar. Defaults to center. */
   align?: "start" | "center";
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -87,37 +78,26 @@ export interface CatchTabSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
  * or, as columns, the item's moments side by side as CatchFeatureTiles that
  * stack below 840px. An item's media sits on a panel in its accent. On a
  * phone the tabs wrap, so every choice shows.
- * The choice is the section's own unless the page passes selected. The
+ * The choice is the section's own. The
  * band is a section named by its headline.
  */
 export function CatchTabSection({
   title,
-  level = 2,
   kicker,
-  kickerTone,
-  kickerAccent,
   lead,
   layout = "tabs",
   items,
   tabsLabel,
-  selected,
   defaultSelected,
-  onChanged,
   align = "center",
   ground,
   ...rest
 }: CatchTabSectionProps) {
   const id = useId();
   const titleId = `${id}-title`;
-  const [own, setOwn] = useState(defaultSelected ?? items[0]?.id);
-  const chosenId = selected ?? own;
+  const [chosenId, choose] = useState(defaultSelected ?? items[0]?.id);
   const chosen = items.find((item) => item.id === chosenId) ?? items[0];
-  const choose = (next: string) => {
-    if (selected === undefined) setOwn(next);
-    onChanged?.(next);
-  };
-  const heading = level === 1 ? "h2" : "h3";
-  const header = <CatchBandHeader align={align} kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size="section" title={title} titleId={titleId} />;
+  const header = <CatchBandHeader align={align} kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "indigo")} lead={lead} size="section" title={title} titleId={titleId} />;
   const band = (children: ReactNode) => (
     <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)} data-layout={layout}>
       {header}
@@ -145,7 +125,7 @@ export function CatchTabSection({
         </ol>
         <div aria-live="polite" className={styles.pane}>
           {chosen.time ? <CatchText tone="secondary" variant="label-kicker">{chosen.time}</CatchText> : null}
-          <CatchText as={heading} variant="display-sm">{chosen.title ?? chosen.label}</CatchText>
+          <CatchText as="h3" variant="display-sm">{chosen.title ?? chosen.label}</CatchText>
           {chosen.body ? <CatchText as="p" tone="secondary" variant="body">{chosen.body}</CatchText> : null}
           {chosen.tips && chosen.tips.length > 0 ? (
             <ul className={styles.tips}>
@@ -180,7 +160,7 @@ export function CatchTabSection({
       <div aria-label={chosen.label} className={styles.panel} role="tabpanel">
         {columns ? (
           <CatchStack gap={24}>
-            {chosen.title ? <CatchText as={heading} className={align === "center" ? styles.centred : undefined} variant="display-sm">{chosen.title}</CatchText> : null}
+            {chosen.title ? <CatchText as="h3" className={align === "center" ? styles.centred : undefined} variant="display-sm">{chosen.title}</CatchText> : null}
             {chosen.body ? <CatchText as="p" variant="body-lead">{chosen.body}</CatchText> : null}
             <CatchStack collapseBelow="expanded" direction="row" equal gap={16}>
               {(chosen.list ?? []).map((moment, index) => (
@@ -190,7 +170,7 @@ export function CatchTabSection({
           </CatchStack>
         ) : <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={40}>
           <CatchStack className={styles.copy} gap={16}>
-            {chosen.title ? <CatchText as={heading} variant="display-sm">{chosen.title}</CatchText> : null}
+            {chosen.title ? <CatchText as="h3" variant="display-sm">{chosen.title}</CatchText> : null}
             {chosen.subtitle ? <CatchText as="p" tone="secondary" variant="body">{chosen.subtitle}</CatchText> : null}
             {chosen.body ? <CatchText as="p" variant="body-lead">{chosen.body}</CatchText> : null}
             {chosen.list && chosen.list.length > 0 ? (

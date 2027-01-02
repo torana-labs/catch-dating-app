@@ -1,7 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchAvatar} from "./CatchAvatar";
 import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchDock} from "./CatchDock";
@@ -11,7 +10,7 @@ import {CatchText} from "./CatchText";
 const meta = {
   title: "Web UI/CatchDock",
   component: CatchDock,
-  args: {label: "Book", onPressed: () => undefined, recipe: "primary" as const},
+  args: {primary: {label: "Approve", onPressed: () => undefined}, recipe: "pane" as const},
 } satisfies Meta<typeof CatchDock>;
 
 export default meta;
@@ -31,14 +30,6 @@ function State({children, label}: {children: ReactNode; label: string}) {
 function States() {
   return (
     <CatchStack columns={2}>
-      <State label="android-anchored (the web's chrome)"><CatchDock label="Book 1 place · ₹299" onPressed={noop} recipe="primary" /></State>
-      <State label="leading-content">
-        <CatchDock label="Message the host" leading={<CatchAvatar name="Kabir Mehta" size={40} />} onPressed={noop} recipe="primary" />
-      </State>
-      <State label="catch-line"><CatchDock catchLine="Most people book the 6:45 group" label="Book" onPressed={noop} recipe="primary" /></State>
-      <State label="footnote"><CatchDock footnote="Free cancellation up to 24 hours before" label="Book" onPressed={noop} recipe="primary" /></State>
-      <State label="loading"><CatchDock isLoading label="Book" onPressed={noop} recipe="primary" /></State>
-      <State label="disabled"><CatchDock label="Sold out" onPressed={null} recipe="primary" /></State>
       <State label="pane">
         <CatchDock
           danger={{label: "Reject", onPressed: noop}}
@@ -68,17 +59,13 @@ function States() {
           </div>
         </CatchDock>
       </State>
-      <State label="custom-no-safe-area"><CatchDock includeSafeArea={false}><CatchText tone="primary" variant="body-small">Tools</CatchText></CatchDock></State>
-      <State label="embedded (primaryContent)"><CatchDock label="Continue" onPressed={noop} recipe="primaryContent" /></State>
-      <State label="page action"><CatchDock label="Save changes" onPressed={noop} recipe="pageAction" /></State>
     </CatchStack>
   );
 }
 
 /**
- * catch.bottom_action on the web: the utility and action recipes on anchored
- * chrome, light and dark. The web has no Cupertino floating chrome, and the
- * caller places the dock (CatchStickyAside fixes it to the bottom edge).
+ * catch.bottom_action on the web: the utility and pane recipes on anchored
+ * chrome, light and dark. The caller places the dock.
  */
 export const Contract: Story = {
   args: meta.args,

@@ -82,8 +82,6 @@ export interface CatchIndexRowProps {
   /** Lets the title and subtitle wrap instead of ending in "…". */
   wrap?: boolean;
   selected?: boolean;
-  /** Replaces the name read from the row's content. */
-  semanticLabel?: string;
   /** Flutter's titleStyle, as a CatchText role; the browse row only. */
   titleVariant?: CatchTextVariant;
   titleMaxLines?: number;
@@ -125,7 +123,6 @@ export function CatchIndexRow({
   density,
   wrap,
   selected = false,
-  semanticLabel,
   titleVariant,
   titleMaxLines = 1,
 }: CatchIndexRowProps) {
@@ -150,7 +147,7 @@ export function CatchIndexRow({
   // Every row title reads at the system row size, as Flutter's does; a
   // caller's titleVariant still wins.
   const titleText = linkedAction
-    ? <a aria-label={semanticLabel} className={styles.link} href={href} onClick={onTap ?? undefined}>{title}</a>
+    ? <a className={styles.link} href={href} onClick={onTap ?? undefined}>{title}</a>
     : title;
   const titleNode = system || titleVariant === undefined
     ? <span className={styles.title}>{titleText}</span>
@@ -191,7 +188,6 @@ export function CatchIndexRow({
   );
   const shared = {
     "aria-current": selected ? ("true" as const) : undefined,
-    "aria-label": semanticLabel,
     className: styles.row,
     "data-catch-row-lead": leadKind,
     "data-density": density,
@@ -201,7 +197,7 @@ export function CatchIndexRow({
     "data-wrap": wrap ? "" : undefined,
   };
   if (linkedAction) {
-    return <div {...shared} aria-label={undefined} data-linked="">{content}</div>;
+    return <div {...shared} data-linked="">{content}</div>;
   }
   if (href !== undefined) {
     return <a {...shared} href={href} onClick={onTap ?? undefined}>{content}</a>;

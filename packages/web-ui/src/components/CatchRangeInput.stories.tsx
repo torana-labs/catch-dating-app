@@ -38,7 +38,7 @@ export const Contract: Story = {
         <CatchStack gap={24} style={{maxWidth: 420}}>
           <State label="single"><Controlled initial={120000} label="Your ticket sales this month" max={500000} step={10000} /></State>
           <State label="range"><Controlled initial={[20, 50]} label="Group size" max={150} step={5} /></State>
-          <State label="on-tile"><CatchSurface><CatchRangeInput defaultValue={30} label="Distance" /></CatchSurface></State>
+          <State label="on-tile"><CatchSurface><CatchRangeInput value={30} label="Distance" /></CatchSurface></State>
         </CatchStack>
       </CatchSurface>
     </CatchRoot>

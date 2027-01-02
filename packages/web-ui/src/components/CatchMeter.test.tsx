@@ -29,14 +29,6 @@ describe("CatchMeter", () => {
     expect([...segments].map((segment) => (segment as HTMLElement).hasAttribute("data-done"))).toEqual([true, false, false]);
   });
 
-  it("reads a stack as shares and marks a cap's limit", () => {
-    render(<CatchMeter kind="stack" label="Sources" parts={[{label: "Instagram", value: 3}, {label: "Partners", value: 1, fill: "games"}]} value={0} />);
-    expect(screen.getByRole("img", {name: "Sources: Instagram 75%, Partners 25%"})).toBeTruthy();
-    cleanup();
-    const {container} = render(<CatchMeter kind="cap" label="Fee" limit={80} value={40} />);
-    expect(container.querySelector('[style*="left: 80%"]')).not.toBeNull();
-  });
-
   it("knows the ground it sits on", () => {
     const {container} = render(<CatchSurface block="spotlight" color="run"><CatchMeter label="Round" value={4} /></CatchSurface>);
     expect((container.querySelector('[data-kind="progress"]') as HTMLElement).dataset.on).toBe("colour");

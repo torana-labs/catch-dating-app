@@ -15,26 +15,15 @@ export type CatchDeviceFrameKind = "phone" | "android" | "tablet";
  */
 export type CatchDeviceFrameWindowKind = "browser";
 
-/** Which way a tablet is held. Phones are always portrait. */
-export type CatchDeviceFrameOrientation = "landscape" | "portrait";
-
 /** A slight turn, as the boards set devices at an angle. */
 export type CatchDeviceFrameTilt = "none" | "left" | "right";
 
 export interface CatchDeviceFrameProps {
   /** Browser only: the address shown in the bar, such as "example.com/w/meher". Decorative. */
   address?: string;
-  /**
-   * Runs the device off the bottom edge of the band it sits in (proposal L3):
-   * the frame's bottom margin goes negative and the band clips it. Devices
-   * only; a browser window never bleeds.
-   */
-  bleed?: boolean;
   /** The screen, usually an app capture image; it covers the screen from the top. */
   children: ReactNode;
   kind: CatchDeviceFrameKind | CatchDeviceFrameWindowKind;
-  /** Tablets only; defaults to landscape. */
-  orientation?: CatchDeviceFrameOrientation;
   /** Defaults to none. Reduced motion has no effect: the turn is still. */
   tilt?: CatchDeviceFrameTilt;
 }
@@ -65,22 +54,11 @@ interface CatchDeviceFrameGeometry {
   camera?: {diameter: number; centreY: number};
 }
 
-function catchDeviceFrameGeometry(
-  kind: CatchDeviceFrameKind,
-  orientation: CatchDeviceFrameOrientation = "landscape",
-): CatchDeviceFrameGeometry {
+/** Phones are held upright, a tablet on its side. */
+function catchDeviceFrameGeometry(kind: CatchDeviceFrameKind): CatchDeviceFrameGeometry {
   if (kind === "tablet") {
     const {screen, bezelOfShortSide: share, screenRadiusOfLongSide} = specs.tablet;
     const [long, short] = screen;
-    if (orientation === "portrait") {
-      // The frame width is the short side.
-      const bezel = share;
-      const screenWidth = 1 - 2 * bezel;
-      const screenHeight = (screenWidth * long) / short;
-      const height = screenHeight + 2 * bezel;
-      const innerRadius = screenRadiusOfLongSide * height;
-      return {height, bezel, screenWidth, screenHeight, outerRadius: innerRadius + bezel, innerRadius};
-    }
     // The frame height is the short side: H = (1 - 2·share·H)·short/long + 2·share·H.
     const ratio = short / long;
     const height = ratio / (1 + 2 * share * ratio - 2 * share);
@@ -112,8 +90,8 @@ function catchDeviceFrameGeometry(
  * (--catch-device-aspect, --catch-device-inset, ...), for a layer drawn over
  * the frame's screen, such as the hero's cut-outs.
  */
-export function catchDeviceFrameVariables(kind: CatchDeviceFrameKind, orientation?: CatchDeviceFrameOrientation): CSSProperties {
-  return frameVariables(catchDeviceFrameGeometry(kind, orientation));
+export function catchDeviceFrameVariables(kind: CatchDeviceFrameKind): CSSProperties {
+  return frameVariables(catchDeviceFrameGeometry(kind));
 }
 
 const percent = (share: number) => `${Number((share * 100).toFixed(4))}%`;
@@ -143,7 +121,7 @@ function frameVariables(geometry: CatchDeviceFrameGeometry): CSSProperties {
  * desktop capture, for showing the Catch apps on the website. The frame is
  * decoration; the screen carries the description.
  */
-export function CatchDeviceFrame({address, bleed = false, children, kind, orientation, tilt = "none"}: CatchDeviceFrameProps) {
+export function CatchDeviceFrame({address, children, kind, tilt = "none"}: CatchDeviceFrameProps) {
   if (kind === "browser") {
     return (
       <div className={styles.browser} data-kind="browser" data-tilt={tilt}>
@@ -157,15 +135,12 @@ export function CatchDeviceFrame({address, bleed = false, children, kind, orient
       </div>
     );
   }
-  const held = kind === "tablet" ? (orientation ?? "landscape") : "portrait";
   return (
     <div
       className={styles.frame}
-      data-bleed={bleed ? "" : undefined}
       data-kind={kind}
-      data-orientation={held}
       data-tilt={tilt}
-      style={frameVariables(catchDeviceFrameGeometry(kind, held))}
+      style={frameVariables(catchDeviceFrameGeometry(kind))}
     >
       <div className={styles.screen}>{children}</div>
     </div>
