@@ -51,6 +51,14 @@ enum EventSuccessMatchingObjective {
   spread,
 }
 
-enum EventSuccessUnitOutcome { none, completion, score, rank }
+enum EventSuccessUnitOutcome {
+  none,
+  completion,
+  score,
+  rank;
+
+  /// Whether the room gets a table to show.
+  bool get hasStandings => this == score || this == rank;
+}
 
 enum EventSuccessAccountability { none, rollCall, sweep }

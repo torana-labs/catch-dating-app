@@ -2520,13 +2520,6 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardActivitySectionTitleNoActivityYet": "No notifications yet",
-  "@dashboardActivitySectionTitleNoActivityYet": {
-    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.activity"
-  },
   "dashboardActivitySectionMessageSignInAndBook": "Your bookings and reminders show up here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
@@ -10062,20 +10055,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyNoStage": "no-stage",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyNoStage": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_screen_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyNoStep": "no-step",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyNoStep": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_screen_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
   "eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs": "This is your event guide",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs": {

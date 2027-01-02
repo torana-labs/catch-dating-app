@@ -1,5 +1,5 @@
 import 'package:catch_bookings/domain/event_participation.dart';
-import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
+import 'package:catch_consumer_app/companion/companion_route_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';

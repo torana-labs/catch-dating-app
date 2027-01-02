@@ -1,5 +1,5 @@
+import 'package:catch_consumer_app/companion/companion_route_state.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
-import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';

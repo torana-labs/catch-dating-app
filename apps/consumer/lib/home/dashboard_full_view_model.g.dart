@@ -8,20 +8,23 @@ part of 'dashboard_full_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
-/// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+/// The time for the pages that sort a guest's events by it: Home, You, Your
+/// plans and Saved. It moves on while they are open, so a day that passes and
+/// an event that ends are not left standing.
 
 @ProviderFor(dashboardNow)
 final dashboardNowProvider = DashboardNowProvider._();
 
-/// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
-/// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+/// The time for the pages that sort a guest's events by it: Home, You, Your
+/// plans and Saved. It moves on while they are open, so a day that passes and
+/// an event that ends are not left standing.
 
 final class DashboardNowProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
-  /// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+  /// The time for the pages that sort a guest's events by it: Home, You, Your
+  /// plans and Saved. It moves on while they are open, so a day that passes and
+  /// an event that ends are not left standing.
   DashboardNowProvider._()
     : super(
         from: null,
@@ -55,7 +58,7 @@ final class DashboardNowProvider
   }
 }
 
-String _$dashboardNowHash() => r'493043b093160e1d5eeea1c587a86355fdba7532';
+String _$dashboardNowHash() => r'd9e55c8accafc4382b99a6dc163e0601f8de37ad';
 
 /// Combines the guest's bookings, attended events and discovery reads into
 /// the time-axis Home model.

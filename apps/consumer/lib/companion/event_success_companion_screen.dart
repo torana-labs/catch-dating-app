@@ -8,6 +8,7 @@ import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/companion_people_row.dart';
+import 'package:catch_consumer_app/companion/companion_route_state.dart';
 import 'package:catch_consumer_app/companion/companion_schedule_entry.dart';
 import 'package:catch_consumer_app/companion/companion_schedule_step.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
