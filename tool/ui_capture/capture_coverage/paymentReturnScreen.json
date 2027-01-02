@@ -1,6 +1,11 @@
 {
   "routeId": "paymentReturnScreen",
-  "status": "excluded",
+  "status": "captured",
   "priority": "P3",
-  "reason": "Route needs a live checkout status for its payment id; capture only with deterministic checkout status."
+  "captureIds": [
+    "payment_return_loading",
+    "payment_return_error",
+    "payment_return_refund_pending"
+  ],
+  "reason": "Loading, a payment nobody could read, and money on its way back. A paid return shows the ticket of paymentConfirmationScreen."
 }

@@ -143,7 +143,7 @@ void main() {
           ],
         ),
       );
-      expect(_badge('Needs a fresh key'), findsOneWidget);
+      expect(_badge('Fresh key needed'), findsOneWidget);
       expect(find.text('Paste a fresh key'), findsOneWidget);
       expect(
         find.textContaining('Khalti no longer accepts the key you saved'),
