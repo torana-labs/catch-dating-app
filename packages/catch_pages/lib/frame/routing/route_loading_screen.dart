@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -39,6 +40,7 @@ class RouteLoadingScreen extends ConsumerWidget {
                 errorContext: AppErrorContext.profile,
                 retainDataOn: const {},
                 onRetry: () => ref.invalidate(watchUserProfileProvider),
+                failed: context.l10n.youFailed,
                 loadingBuilder: (_) => loading,
                 // The router refresh resumes the destination once resolved.
                 builder: (_, _) => loading,

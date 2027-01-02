@@ -378,7 +378,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(onCard('No events within 1 km'), findsOneWidget);
       expect(onCard('Look within 3 km'), findsOneWidget);
-      await tester.tap(onCard('Show all'));
+      await tester.tap(onCard('Show any distance'));
       await pumpFeatureUi(tester);
       expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
     });

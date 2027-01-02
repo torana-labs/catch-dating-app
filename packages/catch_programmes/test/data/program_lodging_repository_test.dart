@@ -456,7 +456,6 @@ Map<String, Object?> _review() {
         {'partyId': 'party', 'inventoryId': 'unit'},
       ],
       'unplacedPartyIds': <Object?>[],
-      'explanations': <Object?>[],
       'score': [0, 0],
       'search': {'complete': true, 'explored': 1},
     },

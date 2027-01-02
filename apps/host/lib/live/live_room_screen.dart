@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_room_map_controller.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
@@ -79,6 +80,7 @@ class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
         _ when roomMap.hasError => CatchLocalizedErrorBanner(
           roomMap.error!,
           key: const ValueKey<String>('host-live-room-map-error'),
+          title: context.l10n.eventRoomMapFailed,
           context: AppErrorContext.event,
           onRetry: () => ref.retryFailedReads(
             roomMap.error,

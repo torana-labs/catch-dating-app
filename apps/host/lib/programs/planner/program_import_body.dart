@@ -303,7 +303,8 @@ class HostProgramImportBody extends StatelessWidget {
                   'host-programme-import-issue-${issue.index}',
                 ),
                 label: l10n.hostProgramImportRow(row: issue.index + 1),
-                value: issue.reason,
+                // The one reason a row is left out.
+                value: l10n.phoneImportFixName,
               ),
             // A row its journey's travel party blocks offers to take them out
             // of it under its reason, confirmed in place.

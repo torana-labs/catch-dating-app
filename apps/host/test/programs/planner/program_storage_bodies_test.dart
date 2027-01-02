@@ -55,12 +55,10 @@ void main() {
       onSelect: (_) {},
       onDecide: (_, decision) => decided = decision,
       onSendToHotels: () => sent = true,
-      onRemind: () {},
       onRetry: () {},
     );
     await pumpPlannerBody(tester, body('kamla'), size: plannerDesktop);
     expect(find.text('IDs for the hotels'), findsOneWidget);
-    expect(find.text('Remind the 38 missing'), findsOneWidget);
     expect(find.textContaining('XXXX XXXX 4821'), findsOneWidget);
     expect(find.text('Passport and visa'), findsOneWidget);
 
@@ -104,7 +102,6 @@ void main() {
         onSelect: (_) {},
         onDecide: (_, _) {},
         onSendToHotels: null,
-        onRemind: () {},
         onRetry: () {},
         notDecided: const [
           (guestId: 'kamla', name: 'Kamla Mehra', message: 'Not saved'),
@@ -137,7 +134,6 @@ void main() {
           onSelect: opened.add,
           onDecide: (_, _) {},
           onSendToHotels: null,
-          onRemind: () {},
           onRetry: () {},
         ),
       );

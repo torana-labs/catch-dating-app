@@ -11,7 +11,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,12 +91,6 @@ class _HostEventCheckInQrSheetState
               runtimeUrl: runtimeLink.toString(),
             ),
           );
-      if (mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.hostsHostEventAttendancePanelRuntimeShareReady,
-        );
-      }
     } catch (error) {
       if (mounted) setState(() => _shareError = error);
     } finally {
@@ -148,6 +141,7 @@ class _HostEventCheckInQrSheetState
                 ),
                 error: (error, _) => CatchLocalizedErrorBanner(
                   error,
+                  title: l10n.hostEventCheckInCodeFailed,
                   context: AppErrorContext.event,
                   onRetry: () => ref.invalidate(
                     eventVenueSessionProvider(widget.event.id),

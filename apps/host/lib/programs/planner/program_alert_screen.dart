@@ -156,6 +156,7 @@ class _HostProgramAlertScreenState
                 onLevel: (level) => setState(() => _level = level),
               )
             : HostProgramStateBody(
+                errorTitle: l10n.hostProgramErrorTitle,
                 empty: ready
                     ? CatchEmptyState(
                         key: const ValueKey<String>(

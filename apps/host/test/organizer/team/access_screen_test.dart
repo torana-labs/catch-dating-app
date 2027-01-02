@@ -57,7 +57,7 @@ void main() {
     });
     expect(change.agentPermissions, {OrganizerPermission.door});
     expect(find.text('Saved what Dev can do'), findsOneWidget);
-    expect(find.text('Invite someone'), findsOneWidget);
+    expect(find.text('Add someone'), findsOneWidget);
   });
 
   testWidgets('turning on money asks first', (tester) async {
@@ -186,7 +186,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tapTeam(tester, inTeamDialog('Leave'));
     await pumpFeatureUi(tester);
-    expect(find.text('Invite someone'), findsOneWidget);
+    expect(find.text('Add someone'), findsOneWidget);
     expect(repository.permissionChanges, isEmpty);
   });
 
@@ -207,7 +207,7 @@ void main() {
     await tapTeam(tester, inTeamDialog('Remove'));
     expect(repository.removedHostUid, organizerHostUid);
     expect(find.text('Dev Patel removed.'), findsOneWidget);
-    expect(find.text('Invite someone'), findsOneWidget);
+    expect(find.text('Add someone'), findsOneWidget);
   });
 
   testWidgets('making them the owner asks first', (tester) async {

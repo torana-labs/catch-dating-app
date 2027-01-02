@@ -72,7 +72,7 @@ class HostProgramTravelBody extends StatelessWidget {
         HostProgramStatus.loading => const CatchData.loading(),
         HostProgramStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
+            title: l10n.hostProgramTravelFailed,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,
@@ -210,6 +210,7 @@ class HostProgramTravelBody extends StatelessWidget {
                   key: const ValueKey<String>(
                     'host-programme-departures-error',
                   ),
+                  title: l10n.hostStaffDeparturesErrorTitle,
                   onRetry: onRetry,
                 )
               else if (state.departures == null)
@@ -236,6 +237,7 @@ class HostProgramTravelBody extends StatelessWidget {
                 CatchLocalizedErrorBanner(
                   error,
                   key: const ValueKey<String>('host-programme-cars-error'),
+                  title: l10n.hostStaffDispatchErrorTitle,
                   onRetry: onRetry,
                 )
               else if (state.plan == null)
@@ -342,6 +344,7 @@ class HostProgramTravelBody extends StatelessWidget {
               CatchLocalizedErrorBanner(
                 error,
                 key: const ValueKey<String>('host-programme-vendors-error'),
+                title: l10n.hostProgramVendorsFailed,
                 onRetry: onRetry,
               )
             else if (state.vendors == null)

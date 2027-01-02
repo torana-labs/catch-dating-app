@@ -53,10 +53,7 @@ void main() {
     await tester.tap(_add);
     await pumpFeatureUi(tester);
 
-    expect(
-      find.text('Add or keep at least one mobile number or email address.'),
-      findsOneWidget,
-    );
+    expect(find.text('Enter a mobile number or an email.'), findsOneWidget);
   });
 
   for (final endpoint in ['phone', 'email']) {
@@ -94,10 +91,7 @@ void main() {
         );
         expect(request['note'], isNull);
         expect(find.text('Maya Kapoor'), findsOneWidget);
-        expect(
-          find.text('Add or keep at least one mobile number or email address.'),
-          findsNothing,
-        );
+        expect(find.text('Enter a mobile number or an email.'), findsNothing);
         // Why it failed stays over the button until the next try.
         final failure = find.descendant(
           of: find.byType(CatchDock),

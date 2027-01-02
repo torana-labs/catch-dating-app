@@ -29,6 +29,7 @@ class HostProgramShareBody extends StatelessWidget {
         status: state.status,
         value: state,
         onRetry: onRetry,
+        errorTitle: l10n.hostProgramShareFailed,
         empty: state.counts?.guestCount == 0
             ? CatchEmptyState(
                 icon: CatchIcons.people,

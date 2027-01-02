@@ -53,6 +53,7 @@ class HostMembershipPlanSheet extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       errorContext: AppErrorContext.payments,
+      failed: context.l10n.membershipsPlansFailed,
       sample: [HostMembershipJoinSheet.sampleOf(organizerId, planId)],
       builder: (context, plans) {
         final plan = plans.where((plan) => plan.id == planId).firstOrNull;

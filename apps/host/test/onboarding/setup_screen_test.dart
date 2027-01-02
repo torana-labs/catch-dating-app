@@ -62,7 +62,7 @@ void main() {
       tester.getBottomLeft(failure).dy,
       lessThan(tester.getTopLeft(find.text('Next')).dy),
     );
-    expect(find.text('Check your details'), findsOneWidget);
+    expect(find.text('Add a few details'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pump();

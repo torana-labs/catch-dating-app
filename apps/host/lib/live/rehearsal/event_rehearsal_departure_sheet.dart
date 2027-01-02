@@ -98,7 +98,7 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
                         .where((d) => d.target == active)
                         .firstOrNull
                         ?.label ??
-                    l10n.eventAssistanceDepartureSourceChanged,
+                    l10n.eventAssistanceHistoryEarlierSetup,
           sourceChanged:
               current != null &&
               current.departure.sourceHash != snapshot.sourceHash,

@@ -139,11 +139,14 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                   label: l10n.hostFormatsCourtsFairTime(
                     minutes: courtTime.aboutMinutes,
                   ),
-                  value: l10n.hostFormatsCourtsFairRange(
-                    min: courtTime.minMinutes,
-                    max: courtTime.maxMinutes,
-                    rounds: courtTime.rounds,
-                  ),
+                  // Everyone the same: the label has said it.
+                  value: courtTime.minMinutes == courtTime.maxMinutes
+                      ? null
+                      : l10n.hostFormatsCourtsFairRange(
+                          min: courtTime.minMinutes,
+                          max: courtTime.maxMinutes,
+                          rounds: courtTime.rounds,
+                        ),
                 ),
               if (state.previewed) ...[
                 CatchFactRow(
@@ -187,7 +190,6 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
             ],
           ),
           CatchSection(
-            title: l10n.hostFormatsUseAnswers,
             children: [
               CatchLinkRow(
                 key: const ValueKey<String>('formats-setup-rules'),

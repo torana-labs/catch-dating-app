@@ -158,7 +158,7 @@ void main() {
       expect(find.text('Draft'), findsOneWidget);
       expect(find.text('No questions yet'), findsOneWidget);
       expect(find.text('Nobody is waiting.'), findsOneWidget);
-      expect(find.text('Nothing else happens yet.'), findsOneWidget);
+      expect(find.text('Nothing happens by itself yet.'), findsOneWidget);
       expect(find.text('Share the form'), findsNothing);
       await tester.ensureVisible(find.text('Publish'));
       await tester.tap(find.text('Publish'));
@@ -219,7 +219,7 @@ void main() {
           questionIndex: 0,
           question: formQuestion(
             'name',
-            'What should we call you on the night?',
+            'What should we call you?',
             required: true,
           ),
         ),
@@ -257,7 +257,7 @@ void main() {
         find.text('Choices · pick any · Optional\nNone · Vegetarian · Jain'),
         findsOneWidget,
       );
-      await tester.tap(find.text('What should we call you on the night?'));
+      await tester.tap(find.text('What should we call you?'));
       await tester.tap(find.text('Add question'));
       expect(opened, ['name']);
       expect(added, [0]);

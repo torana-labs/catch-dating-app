@@ -63,7 +63,6 @@ final ProgramLodgingReview _review = ProgramLodgingReview.fromCallableData({
       {'partyId': 'shah', 'inventoryId': 'u201'},
     ],
     'unplacedPartyIds': ['iyer'],
-    'explanations': ['Meera Iyer needs a step-free room; none is free.'],
     'score': [0, 0],
     'search': {'complete': true, 'explored': 12},
   },

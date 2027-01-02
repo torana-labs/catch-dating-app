@@ -7,9 +7,6 @@ import 'package:flutter/foundation.dart';
 /// Where close-out is: reading the guest list, showing it, or unable to.
 enum HostEventCloseOutStatus { loading, ready, error }
 
-/// The after-closing switches the Close out dock saves.
-enum HostEventCloseOutOption { thankYou, stayInTouchPicks, noShowNote }
-
 /// Everything close-out shows, as plain values.
 @immutable
 class HostEventCloseOutState {
@@ -69,10 +66,6 @@ class HostEventCloseOutState {
   bool recordedNoShow(EventAttendee attendee) =>
       report?.noShowAttendeeIds.contains(attendee.id) ?? false;
 
-  /// The after-closing switches as saved.
-  Map<HostEventCloseOutOption, bool> get options => {
-    HostEventCloseOutOption.thankYou: closeOut.thankYouAtLocal != null,
-    HostEventCloseOutOption.stayInTouchPicks: closeOut.openStayInTouchPicks,
-    HostEventCloseOutOption.noShowNote: closeOut.noShowNote,
-  };
+  /// The thank-you as saved.
+  bool get thankYou => closeOut.thankYouAtLocal != null;
 }

@@ -369,7 +369,7 @@ class EventYourBookingSection extends StatelessWidget {
                 ? l10n.eventPageCompanionAfterTitle
                 : l10n.eventsEventDetailBodyTitleEventCompanion,
             support: over
-                ? l10n.eventPageCompanionAfter
+                ? null
                 : state.arrived
                 ? l10n.eventPageCompanionDuring
                 : l10n.eventPageCompanionBefore,

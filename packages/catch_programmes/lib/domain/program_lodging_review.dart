@@ -30,7 +30,6 @@ class ProgramLodgingProposal {
       requiredString(placement, 'inventoryId');
     }
     unplacedPartyIds = List.unmodifiable(stringList(json['unplacedPartyIds']));
-    explanations = List.unmodifiable(stringList(json['explanations']));
     final search = requiredMap(json['search'], 'search');
     if (search['complete'] is! bool || requiredInt(search, 'explored') < 0) {
       throw const FormatException('Invalid lodging search evidence.');
@@ -44,7 +43,6 @@ class ProgramLodgingProposal {
   late final Map<String, Object?> revisions;
   late final List<Map<Object?, Object?>> placements;
   late final List<String> unplacedPartyIds;
-  late final List<String> explanations;
   late final bool searchComplete;
 
   List<Map<String, Object?>> moving(String partyId, String inventoryId) => [

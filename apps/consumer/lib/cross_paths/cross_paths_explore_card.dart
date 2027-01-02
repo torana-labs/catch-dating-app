@@ -112,8 +112,6 @@ class _CrossPathsExploreCardState extends State<CrossPathsExploreCard> {
                   : CatchNetworkImage(primaryPhotoUrl),
               kicker: context.l10n.crossPathsExploreCardLabelCrossPaths,
               name: '$firstName, ${profile.age}',
-              meta:
-                  context.l10n.crossPathsExploreCardReasonCompatibleAtThisEvent,
             ),
           ),
         ),

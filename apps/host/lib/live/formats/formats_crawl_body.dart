@@ -166,6 +166,10 @@ class HostFormatsCrawlBody extends StatelessWidget {
             ),
           CatchSection(
             title: l10n.hostFormatsCrawlNotHere,
+            action: CatchSectionAction(
+              label: l10n.hostLiveMessageEveryone,
+              onPressed: onMessage,
+            ),
             note: state.missing.length > missingShown
                 ? l10n.hostFormatsCrawlNotHereMore(
                     count: state.missing.length - missingShown,
@@ -178,10 +182,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
                   key: ValueKey<String>('formats-missing-${person.name}'),
                   name: person.name,
                   support: person.group,
-                  action: CatchRowEndAction(
-                    label: l10n.hostFormatsMessage,
-                    onPressed: onMessage,
-                  ),
                 ),
             ],
           ),

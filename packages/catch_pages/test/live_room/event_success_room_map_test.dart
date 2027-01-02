@@ -32,7 +32,7 @@ void main() {
       isTrue,
     );
     expect(find.text('Choose a guest, then where they go.'), findsNothing);
-    expect(find.text('Confirm position'), findsNothing);
+    expect(find.text('Confirm they’re here'), findsNothing);
     expect(find.byType(Draggable<String>), findsNothing);
   });
 
@@ -46,7 +46,7 @@ void main() {
     );
     expect(own.block, CatchSurfaceBlock.spotlight);
     // Only the guest's own seat is known here, so no other table is "Open".
-    expect(find.text('Open'), findsNothing);
+    expect(find.text('Empty'), findsNothing);
     expect(find.textContaining(' of 4'), findsNothing);
   });
 
@@ -156,7 +156,7 @@ void main() {
 
     await tester.tap(findByTooltip('More'));
     await tester.pump();
-    await tester.tap(find.text('Confirm position'));
+    await tester.tap(find.text('Confirm they’re here'));
     await tester.pump();
     await tester.tap(findByTooltip('More'));
     await tester.pump();

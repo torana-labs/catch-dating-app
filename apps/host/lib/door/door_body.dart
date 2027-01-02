@@ -259,6 +259,7 @@ class DoorBody extends StatelessWidget {
             CatchLocalizedErrorBanner(
               error,
               key: const ValueKey<String>('door-requests-error'),
+              title: l10n.hostRequestsFailed,
               context: AppErrorContext.event,
               onRetry: onRetryReads,
             ),

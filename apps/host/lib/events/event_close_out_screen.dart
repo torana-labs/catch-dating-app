@@ -44,7 +44,9 @@ class HostEventCloseOutScreen extends ConsumerStatefulWidget {
 class _HostEventCloseOutScreenState
     extends ConsumerState<HostEventCloseOutScreen> {
   final Map<String, bool> _marks = {};
-  final Map<HostEventCloseOutOption, bool> _changed = {};
+
+  /// The thank-you as the host set it, until it is saved.
+  bool? _thankYou;
 
   /// One request id per close-out, so a retry cannot apply it twice.
   String? _requestId;
@@ -62,7 +64,7 @@ class _HostEventCloseOutScreenState
     final request = widget.request;
     final state = ref.watch(hostEventCloseOutControllerProvider(request));
     final closeOut = ref.watch(HostEventCloseOutCommands.closeOutMutation);
-    final options = {...state.options, ..._changed};
+    final thankYou = _thankYou ?? state.thankYou;
     final ready = state.status == HostEventCloseOutStatus.ready;
     return CatchRoot(
       child: CatchScreen(
@@ -84,10 +86,10 @@ class _HostEventCloseOutScreenState
             ref.invalidate(watchEventCloseOutProvider(request.eventId));
             ref.invalidate(watchEventAttendanceReportProvider(request.eventId));
           },
-          options: options,
-          onOption: ready
-              ? (option, on) => setState(() {
-                  _changed[option] = on;
+          thankYou: thankYou,
+          onThankYou: ready
+              ? (on) => setState(() {
+                  _thankYou = on;
                   _requestId = null;
                 })
               : null,
@@ -107,7 +109,7 @@ class _HostEventCloseOutScreenState
                   loading: closeOut.isPending,
                   onPressed: !state.closeOutRead.hasData
                       ? null
-                      : () => unawaited(_closeOut(state, options)),
+                      : () => unawaited(_closeOut(state, thankYou: thankYou)),
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostEventsCloseOutLater,
@@ -119,9 +121,9 @@ class _HostEventCloseOutScreenState
   }
 
   Future<void> _closeOut(
-    HostEventCloseOutState state,
-    Map<HostEventCloseOutOption, bool> options,
-  ) async {
+    HostEventCloseOutState state, {
+    required bool thankYou,
+  }) async {
     final organizerId = state.organizerId;
     if (organizerId == null) return;
     final saved = context.l10n.hostEventsCloseOutSaved;
@@ -136,10 +138,7 @@ class _HostEventCloseOutScreenState
               eventId: widget.request.eventId,
               requestId: requestId,
               expectedRevision: state.closeOut.revision,
-              thankYou: options[HostEventCloseOutOption.thankYou] ?? false,
-              openStayInTouchPicks:
-                  options[HostEventCloseOutOption.stayInTouchPicks] ?? false,
-              noShowNote: options[HostEventCloseOutOption.noShowNote] ?? false,
+              thankYou: thankYou,
             ),
       );
     } on Object {
@@ -148,7 +147,7 @@ class _HostEventCloseOutScreenState
     }
     if (!mounted) return;
     setState(() {
-      _changed.clear();
+      _thankYou = null;
       _requestId = null;
     });
     showCatchNotice(context, saved);

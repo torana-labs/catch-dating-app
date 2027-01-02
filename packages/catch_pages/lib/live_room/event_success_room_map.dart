@@ -197,6 +197,8 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               ? context.l10n.eventSuccessRoomMapSelectedDestination
               : alert
               ? context.l10n.eventSuccessRoomMapNeedsAttention
+              : assignments.length >= unit.capacity
+              ? context.l10n.eventSuccessRoomMapReasonCapacity
               : context.l10n.eventSuccessRoomMapAvailable);
       // An empty table says so, so every tile carries the same three lines
       // and a row's tiles stand level.
@@ -594,8 +596,6 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
     final confirmed =
         assignment.layoutUnitId != null &&
         assignment.confirmedLayoutUnitId == assignment.layoutUnitId;
-    final currentLabel =
-        currentUnit?.label ?? context.l10n.eventSuccessRoomMapNotPlaced;
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
     final secondaryActions = <CatchActionMenuItem<_PlacementSecondaryAction>>[
       if (assignment.layoutUnitId != null && !confirmed && onConfirm != null)
@@ -645,14 +645,16 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ? CatchBadgeTone.success
                     : CatchBadgeTone.neutral,
               ),
-              gapH4,
-              CatchText(
-                context.l10n.eventSuccessRoomMapCurrentPosition(
-                  unitLabel: currentLabel,
+              if (currentUnit case final unit?) ...[
+                gapH4,
+                CatchText(
+                  context.l10n.eventSuccessRoomMapCurrentPosition(
+                    unitLabel: unit.label,
+                  ),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+              ],
             ],
           ),
         ),

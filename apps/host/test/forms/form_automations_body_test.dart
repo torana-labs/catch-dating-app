@@ -47,10 +47,6 @@ void main() {
     expect(presets, [HostFormAutomationActionKind.createCrmContact]);
 
     expect(find.textContaining('Attempt 2', findRichText: true), findsWidgets);
-    expect(
-      find.textContaining('Webhook down', findRichText: true),
-      findsWidgets,
-    );
     final runsMore = find.byKey(const ValueKey('automation-runs-more'));
     await ensureCentered(tester, runsMore);
     await tester.tap(runsMore);
@@ -139,7 +135,6 @@ final _run = HostFormAutomationRun(
   actionResults: const [
     {'kind': 'notifyTeam', 'status': 'succeeded'},
   ],
-  errorMessage: 'Webhook down',
   createdAt: DateTime(2026, 9, 3, 10),
   completedAt: null,
 );

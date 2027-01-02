@@ -129,9 +129,6 @@ class HostProgramBody extends StatelessWidget {
             CatchEmptyState(
               icon: CatchIcons.date,
               title: l10n.hostProgramScheduleEmpty,
-              message: starter == null || archived
-                  ? null
-                  : l10n.hostProgramScheduleEmptyBody,
               actions: [
                 if (starter != null && !archived)
                   CatchButton(

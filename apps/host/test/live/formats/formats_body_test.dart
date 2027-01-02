@@ -282,39 +282,35 @@ void main() {
     expect(openers, [false]);
   });
 
-  testWidgets('the crawl board moves everyone and messages who is missing', (
-    tester,
-  ) async {
-    var moved = 0;
-    var messaged = 0;
-    await _pump(
-      tester,
-      HostFormatsCrawlBody(
-        state: hostFormatsCrawlState(
-          event: crawlEvent,
-          host: 'Night Shift Socials',
-          attendees: crawlAttendees(),
+  testWidgets(
+    'the crawl board moves everyone, and its guests can be messaged',
+    (tester) async {
+      var moved = 0;
+      var messaged = 0;
+      await _pump(
+        tester,
+        HostFormatsCrawlBody(
+          state: hostFormatsCrawlState(
+            event: crawlEvent,
+            host: 'Night Shift Socials',
+            attendees: crawlAttendees(),
+          ),
+          now: crawlNow,
+          onMove: () => moved++,
+          onMessage: () => messaged++,
+          onRetry: () {},
         ),
-        now: crawlNow,
-        onMove: () => moved++,
-        onMessage: () => messaged++,
-        onRetry: () {},
-      ),
-    );
-    expect(find.text('Stop 2 of 4 · here since 8:52 PM'), findsOneWidget);
-    expect(find.text('With the crawl: 10 of 12'), findsOneWidget);
-    expect(find.text('Group A · Meher'), findsWidgets);
-    expect(find.text('Ritu Kapoor'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('formats-crawl-move')));
-    expect(moved, 1);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('formats-missing-Ritu Kapoor')),
-        matching: find.text('Message'),
-      ),
-    );
-    expect(messaged, 1);
-  });
+      );
+      expect(find.text('Stop 2 of 4 · here since 8:52 PM'), findsOneWidget);
+      expect(find.text('With the crawl: 10 of 12'), findsOneWidget);
+      expect(find.text('Group A · Meher'), findsWidgets);
+      expect(find.text('Ritu Kapoor'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('formats-crawl-move')));
+      expect(moved, 1);
+      await tester.tap(find.text('Message guests'));
+      expect(messaged, 1);
+    },
+  );
 
   testWidgets('pace pods put a runner in the smallest pod', (tester) async {
     final placed = <(String, String)>[];

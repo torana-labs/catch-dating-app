@@ -160,7 +160,6 @@ class HostProgramBrandingBody extends StatelessWidget {
             key: const ValueKey<String>('host-programme-branding-credit'),
             field: _BrandingField.credit,
             label: l10n.hostProgramBrandingShownAs,
-            help: l10n.hostProgramBrandingShownAsHelp,
             mode: CatchTextFieldMode.name,
             value: credit ?? '',
             onChanged: (value) => onChanged(

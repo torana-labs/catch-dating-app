@@ -155,11 +155,6 @@ class HostEventReportScreen extends ConsumerWidget {
             extra: event,
           ),
           onReview: (review) => unawaited(openReviewReply(context, review)),
-          onInviteAll: () => context.pushNamed(
-            Routes.hostInboxScreen.name,
-            queryParameters: {'eventId': event.id},
-            extra: organizer,
-          ),
           onChoose: () => context.pushNamed(
             Routes.hostAudienceScreen.name,
             queryParameters: {'organizerId': organizer.id},

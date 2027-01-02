@@ -207,20 +207,12 @@ Widget hostFormatsOutRowUseCase(BuildContext context) => _night(
 
 @widgetbook.UseCase(
   name: 'On and off',
-  type: HostEventCloseOutOptionRow,
+  type: HostEventCloseOutThankYouRow,
   path: '[P1 product surfaces]/Host/Events/Rows',
 )
-Widget hostEventCloseOutOptionRowUseCase(BuildContext context) => CatchStack(
+Widget hostEventCloseOutThankYouRowUseCase(BuildContext context) => CatchStack(
   children: [
-    HostEventCloseOutOptionRow(
-      option: HostEventCloseOutOption.thankYou,
-      on: true,
-      onChanged: (_) {},
-    ),
-    HostEventCloseOutOptionRow(
-      option: HostEventCloseOutOption.noShowNote,
-      on: false,
-      onChanged: (_) {},
-    ),
+    HostEventCloseOutThankYouRow(on: true, onChanged: (_) {}),
+    HostEventCloseOutThankYouRow(on: false, onChanged: (_) {}),
   ],
 );

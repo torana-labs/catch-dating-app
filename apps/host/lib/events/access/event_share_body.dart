@@ -106,6 +106,7 @@ class HostEventShareBody extends StatelessWidget {
             CatchLocalizedErrorBanner(
               linkError!,
               key: const ValueKey<String>('host-event-share-link-error'),
+              title: l10n.hostFormLinkLoadFailed,
               context: AppErrorContext.event,
               onRetry: onRetry,
             )
@@ -158,6 +159,7 @@ class HostEventShareBody extends StatelessWidget {
               CatchLocalizedErrorBanner(
                 inviteLinksError!,
                 key: const ValueKey<String>('host-event-invite-links-error'),
+                title: l10n.hostEventInviteLinksFailed,
                 context: AppErrorContext.event,
                 onRetry: onRetry,
               )

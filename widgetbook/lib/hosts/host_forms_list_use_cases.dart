@@ -43,7 +43,7 @@ Widget hostChoiceSection(BuildContext context) => _phone(
             ),
             HostChoiceCard(
               title: 'Interest list',
-              body: 'They hear first when you add a date',
+              body: 'You see who wants to come, and can offer them a place',
               loading: true,
               onTap: () {},
             ),

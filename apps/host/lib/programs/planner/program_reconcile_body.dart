@@ -83,7 +83,7 @@ class HostProgramReconcileBody extends StatelessWidget {
         data: switch (status) {
           HostProgramStatus.error => CatchData.failed(
             CatchErrorState(
-              title: l10n.hostProgramPageErrorTitle,
+              title: l10n.hostProgramBillCheckFailed,
               message: l10n.hostProgramErrorBody,
               retryLabel: l10n.hostProgramRetry,
               onRetry: onRetry,

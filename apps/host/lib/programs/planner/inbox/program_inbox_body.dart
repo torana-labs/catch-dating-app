@@ -179,6 +179,7 @@ class HostProgramInboxBody extends StatelessWidget {
         child: selected == null
             ? HostProgramStateBody(
                 status: HostProgramStatus.ready,
+                errorTitle: l10n.chatsChatScreenTitleMessagesUnavailable,
                 empty: CatchEmptyState(
                   icon: CatchIcons.conversations,
                   title: l10n.hostProgramInboxPick,
@@ -188,6 +189,7 @@ class HostProgramInboxBody extends StatelessWidget {
             : threadStatus != HostProgramStatus.ready || thread == null
             ? HostProgramStateBody(
                 status: threadStatus,
+                errorTitle: l10n.chatsChatScreenTitleMessagesUnavailable,
                 onRetry: onRetry,
                 form: false,
               )

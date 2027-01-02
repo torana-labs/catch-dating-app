@@ -161,7 +161,7 @@ void main() {
     expect(find.text('Coming since March'), findsOneWidget);
     expect(find.text('Events with you'), findsOneWidget);
     expect(find.text('Notes and tags'), findsOneWidget);
-    expect(find.text('Only your team sees these'), findsOneWidget);
+    expect(find.text('Only your team can see this'), findsOneWidget);
     expect(find.textContaining('Trivia regular'), findsOneWidget);
     // The tags' row does both, so nothing else offers a tag.
     expect(find.text('Add a tag'), findsNothing);
@@ -223,7 +223,6 @@ void main() {
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Coming since March'), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
-    expect(find.text('since March'), findsOneWidget);
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);

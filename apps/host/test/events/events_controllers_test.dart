@@ -26,6 +26,7 @@ import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
@@ -536,6 +537,37 @@ void main() {
     expect(state.listOf(HostEventGuestList.booked), hasLength(2));
   });
 
+  for (final booked in [0, 1]) {
+    test(
+      'the event’s options ${booked == 0 ? 'can change before' : 'are fixed once'} '
+      'anyone has booked',
+      () async {
+        final event = tonightEvent.copyWith(
+          bookedCount: booked,
+          waitlistedCount: 0,
+          checkedInCount: 0,
+        );
+        final container = _container([
+          appClockProvider.overrideWithValue(
+            AppClock.custom(
+              () => event.startTime.subtract(const Duration(days: 1)),
+            ),
+          ),
+          watchEventProvider(
+            event.id,
+          ).overrideWith((ref) => Stream.value(event)),
+          watchEventSuccessPlanProvider(
+            event.id,
+          ).overrideWith((ref) => Stream.value(eventsPlan())),
+        ]);
+        final plan = hostEventPlanControllerProvider(eventsRequest);
+        container.listen(plan, (_, _) {});
+        await flushTestEventQueue();
+        expect(container.read(plan).editable, booked == 0);
+      },
+    );
+  }
+
   test('the plan lists its steps from the doors and its options', () async {
     final container = _container([
       watchEventProvider(
@@ -552,7 +584,6 @@ void main() {
     );
     expect(state.status, HostEventPlanStatus.ready);
     expect(state.steps.first.startsAt, eventsDoors);
-    expect(state.editable, isTrue);
     expect(state.options.keys, HostEventPlanOption.values);
   });
 

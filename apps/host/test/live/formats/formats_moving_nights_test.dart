@@ -207,7 +207,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Close the route'), findsOneWidget);
+      expect(find.text('Check everyone is back'), findsOneWidget);
     });
 
     testWidgets('lists who is still out with Back and Call', (tester) async {
@@ -296,7 +296,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Everyone’s back · close the route'), findsOneWidget);
+      expect(find.text('Close the event'), findsOneWidget);
       expect(find.text('Everyone is back.'), findsOneWidget);
     });
   });

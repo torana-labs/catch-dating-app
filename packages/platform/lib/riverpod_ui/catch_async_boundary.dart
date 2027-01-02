@@ -36,6 +36,7 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     required this.builder,
     this.sample,
     this.loadingBuilder,
+    this.failed,
     this.errorBuilder,
     this.errorContext = AppErrorContext.generic,
     this.onRetry,
@@ -59,6 +60,7 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
   }) : sample = null,
+       failed = null,
        loadingBuilder = ((_) => builder(const CatchData.loading())),
        errorBuilder = ((context, error, _, onRetry) => builder(
          catchDataFailed(
@@ -78,6 +80,10 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
   /// draws it as grey shapes. Never shown as text.
   final T? sample;
   final WidgetBuilder? loadingBuilder;
+
+  /// Names what didn't load, such as "Your groups didn’t load". Null takes the
+  /// title of the [errorContext].
+  final String? failed;
   final CatchAsyncBoundaryErrorBuilder? errorBuilder;
   final AppErrorContext errorContext;
   final VoidCallback? onRetry;
@@ -205,6 +211,7 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
         return custom ??
             CatchLocalizedErrorState(
               error,
+              title: widget.failed,
               context: widget.errorContext,
               onRetry: retry,
             );

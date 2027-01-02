@@ -52,6 +52,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
         status: state.guestsStatus,
         value: state,
         onRetry: onRetry,
+        errorTitle: l10n.staffGuestsErrorTitle,
         empty: ready && state.household(householdId) == null
             ? CatchEmptyState(
                 icon: CatchIcons.noResults,

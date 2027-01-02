@@ -214,11 +214,6 @@ class HostConversationThreadSection extends StatelessWidget {
     final notes = CatchStack(
       key: const ValueKey<String>('host-conversation-notes'),
       children: [
-        CatchText(
-          l10n.hostInboxHistoryCoverage,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
         if (state.sharedScope)
           CatchText(
             l10n.hostInboxSharedThreadHistory,

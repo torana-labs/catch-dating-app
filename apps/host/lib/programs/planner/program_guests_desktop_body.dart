@@ -62,6 +62,7 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
         status: state.guestsStatus,
         value: state,
         onRetry: onRetry,
+        errorTitle: l10n.staffGuestsErrorTitle,
         empty: state.guests?.guests.isEmpty ?? false
             ? CatchEmptyState(
                 icon: CatchIcons.people,

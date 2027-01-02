@@ -80,6 +80,7 @@ class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
         status: status,
         value: loaded,
         onRetry: widget.onRetry,
+        errorTitle: l10n.hostProgramMessagesFailed,
       ),
       sample: _sample,
       sectionsBuilder: (loaded) {

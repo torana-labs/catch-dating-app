@@ -312,7 +312,8 @@ class _HostRehearsalLateJoinSheetState
           if (actor.assistanceDelivery?.conflictingEvidence ?? false)
             CatchNotice.inline(
               tone: CatchNoticeTone.warning,
-              body: l10n.eventAssistanceDeliveryStatusConflictingEvidence,
+              body: l10n
+                  .eventAssistanceDeliveryReviewReasonConflictingDeliveryEvidence,
             ),
           if (actor.assistanceDelivery?.attempts case final attempts?
               when attempts.isNotEmpty)

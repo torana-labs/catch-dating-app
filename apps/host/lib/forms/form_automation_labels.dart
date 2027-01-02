@@ -72,7 +72,6 @@ String hostFormAutomationRunBody(
     ),
     if (run.dueAt case final due?)
       '${l10n.hostAutomationDue}: ${AppTimeFormatters.dateTime(due.toLocal())}',
-    ?run.errorMessage,
     for (final result in run.actionResults)
       if (HostFormAutomationActionKind.values
               .where((kind) => kind.name == result['kind'])

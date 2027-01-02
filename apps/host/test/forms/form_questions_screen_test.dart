@@ -284,7 +284,7 @@ void main() {
         'Text format',
         'What to say when an answer doesn’t fit',
         'Data classification',
-        'Prefill behavior',
+        'If they’ve answered before',
         'Where you see this answer',
         'Remove question',
       ]) {

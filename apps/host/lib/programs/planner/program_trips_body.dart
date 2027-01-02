@@ -73,7 +73,7 @@ class HostProgramTripsBody extends StatelessWidget {
       data: switch (state.status) {
         HostProgramStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
+            title: l10n.hostProgramTripsFailed,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,

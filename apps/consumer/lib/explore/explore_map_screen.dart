@@ -239,14 +239,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
             : l10n.exploreEmptyTitle(city: city.label),
         lines: [
-          if (emptyDistanceKm != null)
-            l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
-              cityLabel: city.label,
-            )
-          else if (filters.hasActiveFilters)
-            l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
-          else
-            l10n.exploreEmptyMessage,
+          // With a distance set, the buttons under it say what to try.
+          if (emptyDistanceKm == null)
+            filters.hasActiveFilters
+                ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
+                : l10n.exploreEmptyMessage,
         ],
         actions: [
           if (widerFilter != null && widerKm != null)

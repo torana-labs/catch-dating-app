@@ -28,7 +28,7 @@ Future<void> showEventShareCardSheet(
     builder: (_) => CatchExternalShareSheet(
       media: EventShareCard(event: event),
       share: share,
-      fileName: 'catch-event-invite.png',
+      fileName: 'outmore-event-invite.png',
       buttonLabel: context.l10n.eventsInviteShareButton,
       footnote: context.l10n.eventsInviteShareFootnote,
       subject: EventInviteShareCopy.subject(event, context.l10n),

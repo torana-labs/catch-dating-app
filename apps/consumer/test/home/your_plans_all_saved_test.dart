@@ -81,7 +81,7 @@ void main() {
       ]),
     );
     expect(find.text('All saved'), findsNothing);
-    expect(find.text('Save events on Explore to keep them here'), findsOne);
+    expect(find.text('Save an event to see it here'), findsOne);
   });
 
   testWidgets('no plans at all is one empty state that opens Explore', (

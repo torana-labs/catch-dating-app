@@ -18,8 +18,8 @@ class HostEventCloseOutBody extends StatelessWidget {
     required this.marks,
     required this.onMark,
     required this.onRetry,
-    this.options = const <HostEventCloseOutOption, bool>{},
-    this.onOption,
+    this.thankYou = false,
+    this.onThankYou,
     this.problems = const {},
   });
 
@@ -31,11 +31,11 @@ class HostEventCloseOutBody extends StatelessWidget {
   final void Function(EventAttendee attendee, bool came) onMark;
   final VoidCallback onRetry;
 
-  /// The after-closing switches as the host has them now, saved or not.
-  final Map<HostEventCloseOutOption, bool> options;
+  /// The thank-you as the host has it now, saved or not.
+  final bool thankYou;
 
-  /// Flips an after-closing switch; null hides the switches.
-  final void Function(HostEventCloseOutOption option, bool on)? onOption;
+  /// Flips it; null hides the switch.
+  final ValueChanged<bool>? onThankYou;
 
   /// Why the last mark was not kept; it stands over the guests.
   final Map<String, Widget> problems;
@@ -122,6 +122,7 @@ class HostEventCloseOutBody extends StatelessWidget {
             CatchLocalizedErrorBanner(
               error,
               key: const ValueKey<String>('host-event-close-out-report-error'),
+              title: l10n.hostEventReportFailed,
               context: AppErrorContext.event,
               onRetry: onRetry,
             ),
@@ -144,7 +145,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                   CatchFactRow(label: label, value: '$count'),
               ],
             ),
-          if (onOption case final onOption?)
+          if (onThankYou case final onThankYou?)
             CatchSkeleton.content(
               enabled:
                   !state.closeOutRead.hasData && !state.closeOutRead.hasError,
@@ -162,15 +163,10 @@ class HostEventCloseOutBody extends StatelessWidget {
                       onRetry: onRetry,
                     )
                   else
-                    for (final option in HostEventCloseOutOption.values)
-                      HostEventCloseOutOptionRow(
-                        key: ValueKey<String>(
-                          'host-event-close-out-${option.name}',
-                        ),
-                        option: option,
-                        on: options[option] ?? false,
-                        onChanged: (on) => onOption(option, on),
-                      ),
+                    HostEventCloseOutThankYouRow(
+                      on: thankYou,
+                      onChanged: onThankYou,
+                    ),
                 ],
               ),
             ),
@@ -180,41 +176,22 @@ class HostEventCloseOutBody extends StatelessWidget {
   }
 }
 
-/// One after-closing switch as a row.
-class HostEventCloseOutOptionRow extends StatelessWidget {
-  const HostEventCloseOutOptionRow({
+/// Whether guests get a thank-you after closing.
+class HostEventCloseOutThankYouRow extends StatelessWidget {
+  const HostEventCloseOutThankYouRow({
     super.key,
-    required this.option,
     required this.on,
     required this.onChanged,
   });
 
-  final HostEventCloseOutOption option;
   final bool on;
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (title, subtitle) = switch (option) {
-      HostEventCloseOutOption.thankYou => (
-        l10n.hostEventsCloseOutThankYou,
-        l10n.hostEventsCloseOutThankYouBody,
-      ),
-      HostEventCloseOutOption.stayInTouchPicks => (
-        l10n.hostEventsCloseOutPicks,
-        l10n.hostEventsCloseOutPicksBody,
-      ),
-      HostEventCloseOutOption.noShowNote => (
-        l10n.hostEventsCloseOutNoShows,
-        l10n.hostEventsCloseOutNoShowsBody,
-      ),
-    };
-    return CatchSettingRow(
-      title: title,
-      support: subtitle,
-      value: on,
-      onChanged: onChanged,
-    );
-  }
+  Widget build(BuildContext context) => CatchSettingRow(
+    title: context.l10n.hostEventsCloseOutThankYou,
+    support: context.l10n.hostEventsCloseOutThankYouBody,
+    value: on,
+    onChanged: onChanged,
+  );
 }

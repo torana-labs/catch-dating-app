@@ -32,7 +32,7 @@ class EventCloseOutRepository {
     ),
   );
 
-  /// Saves the after-the-night choices, fenced on [expectedRevision]. A
+  /// Saves the after-the-night choice, fenced on [expectedRevision]. A
   /// retry with the same [requestId] replays.
   Future<void> set({
     required String organizerId,
@@ -40,8 +40,6 @@ class EventCloseOutRepository {
     required String requestId,
     required int expectedRevision,
     required String? thankYouAtLocal,
-    required bool openStayInTouchPicks,
-    required bool noShowNote,
   }) => withBackendErrorContext(
     () => _functions.httpsCallable('setEventCloseOut').call<Object?>({
       'organizerId': organizerId,
@@ -51,8 +49,9 @@ class EventCloseOutRepository {
       'thankYou': thankYouAtLocal == null
           ? null
           : {'sendAtLocal': thankYouAtLocal},
-      'openStayInTouchPicks': openStayInTouchPicks,
-      'noShowNote': noShowNote,
+      // The command wants both; nothing acts on them yet.
+      'openStayInTouchPicks': false,
+      'noShowNote': false,
     }),
     context: const BackendErrorContext(
       service: BackendService.functions,

@@ -50,7 +50,11 @@ class HostProgramAssistantBody extends StatelessWidget {
     final l10n = context.l10n;
     final settings = this.settings;
     if (status != HostProgramStatus.ready || settings == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: status,
+        onRetry: onRetry,
+        errorTitle: l10n.hostProgramAssistantFailed,
+      );
     }
     final sender = settings.sender;
     final topics = [
@@ -144,13 +148,15 @@ class HostProgramAssistantBody extends StatelessWidget {
               label:
                   sender?.displayPhoneNumber ??
                   l10n.hostProgramInboxAssistantNoNumber,
-              value: [
-                sender?.connected == true
-                    ? l10n.hostProgramInboxAssistantConnected
-                    : l10n.hostProgramInboxAssistantNotConnected,
-                if (sender?.verifiedName case final name?)
-                  l10n.hostProgramInboxAssistantShowsAs(name: name),
-              ].join('\n'),
+              value: sender == null
+                  ? null
+                  : [
+                      sender.connected
+                          ? l10n.hostProgramInboxAssistantConnected
+                          : l10n.hostProgramInboxAssistantNotConnected,
+                      if (sender.verifiedName case final name?)
+                        l10n.hostProgramInboxAssistantShowsAs(name: name),
+                    ].join('\n'),
             ),
           ],
         ),

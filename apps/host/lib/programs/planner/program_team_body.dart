@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 enum HostProgramTeamGroup { running, guests, airport, hotels, doors, family }
 
 HostProgramTeamGroup programTeamGroup(ProgramStaffDuty duty) => switch (duty) {
+  ProgramStaffDuty.reconciliationViewer ||
   ProgramStaffDuty.programAdmin ||
   ProgramStaffDuty.programCoordinator => HostProgramTeamGroup.running,
   ProgramStaffDuty.guestRelations ||
@@ -18,7 +19,6 @@ HostProgramTeamGroup programTeamGroup(ProgramStaffDuty duty) => switch (duty) {
   ProgramStaffDuty.hotelDesk => HostProgramTeamGroup.hotels,
   ProgramStaffDuty.functionCheckIn ||
   ProgramStaffDuty.functionLead => HostProgramTeamGroup.doors,
-  ProgramStaffDuty.reconciliationViewer ||
   ProgramStaffDuty.stakeholderViewer => HostProgramTeamGroup.family,
 };
 
@@ -72,6 +72,7 @@ class HostProgramTeamBody extends StatelessWidget {
         status: state.status,
         value: state.value,
         onRetry: onRetry,
+        errorTitle: l10n.hostProgramTeamFailed,
       ),
       sample: _sample,
       header: switch (shareFailed) {

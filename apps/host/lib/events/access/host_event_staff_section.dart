@@ -118,6 +118,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
             if (error != null)
               CatchLocalizedErrorBanner(
                 error,
+                title: l10n.hostEventStaffFailed,
                 context: AppErrorContext.event,
                 onRetry: _reload,
               )

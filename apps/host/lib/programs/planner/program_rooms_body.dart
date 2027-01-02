@@ -108,7 +108,7 @@ class HostProgramRoomsBody extends StatelessWidget {
       data: switch (this.state.status) {
         HostProgramStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
+            title: l10n.hostProgramRoomsFailed,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,

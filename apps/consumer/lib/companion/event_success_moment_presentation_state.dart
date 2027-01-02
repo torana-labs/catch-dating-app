@@ -170,8 +170,6 @@ class EventSuccessMomentPresentation {
         ),
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsRunning,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCatchOnlyShowsThe,
         choreography: choreography,
         effectKind: attended ? EventSuccessLiveEffectKind.liveEntry : null,
         ambientBed: _eventSuccessAmbientBedForId(

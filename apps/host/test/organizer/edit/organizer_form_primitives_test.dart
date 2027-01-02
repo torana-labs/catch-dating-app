@@ -114,7 +114,7 @@ void main() {
     await _type(tester, 'policy-max-men', '');
     expect(defaults.maxMen, isNull);
 
-    await _admit(tester, 'Invite');
+    await _admit(tester, 'Invite only');
     expect(_key('policy-separate-caps'), findsNothing);
     expect(_key('policy-max-women'), findsNothing);
   });
@@ -124,7 +124,7 @@ void main() {
   ) async {
     await pump(tester);
     expect(_key('policy-demand-pricing'), findsNothing);
-    await _admit(tester, 'Balanced');
+    await _admit(tester, 'Balanced singles');
     await _tap(tester, 'policy-demand-pricing');
     expect(defaults.dynamicPricingEnabled, isTrue);
     expect(defaults.dynamicPricingStepInPaise, 25000);

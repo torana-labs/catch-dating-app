@@ -55,6 +55,7 @@ class HostProgramSavedRepliesSheet extends StatelessWidget {
             CatchLocalizedErrorBanner(
               error,
               key: const ValueKey<String>('host-programme-saved-replies-error'),
+              title: context.l10n.hostProgramRepliesFailed,
               onRetry: onRetry,
             )
           else

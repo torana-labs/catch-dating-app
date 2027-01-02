@@ -214,7 +214,7 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
               : catchDataFailed(
                   context,
                   _error!,
-                  failed: context.l10n.hostProgramPageErrorTitle,
+                  failed: context.l10n.hostProgramContactsFailed,
                   errorContext: AppErrorContext.event,
                   onRetry: _reload,
                 ),

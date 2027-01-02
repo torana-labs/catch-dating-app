@@ -169,7 +169,7 @@ class _HostProgramLodgingScreenState
               : catchDataFailed(
                   context,
                   error,
-                  failed: l10n.hostProgramPageErrorTitle,
+                  failed: l10n.hostProgramRoomPlanFailed,
                   errorContext: AppErrorContext.event,
                   onRetry: () => ref.invalidate(_provider),
                 ),

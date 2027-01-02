@@ -73,7 +73,7 @@ void main() {
     expect(probe.customers.organizerIds, [peopleOrganizer.id]);
     expect(probe.customers.queries.single.search, isNull);
     final shared = probe.shared.single;
-    expect(shared.subject, '${Brand.name} audience export');
+    expect(shared.subject, 'Your people from ${Brand.name}');
     expect(shared.text, '42 people.');
     expect(shared.fileNameOverrides, ['audience.csv']);
   });

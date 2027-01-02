@@ -239,6 +239,7 @@ class _HostProgramMessageScreenState
               ),
         body: draft == null
             ? HostProgramStateBody(
+                errorTitle: l10n.hostProgramMessagesFailed,
                 empty: missing
                     ? CatchEmptyState(
                         key: const ValueKey<String>(

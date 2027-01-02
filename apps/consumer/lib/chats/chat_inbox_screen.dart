@@ -171,7 +171,6 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
             key: const ValueKey<String>('chats-pick'),
             icon: CatchIcons.chat,
             title: l.chatsPickTitle,
-            message: l.chatsPickBody,
           );
           return CatchViewScreen<ChatsView>(
             key: const ValueKey<String>('chats-screen'),

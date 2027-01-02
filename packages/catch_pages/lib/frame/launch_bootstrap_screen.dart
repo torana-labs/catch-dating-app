@@ -150,6 +150,7 @@ class _LaunchBootstrapScreenState extends State<LaunchBootstrapScreen> {
         home = Builder(
           builder: (context) => CatchLocalizedErrorScaffold(
             _initializationError!,
+            title: context.l10n.launchFailed,
             onRetry: _retry,
           ),
         );

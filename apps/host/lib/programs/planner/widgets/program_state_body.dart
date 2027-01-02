@@ -10,7 +10,7 @@ class HostProgramStateBody extends StatelessWidget {
     super.key,
     required this.status,
     required this.onRetry,
-    this.errorTitle,
+    required String this.errorTitle,
     this.empty,
     this.form = true,
   }) : title = null,
@@ -34,8 +34,7 @@ class HostProgramStateBody extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback onRetry;
 
-  /// What failed, where it is the program itself; the page otherwise, since a
-  /// loaded program can have a guest list or trips that fail.
+  /// Names what failed; null where a page made of panes lists the guests.
   final String? errorTitle;
 
   /// What a page that is read says while it has nothing.
@@ -53,7 +52,7 @@ class HostProgramStateBody extends StatelessWidget {
         status: empty == null ? status : HostProgramStatus.ready,
         value: null,
         onRetry: onRetry,
-        errorTitle: errorTitle,
+        errorTitle: errorTitle ?? context.l10n.staffGuestsErrorTitle,
         empty: empty,
       ),
       sample: const [
@@ -98,12 +97,12 @@ CatchData<T> hostProgramData<T extends Object>(
   required HostProgramStatus status,
   required T? value,
   required VoidCallback onRetry,
-  String? errorTitle,
+  required String errorTitle,
   CatchEmptyState? empty,
 }) => switch (status) {
   HostProgramStatus.error => CatchData.failed(
     CatchErrorState(
-      title: errorTitle ?? l10n.hostProgramPageErrorTitle,
+      title: errorTitle,
       message: l10n.hostProgramErrorBody,
       retryLabel: l10n.hostProgramRetry,
       onRetry: onRetry,

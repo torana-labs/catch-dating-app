@@ -9,6 +9,7 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
     this.error, {
     super.key,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
     this.retryLabel,
     this.icon,
@@ -17,6 +18,9 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
 
   final Object error;
   final AppErrorContext errorContext;
+
+  /// Names what didn't load, as in [CatchLocalizedErrorState].
+  final String? title;
   final VoidCallback? onRetry;
   final String? retryLabel;
   final IconData? icon;
@@ -30,8 +34,8 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
       context: errorContext,
     );
     return CatchErrorScaffold(
-      title: descriptor.title,
-      message: descriptor.detail,
+      title: title ?? descriptor.title,
+      message: title == null ? descriptor.detail : descriptor.message,
       icon: icon ?? descriptor.icon,
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.

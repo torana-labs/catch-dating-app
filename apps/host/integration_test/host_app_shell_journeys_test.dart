@@ -152,7 +152,7 @@ void main() {
       await _enterKeyed(tester, 'host-setup-area', 'Lodhi Colony');
       await tapCatchButton(tester, 'Next');
 
-      expect(find.text('Check your details'), findsOneWidget);
+      expect(find.text('Add a few details'), findsOneWidget);
       await _enterKeyed(
         tester,
         'host-setup-description',

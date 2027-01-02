@@ -49,7 +49,7 @@ void main() {
     expect(calls, ['city:in-tr-agartala']);
   });
 
-  testWidgets('Check your details shows the logo, the formats and the link', (
+  testWidgets('The details step shows the logo, the formats and the link', (
     tester,
   ) async {
     final formats = <Set<HostSetupFormat>>[];
@@ -77,7 +77,10 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('Your page'), findsOneWidget);
-    expect(find.text('Your link is made when you finish'), findsOneWidget);
+    expect(
+      find.text('Guests can’t see your page until you turn it on.'),
+      findsOneWidget,
+    );
     expect(find.text('The photo could not be opened.'), findsOneWidget);
 
     expect(find.textContaining('Google and Meta'), findsNothing);
@@ -220,11 +223,11 @@ void main() {
 
       expect(find.text('Page created'), findsOneWidget);
       expect(
-        find.text('Your link appears here once the page is published.'),
+        find.text('Guests can’t see it yet. Turn it on in the Organizer tab.'),
         findsOneWidget,
       );
       expect(find.text('Copy'), findsNothing);
-      expect(find.text('Put the link in your Instagram bio'), findsOneWidget);
+      expect(find.text('Put the link in your Instagram bio'), findsNothing);
       expect(find.text('Start a practice run'), findsOneWidget);
     });
   });

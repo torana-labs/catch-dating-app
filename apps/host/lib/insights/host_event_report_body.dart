@@ -24,7 +24,6 @@ class HostEventReportBody extends StatelessWidget {
     this.onRetry,
     required this.onAllReviews,
     this.onReview,
-    required this.onInviteAll,
     required this.onChoose,
     this.showsSales = true,
     this.downloads = HostEventReportDownload.values,
@@ -42,7 +41,6 @@ class HostEventReportBody extends StatelessWidget {
 
   /// Opens one review to reply to it; null leaves the rows still.
   final ValueChanged<Review>? onReview;
-  final VoidCallback onInviteAll;
   final VoidCallback onChoose;
 
   /// This viewer may see what tickets sold for. The server leaves the amount
@@ -129,18 +127,10 @@ class HostEventReportBody extends StatelessWidget {
                     ),
                     variant: CatchTextVariant.displaySm,
                   ),
-                  CatchText(
-                    l10n.hostEventReportBringBackBody(event: next.title),
-                  ),
-                  CatchActionRow(
-                    primary: CatchDockAction(
-                      label: l10n.hostEventReportInviteAll(count: came),
-                      onPressed: onInviteAll,
-                    ),
-                    secondary: CatchDockAction(
-                      label: l10n.hostEventReportChoose,
-                      onPressed: onChoose,
-                    ),
+                  CatchText(next.title),
+                  CatchButton(
+                    label: l10n.hostEventReportChoose,
+                    onPressed: onChoose,
                   ),
                 ],
               ),

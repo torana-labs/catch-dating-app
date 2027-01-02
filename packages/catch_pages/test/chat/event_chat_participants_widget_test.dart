@@ -197,7 +197,7 @@ void main() {
             ),
           );
           await pumpFeatureUi(tester);
-          expect(find.text('People here'), findsOneWidget);
+          expect(find.text('People in this chat'), findsOneWidget);
           expect(find.text('You · Host'), findsOneWidget);
           expect(tester.takeException(), isNull);
           for (final paragraph in tester.renderObjectList<RenderParagraph>(
@@ -279,7 +279,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('People here'));
+    await tester.tap(findByTooltip('People in this chat'));
     await pumpFeatureUi(tester);
     expect(find.text('Sara RSVP Demo'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -568,7 +568,7 @@ void main() {
             child: CatchScreen(
               topBar: const CatchTopBar(
                 variant: CatchTopBarVariant.tool,
-                title: 'People here',
+                title: 'People in this chat',
               ),
               body: CatchPageBody.screen(
                 lane: CatchPageBodySize.reading,

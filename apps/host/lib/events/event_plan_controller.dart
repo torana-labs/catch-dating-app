@@ -8,6 +8,7 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -67,8 +68,14 @@ HostEventPlanState hostEventPlanController(Ref ref, HostEventRequest request) {
     unitSize: structure.unitSize,
     unitCount: structure.unitCount,
     options: Map.unmodifiable(hostEventPlanOptions(plan)),
+    // As the server takes them: not once anyone is in, or it has started.
     editable:
-        plan.status == EventSuccessPlanStatus.setup && plan.frozenAt == null,
+        plan.status == EventSuccessPlanStatus.setup &&
+        plan.frozenAt == null &&
+        event.signedUpCount == 0 &&
+        event.waitlistCount == 0 &&
+        event.checkedInCount == 0 &&
+        event.startTime.isAfter(ref.watch(appClockProvider).now()),
     stepsEditable: plan.status != EventSuccessPlanStatus.complete,
     liveControlRevision: plan.liveControlRevision,
     readinessIssues: List.unmodifiable(draft.readinessIssues),

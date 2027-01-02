@@ -663,7 +663,6 @@ void main() {
                       'status': 'succeeded',
                     },
                   ],
-                  errorMessage: null,
                   createdAt: DateTime(2026, day == 30 ? 9 : 10, day),
                   completedAt: null,
                 ),

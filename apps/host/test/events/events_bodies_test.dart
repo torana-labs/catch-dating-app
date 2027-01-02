@@ -15,7 +15,6 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_body.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -628,7 +627,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Trivia · ${Brand.name} prepares'), findsOneWidget);
+      expect(find.text('Trivia'), findsOneWidget);
       expect(find.text('Run of show'), findsOneWidget);
       expect(find.text(state.steps.first.step.title), findsOneWidget);
       expect(find.text('During the event'), findsOneWidget);

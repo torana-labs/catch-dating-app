@@ -72,24 +72,25 @@ class HostSetupDoneBody extends StatelessWidget {
         title: l10n.hostOnboardingDoneNextTitle,
         children: [
           for (final step in HostSetupNextStep.values)
-            CatchLinkRow(
-              key: ValueKey<String>('host-setup-next-${step.name}'),
-              title: switch (step) {
-                HostSetupNextStep.instagramBio =>
-                  l10n.hostOnboardingDoneNextBio,
-                HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeam,
-                HostSetupNextStep.rehearse =>
-                  l10n.hostOnboardingDoneNextRehearse,
-              },
-              support: switch (step) {
-                HostSetupNextStep.instagramBio =>
-                  l10n.hostOnboardingDoneNextBioNote,
-                HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeamNote,
-                HostSetupNextStep.rehearse =>
-                  l10n.hostOnboardingDoneNextRehearseNote,
-              },
-              onTap: () => onNextStep(step),
-            ),
+            if (live || step != HostSetupNextStep.instagramBio)
+              CatchLinkRow(
+                key: ValueKey<String>('host-setup-next-${step.name}'),
+                title: switch (step) {
+                  HostSetupNextStep.instagramBio =>
+                    l10n.hostOnboardingDoneNextBio,
+                  HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeam,
+                  HostSetupNextStep.rehearse =>
+                    l10n.hostOnboardingDoneNextRehearse,
+                },
+                support: switch (step) {
+                  HostSetupNextStep.instagramBio =>
+                    l10n.hostOnboardingDoneNextBioNote,
+                  HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeamNote,
+                  HostSetupNextStep.rehearse =>
+                    l10n.hostOnboardingDoneNextRehearseNote,
+                },
+                onTap: () => onNextStep(step),
+              ),
         ],
       ),
     ], lane: CatchPageBodySize.reading);

@@ -46,7 +46,10 @@ class _HostSetupDoneScreenState extends ConsumerState<HostSetupDoneScreen> {
       ref.watch(watchOrganizerProvider(widget.organizerId)),
     ).value;
     final page = organizer?.publicPage;
-    final path = page?.canonicalPath;
+    final live =
+        page?.publishStatus == OrganizerPublicPagePublishStatus.published;
+    // A page nobody can open yet has no link to give away.
+    final path = live ? page?.canonicalPath : null;
     final url = path == null ? null : AppConfig.publicSiteUrl.resolve(path);
     final link = url?.toString();
     // A brand moment: the page going live speaks in the brand voice.
@@ -68,8 +71,7 @@ class _HostSetupDoneScreenState extends ConsumerState<HostSetupDoneScreen> {
         ),
         body: HostSetupDoneBody(
           name: organizer?.name ?? widget.fallbackName,
-          live:
-              page?.publishStatus == OrganizerPublicPagePublishStatus.published,
+          live: live,
           link: url == null ? null : '${url.host}${url.path}',
           copied: _copied,
           onCopy: link == null

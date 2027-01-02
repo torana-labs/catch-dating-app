@@ -58,10 +58,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
       ),
     );
     final note = [
-      if (customizing) ...[
-        l.eventAssistanceRuntimeAttemptsBody,
-        l.eventAssistanceRuntimeGapBody,
-      ],
+      if (customizing) l.eventAssistanceRuntimeAttemptsBody,
       ?this.note,
     ].join(' ');
     return CatchFormScope(

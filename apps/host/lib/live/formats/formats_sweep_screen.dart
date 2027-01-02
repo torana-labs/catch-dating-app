@@ -4,7 +4,6 @@ import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_close_out_commands_controller.dart';
-import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_body.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
@@ -53,7 +52,8 @@ class HostFormatsSweepScreen extends ConsumerStatefulWidget {
 
 class _HostFormatsSweepScreenState
     extends ConsumerState<HostFormatsSweepScreen> {
-  final Map<HostEventCloseOutOption, bool> _changed = {};
+  /// The thank-you as the host set it, until it is saved.
+  bool? _thankYou;
 
   /// One request id per close-out save, so a retry cannot apply it twice.
   String? _requestId;
@@ -84,7 +84,7 @@ class _HostFormatsSweepScreenState
           ref.watch(HostEventCloseOutCommands.closeOutMutation),
         );
     final closeOut = state.closeOut;
-    final options = {...?closeOut?.options, ..._changed};
+    final thankYou = _thankYou ?? closeOut?.thankYou ?? false;
     final ready = state.status == HostFormatsSweepStatus.ready;
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -116,11 +116,11 @@ class _HostFormatsSweepScreenState
             ref.invalidate(watchEventSuccessPlanProvider(event.id));
             ref.invalidate(watchEventCloseOutProvider(event.id));
           },
-          options: options,
-          onOption: closeOut == null
+          thankYou: thankYou,
+          onThankYou: closeOut == null
               ? null
-              : (option, on) => setState(() {
-                  _changed[option] = on;
+              : (on) => setState(() {
+                  _thankYou = on;
                   _requestId = null;
                 }),
         ),
@@ -136,7 +136,7 @@ class _HostFormatsSweepScreenState
                 primary: CatchDockAction(
                   label: l10n.hostFormatsSweepClose,
                   loading: _closing,
-                  onPressed: () => unawaited(_close(state, options)),
+                  onPressed: () => unawaited(_close(state, thankYou: thankYou)),
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostFormatsSweepMessage,
@@ -176,9 +176,9 @@ class _HostFormatsSweepScreenState
   );
 
   Future<void> _close(
-    HostFormatsSweepState state,
-    Map<HostEventCloseOutOption, bool> options,
-  ) async {
+    HostFormatsSweepState state, {
+    required bool thankYou,
+  }) async {
     final l10n = context.l10n;
     final stillOut = state.out.length;
     if (stillOut > 0 && !state.finished) {
@@ -229,11 +229,7 @@ class _HostFormatsSweepScreenState
                 eventId: widget.event.id,
                 requestId: requestId,
                 expectedRevision: closeOut.closeOut.revision,
-                thankYou: options[HostEventCloseOutOption.thankYou] ?? false,
-                openStayInTouchPicks:
-                    options[HostEventCloseOutOption.stayInTouchPicks] ?? false,
-                noShowNote:
-                    options[HostEventCloseOutOption.noShowNote] ?? false,
+                thankYou: thankYou,
               ),
         );
       }
@@ -245,7 +241,7 @@ class _HostFormatsSweepScreenState
     }
     if (!mounted) return;
     setState(() {
-      _changed.clear();
+      _thankYou = null;
       _requestId = null;
     });
     showCatchNotice(context, closed);

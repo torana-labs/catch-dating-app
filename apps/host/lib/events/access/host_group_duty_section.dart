@@ -130,6 +130,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
             if (duties.error case final error? when !duties.hasData)
               CatchLocalizedErrorBanner(
                 error,
+                title: l10n.hostGroupDutiesFailed,
                 context: AppErrorContext.event,
                 onRetry: () => ref.invalidate(staff),
               ),

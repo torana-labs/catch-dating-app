@@ -424,7 +424,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey<String>('staff-hotel-trip-t1')),
-          matching: find.text('Arrived'),
+          matching: find.text('Mark arrived'),
         ),
       );
       await tester.tap(

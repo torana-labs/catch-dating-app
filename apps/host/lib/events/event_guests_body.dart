@@ -253,6 +253,7 @@ class HostEventGuestsBody extends StatelessWidget {
             CatchLocalizedErrorBanner(
               error,
               key: const ValueKey<String>('host-event-guests-requests-error'),
+              title: l10n.hostRequestsFailed,
               context: AppErrorContext.event,
               onRetry: onRetry,
             ),

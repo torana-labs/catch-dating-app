@@ -482,7 +482,7 @@ void main() {
     );
     expect(
       find.text('Creating an offer does not reserve a place.'),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('This event is full.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-offer-close-existing')));

@@ -60,6 +60,7 @@ class HostTodayRequestsSheet extends ConsumerWidget {
         if (error != null)
           CatchLocalizedErrorState(
             error,
+            title: l10n.hostRequestsFailed,
             context: AppErrorContext.event,
             onRetry: () =>
                 ref.invalidate(hostOrganizerRequestsProvider(organizerId)),

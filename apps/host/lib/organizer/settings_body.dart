@@ -40,6 +40,7 @@ class OrganizerSettingsBody extends StatelessWidget {
           final error => CatchLocalizedErrorBanner(
             error,
             key: const ValueKey<String>('settings-account-error'),
+            title: l10n.hostAccountFailed,
             context: AppErrorContext.profile,
             onRetry: onRetry,
           ),

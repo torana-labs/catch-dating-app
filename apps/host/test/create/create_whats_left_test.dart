@@ -86,7 +86,10 @@ void main() {
     expect(find.byType(CreateScreen), findsNothing);
     expect(find.text('Events list'), findsOneWidget);
     expect(harness.kept.last.name, 'Wednesday Trivia Night');
-    expect(find.text('Kept. Carry on from Drafts in Events.'), findsOneWidget);
+    expect(
+      find.text('Draft saved. Find it under Drafts in Events.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('leaving a draft that did not change asks and says nothing', (

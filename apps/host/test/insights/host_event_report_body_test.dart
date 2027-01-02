@@ -63,7 +63,6 @@ HostEventReportState _content({
 class _Calls {
   int retries = 0;
   int allReviews = 0;
-  int inviteAll = 0;
   int choose = 0;
   final downloads = <HostEventReportDownload>[];
 }
@@ -89,7 +88,6 @@ Future<_Calls> _pump(
             state: state,
             onRetry: () => calls.retries++,
             onAllReviews: () => calls.allReviews++,
-            onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
             showsSales: showsSales,
             downloads: downloads,
@@ -139,8 +137,7 @@ void main() {
     expect(top('What guests said'), lessThan(top('Downloads')));
 
     await tester.tap(find.text('All 14'));
-    await tester.tap(find.text('Invite all 26'));
-    await tester.tap(find.text('Choose'));
+    await tester.tap(find.text('Open People'));
     // The row ends in its button: no arrow, since no page opens.
     await tester.tap(
       find.byKey(
@@ -151,7 +148,6 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-report-download-payments')),
     );
     expect(calls.allReviews, 1);
-    expect(calls.inviteAll, 1);
     expect(calls.choose, 1);
     expect(calls.downloads, [
       HostEventReportDownload.guestList,
@@ -224,8 +220,8 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-coach')),
       findsOneWidget,
     );
-    expect(find.text('Post-event host report'), findsOneWidget);
-    expect(find.text('Check-in'), findsOneWidget);
+    expect(find.text('How guests got on'), findsOneWidget);
+    expect(find.text('Checked in'), findsOneWidget);
     expect(find.text('Picked someone'), findsOneWidget);
     final recommendation = samplePostEventBrief.recommendations.first;
     expect(find.text(recommendation.title), findsOneWidget);
@@ -247,7 +243,7 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-coach-withheld')),
       findsOneWidget,
     );
-    expect(find.text('Check-in'), findsNothing);
+    expect(find.text('Checked in'), findsNothing);
     expect(
       find.byKey(const ValueKey<String>('host-event-coach')),
       findsNothing,

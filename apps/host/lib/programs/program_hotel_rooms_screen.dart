@@ -67,7 +67,7 @@ class _ProgramHotelRoomsScreenState
             final error? => catchDataFailed(
               context,
               error,
-              failed: l10n.hostProgramPageErrorTitle,
+              failed: l10n.hostProgramRoomsFailed,
               errorContext: AppErrorContext.event,
               onRetry: () => ref.invalidate(provider),
             ),

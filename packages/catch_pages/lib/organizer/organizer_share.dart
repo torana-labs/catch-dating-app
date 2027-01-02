@@ -19,7 +19,7 @@ Future<void> showOrganizerShareCardSheet(
     builder: (_) => CatchExternalShareSheet(
       media: OrganizerShareCard(page: page, hostName: hostName),
       share: share,
-      fileName: 'catch-organizer-card.png',
+      fileName: 'outmore-organizer-card.png',
       buttonLabel:
           context.l10n.organizersOrganizerHeroAppBarTooltipShareOrganizer,
       footnote: context.l10n.organizersOrganizerShareCardFootnote,

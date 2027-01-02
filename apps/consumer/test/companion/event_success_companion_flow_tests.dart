@@ -463,7 +463,7 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text('Say hello to check in'), findsOneWidget);
     expect(find.textContaining('Question 1 of'), findsNothing);
 
-    await tester.tap(find.widgetWithText(CatchButton, 'Start First Hello'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Scan to say hello'));
     await tester.pump();
     await tester.tap(find.widgetWithText(CatchButton, 'Check in without it'));
     await tester.pump();

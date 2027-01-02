@@ -69,7 +69,7 @@ void main() {
     expect(sharedParams?.text, contains('invite=VIP42'));
     expect(sharedParams?.text, contains('il=invite-link-1'));
     expect(sharedParams?.files, hasLength(1));
-    expect(sharedParams?.fileNameOverrides, ['catch-event-invite.png']);
+    expect(sharedParams?.fileNameOverrides, ['outmore-event-invite.png']);
   });
 
   testWidgets('uses a personal invite URL and records only share intent', (

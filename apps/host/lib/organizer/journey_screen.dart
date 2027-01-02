@@ -54,6 +54,7 @@ class OrganizerJourneyScreen extends ConsumerWidget {
           value: ref.watch(journeys),
           onRetry: () => ref.invalidate(journeys),
           errorContext: AppErrorContext.organizer,
+          failed: context.l10n.hostOrganizerJourneyFailed,
           initialLoadTimeout: null,
           sample: [HostOrganizerJourneySection.sample],
           builder: (context, journeys) => journeys.isEmpty

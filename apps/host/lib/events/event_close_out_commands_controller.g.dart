@@ -54,7 +54,7 @@ final class HostEventCloseOutCommandsProvider
 }
 
 String _$hostEventCloseOutCommandsHash() =>
-    r'ea35ce08183269ba46bb391603782ad1f82dbb96';
+    r'e56306eb908d91f5abc3e260c76a502079717f43';
 
 /// Close out the night through `setEventCloseOut`, and record a booked
 /// guest who did not come through `recordEventNoShow`. Neither invalidates

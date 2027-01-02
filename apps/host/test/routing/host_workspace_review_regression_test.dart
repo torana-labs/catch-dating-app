@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The chat's name in its bar, which opens who is in it.
 final _chatName = find.byWidgetPredicate(
-  (widget) => widget is Tooltip && widget.message == 'People here',
+  (widget) => widget is Tooltip && widget.message == 'People in this chat',
 );
 
 void main() {

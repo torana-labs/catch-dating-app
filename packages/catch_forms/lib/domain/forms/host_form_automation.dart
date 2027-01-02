@@ -154,7 +154,6 @@ class HostFormAutomationRun {
     required this.status,
     required this.attemptCount,
     required this.actionResults,
-    required this.errorMessage,
     required this.createdAt,
     required this.completedAt,
     this.ruleName,
@@ -181,7 +180,6 @@ class HostFormAutomationRun {
       map['actionResults'],
       'automation action results',
     ),
-    errorMessage: formOperationNullableString(map['errorMessage']),
     createdAt: formOperationDateTime(map, 'createdAtMillis'),
     completedAt: formOperationNullableDateTime(map['completedAtMillis']),
     ruleName: ruleName,
@@ -197,7 +195,6 @@ class HostFormAutomationRun {
   final HostFormAutomationRunStatus status;
   final int attemptCount;
   final List<Map<Object?, Object?>> actionResults;
-  final String? errorMessage;
   final DateTime createdAt;
   final DateTime? completedAt;
 

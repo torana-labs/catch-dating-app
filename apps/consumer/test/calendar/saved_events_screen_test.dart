@@ -141,7 +141,7 @@ void main() {
       expect(find.text('Saved'), findsOneWidget);
       expect(find.text('1 event'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
-      expect(find.text('Gone by'), findsAtLeastNWidgets(1));
+      expect(find.text('Past'), findsAtLeastNWidgets(1));
       expect(find.textContaining('Stride Social'), findsNWidgets(2));
       expect(find.text('Nobody sees what you save.'), findsOneWidget);
       expect(

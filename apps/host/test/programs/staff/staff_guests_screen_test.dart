@@ -349,14 +349,14 @@ void main() {
       if (scenario.key == 'manager') {
         expect(find.text('Rohan Sharma'), findsOneWidget);
         expect(find.text('Add guests'), findsOneWidget);
-        expect(find.text('You don’t have the guest desk job'), findsNothing);
+        expect(find.text('You can’t open the guest list'), findsNothing);
       } else {
         expect(find.text('Rohan Sharma'), findsNothing);
         expect(find.text('Add guests'), findsNothing);
-        expect(find.text('You don’t have the guest desk job'), findsOneWidget);
+        expect(find.text('You can’t open the guest list'), findsOneWidget);
         expect(
           find.text(
-            'Ask the organizer to give you the guest desk or coordinator job.',
+            'Ask the organizer to give you the Guest replies or Coordinator job.',
           ),
           findsOneWidget,
         );

@@ -38,7 +38,7 @@ void main() {
     expect(repository.addedHostPhoneNumber, '+919000000015');
     expect(repository.addedHostPermissions, {OrganizerPermission.door});
     expect(find.text('Added to your team'), findsOneWidget);
-    expect(find.text('Invite someone'), findsOneWidget);
+    expect(find.text('Add someone'), findsOneWidget);
   });
 
   testWidgets('everything starts off', (tester) async {

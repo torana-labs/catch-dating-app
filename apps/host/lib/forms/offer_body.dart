@@ -400,11 +400,6 @@ List<Widget> hostOfferReviewSections(
         ),
       ],
     ),
-    if (state.sent)
-      CatchNotice.inline(
-        body: l10n.hostFormsOfferSent,
-        tone: CatchNoticeTone.success,
-      ),
   ];
 }
 
@@ -563,7 +558,6 @@ List<Widget> hostOfferManualSections(
           // No contract: a reference or a note, never a link or a token.
           field: _ManualField.text,
           label: l10n.hostFormsOfferPaymentReference,
-          help: l10n.hostEventOfferNoReservation,
           value: reference,
           onChanged: onReference,
         ),
@@ -582,7 +576,6 @@ List<Widget> hostOfferManualSections(
       ),
       CatchSettingRow(
         title: l10n.hostFormsOfferPaymentChecked,
-        support: l10n.hostEventOfferNoReservation,
         value: bankChecked,
         onChanged: onBankChecked,
       ),

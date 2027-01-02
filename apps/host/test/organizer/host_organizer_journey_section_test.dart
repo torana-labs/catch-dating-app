@@ -92,7 +92,7 @@ void main() {
       ),
     );
     expect(find.text('Your claim is being checked'), findsNothing);
-    expect(find.text('You claimed your page'), findsOneWidget);
+    expect(find.text('The page became yours'), findsOneWidget);
     expect(find.text('Tuesday Trivia'), findsOneWidget);
     expect(find.text('Add to your page'), findsNothing);
   });

@@ -658,7 +658,7 @@ void main() {
       tester,
       _SharedProfile(profile: participant(photoOnly: true)),
     );
-    expect(find.text('Only their name is shared'), findsNothing);
+    expect(find.text('Only the name is shared'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets(

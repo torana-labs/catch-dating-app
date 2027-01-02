@@ -126,7 +126,9 @@ class HostFormatsMixBody extends StatelessWidget {
                     if (state.waiting) l10n.hostFormatsOnlyYouSee,
                   ].join(' '),
             action: CatchSectionAction(
-              label: l10n.hostFormatsShuffleAgain,
+              label: state.tables.isEmpty
+                  ? l10n.hostMatchesShuffle
+                  : l10n.hostFormatsShuffleAgain,
               onPressed: shuffling || state.countingDown ? null : onShuffle,
             ),
             empty: state.forContests

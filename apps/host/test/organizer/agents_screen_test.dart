@@ -792,7 +792,7 @@ void main() {
         ..approvalsError = StateError('offline');
       await _pump(tester, agents);
       expect(
-        find.text('Requests from your agents could not load.'),
+        find.text('We couldn’t load your agents’ requests.'),
         findsOneWidget,
       );
       expect(find.text('Example Agent'), findsOneWidget);
@@ -840,7 +840,7 @@ void main() {
       expect(find.byType(OrganizerAgentActivityScreen), findsOneWidget);
       expect(agents.activityReads, [('lantern-lane', 'mine', null)]);
       expect(find.text('Example Agent'), findsOneWidget);
-      expect(find.text('Today: 48 people · 1 file'), findsOneWidget);
+      expect(find.text('Read today: 48 people · 1 file'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
       expect(find.textContaining('48 people'), findsNWidgets(2));
       expect(find.textContaining('· Asked you'), findsOneWidget);
@@ -882,7 +882,7 @@ void main() {
         );
       await _pump(tester, agents, tab: 'agents&agentId=mine');
       expect(find.text('Nothing yet.'), findsOneWidget);
-      expect(find.text('Today: 0 people'), findsOneWidget);
+      expect(find.text('Read today: 0 people'), findsOneWidget);
     });
 
     testWidgets('names everything an agent can do', (tester) async {

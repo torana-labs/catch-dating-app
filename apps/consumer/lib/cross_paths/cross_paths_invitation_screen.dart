@@ -254,9 +254,7 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
               ? context.l10n.crossPathsInvitationScreenIncomingBody
               : context.l10n.crossPathsInvitationScreenOutgoingBody,
         CrossPathsInvitationStatus.accepted =>
-          shown.pairHold?.status == CrossPathsPairHoldStatus.active
-              ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
-              : context.l10n.crossPathsInvitationScreenAcceptedBody,
+          context.l10n.crossPathsInvitationScreenAcceptedBody,
         _ => context.l10n.crossPathsInvitationStatusClosed,
       };
 
@@ -344,7 +342,7 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
   Widget build(BuildContext context) {
     final hold = widget.hold;
     final remaining = hold.expiresAt.difference(DateTime.now());
-    final minutes = remaining.inMinutes.clamp(0, 999);
+    final minutes = remaining.inMinutes.clamp(1, 999);
     final isRequester = hold.requesterUid == widget.currentUid;
     final active = hold.status.isActive && remaining > Duration.zero;
     return CatchSurface(
@@ -359,7 +357,10 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             variant: CatchTextVariant.titleBar,
             tone: CatchTextTone.primary,
           ),
-          if (hold.status != CrossPathsPairHoldStatus.confirmed)
+          // Only the one who asked still has to book.
+          if (active
+              ? isRequester
+              : hold.status != CrossPathsPairHoldStatus.confirmed)
             CatchText(
               active
                   ? context.l10n.crossPathsPairInventoryHoldCountdown(

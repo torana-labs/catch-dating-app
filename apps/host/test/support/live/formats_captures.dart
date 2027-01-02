@@ -96,12 +96,7 @@ final List<String> _runNames = [
 const _closeOutReady = HostEventCloseOutState(
   status: HostEventCloseOutStatus.ready,
   organizerId: 'organizer-1',
-  closeOut: EventCloseOut(
-    revision: 1,
-    thankYouAtLocal: '10:00',
-    openStayInTouchPicks: true,
-    noShowNote: false,
-  ),
+  closeOut: EventCloseOut(revision: 1, thankYouAtLocal: '10:00'),
 );
 
 HostFormatsSweepState get runSweep => hostFormatsSweepState(

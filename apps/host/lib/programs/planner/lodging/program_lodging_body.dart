@@ -276,11 +276,6 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
               tone: CatchNoticeTone.warning,
               body: l10n.hostProgramLodgingBoundedSearch,
             ),
-          for (final explanation in proposal.explanations)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.neutral,
-              body: explanation,
-            ),
           if (published)
             CatchNotice.inline(
               tone: CatchNoticeTone.success,

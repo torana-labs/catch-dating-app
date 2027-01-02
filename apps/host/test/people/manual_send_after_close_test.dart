@@ -160,7 +160,7 @@ class _Probe {
                       links: ref.read(externalLinkControllerProvider),
                       task: task,
                       stillOpen: stillOpen,
-                      openFailedMessage: 'WhatsApp did not open',
+                      openFailedMessage: 'WhatsApp didn’t open',
                     ),
                 onMark: (_, _) async {},
               ),

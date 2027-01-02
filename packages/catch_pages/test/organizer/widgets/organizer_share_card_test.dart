@@ -87,6 +87,6 @@ void main() {
     expect(sharedParams?.subject, 'Stride Social');
     expect(sharedParams?.text, contains('/organizers/club-1'));
     expect(sharedParams?.files, hasLength(1));
-    expect(sharedParams?.fileNameOverrides, ['catch-organizer-card.png']);
+    expect(sharedParams?.fileNameOverrides, ['outmore-organizer-card.png']);
   });
 }

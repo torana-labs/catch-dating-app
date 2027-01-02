@@ -80,6 +80,7 @@ class StaffGroupsScreen extends ConsumerWidget {
           errorContext: AppErrorContext.event,
           initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
           onRetry: () => ref.invalidate(board ?? authenticatedSessionProvider),
+          failed: context.l10n.staffGroupsFailed,
           loadingBuilder: (_) => const StaffEventWaitBody(),
           builder: (context, read) => CatchPageBody.sections([
             if (read.data.groups.any(

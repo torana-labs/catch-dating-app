@@ -62,7 +62,7 @@ class WidgetbookMatchesShareCardPreview extends StatelessWidget {
               event: event,
             ),
             share: ExternalShareController((_) async {}),
-            fileName: 'catch-chat-card.png',
+            fileName: 'outmore-chat-card.png',
             buttonLabel: 'Share card',
             footnote: 'Names, photos, and timestamps are hidden.',
             subject: 'Catch chat card',

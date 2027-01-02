@@ -119,13 +119,13 @@ void main() {
     await tester.tap(tie);
     await pumpFeatureUi(tester);
     expect(find.text('A flight'), findsOneWidget);
-    expect(find.text('Reply by'), findsNothing);
+    expect(find.text('The reply-by date'), findsNothing);
     await tester.tap(find.text('A flight'));
     await pumpFeatureUi(tester);
     await pump(hasReplyBy: true);
     await tester.tap(tie);
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Reply by'));
+    await tester.tap(find.text('The reply-by date'));
     await pumpFeatureUi(tester);
     expect(changed?.anchorKind, ProgramMessageAnchorKind.deadline);
     expect(programDeadlineMessageOffsets, contains(changed?.offsetMinutes));
@@ -238,7 +238,7 @@ void main() {
     expect(find.text('Draft'), findsOneWidget);
     await tester.tap(find.text('Sangeet tonight'));
     expect(opened, 'sangeet-reminder');
-    await tester.tap(find.text('Plan another message'));
+    await tester.tap(find.text('Plan a message'));
     expect(planned, 1);
   });
 

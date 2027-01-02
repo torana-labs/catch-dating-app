@@ -384,6 +384,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           HostOrganizerDetailError(:final error, :final retryIntent) =>
             CatchLocalizedErrorState(
               error,
+              title: context.l10n.organizerPageFailed,
               context: AppErrorContext.organizer,
               onRetry: () {
                 switch (retryIntent) {

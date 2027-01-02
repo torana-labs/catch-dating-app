@@ -83,7 +83,7 @@ void main() {
       const pick = ValueKey('response-query-pick');
 
       expect(
-        find.text('Published version 1 · All review statuses'),
+        find.text('Answers to version 1, whatever you decided'),
         findsOneWidget,
       );
       expect(find.text('6 answers'), findsOneWidget);

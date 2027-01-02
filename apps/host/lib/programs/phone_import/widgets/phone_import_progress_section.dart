@@ -16,11 +16,17 @@ class PhoneImportProgressSection extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('phone-import-progress'),
       title: l10n.phoneImportLeft(count: controller.entries.length),
-      footer: CatchText(
-        controller.kept ? l10n.phoneImportOnlyHere : l10n.phoneImportNotKept,
-        variant: CatchTextVariant.bodySmall,
-        tone: controller.kept ? CatchTextTone.secondary : CatchTextTone.warning,
-      ),
+      footer: controller.entries.isEmpty
+          ? null
+          : CatchText(
+              controller.kept
+                  ? l10n.phoneImportOnlyHere
+                  : l10n.phoneImportNotKept,
+              variant: CatchTextVariant.bodySmall,
+              tone: controller.kept
+                  ? CatchTextTone.secondary
+                  : CatchTextTone.warning,
+            ),
       children: [
         Semantics(
           liveRegion: true,

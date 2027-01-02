@@ -306,8 +306,7 @@ class EventSuccessStageSection extends StatelessWidget {
                       l10n.eventSuccessEventSuccessSetupBodyLabelCluesSoftPairing,
                   },
                   support: switch (mode) {
-                    _QuestionnaireMode.off =>
-                      l10n.eventSuccessEventSuccessSetupBodyTextOptionalPromptsAreOff,
+                    _QuestionnaireMode.off => null,
                     _QuestionnaireMode.cluesOnly =>
                       l10n.eventSuccessEventSuccessSetupBodyTextAnswersCreateRevealClues,
                     _QuestionnaireMode.cluesAndPairing =>

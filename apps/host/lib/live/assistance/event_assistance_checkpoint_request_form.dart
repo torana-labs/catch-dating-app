@@ -112,7 +112,9 @@ class _EventAssistanceCheckpointRequestFormState
                 ?assistanceCheckpointRequestCopy(l10n, request),
                 if (request?.state ==
                     AssistanceCheckpointRequestState.discrepancy)
-                  '${l10n.eventAssistanceCheckpointDue(deadline: assistanceCheckpointDeadline(request!))}.',
+                  l10n.eventAssistanceCheckpointDue(
+                    deadline: assistanceCheckpointDeadline(request!),
+                  ),
                 l10n.eventAssistanceCheckpointRequestBody,
               ].join(' '),
               variant: CatchTextVariant.bodySmall,

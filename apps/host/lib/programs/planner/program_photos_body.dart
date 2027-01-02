@@ -41,6 +41,7 @@ class HostProgramPhotosBody extends StatelessWidget {
         status: status,
         value: photos,
         onRetry: onRetry,
+        errorTitle: l10n.hostProgramPhotosLoadFailed,
       ),
       sample: _sample,
       header: albums.isEmpty

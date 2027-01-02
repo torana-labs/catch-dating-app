@@ -252,6 +252,7 @@ class HostFormAutomationActionSection extends StatelessWidget {
             if (action.messageError case final error?)
               CatchLocalizedErrorBanner(
                 error,
+                title: l10n.hostAutomationMessageFailed,
                 context: AppErrorContext.forms,
                 onRetry: () => onMessage(action.campaignId!),
               ),

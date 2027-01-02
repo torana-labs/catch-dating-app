@@ -49,6 +49,7 @@ class HostProgramLiveBoardBody extends StatelessWidget {
         status: status,
         value: loaded,
         onRetry: onRetry,
+        errorTitle: l10n.hostMatchesErrorTitle,
       ),
       sample: hostProgramLiveBoardSample,
       sectionsBuilder: (board) => [
@@ -95,54 +96,40 @@ class HostProgramLiveBoardBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramLiveTravel,
           children: [
-            for (final (title, icon, count, word) in [
+            for (final (title, icon, count) in [
               (
                 l10n.hostProgramLiveLanding,
                 CatchIcons.arrivals,
                 board.expected,
-                null,
               ),
-              (
-                l10n.hostProgramLiveAtCurb,
-                CatchIcons.taxi,
-                board.atCurb,
-                l10n.hostProgramLiveBusy,
-              ),
+              (l10n.hostProgramLiveAtCurb, CatchIcons.taxi, board.atCurb),
               (
                 l10n.hostProgramLiveDisrupted,
                 CatchIcons.safetyAlert,
                 board.disrupted,
-                l10n.hostProgramLiveCheck,
               ),
             ])
-              CatchFactRow(
-                label: title,
-                icon: icon,
-                support: count > 0 ? word : null,
-                value: '$count',
-              ),
+              CatchFactRow(label: title, icon: icon, value: '$count'),
           ],
         ),
-        if (board.tonight.isEmpty || coming(board).isNotEmpty)
+        if (coming(board).isNotEmpty)
           CatchSection(
             title: l10n.hostProgramLiveTonight,
-            empty: l10n.hostProgramLiveTonightEmpty,
             children: [
               // What is over is no longer the host's to run.
-              if (coming(board).isNotEmpty)
-                CatchTimelineList(
-                  steps: [
-                    for (final function in coming(board))
-                      CatchSectionStep(
-                        time: AppTimeFormatters.time(function.startsAt),
-                        title: function.name,
-                        subtitle: function.venueName,
-                        status: function.phase == ProgramLivePhase.now
-                            ? CatchSectionStepStatus.current
-                            : CatchSectionStepStatus.next,
-                      ),
-                  ],
-                ),
+              CatchTimelineList(
+                steps: [
+                  for (final function in coming(board))
+                    CatchSectionStep(
+                      time: AppTimeFormatters.time(function.startsAt),
+                      title: function.name,
+                      subtitle: function.venueName,
+                      status: function.phase == ProgramLivePhase.now
+                          ? CatchSectionStepStatus.current
+                          : CatchSectionStepStatus.next,
+                    ),
+                ],
+              ),
             ],
           ),
       ],

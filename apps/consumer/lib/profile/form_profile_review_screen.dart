@@ -277,11 +277,6 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
           CatchSection(
             title: l10n.formProfileBasicsTitle,
             children: [
-              CatchText(
-                l10n.formProfileBasicsDescription,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
               for (final MapEntry(:key, value: label) in {
                 'displayName': l10n.formProfileDisplayName,
                 'dateOfBirth': l10n.formProfileBirthDate,

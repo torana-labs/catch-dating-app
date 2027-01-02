@@ -84,7 +84,7 @@ class StaffEventScreen extends ConsumerWidget {
       CatchAsyncState(:final error?) when !checkingDuties => catchDataFailed(
         context,
         error,
-        failed: l10n.hostProgramPageErrorTitle,
+        failed: l10n.eventPageFailed,
         errorContext: AppErrorContext.event,
         // Retry the listeners access is built from, not the composition.
         onRetry: () => ref

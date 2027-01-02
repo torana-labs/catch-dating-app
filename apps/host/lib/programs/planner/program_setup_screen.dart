@@ -145,6 +145,7 @@ class _HostProgramSetupScreenState
               )
             : HostProgramStateBody(
                 status: state.status,
+                errorTitle: context.l10n.hostProgramErrorTitle,
                 onRetry: () => ref
                     .read(hostProgramReadActionsProvider)
                     .refresh(hostProgramReads(widget.programId)),

@@ -65,7 +65,7 @@ void main() {
       );
 
       expect(
-        find.text('Only Meher can invite people or change what they can do.'),
+        find.text('Only Meher can add people or change what they can do.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Meher'));

@@ -119,7 +119,9 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
                         : () => unawaited(_reveal(state)),
                   ),
                   secondary: CatchDockAction(
-                    label: l10n.hostFormatsNotYet,
+                    label: state.canShow
+                        ? l10n.hostFormatsNotYet
+                        : l10n.hostFormatsBackToEvent,
                     onPressed: () => hostWorkspaceBack(context),
                   ),
                 ),

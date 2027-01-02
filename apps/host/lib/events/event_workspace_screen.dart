@@ -570,7 +570,6 @@ class _HostEventWorkspaceActions {
 
   /// Shares the guest list as the server's CSV file.
   Future<void> _download(Event event) async {
-    final done = context.l10n.hostEventsGuestsDownloaded;
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null
         ? null
@@ -586,7 +585,6 @@ class _HostEventWorkspaceActions {
       // The page says why, from the mutation.
       return;
     }
-    if (context.mounted) showCatchNotice(context, done);
   }
 
   Future<void> _delete(Event event) async {

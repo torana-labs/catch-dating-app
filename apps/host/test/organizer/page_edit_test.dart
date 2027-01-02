@@ -311,7 +311,7 @@ void main() {
       expect(calls, isEmpty);
 
       calls = await pump(tester, state(draft.copyWith(area: 'Bandra West')));
-      expect(find.text('Guests can’t see it yet'), findsOneWidget);
+      expect(find.text('Guests can’t see it'), findsOneWidget);
       await tester.tap(toggle);
       expect(calls, [true]);
 

@@ -297,7 +297,7 @@ void main() {
             live.complete();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved. The group has left'), findsOneWidget);
+          expect(find.text('Saved. The group has left.'), findsOneWidget);
           expect(find.text(label), findsOneWidget);
           auth.add(null);
           await pumpFeatureUi(tester);

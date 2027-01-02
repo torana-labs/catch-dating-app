@@ -81,6 +81,7 @@ class HostFormatsPodsBody extends StatelessWidget {
                 CatchLocalizedErrorBanner(
                   error,
                   key: const ValueKey<String>('formats-pods-error'),
+                  title: l10n.hostFormatsPodsFailed,
                   onRetry: onRetry,
                 ),
               for (final runner in state.unplaced) ...[

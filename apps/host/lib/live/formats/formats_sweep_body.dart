@@ -1,5 +1,4 @@
 import 'package:catch_host_app/events/event_close_out_body.dart';
-import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -23,8 +22,8 @@ class HostFormatsSweepBody extends StatelessWidget {
     required this.onRetry,
     this.marking = const <String>{},
     this.markErrors = const <String, Object>{},
-    this.options = const <HostEventCloseOutOption, bool>{},
-    this.onOption,
+    this.thankYou = false,
+    this.onThankYou,
   });
 
   final HostFormatsSweepState state;
@@ -42,11 +41,11 @@ class HostFormatsSweepBody extends StatelessWidget {
   /// Why a guest's last mark was not saved, by attendee.
   final Map<String, Object> markErrors;
 
-  /// The after-the-night switches as the host has them now, saved or not.
-  final Map<HostEventCloseOutOption, bool> options;
+  /// The thank-you as the host has it now, saved or not.
+  final bool thankYou;
 
-  /// Flips a switch; null hides the switches.
-  final void Function(HostEventCloseOutOption option, bool on)? onOption;
+  /// Flips it; null hides the switch.
+  final ValueChanged<bool>? onThankYou;
 
   @override
   Widget build(BuildContext context) {
@@ -114,17 +113,14 @@ class HostFormatsSweepBody extends StatelessWidget {
               ],
             ],
           ),
-          if (onOption case final onOption?)
+          if (onThankYou case final onThankYou?)
             CatchSection(
               title: l10n.hostFormatsSweepThen,
               children: [
-                for (final option in HostEventCloseOutOption.values)
-                  HostEventCloseOutOptionRow(
-                    key: ValueKey<String>('formats-sweep-${option.name}'),
-                    option: option,
-                    on: options[option] ?? false,
-                    onChanged: (on) => onOption(option, on),
-                  ),
+                HostEventCloseOutThankYouRow(
+                  on: thankYou,
+                  onChanged: onThankYou,
+                ),
               ],
             ),
         ];

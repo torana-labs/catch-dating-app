@@ -92,14 +92,14 @@ void main() {
     await tester.runAsync(() async {
       await flushTestEventQueue();
     });
-    await pumpUntilFound(tester, find.text('Retry photo preview'));
+    await pumpUntilFound(tester, find.text('Try the photo again'));
     final field = tester.widget<CatchToggleInput>(
       find.byType(CatchToggleInput),
     );
     expect(field.onChanged, isNull);
-    expect(find.text('Retry photo preview'), findsOneWidget);
-    await tester.ensureVisible(find.text('Retry photo preview'));
-    await tester.tap(find.text('Retry photo preview'));
+    expect(find.text('Try the photo again'), findsOneWidget);
+    await tester.ensureVisible(find.text('Try the photo again'));
+    await tester.tap(find.text('Try the photo again'));
     expect(retried, true);
     expect(tester.takeException(), isNull);
   });

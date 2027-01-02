@@ -63,6 +63,7 @@ class EventTeamLinkScreen extends ConsumerWidget {
       loadingBuilder: (_) => opening,
       errorBuilder: (context, error, _, onRetry) => CatchLocalizedErrorScaffold(
         error,
+        title: context.l10n.eventPageFailed,
         context: AppErrorContext.event,
         onRetry: onRetry,
         // A link opens with no page behind it, so home is the way on.

@@ -123,7 +123,7 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
                         .where((d) => d.target == progress.destination)
                         .firstOrNull
                         ?.label ??
-                    context.l10n.eventAssistanceDepartureSourceChanged,
+                    context.l10n.eventAssistanceHistoryEarlierSetup,
           sourceChanged:
               view.freshness == AssistanceProgressFreshness.sourceChanged,
           guests:

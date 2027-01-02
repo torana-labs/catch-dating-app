@@ -187,7 +187,7 @@ void main() {
 
       expect(find.text('Claim sent'), findsOneWidget);
       expect(find.text('Already on the page'), findsOneWidget);
-      expect(find.text('You add once it is yours'), findsOneWidget);
+      expect(find.text('To add once it’s yours'), findsOneWidget);
       expect(find.text('Name · City'), findsOneWidget);
       expect(find.text('A line about your events'), findsOneWidget);
       await tester.tap(find.text('Verify on the website now'));
@@ -251,7 +251,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('You add once it is yours'), findsOneWidget);
+      expect(find.text('To add once it’s yours'), findsOneWidget);
     });
 
     testWidgets('a page found while the host types moves nothing', (

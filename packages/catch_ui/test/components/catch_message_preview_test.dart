@@ -57,7 +57,7 @@ void main() {
   testWidgets('says why it failed between the message and its buttons', (
     tester,
   ) async {
-    const error = 'WhatsApp did not open. Copy the message instead.';
+    const error = 'WhatsApp didn’t open. Copy the message instead.';
     await pump(
       tester,
       CatchMessagePreview(

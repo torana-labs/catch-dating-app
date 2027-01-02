@@ -109,11 +109,6 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
             ),
           if (grouped)
             CatchSection(
-              footer: CatchText(
-                l10n.eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
               children: [
                 if (value.unitCount case final count?
                     when value.unitKind.supportsUnitCount)

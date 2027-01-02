@@ -90,7 +90,7 @@ void main() {
     expect(find.text('26'), findsOneWidget);
     expect(find.text('of 30 places'), findsOneWidget);
     expect(find.text('Teams'), findsOneWidget);
-    expect(find.text('Quizzy Rascals lead'), findsOneWidget);
+    expect(find.text('Quizzy Rascals in the lead'), findsOneWidget);
     expect(find.text('Aanya asked for help'), findsOneWidget);
     expect(find.text('Rhea arrived late'), findsOneWidget);
     expect(
@@ -121,9 +121,9 @@ void main() {
     await tester.tap(find.text('Next: ${steps[2].title}'));
     await tester.tap(find.text('Back a step'));
     await tester.tap(find.text('Help'));
-    await tester.tap(find.text('Place'));
-    await tester.ensureVisible(find.text('Message everyone here'));
-    await tester.tap(find.text('Message everyone here'));
+    await tester.tap(find.text('Add to group'));
+    await tester.ensureVisible(find.text('Message guests'));
+    await tester.tap(find.text('Message guests'));
     expect(calls.next, 1);
     expect(calls.back, 1);
     expect(calls.needs.map((need) => need.id), [
@@ -247,7 +247,7 @@ void main() {
 
     expect(find.text('No plan yet'), findsOneWidget);
     expect(find.text('Back a step'), findsNothing);
-    await tester.tap(find.text('Message everyone here'));
+    await tester.tap(find.text('Message guests'));
     expect(calls.message, 1);
   });
 

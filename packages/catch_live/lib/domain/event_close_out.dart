@@ -1,23 +1,12 @@
 import 'package:meta/meta.dart';
 
-/// The host's after-the-night choices as `eventCloseOuts/{eventId}` holds
-/// them. A night not closed out yet reads as [EventCloseOut.none]: every
-/// switch off, revision 0.
+/// Whether the host sends a thank-you, as `eventCloseOuts/{eventId}` holds it.
+/// An event not closed out yet reads as [EventCloseOut.none].
 @immutable
 class EventCloseOut {
-  const EventCloseOut({
-    required this.revision,
-    required this.thankYouAtLocal,
-    required this.openStayInTouchPicks,
-    required this.noShowNote,
-  });
+  const EventCloseOut({required this.revision, required this.thankYouAtLocal});
 
-  static const none = EventCloseOut(
-    revision: 0,
-    thankYouAtLocal: null,
-    openStayInTouchPicks: false,
-    noShowNote: false,
-  );
+  static const none = EventCloseOut(revision: 0, thankYouAtLocal: null);
 
   /// Reads the stored document; anything missing or malformed reads as off.
   factory EventCloseOut.fromFirestore(Map<String, Object?>? data) {
@@ -29,8 +18,6 @@ class EventCloseOut {
       thankYouAtLocal: thankYou is Map && thankYou['sendAtLocal'] is String
           ? thankYou['sendAtLocal'] as String
           : null,
-      openStayInTouchPicks: data['openStayInTouchPicks'] == true,
-      noShowNote: data['noShowNote'] == true,
     );
   }
 
@@ -39,6 +26,4 @@ class EventCloseOut {
 
   /// The local time the thank-you goes, `HH:mm`; null when it does not.
   final String? thankYouAtLocal;
-  final bool openStayInTouchPicks;
-  final bool noShowNote;
 }

@@ -28,8 +28,6 @@ class HostEventCloseOutCommands extends _$HostEventCloseOutCommands {
     required String requestId,
     required int expectedRevision,
     required bool thankYou,
-    required bool openStayInTouchPicks,
-    required bool noShowNote,
   }) async {
     requireSignedInUid(ref, action: 'close out the event');
     await ref
@@ -40,8 +38,6 @@ class HostEventCloseOutCommands extends _$HostEventCloseOutCommands {
           requestId: requestId,
           expectedRevision: expectedRevision,
           thankYouAtLocal: thankYou ? hostEventCloseOutThankYouAt : null,
-          openStayInTouchPicks: openStayInTouchPicks,
-          noShowNote: noShowNote,
         );
   }
 

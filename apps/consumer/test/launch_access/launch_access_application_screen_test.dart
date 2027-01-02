@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pump();
     expect(find.text('Step 2 of 2'), findsOneWidget);
-    await tester.tap(find.text('Submit application'));
+    await tester.tap(find.text('Send application'));
     await tester.pump();
     expect(find.text('Choose at least one time'), findsOneWidget);
     draft.setAvailabilityWindows({

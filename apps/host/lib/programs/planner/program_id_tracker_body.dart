@@ -29,7 +29,7 @@ typedef HostProgramIdNotDecided = ({
 });
 
 /// IDs for the hotels as a list beside its detail. The list: four numbers that
-/// filter it, Send to the hotel and Remind, the hotels and one row per staying
+/// filter it, Send to the hotel, the hotels and one row per staying
 /// guest. The detail: the guest's photos with Accept and Ask for a clearer
 /// photo, the masked number, what happened, who has seen it and the privacy
 /// note.
@@ -46,7 +46,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     required this.onSelect,
     required this.onDecide,
     required this.onSendToHotels,
-    required this.onRemind,
     required this.onRetry,
     this.deciding = const {},
     this.linkFailure,
@@ -69,7 +68,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
 
   /// Shares the hotel's handover link; null until one hotel is picked.
   final VoidCallback? onSendToHotels;
-  final VoidCallback onRemind;
   final VoidCallback onRetry;
 
   /// The decisions that are being saved, by guest.
@@ -109,7 +107,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
       data: switch (status) {
         HostProgramStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
+            title: l10n.hostProgramIdsFailed,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,
@@ -159,12 +157,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                   : null,
               onTap: onSendToHotels,
             ),
-            if (tracker.missing > 0)
-              CatchLinkRow(
-                key: const ValueKey<String>('host-programme-ids-remind'),
-                title: l10n.hostProgramIdsRemind(count: tracker.missing),
-                onTap: onRemind,
-              ),
           ],
         ),
         CatchStack(
@@ -238,6 +230,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                 : selected == null
                 ? HostProgramStateBody(
                     status: status,
+                    errorTitle: l10n.hostProgramIdsFailed,
                     empty: CatchEmptyState(
                       icon: CatchIcons.protected,
                       title: l10n.hostProgramIdsPick,

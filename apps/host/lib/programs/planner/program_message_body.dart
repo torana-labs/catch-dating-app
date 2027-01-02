@@ -171,6 +171,7 @@ class HostProgramMessageBody extends StatelessWidget {
                   key: const ValueKey<String>(
                     'host-programme-message-flights-error',
                   ),
+                  title: l10n.hostProgramFlightsFailed,
                   onRetry: onRetryFlights,
                 ),
             if (draft.anchorKind == ProgramMessageAnchorKind.date)

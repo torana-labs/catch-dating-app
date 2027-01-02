@@ -429,7 +429,7 @@ void main() {
     expect(find.text('After someone answers a form'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
     expect(
-      find.text('1,204 sent this month by messages you added'),
+      find.text('1,204 sent this month from the ones you added'),
       findsOneWidget,
     );
 
@@ -617,7 +617,7 @@ void main() {
 
     expect(find.text('Picked by hand'), findsOneWidget);
     expect(find.text('40 people'), findsOneWidget);
-    expect(find.textContaining('No longer in your contacts'), findsOneWidget);
+    expect(find.textContaining('No longer in People'), findsOneWidget);
     expect(find.textContaining('people match'), findsNothing);
 
     await tester.tap(find.text('Aanya Sharma'));

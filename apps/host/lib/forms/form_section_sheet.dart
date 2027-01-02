@@ -33,35 +33,31 @@ class HostFormKindPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.sections(
-      [
-        CatchSection(
-          title: l10n.hostFormRecommendedQuestionTypes,
-          children: [
-            for (final kind in hostFormRecommendedKinds)
+    return CatchSheet.sections([
+      CatchSection(
+        title: l10n.hostFormRecommendedQuestionTypes,
+        children: [
+          for (final kind in hostFormRecommendedKinds)
+            CatchLinkRow(
+              key: ValueKey<String>('host-form-kind-${kind.name}'),
+              title: hostFormQuestionKindText(l10n, kind),
+              onTap: () => Navigator.of(context).pop(kind),
+            ),
+        ],
+      ),
+      CatchSection(
+        title: l10n.hostFormMoreQuestionTypes,
+        children: [
+          for (final kind in HostFormQuestionKind.values)
+            if (!hostFormRecommendedKinds.contains(kind))
               CatchLinkRow(
                 key: ValueKey<String>('host-form-kind-${kind.name}'),
                 title: hostFormQuestionKindText(l10n, kind),
                 onTap: () => Navigator.of(context).pop(kind),
               ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostFormMoreQuestionTypes,
-          children: [
-            for (final kind in HostFormQuestionKind.values)
-              if (!hostFormRecommendedKinds.contains(kind))
-                CatchLinkRow(
-                  key: ValueKey<String>('host-form-kind-${kind.name}'),
-                  title: hostFormQuestionKindText(l10n, kind),
-                  onTap: () => Navigator.of(context).pop(kind),
-                ),
-          ],
-        ),
-      ],
-      title: l10n.hostFormChooseQuestionType,
-      subtitle: l10n.hostFormChooseQuestionTypeHelp,
-    );
+        ],
+      ),
+    ], title: l10n.hostFormChooseQuestionType);
   }
 }
 

@@ -158,11 +158,7 @@ Widget hostFormBuilderCapture() => _frame(
         ],
         questions: [
           for (final (index, question) in [
-            formQuestion(
-              'name',
-              'What should we call you on the night?',
-              required: true,
-            ),
+            formQuestion('name', 'What should we call you?', required: true),
             formQuestion(
               'food',
               'Any food we should know about?',
@@ -178,14 +174,19 @@ Widget hostFormBuilderCapture() => _frame(
             ),
             formQuestion(
               'before',
-              'Been to a quiz night before?',
+              'Have you run with us before?',
               kind: HostFormQuestionKind.boolean,
             ),
             formQuestion(
               'heard',
               'How did you hear about us?',
               kind: HostFormQuestionKind.singleChoice,
-              choices: const ['Instagram', 'A friend', 'Catch', 'Walked past'],
+              choices: const [
+                'Instagram',
+                'A friend',
+                'Another run',
+                'Walked past',
+              ],
             ),
           ].indexed)
             HostFormQuestionSlot(

@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
-import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -22,7 +21,7 @@ final _random = Random.secure();
 /// IDs for the hotels (RbProgIdTracker), from `listProgramIdTracker`.
 /// Accept and Ask for a clearer photo run `decideProgramGuestId`; Send to
 /// the hotels shares the hotel's front-desk link (`issueProgramWebLink`,
-/// hotelHandover); Remind opens a planned message.
+/// hotelHandover).
 class HostProgramIdTrackerScreen extends ConsumerStatefulWidget {
   const HostProgramIdTrackerScreen({
     super.key,
@@ -152,8 +151,6 @@ class _HostProgramIdTrackerScreenState
           onSendToHotels: sendTo == null
               ? null
               : () => unawaited(_sendToHotel(sendTo.hotelId, sendTo.name)),
-          onRemind: () =>
-              openHostProgramPage(context, programId, HostProgramPage.message),
           onRetry: () =>
               ref.invalidate(programIdTrackerProvider(programId, _hotelId)),
         ),

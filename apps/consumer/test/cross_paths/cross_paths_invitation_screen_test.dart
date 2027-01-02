@@ -27,13 +27,13 @@ void main() {
     final fixture = _fixture();
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
-    await tester.scrollUntilVisible(find.text('Accept and make a plan'), 180);
+    await tester.scrollUntilVisible(find.text('Accept'), 180);
     await tester.pump();
 
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.text('Invitation'), findsOneWidget);
     expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
-    expect(find.text('Accept and make a plan'), findsOneWidget);
+    expect(find.text('Accept'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Decline'), 120);
     await tester.pump();
     expect(find.text('Decline'), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('This invitation isn’t open anymore'), findsOneWidget);
     expect(find.text('Rhea Kapoor, 29'), findsNothing);
-    expect(find.text('Accept and make a plan'), findsNothing);
+    expect(find.text('Accept'), findsNothing);
     expect(find.text('Try again'), findsNothing);
   });
 
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(find.text('Decline'));
     await tester.pump();
 
-    final accept = button('Accept and make a plan');
+    final accept = button('Accept');
     expect(answers, [false]);
     expect(accept.status, CatchButtonStatus.idle);
     expect(accept.onPressed, isNotNull);
@@ -155,10 +155,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Open your plan'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Cancel event plan'), 120);
+    await tester.scrollUntilVisible(find.text('Cancel your plan'), 120);
     await tester.pump();
-    expect(find.text('Cancel event plan'), findsOneWidget);
-    expect(find.text('Accept and make a plan'), findsNothing);
+    expect(find.text('Cancel your plan'), findsOneWidget);
+    expect(find.text('Accept'), findsNothing);
   });
 
   testWidgets('requester sees a held-not-booked state and booking action', (
@@ -266,7 +266,7 @@ void main() {
         );
         expect(find.text('Finish booking'), findsNothing);
         expect(find.text('Open your plan'), findsNothing);
-        expect(find.text('Cancel event plan'), findsNothing);
+        expect(find.text('Cancel your plan'), findsNothing);
         expect(destination, isNull);
         expect(tester.takeException(), isNull);
 

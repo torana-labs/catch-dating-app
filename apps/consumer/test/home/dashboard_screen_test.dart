@@ -755,7 +755,7 @@ void main() {
 
       expect(find.text('Your notifications didn’t load'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('No notifications yet'), findsNothing);
+      expect(find.text('Sign in to see your notifications'), findsNothing);
       expect(find.text('Mark all read'), findsNothing);
     });
 

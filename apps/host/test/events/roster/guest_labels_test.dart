@@ -274,7 +274,7 @@ void main() {
       ),
     );
     expect(find.text('Nobody has this label'), findsOneWidget);
-    await _open(tester, 'Re-engaging');
+    await _open(tester, 'Been away');
     // Nobody is an advocate either, and nothing offers it.
     expect(_option(HostRosterInsightFilter.advocate), findsNothing);
     expect(_option(HostRosterInsightFilter.reEngaging), findsOneWidget);

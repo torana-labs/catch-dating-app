@@ -132,7 +132,7 @@ void main() {
         ),
         marks: const {},
         onMark: (_, _) {},
-        onOption: (_, _) {},
+        onThankYou: (_) {},
         onRetry: () => retried++,
       ),
     );
