@@ -111,7 +111,7 @@ export function CatchProfileHeader({
   const copy = (
     <div className={styles.copy}>
       {headingInCover ? null : heading}
-      {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
+      {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchText variant="label-kicker">{tag}</CatchText></span> : null}
       {badges ? <div className={styles.badges}>{badges}</div> : null}
       {headline ? <CatchText as="p" tone="primary" variant="body-input">{headline}</CatchText> : null}
       {hero && stats.length ? (

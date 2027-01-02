@@ -26,7 +26,7 @@ describe("CatchBadge", () => {
   it("has one text role", () => {
     render(<CatchBadge label="Sold out" tone="danger" />);
 
-    expect(screen.getByText("Sold out").dataset.variant).toBe("label-badge");
+    expect(screen.getByText("Sold out").dataset.variant).toBe("label-kicker");
   });
 
   it("knows what it sits on, so a neutral badge never disappears", () => {

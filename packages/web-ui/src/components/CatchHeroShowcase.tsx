@@ -43,7 +43,7 @@ export function CatchHeroShowcase({device, ground, stickers = []}: CatchHeroShow
             data-slot={index}
             key={`${sticker.label}-${sticker.title}`}
           >
-            <CatchText className={sticker.labelAccent ? accents.accent : undefined} data-accent={sticker.labelAccent} tone="secondary" variant="label-badge">{sticker.label}</CatchText>
+            <CatchText className={sticker.labelAccent ? accents.accent : undefined} data-accent={sticker.labelAccent} tone="secondary" variant="label-kicker">{sticker.label}</CatchText>
             <CatchText tone="primary" variant="label-action">{sticker.title}</CatchText>
           </span>
         ))}

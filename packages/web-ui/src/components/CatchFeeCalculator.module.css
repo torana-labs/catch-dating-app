@@ -57,7 +57,7 @@
 .tileNote.tileNote,
 .fine.fine {
   color: var(--catch-palette-night-tertiary);
-  font-size: var(--catch-typography-role-label-badge-size);
+  font-size: var(--catch-typography-role-label-kicker-size);
   line-height: var(--catch-website-type-body-line-height);
 }
 

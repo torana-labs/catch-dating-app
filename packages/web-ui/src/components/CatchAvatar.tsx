@@ -14,7 +14,7 @@ export type CatchAvatarVariant = "circle" | "square";
  */
 export const catchAvatarSizes = {
   sm: {extent: 28, initials: 12},
-  md: {extent: 40, initials: 14},
+  md: {extent: 40, initials: 15},
   lg: {extent: 48, initials: 16},
   xl: {extent: 64, initials: 24},
   xxl: {extent: 104, initials: 40},

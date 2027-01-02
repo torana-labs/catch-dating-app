@@ -47,7 +47,7 @@ class CatchCountBadge extends StatelessWidget {
       CatchText.lineWidth(
         context,
         catchCountLabel(count),
-        CatchTextVariant.labelBadge,
+        CatchTextVariant.labelKicker,
       ),
     );
   }
@@ -104,7 +104,7 @@ class CatchCountBadge extends StatelessWidget {
                     style: TextStyle(color: t.primaryInk),
                     child: CatchText(
                       catchCountLabel(count),
-                      variant: CatchTextVariant.labelBadge,
+                      variant: CatchTextVariant.labelKicker,
                     ),
                   ),
                 ),

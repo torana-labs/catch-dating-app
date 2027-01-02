@@ -33,7 +33,7 @@ Widget catchStackContractStates(BuildContext context) {
                   align: CatchStackAlign.center,
                   gap: gap,
                   children: [
-                    CatchText(gap.name, variant: CatchTextVariant.labelBadge),
+                    CatchText(gap.name, variant: CatchTextVariant.labelKicker),
                     const _Cell('a'),
                     const _Cell('b'),
                   ],

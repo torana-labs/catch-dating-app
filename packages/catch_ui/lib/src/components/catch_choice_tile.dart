@@ -180,7 +180,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile>
                   fit: BoxFit.scaleDown,
                   child: CatchText(
                     title,
-                    variant: CatchTextVariant.labelBadge,
+                    variant: CatchTextVariant.labelKicker,
                     maxLines: 1,
                   ),
                 ),

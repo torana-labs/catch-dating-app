@@ -252,7 +252,7 @@ class _CatchCalendarState extends State<CatchCalendar> {
                         Expanded(
                           child: CatchText(
                             initial,
-                            variant: CatchTextVariant.labelBadge,
+                            variant: CatchTextVariant.labelKicker,
                             tone: CatchTextTone.secondary,
                             align: TextAlign.center,
                           ),

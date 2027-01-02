@@ -405,16 +405,9 @@ export declare const tokens: {
             readonly weight: 600;
             readonly letterSpacing: "0";
         };
-        readonly "label-button": {
-            readonly family: "sans";
-            readonly size: 15;
-            readonly lineHeight: 1.3;
-            readonly weight: 600;
-            readonly letterSpacing: "0";
-        };
         readonly "label-action": {
             readonly family: "sans";
-            readonly size: 14;
+            readonly size: 15;
             readonly lineHeight: 1.3;
             readonly weight: 600;
             readonly letterSpacing: "0";
@@ -424,13 +417,6 @@ export declare const tokens: {
             readonly size: 13;
             readonly lineHeight: 1.35;
             readonly weight: 600;
-            readonly letterSpacing: "0";
-        };
-        readonly "label-badge": {
-            readonly family: "sans";
-            readonly size: 12;
-            readonly lineHeight: 1.2;
-            readonly weight: 700;
             readonly letterSpacing: "0";
         };
         readonly "label-code": {

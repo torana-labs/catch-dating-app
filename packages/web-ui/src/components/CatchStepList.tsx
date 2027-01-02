@@ -31,7 +31,7 @@ export function CatchStepList({steps}: CatchStepListProps) {
           <span className={styles.copy}>
             <CatchText as="span" tone="primary" variant="title-row">{step.title}</CatchText>
             {step.body != null ? <CatchText tone="secondary" variant="body-small">{step.body}</CatchText> : null}
-            {step.tag?.trim() ? <span className={styles.tag}><CatchText variant="label-badge">{step.tag}</CatchText></span> : null}
+            {step.tag?.trim() ? <span className={styles.tag}><CatchText variant="label-kicker">{step.tag}</CatchText></span> : null}
           </span>
         </li>
       ))}

@@ -32,7 +32,7 @@ describe("CatchBadge parity", () => {
     expect(badge).toContain("padding: var(--catch-space-micro3) var(--catch-space-micro10);");
     expect(badge).toContain("gap: var(--catch-space-s1);");
     expect(badge).toContain("border-radius: var(--catch-radius-pill);");
-    expect(tsx).toContain('variant="label-badge"');
+    expect(tsx).toContain('variant="label-kicker"');
   });
 
   it("draws each tone in the same pair, with no outline", () => {

@@ -193,14 +193,6 @@
   letter-spacing: var(--catch-typography-role-title-top-bar-tracking);
 }
 
-.text[data-variant="label-button"] {
-  font-family: var(--catch-typography-role-label-button-family), var(--catch-font-stack-sans);
-  font-size: var(--catch-typography-role-label-button-size);
-  font-weight: var(--catch-typography-role-label-button-weight);
-  line-height: var(--catch-typography-role-label-button-line-height);
-  letter-spacing: var(--catch-typography-role-label-button-tracking);
-}
-
 .text[data-variant="label-action"] {
   font-family: var(--catch-typography-role-label-action-family), var(--catch-font-stack-sans);
   font-size: var(--catch-typography-role-label-action-size);
@@ -223,14 +215,6 @@
   font-weight: var(--catch-typography-role-label-top-bar-context-weight);
   line-height: var(--catch-typography-role-label-top-bar-context-line-height);
   letter-spacing: var(--catch-typography-role-label-top-bar-context-tracking);
-}
-
-.text[data-variant="label-badge"] {
-  font-family: var(--catch-typography-role-label-badge-family), var(--catch-font-stack-sans);
-  font-size: var(--catch-typography-role-label-badge-size);
-  font-weight: var(--catch-typography-role-label-badge-weight);
-  line-height: var(--catch-typography-role-label-badge-line-height);
-  letter-spacing: var(--catch-typography-role-label-badge-tracking);
 }
 
 .text[data-variant="label-code"] {

@@ -87,7 +87,7 @@ export function CatchFloorPlan({
               key={unit.id}
               style={place}
             >
-              <CatchText variant="label-badge">{unit.label}</CatchText>
+              <CatchText variant="label-kicker">{unit.label}</CatchText>
               {assigned ? (
                 <strong aria-label={confirmed ? confirmedLabel : assignedLabel}>
                   <CatchText variant="label-action">{selfLabel}</CatchText>

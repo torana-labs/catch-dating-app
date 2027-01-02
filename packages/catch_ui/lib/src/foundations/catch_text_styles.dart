@@ -230,9 +230,9 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink2,
   );
 
-  /// Smallest label — date-rail weekday/month, micro meta (`label-badge`).
+  /// Smallest label — date-rail weekday/month, micro meta (`label-kicker`).
   static TextStyle monoLabelS(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
+    GeneratedCatchTypeRoleTokens.labelKicker,
     color: color ?? CatchTokens.of(context).ink2,
   );
 
@@ -259,9 +259,9 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink2,
   );
 
-  /// Badges and counts (`label-badge`). Nothing is set smaller.
+  /// Badges and counts (`label-kicker`). Nothing is set smaller.
   static TextStyle badge(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
+    GeneratedCatchTypeRoleTokens.labelKicker,
     color: color ?? CatchTokens.of(context).ink,
   );
 

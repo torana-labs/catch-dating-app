@@ -26,11 +26,9 @@ enum CatchTextVariant {
   titleBar,
   titleRow,
   titleTopBar,
-  labelButton,
   labelAction,
   labelKicker,
   labelTopBarContext,
-  labelBadge,
   labelCode,
 
   /// 38 on compact, 48 on medium, 64 on expanded.
@@ -63,11 +61,9 @@ enum CatchTextVariant {
     titleBar => GeneratedCatchTypeRoleTokens.titleBar,
     titleRow => CatchPlatformTokens.typography.name,
     titleTopBar => GeneratedCatchTypeRoleTokens.titleTopBar,
-    labelButton => GeneratedCatchTypeRoleTokens.labelButton,
     labelAction => GeneratedCatchTypeRoleTokens.labelAction,
     labelKicker => GeneratedCatchTypeRoleTokens.labelKicker,
     labelTopBarContext => GeneratedCatchTypeRoleTokens.labelTopBarContext,
-    labelBadge => GeneratedCatchTypeRoleTokens.labelBadge,
     labelCode => GeneratedCatchTypeRoleTokens.labelCode,
     pageTitle => switch (sizeClass) {
       CatchWindowSize.compact =>

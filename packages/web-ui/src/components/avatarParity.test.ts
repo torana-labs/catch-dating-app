@@ -36,15 +36,17 @@ const enumBody = (name: string) => avatar.match(new RegExp(`enum ${name} \\{([\\
 
 describe("CatchAvatar system parity", () => {
   it("has Flutter's sizes, from the same size and spacing tokens", () => {
-    const dart = [...enumBody("CatchAvatarSize").matchAll(/^ {2}(\w+)\(GeneratedCatchSizeTokens\.(\w+), CatchSpacing\.(\w+)\)/gm)]
-      .map(([, size, extent, initials]) => ({size, extent, initials}));
+    const dart = [...enumBody("CatchAvatarSize").matchAll(/^ {2}(\w+)\(GeneratedCatchSizeTokens\.(\w+), (?:CatchSpacing\.(\w+)|(\d+))\)/gm)]
+      .map(([, size, extent, space, typed]) => ({size, extent, space, typed}));
     expect(dart.map(({size}) => size)).toEqual(Object.keys(catchAvatarSizes));
-    for (const {size, extent, initials} of dart) {
+    for (const {size, extent, space, typed} of dart) {
       const web = catchAvatarSizes[size as keyof typeof catchAvatarSizes];
       expect(web.extent).toBe(Number(number(generated, extent)));
-      expect(web.initials).toBe(Number(number(generated, initials)));
+      expect(web.initials).toBe(Number(typed ?? number(generated, space)));
+      // In a list the initials are as large as the button at the row's end.
+      const initials = typed ? "typography-role-label-action-size" : `space-${space}`;
       expect(css).toContain(
-        `.avatar[data-size="${size}"] { --catch-avatar-size: var(--catch-size-${kebab(extent)}); --catch-avatar-initials: var(--catch-space-${initials}); }`,
+        `.avatar[data-size="${size}"] { --catch-avatar-size: var(--catch-size-${kebab(extent)}); --catch-avatar-initials: var(--catch-${initials}); }`,
       );
     }
   });

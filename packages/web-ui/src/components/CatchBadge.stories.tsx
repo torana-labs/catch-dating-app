@@ -81,7 +81,7 @@ async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {
     foreground.slice(0, 3).map((c, i) => c * foreground[3] + background[i] * (1 - foreground[3]));
   const luminance = (rgb: number[]) => rgb.map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const badges = canvasElement.querySelectorAll<HTMLElement>("[data-tone][data-on]:has([data-variant='label-badge'])");
+  const badges = canvasElement.querySelectorAll<HTMLElement>("[data-tone][data-on]:has([data-variant='label-kicker'])");
   await expect(badges.length).toBe(52);
   for (const badge of badges) {
     const ancestors: HTMLElement[] = [];

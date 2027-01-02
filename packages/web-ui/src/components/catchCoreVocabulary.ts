@@ -80,11 +80,9 @@ export const catchTextRoles = [
   "title-bar",
   "title-row",
   "title-top-bar",
-  "label-button",
   "label-action",
   "label-kicker",
   "label-top-bar-context",
-  "label-badge",
   "label-code",
 ] as const;
 export type CatchTextRole = (typeof catchTextRoles)[number];

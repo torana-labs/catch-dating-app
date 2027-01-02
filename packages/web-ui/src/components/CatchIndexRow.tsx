@@ -132,7 +132,7 @@ export function CatchIndexRow({
   const stacked = Boolean(subtitleText) || footer != null || text != null || meta != null || progress != null;
   const main = leading ?? (date ? (
     <span aria-hidden="true" className={styles.date} data-format={date.format}>
-      <CatchText variant="label-badge">{date.day}</CatchText>
+      <CatchText variant="label-kicker">{date.day}</CatchText>
       <CatchText numeric variant="display-sm">{date.date}</CatchText>
     </span>
   ) : icon ? (

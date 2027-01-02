@@ -716,7 +716,7 @@ class CatchIndexRow extends StatelessWidget {
                       color: format?.ink ?? t.ink,
                     )
                   else ...[
-                    CatchText(date.day, variant: CatchTextVariant.labelBadge),
+                    CatchText(date.day, variant: CatchTextVariant.labelKicker),
                     CatchText(
                       date.date,
                       variant: CatchTextVariant.displaySm,

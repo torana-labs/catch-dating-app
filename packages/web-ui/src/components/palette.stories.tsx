@@ -149,7 +149,7 @@ function FormatTile({format}: {format: Format}) {
         </div>
       </div>
       <div style={{color: `var(${formatVar(format, "deep")})`}}>
-        <CatchText as="p" variant="label-badge">
+        <CatchText as="p" variant="label-kicker">
           {`${title(format)} label · ${measure(formatVar(format, "deep"), groundVar("paper", "fill"))} on paper`}
         </CatchText>
       </div>

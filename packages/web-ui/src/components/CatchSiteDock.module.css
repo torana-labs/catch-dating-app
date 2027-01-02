@@ -49,8 +49,8 @@
   border: var(--catch-stroke-control) solid transparent;
   border-radius: var(--catch-radius-button);
   font-family: var(--catch-font-stack-sans);
-  font-size: var(--catch-typography-role-label-button-size);
-  font-weight: var(--catch-typography-role-label-button-weight);
+  font-size: var(--catch-typography-role-label-action-size);
+  font-weight: var(--catch-typography-role-label-action-weight);
   line-height: 1.15;
   text-align: center;
   text-decoration: none;

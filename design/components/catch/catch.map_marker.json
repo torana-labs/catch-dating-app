@@ -107,7 +107,7 @@
     "dartRoles": [
       "CatchFormat",
       "CatchElevation.mapPin",
-      "CatchTextVariant.labelBadge"
+      "CatchTextVariant.labelKicker"
     ],
     "goldens": [],
     "accessibility": {

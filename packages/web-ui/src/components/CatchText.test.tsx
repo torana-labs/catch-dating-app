@@ -81,8 +81,8 @@ describe("CatchText", () => {
     expect(screen.getByRole("heading", {level: 1}).dataset.variant).toBe("display-title");
   });
 
-  it("covers the 25 variants", () => {
-    expect(catchTextVariants).toHaveLength(25);
+  it("covers the 23 variants", () => {
+    expect(catchTextVariants).toHaveLength(23);
   });
 
   it("renders the element the caller chooses", () => {

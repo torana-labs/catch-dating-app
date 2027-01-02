@@ -42,10 +42,10 @@ export function CatchDateTile({dateTime, day, ground = "paper", month, size = "m
       data-ground={ground}
       dateTime={dateTime}
     >
-      <CatchText variant="label-badge">{weekday}</CatchText>
+      <CatchText variant="label-kicker">{weekday}</CatchText>
       {/* The spaces keep the date one phrase when read aloud. */}
       <CatchText variant="display-section">{` ${day} `}</CatchText>
-      <CatchText variant="label-badge">{month}</CatchText>
+      <CatchText variant="label-kicker">{month}</CatchText>
     </time>
   );
 }

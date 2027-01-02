@@ -738,12 +738,6 @@ abstract final class GeneratedCatchTypeRoleTokens {
     fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
   );
-  static const TextStyle labelButton = TextStyle(
-    fontSize: 15.0,
-    height: 1.3,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.0,
-  );
   static const TextStyle labelAction = TextStyle(
     fontSize: 15.0,
     height: 1.3,
@@ -757,12 +751,6 @@ abstract final class GeneratedCatchTypeRoleTokens {
     letterSpacing: 0.0,
   );
   static const TextStyle labelTopBarContext = TextStyle(
-    fontSize: 13.0,
-    height: 1.35,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.0,
-  );
-  static const TextStyle labelBadge = TextStyle(
     fontSize: 13.0,
     height: 1.35,
     fontWeight: FontWeight.w600,

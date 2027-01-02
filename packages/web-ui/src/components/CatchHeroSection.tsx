@@ -165,7 +165,7 @@ export function CatchHeroSection({
       <CatchGroundProvider ground="ground" theme="day">
         {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
         <div className={styles.noticeCopy}>
-          <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
+          <CatchText as="h2" variant="label-action">{notice.title}</CatchText>
           {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
           {notice.body || notice.leading != null ? notice.children : <div className={styles.noticeForm}>{notice.children}</div>}
         </div>
@@ -237,7 +237,7 @@ export function CatchHeroSection({
               <CatchSurface block="floating" className={styles.aside} data-chip="" padding="none">
                 {aside.date ? <CatchDateTile {...aside.date} size="sm" /> : null}
                 <div className={styles.asideCopy}>
-                  <CatchText as="p" variant="label-button">{aside.title}</CatchText>
+                  <CatchText as="p" variant="label-action">{aside.title}</CatchText>
                   {aside.meta ? <CatchText as="p" tone="secondary" variant="body-meta">{aside.meta}</CatchText> : null}
                 </div>
               </CatchSurface>

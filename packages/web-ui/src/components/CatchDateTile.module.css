@@ -39,7 +39,7 @@
 .weekday {
   font-family: var(--catch-font-stack-sans);
   font-size: var(--catch-website-date-label-size);
-  font-weight: var(--catch-typography-role-label-badge-weight);
+  font-weight: var(--catch-typography-role-label-kicker-weight);
   line-height: var(--catch-typography-role-display-xs-line-height);
   letter-spacing: var(--catch-website-type-kicker-tracking);
   text-transform: uppercase;

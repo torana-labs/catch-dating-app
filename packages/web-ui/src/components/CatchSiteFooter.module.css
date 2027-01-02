@@ -187,7 +187,7 @@
   margin: var(--catch-space-s6) 0 0;
   padding: 0;
   color: var(--catch-palette-night-tertiary);
-  font-size: var(--catch-typography-role-label-badge-size);
+  font-size: var(--catch-typography-role-label-kicker-size);
   line-height: var(--catch-website-footer-note-line-height);
   list-style: none;
 }
@@ -205,7 +205,7 @@
   gap: var(--catch-space-s4);
   margin-top: var(--catch-space-s7);
   color: var(--catch-palette-night-tertiary);
-  font-size: var(--catch-typography-role-label-badge-size);
+  font-size: var(--catch-typography-role-label-kicker-size);
 }
 
 @container catch-site-footer (width <= 600px) {

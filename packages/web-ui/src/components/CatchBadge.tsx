@@ -28,7 +28,7 @@ export function CatchBadge({icon, label, tone = "neutral"}: CatchBadgeProps) {
   return (
     <span className={styles.badge} data-on={ground} data-tone={tone}>
       {icon ? <span aria-hidden="true" className={styles.icon}>{icon}</span> : null}
-      <CatchText className={styles.label} variant="label-badge">{label}</CatchText>
+      <CatchText className={styles.label} variant="label-kicker">{label}</CatchText>
     </span>
   );
 }

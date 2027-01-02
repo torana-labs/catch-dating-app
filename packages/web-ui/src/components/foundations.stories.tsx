@@ -13,7 +13,7 @@ type Story = StoryObj<typeof CatchPageBody>;
 function Swatch({label}: {label: string}) {
   return (
     <div style={{background: "var(--catch-theme-raised)", outline: "1px solid var(--catch-theme-line2)", padding: "var(--catch-space-s3)"}}>
-      <CatchText as="p" tone="secondary" variant="label-badge">{label}</CatchText>
+      <CatchText as="p" tone="secondary" variant="label-kicker">{label}</CatchText>
     </div>
   );
 }

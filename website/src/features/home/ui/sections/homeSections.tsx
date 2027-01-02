@@ -504,7 +504,7 @@ function HomeApp({downloadUrl, home}: {downloadUrl?: string; home: Home}) {
   const bento: CatchCtaSectionTile[] = [
     {id: "book", ground: "coral", ...tiles.book, aside: plan ? (
       <CatchStack gap={2}>
-        <CatchText as="span" variant="label-badge">{plan.title}</CatchText>
+        <CatchText as="span" variant="label-kicker">{plan.title}</CatchText>
         <CatchText as="span" variant="body-meta">{fill(copy.app.bookCard, {when: plan.when, price: plan.price})}</CatchText>
       </CatchStack>
     ) : undefined},

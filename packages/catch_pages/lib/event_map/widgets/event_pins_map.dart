@@ -383,7 +383,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
     final t = CatchTokens.of(context);
     // The style a CatchText in this role would paint with here.
     final textStyle = DefaultTextStyle.of(context).style.merge(
-      CatchTextVariant.labelBadge.style(
+      CatchTextVariant.labelKicker.style(
         CatchRootScope.sizeClassOf(context),
         register: CatchRootScope.registerOf(context),
       ),

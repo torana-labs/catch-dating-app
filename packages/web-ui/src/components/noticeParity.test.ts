@@ -81,8 +81,8 @@ describe("CatchNotice parity", () => {
     expect(noticeTs).toContain('onPressed={action.onAction ?? null} variant="secondary"');
     expect(notice).toContain("size: CatchSpacing.s12,");
     expect(noticeCss).toContain(`width: ${spacing("s12")}px;`);
-    expect(notice).toContain("_titleRole = CatchTextVariant.labelButton;");
-    expect(noticeTs).toContain('variant="label-button"');
+    expect(notice).toContain("_titleRole = CatchTextVariant.labelAction;");
+    expect(noticeTs).toContain('variant="label-action"');
   });
 });
 

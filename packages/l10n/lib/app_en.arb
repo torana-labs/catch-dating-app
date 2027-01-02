@@ -1092,7 +1092,7 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report"
   },
-  "hostEventReportReviewsTitle": "What guests said",
+  "hostEventReportReviewsTitle": "Reviews",
   "@hostEventReportReviewsTitle": {
     "description": "Event report section title over the guest reviews.",
     "x-audience": "host",

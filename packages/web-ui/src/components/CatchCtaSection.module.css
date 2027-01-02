@@ -122,7 +122,7 @@
   background: var(--catch-palette-white);
   box-shadow: var(--catch-website-shadow-mini);
   color: var(--catch-website-color-ink-body);
-  font-size: var(--catch-typography-role-label-badge-size);
+  font-size: var(--catch-typography-role-label-kicker-size);
 }
 
 .tileBody.tileBody {

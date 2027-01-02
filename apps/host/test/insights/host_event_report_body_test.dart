@@ -134,9 +134,9 @@ void main() {
     );
     expect(
       top('11 pairs want to stay in touch'),
-      lessThan(top('What guests said')),
+      lessThan(top('Reviews')),
     );
-    expect(top('What guests said'), lessThan(top('Downloads')));
+    expect(top('Reviews'), lessThan(top('Downloads')));
 
     await tester.tap(find.text('All 14'));
     await tester.tap(find.text('Invite all 26'));

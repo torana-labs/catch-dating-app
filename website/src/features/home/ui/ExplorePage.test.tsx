@@ -216,7 +216,7 @@ describe("Explore", {timeout: 20_000}, () => {
   it("badges a women-led plan from the read model, on its photo rather than its host line", () => {
     show(mumbaiDiscoveryCatalog, "/mumbai/?format=courts");
     const card = screen.getByRole("link", {name: /Pickleball Social.*Women-led/u});
-    expect(within(card).getByText("Women-led").dataset.variant).toBe("label-badge");
+    expect(within(card).getByText("Women-led").dataset.variant).toBe("label-kicker");
     expect(card.textContent).not.toContain("· Women-led");
   });
 

@@ -66,7 +66,7 @@ export function CatchFormStepList({items, statusLabelBuilder, label, current, di
               key={item.index}
             >
               <span aria-hidden="true" className={styles.marker}>
-                {done && !now ? <CatchIcon name="check" size={16} /> : <CatchText numeric variant="label-badge">{item.index + 1}</CatchText>}
+                {done && !now ? <CatchIcon name="check" size={16} /> : <CatchText numeric variant="label-kicker">{item.index + 1}</CatchText>}
               </span>
               <CatchText variant="label-action">{item.title}</CatchText>
               <span className={styles.visuallyHidden}>{`, ${statusLabelBuilder(item.status)}`}</span>

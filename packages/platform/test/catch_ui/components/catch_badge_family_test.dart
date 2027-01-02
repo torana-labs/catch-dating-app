@@ -27,13 +27,13 @@ void main() {
         GeneratedCatchSizeTokens.badgeSm,
         reason: name,
       );
-      // The caller's own case, in `label-badge`.
+      // The caller's own case, in `label-kicker`.
       final style = tester
           .widget<Text>(
             find.descendant(of: owner, matching: find.text('Ready soon')),
           )
           .style!;
-      const role = GeneratedCatchTypeRoleTokens.labelBadge;
+      const role = GeneratedCatchTypeRoleTokens.labelKicker;
       expect(
         (style.fontSize, style.fontWeight),
         (role.fontSize, role.fontWeight),

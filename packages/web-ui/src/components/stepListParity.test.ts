@@ -34,7 +34,7 @@ describe("CatchStepList parity", () => {
     expect(list).toContain("(i + 1).toString().padLeft(2, '0')");
     expect(ts).toContain('step.marker ?? String(index + 1).padStart(2, "0")');
     expect(css).toContain("margin-top: calc(var(--catch-space-micro6) - var(--catch-space-micro3));");
-    expect(ts).toContain('variant="label-badge"');
+    expect(ts).toContain('variant="label-kicker"');
     // A step's title is the first line of a row on both platforms.
     expect(list).toMatch(/steps\[i\]\.title,\s*variant: CatchTextVariant\.titleRow,\s*tone: CatchTextTone\.primary,/);
     expect(ts).toContain('tone="primary" variant="title-row">{step.title}');

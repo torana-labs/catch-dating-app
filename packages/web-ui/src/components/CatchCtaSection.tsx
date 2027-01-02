@@ -82,7 +82,7 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
 function BentoTile({tile, wide}: {tile: CatchCtaSectionTile; wide?: "start" | "end"}) {
   return (
     <div className={styles.tile} data-catch-theme={tile.ground === "ink" ? "dark" : "light"} data-ground={tile.ground} data-wide={wide}>
-      <CatchText as="span" className={styles.tag} variant="label-badge">{tile.tag}</CatchText>
+      <CatchText as="span" className={styles.tag} variant="label-kicker">{tile.tag}</CatchText>
       {tile.aside != null ? <div className={styles.mini} data-catch-theme="light">{tile.aside}</div> : null}
       <CatchText as="p" className={styles.tileBody} variant="body">{tile.body}</CatchText>
     </div>

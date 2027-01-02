@@ -141,7 +141,7 @@ class CatchMapMarker extends StatelessWidget {
                         style: TextStyle(color: selected ? format.ink : t.ink),
                         child: CatchText(
                           label,
-                          variant: CatchTextVariant.labelBadge,
+                          variant: CatchTextVariant.labelKicker,
                           maxLines: 1,
                         ),
                       ),

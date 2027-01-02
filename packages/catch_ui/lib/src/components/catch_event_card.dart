@@ -361,7 +361,7 @@ class CatchEventCard extends StatelessWidget {
                           Flexible(
                             child: CatchText(
                               formatLabel,
-                              variant: CatchTextVariant.labelBadge,
+                              variant: CatchTextVariant.labelKicker,
                               maxLines: 1,
                             ),
                           ),

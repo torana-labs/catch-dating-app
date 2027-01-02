@@ -347,11 +347,6 @@
             "family": "sans",
             "styles": [
               {
-                "name": "label-button",
-                "role": "labelButton",
-                "sample": "Book 1 · ₹499"
-              },
-              {
                 "name": "label-action",
                 "role": "labelAction",
                 "sample": "See all"
@@ -365,11 +360,6 @@
                 "name": "label-top-bar-context",
                 "role": "labelTopBarContext",
                 "sample": "Sunday long run"
-              },
-              {
-                "name": "label-badge",
-                "role": "labelBadge",
-                "sample": "Live · 9:04 PM"
               },
               {
                 "name": "label-code",
@@ -6905,37 +6895,8 @@
           }
         }
       },
-      "labelButton": {
-        "$description": "Large and medium button labels.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{font.family.function}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": {
-            "value": 15,
-            "unit": "px"
-          }
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": 1.3
-        },
-        "weight": {
-          "$type": "number",
-          "$value": 600
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": {
-            "value": 0,
-            "unit": "px"
-          }
-        }
-      },
       "labelAction": {
-        "$description": "What you press that is small, chips, text links and a field's label. The same as label-button.",
+        "$description": "What you press, in every size: buttons, chips, text links; a field's label and the title of a message over the page.",
         "family": {
           "$type": "fontFamily",
           "$value": "{font.family.function}"
@@ -6964,7 +6925,7 @@
         }
       },
       "labelKicker": {
-        "$description": "Kickers above titles, field labels, small grey labels.",
+        "$description": "Small marks: kickers above titles, small grey labels, badges and counts.",
         "family": {
           "$type": "fontFamily",
           "$value": "{font.family.function}"
@@ -7013,35 +6974,6 @@
         "tracking": {
           "$type": "dimension",
           "$value": "{typography.role.labelKicker.tracking}"
-        }
-      },
-      "labelBadge": {
-        "$description": "Badges and counts. The same as label-kicker.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{font.family.function}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": {
-            "value": 13,
-            "unit": "px"
-          }
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": 1.35
-        },
-        "weight": {
-          "$type": "number",
-          "$value": 600
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": {
-            "value": 0,
-            "unit": "px"
-          }
         }
       },
       "labelCode": {
@@ -8542,26 +8474,26 @@
         }
       },
       "sectionCount": {
-        "$description": "Deprecated alias of typography.role.labelBadge; P7 deletes it.",
+        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
         "family": {
           "$type": "fontFamily",
-          "$value": "{typography.role.labelBadge.family}"
+          "$value": "{typography.role.labelKicker.family}"
         },
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.size}"
+          "$value": "{typography.role.labelKicker.size}"
         },
         "lineHeight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.lineHeight}"
+          "$value": "{typography.role.labelKicker.lineHeight}"
         },
         "weight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.weight}"
+          "$value": "{typography.role.labelKicker.weight}"
         },
         "tracking": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.tracking}"
+          "$value": "{typography.role.labelKicker.tracking}"
         }
       },
       "monoLabel": {
@@ -8611,26 +8543,26 @@
         }
       },
       "monoLabelS": {
-        "$description": "Deprecated alias of typography.role.labelBadge; P7 deletes it.",
+        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
         "family": {
           "$type": "fontFamily",
-          "$value": "{typography.role.labelBadge.family}"
+          "$value": "{typography.role.labelKicker.family}"
         },
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.size}"
+          "$value": "{typography.role.labelKicker.size}"
         },
         "lineHeight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.lineHeight}"
+          "$value": "{typography.role.labelKicker.lineHeight}"
         },
         "weight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.weight}"
+          "$value": "{typography.role.labelKicker.weight}"
         },
         "tracking": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.tracking}"
+          "$value": "{typography.role.labelKicker.tracking}"
         }
       },
       "meta": {
@@ -8657,26 +8589,26 @@
         }
       },
       "badge": {
-        "$description": "Deprecated alias of typography.role.labelBadge; P7 deletes it.",
+        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
         "family": {
           "$type": "fontFamily",
-          "$value": "{typography.role.labelBadge.family}"
+          "$value": "{typography.role.labelKicker.family}"
         },
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.size}"
+          "$value": "{typography.role.labelKicker.size}"
         },
         "lineHeight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.lineHeight}"
+          "$value": "{typography.role.labelKicker.lineHeight}"
         },
         "weight": {
           "$type": "number",
-          "$value": "{typography.role.labelBadge.weight}"
+          "$value": "{typography.role.labelKicker.weight}"
         },
         "tracking": {
           "$type": "dimension",
-          "$value": "{typography.role.labelBadge.tracking}"
+          "$value": "{typography.role.labelKicker.tracking}"
         }
       },
       "numericLarge": {

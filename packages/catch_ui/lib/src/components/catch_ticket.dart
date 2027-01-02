@@ -116,13 +116,13 @@ class CatchTicket extends StatelessWidget {
                           children: [
                             CatchText(
                               fact.label,
-                              variant: CatchTextVariant.labelBadge,
+                              variant: CatchTextVariant.labelKicker,
                               tone: CatchTextTone.secondary,
                               maxLines: 1,
                             ),
                             CatchText(
                               fact.value,
-                              variant: CatchTextVariant.labelButton,
+                              variant: CatchTextVariant.labelAction,
                               maxLines: 2,
                             ),
                           ],

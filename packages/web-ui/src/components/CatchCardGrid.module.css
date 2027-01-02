@@ -222,7 +222,7 @@
 
 .more.more {
   margin-top: var(--catch-space-micro10);
-  font-weight: var(--catch-typography-role-label-badge-weight);
+  font-weight: var(--catch-typography-role-label-kicker-weight);
   text-decoration: underline;
 }
 

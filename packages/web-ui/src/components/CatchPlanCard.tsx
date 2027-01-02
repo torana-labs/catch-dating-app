@@ -54,7 +54,7 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const ground = format ? formatAccents[format] : "paper";
   const tag = badge?.trim() ? (
-    <>{" "}<CatchText as="span" className={styles.badge} variant="label-badge">{badge.trim()}</CatchText>{" "}</>
+    <>{" "}<CatchText as="span" className={styles.badge} variant="label-kicker">{badge.trim()}</CatchText>{" "}</>
   ) : null;
   if (date) {
     return (
@@ -93,7 +93,7 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
         </span>
       )}
       <span className={styles.body}>
-        <CatchText className={format ? accents.accent : undefined} data-accent={format ? formatAccents[format] : undefined} tone="secondary" variant="label-badge">{label}</CatchText>{" "}
+        <CatchText className={format ? accents.accent : undefined} data-accent={format ? formatAccents[format] : undefined} tone="secondary" variant="label-kicker">{label}</CatchText>{" "}
         <CatchText maxLines={2} tone="primary" variant="label-action">{title}</CatchText>{" "}
         <CatchText tone="secondary" maxLines={2} variant="body-meta">{detail}</CatchText>{tag ?? " "}
         <span className={styles.foot}>

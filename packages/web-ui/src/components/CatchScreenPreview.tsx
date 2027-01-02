@@ -67,7 +67,7 @@ function CardBody(props: CatchScreenPreviewProps) {
       {cover ? <img alt="" className={styles.cover} decoding="async" loading="lazy" src={cover} /> : poster ? (
         <span className={styles.poster} data-ground={poster.ground}><CatchText maxLines={2} variant="display-sm">{poster.label}</CatchText></span>
       ) : null}
-      {label ? <span className={styles.pill}><CatchText variant="label-badge">{label}</CatchText></span> : null}
+      {label ? <span className={styles.pill}><CatchText variant="label-kicker">{label}</CatchText></span> : null}
       {title ? <CatchText className={styles.title} variant="title-row">{title}</CatchText> : null}
       {subtitle ? <CatchText tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
       {rows && rows.length > 0 ? (
@@ -110,7 +110,7 @@ function Visual(props: CatchScreenPreviewProps) {
     return (
       <div className={styles.photo}>
         {image ? <img alt="" decoding="async" loading="lazy" {...picture(image, "(width < 840px) 100vw, 50vw")} src={image} /> : null}
-        {tag ? <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
+        {tag ? <span className={styles.tag}><CatchText variant="label-kicker">{tag}</CatchText></span> : null}
       </div>
     );
   }

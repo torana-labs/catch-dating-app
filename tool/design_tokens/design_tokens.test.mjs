@@ -133,7 +133,7 @@ test("the artifact publishes every system family, under the system's names", asy
     "shadow", "size", "stroke", "duration", "easing", "layout", "opacity"]);
   assert.equal(artifact.color.tokens.length, 34);
   const typeStyles = artifact.type.groups.flatMap(({styles}) => styles);
-  assert.equal(typeStyles.length, 22);
+  assert.equal(typeStyles.length, 20);
   for (const name of ["title-top-bar", "label-top-bar-context", "body-top-bar-status"]) {
     assert.ok(typeStyles.some((style) => style.name === name), `type style ${name}`);
   }

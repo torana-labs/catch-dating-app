@@ -258,8 +258,8 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                 final label = CatchText(
                                   item.label,
                                   variant: sidebar
-                                      ? CatchTextVariant.labelButton
-                                      : CatchTextVariant.labelBadge,
+                                      ? CatchTextVariant.labelAction
+                                      : CatchTextVariant.labelKicker,
                                   tone: current
                                       ? CatchTextTone.primary
                                       : CatchTextTone.secondary,
@@ -293,7 +293,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                         ),
                                         child: CatchText(
                                           catchCountLabel(item.badgeCount),
-                                          variant: CatchTextVariant.labelBadge,
+                                          variant: CatchTextVariant.labelKicker,
                                           tone: CatchTextTone.primary,
                                           numeric: true,
                                         ),
