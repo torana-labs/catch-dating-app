@@ -68,6 +68,9 @@ Check: audit `brandFont`.
 - 28 between sections. 12 between things inside a section, and between boxes
   that belong together (`CatchStack`). The page sets the 28 itself
   (`CatchPageBody.sections`): a screen lists its sections and passes no gap.
+  Several sections in one piece outside a page body, such as what an async
+  read brings, stand in a `CatchStack(gap: CatchStackGap.section)`, which
+  spaces them as the page around it does.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
@@ -363,7 +366,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   it: an `equal` row, or a `fit` rail for a short button beside a long one. The
   `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
-  and fades into its own ground above the buttons. One action is full width.
+  and fades into its own ground above the buttons. One action is full width, up
+  to the 600 of a page of reading.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
@@ -429,7 +433,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   | Shows another view of one list, under the screen's pages | A `CatchToolMenu` that names the view and opens the others |
   | Sets what a map measures, such as the distance around you | `CatchToolMenu.floating`, which names the value and opens the others |
   | Turns one thing on or off | Switch |
-  | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
+  | Sets one thing with two to four short values, in a form or on a page: a period, a list or a map, a meal | Segmented control. It filters nothing |
   | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |
   | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
   | Nothing: it only says something | Text, or a badge for a status (R8) |

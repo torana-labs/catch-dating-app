@@ -402,12 +402,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       icon: CatchIcons.noResults,
                       title: l10n.chatGone,
                       actions: [
-                        if (!widget.embedded)
-                          CatchButton(
-                            label: l10n.sharedActionGoBack,
-                            onPressed: () =>
-                                CatchWorkspaceBackScope.goBack(context),
-                          ),
+                        if (!widget.embedded) const CatchErrorBackButton(),
                       ],
                     ),
                   ),

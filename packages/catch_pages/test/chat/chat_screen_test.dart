@@ -1208,7 +1208,7 @@ void main() {
         await pumpFeatureUi(tester);
 
         expect(find.text('This chat is no longer here'), findsOneWidget);
-        expect(find.text('Go back'), findsOneWidget);
+        expect(find.text('Back'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
         expect(find.byType(CatchAvatar), findsNothing);
       });

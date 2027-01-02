@@ -266,7 +266,15 @@ class CatchSheet extends StatelessWidget {
                       padding: CatchInsets.pageBody.copyWith(
                         top: CatchSpacing.s2,
                       ),
-                      child: footer,
+                      child: Align(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: GeneratedCatchLayoutTokens.paneLane,
+                          ),
+                          child: footer,
+                        ),
+                      ),
                     ),
                   ),
               ],
