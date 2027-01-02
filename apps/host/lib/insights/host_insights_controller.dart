@@ -1,6 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -25,6 +27,7 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:flutter/foundation.dart';
@@ -181,6 +184,10 @@ HostInsightsState hostInsightsStateFor(
     );
   }
 
+  // The report's times are instants; its days are the ones of its time zone.
+  final known = isIanaTimeZone(report.timezone);
+  DateTime there(DateTime instant) =>
+      known ? timeZoneCalendarDateAtInstant(instant, report.timezone) : instant;
   final nights =
       [
         for (final event in report.topEvents)
@@ -210,7 +217,7 @@ HostInsightsState hostInsightsStateFor(
     bars: List.unmodifiable([
       for (final point in report.trend)
         HostAnalyticsBar(
-          periodStart: point.periodStart,
+          periodStart: there(point.periodStart),
           value: point.metrics[HostAnalyticsTrendKeys.bookings] ?? 0,
           partial: point.periodEnd.isAfter(report.generatedAt),
         ),
@@ -227,7 +234,7 @@ HostInsightsState hostInsightsStateFor(
         HostAnalyticsNight(
           eventId: event.eventId,
           title: event.title,
-          startTime: event.startTime,
+          startTime: there(event.startTime),
           booked: event.bookedCount,
           capacity: event.fillRate > 0
               ? (event.bookedCount * 100 / event.fillRate).round()
@@ -366,6 +373,9 @@ HostEventReportState hostEventReportController(
   final insights = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventRosterInsightsProvider(event.id)),
   ).value;
+  final guests = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  ).value;
   final reviews = catchAsyncStateFromAsyncValue(
     ref.watch(watchReviewsForEventProvider(event.id)),
   ).value;
@@ -410,8 +420,27 @@ HostEventReportState hostEventReportController(
     format: catchFormatForActivity(event.activityKind),
     booked: hostManageBookedCount(event, roster),
     came: hostManageCheckedInCount(event, roster),
-    newFaces: insights?.firstTimeCount,
-    ticketSalesMinor: row?.grossRevenueMinor,
+    newFaces: switch ((insights, guests)) {
+      (final insights?, final guests?) when insights.isReadable =>
+        guests
+            .where(
+              (guest) =>
+                  guest.isCheckedIn &&
+                  (insights.byAttendeeId[guest.id]?.signals.contains(
+                        HostRosterInsightSignal.firstTime,
+                      ) ??
+                      false),
+            )
+            .length,
+      _ => null,
+    },
+    // The sales are counted once a day, so on the night 0 says nothing yet.
+    ticketSalesMinor:
+        row?.paymentCompletedCount == 0 &&
+            !event.isFree &&
+            request.now.difference(event.endTime).inHours < 36
+        ? null
+        : row?.grossRevenueMinor,
     currencyCode: row?.currency ?? event.currency,
     payments: row?.paymentCompletedCount,
     rating: rated.isEmpty

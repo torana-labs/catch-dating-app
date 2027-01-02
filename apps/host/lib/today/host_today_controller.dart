@@ -118,8 +118,9 @@ HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
             !identical(event, featured) && !event.startTime.isAfter(weekEnd),
       ),
     ),
-    lastThirtyDays: stats ?? const <HostTodayStat>[],
-    statsPending: stats == null,
+    lastThirtyDays: stats.stats,
+    statsPending: stats.pending,
+    statsFailed: stats.failed,
   );
 }
 
@@ -211,6 +212,16 @@ class HostTodayReadActions {
       _ref.invalidate(hostOrganizerRequestsProvider(request.organizerId));
     }
     _ref.invalidate(hostTodayAttendanceOutboxProvider(request.accountId));
+  }
+
+  /// Reads the last thirty days again.
+  void retryHostTodayStats(HostTodayRequest request) {
+    final read = _statsRead(
+      request,
+      _ref.read(authenticatedSessionProvider).value,
+      _ref.read(hostAnalyticsDeviceTimezoneProvider).value,
+    );
+    if (read != null) _ref.invalidate(hostAnalyticsProvider(read));
   }
 }
 
@@ -308,35 +319,45 @@ List<HostTodayRequestGroup> hostTodayRequestGroups(
   return List<HostTodayRequestGroup>.unmodifiable(groups.values);
 }
 
-/// The thirty-day report as stats, or null while it is first read. A failed
-/// read gives no stats rather than an error, since the rest of Today stands.
-List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
-  final session = catchAsyncStateFromAsyncValue(
-    ref.watch(authenticatedSessionProvider),
-  ).value;
-  if (session == null) return null;
-  final timezone =
-      catchAsyncStateFromAsyncValue(
-        ref.watch(hostAnalyticsDeviceTimezoneProvider),
-      ).value ??
-      marketForCityName(request.cityName).timeZone;
-  final report = catchAsyncStateFromAsyncValue(
-    ref.watch(
-      hostAnalyticsProvider(
-        HostAnalyticsRead(
-          session,
-          HostAnalyticsQuery(
-            organizerId: request.organizerId,
-            granularity: HostAnalyticsGranularity.week,
-            timezone: timezone,
-          ),
+/// The thirty-day report's read; null without a session.
+HostAnalyticsRead? _statsRead(
+  HostTodayRequest request,
+  AuthenticatedSession? session,
+  String? timezone,
+) => session == null
+    ? null
+    : HostAnalyticsRead(
+        session,
+        HostAnalyticsQuery(
+          organizerId: request.organizerId,
+          granularity: HostAnalyticsGranularity.week,
+          timezone: timezone ?? marketForCityName(request.cityName).timeZone,
         ),
-      ),
-    ),
+      );
+
+/// The thirty-day report as stats; empty and pending while it is first read,
+/// and empty and failed when it could not be, since the rest of Today stands.
+({List<HostTodayStat> stats, bool pending, bool failed}) _stats(
+  Ref ref,
+  HostTodayRequest request,
+) {
+  const none = <HostTodayStat>[];
+  final read = _statsRead(
+    request,
+    catchAsyncStateFromAsyncValue(
+      ref.watch(authenticatedSessionProvider),
+    ).value,
+    catchAsyncStateFromAsyncValue(
+      ref.watch(hostAnalyticsDeviceTimezoneProvider),
+    ).value,
+  );
+  if (read == null) return (stats: none, pending: true, failed: false);
+  final report = catchAsyncStateFromAsyncValue(
+    ref.watch(hostAnalyticsProvider(read)),
   );
   final data = report.value?.data;
   if (data == null) {
-    return report.hasError ? const <HostTodayStat>[] : null;
+    return (stats: none, pending: !report.hasError, failed: report.hasError);
   }
   HostTodayStat? stat(
     String id,
@@ -355,22 +376,26 @@ List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
     );
   }
 
-  return List<HostTodayStat>.unmodifiable([
-    ?stat(HostAnalyticsMetricIds.bookings, HostTodayStatKind.bookings),
-    ?stat(
-      HostAnalyticsMetricIds.revenue,
-      HostTodayStatKind.ticketSales,
-      currencyCode: data.moneyCurrency(
-        market: currencyCodeForCityName(request.cityName),
+  return (
+    pending: false,
+    failed: false,
+    stats: List<HostTodayStat>.unmodifiable([
+      ?stat(HostAnalyticsMetricIds.bookings, HostTodayStatKind.bookings),
+      ?stat(
+        HostAnalyticsMetricIds.revenue,
+        HostTodayStatKind.ticketSales,
+        currencyCode: data.moneyCurrency(
+          market: currencyCodeForCityName(request.cityName),
+        ),
       ),
-    ),
-    ?stat(
-      HostAnalyticsMetricIds.cameBackRate,
-      HostTodayStatKind.cameBack,
-      figure: HostAnalyticsFigure.percent,
-    ),
-    ?stat(HostAnalyticsMetricIds.followers, HostTodayStatKind.followers),
-  ]);
+      ?stat(
+        HostAnalyticsMetricIds.cameBackRate,
+        HostTodayStatKind.cameBack,
+        figure: HostAnalyticsFigure.percent,
+      ),
+      ?stat(HostAnalyticsMetricIds.followers, HostTodayStatKind.followers),
+    ]),
+  );
 }
 
 /// Device-local attendance writes as attention items: a write that needs a

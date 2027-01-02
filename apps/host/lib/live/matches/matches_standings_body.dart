@@ -32,7 +32,6 @@ class HostMatchesStandingsBody extends StatelessWidget {
         HostMatchesStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostMatchesErrorTitle,
-            message: l10n.hostLiveErrorBody,
             retryLabel: l10n.hostLiveRetry,
             onRetry: onRetry,
           ),

@@ -101,7 +101,7 @@ void main() {
 
     expect(find.text('Offer a place'), findsNothing);
     expect(
-      find.text('Zoya Merchant gets a notification · then Ishaan Bose'),
+      find.text('Zoya Merchant gets a notification. Next up: Ishaan Bose'),
       findsOneWidget,
     );
     expect(find.text('Came to 3 events with you'), findsOneWidget);

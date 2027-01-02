@@ -391,6 +391,28 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
+    // Who the guest plays with stays on the page through the steps that are
+    // about something else.
+    if (screenState.attended &&
+        screenState.runtime.keepsAssignmentInView &&
+        !attendeeMoment.showPodAssignment &&
+        !attendeeMoment.showRotationSchedule) {
+      final rotations = _rotationAssignment != null;
+      final assignment = _rotationAssignment ?? _microPodAssignment;
+      if (assignment != null) {
+        final lead = _assignmentLead(rotations: rotations);
+        addMomentContent(
+          CatchSection(
+            key: const ValueKey<String>('companion-assignment'),
+            title: lead.title,
+            note: lead.body,
+            dividers: CatchSectionPlacement.none,
+            children: [?lead.child],
+          ),
+        );
+        addRoomMap(assignment, 'assignment-room-map');
+      }
+    }
     // The guest's matches or stage turn, for an event that runs on them. They
     // take the spotlight's place once check-in is behind the guest.
     final matches = switch (plan.progression?.kind) {
@@ -452,6 +474,27 @@ class _EventSuccessCompanionScreenState
     );
   }
 
+  /// The guest's own partners and rounds, or their group.
+  CompanionMomentLead _assignmentLead({required bool rotations}) => rotations
+      ? CompanionMomentLead.rotations(
+          context.l10n,
+          event: widget.event,
+          assignment: widget.rotationAssignment,
+          profiles: widget.rotationPeerProfiles,
+          loading: widget.rotationPeersLoading,
+          optedOut: widget.guidedRotationsOptedOut,
+          now: widget.now ?? DateTime.now(),
+        )
+      : CompanionMomentLead.group(
+          context.l10n,
+          event: widget.event,
+          assignment: widget.assignment,
+          profiles: widget.assignmentPeerProfiles,
+          loading: widget.assignmentPeersLoading,
+          optedOut: widget.microPodsOptedOut,
+          now: widget.now ?? DateTime.now(),
+        );
+
   /// What the colored card holds, for the moments that have a thing to show.
   CompanionMomentLead? _leadFor(EventSuccessCompanionScreenState screenState) {
     final l10n = context.l10n;
@@ -486,25 +529,7 @@ class _EventSuccessCompanionScreenState
           ),
         );
       case EventSuccessAttendeeMomentKind.assignment:
-        return moment.showPodAssignment
-            ? CompanionMomentLead.group(
-                l10n,
-                event: widget.event,
-                assignment: widget.assignment,
-                profiles: widget.assignmentPeerProfiles,
-                loading: widget.assignmentPeersLoading,
-                optedOut: widget.microPodsOptedOut,
-                now: widget.now ?? DateTime.now(),
-              )
-            : CompanionMomentLead.rotations(
-                l10n,
-                event: widget.event,
-                assignment: widget.rotationAssignment,
-                profiles: widget.rotationPeerProfiles,
-                loading: widget.rotationPeersLoading,
-                optedOut: widget.guidedRotationsOptedOut,
-                now: widget.now ?? DateTime.now(),
-              );
+        return _assignmentLead(rotations: !moment.showPodAssignment);
       case EventSuccessAttendeeMomentKind.wingmanRequest:
         final request = widget.wingmanRequest;
         if (request == null || !request.isActive) return null;

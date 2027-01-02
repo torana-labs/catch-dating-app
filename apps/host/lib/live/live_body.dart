@@ -65,8 +65,8 @@ String hostLiveFormatViewLabel(
 };
 
 /// The live console's Now view in board order. On a phone one column: the
-/// step spotlight, its actions, the room and team stats, Needs you now,
-/// tonight's plan and Message everyone. On an expanded window the
+/// step spotlight, who is here, Needs you now, tonight's plan and Message
+/// everyone; the way to the next step is the screen's dock. On an expanded window the
 /// running step, the scores and the links stand beside the numbers, Needs you
 /// now and the plan, and the whole page scrolls as one.
 class HostLiveBody extends StatelessWidget {
@@ -74,18 +74,11 @@ class HostLiveBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.now,
-    required this.onNext,
-    required this.onBack,
-    required this.onFinish,
     required this.onOpenNeed,
     required this.onAllNeeds,
     required this.onEnterScores,
     required this.onMessage,
     required this.onRetry,
-    this.onPause,
-    this.onResume,
-    this.changingStep = false,
-    this.stepError,
     this.placeErrors = const {},
     this.alerts = const HostLiveNightAlerts(),
     this.onTools,
@@ -95,26 +88,11 @@ class HostLiveBody extends StatelessWidget {
 
   /// The clock the step's time left and the plan read from.
   final DateTime now;
-  final VoidCallback onNext;
-  final VoidCallback onBack;
-  final VoidCallback onFinish;
   final ValueChanged<HostLiveNeed> onOpenNeed;
   final VoidCallback onAllNeeds;
   final VoidCallback onEnterScores;
   final VoidCallback onMessage;
   final VoidCallback onRetry;
-
-  /// Stops the active step's clock; null hides Pause.
-  final VoidCallback? onPause;
-
-  /// Restarts a paused step's clock; null hides Resume.
-  final VoidCallback? onResume;
-
-  /// A step command is on its way.
-  final bool changingStep;
-
-  /// Why the last step command did not go through.
-  final Object? stepError;
 
   /// Why a late arrival found no place, by the need it is.
   final Map<String, Object> placeErrors;
@@ -134,19 +112,6 @@ class HostLiveBody extends StatelessWidget {
     final shown = state.status == HostLiveStatus.loading
         ? HostLiveState.sample
         : state;
-    final actions =
-        shown.status == HostLiveStatus.finished || shown.steps.isEmpty
-        ? null
-        : HostLiveStepSection(
-            state: shown,
-            changing: changingStep,
-            error: stepError,
-            onNext: onNext,
-            onBack: onBack,
-            onFinish: onFinish,
-            onPause: onPause,
-            onResume: onResume,
-          );
     final stats = _HostLiveStats(state: shown);
     final needs = HostLiveNeedsSection(
       state: shown,
@@ -215,7 +180,6 @@ class HostLiveBody extends StatelessWidget {
         HostLiveStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
             retryLabel: l10n.hostLiveRetry,
             onRetry: onRetry,
           ),
@@ -240,7 +204,6 @@ class HostLiveBody extends StatelessWidget {
       sample: shown,
       sectionsBuilder: (_) => [
         _HostLiveSpotlight(state: shown, now: now, expanded: true),
-        ?actions,
         ?scores,
         message,
       ],
@@ -248,7 +211,6 @@ class HostLiveBody extends StatelessWidget {
       // The scores have their own view on a phone.
       stackedBuilder: (_) => [
         _HostLiveSpotlight(state: shown, now: now, expanded: false),
-        ?actions,
         stats,
         needs,
         plan,
@@ -548,119 +510,8 @@ class _HostLiveSpotlight extends StatelessWidget {
       };
 }
 
-/// What a step button does, so the one that was pressed can say it is working.
-enum _HostLiveStepPress { back, pause, main }
-
-/// Pause and Next, or Finish the night on the last step. While paused:
-/// Back a step and Resume. Without a pause command, Back a step and Next. Why
-/// the last one failed stands over them until the next try.
-class HostLiveStepSection extends StatefulWidget {
-  const HostLiveStepSection({
-    super.key,
-    required this.state,
-    required this.changing,
-    required this.onNext,
-    required this.onBack,
-    required this.onFinish,
-    this.onPause,
-    this.onResume,
-    this.error,
-  });
-
-  final HostLiveState state;
-
-  /// A step command is on its way: the pressed button says so, and both wait.
-  final bool changing;
-  final VoidCallback onNext;
-  final VoidCallback onBack;
-  final VoidCallback onFinish;
-  final VoidCallback? onPause;
-  final VoidCallback? onResume;
-  final Object? error;
-
-  @override
-  State<HostLiveStepSection> createState() => _HostLiveStepSectionState();
-}
-
-class _HostLiveStepSectionState extends State<HostLiveStepSection> {
-  _HostLiveStepPress _pressed = _HostLiveStepPress.main;
-
-  VoidCallback _press(_HostLiveStepPress button, VoidCallback action) => () {
-    setState(() => _pressed = button);
-    action();
-  };
-
-  CatchButtonStatus _statusOf(_HostLiveStepPress button) =>
-      widget.changing && _pressed == button
-      ? CatchButtonStatus.loading
-      : CatchButtonStatus.idle;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final state = widget.state;
-    final next = state.nextStep;
-    final onPause = widget.onPause;
-    final onResume = widget.onResume;
-    final resumes = state.paused && onResume != null;
-    final first = !resumes && onPause != null && state.stepStartedAt != null
-        ? CatchButton(
-            key: const ValueKey<String>('host-live-pause'),
-            label: l10n.hostLivePause,
-            leading: CatchIcon(CatchIcons.pause),
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            status: _statusOf(_HostLiveStepPress.pause),
-            onPressed: _press(_HostLiveStepPress.pause, onPause),
-          )
-        : state.activeIndex == 0
-        ? null
-        : CatchButton(
-            label: l10n.hostLiveBackStep,
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            status: _statusOf(_HostLiveStepPress.back),
-            onPressed: _press(_HostLiveStepPress.back, widget.onBack),
-          );
-    final main = CatchButton(
-      key: resumes ? const ValueKey<String>('host-live-resume') : null,
-      label: resumes
-          ? l10n.hostLiveResume
-          : next == null
-          ? l10n.hostLiveFinish
-          : l10n.hostLiveNext(step: next.step.title),
-      leading: resumes ? CatchIcon(CatchIcons.play) : null,
-      fullWidth: true,
-      status: _statusOf(_HostLiveStepPress.main),
-      onPressed: _press(
-        _HostLiveStepPress.main,
-        resumes
-            ? onResume
-            : next == null
-            ? widget.onFinish
-            : widget.onNext,
-      ),
-    );
-    return CatchStack(
-      children: [
-        if (widget.error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        AbsorbPointer(
-          absorbing: widget.changing,
-          child: first == null
-              ? main
-              : CatchStack.rail(
-                  side: CatchStackPlacement.start,
-                  children: [first, main],
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-/// In the room against the places, and the teams with the leader once a
-/// round is scored (or who is still to come when the night has no teams).
+/// Who is here, who is still to come, and how many teams or tables there are,
+/// with the one that leads once a round is scored.
 class _HostLiveStats extends StatelessWidget {
   const _HostLiveStats({required this.state});
 
@@ -678,25 +529,24 @@ class _HostLiveStats extends StatelessWidget {
         CatchMetricTile.stat(
           label: l10n.hostLiveStatInRoom,
           value: format.format(state.checkedIn),
-          note: state.places > 0
-              ? l10n.hostLiveStatPlaces(count: state.places)
-              : null,
-          noteTone: CatchMetricTileTone.success,
+          note: state.booked == 0
+              ? null
+              : waiting < 0
+              ? l10n.hostEventReportMoreThanBooked(count: -waiting)
+              : l10n.hostLiveStatBooked(count: state.booked),
+        ),
+        CatchMetricTile.stat(
+          label: l10n.hostLiveStatNotHere,
+          value: format.format(waiting < 0 ? 0 : waiting),
         ),
         if (state.teams > 0)
           CatchMetricTile.stat(
-            label: l10n.hostLiveStatTeams,
+            label: state.unitKind.label,
             value: format.format(state.teams),
             note: switch (state.leader) {
               final leader? => l10n.hostLiveStatLeads(name: leader),
               null => null,
             },
-          )
-        else
-          CatchMetricTile.stat(
-            label: l10n.hostLiveStatNotHere,
-            value: format.format(waiting < 0 ? 0 : waiting),
-            note: l10n.hostLiveStatBooked(count: state.booked),
           ),
       ],
     );

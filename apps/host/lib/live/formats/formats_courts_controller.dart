@@ -10,6 +10,7 @@ import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -243,6 +244,14 @@ HostFormatsCourtsSetupState hostFormatsCourtsSetupController(
   return hostFormatsCourtsSetupState(
     plan: plan,
     eventMinutes: event.endTime.difference(event.startTime).inMinutes,
+    // The server takes a new setup only before the event has anyone.
+    editable:
+        plan.status == EventSuccessPlanStatus.setup &&
+        plan.frozenAt == null &&
+        event.signedUpCount == 0 &&
+        event.waitlistCount == 0 &&
+        event.attendedCount == 0 &&
+        event.startTime.isAfter(ref.watch(appClockProvider).now()),
     players: roster == null || roster.bookedCount == 0
         ? event.signedUpCount
         : roster.bookedCount,
@@ -257,6 +266,7 @@ HostFormatsCourtsSetupState hostFormatsCourtsSetupState({
   required int eventMinutes,
   required int players,
   required List<EventSuccessAssignment> assignments,
+  bool editable = true,
 }) {
   final structure = plan.structureConfig;
   var partnerTotal = 0;
@@ -281,7 +291,7 @@ HostFormatsCourtsSetupState hostFormatsCourtsSetupState({
     newPartners: count == 0 ? 0 : (partnerTotal / count).round(),
     roundsPlayed: count == 0 ? 0 : (played / count).round(),
     repeatPartners: repeats ~/ 2,
-    editable: plan.status != EventSuccessPlanStatus.complete,
+    editable: editable,
   );
 }
 

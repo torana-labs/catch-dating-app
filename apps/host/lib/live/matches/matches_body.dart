@@ -278,7 +278,6 @@ class HostMatchesBeforeBody extends StatelessWidget {
           ? CatchData.failed(
               CatchErrorState(
                 title: l10n.hostMatchesErrorTitle,
-                message: l10n.hostLiveErrorBody,
                 retryLabel: l10n.hostLiveRetry,
                 onRetry: view.actions.onRetry,
               ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
 import 'package:catch_host_app/live/formats/formats_courts_screen.dart';
@@ -17,7 +16,7 @@ import 'package:catch_host_app/live/live_room_map_controller.dart';
 import 'package:catch_host_app/live/live_room_screen.dart';
 import 'package:catch_host_app/live/live_scores_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
-import 'package:catch_host_app/live/live_step_controller.dart';
+import 'package:catch_host_app/live/live_stepping.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_host_app/live/matches/matches_actions.dart';
 import 'package:catch_host_app/live/matches/matches_body.dart';
@@ -28,11 +27,13 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
+import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -81,7 +82,11 @@ class HostLiveScreen extends ConsumerStatefulWidget {
   ConsumerState<HostLiveScreen> createState() => _HostLiveScreenState();
 }
 
-class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
+class _HostLiveScreenState extends ConsumerState<HostLiveScreen>
+    with HostLiveStepping<HostLiveScreen> {
+  @override
+  Event get steppingEvent => widget.event;
+
   DateTime? _clockNow;
   Timer? _tick;
 
@@ -141,14 +146,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   Widget build(BuildContext context) {
     final event = widget.event;
     final state = ref.watch(hostLiveControllerProvider(event));
-    final stepMutations = [
-      EventSuccessController.updateStepMutation,
-      HostLiveStepCommands.pauseMutation,
-      // A board of matches says over its dock why it could not finish.
-      if (!state.contests) EventSuccessController.completePlanMutation,
-    ];
-    keepNewestMutationFailure(ref, stepMutations);
-    final steps = [for (final mutation in stepMutations) ref.watch(mutation)];
+    final steps = state.contests ? null : stepDock();
     final placeErrors = <String, Object>{
       for (final need in state.needs.whereType<HostLiveArrivalNeed>())
         need.id: ?failedMutationError(
@@ -175,6 +173,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     final format = state.formatView;
     return CatchRoot(
       theme: CatchThemeMode.night,
+      format: state.format,
       child: Builder(
         builder: (context) {
           final l10n = context.l10n;
@@ -226,14 +225,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
               HostLiveBody(
                 state: state,
                 now: _now,
-                changingStep: steps.any((step) => step.isPending),
-                stepError: steps.map(failedMutationError).nonNulls.firstOrNull,
                 placeErrors: placeErrors,
-                onNext: () => actions.setStep(state, state.activeIndex + 1),
-                onBack: () => actions.setStep(state, state.activeIndex - 1),
-                onPause: () => actions.pause(state, resume: false),
-                onResume: () => actions.pause(state, resume: true),
-                onFinish: () => actions.finish(state),
                 onOpenNeed: (need) => actions.openNeed(state, need),
                 onAllNeeds: actions.openNeeds,
                 onTools: () => openHostLiveTools(context, event),
@@ -242,10 +234,11 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 onRetry: retry,
                 alerts: alerts,
               );
+          final dock = matches?.dock ?? steps;
           final views = hostLiveViews(state, expanded: expanded, seats: seats);
           if (views.length < 2) {
             const key = ValueKey<String>('host-live-screen');
-            return CatchScreen(key: key, topBar: topBar, body: now);
+            return CatchScreen(key: key, topBar: topBar, body: now, dock: dock);
           }
           return CatchViewScreen<HostLiveView>(
             key: const ValueKey<String>('host-live-screen'),
@@ -263,7 +256,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                     outcome: state.outcome,
                     contests: state.contests,
                   ),
-                  dock: view == HostLiveView.now ? matches?.dock : null,
+                  dock: view == HostLiveView.now ? dock : null,
                   body: switch (view) {
                     HostLiveView.now => now,
                     HostLiveView.scores when matches != null =>
@@ -313,7 +306,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     final step = state.status == HostLiveStatus.running
         ? live.nextStep(
             change: change,
-            onFinish: () => unawaited(_finish(context, state, actions)),
+            onFinish: () => unawaited(finishEvent(state)),
           )
         : null;
     final failure = switch (change.failure) {
@@ -379,21 +372,6 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     );
   }
 
-  Future<void> _finish(
-    BuildContext context,
-    HostLiveState state,
-    HostLiveActions actions,
-  ) async {
-    final l10n = context.l10n;
-    final sure = await showCatchConfirmDialog(
-      context: context,
-      title: l10n.hostMatchesFinishTitle,
-      message: l10n.hostMatchesFinishBody,
-      confirmLabel: l10n.hostMatchesFinishEvent,
-    );
-    if ((sure ?? false) && mounted) actions.finish(state);
-  }
-
   HostLiveView _view(BuildContext context) =>
       routeViewOf(context, hostLiveRouteView) ?? _localView;
 
@@ -455,54 +433,6 @@ class HostLiveActions {
   /// The fixed clock handed on to the screens this one opens.
   final DateTime? now;
 
-  void setStep(HostLiveState state, int index) {
-    if (index < 0 || index >= state.steps.length) return;
-    runHostLiveCommand(
-      EventSuccessController.updateStepMutation.run(
-        ref,
-        (tx) => tx
-            .get(eventSuccessControllerProvider.notifier)
-            .updateActiveStep(
-              eventId: event.id,
-              activeStepIndex: index,
-              expectedRevision: state.liveControlRevision,
-              activeStepIsActivity: eventSuccessStepIsActivity(
-                state.steps[index].step,
-              ),
-            ),
-      ),
-    );
-  }
-
-  /// Pauses the active step, or resumes it when [resume].
-  void pause(HostLiveState state, {required bool resume}) => runHostLiveCommand(
-    HostLiveStepCommands.pauseMutation.run(ref, (tx) {
-      final commands = tx.get(hostLiveStepCommandsProvider.notifier);
-      return resume
-          ? commands.resume(
-              eventId: event.id,
-              expectedRevision: state.liveControlRevision,
-            )
-          : commands.pause(
-              eventId: event.id,
-              expectedRevision: state.liveControlRevision,
-            );
-    }),
-  );
-
-  void finish(HostLiveState state) => runHostLiveCommand(
-    EventSuccessController.completePlanMutation.run(
-      ref,
-      (tx) => tx
-          .get(eventSuccessControllerProvider.notifier)
-          .completePlan(
-            eventId: event.id,
-            expectedRevision: state.liveControlRevision,
-            accountabilityAcknowledged: false,
-          ),
-    ),
-  );
-
   void openNeed(HostLiveState state, HostLiveNeed need) {
     switch (need) {
       case HostLiveHelpNeed(:final request):
@@ -534,17 +464,31 @@ class HostLiveActions {
       case HostLiveArrivalNeed(:final arrival):
         // One for each late arrival, so a failure stands over its row and goes
         // with it.
+        final l10n = context.l10n;
+        final name = arrival.displayName ?? l10n.hostLiveGuest;
         runHostLiveCommand(
-          EventSuccessController.resolveLateArrivalMutation(need.id).run(
-            ref,
-            (tx) => tx
-                .get(eventSuccessControllerProvider.notifier)
-                .resolveLateArrival(
-                  eventId: event.id,
-                  uid: arrival.uid,
-                  expectedRevision: state.presenceRevision,
-                ),
-          ),
+          EventSuccessController.resolveLateArrivalMutation(need.id)
+              .run(
+                ref,
+                (tx) => tx
+                    .get(eventSuccessControllerProvider.notifier)
+                    .resolveLateArrival(
+                      eventId: event.id,
+                      uid: arrival.uid,
+                      expectedRevision: state.presenceRevision,
+                    ),
+              )
+              .then<void>((placed) {
+                if (!context.mounted) return;
+                // The row goes, so where the guest went is said here.
+                showCatchNotice(
+                  context,
+                  placed.status ==
+                          EventSuccessLateArrivalStatus.heldForNextRound
+                      ? l10n.hostLiveHeld(name: name)
+                      : l10n.hostLivePlaced(name: name),
+                );
+              }),
         );
     }
   }

@@ -82,13 +82,12 @@ void main() {
           compatibility: true,
         ),
         onShuffle: () {},
-        onOpeners: (_) {},
         onRetry: () {},
         onEditTables: () => edits++,
       ),
     );
 
-    await tester.tap(find.text('Edit tables'));
+    await tester.tap(find.text('Edit teams'));
     expect(edits, 1);
     expect(find.byType(EventSuccessCompatibilitySection), findsOneWidget);
   });
@@ -99,7 +98,6 @@ void main() {
       HostFormatsMixBody(
         state: const HostFormatsMixState(status: HostFormatsMixStatus.running),
         onShuffle: () {},
-        onOpeners: (_) {},
         onRetry: () {},
         onEditTables: () {},
       ),

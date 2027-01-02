@@ -78,9 +78,6 @@ void main() {
       HostLiveBody(
         state: liveState(),
         now: liveEvent.startTime,
-        onNext: () {},
-        onBack: () {},
-        onFinish: () {},
         onOpenNeed: (_) {},
         onAllNeeds: () {},
         onEnterScores: () {},

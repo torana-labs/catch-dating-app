@@ -47,6 +47,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onViewEvents,
     required this.onOpenInsights,
     required this.onRetry,
+    this.onRetryStats,
     this.failure,
     this.onAddName,
     this.invites = const [],
@@ -87,6 +88,9 @@ class HostTodayBody extends StatelessWidget {
 
   /// Starts the attention reads again after they failed.
   final VoidCallback onRetry;
+
+  /// Reads the last thirty days again after that failed.
+  final VoidCallback? onRetryStats;
 
   /// Set while the account has no host profile: Needs you then leads with a
   /// row asking for the name the team sees, which this opens.
@@ -288,7 +292,9 @@ class HostTodayBody extends StatelessWidget {
         label: l10n.hostTodayAllEvents,
         onPressed: onViewEvents,
       ),
-      empty: l10n.hostTodayThisWeekEmpty,
+      empty: shown.tonight == null
+          ? l10n.hostTodayThisWeekNone
+          : l10n.hostTodayThisWeekEmpty,
       children: [
         for (final event in shown.thisWeek)
           HostEventWeekRow(
@@ -305,8 +311,19 @@ class HostTodayBody extends StatelessWidget {
         onPressed: onOpenInsights,
       ),
       dividers: CatchSectionPlacement.none,
-      empty: l10n.hostTodayLastThirtyDaysEmpty,
+      empty: shown.statsFailed ? null : l10n.hostTodayLastThirtyDaysEmpty,
       children: [
+        if (shown.statsFailed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.hostTodayStatsFailed,
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.hostTodayNeedsYouRetry,
+                onPressed: onRetryStats,
+              ),
+            ],
+          ),
         if (shown.statsPending)
           const CatchSkeleton.content(child: _HostTodayStatRow.placeholder())
         else if (shown.lastThirtyDays.isNotEmpty)

@@ -100,7 +100,7 @@ class HostFormatsCourtsSetupState {
   final int roundsPlayed;
   final int repeatPartners;
 
-  /// The night has not finished, so the setup can still change.
+  /// Nobody has booked or come yet, so the setup can still change.
   final bool editable;
   final Object? error;
 

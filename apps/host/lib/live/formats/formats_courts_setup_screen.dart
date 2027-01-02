@@ -9,6 +9,7 @@ import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -62,7 +63,21 @@ class _HostFormatsCourtsSetupScreenState
     final draft = _draft ?? state.saved;
     final dirty = draft != state.saved;
     final ready =
-        state.status == HostFormatsCourtsSetupStatus.ready && state.editable;
+        state.status == HostFormatsCourtsSetupStatus.ready &&
+        state.plan?.status != EventSuccessPlanStatus.complete;
+    final preview = CatchDockAction(
+      label: l10n.hostFormatsPreviewFirstRound,
+      loading: _previewing,
+      onPressed: () {
+        if (save.isPending || _previewing) return;
+        setState(() => _previewing = true);
+        unawaited(
+          _preview(state, draft, dirty: dirty).whenComplete(() {
+            if (mounted) setState(() => _previewing = false);
+          }),
+        );
+      },
+    );
     return CatchRoot(
       format: CatchFormat.courts,
       child: CatchScreen(
@@ -103,29 +118,19 @@ class _HostFormatsCourtsSetupScreenState
                         error,
                         context: AppErrorContext.event,
                       ),
-                primary: CatchDockAction(
-                  label: l10n.hostFormatsSaveRotations,
-                  loading: save.isPending && !_previewing,
-                  onPressed: dirty
-                      ? () {
-                          if (save.isPending || _previewing) return;
-                          unawaited(_save(state, draft));
-                        }
-                      : null,
-                ),
-                secondary: CatchDockAction(
-                  label: l10n.hostFormatsPreviewFirstRound,
-                  loading: _previewing,
-                  onPressed: () {
-                    if (save.isPending || _previewing) return;
-                    setState(() => _previewing = true);
-                    unawaited(
-                      _preview(state, draft, dirty: dirty).whenComplete(() {
-                        if (mounted) setState(() => _previewing = false);
-                      }),
-                    );
-                  },
-                ),
+                primary: !state.editable
+                    ? preview
+                    : CatchDockAction(
+                        label: l10n.hostFormatsSaveRotations,
+                        loading: save.isPending && !_previewing,
+                        onPressed: dirty
+                            ? () {
+                                if (save.isPending || _previewing) return;
+                                unawaited(_save(state, draft));
+                              }
+                            : null,
+                      ),
+                secondary: state.editable ? preview : null,
               ),
       ),
     );

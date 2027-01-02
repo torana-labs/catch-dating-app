@@ -145,9 +145,8 @@ void main() {
     expect(state.tables.first.people, hasLength(4));
     expect(state.seated, 16);
     expect(state.stepIndex, 2);
-    expect(state.revealRoundIndex, 0);
-    expect(state.countingDown, isFalse);
-    expect(state.revealed, isFalse);
+    expect(state.waiting, isFalse);
+    expect(state.friends, EventSuccessArrivalGroupPolicy.keepTogether);
   });
 
   test('tables the host changed wait until guests are shown them', () {
@@ -185,11 +184,10 @@ void main() {
       ...shown.skip(1).map(draft),
     ]);
     expect(changed.waiting, isTrue);
-    expect(changed.canShow, isTrue);
     expect(changed.tables.map((table) => table.label), contains('Table 9'));
   });
 
-  test('teams for matches are shown at once, without a countdown', () {
+  test('teams for matches are made once', () {
     final plan = mixPlan();
     final state = hostFormatsMixState(
       event: mixEvent,
@@ -203,8 +201,7 @@ void main() {
       attendees: formatsAttendees(mixEvent, names: mixNames),
     );
     expect(state.forContests, isTrue);
-    expect(state.countsDown, isFalse);
-    expect(state.canShow, isFalse);
+    expect(state.waiting, isFalse);
   });
 
   group('crawl board', () {

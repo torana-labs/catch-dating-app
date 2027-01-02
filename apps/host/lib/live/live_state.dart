@@ -98,6 +98,7 @@ class HostLiveState {
     this.booked = 0,
     this.places = 0,
     this.teams = 0,
+    this.unitKind = EventSuccessUnitKind.teams,
     this.leader,
     this.needs = const <HostLiveNeed>[],
     this.needsChecking = false,
@@ -160,8 +161,11 @@ class HostLiveState {
   /// The event's capacity.
   final int places;
 
-  /// Teams or tables tonight; zero when the format has none.
+  /// Teams, tables or groups tonight; zero when the format has none.
   final int teams;
+
+  /// What [teams] counts.
+  final EventSuccessUnitKind unitKind;
 
   /// The team in first place once a round is scored.
   final String? leader;

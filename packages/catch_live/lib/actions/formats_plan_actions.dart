@@ -7,10 +7,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_plan_actions.g.dart';
 
-/// The two plan writes the formats screens make that the live guide's
-/// controller has no method for: the court setup and the first-hello
-/// switch. Both are the guide's own plan save, fenced on the plan's last
-/// update; neither is a new backend command.
+/// The one plan write the formats screens make that the live guide's
+/// controller has no method for: the court setup. It is the guide's own plan
+/// save, fenced on the plan's last update, not a new backend command.
 ///
 /// Every other formats action runs through the existing controllers:
 /// rotations, pods, the reveal and the grouping rules through
@@ -20,7 +19,6 @@ part 'formats_plan_actions.g.dart';
 @riverpod
 class HostFormatsCommands extends _$HostFormatsCommands {
   static final saveCourtsMutation = Mutation<void>();
-  static final openersMutation = Mutation<void>();
 
   @override
   void build() {}
@@ -36,17 +34,6 @@ class HostFormatsCommands extends _$HostFormatsCommands {
         .read(eventSuccessRepositoryProvider)
         .savePlan(
           plan.copyWith(structureConfig: structure),
-          expectedUpdatedAt: plan.updatedAt,
-        );
-  }
-
-  /// Turns the first hello on every phone on or off.
-  Future<void> setOpeners(EventSuccessPlan plan, {required bool on}) async {
-    requireSignedInUid(ref, action: 'change the first hello');
-    await ref
-        .read(eventSuccessRepositoryProvider)
-        .savePlan(
-          plan.copyWith(contextualOpenersEnabled: on),
           expectedUpdatedAt: plan.updatedAt,
         );
   }

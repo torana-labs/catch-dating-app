@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
@@ -26,16 +27,11 @@ class HostFormatsMixState {
     this.steps = 0,
     this.stepStartsAt,
     this.tables = const <HostFormatsTable>[],
-    this.revealRoundIndex = 0,
-    this.countingDown = false,
-    this.revealed = false,
-    this.roundsLeft = true,
-    this.countdownSeconds = 10,
-    this.openers = true,
     this.editable = const <EventSuccessAssignment>[],
     this.compatibility = false,
     this.waiting = false,
     this.forContests = false,
+    this.friends = EventSuccessArrivalGroupPolicy.ignore,
     this.error,
   });
 
@@ -56,8 +52,7 @@ class HostFormatsMixState {
 
   final HostFormatsMixStatus status;
 
-  /// The saved plan: the reveal fence and the first-hello switch write
-  /// back to it.
+  /// The saved plan, whose revision fences every change here.
   final EventSuccessPlan? plan;
 
   /// Where tonight is in the run of show.
@@ -65,22 +60,6 @@ class HostFormatsMixState {
   final int steps;
   final DateTime? stepStartsAt;
   final List<HostFormatsTable> tables;
-
-  /// The round the reveal shows next.
-  final int revealRoundIndex;
-
-  /// Phones are counting down to the new tables now.
-  final bool countingDown;
-
-  /// The new tables are already on every phone.
-  final bool revealed;
-
-  /// A reveal is still to come, so phones can count down to it.
-  final bool roundsLeft;
-  final int countdownSeconds;
-
-  /// A first hello shows on every phone.
-  final bool openers;
 
   /// Tonight's table assignments a host can move people between: those of
   /// guests who have not opted out of tables.
@@ -96,13 +75,10 @@ class HostFormatsMixState {
   /// The event has matches or stage turns, so the groups are who plays, made
   /// once and never mixed again at half-time.
   final bool forContests;
+
+  /// Where friends who booked together land.
+  final EventSuccessArrivalGroupPolicy friends;
   final Object? error;
-
-  /// Phones count down to new tables, but not to who plays for whom.
-  bool get countsDown => roundsLeft && !forContests;
-
-  /// Guests have yet to see what is here.
-  bool get canShow => waiting || (countsDown && !revealed);
 
   /// Everyone with a seat at a new table.
   int get seated => tables.fold(0, (sum, table) => sum + table.people.length);

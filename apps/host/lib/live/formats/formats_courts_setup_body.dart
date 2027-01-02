@@ -43,7 +43,6 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         HostFormatsCourtsSetupStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostFormatsCourtsSetupFailed,
-            message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
@@ -67,6 +66,9 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         final courtTime = state.courtTimeFor(draft);
         return [
           CatchSection(
+            note: editable
+                ? null
+                : l10n.eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce,
             children: [
               CatchStepperField(
                 key: const ValueKey<String>('formats-setup-courts'),

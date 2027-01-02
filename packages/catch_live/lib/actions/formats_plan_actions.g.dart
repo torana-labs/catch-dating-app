@@ -8,10 +8,9 @@ part of 'formats_plan_actions.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The two plan writes the formats screens make that the live guide's
-/// controller has no method for: the court setup and the first-hello
-/// switch. Both are the guide's own plan save, fenced on the plan's last
-/// update; neither is a new backend command.
+/// The one plan write the formats screens make that the live guide's
+/// controller has no method for: the court setup. It is the guide's own plan
+/// save, fenced on the plan's last update, not a new backend command.
 ///
 /// Every other formats action runs through the existing controllers:
 /// rotations, pods, the reveal and the grouping rules through
@@ -22,10 +21,9 @@ part of 'formats_plan_actions.dart';
 @ProviderFor(HostFormatsCommands)
 final hostFormatsCommandsProvider = HostFormatsCommandsProvider._();
 
-/// The two plan writes the formats screens make that the live guide's
-/// controller has no method for: the court setup and the first-hello
-/// switch. Both are the guide's own plan save, fenced on the plan's last
-/// update; neither is a new backend command.
+/// The one plan write the formats screens make that the live guide's
+/// controller has no method for: the court setup. It is the guide's own plan
+/// save, fenced on the plan's last update, not a new backend command.
 ///
 /// Every other formats action runs through the existing controllers:
 /// rotations, pods, the reveal and the grouping rules through
@@ -34,10 +32,9 @@ final hostFormatsCommandsProvider = HostFormatsCommandsProvider._();
 /// `HostComposeCommands`.
 final class HostFormatsCommandsProvider
     extends $NotifierProvider<HostFormatsCommands, void> {
-  /// The two plan writes the formats screens make that the live guide's
-  /// controller has no method for: the court setup and the first-hello
-  /// switch. Both are the guide's own plan save, fenced on the plan's last
-  /// update; neither is a new backend command.
+  /// The one plan write the formats screens make that the live guide's
+  /// controller has no method for: the court setup. It is the guide's own plan
+  /// save, fenced on the plan's last update, not a new backend command.
   ///
   /// Every other formats action runs through the existing controllers:
   /// rotations, pods, the reveal and the grouping rules through
@@ -72,12 +69,11 @@ final class HostFormatsCommandsProvider
 }
 
 String _$hostFormatsCommandsHash() =>
-    r'e5d820a37a37795794275f03320018f82adf54d6';
+    r'23afb4ff3039085db3abadcf9bfb8a16bb29995d';
 
-/// The two plan writes the formats screens make that the live guide's
-/// controller has no method for: the court setup and the first-hello
-/// switch. Both are the guide's own plan save, fenced on the plan's last
-/// update; neither is a new backend command.
+/// The one plan write the formats screens make that the live guide's
+/// controller has no method for: the court setup. It is the guide's own plan
+/// save, fenced on the plan's last update, not a new backend command.
 ///
 /// Every other formats action runs through the existing controllers:
 /// rotations, pods, the reveal and the grouping rules through

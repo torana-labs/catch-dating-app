@@ -86,8 +86,12 @@ class HostApplicationsScreen extends ConsumerWidget {
                 icon: CatchIcons.locked,
                 title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
                 message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-                retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                onRetry: () => hostSwitchTo(context, Routes.authScreen),
+                actions: [
+                  CatchButton(
+                    label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+                    onPressed: () => hostSwitchTo(context, Routes.authScreen),
+                  ),
+                ],
               ),
             )
           : failed != null

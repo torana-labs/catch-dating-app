@@ -53,7 +53,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
         HostFormatsCrawlStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostFormatsCrawlFailed,
-            message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),

@@ -377,28 +377,6 @@ class EventSuccessController extends _$EventSuccessController {
         );
   }
 
-  /// Publishes the groups when some wait, then starts the countdown to them.
-  Future<void> revealGroups({
-    required String eventId,
-    required int roundIndex,
-    required int expectedRevision,
-    required bool publish,
-  }) async {
-    final revision = publish
-        ? await publishGroups(
-            eventId: eventId,
-            expectedRevision: expectedRevision,
-          )
-        : expectedRevision;
-    if (!ref.mounted) return;
-    await startRevealCountdown(
-      eventId: eventId,
-      roundIndex: roundIndex,
-      expectedRevision: revision,
-      confirmed: true,
-    );
-  }
-
   Future<void> publishGuidedRotationRound({
     required String eventId,
     required int roundIndex,

@@ -12,6 +12,7 @@ import 'package:catch_host_app/live/formats/formats_run_body.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_crawl_move_sheet.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_host_app/live/live_step_dock.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -54,8 +55,8 @@ class HostRehearsalPracticeScreen extends ConsumerStatefulWidget {
 
 class _HostRehearsalPracticeScreenState
     extends ConsumerState<HostRehearsalPracticeScreen> {
-  /// The last step command was pressed here, not in Tools.
-  bool _stepped = false;
+  /// The step command pressed last here; none while Tools runs its own.
+  HostLiveStepPress? _step;
 
   /// The late guest last placed, whose row says it when that fails.
   String? _arriving;
@@ -82,7 +83,7 @@ class _HostRehearsalPracticeScreenState
     final controlled = ref.watch(failures.first);
     final behaved = ref.watch(failures.last);
     // Tools runs the same commands and says by itself what failed there.
-    final stepError = _stepped ? failedMutationError(controlled) : null;
+    final stepError = _step == null ? null : failedMutationError(controlled);
     final guestError = _arriving == null ? null : failedMutationError(behaved);
     final actions = HostRehearsalPracticeActions(
       context: context,
@@ -97,7 +98,7 @@ class _HostRehearsalPracticeScreenState
     final session = state.rehearsal?.session;
     void tools() {
       setState(() {
-        _stepped = false;
+        _step = null;
         _arriving = null;
       });
       openHostRehearsalPracticeTools(
@@ -112,9 +113,12 @@ class _HostRehearsalPracticeScreenState
         ? crawl.nextStop(now)
         : null;
     final current = now == null || next == null ? -1 : crawl.currentIndex(now);
-    void control(EventRehearsalControlAction action) {
+    void control(
+      EventRehearsalControlAction action, [
+      HostLiveStepPress press = HostLiveStepPress.main,
+    ]) {
       if (session == null) return;
-      setState(() => _stepped = true);
+      setState(() => _step = press);
       actions.control(session, action);
     }
 
@@ -154,22 +158,7 @@ class _HostRehearsalPracticeScreenState
         HostRehearsalPracticeConsole.live => HostLiveBody(
           state: state.live,
           now: consoleNow,
-          changingStep: busy,
-          stepError: stepError,
           placeErrors: {?_arriving: ?guestError},
-          onNext: () {
-            if (session == null) return;
-            setState(() => _stepped = true);
-            actions.next(session);
-          },
-          onBack: () => control(EventRehearsalControlAction.previous),
-          onPause: session?.status == EventRehearsalStatus.running
-              ? () => control(EventRehearsalControlAction.pause)
-              : null,
-          onResume: session?.status == EventRehearsalStatus.paused
-              ? () => control(EventRehearsalControlAction.resume)
-              : null,
-          onFinish: () => control(EventRehearsalControlAction.complete),
           onOpenNeed: (need) => switch (need) {
             HostLiveArrivalNeed(:final arrival) => arrive(need.id, arrival.uid),
             // Practice raises help and messages through practice tools.
@@ -204,18 +193,47 @@ class _HostRehearsalPracticeScreenState
         ),
       },
     };
-    // The run and the crawl have nowhere to say it, and their button is the
-    // last thing on the page.
     final failure = stepError ?? guestError;
-    final dock =
-        failure == null || state.console == HostRehearsalPracticeConsole.live
-        ? null
-        : CatchDock.custom(
-            child: CatchLocalizedErrorBanner(
-              failure,
-              context: AppErrorContext.event,
-            ),
-          );
+    final CatchDock? dock;
+    if (state.console == HostRehearsalPracticeConsole.live) {
+      dock = session != null && HostLiveStepDock.shownFor(state.live)
+          ? HostLiveStepDock(
+              l10n,
+              state: state.live,
+              working: busy ? _step : null,
+              error: stepError,
+              onNext: () {
+                setState(() => _step = HostLiveStepPress.main);
+                actions.next(session);
+              },
+              onBack: () => control(
+                EventRehearsalControlAction.previous,
+                HostLiveStepPress.back,
+              ),
+              onPause: session.status == EventRehearsalStatus.running
+                  ? () => control(
+                      EventRehearsalControlAction.pause,
+                      HostLiveStepPress.pause,
+                    )
+                  : null,
+              onResume: session.status == EventRehearsalStatus.paused
+                  ? () => control(EventRehearsalControlAction.resume)
+                  : null,
+              onFinish: () => control(EventRehearsalControlAction.complete),
+            )
+          : null;
+    } else {
+      // The run and the crawl have nowhere to say it, and their button is the
+      // last thing on the page.
+      dock = failure == null
+          ? null
+          : CatchDock.custom(
+              child: CatchLocalizedErrorBanner(
+                failure,
+                context: AppErrorContext.event,
+              ),
+            );
+    }
     return PopScope(
       canPop: !_moving,
       onPopInvokedWithResult: (didPop, _) {
@@ -313,6 +331,7 @@ class _HostRehearsalPracticeScreenState
                   if (view == HostLiveView.now && expanded)
                     CatchScreenView<HostLiveView>.fixed(
                       value: view,
+                      dock: dock,
                       label: hostLiveViewLabel(
                         l10n,
                         view,
@@ -323,6 +342,7 @@ class _HostRehearsalPracticeScreenState
                   else
                     CatchScreenView<HostLiveView>(
                       value: view,
+                      dock: view == HostLiveView.now ? dock : null,
                       label: hostLiveViewLabel(
                         l10n,
                         view,

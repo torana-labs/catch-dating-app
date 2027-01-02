@@ -186,7 +186,7 @@ final class HostLiveScoresControllerProvider
 }
 
 String _$hostLiveScoresControllerHash() =>
-    r'7e618a4ea1a2823c8c74c3c0f5b1161c2ebee3eb';
+    r'6e3d45a6b92b96b4916f859722b3652b06ec8cf1';
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
 /// the checked-in guests (whose arrival groups are teams too). Where partners

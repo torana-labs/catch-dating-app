@@ -57,7 +57,6 @@ class HostFormatsSweepBody extends StatelessWidget {
         HostFormatsSweepStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostFormatsSweepFailed,
-            message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),

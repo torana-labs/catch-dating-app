@@ -28,6 +28,7 @@ import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/live_plan_step_status.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -219,6 +220,7 @@ HostLiveState hostLiveState({
     teams: ranked.isNotEmpty && !_partnersRotate(event)
         ? ranked.length
         : units.length,
+    unitKind: plan.structureConfig.unitKind,
     // Finishing a round is not a race, so nobody leads one.
     leader: profile.unitOutcome == EventSuccessUnitOutcome.completion
         ? null
@@ -321,7 +323,16 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
       (rotationsRead != null && rotationsRead.value == null)) {
     return const HostLiveScoresState.loading();
   }
+  final clock = ref.watch(appClockProvider);
+  final now = clock.now();
+  // Once the countdown is over the round is out, and the next one is next.
+  if (plan.isRevealCountdownRunning(now)) {
+    ref.onDispose(
+      clock.timer(plan.revealRemaining(now), ref.invalidateSelf).cancel,
+    );
+  }
   return hostLiveScoresState(
+    now: now,
     outcome: outcome,
     plan: plan,
     standings: standingsState.value,
@@ -341,6 +352,7 @@ bool _partnersRotate(Event event) =>
 /// partners rotate. The live listeners and the rehearsal's practice console
 /// both build it here; a rehearsal has no rotations and scores its groups.
 HostLiveScoresState hostLiveScoresState({
+  required DateTime now,
   EventSuccessUnitOutcome outcome = EventSuccessUnitOutcome.score,
   required EventSuccessPlan plan,
   required EventSuccessStandings? standings,
@@ -401,7 +413,7 @@ HostLiveScoresState hostLiveScoresState({
       );
       return byPlace != 0 ? byPlace : a.label.compareTo(b.label);
     });
-  final revealNext = plan.publishedRevealRoundIndex + 1;
+  final revealNext = plan.revealedThroughRoundIndex(now) + 1;
   return HostLiveScoresState(
     status: HostLiveScoresStatus.ready,
     outcome: outcome,
@@ -411,7 +423,7 @@ HostLiveScoresState hostLiveScoresState({
     standingsRevision: standings?.revision ?? 0,
     liveControlRevision: plan.liveControlRevision,
     revealRoundIndex: revealNext <= latest ? revealNext : null,
-    countingDown: plan.revealStatus == EventSuccessRevealStatus.countingDown,
+    countingDown: plan.isRevealCountdownRunning(now),
     countdownSeconds: plan.structureConfig.revealCountdownSeconds,
     standings: List.unmodifiable(
       <EventSuccessStandingEntry>[...?standings?.entries]

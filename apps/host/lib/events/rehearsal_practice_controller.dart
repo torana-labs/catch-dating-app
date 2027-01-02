@@ -94,6 +94,7 @@ HostRehearsalPracticeState hostRehearsalPracticeState(
       boards: false,
     ),
     scores: hostLiveScoresState(
+      now: rehearsal.session.virtualNow,
       outcome: EventSuccessActivityProfile.forFormat(
         event.eventFormat,
       ).unitOutcome,

@@ -16,9 +16,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_mix_controller.g.dart';
 
-/// Team mixing, composed from listeners only: the plan (the step, the
-/// reveal and its fence, the first-hello switch), the new tables, drafts
-/// first, and the guest list for names.
+/// Team mixing, composed from listeners only: the plan (the step and its
+/// fence), the new teams, drafts first, and the guest list for names.
 @riverpod
 HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   // The board waits for the plan, the teams and who opted out of pods, and
@@ -115,13 +114,6 @@ HostFormatsMixState hostFormatsMixState({
         .add(names[assignment.uid] ?? assignment.displayTitle);
   }
   final labels = byTable.keys.toList()..sort();
-  var rounds = 1;
-  for (final assignment in assignments) {
-    if (assignment.groupRotationSlots.length > rounds) {
-      rounds = assignment.groupRotationSlots.length;
-    }
-  }
-  final next = plan.publishedRevealRoundIndex + 1;
   return HostFormatsMixState(
     status: HostFormatsMixStatus.running,
     plan: plan,
@@ -135,14 +127,11 @@ HostFormatsMixState hostFormatsMixState({
           people: List.unmodifiable(byTable[label]!..sort()),
         ),
     ]),
-    revealRoundIndex: next,
-    countingDown: plan.revealStatus == EventSuccessRevealStatus.countingDown,
     waiting: waiting,
     forContests: plan.hostDraft.hasContests,
-    roundsLeft: next < rounds,
-    revealed: !waiting && next >= rounds,
-    countdownSeconds: plan.structureConfig.revealCountdownSeconds,
-    openers: plan.contextualOpenersEnabled,
+    friends:
+        plan.structureConfig.arrivalGroupPolicy ??
+        plan.structureConfig.unitKind.defaultArrivalGroupPolicy,
     editable: List.unmodifiable(
       assignments.where((assignment) => !optedOut.contains(assignment.uid)),
     ),

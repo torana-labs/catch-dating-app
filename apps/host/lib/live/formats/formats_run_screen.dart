@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_host_app/live/formats/formats_ticker.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_host_app/live/formats/host_event_live_location_field.dart';
+import 'package:catch_host_app/live/live_stepping.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
@@ -60,7 +61,12 @@ class HostFormatsRunScreen extends ConsumerStatefulWidget {
 }
 
 class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
-    with HostFormatsTicker<HostFormatsRunScreen> {
+    with
+        HostFormatsTicker<HostFormatsRunScreen>,
+        HostLiveStepping<HostFormatsRunScreen> {
+  @override
+  Event get steppingEvent => widget.event;
+
   @override
   DateTime? get fixedNow => widget.now;
 
@@ -77,6 +83,8 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           ),
         ),
     };
+    // Who is still out comes before the end.
+    final steps = stepDock(onFinish: _openSweep);
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.run,
@@ -109,18 +117,7 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           onCall: _call,
           onGuests: widget.onOpenGuests,
           onTools: () => openHostLiveTools(context, widget.event),
-          onClose: () => unawaited(
-            Navigator.of(context).push(
-              // page-route: in-place -- takes the live event and its callbacks;
-              // it gets a named route once it loads the event by id.
-              MaterialPageRoute<void>(
-                builder: (_) => HostFormatsSweepScreen(
-                  organizer: widget.organizer,
-                  event: event,
-                ),
-              ),
-            ),
-          ),
+          onClose: _openSweep,
           onRetry: () {
             // A runner's pod that failed starts again by itself.
             if (state.podsError case final error?) {
@@ -134,11 +131,25 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
               ? HostEventLiveLocationField(event: event)
               : null,
         ),
+        dock: steps,
       ),
     );
   }
 
   /// Says they are back; why it was not saved stands over their row.
+  void _openSweep() => unawaited(
+    Navigator.of(context).push(
+      // page-route: in-place -- takes the live event and its callbacks; it
+      // gets a named route once it loads the event by id.
+      MaterialPageRoute<void>(
+        builder: (_) => HostFormatsSweepScreen(
+          organizer: widget.organizer,
+          event: widget.event,
+        ),
+      ),
+    ),
+  );
+
   void _markAccounted(HostFormatsOut person) =>
       EventSuccessController.accountabilityResolutionMutation(person.attendeeId)
           .run(

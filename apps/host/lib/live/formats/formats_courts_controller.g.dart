@@ -187,7 +187,7 @@ final class HostFormatsCourtsSetupControllerProvider
 }
 
 String _$hostFormatsCourtsSetupControllerHash() =>
-    r'd6728f1c26e296bd444aaeae17c992b9628566e2';
+    r'02353af53858869880946ead89fd337bb6fef6ab';
 
 /// The court setup, composed from the plan, the rotations already made
 /// (for the preview) and the roster (for how many play).

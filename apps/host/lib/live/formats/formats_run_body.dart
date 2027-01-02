@@ -70,7 +70,6 @@ class HostFormatsRunBody extends StatelessWidget {
         HostFormatsRunStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostFormatsRunFailed,
-            message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
@@ -133,7 +132,7 @@ class HostFormatsRunBody extends StatelessWidget {
                 CatchMeter(
                   value: sweep.checkedIn == 0 ? 0 : sweep.accounted.toDouble(),
                   max: sweep.checkedIn == 0 ? 1 : sweep.checkedIn.toDouble(),
-                  label: l10n.hostFormatsRunBack(
+                  label: l10n.hostFormatsRunPodBack(
                     back: sweep.accounted,
                     total: sweep.checkedIn,
                   ),

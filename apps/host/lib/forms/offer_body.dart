@@ -107,7 +107,6 @@ class HostOfferBody extends StatelessWidget {
             ? CatchData.failed(
                 CatchErrorState(
                   title: l10n.hostEventsErrorTitle,
-                  message: l10n.hostEventsErrorBody,
                   retryLabel: l10n.sharedActionTryAgain,
                   onRetry: state.canRetry ? onRetry : null,
                 ),

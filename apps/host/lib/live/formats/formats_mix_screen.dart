@@ -11,7 +11,6 @@ import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
-import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -58,16 +57,13 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     final event = widget.event;
     final state = ref.watch(hostFormatsMixControllerProvider(event));
     final shuffle = ref.watch(EventSuccessController.generateMicroPodsMutation);
-    final reveal = ref.watch(EventSuccessController.publishGroupsMutation);
-    final openers = ref.watch(HostFormatsCommands.openersMutation);
+    final show = ref.watch(EventSuccessController.publishGroupsMutation);
     keepNewestMutationFailure(ref, [
       EventSuccessController.generateMicroPodsMutation,
       EventSuccessController.publishGroupsMutation,
-      HostFormatsCommands.openersMutation,
     ]);
-    final revealError = failedMutationError(reveal);
+    final showError = failedMutationError(show);
     final running = state.status == HostFormatsMixStatus.running;
-    final seconds = state.countdownSeconds;
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.games,
@@ -79,14 +75,11 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
             state: state,
             shuffling: shuffle.isPending,
             tablesError: _editError ?? failedMutationError(shuffle),
-            openersError: failedMutationError(openers),
             ruleResults: switch (shuffle) {
               MutationSuccess(:final value) => value,
               _ => const [],
             },
-            savingOpeners: openers.isPending,
             onShuffle: () => unawaited(_shuffle(state)),
-            onOpeners: (on) => unawaited(_openers(state, on)),
             onEditTables: () => unawaited(_editTables(state)),
             onRetry: () => ref.retryFailedReads(
               state.error,
@@ -96,27 +89,19 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
           dock: !running
               ? null
               : CatchDock(
-                  header: state.countingDown && seconds > 0
-                      ? CatchCountdownIndicator(
-                          seconds: seconds,
-                          label: l10n.hostFormatsRevealCounting,
-                        )
-                      : revealError == null
+                  header: showError == null
                       ? null
                       : CatchLocalizedErrorBanner(
-                          revealError,
+                          showError,
                           context: AppErrorContext.event,
                         ),
                   primary: CatchDockAction(
                     label: hostFormatsShowLabel(l10n, state),
                     emphasis: CatchDockActionEmphasis.accent,
-                    loading: reveal.isPending,
-                    onPressed:
-                        !state.canShow ||
-                            state.countingDown ||
-                            state.tables.isEmpty
-                        ? null
-                        : () => unawaited(_reveal(state)),
+                    loading: show.isPending,
+                    onPressed: state.waiting && state.tables.isNotEmpty
+                        ? () => unawaited(_show(state))
+                        : null,
                   ),
                   secondary: CatchDockAction(
                     label: l10n.hostFormatsNotYet,
@@ -203,38 +188,18 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     }
   }
 
-  Future<void> _reveal(HostFormatsMixState state) async {
+  Future<void> _show(HostFormatsMixState state) async {
     final plan = state.plan;
     if (plan == null) return;
     try {
-      await EventSuccessController.publishGroupsMutation.run(ref, (tx) {
-        final controller = tx.get(eventSuccessControllerProvider.notifier);
-        return state.countsDown
-            ? controller.revealGroups(
-                eventId: widget.event.id,
-                roundIndex: state.revealRoundIndex,
-                expectedRevision: plan.liveControlRevision,
-                publish: state.waiting,
-              )
-            : controller.publishGroups(
-                eventId: widget.event.id,
-                expectedRevision: plan.liveControlRevision,
-              );
-      });
-    } on Object {
-      // The page says it where it was asked for.
-    }
-  }
-
-  Future<void> _openers(HostFormatsMixState state, bool on) async {
-    final plan = state.plan;
-    if (plan == null) return;
-    try {
-      await HostFormatsCommands.openersMutation.run(
+      await EventSuccessController.publishGroupsMutation.run(
         ref,
         (tx) => tx
-            .get(hostFormatsCommandsProvider.notifier)
-            .setOpeners(plan, on: on),
+            .get(eventSuccessControllerProvider.notifier)
+            .publishGroups(
+              eventId: widget.event.id,
+              expectedRevision: plan.liveControlRevision,
+            ),
       );
     } on Object {
       // The page says it where it was asked for.

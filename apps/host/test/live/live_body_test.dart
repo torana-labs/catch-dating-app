@@ -1,5 +1,6 @@
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_host_app/live/live_step_dock.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -25,7 +26,7 @@ Future<_Calls> _pump(
   HostLiveState state, {
   required DateTime now,
   Size size = const Size(390, 2200),
-  bool changing = false,
+  HostLiveStepPress? working,
   Object? stepError,
   Map<String, Object> placeErrors = const {},
 }) async {
@@ -37,12 +38,7 @@ Future<_Calls> _pump(
   final body = HostLiveBody(
     state: state,
     now: now,
-    changingStep: changing,
-    stepError: stepError,
     placeErrors: placeErrors,
-    onNext: () => calls.next++,
-    onBack: () => calls.back++,
-    onFinish: () => calls.finish++,
     onOpenNeed: calls.needs.add,
     onAllNeeds: () => calls.allNeeds++,
     onEnterScores: () => calls.scores++,
@@ -58,7 +54,20 @@ Future<_Calls> _pump(
         // As the screen frames it: wide, the panes scroll on their own.
         child: expanded
             ? CatchScreen.fixed(body: body)
-            : CatchScreen(body: body),
+            : CatchScreen(
+                body: body,
+                dock: HostLiveStepDock.shownFor(state)
+                    ? HostLiveStepDock(
+                        lookupAppLocalizations(const Locale('en')),
+                        state: state,
+                        working: working,
+                        error: stepError,
+                        onNext: () => calls.next++,
+                        onBack: () => calls.back++,
+                        onFinish: () => calls.finish++,
+                      )
+                    : null,
+              ),
       ),
     ),
   );
@@ -88,7 +97,8 @@ void main() {
     expect(find.text(steps[1].attendeeExperience), findsOneWidget);
     expect(find.text('Here'), findsOneWidget);
     expect(find.text('26'), findsOneWidget);
-    expect(find.text('of 30 places'), findsOneWidget);
+    expect(find.text('of 30 booked'), findsOneWidget);
+    expect(find.text('Not here yet'), findsOneWidget);
     expect(find.text('Teams'), findsOneWidget);
     expect(find.text('Quizzy Rascals lead'), findsOneWidget);
     expect(find.text('Aanya asked for help'), findsOneWidget);
@@ -109,9 +119,13 @@ void main() {
     double top(Finder finder) => tester.getTopLeft(finder).dy;
     expect(
       top(find.text('Step 2 of ${steps.length} · now')),
+      lessThan(top(find.text('Here'))),
+    );
+    // The way on stands at the foot of the page, under a thumb.
+    expect(
+      top(find.text('Message everyone here')),
       lessThan(top(find.text('Back a step'))),
     );
-    expect(top(find.text('Back a step')), lessThan(top(find.text('Here'))));
     expect(top(find.text('Here')), lessThan(top(find.text('Needs you now'))));
     expect(
       top(find.text('Needs you now')),
@@ -137,9 +151,12 @@ void main() {
     tester,
   ) async {
     final now = liveDoors.add(const Duration(minutes: 40));
-    await _pump(tester, liveState(), now: now);
-    await tester.tap(find.text('Back a step'));
-    final calls = await _pump(tester, liveState(), now: now, changing: true);
+    final calls = await _pump(
+      tester,
+      liveState(),
+      now: now,
+      working: HostLiveStepPress.back,
+    );
 
     CatchButtonStatus statusOf(String label) => tester
         .widget<CatchButton>(find.widgetWithText(CatchButton, label))
@@ -165,12 +182,14 @@ void main() {
     final failures = find.byType(CatchLocalizedErrorBanner);
     expect(failures, findsNWidgets(2));
     double top(Finder finder) => tester.getTopLeft(finder).dy;
-    expect(top(failures.first), lessThan(top(find.text('Back a step'))));
-    expect(
-      top(failures.last),
-      greaterThan(top(find.text('Aanya asked for help'))),
-    );
-    expect(top(failures.last), lessThan(top(find.text('Rhea arrived late'))));
+    final tops = [
+      for (final failure in failures.evaluate())
+        top(find.byWidget(failure.widget)),
+    ]..sort();
+    expect(tops.last, lessThan(top(find.text('Back a step'))));
+    expect(tops.last, greaterThan(top(find.text('Message everyone here'))));
+    expect(tops.first, greaterThan(top(find.text('Aanya asked for help'))));
+    expect(tops.first, lessThan(top(find.text('Rhea arrived late'))));
   });
 
   testWidgets('before doors the first step waits for its start time', (

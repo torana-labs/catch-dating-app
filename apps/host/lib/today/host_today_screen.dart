@@ -188,8 +188,12 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           icon: CatchIcons.locked,
           title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
           message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-          retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-          onRetry: () => hostSwitchTo(context, Routes.authScreen),
+          actions: [
+            CatchButton(
+              label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+              onPressed: () => hostSwitchTo(context, Routes.authScreen),
+            ),
+          ],
         ),
       );
     } else if (organizersValue.hasError && organizers == null) {
@@ -345,6 +349,8 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         ),
         onRetry: () =>
             ref.read(hostTodayReadActionsProvider).retryHostTodayReads(request),
+        onRetryStats: () =>
+            ref.read(hostTodayReadActionsProvider).retryHostTodayStats(request),
         invites: invites,
         onJoinInvite: _joinProgram,
         onAddName: askName

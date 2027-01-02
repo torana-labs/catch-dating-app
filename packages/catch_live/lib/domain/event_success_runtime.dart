@@ -428,6 +428,12 @@ class EventSuccessRuntime {
 
   bool get _usesStandingsReveal => _profile.revealShowsStandings;
 
+  /// Whether the guest's team or partners stay on the page through every step:
+  /// where the reveal shows the scores, they are out as soon as the host
+  /// publishes them. An event on matches says them with the match.
+  bool get keepsAssignmentInView =>
+      _usesStandingsReveal && !plan.hostDraft.hasContests;
+
   bool _canPrioritizeCompatibilityQuestionnaire(
     EventSuccessAttendeeLifecycle lifecycle,
     EventRunOfShowStep? step,

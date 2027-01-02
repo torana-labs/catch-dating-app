@@ -17,6 +17,7 @@ final _event = todayEvent('trivia', start: DateTime(2026, 10, 27, 19, 30));
 final _next = todayEvent(
   'next',
   start: DateTime(2026, 11, 3, 19, 30),
+  booked: 0,
   capacity: 30,
 );
 
@@ -124,7 +125,7 @@ void main() {
     expect(find.text('Booked on ${Brand.name}'), findsNothing);
     expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Bring today’s 26 back'), findsOneWidget);
-    expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
+    expect(find.text('Tuesday 3 Nov · 30 places left'), findsOneWidget);
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Came'), lessThan(top('Bring today’s 26 back')));

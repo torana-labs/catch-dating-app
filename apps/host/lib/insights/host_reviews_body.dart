@@ -59,7 +59,6 @@ class HostReviewsBody extends StatelessWidget {
         HostReviewsStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostReviewsErrorTitle,
-            message: l10n.hostReviewsErrorBody,
             retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetry,
           ),
@@ -77,6 +76,11 @@ class HostReviewsBody extends StatelessWidget {
       lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         final events = state.of(filter);
+        // Said only where some came another way.
+        final mixed = state
+            .of(HostReviewsFilter.all)
+            .expand((event) => event.reviews)
+            .any((review) => review.source != 'catchEvent');
         return [
           CatchMetricPicker<HostReviewsFilter>(
             key: const ValueKey<String>('host-reviews-view'),
@@ -124,7 +128,7 @@ class HostReviewsBody extends StatelessWidget {
                     comment: review.comment,
                     reply: review.ownerResponse?.message,
                     anonymous: review.isAnonymous,
-                    bookedOnCatch: review.source == 'catchEvent',
+                    bookedOnCatch: mixed && review.source == 'catchEvent',
                     onTap: switch (onReview) {
                       null => null,
                       final open => () => open(review),

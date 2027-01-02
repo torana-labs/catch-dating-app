@@ -200,10 +200,10 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('0 of 4 runners back'), findsOneWidget);
+      expect(find.text('0 of 4 back'), findsOneWidget);
       expect(
         find.text(
-          'Everyone is out running. Mark them as back when they reach the start.',
+          'Everyone is out on the route. Mark them as back when they reach the start.',
         ),
         findsOneWidget,
       );
@@ -225,7 +225,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('2 of 4 runners back'), findsOneWidget);
+      expect(find.text('2 of 4 back'), findsOneWidget);
       expect(find.text('Still out: 2'), findsOneWidget);
       expect(find.text('Sid Rao'), findsOneWidget);
       await tester.tap(
@@ -325,7 +325,7 @@ void main() {
         find.byKey(const ValueKey('formats-out-mark-attendee-0')),
       );
       expect(marked, ['Meher Shah']);
-      expect(find.text('Home'), findsWidgets);
+      expect(find.text('Mark home'), findsWidgets);
     });
 
     testWidgets('a run counts runners back', (tester) async {

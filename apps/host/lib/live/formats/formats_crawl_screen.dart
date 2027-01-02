@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_ticker.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_crawl_change_sheet.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_crawl_move_sheet.dart';
+import 'package:catch_host_app/live/live_stepping.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
@@ -67,7 +68,12 @@ class HostFormatsCrawlScreen extends ConsumerStatefulWidget {
 }
 
 class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
-    with HostFormatsTicker<HostFormatsCrawlScreen> {
+    with
+        HostFormatsTicker<HostFormatsCrawlScreen>,
+        HostLiveStepping<HostFormatsCrawlScreen> {
+  @override
+  Event get steppingEvent => widget.event;
+
   late bool _moving = widget.moving;
   HostFormatsLeave _leave = HostFormatsLeave.inTen;
   String? _requestId;
@@ -75,8 +81,9 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
   /// The stop editor is up over the move sheet.
   bool _changing = false;
 
-  /// One request id per stop change, so a retry cannot apply it twice.
-  String? _changeRequestId;
+  /// The stop change sent last, under one id and on the plan it was made on:
+  /// the same change tried again cannot apply twice, another one is new.
+  ({String id, int revision, String change})? _changeRequest;
 
   @override
   DateTime? get fixedNow => widget.now;
@@ -99,6 +106,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final current = state.status == HostFormatsCrawlStatus.running
         ? state.currentIndex(now)
         : -1;
+    // Who is still out comes before the end.
+    final steps = stepDock(onFinish: _openSweep);
     return PopScope(
       canPop: !_moving,
       onPopInvokedWithResult: (didPop, _) {
@@ -141,23 +150,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                 });
               },
               onMessage: _compose,
-              onSweep: () => unawaited(
-                Navigator.of(context).push(
-                  // page-route: in-place -- takes the live event and its callbacks;
-                  // it gets a named route once it loads the event by id.
-                  MaterialPageRoute<void>(
-                    builder: (_) => HostFormatsSweepScreen(
-                      organizer: widget.organizer,
-                      event: event,
-                    ),
-                  ),
-                ),
-              ),
+              onSweep: _openSweep,
               onRetry: () {
                 ref.invalidate(watchEventAttendeesProvider(event.id));
                 ref.invalidate(watchEventSuccessPlanProvider(event.id));
               },
             ),
+            dock: steps,
             overlay: _moving && _changing && next != null
                 ? HostFormatsCrawlChangeSheet(
                     key: ValueKey<String>(
@@ -198,7 +197,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                             ).reset(ref);
                             setState(() {
                               _changing = true;
-                              _changeRequestId = null;
+                              _changeRequest = null;
                             });
                           }
                         : null,
@@ -209,6 +208,19 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
       ),
     );
   }
+
+  void _openSweep() => unawaited(
+    Navigator.of(context).push(
+      // page-route: in-place -- takes the live event and its callbacks; it
+      // gets a named route once it loads the event by id.
+      MaterialPageRoute<void>(
+        builder: (_) => HostFormatsSweepScreen(
+          organizer: widget.organizer,
+          event: widget.event,
+        ),
+      ),
+    ),
+  );
 
   void _compose() => context.pushNamed(
     Routes.hostInboxScreen.name,
@@ -226,7 +238,17 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final revision = state.liveControlRevision;
     if (revision == null) return;
     final changed = context.l10n.hostFormatsStopChangeSent;
-    final requestId = _changeRequestId ??= hostFormatsCrawlRequestId();
+    final content = '${stop.stop.id}\n$title\n$address\n$message';
+    var request = _changeRequest;
+    if (request == null || request.change != content) {
+      request = (
+        id: hostFormatsCrawlRequestId(),
+        revision: revision,
+        change: content,
+      );
+      _changeRequest = request;
+    }
+    final (:id, revision: madeOn, change: _) = request;
     try {
       await HostFormatsCrawlCommands.changeStopMutation(stop.stop.id).run(
         ref,
@@ -234,8 +256,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
             .get(hostFormatsCrawlCommandsProvider.notifier)
             .changeStop(
               eventId: widget.event.id,
-              requestId: requestId,
-              expectedLiveControlRevision: revision,
+              requestId: id,
+              expectedLiveControlRevision: madeOn,
               stopId: stop.stop.id,
               title: title,
               address: address,
@@ -249,7 +271,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     if (!mounted) return;
     setState(() {
       _changing = false;
-      _changeRequestId = null;
+      _changeRequest = null;
     });
     showCatchNotice(context, changed);
   }

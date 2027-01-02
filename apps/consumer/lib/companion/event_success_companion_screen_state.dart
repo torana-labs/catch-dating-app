@@ -454,6 +454,10 @@ class EventSuccessCompanionRouteState {
       arrivalMissionStartAvailable: firstHelloAvailable,
     );
 
+    final keepsAssignment =
+        participation!.status == EventParticipationStatus.attended &&
+        !eventEnded &&
+        runtime!.keepsAssignmentInView;
     return _copyWith(
       compatibilityResponse: compatibilityState.value,
       attendeeMoment: moment,
@@ -461,11 +465,13 @@ class EventSuccessCompanionRouteState {
       shouldLoadWingmanRequest: moment.showWingmanRequest,
       shouldLoadAssignment:
           moment.showPodAssignment ||
+          (keepsAssignment && runtime!.microPodsEnabled) ||
           (moment.showLiveReveal &&
               moment.assignmentModuleId ==
                   EventSuccessModuleCatalog.microPods.id),
       shouldLoadRotations:
           moment.showRotationSchedule ||
+          (keepsAssignment && runtime!.guidedRotationsEnabled) ||
           (moment.showLiveReveal &&
               moment.assignmentModuleId ==
                   EventSuccessModuleCatalog.guidedRotations.id),

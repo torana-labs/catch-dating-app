@@ -24,7 +24,9 @@ class HostEventReportBody extends StatelessWidget {
     this.onRetry,
     required this.onAllReviews,
     this.onReview,
-    required this.onInviteAll,
+    this.onInviteAll,
+    this.inviting = false,
+    this.inviteError,
     required this.onChoose,
     this.showsSales = true,
     this.downloads = HostEventReportDownload.values,
@@ -42,8 +44,16 @@ class HostEventReportBody extends StatelessWidget {
 
   /// Opens one review to reply to it; null leaves the rows still.
   final ValueChanged<Review>? onReview;
-  final VoidCallback onInviteAll;
-  final VoidCallback onChoose;
+
+  /// Writes to everyone who came; null for someone who may not write to them.
+  final VoidCallback? onInviteAll;
+  final bool inviting;
+
+  /// Why the message to everyone did not open.
+  final Object? inviteError;
+
+  /// Opens the list of people; null for someone who may not see it.
+  final VoidCallback? onChoose;
 
   /// This viewer may see what tickets sold for. The server leaves the amount
   /// out for anyone else, and a 0 would say nothing was sold.
@@ -103,7 +113,10 @@ class HostEventReportBody extends StatelessWidget {
         final coach = state.coach;
         return [
           _HostEventReportStats(state: state, showsSales: showsSales),
-          if (next != null && came != null && came > 0)
+          if (next != null &&
+              came != null &&
+              came > 0 &&
+              (onInviteAll != null || onChoose != null))
             CatchSurface(
               key: const ValueKey<String>('host-event-report-bring-back'),
               block: CatchSurfaceBlock.spotlight,
@@ -113,12 +126,10 @@ class HostEventReportBody extends StatelessWidget {
                   CatchText(
                     next.capacityLimit > 0
                         ? l10n.hostEventReportNextPlaces(
-                            day: EventFormatters.longWeekday(
-                              next.localStartTime,
-                            ),
-                            places: next.capacityLimit,
+                            day: EventFormatters.longDate(next.localStartTime),
+                            places: next.spotsRemaining,
                           )
-                        : EventFormatters.longWeekday(next.localStartTime),
+                        : EventFormatters.longDate(next.localStartTime),
                     variant: CatchTextVariant.labelKicker,
                     tone: CatchTextTone.secondary,
                   ),
@@ -132,16 +143,30 @@ class HostEventReportBody extends StatelessWidget {
                   CatchText(
                     l10n.hostEventReportBringBackBody(event: next.title),
                   ),
-                  CatchActionRow(
-                    primary: CatchDockAction(
-                      label: l10n.hostEventReportInviteAll(count: came),
-                      onPressed: onInviteAll,
+                  if (inviteError case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
                     ),
-                    secondary: CatchDockAction(
-                      label: l10n.hostEventReportChoose,
-                      onPressed: onChoose,
+                  switch ((onInviteAll, onChoose)) {
+                    (final all?, final choose) => CatchActionRow(
+                      primary: CatchDockAction(
+                        label: l10n.hostEventReportInviteAll(count: came),
+                        loading: inviting,
+                        onPressed: all,
+                      ),
+                      secondary: choose == null
+                          ? null
+                          : CatchDockAction(
+                              label: l10n.hostEventReportChoose,
+                              onPressed: choose,
+                            ),
                     ),
-                  ),
+                    (null, final choose) => CatchButton(
+                      label: l10n.hostEventReportChoosePeople,
+                      onPressed: choose,
+                    ),
+                  },
                 ],
               ),
             ),

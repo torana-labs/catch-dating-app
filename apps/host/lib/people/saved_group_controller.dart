@@ -236,8 +236,14 @@ class HostSavedGroupCommands {
   /// would repeat its errors.
   static final saveFiltersMutation = Mutation<HostSavedAudience>();
 
+  /// Saves who came to an event, asked for on its report.
+  static final saveAttendedMutation = Mutation<HostSavedAudience>();
+
   /// People shown under the match count.
   static const int sample = 4;
+
+  /// The longest name a group can have.
+  static const int nameLength = 80;
 
   /// The people each Show more adds: the most one preview returns.
   static const int morePeople = 25;
@@ -300,6 +306,21 @@ class HostSavedGroupCommands {
           manualTagIds: filters.allTagIds,
         ),
       ],
+    ),
+  );
+
+  /// Saves everyone who came to [event] as the group [name]. Asked twice, it
+  /// is the same group.
+  Future<HostSavedAudience> saveAttended({
+    required Event event,
+    required String name,
+  }) => _groups.upsertSavedAudience(
+    organizerId: event.organizerId,
+    requestId: 'came-to-${event.id}',
+    name: String.fromCharCodes(name.runes.take(nameLength)),
+    definition: HostSavedAudienceDefinition(
+      join: HostSavedAudienceJoin.all,
+      predicates: [HostSavedAudienceAttendedEvent(event.id)],
     ),
   );
 

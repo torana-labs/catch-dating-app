@@ -69,7 +69,6 @@ class HostLiveScoresBody extends StatelessWidget {
         HostLiveScoresStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
             retryLabel: l10n.hostLiveRetry,
             onRetry: onRetry,
           ),

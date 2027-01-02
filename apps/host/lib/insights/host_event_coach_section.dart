@@ -5,8 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The post-event coach on an event report: the overall score, check-in,
-/// intro coverage, guests who picked someone, chats started after a match
-/// and host help.
+/// intro coverage, guests who picked someone and chats started after a match.
 ///
 /// It draws [brief] when the event's scorecard came back, or only
 /// [withheld] (the server's line) when fewer guests checked in than the
@@ -52,10 +51,6 @@ class HostEventCoachSection extends StatelessWidget {
       (
         l10n.eventSuccessEventSuccessFeatureBlocksLabelChatStart,
         scorecard.chatStartRate,
-      ),
-      (
-        l10n.eventSuccessEventSuccessFeatureBlocksLabelHostHelp,
-        scorecard.wingmanRequestRate,
       ),
     ];
     return CatchSection(

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -24,6 +26,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/events/events_fixtures.dart';
 
 const _uid = 'host-1';
 
@@ -210,6 +214,31 @@ void main() {
     expect(sales(_report())?.currencyCode, 'NPR');
   });
 
+  test('a week starts on the day it does in the report’s time zone', () {
+    final base = _report();
+    final state = hostInsightsStateFor(
+      HostAnalyticsReport(
+        timezone: 'Asia/Kolkata',
+        generatedAt: base.generatedAt,
+        summaryCards: const [],
+        trend: [
+          HostAnalyticsTrendPoint(
+            periodStart: DateTime.utc(2026, 10, 18, 18, 30),
+            periodEnd: DateTime.utc(2026, 10, 25, 18, 30),
+            metrics: const {HostAnalyticsTrendKeys.bookings: 82},
+          ),
+        ],
+        topEvents: const [],
+        reviewSummary: base.reviewSummary,
+        discoverySummary: base.discoverySummary,
+        dataQuality: const [],
+      ),
+      range: HostInsightsRange.thirtyDays,
+      currencyCode: 'INR',
+    );
+    expect(state.bars.single.periodStart.day, 19);
+  });
+
   group('hostInsightsController', () {
     const request = HostInsightsRequest(
       organizerId: 'org-1',
@@ -368,6 +397,19 @@ void main() {
       watchEventParticipationRosterProvider(
         event.id,
       ).overrideWith((ref) => roster),
+      // One who came for the first time booked and stayed away.
+      watchEventAttendeesProvider(event.id).overrideWith(
+        (ref) => Stream.value([
+          for (var index = 0; index < 4; index++)
+            eventsAttendee(
+              'r$index',
+              'Guest $index',
+              status: index == 1
+                  ? EventAttendeeStatus.registered
+                  : EventAttendeeStatus.checkedIn,
+            ),
+        ]),
+      ),
       hostEventRosterInsightsProvider(event.id).overrideWith(
         (ref) => Stream.value(
           HostEventRosterInsights(
@@ -447,7 +489,7 @@ void main() {
         expect(state.booked, 24);
         expect(state.came, 26);
         expect(state.walkIns, 2);
-        expect(state.newFaces, 3);
+        expect(state.newFaces, 2);
         expect(state.ticketSalesMinor, 1297400);
         expect(state.payments, 24);
         expect(state.stayInTouch, 11);

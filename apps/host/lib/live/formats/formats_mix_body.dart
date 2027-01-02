@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/assistance/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
@@ -9,45 +10,33 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Mixing the teams in board order: the step in the games colour, who is
-/// seated, the new tables with Shuffle again, and the first-hello switch.
-/// The reveal lives in the screen's dock.
-///
-/// Not drawn, because nothing stores it: "Keep the team names" (scores stay
-/// with the table either way).
+/// Mixing the teams in board order: the step in the games colour, then the
+/// teams with Shuffle again. Showing them to guests is in the screen's dock.
 class HostFormatsMixBody extends StatelessWidget {
   const HostFormatsMixBody({
     super.key,
     required this.state,
     required this.onShuffle,
-    required this.onOpeners,
     required this.onRetry,
     this.shuffling = false,
-    this.savingOpeners = false,
     this.ruleResults = const [],
     this.onEditTables,
     this.tablesError,
-    this.openersError,
   });
 
   final HostFormatsMixState state;
   final VoidCallback onShuffle;
-  final ValueChanged<bool> onOpeners;
   final VoidCallback onRetry;
   final bool shuffling;
-  final bool savingOpeners;
 
-  /// How each grouping rule turned out in the tables just made.
+  /// How each grouping rule turned out in the teams just made.
   final List<String> ruleResults;
 
-  /// Moves guests between tables by hand; null hides Edit groups.
+  /// Moves guests between teams by hand; null hides Edit teams.
   final VoidCallback? onEditTables;
 
-  /// Why the last shuffle, or reading the tables to edit them, failed.
+  /// Why the last shuffle, or reading the teams to edit them, failed.
   final Object? tablesError;
-
-  /// Why the first-hello switch was not saved.
-  final Object? openersError;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +47,6 @@ class HostFormatsMixBody extends StatelessWidget {
         HostFormatsMixStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostFormatsMixFailed,
-            message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
@@ -75,7 +63,14 @@ class HostFormatsMixBody extends StatelessWidget {
       sample: HostFormatsMixState.sample,
       sectionsBuilder: (state) {
         final startsAt = state.stepStartsAt;
-        final tables = state.tables.length;
+        final teams = state.tables.length;
+        final friends = switch (state.friends) {
+          EventSuccessArrivalGroupPolicy.keepTogether =>
+            l10n.hostFormatsMixFriendsTogether,
+          EventSuccessArrivalGroupPolicy.spread =>
+            l10n.hostFormatsMixFriendsApart,
+          EventSuccessArrivalGroupPolicy.ignore => null,
+        };
         return [
           CatchSurface(
             block: CatchSurfaceBlock.spotlight,
@@ -103,35 +98,27 @@ class HostFormatsMixBody extends StatelessWidget {
                       ? l10n.hostMatchesGroupsBody
                       : l10n.hostFormatsMixBody,
                 ),
+                if (friends case final friends?) CatchText(friends),
               ],
             ),
           ),
           CatchSection(
-            title: state.forContests
-                ? l10n.hostMatchesGroupsList
-                : l10n.hostFormatsNewTables,
+            title: l10n.hostMatchesGroupsList,
             note: state.tables.isEmpty && !state.waiting
                 ? null
                 : [
                     if (state.tables.isNotEmpty)
-                      state.forContests
-                          ? l10n.hostMatchesGroupsCount(
-                              people: state.seated,
-                              teams: tables,
-                            )
-                          : l10n.hostFormatsTablesCount(
-                              people: state.seated,
-                              tables: tables,
-                            ),
+                      l10n.hostMatchesGroupsCount(
+                        people: state.seated,
+                        teams: teams,
+                      ),
                     if (state.waiting) l10n.hostFormatsOnlyYouSee,
                   ].join(' '),
             action: CatchSectionAction(
               label: l10n.hostFormatsShuffleAgain,
-              onPressed: shuffling || state.countingDown ? null : onShuffle,
+              onPressed: shuffling ? null : onShuffle,
             ),
-            empty: state.forContests
-                ? l10n.hostMatchesGroupsNone
-                : l10n.hostFormatsNewTablesNone,
+            empty: l10n.hostMatchesGroupsNone,
             children: [
               if (tablesError case final error?)
                 CatchLocalizedErrorBanner(
@@ -158,28 +145,9 @@ class HostFormatsMixBody extends StatelessWidget {
               children: [
                 CatchLinkRow(
                   key: const ValueKey<String>('formats-mix-edit-tables'),
-                  title: state.forContests
-                      ? l10n.hostMatchesGroupsEdit
-                      : l10n.hostFormatsTablesEdit,
+                  title: l10n.hostMatchesGroupsEdit,
                   icon: CatchIcons.edit,
-                  onTap: shuffling || state.countingDown ? null : onEditTables,
-                ),
-              ],
-            ),
-          if (!state.forContests)
-            CatchSection(
-              children: [
-                if (openersError case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    context: AppErrorContext.event,
-                  ),
-                CatchSettingRow(
-                  key: const ValueKey<String>('formats-mix-openers'),
-                  title: l10n.hostFormatsOpeners,
-                  support: l10n.hostFormatsOpenersNote,
-                  value: state.openers,
-                  onChanged: savingOpeners ? null : onOpeners,
+                  onTap: shuffling ? null : onEditTables,
                 ),
               ],
             ),
@@ -191,15 +159,8 @@ class HostFormatsMixBody extends StatelessWidget {
   }
 }
 
-/// What the dock's button does with the groups here, or that it is done.
-String hostFormatsShowLabel(AppLocalizations l10n, HostFormatsMixState state) {
-  if (!state.canShow && state.tables.isNotEmpty) {
-    return state.forContests
-        ? l10n.hostMatchesGroupsShown
-        : l10n.hostFormatsRevealDone;
-  }
-  if (state.forContests) return l10n.hostMatchesGroupsShow;
-  return state.countsDown && state.countdownSeconds > 0
-      ? l10n.hostFormatsReveal(seconds: state.countdownSeconds)
-      : l10n.hostFormatsRevealNow;
-}
+/// What the dock's button does with the teams here, or that it is done.
+String hostFormatsShowLabel(AppLocalizations l10n, HostFormatsMixState state) =>
+    state.waiting || state.tables.isEmpty
+    ? l10n.hostMatchesGroupsShow
+    : l10n.hostMatchesGroupsShown;

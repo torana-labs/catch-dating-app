@@ -341,6 +341,7 @@ void main() {
 
     test('both partners take the points of their side', () {
       final state = hostLiveScoresState(
+        now: liveEvent.startTime,
         plan: plan.copyWith(publishedRotationRoundIndex: 1),
         standings: afterRoundOne(),
         assignments: const [],
@@ -387,6 +388,7 @@ void main() {
 
     test('in a one-on-one game each player is a side', () {
       final state = hostLiveScoresState(
+        now: liveEvent.startTime,
         plan: plan.copyWith(publishedRotationRoundIndex: 0),
         standings: null,
         assignments: const [],
@@ -407,6 +409,7 @@ void main() {
 
     test('places are always one full order, and partners take their own', () {
       final state = hostLiveScoresState(
+        now: liveEvent.startTime,
         outcome: EventSuccessUnitOutcome.rank,
         plan: plan.copyWith(publishedRotationRoundIndex: 0),
         standings: null,
@@ -475,6 +478,7 @@ void main() {
         'updatedAt': liveDoors,
       });
       final state = hostLiveScoresState(
+        now: liveEvent.startTime,
         outcome: EventSuccessUnitOutcome.completion,
         plan: plan,
         standings: board,
@@ -503,11 +507,32 @@ void main() {
       expect(live.leader, isNull);
     });
 
+    test('once the countdown is over the next round can be shown', () {
+      final started = liveEvent.startTime;
+      HostLiveScoresState at(Duration after) => hostLiveScoresState(
+        now: started.add(after),
+        plan: plan.copyWith(
+          revealStatus: EventSuccessRevealStatus.countingDown,
+          activeRevealRoundIndex: 0,
+          revealStartedAt: started,
+        ),
+        standings: afterRoundOne(),
+        assignments: const [],
+        attendees: guests,
+      );
+      expect(at(const Duration(seconds: 3)).countingDown, isTrue);
+      final over = at(const Duration(seconds: 11));
+      expect(over.countingDown, isFalse);
+      // Round one is out, and round two has no scores yet.
+      expect(over.revealRoundIndex, isNull);
+    });
+
     test('a round not sent to phones has nothing to enter', () {
       final rotations = [
         player('a', [slot(0, 'b'), slot(1, 'c')]),
       ];
       final before = hostLiveScoresState(
+        now: liveEvent.startTime,
         plan: plan,
         standings: null,
         assignments: const [],
@@ -518,6 +543,7 @@ void main() {
       expect(before.sides, isEmpty);
 
       final between = hostLiveScoresState(
+        now: liveEvent.startTime,
         plan: plan.copyWith(publishedRotationRoundIndex: 0),
         standings: afterRoundOne(),
         assignments: const [],

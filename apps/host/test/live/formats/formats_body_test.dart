@@ -253,11 +253,8 @@ void main() {
     );
   });
 
-  testWidgets('team mixing shows the tables, shuffles and switches openers', (
-    tester,
-  ) async {
+  testWidgets('team mixing shows the teams and shuffles them', (tester) async {
     var shuffled = 0;
-    final openers = <bool>[];
     await _pump(
       tester,
       HostFormatsMixBody(
@@ -268,18 +265,20 @@ void main() {
           attendees: formatsAttendees(mixEvent, names: mixNames),
         ),
         onShuffle: () => shuffled++,
-        onOpeners: openers.add,
         onRetry: () {},
       ),
     );
     expect(find.text('Mix the teams'), findsOneWidget);
     expect(find.text('Table 2 · Harbour Lights'), findsOneWidget);
-    expect(find.textContaining('people at 4 tables.'), findsOneWidget);
+    expect(find.textContaining('people in 4 teams.'), findsOneWidget);
     expect(find.text('Keep the team names'), findsNothing);
     await tester.tap(find.text('Shuffle again'));
     expect(shuffled, 1);
-    await tester.tap(find.byKey(const ValueKey('formats-mix-openers')));
-    expect(openers, [false]);
+    // The server takes no change to the plan once people are there.
+    expect(
+      find.text('Friends who booked together stay together.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the crawl board moves everyone and messages who is missing', (

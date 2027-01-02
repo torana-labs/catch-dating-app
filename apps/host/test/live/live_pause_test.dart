@@ -1,5 +1,6 @@
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_host_app/live/live_step_dock.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -42,14 +43,18 @@ Future<({List<String> calls})> _pump(
           body: HostLiveBody(
             state: state,
             now: now,
-            onNext: () => calls.add('next'),
-            onBack: () => calls.add('back'),
-            onFinish: () => calls.add('finish'),
             onOpenNeed: (_) {},
             onAllNeeds: () {},
             onEnterScores: () {},
             onMessage: () {},
             onRetry: () {},
+          ),
+          dock: HostLiveStepDock(
+            lookupAppLocalizations(const Locale('en')),
+            state: state,
+            onNext: () => calls.add('next'),
+            onBack: () => calls.add('back'),
+            onFinish: () => calls.add('finish'),
             onPause: () => calls.add('pause'),
             onResume: () => calls.add('resume'),
           ),

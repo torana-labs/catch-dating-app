@@ -82,6 +82,7 @@ class _Calls {
   int viewEvents = 0;
   int insights = 0;
   int retries = 0;
+  int statsRetries = 0;
 }
 
 Future<_Calls> _pump(
@@ -114,6 +115,7 @@ Future<_Calls> _pump(
             onViewEvents: () => calls.viewEvents++,
             onOpenInsights: () => calls.insights++,
             onRetry: () => calls.retries++,
+            onRetryStats: () => calls.statsRetries++,
             invites: invites,
             onJoinInvite: calls.joined.add,
             unfinished: unfinished,
@@ -426,7 +428,7 @@ void main() {
     expect(find.byType(CatchEventCard), findsNothing);
     expect(find.text('Open the door'), findsNothing);
     expect(find.text('Nothing needs you right now.'), findsOneWidget);
-    expect(find.text('Nothing else on this week.'), findsOneWidget);
+    expect(find.text('Nothing on this week.'), findsOneWidget);
     expect(find.text('These numbers aren’t ready yet.'), findsOneWidget);
     // New event is the top bar's.
     expect(
@@ -461,6 +463,19 @@ void main() {
     expect(find.text('Nothing needs you right now.'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(calls.retries, 1);
+  });
+
+  testWidgets('numbers that failed say so and can be read again', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      const HostTodayState(status: HostTodayStatus.empty, statsFailed: true),
+    );
+    expect(find.text('These numbers aren’t ready yet.'), findsNothing);
+    expect(find.text('These numbers didn’t load.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(calls.statsRetries, 1);
   });
 
   testWidgets('the report still loading shows the stat shape', (tester) async {

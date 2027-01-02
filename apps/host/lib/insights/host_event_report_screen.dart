@@ -9,6 +9,7 @@ import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -64,6 +65,9 @@ class HostEventReportScreen extends ConsumerWidget {
       HostEventManageController.shareOpsReportMutation,
       HostEventManageController.shareRevenueReportMutation,
     ]);
+    final invite = ref.watch(HostSavedGroupCommands.saveAttendedMutation);
+    bool can(OrganizerPermission permission) =>
+        ref.watch(hostCanProvider(organizer.id, permission));
     final guestList = ref.watch(
       HostEventManageController.shareOpsReportMutation,
     );
@@ -90,6 +94,33 @@ class HostEventReportScreen extends ConsumerWidget {
             },
             origin: origin,
           );
+    }
+
+    // An event that is over takes no more messages, so this writes to a saved
+    // group of everyone who came, which the host can use again.
+    Future<void> inviteAll() async {
+      if (invite.isPending) return;
+      final name = context.l10n.hostEventReportCameTo(event: event.title);
+      try {
+        final group = await HostSavedGroupCommands.saveAttendedMutation.run(
+          ref,
+          (tx) => tx
+              .get(hostSavedGroupCommandsProvider)
+              .saveAttended(event: event, name: name),
+        );
+        if (!context.mounted) return;
+        await context.pushNamed(
+          Routes.hostInboxScreen.name,
+          queryParameters: {
+            'organizerId': organizer.id,
+            'workspace': 'campaigns',
+            'audienceId': group.audienceId,
+            'compose': '1',
+          },
+        );
+      } on Object {
+        // It is said over the button.
+      }
     }
 
     void downloadReport(HostEventReportDownload download) {
@@ -141,11 +172,10 @@ class HostEventReportScreen extends ConsumerWidget {
           onRetry: () =>
               ref.read(hostInsightsActionsProvider).retryEventReport(request),
           state: state,
-          showsSales: ref.watch(
-            hostCanProvider(organizer.id, OrganizerPermission.sales),
-          ),
+          showsSales: can(OrganizerPermission.sales),
           downloads: [
-            HostEventReportDownload.guestList,
+            if (can(OrganizerPermission.guests))
+              HostEventReportDownload.guestList,
             // The server gives payments to the organizer's owner alone.
             if (isOwner) HostEventReportDownload.payments,
           ],
@@ -155,15 +185,19 @@ class HostEventReportScreen extends ConsumerWidget {
             extra: event,
           ),
           onReview: (review) => unawaited(openReviewReply(context, review)),
-          onInviteAll: () => context.pushNamed(
-            Routes.hostInboxScreen.name,
-            queryParameters: {'eventId': event.id},
-            extra: organizer,
-          ),
-          onChoose: () => context.pushNamed(
-            Routes.hostAudienceScreen.name,
-            queryParameters: {'organizerId': organizer.id},
-          ),
+          onInviteAll:
+              can(OrganizerPermission.guests) &&
+                  can(OrganizerPermission.messages)
+              ? () => unawaited(inviteAll())
+              : null,
+          inviting: invite.isPending,
+          inviteError: failedMutationError(invite),
+          onChoose: can(OrganizerPermission.guests)
+              ? () => context.pushNamed(
+                  Routes.hostAudienceScreen.name,
+                  queryParameters: {'organizerId': organizer.id},
+                )
+              : null,
           onDownload: downloadReport,
           downloadError:
               failedMutationError(guestList) ??
