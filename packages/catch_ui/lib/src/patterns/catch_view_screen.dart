@@ -436,6 +436,7 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
     // it.
     return CatchScreen.views(
       key: const ValueKey<String>('catch_view_screen'),
+      panes: widget.views.any((view) => view.fixed),
       topBar: CatchTopBar(
         key: topBar.key,
         variant: topBar.variant,

@@ -40,7 +40,7 @@ class OrganizerPageEditPreview extends ConsumerWidget {
     final read = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final now = ref.watch(appClockProvider).now();
     final page = read.value;
-    final Widget body;
+    final Widget? guests;
     if (page != null) {
       final typed = pageEditPreview(
         page,
@@ -49,66 +49,71 @@ class OrganizerPageEditPreview extends ConsumerWidget {
         cityLabel: cityLabel,
         typeLabel: (type) => organizerTypeLabel(l10n, type),
       );
-      body = CatchRoot(
-        // The page speaks in the guests' voice, as View page shows it.
-        register: CatchRegister.app,
-        child: ExcludeFocus(
-          child: IgnorePointer(
-            child: OrganizerDetailBody(
-              state: OrganizerDetailBodyState.fromPage(
-                page: typed,
-                organizer: pageEditPreviewOrganizer(organizer, draft),
-                upcomingEvents: typed.comingUpAt(now),
-                isHost: true,
-                isAuthenticated: true,
-                appRole: AppRole.host,
-                now: now,
-              ),
+      guests = ExcludeFocus(
+        child: IgnorePointer(
+          child: OrganizerDetailBody(
+            state: OrganizerDetailBodyState.fromPage(
+              page: typed,
+              organizer: pageEditPreviewOrganizer(organizer, draft),
+              upcomingEvents: typed.comingUpAt(now),
+              isHost: true,
+              isAuthenticated: true,
+              appRole: AppRole.host,
               now: now,
-              // Drawn as guests get them; IgnorePointer keeps them still.
-              onReport: () {},
-              onEventSelected: (_) {},
-              onViewHostProfile: (_) {},
-              onLinkSelected: (_) {},
-              onContactSelected: (_) {},
             ),
+            now: now,
+            // Drawn as guests get them; IgnorePointer keeps them still.
+            onReport: () {},
+            onEventSelected: (_) {},
+            onViewHostProfile: (_) {},
+            onLinkSelected: (_) {},
+            onContactSelected: (_) {},
           ),
         ),
       );
     } else if (read.isLoading && !read.hasError) {
-      body = CatchRoot(
-        register: CatchRegister.app,
-        child: OrganizerDetailBody.loading(
+      guests = OrganizerDetailBody.loading(
+        opening: organizer,
+        state: organizerDetailOpeningState(
           opening: organizer,
-          state: organizerDetailOpeningState(
-            opening: organizer,
-            appRole: AppRole.host,
-            now: now,
-          ),
+          appRole: AppRole.host,
+          now: now,
         ),
       );
     } else {
-      body = CatchDataBody<void>(
-        data: switch (read.error) {
-          final error? => catchDataFailed(
-            context,
-            error,
-            failed: l10n.hostOrganizerPagePreviewFailed,
-            errorContext: AppErrorContext.organizer,
-            onRetry: () => ref.retryFailedReads(error, composition: provider),
-          ),
-          null => CatchData.empty(
-            CatchEmptyState(
-              icon: CatchIcons.noResults,
-              title: l10n.pagePreviewUnavailableTitle,
-              message: l10n.hostOrganizerPagePreviewUnfinished,
-            ),
-          ),
-        },
-        sample: null,
-        sectionsBuilder: (_) => const [],
-      );
+      guests = null;
     }
+    final body = guests == null
+        ? CatchDataBody<void>(
+            data: switch (read.error) {
+              final error? => catchDataFailed(
+                context,
+                error,
+                failed: l10n.hostOrganizerPagePreviewFailed,
+                errorContext: AppErrorContext.organizer,
+                onRetry: () =>
+                    ref.retryFailedReads(error, composition: provider),
+              ),
+              null => CatchData.empty(
+                CatchEmptyState(
+                  icon: CatchIcons.noResults,
+                  title: l10n.pagePreviewUnavailableTitle,
+                  message: l10n.hostOrganizerPagePreviewUnfinished,
+                ),
+              ),
+            },
+            sample: null,
+            sectionsBuilder: (_) => const [],
+          )
+        : Builder(
+            // The page speaks in the guests' voice, as View page shows it.
+            builder: (context) => CatchRootScope(
+              data: CatchRootScope.of(
+                context,
+              ).copyWith(register: CatchRegister.app),
+              child: guests!,
+            ),
+          );
     final note = !draft.listed
         ? l10n.hostOrganizerPagePreviewPrivate
         : draft == PageEditDraft.of(organizer)

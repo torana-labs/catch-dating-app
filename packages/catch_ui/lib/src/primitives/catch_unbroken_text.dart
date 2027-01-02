@@ -27,6 +27,7 @@ class CatchUnbrokenText extends Text {
 
   @override
   Widget build(BuildContext context) {
+    // What a Text draws, without a second Text inside this one.
     return Text(
       data!.replaceAll(_pairs, '\u00A0'),
       semanticsLabel: data,
@@ -34,6 +35,6 @@ class CatchUnbrokenText extends Text {
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: overflow,
-    );
+    ).build(context);
   }
 }

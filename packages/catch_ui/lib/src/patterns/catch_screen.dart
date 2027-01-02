@@ -200,6 +200,7 @@ class CatchScreen extends StatefulWidget {
        ),
        _fixed = false,
        _views = false,
+       _panes = false,
        _thread = false,
        _fullBleed = false;
 
@@ -213,6 +214,7 @@ class CatchScreen extends StatefulWidget {
     this.overlay,
   }) : _fixed = true,
        _views = false,
+       _panes = false,
        _thread = false,
        titleCard = null,
        floatingAction = null,
@@ -231,6 +233,7 @@ class CatchScreen extends StatefulWidget {
     required this.body,
   }) : _fixed = true,
        _views = false,
+       _panes = false,
        _thread = true,
        titleCard = null,
        dock = null,
@@ -249,6 +252,7 @@ class CatchScreen extends StatefulWidget {
     required this.body,
     this.dock,
     this.overlay,
+    required this._panes,
   }) : _fixed = true,
        _views = true,
        _thread = false,
@@ -265,6 +269,7 @@ class CatchScreen extends StatefulWidget {
     : topBar = null,
       titleCard = null,
       _views = false,
+      _panes = false,
       _thread = false,
       dock = null,
       overlay = null,
@@ -300,6 +305,10 @@ class CatchScreen extends StatefulWidget {
 
   final bool _fixed;
   final bool _views;
+
+  /// One of its views is panes side by side, which use the whole window. So
+  /// does its bar, and it stays where it is as the view changes.
+  final bool _panes;
   final bool _thread;
   final bool _fullBleed;
 
@@ -477,7 +486,7 @@ class _CatchScreenState extends State<CatchScreen>
       builder: (context, constraints) => CatchRootScope(
         data: CatchRootScope.dataOn(context, CatchRootScope.groundOf(context))
             .copyWith(
-              margin: widget._fullBleed
+              margin: widget._fullBleed || widget._panes
                   ? null
                   : CatchRootScope.marginFor(constraints.maxWidth),
             ),
