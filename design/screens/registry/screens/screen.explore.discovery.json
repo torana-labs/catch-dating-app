@@ -152,7 +152,7 @@
     {
       "id": "explore_feed_error",
       "status": "captured",
-      "notes": "Explore route feed-only failure with inline retry."
+      "notes": "Explore route feed-only failure: what failed and Try again, under the search and the chips."
     },
     {
       "id": "explore_empty_city",
@@ -293,7 +293,7 @@
       "id": "event_feed_error",
       "kind": "error",
       "status": "captured",
-      "source": "AsyncError from exploreFeedViewModelProvider renders CatchLocalizedErrorState (inline/compact mode) inside the feed sliver.",
+      "source": "AsyncError from exploreFeedViewModelProvider renders CatchErrorState through CatchDataBody, under the search and the chips.",
       "previewIds": [
         "ExploreScreen/Screen states"
       ],
@@ -522,7 +522,7 @@
       "id": "no_exact_pins",
       "kind": "empty",
       "status": "implemented",
-      "source": "ExploreMapScreen delegates no-exact-pin feed data to EventMap's shared no-pins empty branch while keeping the route chrome and deterministic Widgetbook fixture.",
+      "source": "The map stays with no pins on it. When the feed has no events at all, ExploreMapScreen says so on the map's card (EventMapCard), with the way to see more.",
       "previewIds": [
         "ExploreMapScreen/Map route states"
       ],
@@ -649,7 +649,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ExploreScreen composes CatchScreen with a tab-home top bar (city button, map action; search field on expanded windows) over ExploreBody: search (compact and medium), format chips, then Tonight, This weekend and Coming up sections of event cards, a show-more button and organisers near you. Expanded windows show format and time chips in one row and one three-column grid. ExploreMapScreen is the child map route with a picked-event sheet.",
+    "currentLayout": "ExploreScreen composes CatchScreen with a tab-home top bar (city button, map action; search field on expanded windows) over ExploreBody: search (compact and medium), format chips, then Tonight, This weekend and Coming up sections of event cards, a row that brings more events and organisers near you. Expanded windows show format and time chips in one row and one three-column grid. ExploreMapScreen is the child map route with a picked-event sheet.",
     "targetLayout": "RbAppExplore, RbAppExploreDesktop and RbAppMap. Event cards use the poster variant until the cover, compact and external card variants land.",
     "sections": [
       {
@@ -839,7 +839,7 @@
         "previewIds": [
           "ExploreScreen/Screen states"
         ],
-        "migration": "CatchEmptyState for empty, no results and launching soon; CatchLocalizedErrorState for feed errors."
+        "migration": "CatchDataBody shows one of them under the search and the chips: CatchEmptyState for empty, no results and launching soon; CatchErrorState for feed errors."
       }
     ]
   },

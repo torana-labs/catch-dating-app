@@ -121,7 +121,6 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
           CatchControlField(
             label: l10n.eventRunQuestionsPace,
             child: CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 for (final row in const [
                   [EventRunPace.chatty, EventRunPace.steady],
@@ -130,7 +129,6 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
                   CatchStack(
                     direction: CatchStackDirection.row,
                     equal: true,
-                    gap: CatchStackGap.g8,
                     children: [
                       for (final band in row)
                         CatchChoiceTile(

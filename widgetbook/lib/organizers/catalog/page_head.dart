@@ -6,6 +6,7 @@ import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -84,6 +85,14 @@ Widget organizerPageHeroStates(BuildContext context) {
         label: 'no photo, the heading in the format color',
         child: OrganizerHeroImage(
           page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
+          bleed: false,
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'no photo, while the page loads',
+        child: OrganizerColorHeader(
+          page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
+          color: CatchSurfaceColor.tile,
           bleed: false,
         ),
       ),

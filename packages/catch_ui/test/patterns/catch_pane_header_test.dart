@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,5 +144,37 @@ void main() {
       expect(title().didExceedMaxLines, isFalse, reason: '$width');
       expect(find.text('Hand back to us'), findsOneWidget);
     }
+  });
+
+  testWidgets('at 200% a title wraps in a narrow pane', (tester) async {
+    const title = 'Guest messages and replies';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: CatchRoot(
+            size: CatchWindowSize.expanded,
+            child: Material(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 360,
+                  child: CatchPaneHeader(
+                    title: title,
+                    back: CatchTopBarBack(onPressed: () {}),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(title), matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
   });
 }
