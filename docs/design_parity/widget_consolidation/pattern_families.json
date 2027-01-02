@@ -1486,7 +1486,7 @@
     {
       "id": "labelled-button-canonical-recipes",
       "title": "Canonical labelled button recipes",
-      "intent": "Own labelled actions in one Button component with explicit CTA, command, selection and counted-floating recipes.",
+      "intent": "Own labelled actions in one Button component with explicit CTA, row, answer and floating recipes.",
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.button",

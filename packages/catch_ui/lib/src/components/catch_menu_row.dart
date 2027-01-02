@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -40,6 +41,9 @@ class CatchMenuRow<T> extends StatelessWidget {
     final t = CatchTokens.of(context);
     final onTap = item.enabled
         ? () {
+            if (item.variant == CatchMenuItemVariant.choice && !item.selected) {
+              catchSelectionHaptic();
+            }
             onSelected?.call(item.value, item);
           }
         : null;
