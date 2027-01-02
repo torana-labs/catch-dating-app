@@ -383,10 +383,6 @@
       "reason": "A drawn route with the latest position, fitted to a square with no map tiles; it uses text only for its help line."
     },
     {
-      "entry": "website:shared_screen_preview",
-      "reason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet and photo): a title and rows, a QR code, or a picture in a device frame. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control."
-    },
-    {
       "entry": "website:shared_signature_input",
       "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."
     },

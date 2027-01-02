@@ -26,6 +26,9 @@
   },
   "react": {
     "symbol": "CatchChoiceInput",
+    "additionalSymbols": [
+      "CatchAnswerInput"
+    ],
     "file": "packages/web-ui/src/components/CatchChoiceInput.tsx",
     "api": "styled",
     "storybook": {
@@ -81,7 +84,7 @@
         }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: compact chips and described choices share cardinality and callbacks. label names the group for a screen reader. A web group always keeps its last choice."
+    "notes": "The styled choice group, as in Flutter: compact chips and described choices share cardinality and callbacks. label names the group for a screen reader. A web group always keeps its last choice. CatchAnswerInput draws the answers about one person or thing, as in the apps."
   },
   "design": {
     "figma": {
