@@ -82,7 +82,8 @@ export async function updatePrivateEventPreferences(params: {
     const revision = saved?.revision ?? 0;
     if (revision >= 1_000_000_000) {
       throw new HttpsError("failed-precondition",
-        "Event preferences revision is exhausted.");
+        "These event settings have reached their limit of changes. Contact " +
+          "support.");
     }
     if (setupRevision !== command.expectedSetupRevision ||
         revision !== command.expectedPreferencesRevision) {
@@ -186,7 +187,7 @@ export function projectEventPreferences(
       !validateEventPaymentTerms(paymentTerms) ||
       paymentTerms.revision !== raw.revision) {
     throw new HttpsError("failed-precondition",
-      "Event preferences are invalid. Contact support.");
+      "These event settings couldn’t be read. Contact support.");
   }
   if (canonicalJson(eventPaymentTermsFromPreferences(raw.preferences,
     raw.revision)) !== canonicalJson(paymentTerms)) {

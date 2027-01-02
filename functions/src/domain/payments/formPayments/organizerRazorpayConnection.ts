@@ -313,5 +313,6 @@ function assertId(value: string): void {
 
 function invalidCallback(): never {
   throw new HttpsError("failed-precondition",
-    "This Razorpay connection link is invalid, expired, or already used.");
+    "This Razorpay link has expired or was already used. Start connecting " +
+      "again.");
 }
