@@ -2,7 +2,7 @@ import {seedWorkspaceFieldAssertions} from
   "./workspaces/workspaceFieldFixture";
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {Firestore} from "firebase-admin/firestore";
+import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import {FakeFirestore} from "../../platform/testing/programFirestore";
 import type {AnchorFacts, MomentAction, MomentDefinition,
   RunRecord} from "../messaging/moments/momentModel";
@@ -239,6 +239,28 @@ test("household evidence cannot authorize an unassigned guest phone",
     const h = harness(db, {...recipient, recipientKey: "guest:g1"});
     await h.deliver();
     assert.equal(h.calls.length, 0);
+  });
+
+test("a reminder to a family that hasn't answered needs the host's word",
+  async () => {
+    const confirmedAt = Timestamp.fromMillis(NOW);
+    for (const [whatsappConfirmation, messagingConsent, sends] of [
+      [undefined, null, 1],
+      [{required: false, confirmedAt: null}, null, 1],
+      [{required: true, confirmedAt: null}, null, 0],
+      [{required: true, confirmedAt}, null, 1],
+      [{required: true, confirmedAt: null}, {granted: true}, 1],
+      [{required: true, confirmedAt}, {granted: false}, 0],
+    ] as const) {
+      const db = new FakeFirestore({});
+      seedProgram(db);
+      db.updateDoc("organizerPrograms/prog", {whatsappConfirmation});
+      db.updateDoc("programHouseholds/hh1", {messagingConsent});
+      const h = harness(db);
+      await h.deliver();
+      assert.equal(h.calls.length, sends,
+        JSON.stringify([whatsappConfirmation, messagingConsent]));
+    }
   });
 
 for (const change of ["assertionDeleted", "consentRevoked"]) {

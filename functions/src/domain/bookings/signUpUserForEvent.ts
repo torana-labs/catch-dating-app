@@ -171,7 +171,8 @@ export async function signUpUserForEvent(
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "This event has been cancelled."
+        "This event was canceled, so you can't book it. " +
+        "Look for another event."
       );
     }
     requireCatchBookingAuthority(event);

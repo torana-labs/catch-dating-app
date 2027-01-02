@@ -13,7 +13,8 @@ import {
   organizerPostId,
   organizerPostPayloadHash,
 } from "./organizerPostDelivery";
-import {createOrganizerPostHandler} from "./organizerPosts";
+import {createOrganizerPostHandler, getFollowerUpdateAllowanceHandler} from
+  "./organizerPosts";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -775,6 +776,71 @@ test("once WhatsApp is on, it joins only when the organizer's number is ready",
     assert.deepEqual(campaign.recipientSource, {kind: "organizerFollowers"});
     assert.deepEqual(campaign.templateVariables,
       {update_text: "New Sunday run."});
+  });
+
+const day = 24 * 60 * 60 * 1000;
+
+/** An update sent some days ago, and what became of it on WhatsApp. */
+function earlierUpdate(daysAgo: number, whatsapp: FakeData | null):
+  Record<string, FakeData> {
+  const postId = `earlier-${daysAgo}`;
+  const createdAt = new FakeTimestamp(nowMillis - daysAgo * day);
+  return {
+    [`organizers/organizer-1/posts/${postId}`]: {status: "active", createdAt},
+    [`organizerPostDeliveryOperations/${postId}`]: {...operation(postId),
+      ...(whatsapp ? {whatsapp: {campaignId: `ofwa_${postId}`,
+        status: "completed", queuedCount: 2, skippedCount: 0, sentCount: 2,
+        deliveredCount: 0, readCount: 0, failedCount: 0, suppressedCount: 0,
+        syncedAt: null, ...whatsapp}} : {})},
+  };
+}
+
+const allowance = (h: ReturnType<typeof postHarness>, uid = "host-1",
+  whatsappOn = true) => getFollowerUpdateAllowanceHandler(
+  callableRequest(uid, {organizerId: "organizer-1"}),
+  {...h.deps, whatsappOn});
+
+test("the fifth update in 30 days goes out in the app alone", async () => {
+  const sent = {...earlierUpdate(8, {}), ...earlierUpdate(12, {}),
+    ...earlierUpdate(29, {status: "sending", sentCount: 0})};
+  const nobody = {
+    // Out of the window, in the app alone, and sent to nobody.
+    ...earlierUpdate(30, {}), ...earlierUpdate(9, null),
+    ...earlierUpdate(10, {sentCount: 0, suppressedCount: 1, failedCount: 1}),
+  };
+  const post = (h: ReturnType<typeof postHarness>, requestId: string) =>
+    createOrganizerPostHandler(callableRequest("host-1", {
+      organizerId: "organizer-1", requestId, text: "New Sunday run."}),
+    {...h.deps, whatsappOn: true});
+  const h = postHarness({...followerWhatsappDocs(), ...sent, ...nobody});
+  assert.deepEqual(await allowance(h), {
+    updates: {limit: 3, days: 7, left: 3, nextAtMillis: null},
+    whatsapp: {available: true, limit: 4, days: 30, left: 1,
+      nextAtMillis: null}});
+  const fourth = await post(h, "request-fourth");
+  assert.deepEqual(fourth.channels, ["app", "whatsapp"]);
+  assert.deepEqual((await allowance(h)).whatsapp, {available: true, limit: 4,
+    days: 30, left: 0, nextAtMillis: nowMillis + day});
+  const fifth = await post(h, "request-fifth");
+  assert.deepEqual(fifth.channels, ["app"]);
+  assert.equal(fifth.whatsapp, null);
+  // A lost answer gives the same update again and uses nothing up.
+  const replay = await post(h, "request-fourth");
+  assert.equal(replay.idempotentReplay, true);
+  assert.deepEqual(replay.channels, ["app", "whatsapp"]);
+  assert.equal(h.firestore.query("organizerCampaigns", []).length, 1);
+});
+
+test("a host sees when the next update can go, and others see nothing",
+  async () => {
+    const h = postHarness({...followerWhatsappDocs(), ...earlierUpdate(1, {}),
+      ...earlierUpdate(2, {}), ...earlierUpdate(6, {})});
+    assert.deepEqual((await allowance(h)).updates,
+      {limit: 3, days: 7, left: 0, nextAtMillis: nowMillis + day});
+    assert.equal((await allowance(h, "host-1", false)).whatsapp.available,
+      false);
+    await assert.rejects(allowance(h, "stranger"),
+      {code: "permission-denied"});
   });
 
 test("follower pages freeze consented followers into the WhatsApp campaign",

@@ -38,12 +38,13 @@ test("runs tally sends of dispatched runs and the earliest planned run",
   () => {
     assert.deepEqual(tallyRuns([
       {status: "dispatched", sent: 3},
-      {status: "dispatched", sent: 2},
+      {status: "dispatched", sent: 2,
+        suppressed: {hostConfirmation: 2, noConsent: 1}},
       {status: "failed", sent: 9},
       {status: "superseded", dueAtMillis: 4_000},
       {status: "planned", dueAtMillis: 9_000},
       {status: "planned", dueAtMillis: 7_000},
-    ]), {sent: 5, nextDueAtMillis: 7_000});
+    ]), {sent: 5, unconfirmed: 2, nextDueAtMillis: 7_000});
   });
 
 test("anchors default from the initiation when none is stored", () => {
@@ -93,7 +94,8 @@ test("a moment row is the moment and its plan, without the board state",
       status: "draft", approval: null, origin: "organizer", revision: 1});
     // A draft has nothing planned to show; the sends still count.
     assert.deepEqual(view.plan, {anchor: {kind: "date", id: null},
-      sentCount: 4, nextRunAtMillis: null});
+      sentCount: 4,
+      unconfirmedCount: 0, nextRunAtMillis: null});
     assert.equal(view.scopeKind, "program");
     assert.equal(view.programId, "prog");
     assert.equal(view.eventId, null);

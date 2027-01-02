@@ -191,7 +191,8 @@ export function MoneyScreen({
       actions={settings}
       count={issues.data?.counts.all}
       filters={{chips, search: {placeholder: "Search by guest, organizer or event", value: issues.search, onChanged: issues.setSearch}}}
-      note={view === "issues" && oldest !== null ? `oldest ${waitingFor(oldest, nowMillis)}` : undefined}
+      note={view === "issues" && oldest !== null ?
+        [...refundsToSend(issues.data?.issues ?? []), `oldest ${waitingFor(oldest, nowMillis)}`].join(" · ") : undefined}
       title="Money"
       views={views}
     />
@@ -222,6 +223,16 @@ export function MoneyScreen({
       pattern="queue"
     />
   );
+}
+
+/** How many refunds wait for someone to send them, and their sum per currency, so it is known before any money moves. */
+function refundsToSend(issues: MoneyIssue[]): string[] {
+  const due = issues.filter((issue) => issue.canSendRefund);
+  if (due.length === 0) return [];
+  const sums = new Map<string, number>();
+  for (const {currency, amountMinor} of due) sums.set(currency, (sums.get(currency) ?? 0) + amountMinor);
+  const total = [...sums].map(([currency, minor]) => formatMinorAmount(minor, currency)).join(" + ");
+  return [`${due.length} ${due.length === 1 ? "refund" : "refunds"} to send, ${total}`];
 }
 
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,
@@ -318,6 +329,16 @@ const guidance: Record<MoneyIssue["kind"], string> = {
 
 /** What to do about an issue; a membership payment has no booking to confirm. */
 function issueGuidance(issue: MoneyIssue): string {
+  const stillBooked = issue.status === "completed" || issue.status === "admitted";
+  if (stillBooked && issue.canSendRefund) {
+    return "Their account was deleted while this booking was still ahead. Sending cancels it and pays back what the event's rules gave that day. If they already have their money, close this and say how.";
+  }
+  if (issue.kind === "refund" && !issue.canSendRefund && !issue.canRecordRefund) {
+    return "This can't be sent from here. Pay it back in the payment provider's dashboard, then close this and say what you did.";
+  }
+  if (issue.kind === "review" && stillBooked) {
+    return "Nothing can be sent from here. Look up the payment at the provider and settle it there, then close this with what you did.";
+  }
   return issue.source === "membership" && issue.kind === "payment" ?
     "Checking asks the payment provider again: it adds the period the member paid for, or starts their refund." :
     guidance[issue.kind];

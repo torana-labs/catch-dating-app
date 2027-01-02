@@ -17,6 +17,7 @@ const base: PolicyInput = {
   localMinuteOfDay: 720,
   sentTodayForEndpoint: 0,
   dailyCap: 2,
+  lastTry: false,
   timeCritical: false,
 };
 
@@ -49,6 +50,22 @@ test("phone endpoints honor consent and suppression order", () => {
   assert.deepEqual(evaluateRecipientPolicy({...base,
     consent: {communicationPermission: "unknown"}}),
   {kind: "suppress", reason: "noConsent"});
+});
+
+test("a household that hasn't answered waits for the host to confirm", () => {
+  const consent = {awaitsHostConfirmation: true};
+  for (const timeCritical of [false, true]) {
+    assert.deepEqual(evaluateRecipientPolicy({...base, consent, timeCritical}),
+      {kind: "defer", reason: "hostConfirmation"});
+    assert.deepEqual(evaluateRecipientPolicy({...base, consent, timeCritical,
+      lastTry: true}), {kind: "suppress", reason: "hostConfirmation"});
+  }
+  // A no comes first: there is nothing to wait for.
+  assert.deepEqual(evaluateRecipientPolicy({...base,
+    consent: {...consent, householdConsentGranted: false}}),
+  {kind: "suppress", reason: "noConsent"});
+  assert.deepEqual(evaluateRecipientPolicy({...base, consent,
+    endpoint: {kind: "uid", uid: "team"}}), {kind: "send"});
 });
 
 test("consent checks are skipped when the send does not require them", () => {

@@ -157,6 +157,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `addOrganizerManager` / `removeOrganizerManager` / `transferOrganizerOwnership` | `src/domain/organizers/` | Organizer team and ownership management surface |
 | `setOrganizerHostPermissions` | `src/domain/organizers/manageOrganizerTeam.ts` | Owner-only: saves what one host may do, and what their connected agents may do within that |
 | `followOrganizer` / `unfollowOrganizer` / `setOrganizerNotificationPreference` | `src/domain/organizers/` | Follow/unfollow an organizer and manage follower notifications |
+| `getFollowerUpdateAllowance` | `src/domain/messaging/organizerPosts.ts` | How many follower updates an organizer has left this week, and how many of them can also go out on WhatsApp |
 | `createOrganizerPost` | `src/domain/messaging/` | Moderated, idempotent organizer follower update with quota, durable delivery operation and bounded immediate fan-out |
 | `sendWeeklyRoundup` | `src/domain/messaging/weeklyRoundup.ts` | On Thursday at 6 pm city time, tells guests who asked for it what is on in their city in the next week, by push and in Activity |
 | `requestOrganizerClaim` / `adminDecideOrganizerClaim` | `src/domain/organizers/organizerClaims.ts` | Canonical organizer claim submission and audited admin decision; approval itself is `prepareOrganizerClaimApproval` in `src/domain/organizers/organizerClaimApproval.ts` |
@@ -321,6 +322,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `grantEventStaff` / `revokeEventStaff` | `src/domain/events/eventStaff.ts` | Grant and revoke time-bounded event staff access |
 | `heartbeatEventStaffPresence` | `src/domain/events/eventStaffPresence.ts` | Record that a manager or viewRoster staff member is on the door; rows lapse at `expiresAt` (TTL) and door phones list them |
 | `getEventTicketCode` / `resolveEventTicketCode` | `src/domain/bookings/eventTicketCodes.ts` | Sign a guest's stateless ticket code with the event-assistance key ring, and resolve a scanned code to its attendee for the door |
+| `confirmProgramWhatsapp` | `src/domain/programmes/programWhatsappConfirmation.ts` | The host says once that a program's guests agreed to hear from them on WhatsApp; keeps who, when and the words |
 | `createOrganizerProgram` / `updateOrganizerProgram` / `getOrganizerProgram` | `src/domain/programmes/programs.ts` | Manager-owned private program (wedding/offsite) lifecycle and setup overview |
 | `getProgramWorkAccess` / `grantProgramStaff` / `revokeProgramStaff` | `src/domain/programmes/programStaff.ts` | Duty- and station-scoped program staff grants and work-shell bootstrap |
 | `onHostAssignmentEventGrantChanged` / `onHostAssignmentMembershipChanged` | `src/surfaces/host/hostWork/hostAssignmentViewTriggers.ts` | Write each account's own staff work-list rows (`hostAssignmentViews`) from its programme and event staff grants and team memberships, and follow programme, event and organiser renames |

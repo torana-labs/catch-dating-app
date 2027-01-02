@@ -93,9 +93,9 @@ test("refund policy states the cash deadlines checkout enforces", () => {
   assert.match(copy, /after your refund deadline, no refund is due/u);
   // Cash-only checkout: no credit remedy is promised.
   assert.doesNotMatch(copy, /credit/iu);
-  assert.match(copy, /organiser cancels the event, everyone who paid gets a full refund/u);
+  assert.match(copy, /organizer cancels the event, everyone who paid gets a full refund/u);
   assert.match(copy, /Joining a waitlist is free/u);
-  assert.match(copy, /organiser is the seller/u);
+  assert.match(copy, /organizer is the seller/u);
   assert.match(copy, /payment method you used/u);
   assert.ok(linksTo(refunds).includes("/contact/"), "Refunds must link the contact page");
   assert.ok(linksTo(pages.terms).includes("/refunds/"), "Terms must link the refund policy");
@@ -115,26 +115,26 @@ test("contact page publishes the operator, address, email and phone", () => {
   assert.ok(copy.includes(operator.grievanceOfficer), "the grievance officer must be named");
 });
 
-test("payment disclosures match the organiser-account OAuth rail", () => {
+test("payment disclosures match the organizer-account OAuth rail", () => {
   const {pages} = publishedLegalContent;
   const terms = pageCopy(pages.terms);
-  // eventPaymentRuntime.ts razorpayOAuth: the organiser's account collects; Catch holds nothing.
-  assert.match(terms, /directly to the organiser's own Razorpay account/u);
+  // eventPaymentRuntime.ts razorpayOAuth: the organizer's account collects; Catch holds nothing.
+  assert.match(terms, /directly to the organizer's own Razorpay account/u);
   assert.match(terms, /does not hold your payment/u);
-  assert.ok(pages.terms.sections.some((section) => section.heading === "For organisers"));
+  assert.ok(pages.terms.sections.some((section) => section.heading === "For organizers"));
   assert.match(terms, /merchant of record/u);
   assert.match(terms, /GST invoices/u);
   assert.match(terms, /chargebacks/u);
   // razorpayFormProvider.ts: OAuth orders, status reads, webhooks and refunds.
-  assert.match(terms, /take payments for your events, forms and memberships[^.]*cancel membership subscriptions[^.]*read payment and refund status[^.]*payment notifications[^.]*issue refunds[^.]*cancellation policy[^.]*event is cancelled[^.]*did not lead to a booking/u);
+  assert.match(terms, /take payments for your events, forms and memberships[^.]*cancel membership subscriptions[^.]*read payment and refund status[^.]*payment notifications[^.]*issue refunds[^.]*cancellation policy[^.]*event is canceled[^.]*did not lead to a booking/u);
   // organizerRazorpayConnection.ts disconnect: stops new checkout, keeps credentials for existing payments.
   assert.match(terms, /Disconnecting stops new checkouts/u);
   assert.match(terms, /never deducted from guest payments/u);
-  assert.doesNotMatch(terms, /₹|\bINR\b/u, "organiser pricing stays unpublished");
+  assert.doesNotMatch(terms, /₹|\bINR\b/u, "organizer pricing stays unpublished");
 
   const refunds = pageCopy(pages.refunds);
-  assert.match(refunds, /goes directly to the organiser's Razorpay account/u);
-  assert.match(refunds, new RegExp(`paid from the organiser's Razorpay account, issued through ${brand.name}`, "u"));
+  assert.match(refunds, /goes directly to the organizer's Razorpay account/u);
+  assert.match(refunds, new RegExp(`paid from the organizer's Razorpay account, issued through ${brand.name}`, "u"));
 
   const privacy = pageCopy(pages.privacy);
   assert.match(privacy, /Razorpay processes payments/u);

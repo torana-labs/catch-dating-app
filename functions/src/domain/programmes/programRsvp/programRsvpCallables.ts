@@ -170,7 +170,7 @@ export async function applyProgramFunctionInvitationsHandler(
     assertRevision(fn.revision, data.expectedRevision);
     if (fn.status === "cancelled") {
       throw new HttpsError("failed-precondition",
-        "Cancelled functions keep their invitation list frozen.");
+        "This function was canceled, so you can't change who's invited.");
     }
     const [fnRows, programFns, guestsSnap, programRowsSnap] =
       await Promise.all([

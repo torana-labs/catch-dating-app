@@ -202,7 +202,7 @@ export async function resolveEventTicketCodeHandler(
       attendee.organizerId !== event.organizerId) throw invalidTicket();
   if (attendee.status === "cancelled") {
     throw new HttpsError("failed-precondition",
-      "This ticket was cancelled.", {reason: "ticketCancelled"});
+      "This ticket was canceled.", {reason: "ticketCancelled"});
   }
   const response: ResolveEventTicketCodeCallableResponse = {
     eventId: payload.eventId,

@@ -169,7 +169,7 @@ export async function decideJoinRequest(
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "This event has been cancelled."
+        "This event was canceled, so you can't answer requests."
       );
     }
 

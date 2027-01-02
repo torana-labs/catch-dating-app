@@ -331,7 +331,8 @@ export async function importEventAttendeesForHost(
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
-      throw new HttpsError("failed-precondition", "This event is cancelled.");
+      throw new HttpsError("failed-precondition",
+        "This event was canceled, so you can't add guests.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
@@ -595,7 +596,8 @@ export async function markEventAttendeeAttendanceHandler(
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
-      throw new HttpsError("failed-precondition", "This event is cancelled.");
+      throw new HttpsError("failed-precondition",
+        "This event was canceled, so check-in is closed.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
@@ -626,7 +628,7 @@ export async function markEventAttendeeAttendanceHandler(
     if (attendee.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "A cancelled attendee cannot be checked in."
+        "This guest's booking was canceled, so you can't check them in."
       );
     }
     const attended = attendee.status !== "checkedIn";
@@ -718,7 +720,8 @@ export async function setEventAttendeeAttendanceHandler(
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
-      throw new HttpsError("failed-precondition", "This event is cancelled.");
+      throw new HttpsError("failed-precondition",
+        "This event was canceled, so check-in is closed.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
@@ -775,7 +778,7 @@ export async function setEventAttendeeAttendanceHandler(
     if (attendee.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "A cancelled attendee cannot be checked in."
+        "This guest's booking was canceled, so you can't check them in."
       );
     }
     const priorRevision = attendee.attendanceRevision ?? 0;
