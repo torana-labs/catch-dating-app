@@ -68,7 +68,7 @@ describe("Finance", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.change(within(dialog).getByRole("textbox", {name: /Amount/u}), {target: {value: "4600"}});
     fireEvent.click(within(dialog).getByRole("button", {name: "Save"}));
-    expect(value.saveCost).toHaveBeenCalledWith(expect.any(String), 4600, expect.any(String));
+    expect(value.saveCost).toHaveBeenCalledWith(expect.any(String), 460_000, expect.any(String));
   });
 
   it("exports for the accountant and offers the last four months", () => {

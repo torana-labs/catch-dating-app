@@ -79,7 +79,7 @@ describe("DiscoverySettingsWorkspace", () => {
   it("holds Save while the band minimum is out of range", () => {
     render(<DiscoverySettingsWorkspace currentUserUid="owner-1"
       settings={controller()} />);
-    fireEvent.change(screen.getByRole("spinbutton",
+    fireEvent.change(screen.getByRole("textbox",
       {name: /at least/u}), {target: {value: "40"}});
     expect(screen.getByText("Choose a number from 1 to 24"))
       .toBeTruthy();

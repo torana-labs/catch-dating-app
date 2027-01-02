@@ -7,9 +7,9 @@ import {
   formatTermsValue,
   overrideFromDraft,
   overrideTermsDiff,
-  parseTermsField,
   platformTermsDiff,
   revisionChanges,
+  termsFieldProblem,
   termsFromDraft,
   termsSummaryRows,
 } from "./commercialTermsForm";
@@ -33,23 +33,22 @@ describe("commercial terms form", () => {
     });
   });
 
-  it("round-trips platform terms through operator text", () => {
+  it("round-trips platform terms through a draft", () => {
     const draft = draftFromTerms(owner);
-    expect(draft).toMatchObject({rate: "5", cap: "10000", toolsOnlyFee: "5000",
-      trialDays: "30", "hostMembership.counts": "yes", "formFee.atSource": "0"});
+    expect(draft).toMatchObject({rate: 500, cap: 1_000_000, toolsOnlyFee: 500_000,
+      trialDays: 30, "hostMembership.counts": true, "formFee.atSource": 0});
     expect(termsFromDraft(draft)).toEqual({errors: [], terms: owner});
   });
 
-  it("reads rupees, percentages and an empty cap", () => {
-    expect(parseTermsField("rate", "4.5")).toEqual({value: 450});
-    expect(parseTermsField("cap", "₹12,500.50")).toEqual({value: 1_250_050});
-    expect(parseTermsField("cap", "")).toEqual({value: null});
-    expect(parseTermsField("toolsOnlyFee", "")).toHaveProperty("error");
-    expect(parseTermsField("rate", "101")).toHaveProperty("error");
-    expect(parseTermsField("eventAdmission.atSource", "100")).toHaveProperty("error");
-    expect(parseTermsField("cycleDays", "0")).toHaveProperty("error");
-    expect(parseTermsField("trialDays", "0")).toEqual({value: 0});
-    expect(termsFromDraft({...draftFromTerms(owner), rate: "five"}).errors)
+  it("takes an empty cap and refuses an empty or too large field", () => {
+    expect(termsFieldProblem("rate", 450)).toBeNull();
+    expect(termsFieldProblem("cap", null)).toBeNull();
+    expect(termsFieldProblem("toolsOnlyFee", null)).toBe("Tools-only fee must be an amount in INR.");
+    expect(termsFieldProblem("eventAdmission.atSource", 10_000)).toContain("from 0 to 99.99");
+    expect(termsFieldProblem("cycleDays", 0)).toBe("Cycle length must be 1 to 366 days.");
+    expect(termsFieldProblem("trialDays", 0)).toBeNull();
+    expect(termsFieldProblem("gatewayFeeBearer", null)).toBe("Choose a value for Gateway fees paid by.");
+    expect(termsFromDraft({...draftFromTerms(owner), rate: 10_100}).errors)
       .toEqual(["Commission rate must be a percentage from 0 to 100."]);
   });
 
@@ -71,7 +70,7 @@ describe("commercial terms form", () => {
   });
 
   it("keeps an override sparse and shows inherited terms", () => {
-    const draft = {rate: "3", cap: "", "formFee.counts": "no"};
+    const draft = {rate: 300, cap: null, "formFee.counts": false};
     const result = overrideFromDraft(draft);
     expect(result).toEqual({errors: [], terms: {commission: {rateBasisPoints: 300,
       capMinor: null}, purposes: {formFee: {countsTowardCommission: false}}}});

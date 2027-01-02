@@ -2,19 +2,20 @@ import {dateTime as dayAndTime, monthDay, monthYear, readerTimeZone} from "@catc
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchDateField,
   CatchEmptyState,
   CatchField,
-  CatchStack,
   CatchIndexRow,
+  type CatchMetricData,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
+  CatchStack,
   CatchTable,
+  type CatchTableColumn,
   CatchText,
   CatchWorkspaceHeader,
-  type CatchMetricData,
-  type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {PeopleSearchController} from
@@ -192,11 +193,10 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
           options={groupings} selected={activity.grouping} size="sm" />
         {activity.range === "custom" ? (
           <CatchStack direction="row" gap={12} wrap>
-            <CatchField keyboardType="date" onChanged={activity.setStartDate}
-              recipe="input" title="Start date" value={activity.startDate} />
-            <CatchField errorText={activity.rangeIssue}
-              keyboardType="date" onChanged={activity.setEndDate}
-              recipe="input" title="End date" value={activity.endDate} />
+            <CatchDateField label="Start date" onChanged={activity.setStartDate}
+              value={activity.startDate} />
+            <CatchDateField error={activity.rangeIssue} label="End date"
+              onChanged={activity.setEndDate} value={activity.endDate} />
           </CatchStack>
         ) : null}
         <CatchButton

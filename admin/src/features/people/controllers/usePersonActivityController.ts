@@ -27,8 +27,8 @@ export interface PersonActivityController {
   uid: string;
   range: PersonActivityRange;
   grouping: PersonActivityGrouping;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
   /** Why a custom range cannot load yet, or null. */
   rangeIssue: string | null;
   view: PersonActivityView;
@@ -36,8 +36,8 @@ export interface PersonActivityController {
   error: string | null;
   setRange: (value: PersonActivityRange) => void;
   setGrouping: (value: PersonActivityGrouping) => void;
-  setStartDate: (value: string) => void;
-  setEndDate: (value: string) => void;
+  setStartDate: (value: string | null) => void;
+  setEndDate: (value: string | null) => void;
   /** Loads the person's activity; the server logs each read. */
   load: () => void;
 }
@@ -57,8 +57,8 @@ export function usePersonActivityController({
 }): PersonActivityController | null {
   const [range, setRange] = useState<PersonActivityRange>("30d");
   const [grouping, setGrouping] = useState<PersonActivityGrouping>("day");
-  const [startDate, setStartDate] = useState(() => isoDay(29));
-  const [endDate, setEndDate] = useState(() => isoDay(0));
+  const [startDate, setStartDate] = useState<string | null>(() => isoDay(29));
+  const [endDate, setEndDate] = useState<string | null>(() => isoDay(0));
   const [requestedUid, setRequestedUid] = useState<string | null>(null);
   const rangeIssue = customRangeIssue(range, startDate, endDate);
   const query = useMemo(() => personActivityQuery({
@@ -105,10 +105,10 @@ export function personActivityQuery({
   startDate,
   uid,
 }: {
-  endDate: string;
+  endDate: string | null;
   grouping: PersonActivityGrouping;
   range: PersonActivityRange;
-  startDate: string;
+  startDate: string | null;
   uid: string | null;
 }): PersonActivityQuery {
   const custom = range === "custom";
@@ -121,8 +121,8 @@ export function personActivityQuery({
   };
 }
 
-function customRangeIssue(range: PersonActivityRange, startDate: string,
-  endDate: string): string | null {
+function customRangeIssue(range: PersonActivityRange, startDate: string | null,
+  endDate: string | null): string | null {
   if (range !== "custom") return null;
   if (!startDate || !endDate) return "Choose both start and end dates.";
   if (Date.parse(startDate) > Date.parse(endDate)) {

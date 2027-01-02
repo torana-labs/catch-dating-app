@@ -26,9 +26,9 @@ const key = ["admin", "settings", "founding-places"] as const;
 export interface FoundingPlacesDraft {
   /** Null until a city is chosen. */
   marketId: string | null;
-  places: string;
-  /** "2027-01-31", or "" for no end date. */
-  endDate: string;
+  places: number | null;
+  /** "2027-01-31", or null for no end date. */
+  endDate: string | null;
   reason: string;
 }
 
@@ -136,16 +136,16 @@ export function useFoundingPlacesController({canManage, onNotice}: {
 
 function newEditor(data: FoundingOffers): FoundingPlacesEditor {
   return {offer: null, problems: {}, saveError: null, draft: {marketId: null,
-    places: String(data.defaultCap), endDate: "", reason: ""}};
+    places: data.defaultCap, endDate: null, reason: ""}};
 }
 
 function draftFrom(offer: FoundingOffer): FoundingPlacesDraft {
-  return {marketId: offer.marketId, places: String(offer.cap),
+  return {marketId: offer.marketId, places: offer.cap,
     endDate: endDateOf(offer), reason: ""};
 }
 
-function endDateOf(offer: FoundingOffer): string {
-  return offer.endsAtMillis === null ? "" :
+function endDateOf(offer: FoundingOffer): string | null {
+  return offer.endsAtMillis === null ? null :
     dayKey(offer.endsAtMillis, foundingTimeZone(offer.marketId));
 }
 
@@ -155,11 +155,10 @@ function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
   } {
   const problems: FoundingPlacesEditor["problems"] = {};
   const {marketId} = draft;
-  const places = draft.places.trim();
-  const cap = /^\d+$/u.test(places) ? Number(places) : Number.NaN;
+  const cap = draft.places ?? 0;
   const reason = draft.reason.trim();
   // An untouched date keeps its exact stored moment.
-  const endsAtMillis = draft.endDate === "" || marketId === null ? null :
+  const endsAtMillis = draft.endDate === null || marketId === null ? null :
     offer && draft.endDate === endDateOf(offer) ? offer.endsAtMillis :
       endOfDayMillis(draft.endDate, foundingTimeZone(marketId));
   if (marketId === null) problems.marketId = "Choose a city.";
@@ -168,9 +167,6 @@ function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
   } else if (cap < taken) {
     problems.places = `${taken} ${taken === 1 ? "place is" : "places are"} ` +
       "already taken, so this can't be lower.";
-  }
-  if (endsAtMillis !== null && !(endsAtMillis > 0)) {
-    problems.endDate = "Enter a valid date.";
   }
   if (reason.length < minReason || reason.length > foundingReasonMaxLength) {
     problems.reason =

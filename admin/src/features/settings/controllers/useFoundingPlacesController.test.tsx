@@ -48,8 +48,8 @@ describe("useFoundingPlacesController", () => {
   it("opens a city against revision 0", async () => {
     const {result, onNotice} = await ready();
     act(() => result.current.startOpen());
-    expect(result.current.editor?.draft.places).toBe("50");
-    act(() => result.current.setDraft({marketId: "in-mh-pune", places: "20",
+    expect(result.current.editor?.draft.places).toBe(50);
+    act(() => result.current.setDraft({marketId: "in-mh-pune", places: 20,
       endDate: "2027-01-31", reason: "  Opening Pune  "}));
     await act(async () => { await result.current.save(); });
     expect(repository.replaceFoundingOffer.mock.calls[0]![0]).toEqual({
@@ -67,7 +67,7 @@ describe("useFoundingPlacesController", () => {
     const {result} = await ready();
     act(() => result.current.startChange(result.current.offers[0]!));
     expect(result.current.editor?.draft.endDate).toBe("2027-01-31");
-    act(() => result.current.setDraft({places: "60", reason: "More room"}));
+    act(() => result.current.setDraft({places: 60, reason: "More room"}));
     await act(async () => { await result.current.save(); });
     expect(repository.replaceFoundingOffer.mock.calls[0]![0]).toEqual({
       marketId: "in-mh-mumbai", expectedRevision: 4, cap: 60, endsAtMillis,
@@ -77,11 +77,11 @@ describe("useFoundingPlacesController", () => {
   it("refuses fewer places than are taken, a bad number and a short reason before calling", async () => {
     const {result} = await ready();
     act(() => result.current.startChange(mumbai));
-    act(() => result.current.setDraft({places: "11", reason: "Fewer"}));
+    act(() => result.current.setDraft({places: 11, reason: "Fewer"}));
     await act(async () => { await result.current.save(); });
     expect(result.current.editor?.problems.places)
       .toBe("12 places are already taken, so this can't be lower.");
-    for (const places of ["0", "1001", "20.5", ""]) {
+    for (const places of [0, 1001, null]) {
       act(() => result.current.setDraft({places, reason: "no"}));
       await act(async () => { await result.current.save(); });
       expect(result.current.editor?.problems).toEqual({
@@ -99,12 +99,12 @@ describe("useFoundingPlacesController", () => {
       .mockResolvedValue(offers(mumbai));
     const {result} = await ready();
     act(() => result.current.startChange(mumbai));
-    act(() => result.current.setDraft({places: "60", reason: "More room"}));
+    act(() => result.current.setDraft({places: 60, reason: "More room"}));
     await act(async () => { await result.current.save(); });
     expect(result.current.editor).toMatchObject({
       saveError: "This city's founding offer changed. Review it again.",
-      offer: {revision: 5}, draft: {places: "80", reason: "More room"}});
-    act(() => result.current.setDraft({places: "90"}));
+      offer: {revision: 5}, draft: {places: 80, reason: "More room"}});
+    act(() => result.current.setDraft({places: 90}));
     await act(async () => { await result.current.save(); });
     expect(repository.replaceFoundingOffer.mock.calls[1]![0])
       .toMatchObject({expectedRevision: 5, cap: 90});
@@ -114,10 +114,10 @@ describe("useFoundingPlacesController", () => {
     repository.replaceFoundingOffer.mockRejectedValue(refusal("internal", "internal"));
     const {result} = await ready();
     act(() => result.current.startChange(mumbai));
-    act(() => result.current.setDraft({places: "60", reason: "More room"}));
+    act(() => result.current.setDraft({places: 60, reason: "More room"}));
     await act(async () => { await result.current.save(); });
     expect(result.current.editor?.saveError).toContain("did not confirm the change");
-    expect(result.current.editor?.draft.places).toBe("60");
+    expect(result.current.editor?.draft.places).toBe(60);
   });
 
   it("does not load for anyone but the Admin Owner", async () => {

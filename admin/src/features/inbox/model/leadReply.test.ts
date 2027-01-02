@@ -19,7 +19,6 @@ describe("answering a lead", () => {
     expect(followUpMoment("2026-11-05", now)).toBe("2026-11-05T04:30:00.000Z");
     expect(followUpMoment("2026-11-02", now)).toBe("2026-11-02T12:30:00.000Z");
     expect(followUpMoment("2026-11-01", now)).toBeNull();
-    expect(followUpMoment("", now)).toBeNull();
   });
 
   it("names who has it, never an account id", () => {

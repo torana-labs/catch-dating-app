@@ -1,8 +1,20 @@
 import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchForm, CatchIndexRow, CatchNotice, CatchPaneLayout,
-  CatchSection, CatchSkeleton, CatchStack, CatchText, CatchViewport, CatchWorkspaceHeader,
+  CatchButton,
+  CatchEmptyState,
+  CatchField,
+  CatchForm,
+  CatchIndexRow,
+  CatchMomentField,
+  CatchNotice,
+  CatchPaneLayout,
+  CatchSection,
+  CatchSkeleton,
+  CatchStack,
+  CatchText,
+  CatchViewport,
+  CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useCallback, useState} from "react";
 import {errorText} from "../../../shared/errors/errorText";
@@ -133,7 +145,7 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
   const [relationship, setRelationship] = useState(lead.assignment.relationshipContext ?? "");
   const [channel, setChannel] = useState(lead.assignment.channel ?? "whatsapp");
   const [nextAction, setNextAction] = useState(lead.assignment.nextAction);
-  const [reviewAt, setReviewAt] = useState(lead.assignment.reviewAt.slice(0, 16));
+  const [reviewAt, setReviewAt] = useState<string | null>(lead.assignment.reviewAt);
   return <>
     {visible && <CatchSection dividers="none" title={lead.organizer.name}><CatchStack gap={12}>
     <CatchText tone="secondary" as="p" variant="body-small">{lead.organizer.city} · {lead.assignment.status} · claim: {lead.organizer.claimState}</CatchText>
@@ -165,11 +177,10 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
       </CatchStack>
     </CatchStack></CatchForm>}
     {lead.assignment.status === "accepted" && <CatchForm onSubmit={(e) => {
-      e.preventDefault(); const date = new Date(`${reviewAt}:00.000Z`);
-      if (!Number.isFinite(date.getTime())) return;
+      e.preventDefault(); if (!reviewAt) return;
       void save("update", {organizerId: lead.organizer.organizerId,
         expectedRevision: lead.assignment.revision, relationshipContext: relationship.trim() || null,
-        channel, nextAction: nextAction.trim(), reviewAt: date.toISOString()});
+        channel, nextAction: nextAction.trim(), reviewAt});
     }}><CatchStack gap={12}>
       <CatchField
         recipe="input"
@@ -194,14 +205,7 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
         onChanged={setNextAction}
         inputMode={pending ? "inactive" : "editable"}
       />
-      <CatchField
-        recipe="input"
-        title="Review at (UTC)"
-        value={reviewAt}
-        onChanged={setReviewAt}
-        inputMode={pending ? "inactive" : "editable"}
-        keyboardType="datetime"
-      />
+      <CatchMomentField label="Review at" value={reviewAt} onChanged={pending ? null : setReviewAt} />
       <CatchStack direction="row"><CatchButton label="Save private next step" onPressed={pending || !nextAction.trim() || !reviewAt ? null : submitForm} type="submit" variant="secondary" /></CatchStack>
       <CatchText tone="secondary" as="p" variant="body-small">Saving context or a next step does not send outreach, claim or publish this organizer.</CatchText>
     </CatchStack></CatchForm>}

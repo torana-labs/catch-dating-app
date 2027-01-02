@@ -6,14 +6,15 @@ import {
   CatchIconAction,
   CatchIndexRow,
   CatchMenu,
+  type CatchMenuItem,
+  type CatchMetaEntry,
   CatchMetaRow,
+  CatchMomentField,
   CatchSection,
   CatchStack,
   CatchText,
-  useCatchViewport,
-  type CatchMenuItem,
-  type CatchMetaEntry,
   type CatchTopBarProps,
+  useCatchViewport,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -90,7 +91,7 @@ function LinkDialog({link, index, count, onChange, onClose, onMove, onRemove}: {
           {...selectOptions([...organizerOwnerLinkIconOptions])}
           value={link.icon}
         />
-        <CatchField keyboardType="datetime" onChanged={(value) => onChange({showUntil: value})} recipe="input" title="Show until (optional)" value={link.showUntil} />
+        <CatchMomentField label="Show until (optional)" onChanged={(value) => onChange({showUntil: value})} value={link.showUntil} />
         <CatchCheckboxInput label="Pin to the top" onChanged={(pinned) => onChange({pinned})} value={link.pinned} />
         <CatchStack direction="row" gap={12}>
           <CatchButton label="Move up" onPressed={index > 0 ? () => onMove(-1) : null} {...smallButton} />

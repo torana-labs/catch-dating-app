@@ -183,7 +183,7 @@ describe("organizerPublishingHelpers", () => {
     const edited = {
       ...form,
       ownerLinks: [{...whatsapp, subtitle: "  ", label: " Community chat "},
-        {...diwali, pinned: false, showUntil: ""}],
+        {...diwali, pinned: false, showUntil: null}],
     };
     expect(buildOrganizerSavePayload(organizer, edited).fields.ownerLinks).toEqual([
       {...organizer.ownerLinks[1], label: "Community chat", subtitle: null},
@@ -222,9 +222,7 @@ describe("organizerPublishingHelpers", () => {
   it("keeps the show-until time when the form round-trips it", () => {
     const organizer = sampleOrganizerDetails.moonmoth;
     const form = formFromOrganizerProfile(organizer);
-    expect(form.ownerLinks[0].showUntil).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u);
-    expect(new Date(form.ownerLinks[0].showUntil).toISOString())
-      .toBe(organizer.ownerLinks[0].showUntil);
+    expect(form.ownerLinks[0].showUntil).toBe(organizer.ownerLinks[0].showUntil);
   });
 
   it("asks for a label and an https address on every page link", () => {
