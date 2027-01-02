@@ -102,7 +102,8 @@ void main() {
             .widget<CatchButton>(
               find.byWidgetPredicate(
                 (widget) =>
-                    widget is CatchButton && widget.label == 'Start practice run',
+                    widget is CatchButton &&
+                    widget.label == 'Start practice run',
               ),
             )
             .onPressed,

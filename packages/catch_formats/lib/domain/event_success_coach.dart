@@ -97,7 +97,8 @@ class EventSuccessCoach {
 
     if (scorecard.assignmentCoverageRate >= 0.8) {
       strengths.add('Most guests had a group or a partner.');
-    } else if (scorecard.checkedInCount >= 4) {
+    } else if (scorecard.assignmentParticipantCount > 0 &&
+        scorecard.checkedInCount >= 4) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'refresh_assignment_coverage',
@@ -161,7 +162,9 @@ class EventSuccessCoach {
       strengths.add('Most people who picked each other started to chat.');
     }
 
-    if (scorecard.averageWelcomeRating < 4.0) {
+    // No ratings read as 0.
+    if (scorecard.averageWelcomeRating > 0 &&
+        scorecard.averageWelcomeRating < 4.0) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'improve_host_welcome',
@@ -175,7 +178,8 @@ class EventSuccessCoach {
       );
     }
 
-    if (scorecard.averageStructureRating < 3.8) {
+    if (scorecard.averageStructureRating > 0 &&
+        scorecard.averageStructureRating < 3.8) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'right_size_structure',
@@ -197,7 +201,7 @@ class EventSuccessCoach {
           id: 'increase_feedback_response',
           title: 'Ask for feedback while the event is still fresh',
           rationale:
-              'Only a few guests answered. Ask the people who came soon after the event.',
+              'Fewer than 4 in 10 guests gave feedback. Ask the people who came soon after the event.',
           priority: EventRecommendationPriority.low,
           stage: EventSuccessStage.after,
           moduleIds: ['decomposed_feedback', 'host_analytics'],
