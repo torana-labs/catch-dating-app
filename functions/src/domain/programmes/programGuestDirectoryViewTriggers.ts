@@ -2,19 +2,20 @@ import * as admin from "firebase-admin";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {reconcileProgramGuestDirectoryRow} from
   "./programGuestDirectoryViews";
+import {answeredPartySize} from "./doorJournal/partyExpectation";
 import {defineProjections} from "../../platform/dispatch/runtime";
 
 const options = {retry: true};
 
 type Data = FirebaseFirestore.DocumentData | undefined;
 
-const functionFacts = (data: Data) => data === undefined ? null :
+export const functionFacts = (data: Data) => data === undefined ? null :
   [data.programId, data.organizerId, data.functionId, data.guestId,
     data.invited, data.rsvpStatus, data.attendanceStatus,
-    data.partySize ?? null];
+    answeredPartySize(data)];
 
 /**
- * One guest's invitation, RSVP, attendance or party size at one function:
+ * One guest's invitation, RSVP, attendance or answered party size at one function:
  * the row of the guest it names, before and after. A write that changes
  * none of them (a response note, a timestamp) reads nothing.
  */

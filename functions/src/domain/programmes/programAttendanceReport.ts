@@ -9,6 +9,9 @@
  * No PII is loaded or emitted here — rows are identified by guestId only.
  */
 
+import {expectedHeads, type DoorParty} from
+  "./doorJournal/partyExpectation";
+
 export interface AttendanceGuestRow {
   functionId: string;
   guestId: string;
@@ -17,6 +20,8 @@ export interface AttendanceGuestRow {
   attendanceStatus: "expected" | "checkedIn" | "noShow";
   /** Attending party size including children; null reads as 1. */
   partySize?: number | null;
+  /** What was expected before the door changed the number. */
+  doorParty?: DoorParty | null;
 }
 
 export interface FunctionAttendanceExceptions {
@@ -41,6 +46,8 @@ export interface FunctionAttendanceReport {
   noResponseGuests: number;
   checkedInGuests: number;
   checkedInHeads: number;
+  /** People missing from parties that came with fewer than they answered. */
+  missingHeads: number;
   noShowGuests: number;
   expectedGuests: number;
   walkInGuests: number;
@@ -77,7 +84,8 @@ function reportFunction(
     respondedGuests: invited.filter(
       (row) => row.rsvpStatus !== "pending").length,
     attendingGuests: attending.length,
-    attendingHeads: attending.reduce((sum, row) => sum + heads(row), 0),
+    attendingHeads: attending.reduce(
+      (sum, row) => sum + expectedHeads(row), 0),
     maybeGuests: invited.filter((row) => row.rsvpStatus === "maybe").length,
     declinedGuests:
       invited.filter((row) => row.rsvpStatus === "declined").length,
@@ -85,6 +93,9 @@ function reportFunction(
       (row) => row.rsvpStatus === "pending").length,
     checkedInGuests: checkedIn.length,
     checkedInHeads: checkedIn.reduce((sum, row) => sum + heads(row), 0),
+    missingHeads: attending.reduce((sum, row) => sum +
+      (row.attendanceStatus === "checkedIn" ?
+        Math.max(0, expectedHeads(row) - heads(row)) : 0), 0),
     noShowGuests:
       rows.filter((row) => row.attendanceStatus === "noShow").length,
     expectedGuests:

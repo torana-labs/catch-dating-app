@@ -62,6 +62,11 @@
       ],
       "minimum": 1
     },
+    "expectedPartySize": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many were expected, on a checked-in party whose number the door changed; partySize is then how many came. Absent otherwise."
+    },
     "householdLabel": {
       "type": [
         "string",

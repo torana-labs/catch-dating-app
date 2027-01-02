@@ -78,7 +78,10 @@ export function programDoorRow(functionId: string,
   return {programId: header.programId, organizerId: header.organizerId,
     functionId, guestId, displayName: guest.displayName, invited,
     rsvpStatus: join?.rsvpStatus ?? "pending", attendanceStatus,
-    partySize: join?.partySize ?? null, householdLabel,
+    partySize: join?.partySize ?? null,
+    ...(join?.doorParty && attendanceStatus === "checkedIn" ?
+      {expectedPartySize: join.doorParty.expected} : {}),
+    householdLabel,
     responseNote: join?.responseNote ?? null, version: 1};
 }
 

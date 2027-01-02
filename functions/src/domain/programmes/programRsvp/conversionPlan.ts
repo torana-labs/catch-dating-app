@@ -1,3 +1,4 @@
+import type {DoorParty} from "../doorJournal/partyExpectation";
 import {
   functionsById,
   type FunctionGuestRowLike,
@@ -47,6 +48,7 @@ export interface FunctionGuestUpsertFields {
   rsvpStatus: ProgramRsvpStatus;
   attendanceStatus: ProgramFunctionAttendanceStatus;
   partySize: number | null;
+  doorParty: DoorParty | null;
   responseNote: string | null;
   // Epoch milliseconds; the caller wraps it in its timestamp type.
   respondedAt: number;
@@ -115,8 +117,7 @@ export function buildConversionPlan(
       // An omitted partySize or note keeps the prior answer — only an
       // explicit null clears it.
       attendanceStatus: existing?.attendanceStatus ?? "expected",
-      partySize: response.partySize === undefined ?
-        existing?.partySize ?? null : response.partySize,
+      ...answeredParty(existing, response),
       responseNote: response.responseNote === undefined ?
         existing?.responseNote ?? null : response.responseNote,
       respondedAt: response.respondedAt,
@@ -134,6 +135,7 @@ export function buildConversionPlan(
       rsvpStatus: response.rsvpStatus,
       attendanceStatus: upsert.fields.attendanceStatus,
       partySize: upsert.fields.partySize,
+      doorParty: upsert.fields.doorParty,
       responseNote: upsert.fields.responseNote,
       respondedAt: response.respondedAt,
     },
@@ -145,6 +147,23 @@ export function buildConversionPlan(
       rsvpStatus: rollupGuestRsvpForFunctions(nextRows, functions),
     },
   };
+}
+
+/** The party after an answer. Once the guest is in, the door has counted who
+ *  came, and a number in an answer only says how many were expected. */
+function answeredParty(existing: FunctionGuestRowLike | undefined,
+  {partySize, rsvpStatus, respondedAt}: ReviewedResponseLike):
+  Pick<FunctionGuestUpsertFields, "partySize" | "doorParty"> {
+  const doorParty = existing?.doorParty ?? null;
+  const came = existing?.partySize ?? null;
+  if (partySize === undefined) return {partySize: came, doorParty};
+  if (existing?.attendanceStatus !== "checkedIn") {
+    return {partySize, doorParty: null};
+  }
+  const expected = partySize ?? 1;
+  return {partySize: came, doorParty:
+    rsvpStatus !== "attending" || expected === (came ?? 1) ? null :
+      {expected, atMillis: doorParty?.atMillis ?? respondedAt}};
 }
 
 function guestsById(

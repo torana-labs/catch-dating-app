@@ -95,13 +95,19 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100000,
-            "description": "Sum of attending party sizes (null reads as 1)."
+            "description": "Sum of attending party sizes as answered, whatever number came (null reads as 1)."
           },
           "maybeGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "declinedGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "noResponseGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "checkedInGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "checkedInHeads": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "missingHeads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "People missing from parties that are checked in with fewer than they answered. Absent from servers before this field."
+          },
           "noShowGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "expectedGuests": {"type": "integer", "minimum": 0, "maximum": 100000},
           "walkInGuests": {
