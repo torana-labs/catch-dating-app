@@ -2,7 +2,7 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dar
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_grid.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_page.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';

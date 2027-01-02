@@ -3,7 +3,7 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dar
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_grid.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_page.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_screen.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_programmes/data/program_lodging_providers.dart';
