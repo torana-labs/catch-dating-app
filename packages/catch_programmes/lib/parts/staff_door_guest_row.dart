@@ -41,7 +41,18 @@ class StaffDoorGuestRow extends StatelessWidget {
       name: guest.displayName,
       support: [
         ?guest.householdLabel,
-        if (!guest.isCheckedIn) l10n.hostStaffDoorPartyExpected(count: party),
+        if (!guest.isCheckedIn)
+          switch (guest.rsvpStatus) {
+            _ when !guest.invited => l10n.hostStaffDoorPartyExpected(
+              count: party,
+            ),
+            ProgramRsvpStatus.attending => l10n.hostStaffDoorPartyExpected(
+              count: party,
+            ),
+            ProgramRsvpStatus.maybe => l10n.hostProgramCellMaybe,
+            ProgramRsvpStatus.declined => l10n.hostProgramKeyNone,
+            ProgramRsvpStatus.pending => l10n.hostProgramKeyNoReply,
+          },
         if (guest.attendanceStatus == ProgramFunctionAttendanceStatus.noShow)
           l10n.hostStaffDoorNoShow,
         ?guest.responseNote,

@@ -17,7 +17,7 @@ class StaffHotelDeskState {
     this.carsOnTheWay = const <String>{},
     this.atDesk = const <ProgramStay>[],
     this.stillToLeave = const <HotelExpectedLeg>[],
-    this.rooms = const <String, String>{},
+    this.rooms,
     this.checkedIn,
     this.roomsFree,
     this.generatedAt,
@@ -96,7 +96,7 @@ class StaffHotelDeskState {
       stillToLeave: inbound.expectedLegs
           .take(expectedShown)
           .toList(growable: false),
-      rooms: {for (final stay in stays) stay.guestDisplayName: ?stay.roomLabel},
+      rooms: rooms == null ? null : _roomsByName(stays),
       checkedIn: rooms == null
           ? null
           : stays
@@ -133,8 +133,10 @@ class StaffHotelDeskState {
   final List<ProgramStay> atDesk;
   final List<HotelExpectedLeg> stillToLeave;
 
-  /// Room labels by guest name.
-  final Map<String, String> rooms;
+  /// Room labels by guest name, for a car's passengers, who come as names
+  /// only: two guests of one name show both rooms, never just one of them.
+  /// Null until the room board has loaded.
+  final Map<String, String>? rooms;
 
   /// Guests checked in, once the room board has loaded.
   final int? checkedIn;
@@ -163,6 +165,22 @@ class StaffHotelDeskState {
 
   /// People in cars on the way and still at the airport, over every row.
   final int stillToCome;
+}
+
+Map<String, String> _roomsByName(List<ProgramStay> stays) {
+  final labels = <String, Set<String>>{};
+  for (final stay in stays) {
+    final room = stay.roomLabel;
+    if (room == null ||
+        stay.status == ProgramStayStatus.cancelled ||
+        stay.status == ProgramStayStatus.checkedOut) {
+      continue;
+    }
+    labels.putIfAbsent(stay.guestDisplayName, () => {}).add(room);
+  }
+  return {
+    for (final MapEntry(:key, :value) in labels.entries) key: value.join(' / '),
+  };
 }
 
 // Each row needs its own id: the page builds its keys from them.

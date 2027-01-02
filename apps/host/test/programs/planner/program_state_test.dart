@@ -60,6 +60,81 @@ void main() {
       );
     });
 
+    test('nobody owes an answer for a function that is off', () {
+      final off = [
+        for (final function in plannerFunctions)
+          function.functionId == 'mehendi'
+              ? OrganizerFunctionDetail(
+                  functionId: function.functionId,
+                  name: function.name,
+                  startsAt: function.startsAt,
+                  endsAt: function.endsAt,
+                  venueName: function.venueName,
+                  status: ProgramFunctionStatus.cancelled,
+                  invitationMode: function.invitationMode,
+                  checkInEnabled: function.checkInEnabled,
+                  revision: function.revision,
+                )
+              : function,
+      ];
+      final detail = plannerState.detail!;
+      final state = HostProgramState(
+        status: HostProgramStatus.ready,
+        detail: OrganizerProgramDetail(
+          program: detail.program,
+          functions: off,
+          pickupPoints: detail.pickupPoints,
+          hotels: detail.hotels,
+          counts: detail.counts,
+        ),
+        guests: plannerGuests,
+      );
+      // Dev answered for everything but the Mehendi.
+      expect(state.filtered(HostProgramGuestFilter.noReply).map((h) => h.id), [
+        'iyer',
+        'khan',
+      ]);
+      expect(state.functions, hasLength(5));
+      expect(state.people.first.replies, hasLength(4));
+      expect(state.household('kapoor')!.cells, hasLength(4));
+    });
+
+    test('guests in no household are counted among those still to reply', () {
+      expect(plannerState.waitingGuests, isNull);
+      expect(plannerLooseGuests.waitingHouseholds, 0);
+      expect(plannerLooseGuests.waitingGuests, 3);
+    });
+
+    test('those coming count the people they bring', () {
+      final state = HostProgramState(
+        status: HostProgramStatus.ready,
+        detail: plannerState.detail,
+        guests: ProgramGuestListPage(
+          programId: plannerProgramId,
+          groups: const [],
+          households: const [],
+          guests: plannerGuests.guests,
+          functionGuests: [
+            for (final (id, rsvp, party) in const [
+              ('neha', 'attending', 3),
+              ('raj', 'attending', null),
+              ('meera', 'maybe', 2),
+            ])
+              ProgramFunctionGuestRow(
+                guestId: id,
+                functionId: 'sangeet',
+                invited: true,
+                rsvpStatus: rsvp,
+                attendanceStatus: 'unknown',
+                partySize: party,
+              ),
+          ],
+        ),
+      );
+      final replies = state.replies(state.function('sangeet')!);
+      expect((replies.coming, replies.people), (2, 4));
+    });
+
     test('people are listed by name with their household and groups', () {
       final people = plannerState.people;
       expect(people, hasLength(14));
@@ -125,9 +200,10 @@ void main() {
   group('HostProgramTravelState', () {
     test('counts people, flights and the missing', () {
       expect(plannerTravel.flyingIn, 19);
-      expect(plannerTravel.withFlight, 18);
-      // One journey with no flight, and the 14 guests with no journey.
-      expect(plannerTravel.missing, 15);
+      expect(plannerTravel.known, 13);
+      // One journey with no time, a diverted flight with five people, and the
+      // 14 guests with no journey.
+      expect(plannerTravel.missing, 20);
       expect(plannerTravel.needsYou.map((r) => r.legId), ['l3', 'l5']);
     });
 

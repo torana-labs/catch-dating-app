@@ -21,8 +21,9 @@ class StaffHotelTripCard extends StatelessWidget {
   final ProgramTripSummary trip;
   final DateTime now;
 
-  /// Room labels by guest name, from the hotel's room board.
-  final Map<String, String> rooms;
+  /// Room labels by guest name, from the hotel's room board; null until that
+  /// has loaded.
+  final Map<String, String>? rooms;
 
   final VoidCallback onArrived;
 
@@ -74,8 +75,9 @@ class StaffHotelTripCard extends StatelessWidget {
         for (final name in trip.guestNames)
           CatchFactRow(
             label: name,
-            value: switch (rooms[name]) {
+            value: switch (rooms?[name]) {
               final room? => l10n.hostStaffHotelRoom(room: room),
+              null when rooms != null => l10n.hostProgramLodgingProvisional,
               null => null,
             },
           ),

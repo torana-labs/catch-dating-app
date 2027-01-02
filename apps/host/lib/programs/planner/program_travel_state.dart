@@ -88,23 +88,16 @@ class HostProgramTravelState {
   /// Everyone on an inbound leg.
   int get flyingIn => _people(rows);
 
-  /// People whose flight number is in.
-  int get withFlight => _people(rows.where((row) => row.flightNumber != null));
+  /// People on a journey whose time of arrival is known, by air or not.
+  int get known => _people(rows.where((row) => row.curbAt != null));
 
-  /// People whose arrival is not known yet: no flight or landing time on their
-  /// journey, or no journey at all, except those who are not coming and those
+  /// People whose arrival is not known yet: no time on their journey, or a
+  /// flight that won't bring them, or no journey at all, except those who are not coming and those
   /// their household's journey already has a seat for. Null
   /// until the guests are read, because the count would be too low.
   int? get missing {
     if (program.guests == null) return null;
-    return _people(
-          rows.where(
-            (row) =>
-                row.flightNumber == null ||
-                row.unavailableReason == TimingUnavailableReason.missingTiming,
-          ),
-        ) +
-        _withNoJourney;
+    return flyingIn - known + _withNoJourney;
   }
 
   int get _withNoJourney {

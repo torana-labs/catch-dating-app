@@ -580,6 +580,53 @@ void main() {
       expect(opened, ['mehra']);
     });
 
+    testWidgets('the door says who answered what, and expects who said yes', (
+      tester,
+    ) async {
+      final full = staffDoorView();
+      ProgramDoorGuest guest(String id, ProgramRsvpStatus rsvp) =>
+          ProgramDoorGuest(
+            guestId: id,
+            displayName: id,
+            invited: true,
+            rsvpStatus: rsvp,
+            attendanceStatus: ProgramFunctionAttendanceStatus.expected,
+            partySize: 2,
+          );
+      final state = StaffDoorState.fromView(
+        ProgramDoorView(
+          programId: full.programId,
+          functionId: full.functionId,
+          serverTime: full.serverTime,
+          accessExpiresAt: full.accessExpiresAt,
+          function: full.function,
+          counts: full.counts,
+          journal: const [],
+          guests: [
+            for (final rsvp in ProgramRsvpStatus.values) guest(rsvp.name, rsvp),
+          ],
+        ),
+        outbox: _empty,
+      );
+      expect(state.headsUnder(StaffDoorFilter.expected), 2);
+      expect(state.shown, hasLength(4));
+      await _pump(
+        tester,
+        StaffDoorBody(
+          state: state,
+          onFilter: (_) {},
+          onSearch: (_) {},
+          onSelect: (_) {},
+          onCheckIn: (_) {},
+          onUpdate: () {},
+          onRetry: () {},
+        ),
+      );
+      for (final word in ['2 expected', 'Maybe', 'Not coming', 'No reply']) {
+        expect(find.text(word), findsOneWidget);
+      }
+    });
+
     testWidgets('a family that is in can grow when more of them come', (
       tester,
     ) async {

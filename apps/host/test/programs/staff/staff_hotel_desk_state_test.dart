@@ -92,6 +92,49 @@ void main() {
     expect(asked.carsMoved || asked.guestsMoved, isFalse);
   });
 
+  test('two guests of one name show both rooms, never just one', () {
+    ProgramStay stay(
+      String id,
+      String name,
+      String? room, [
+      ProgramStayStatus status = ProgramStayStatus.confirmed,
+    ]) => ProgramStay(
+      stayId: id,
+      guestId: id,
+      guestDisplayName: name,
+      roomBlockId: null,
+      roomLabel: room,
+      status: status,
+      startsAt: null,
+      endsAt: null,
+      roomReadyAt: null,
+      hotelArrivedAt: null,
+      revision: 1,
+    );
+    final rooms = staffRooms();
+    final desk = StaffHotelDeskState.fromInbound(
+      staffInbound(),
+      rooms: ProgramHotelRooms(
+        programId: rooms.programId,
+        hotelId: rooms.hotelId,
+        hotelName: rooms.hotelName,
+        accessExpiresAt: null,
+        unplacedGuests: const [],
+        generatedAt: rooms.generatedAt,
+        roomBlocks: const [],
+        stays: [
+          stay('1', 'Priya Shah', '214'),
+          stay('2', 'Priya Shah', '302'),
+          stay('3', 'Dev Kapoor', '110', ProgramStayStatus.cancelled),
+          stay('4', 'Dev Kapoor', '118'),
+          stay('5', 'Meera Iyer', null),
+        ],
+      ),
+    );
+    expect(desk.rooms, {'Priya Shah': '214 / 302', 'Dev Kapoor': '118'});
+    expect(StaffHotelDeskState.fromInbound(staffInbound()).rooms, isNull);
+  });
+
   test('the people still to come count every row, shown or not', () {
     final board = inbound(60);
     final cars = StaffHotelDeskState.fromInbound(

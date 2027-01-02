@@ -29,7 +29,7 @@ String programReplyLine(
   ],
   label: (reply) => switch (reply) {
     HostProgramReply.coming => l10n.staffGuestsComing,
-    HostProgramReply.maybe => l10n.hostProgramKeyMaybe,
+    HostProgramReply.maybe => l10n.hostProgramCellMaybe,
     HostProgramReply.declined => l10n.hostProgramKeyNone,
     HostProgramReply.noReply => l10n.hostProgramKeyNoReply,
     HostProgramReply.notInvited => l10n.hostProgramKeyNotInvited,
@@ -68,7 +68,7 @@ String programHouseholdReplyLine(
   label: (kind) => switch (kind) {
     HostProgramCellKind.everyone => l10n.staffGuestsComing,
     HostProgramCellKind.some => l10n.hostProgramKeySome,
-    HostProgramCellKind.maybe => l10n.hostProgramKeyMaybe,
+    HostProgramCellKind.maybe => l10n.hostProgramCellMaybe,
     HostProgramCellKind.noReply => l10n.hostProgramKeyNoReply,
     HostProgramCellKind.none => l10n.hostProgramKeyNone,
     HostProgramCellKind.notInvited => l10n.hostProgramKeyNotInvited,

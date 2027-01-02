@@ -92,7 +92,8 @@ class HostProgramBody extends StatelessWidget {
       sample: HostProgramState.sample,
       sectionsBuilder: (state) {
         final program = state.program!;
-        final waiting = state.guests == null ? 0 : state.waitingHouseholds;
+        final waitingGuests = state.waitingGuests;
+        final waiting = waitingGuests ?? state.waitingHouseholds;
         final days = state.days;
         final issues = programScheduleIssues(program, state.functions);
         final archived = program.status == ProgramStatus.archived;
@@ -105,7 +106,9 @@ class HostProgramBody extends StatelessWidget {
                 CatchTaskRow(
                   key: const ValueKey<String>('host-programme-waiting'),
                   tone: CatchIndexRowTone.warning,
-                  title: l10n.hostProgramWaitingTitle(count: waiting),
+                  title: waitingGuests == null
+                      ? l10n.hostProgramWaitingTitle(count: waiting)
+                      : l10n.hostProgramWaitingGuests(count: waiting),
                   support: l10n.hostProgramWaitingBody,
                   onTap: onWaiting,
                 ),

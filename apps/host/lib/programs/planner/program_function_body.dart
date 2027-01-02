@@ -212,13 +212,23 @@ class HostProgramFunctionSpotlightHeader extends StatelessWidget {
               replies.coming + replies.maybe + replies.noReply > 0)
             CatchMetricSection(
               children: [
-                for (final (label, count) in [
-                  (l10n.hostProgramFunctionComing, replies.coming),
-                  (l10n.hostProgramFunctionMaybe, replies.maybe),
-                  (l10n.hostProgramFunctionNoReply, replies.noReply),
+                for (final (label, count, note) in [
+                  (
+                    l10n.hostProgramFunctionComing,
+                    replies.coming,
+                    replies.people > replies.coming
+                        ? l10n.hostProgramFunctionPeople(count: replies.people)
+                        : null,
+                  ),
+                  (l10n.hostProgramCellMaybe, replies.maybe, null),
+                  (l10n.hostProgramKeyNoReply, replies.noReply, null),
                 ])
                   if (count > 0)
-                    CatchMetricTile.stat(label: label, value: '$count'),
+                    CatchMetricTile.stat(
+                      label: label,
+                      value: '$count',
+                      note: note,
+                    ),
               ],
             ),
         ],

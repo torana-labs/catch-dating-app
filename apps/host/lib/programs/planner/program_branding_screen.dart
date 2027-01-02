@@ -129,15 +129,17 @@ class _HostProgramBrandingScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
           title: l10n.hostProgramBrandingTitle,
-          button: CatchTopBarAction(
-            key: const ValueKey<String>('host-programme-branding-save'),
-            label: l10n.hostProgramSave,
-            status: _saving
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: program == null ? null : () => unawaited(_save(program)),
-          ),
         ),
+        dock: program == null
+            ? null
+            : CatchDock(
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('host-programme-branding-save'),
+                  label: l10n.hostProgramSave,
+                  loading: _saving,
+                  onPressed: () => unawaited(_save(program)),
+                ),
+              ),
         body: program == null
             ? HostProgramStateBody(
                 status: state.status,

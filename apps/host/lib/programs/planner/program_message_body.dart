@@ -90,6 +90,7 @@ class HostProgramMessageBody extends StatelessWidget {
     final tiedToFunction =
         draft.anchorKind == ProgramMessageAnchorKind.function;
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         if (error != null)
           CatchNotice.inline(

@@ -162,14 +162,15 @@ class StaffDoorState {
         ),
   ];
 
-  /// How many people are under [filter], whatever the search. Expected leaves
-  /// out who said no or was marked as not coming, though the list shows them.
+  /// How many people are under [filter], whatever the search. Expected counts
+  /// who said yes, as the function's other pages do, though the list shows
+  /// everyone invited.
   int headsUnder(StaffDoorFilter filter) =>
       _heads([
         for (final guest in guests)
           if (_isUnder(guest, filter) &&
               (filter != StaffDoorFilter.expected ||
-                  guest.rsvpStatus != ProgramRsvpStatus.declined &&
+                  guest.rsvpStatus == ProgramRsvpStatus.attending &&
                       guest.attendanceStatus !=
                           ProgramFunctionAttendanceStatus.noShow))
             guest,

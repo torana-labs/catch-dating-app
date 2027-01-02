@@ -63,7 +63,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(server.saved, [
-      'Mehndi',
+      'Mehendi',
       'Sangeet',
       'Haldi',
       'Ceremony',

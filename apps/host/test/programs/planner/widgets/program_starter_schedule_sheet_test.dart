@@ -71,7 +71,7 @@ void main() {
 
     expect(
       [for (final draft in drafts!) draft.name],
-      ['Mehndi', 'Sangeet', 'Ceremony', 'Reception'],
+      ['Mehendi', 'Sangeet', 'Ceremony', 'Reception'],
     );
     expect({for (final draft in drafts!) draft.venue}, {'Lakeview Haveli'});
     expect(drafts!.first.startsAt, DateTime(2026, 12, 12, 11));

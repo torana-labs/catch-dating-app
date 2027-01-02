@@ -94,8 +94,8 @@ class HostProgramTravelBody extends StatelessWidget {
                 value: '${state.flyingIn}',
               ),
               CatchMetricTile.stat(
-                label: l10n.hostProgramTravelWithFlight,
-                value: '${state.withFlight}',
+                label: l10n.hostProgramTravelKnown,
+                value: '${state.known}',
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramTravelMissing,

@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_lead_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_function_row.dart';
@@ -85,7 +86,9 @@ class StaffLeadBody extends StatelessWidget {
                     ),
                     if (state.next != null)
                       CatchText(
-                        l10n.hostStaffLeadIn(count: state.minutesToNext),
+                        l10n.hostStaffLeadIn(
+                          duration: durationText(l10n, state.minutesToNext),
+                        ),
                         variant: CatchTextVariant.labelKicker,
                         numeric: true,
                       ),
@@ -135,7 +138,7 @@ class StaffLeadBody extends StatelessWidget {
                 for (final function in state.runOfShow)
                   CatchSectionStep(
                     title: function.name,
-                    time: staffClock(function.startsAt),
+                    time: AppTimeFormatters.time(function.startsAt.toLocal()),
                     subtitle: [
                       l10n.hostStaffLeadUntil(
                         time: AppTimeFormatters.time(function.endsAt.toLocal()),

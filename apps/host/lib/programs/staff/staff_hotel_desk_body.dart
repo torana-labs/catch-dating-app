@@ -126,6 +126,7 @@ class StaffHotelDeskBody extends StatelessWidget {
             title: l10n.hostStaffHotelHeadline(
               count: state.carsOnTheWay.length,
             ),
+            empty: l10n.hostStaffHotelCarsEmpty,
             dividers: CatchSectionPlacement.spaced,
             action: update(
               state.newCars,
@@ -177,7 +178,7 @@ class StaffHotelDeskBody extends StatelessWidget {
                           ? l10n.hostStaffArrivalsDisrupted
                           : l10n.hostStaffArrivalsNoEstimate,
                   },
-                  value: switch (state.rooms[leg.guestDisplayName]) {
+                  value: switch (state.rooms?[leg.guestDisplayName]) {
                     final room? => l10n.hostStaffHotelRoom(room: room),
                     null => null,
                   },

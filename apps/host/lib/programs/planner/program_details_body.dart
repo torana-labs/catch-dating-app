@@ -143,6 +143,7 @@ class HostProgramDetailsBody extends StatelessWidget {
     return CatchFormScope(
       limits: _detailsLimits,
       child: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         children: [
           if (error case final error?) HostProgramSaveFailureNotice(error),
           CatchSection(

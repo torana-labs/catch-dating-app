@@ -49,6 +49,7 @@ class HostProgramBrandingBody extends StatelessWidget {
     return CatchFormScope(
       limits: _limits,
       child: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         children: [
           if (error != null)
             CatchNotice.inline(

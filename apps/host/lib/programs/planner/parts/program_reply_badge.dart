@@ -22,10 +22,7 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
       tone: CatchBadgeTone.success,
       semanticLabel: l10n.hostProgramKeySome,
     ),
-    HostProgramCellKind.maybe => CatchBadge(
-      label: l10n.hostProgramCellMaybe,
-      semanticLabel: l10n.hostProgramKeyMaybe,
-    ),
+    HostProgramCellKind.maybe => CatchBadge(label: l10n.hostProgramCellMaybe),
     HostProgramCellKind.noReply => CatchBadge(
       label: l10n.hostProgramKeyNoReply,
       emphasis: CatchBadgeEmphasis.outline,

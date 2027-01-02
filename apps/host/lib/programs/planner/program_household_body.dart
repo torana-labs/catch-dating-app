@@ -63,7 +63,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
       sectionsBuilder: (state) {
         final household =
             state.household(householdId) ?? state.households.first;
-        final functions = state.functions;
+        final functions = state.answered;
         final contact = household.contact;
         return [
           CatchText(

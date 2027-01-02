@@ -39,7 +39,7 @@ class HostProgramCell {
 }
 
 /// One household with its members, the side and groups it belongs to, and
-/// its answer for each function in schedule order.
+/// its answer for each function that takes place, in schedule order.
 @immutable
 class HostProgramHousehold {
   const HostProgramHousehold({
@@ -88,10 +88,14 @@ class HostProgramFunctionReplies {
     this.maybe = 0,
     this.declined = 0,
     this.noReply = 0,
+    this.people = 0,
   });
 
   final int invited;
   final int coming;
+
+  /// Those coming with everyone they bring, as the door and the caterer count.
+  final int people;
   final int maybe;
   final int declined;
   final int noReply;
@@ -246,6 +250,13 @@ class HostProgramState {
     return functions;
   }
 
+  /// The functions that take place, in schedule order: nobody owes an answer
+  /// for one that is off.
+  List<OrganizerFunctionDetail> get answered => [
+    for (final function in functions)
+      if (function.status != ProgramFunctionStatus.cancelled) function,
+  ];
+
   /// The schedule's days, each with its functions in order.
   List<(DateTime, List<OrganizerFunctionDetail>)> get days {
     final byDay = <DateTime, List<OrganizerFunctionDetail>>{};
@@ -290,12 +301,14 @@ class HostProgramState {
   HostProgramFunctionReplies replies(OrganizerFunctionDetail function) {
     final rows = _rows;
     var invited = 0, coming = 0, maybe = 0, declined = 0, noReply = 0;
+    var people = 0;
     for (final guest in guests?.guests ?? const <ProgramGuestRow>[]) {
       switch (reply(guest, function, rows)) {
         case HostProgramReply.notInvited:
           continue;
         case HostProgramReply.coming:
           coming++;
+          people += rows[(guest.guestId, function.functionId)]?.partySize ?? 1;
         case HostProgramReply.maybe:
           maybe++;
         case HostProgramReply.declined:
@@ -311,6 +324,7 @@ class HostProgramState {
       maybe: maybe,
       declined: declined,
       noReply: noReply,
+      people: people,
     );
   }
 
@@ -319,7 +333,7 @@ class HostProgramState {
     final page = guests;
     if (page == null) return const [];
     final rows = _rows;
-    final schedule = functions;
+    final schedule = answered;
     final guestById = {for (final guest in page.guests) guest.guestId: guest};
     final households = <HostProgramHousehold>[];
     for (final household in page.households) {
@@ -397,7 +411,7 @@ class HostProgramState {
     final page = guests;
     if (page == null) return const [];
     final rows = _rows;
-    final schedule = functions;
+    final schedule = answered;
     final labels = {
       for (final household in page.households)
         for (final id in household.memberGuestIds) id: household.label,
@@ -489,6 +503,15 @@ class HostProgramState {
 
   /// Households with at least one invited member still to answer.
   int get waitingHouseholds => households.where((h) => !h.replied).length;
+
+  /// Everyone who still owes an answer, when some of them are in no household
+  /// and counting households would leave them out.
+  int? get waitingGuests {
+    final waiting = filteredPeople(HostProgramGuestFilter.noReply);
+    return waiting.any((person) => person.household == null)
+        ? waiting.length
+        : null;
+  }
 
   List<HostProgramHousehold> filtered(HostProgramGuestFilter filter) =>
       switch (filter) {

@@ -74,7 +74,7 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
       ),
       sample: HostProgramState.sample,
       sectionsBuilder: (state) {
-        final functions = state.functions;
+        final functions = state.answered;
         final households = state.households;
         final byHousehold = layout == HostProgramGuestLayout.households;
         return [

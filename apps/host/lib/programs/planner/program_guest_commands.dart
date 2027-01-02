@@ -58,7 +58,7 @@ List<HostProgramAnswer> hostProgramAnswers(
   HostProgramState state,
   ProgramGuestRow guest,
 ) => [
-  for (final function in state.functions)
+  for (final function in state.answered)
     HostProgramAnswer(
       functionId: function.functionId,
       name: function.name,

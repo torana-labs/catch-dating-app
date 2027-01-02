@@ -45,7 +45,7 @@ class StaffLeadScreen extends ConsumerWidget {
           variant: CatchTopBarVariant.live,
           title:
               current?.name ??
-              (state.title.isEmpty ? l10n.hostStaffDutyLead : state.title),
+              (state.title.isEmpty ? l10n.hostStaffLeadTitle : state.title),
           kicker: [
             ?current?.venueName,
             AppTimeFormatters.time(clock.toLocal()),

@@ -91,7 +91,7 @@ class HostProgramGuestsBody extends StatelessWidget {
       ),
       sample: HostProgramState.sample,
       sectionsBuilder: (state) {
-        final functions = state.functions;
+        final functions = state.answered;
         final byHousehold = layout == HostProgramGuestLayout.households;
         final names = [for (final function in functions) function.name];
         return [
@@ -211,7 +211,7 @@ class ProgramNoHouseholdSection extends StatelessWidget {
               'host-programme-guest-${person.guest.guestId}',
             ),
             person: person,
-            functions: [for (final function in state.functions) function.name],
+            functions: [for (final function in state.answered) function.name],
             onTap: switch (onOpenGuest) {
               final open? => () => open(person.guest),
               null => null,
@@ -240,9 +240,15 @@ class ProgramPersonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final about = [?person.household, ...person.groups];
+    final name = person.guest.displayName;
+    final about = [
+      // A household of one goes by the guest's own name.
+      if (person.household case final household? when household != name)
+        household,
+      ...person.groups,
+    ];
     return CatchPersonRow(
-      name: person.guest.displayName,
+      name: name,
       support: [
         programReplyLine(
           context.l10n,
@@ -302,7 +308,7 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
           onChanged: onLayout,
           semanticsLabel: l10n.hostProgramGuestsShow(view: view(layout)),
         ),
-        if (state.functions.isNotEmpty)
+        if (state.answered.isNotEmpty)
           CatchChip.selectable(
             key: const ValueKey<String>('host-programme-filter-noReply'),
             label: l10n.hostProgramKeyNoReply,

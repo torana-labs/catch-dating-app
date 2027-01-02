@@ -85,7 +85,11 @@ class StaffGuestsState {
     return StaffGuestsState(
       status: StaffGuestsStatus.content,
       title: access.title,
-      functions: access.functions,
+      // Nobody owes an answer for a function that is off.
+      functions: [
+        for (final function in access.functions)
+          if (function.status != ProgramFunctionStatus.cancelled) function,
+      ],
       hotels: access.hotels,
       households: [
         for (final household in page.households)

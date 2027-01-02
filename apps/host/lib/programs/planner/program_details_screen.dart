@@ -98,18 +98,19 @@ class _HostProgramDetailsScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
           title: l10n.hostProgramDetailsTitle,
-          button: CatchTopBarAction(
-            key: const ValueKey<String>('host-programme-details-save'),
-            label: l10n.hostProgramSave,
-            status: _saving
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed:
-                draft == null || !draft.titleReady || draft.sameAs(saved!)
-                ? null
-                : () => unawaited(_save()),
-          ),
         ),
+        dock: draft == null
+            ? null
+            : CatchDock(
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('host-programme-details-save'),
+                  label: l10n.hostProgramSave,
+                  loading: _saving,
+                  onPressed: !draft.titleReady || draft.sameAs(saved!)
+                      ? null
+                      : () => unawaited(_save()),
+                ),
+              ),
         body: draft == null
             ? HostProgramStateBody(
                 status: state.status,
