@@ -148,8 +148,7 @@ export function CityPicker({cities, follow = (href) => window.location.assign(hr
         {searching ? (
           <CatchSearchField
             autofocus
-            copy={{searchLabel: copy.header.citySearch.label, clearTooltip: (value) => fill(copy.header.citySearch.clear, {query: value}),
-              closeSearchLabel: copy.header.citySearch.close}}
+            copy={{searchLabel: copy.header.citySearch.label, clearTooltip: (value) => fill(copy.header.citySearch.clear, {query: value})}}
             onChanged={setQuery}
             placeholder={copy.header.citySearch.placeholder}
             semanticLabel={copy.header.citySearch.label}

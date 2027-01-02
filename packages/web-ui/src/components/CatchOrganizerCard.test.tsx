@@ -4,7 +4,6 @@ import {CatchButton} from "./CatchButton";
 import {CatchOrganizerCard} from "./CatchOrganizerCard";
 import {CatchSurface} from "./CatchSurface";
 import {fireEvent} from "@testing-library/react";
-import {vi} from "vitest";
 
 afterEach(cleanup);
 
@@ -60,20 +59,11 @@ describe("CatchOrganizerCard in a coloured band", () => {
 });
 
 describe("CatchOrganizerCard as the system OrganizerCard", () => {
-  it("draws the logo square, name and meta as one link, and follows", () => {
-    const follow = vi.fn();
-    render(<CatchOrganizerCard color="run" href="/organizers/crr/" initials="DB" meta="Sunday social runs" name="Driftwood Bay Runners" onFollow={follow} />);
+  it("draws the logo square, name and meta as one link", () => {
+    render(<CatchOrganizerCard color="run" href="/organizers/crr/" initials="DB" meta="Sunday social runs" name="Driftwood Bay Runners" />);
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe("/organizers/crr/");
     expect(link.querySelector('[data-format="run"]')?.textContent).toBe("DB");
-    fireEvent.click(screen.getByRole("button", {name: "Follow"}));
-    expect(follow).toHaveBeenCalledOnce();
-  });
-
-  it("shows Following and no button without onFollow", () => {
-    render(<><CatchOrganizerCard following name="Khar Table" onFollow={() => undefined} /><CatchOrganizerCard name="Bandra Book Swap" /></>);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("button", {name: "Following"})).toBeTruthy();
   });
 
   it("goes back to the initials when the logo fails to load", () => {

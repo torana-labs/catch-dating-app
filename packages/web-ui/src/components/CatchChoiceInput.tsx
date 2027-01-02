@@ -13,11 +13,10 @@ interface CheckedProps<T> {
   selected: ReadonlySet<T>;
   onChanged: ((value: ReadonlySet<T>) => void) | null;
   mode: CatchChipMode;
-  allowEmptySelection?: boolean;
 }
 export type CatchChoiceInputProps<T> =
   | (CheckedProps<T> & {recipe?: "choice"})
-  | (Omit<CheckedProps<T>, "mode" | "allowEmptySelection"> & {
+  | (Omit<CheckedProps<T>, "mode"> & {
       recipe: "described"; itemSubtitleBuilder: (value: T) => string});
 
 /** Shared caller-owned cardinality. Schema projection, item keys and Flutter
@@ -43,11 +42,10 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
   function pick(value: T) {
     if (props.onChanged === null) return;
     const next = new Set(selected);
-    const allowEmpty = props.recipe !== "described" && props.allowEmptySelection;
     if (mode === "multiple") {
-      if (next.has(value)) { if (!allowEmpty && next.size === 1) return; next.delete(value); }
+      if (next.has(value)) { if (next.size === 1) return; next.delete(value); }
       else next.add(value);
-    } else { const wasSelected = next.has(value); next.clear(); if (!wasSelected || !allowEmpty) next.add(value); }
+    } else { next.clear(); next.add(value); }
     props.onChanged(next);
   }
   return <div aria-label={props.label} className={props.recipe === "described" ? styles.described : styles.choices}

@@ -9,7 +9,7 @@ const filled = () => [...document.querySelectorAll("svg")].filter((star) => star
 
 describe("CatchStarInput", () => {
   it("offers five named radios in one group", () => {
-    render(<CatchStarInput label="How was it?" onChanged={() => undefined} optionLabel={optionLabel} value={0} />);
+    render(<><h2 id="heading">How was it?</h2><CatchStarInput labelledBy="heading" onChanged={() => undefined} optionLabel={optionLabel} value={0} /></>);
     expect(screen.getByRole("radiogroup", {name: "How was it?"})).toBeTruthy();
     expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label")))
       .toEqual(["1 stars", "2 stars", "3 stars", "4 stars", "5 stars"]);
@@ -28,17 +28,10 @@ describe("CatchStarInput", () => {
   });
 
   it("previews the hovered rating and restores the value on leave", () => {
-    render(<CatchStarInput label="Rate" onChanged={() => undefined} optionLabel={optionLabel} value={2} />);
+    render(<CatchStarInput labelledBy="heading" onChanged={() => undefined} optionLabel={optionLabel} value={2} />);
     fireEvent.mouseEnter(screen.getByRole("radio", {name: "4 stars"}).parentElement!);
     expect(filled()).toBe(4);
     fireEvent.mouseLeave(screen.getByRole("radiogroup"));
-    expect(filled()).toBe(2);
-  });
-
-  it("disables every choice and ignores hover", () => {
-    render(<CatchStarInput disabled label="Rate" onChanged={() => undefined} optionLabel={optionLabel} value={2} />);
-    expect(screen.getAllByRole("radio").every((radio) => (radio as HTMLInputElement).disabled)).toBe(true);
-    fireEvent.mouseEnter(screen.getByRole("radio", {name: "5 stars"}).parentElement!);
     expect(filled()).toBe(2);
   });
 });

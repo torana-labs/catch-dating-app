@@ -14,7 +14,7 @@
     "ProgressBar",
     "MeterBar"
   ],
-  "summary": "Simple bars on one scale, each value above its bar and its label beneath, with a running period outlined. The web also draws one bar against a maximum.",
+  "summary": "Simple bars on one scale, each value above its bar and its label beneath, with a running period outlined. The web also draws the parts of one total as rows.",
   "dart": {
     "symbol": "CatchBarIndicator",
     "file": "packages/catch_ui/lib/src/components/catch_bar_indicator.dart",
@@ -41,26 +41,11 @@
   "contract": {
     "props": [
       {
-        "name": "value",
-        "type": "number",
-        "required": false,
-        "tsType": "number",
-        "notes": "Web only: one bar's value against maxValue."
-      },
-      {
-        "name": "maxValue",
-        "type": "number",
-        "required": false,
-        "tsType": "number",
-        "notes": "Web only: the value that fills one bar."
-      },
-      {
         "name": "recipe",
         "type": "object",
-        "required": false,
-        "default": "default",
-        "tsType": "\"default\" | \"chart\"",
-        "notes": "Web only: the switch between one bar and the chart; Flutter has only CatchBarIndicator.chart."
+        "required": true,
+        "tsType": "\"chart\" | \"rows\"",
+        "notes": "Web only: the switch between the chart and rows of one total; Flutter has only CatchBarIndicator.chart."
       },
       {
         "name": "bars",
@@ -68,7 +53,7 @@
         "required": true,
         "dartType": "List<CatchBarIndicatorBar>",
         "tsType": "readonly CatchBarIndicatorBar[]",
-        "notes": "The system BarChart's bars; the web's default recipe draws one bar from value instead."
+        "notes": "The system BarChart's bars, for the chart recipe."
       },
       {
         "name": "label",
@@ -157,12 +142,12 @@
       "story": "packages/web-ui/src/components/CatchBarIndicator.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "default",
         "chart",
-        "partial-period"
+        "partial-period",
+        "rows"
       ]
     },
-    "notes": "One bar against a maximum (a meter), or the chart recipe: weekly bars with values above and labels below, the running period outlined, read aloud as one image."
+    "notes": "The chart recipe draws weekly bars with values above and labels below, the running period outlined; the rows recipe lays the parts of one total on their side. Each is read aloud as one image."
   },
   "system": {
     "name": "BarChart",

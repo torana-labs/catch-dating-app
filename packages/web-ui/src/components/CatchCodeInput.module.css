@@ -6,14 +6,13 @@
  */
 .code {
   --catch-code-height: 64px;
-  --catch-code-gap: var(--catch-space-micro10);
   position: relative;
   width: 100%;
 }
 
 .cells {
   display: flex;
-  gap: var(--catch-code-gap);
+  gap: var(--catch-space-micro10);
 }
 
 .cell {

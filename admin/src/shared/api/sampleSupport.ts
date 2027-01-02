@@ -77,12 +77,12 @@ const seedThreads = (): Thread[] => [
     "I have no ticket. Money is gone from my account.",
   sampleNow - 2 * HOUR)]},
   {conversation: conversation({conversationId: id("a2"),
-    displayName: "Kabir Shah", subject: "Refund for a cancelled run",
+    displayName: "Kabir Shah", subject: "Refund for a canceled run",
     audience: "guest", contactLabel: "+91 ••••• 33410",
     contactAddress: "+919800033410",
     waitingSinceMillis: sampleNow - 5 * HOUR,
     lastMessageAtMillis: sampleNow - 5 * HOUR}),
-  messages: [inbound("m2", "The Sunday run was cancelled. When do I get " +
+  messages: [inbound("m2", "The Sunday run was canceled. When do I get " +
     "my money back?", sampleNow - 5 * HOUR)]},
   {conversation: conversation({conversationId: `email-${"b3".padEnd(64,
     "0")}`, channel: "email", displayName: "Ishaan Bose",

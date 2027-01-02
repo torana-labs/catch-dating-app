@@ -325,7 +325,7 @@ function LaunchNoticeForm({home}: {home: Home}) {
               <CatchStack aria-labelledby="launch-interests" direction="row" gap={8} role="group" wrap>
                 {copy.notice.interestOptions.map((option) => (
                   <CatchChip disabled={notice.sending} key={option.id} label={option.label} onPressed={() => notice.toggleInterest(option.id)}
-                    selected={notice.interests.includes(option.id)} size="sm" />
+                    selected={notice.interests.includes(option.id)} />
                 ))}
               </CatchStack>
             </CatchStack>

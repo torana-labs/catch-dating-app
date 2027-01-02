@@ -37,13 +37,10 @@ export type CatchFieldLabelTextMode = "visible" | "hidden";
 /** Flutter `CatchTextInputMode`: whether the value can be edited or focused. */
 export type CatchTextInputMode = "editable" | "readOnly" | "inactive";
 
-/** Flutter `CatchTextInputVariant`; obscured hides the value (passwords). */
-export type CatchTextInputVariant = "plain" | "obscured";
-
 /**
  * Keyboard and value kind, named after Flutter's `TextInputType`. `number`
  * and `decimal` only choose the keyboard, as in Flutter, so codes keep their
- * leading zeros; give `min`, `max` or `step` to get a native number value.
+ * leading zeros; give `min` or `max` to get a native number value.
  * `date` and `time` are web pickers with no Flutter keyboard equivalent.
  */
 export type CatchFieldKeyboardType =
@@ -60,9 +57,7 @@ export type CatchFieldKeyboardType =
 /** Native attributes the web form needs that have no Flutter counterpart. */
 interface CatchFieldNativeProps {
   autoComplete?: string;
-  form?: string;
   id?: string;
-  name?: string;
   required?: boolean;
 }
 
@@ -72,18 +67,12 @@ interface CatchFieldCommonProps extends CatchFieldNativeProps {
   helperText?: string | null;
   inputMode?: CatchTextInputMode;
   labelMode?: CatchFieldLabelTextMode;
-  /** A leading glyph in the row's icon lane, as Flutter's `leading`. */
-  leading?: ReactNode;
   /** The field label. */
   title: string;
 }
 
 export interface CatchFieldInputProps extends CatchFieldCommonProps {
-  autofocus?: boolean;
-  /** Uncontrolled starting value. */
-  initialValue?: string;
   inputHint?: string;
-  inputVariant?: CatchTextInputVariant;
   keyboardType?: CatchFieldKeyboardType;
   max?: number | string;
   /** One line by default; more, or null for unbounded, renders a text area. */
@@ -92,7 +81,6 @@ export interface CatchFieldInputProps extends CatchFieldCommonProps {
   min?: number | string;
   /** Text area height in lines; defaults to maxLines, else three. */
   minLines?: number;
-  minLength?: number;
   onBlur?: (value: string) => void;
   onChanged?: (value: string) => void;
   /** Enter in a single-line field. */
@@ -101,7 +89,6 @@ export interface CatchFieldInputProps extends CatchFieldCommonProps {
   /** Fixed text before the value, such as a "+91" dialling code; read with the field. */
   prefixText?: string;
   recipe: "input";
-  step?: number | string;
   /** Fixed text after the value, such as a unit. */
   suffixText?: string;
   value?: string;
@@ -110,15 +97,13 @@ export interface CatchFieldInputProps extends CatchFieldCommonProps {
 export interface CatchFieldSelectProps<T> extends CatchFieldCommonProps {
   /** An empty first choice that selects null. */
   hintText?: string;
-  /** Uncontrolled starting choice, for forms read through FormData. */
-  initialValue?: T | null;
   itemLabelBuilder: (item: T) => string;
   /** The option key; required when values are not strings. */
   itemValueBuilder?: (item: T) => string;
   onBlur?: () => void;
   onChanged?: (value: T | null) => void;
   recipe: "select";
-  /** The controlled choice; omit it and use initialValue for an uncontrolled select. */
+  /** The controlled choice; without it the select keeps its own, empty at first. */
   value?: T | null;
   values: readonly T[];
 }
@@ -128,7 +113,7 @@ export interface CatchFieldSelectProps<T> extends CatchFieldCommonProps {
  * it, and the switch at the end of the row. The title is the switch's label,
  * so a click on the title flips it.
  */
-export interface CatchFieldToggleProps extends Omit<CatchFieldCommonProps, "labelMode" | "leading"> {
+export interface CatchFieldToggleProps extends Omit<CatchFieldCommonProps, "labelMode"> {
   /** Flutter `body`: a line under the title. */
   body?: string | null;
   /** Null disables the switch, as in Flutter. */
@@ -144,16 +129,11 @@ export interface CatchFieldToggleProps extends Omit<CatchFieldCommonProps, "labe
  * it with one call (@catch/web-ui/phone). It says nothing under the box until
  * the number is wrong and the reader has left it.
  */
-export interface CatchFieldPhoneProps extends Omit<CatchFieldCommonProps, "leading"> {
-  autofocus?: boolean;
+export interface CatchFieldPhoneProps extends CatchFieldCommonProps {
   copy: CatchFieldPhoneCopy;
   /** The site's country: a number starts in it, and it heads the list. */
   countryCode: CatchPhoneCountryCode;
-  /** Uncontrolled starting number, dialling code first. */
-  initialValue?: string;
   inputHint?: string;
-  /** Names the countries in the list; the website's locale by default. */
-  locale?: string;
   onBlur?: (value: string) => void;
   onChanged?: (value: string) => void;
   onSubmitted?: (value: string) => void;
@@ -195,10 +175,8 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   const supportId = `${id}-support`;
   const affixIds = {prefix: `${id}-prefix`, suffix: `${id}-suffix`};
   const [focused, setFocused] = useState(false);
-  const [uncontrolledLength, setUncontrolledLength] = useState(
-    props.recipe === "input" ? (props.initialValue ?? "").length : 0,
-  );
-  const [phoneTyped, setPhoneTyped] = useState(props.recipe === "phone" ? props.initialValue ?? "" : "");
+  const [uncontrolledLength, setUncontrolledLength] = useState(0);
+  const [phoneTyped, setPhoneTyped] = useState("");
   const [phoneProblem, setPhoneProblem] = useState<string | null>(null);
   // Focus that landed on the inert lane (a sheet focuses its first field as it
   // opens) moves to the real field when it arrives, not to the page.
@@ -236,7 +214,6 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
     onFocus: () => setFocused(true),
   };
 
-  const leading = props.recipe === "phone" ? undefined : props.leading;
   let control: ReactNode;
   let counter: string | null = null;
   let counterVisible = false;
@@ -247,17 +224,14 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
       <Suspense fallback={<CatchFieldPhoneLoading id={id} inputHint={phone.inputHint} onFocused={setPhoneLoadingFocused} />}>
       <CatchFieldPhoneLane
         autoComplete={phone.autoComplete}
-        autoFocus={phone.autofocus || phoneLoadingFocused}
+        autoFocus={phoneLoadingFocused}
         copy={phone.copy}
         countryCode={phone.countryCode}
         describedBy={support ? supportId : undefined}
         disabled={inputMode === "inactive"}
-        form={phone.form}
         id={id}
         inputHint={phone.inputHint}
         invalid={error !== null}
-        locale={phone.locale ?? "en-IN"}
-        name={phone.name}
         onBlur={(blurred) => {setFocused(false); phone.onBlur?.(blurred);}}
         onFocus={() => setFocused(true)}
         onProblem={setPhoneProblem}
@@ -284,15 +258,10 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
       "aria-describedby": describedBy || undefined,
       "aria-invalid": error ? true : undefined,
       autoComplete: props.autoComplete,
-      autoFocus: props.autofocus,
       className: styles.control,
-      defaultValue: props.initialValue,
       disabled: inputMode === "inactive",
-      form: props.form,
       id,
       maxLength: props.maxLength,
-      minLength: props.minLength,
-      name: props.name,
       placeholder: props.inputHint,
       readOnly: inputMode === "readOnly",
       required: props.required,
@@ -316,7 +285,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
       );
     } else {
       const keyboard = nativeKeyboard[props.keyboardType ?? "text"];
-      const numericRange = props.min !== undefined || props.max !== undefined || props.step !== undefined;
+      const numericRange = props.min !== undefined || props.max !== undefined;
       control = (
         <input
           {...common}
@@ -327,12 +296,9 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
             if (event.key === "Enter" && props.onSubmitted) props.onSubmitted(event.currentTarget.value);
           }}
           pattern={props.pattern}
-          step={props.step}
-          type={props.inputVariant === "obscured"
-            ? "password"
-            : numericRange && keyboard.inputMode !== undefined && ["numeric", "decimal"].includes(keyboard.inputMode)
-              ? "number"
-              : keyboard.type}
+          type={numericRange && keyboard.inputMode !== undefined && ["numeric", "decimal"].includes(keyboard.inputMode)
+            ? "number"
+            : keyboard.type}
         />
       );
     }
@@ -351,8 +317,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
     const select = props;
     const keyOf = select.itemValueBuilder ?? ((item: T) => String(item));
     const controlled = select.value !== undefined;
-    const current = controlled ? select.value : select.initialValue;
-    const selectedKey = current === null || current === undefined ? "" : keyOf(current);
+    const selectedKey = select.value === null || select.value === undefined ? "" : keyOf(select.value);
     // An unset value needs an empty choice unless one of the values is empty.
     const showsEmptyChoice = select.hintText !== undefined ||
       (selectedKey === "" && !select.values.some((item) => keyOf(item) === ""));
@@ -364,9 +329,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
           autoComplete={select.autoComplete}
           className={styles.control}
           disabled={inputMode === "inactive"}
-          form={select.form}
           id={id}
-          name={select.name}
           defaultValue={controlled ? undefined : selectedKey}
           required={select.required}
           value={controlled ? selectedKey : undefined}
@@ -400,11 +363,9 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
       className={styles.field}
       data-focused={focused || undefined}
       data-input-mode={inputMode}
-      data-leading={leading ? "" : undefined}
       data-recipe={props.recipe}
       data-status={error ? "error" : undefined}
     >
-      {leading ? <span aria-hidden="true" className={styles.leading}>{leading}</span> : null}
       <label className={labelHidden ? styles.hiddenLabel : styles.caption} htmlFor={id}>
         {props.title}
       </label>

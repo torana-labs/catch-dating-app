@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
-import {StoryCta, StoryGlyph, StoryPage} from "../stories/websiteV2Story";
+import {StoryCta, StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchEmptyState} from "./CatchEmptyState";
 import {CatchStack} from "./CatchStack";
@@ -24,17 +24,15 @@ function State({children, label}: {children: ReactNode; label: string}) {
   );
 }
 
-const calendar = <StoryGlyph name="calendar" />;
-
 function States() {
   return (
     <CatchStack columns={3}>
-      <State label="stacked"><CatchEmptyState icon={calendar} message="New runs show up here as soon as they're announced." title="No upcoming runs" /></State>
-      <State label="inline"><CatchEmptyState icon={calendar} message="Past events and photos appear after the first run." title="Nothing here yet" variant="inline" /></State>
-      <State label="surface"><CatchEmptyState icon={calendar} message="Reviews from people who booked appear here." surface title="No reviews yet" /></State>
+      <State label="stacked"><CatchEmptyState message="New runs show up here as soon as they're announced." title="No upcoming runs" /></State>
+      <State label="inline"><CatchEmptyState message="Past events and photos appear after the first run." title="Nothing here yet" variant="inline" /></State>
+      <State label="surface"><CatchEmptyState message="Reviews from people who booked appear here." surface title="No reviews yet" /></State>
       <State label="with-action">
         <CatchEmptyState actions={[<StoryCta key="follow" label="Get notified" primary />, <StoryCta key="ig" label="See Instagram" />]}
-          icon={calendar} message="Follow to hear about the next one." title="No upcoming runs" />
+          message="Follow to hear about the next one." title="No upcoming runs" />
       </State>
       <State label="title-only"><CatchEmptyState title="No links yet" /></State>
       <State label="message-only"><CatchEmptyState message="This organizer hasn't added any links." /></State>
@@ -44,7 +42,8 @@ function States() {
 }
 
 /**
- * catch.empty_state on the web: every Flutter contract state, light and dark.
+ * catch.empty_state on the web: every Flutter contract state, light and dark. Only a
+ * cleared queue has an icon.
  * No board capture shows an empty section. Actions take CatchButton once it
  * has a web twin; the stand-in is a passive button look.
  */

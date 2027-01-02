@@ -10,13 +10,11 @@ const card = {
   label: "Sample",
   title: "Sample list",
   subtitle: "Second line of sample copy",
-  stats: [{value: "12", label: "first"}, {value: "4", label: "second"}, {value: "2", label: "third"}],
   rows: [
     {title: "First row", subtitle: "A note", tag: "Ready", tone: "success" as const},
     {title: "Second row", subtitle: "A note", tag: "Waiting", tone: "warning" as const},
     {title: "Third row", subtitle: "A note", value: "7"},
   ],
-  fine: "Illustrative screen",
 };
 
 const meta = {
@@ -29,30 +27,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Every kind on an expanded page: a card, a card with every drawn part, the
+ * Every kind on an expanded page: a card, a card with a QR code, the
  * card on a phone, a phone and a tablet image, a photo with its tag and a
- * tile grid, with a caption, on the plain and the ink band (the screen keeps
- * the day theme).
+ * flat card, on the plain and the ink band (the screen keeps the day theme).
  */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
       <CatchSurface block="band">
         <CatchStack collapseBelow="medium" direction="row" equal gap={24}>
-          <CatchScreenPreview {...card} caption="Illustrative screen" />
+          <CatchScreenPreview {...card} />
           <CatchScreenPreview
-            bars={[{label: "First", value: "60%", share: 60, accent: "coral"}, {label: "Second", value: "30%", share: 30, accent: "indigo"}]}
-            buttons={[{label: "Sample action"}, {label: "Other action"}]}
-            chip="A dark note at the foot"
-            choices={[{label: "Pick an option", options: ["First", "Second", "Third"], selected: 1}]}
-            counters={[{title: "Places", subtitle: "A note", value: "2"}]}
-            fields={[{label: "Name", placeholder: "Sample placeholder"}, {label: "City", value: "Sample city"}]}
             qr="SAMPLE-01"
-            search="Search samples"
-            semanticsLabel="A sample form screen with every drawn part"
+            semanticsLabel="A sample ticket screen"
             tilt="right"
-            title="Every part"
-            tone="paper"
+            title="A sample ticket"
           />
         </CatchStack>
       </CatchSurface>
@@ -66,16 +55,6 @@ export const Contract: Story = {
       <CatchSurface block="band" color="tile">
         <CatchStack collapseBelow="medium" direction="row" equal gap={24}>
           <CatchScreenPreview kind="photo" semanticsLabel="A sample photo" tag="Replace with real photography" />
-          <CatchScreenPreview
-            kind="tiles"
-            semanticsLabel="Four sample tiles"
-            tiles={[
-              {title: "First", body: "Sample body", ground: "coral"},
-              {title: "Second", body: "Sample body", ground: "yellow"},
-              {title: "Third", body: "Sample body", ground: "mint"},
-              {title: "Fourth", body: "Sample body"},
-            ]}
-          />
           <CatchScreenPreview {...card} flat />
         </CatchStack>
       </CatchSurface>
@@ -86,5 +65,4 @@ export const Contract: Story = {
 export const Card: Story = {};
 export const PhoneCard: Story = {args: {kind: "phonecard"}};
 export const Flat: Story = {args: {flat: true}};
-export const Captioned: Story = {args: {caption: "Illustrative screen"}};
 export const Poster: Story = {args: {poster: {label: "Quiz night", ground: "yellow"}}};

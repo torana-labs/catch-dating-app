@@ -35,13 +35,26 @@
         "min-bound",
         "max-bound",
         "disabled",
-        "custom-step",
         "custom-format",
         "keyboard-focused",
         "dark"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "custom-step"
+          ],
+          "reason": "Apps only: web pages count by one, without a unit."
+        },
+        {
+          "states": [
+            "repeating"
+          ],
+          "reason": "A held press, not a still: CatchStepper.test.tsx covers the repeat and its speed."
+        }
       ]
     },
-    "notes": "A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
+    "notes": "A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once."
   },
   "design": {
     "figma": {
@@ -102,7 +115,8 @@
         "required": false,
         "default": 1,
         "dartType": "num",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "enabled",
@@ -131,7 +145,8 @@
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [

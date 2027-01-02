@@ -47,14 +47,16 @@
         "type": "object",
         "required": true,
         "dartType": "IconData",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "On the web only the empty recipe takes one; an error always has the error glyph."
       },
       {
         "name": "iconColor",
         "type": "color",
         "required": true,
         "dartType": "Color",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "backgroundColor",
@@ -180,11 +182,11 @@
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height and the ground fallback, so it is neither the detail hero nor a text style. It draws no caller-formatted metric (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, and the text. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     }
   ],
   "react": {
@@ -196,7 +198,6 @@
       "story": "packages/web-ui/src/components/CatchIconTile.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "default",
         "empty",
         "bubble",
         "error"
@@ -210,20 +211,16 @@
         },
         {
           "states": [
-            "custom-icon"
-          ],
-          "drawnBy": "error"
-        },
-        {
-          "states": [
+            "default",
             "tinted",
             "compact",
-            "sized"
+            "sized",
+            "custom-icon"
           ],
-          "reason": "The web tile takes a color role and no raw color or size; every web screen draws it at the standard size."
+          "reason": "Apps only: no web page draws the square tile, a color or size of its own, or an error icon of its own."
         }
       ]
     },
-    "notes": "Flutter's CatchIconTile on the web; the empty and error states render it. Exported with its contract once Admin rendered it through CatchEmptyState, which ended its website-only T4 entry."
+    "notes": "Flutter's CatchIconTile on the web; the empty and error states render it, and it has only their two recipes. Exported with its contract once Admin rendered it through CatchEmptyState, which ended its website-only T4 entry."
   }
 }

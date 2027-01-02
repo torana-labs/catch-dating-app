@@ -21,7 +21,7 @@ const lead = "A sample lead of one or two sentences that says what the band belo
 
 /**
  * Every state on an expanded page: a column at the start and centered, an h1,
- * a row with its lead across from the headline, on the ground, tile and ink
+ * on the ground, tile and ink
  * bands (which the header reads), and on a Website v2 ground given by prop.
  */
 export const Contract: Story = {
@@ -36,14 +36,8 @@ export const Contract: Story = {
       <CatchSurface block="band">
         <CatchBandHeader level={1} lead={lead} title="A page headline at level one" />
       </CatchSurface>
-      <CatchSurface block="band">
-        <CatchBandHeader direction="row" lead={lead} title="A row header with its lead across" />
-      </CatchSurface>
       <CatchSurface block="band" color="ink">
         <CatchBandHeader kicker="Sample kicker" kickerTone="warning" lead={lead} title="A header on the ink band" />
-      </CatchSurface>
-      <CatchSurface block="band" color="ink">
-        <CatchBandHeader align="center" direction="row" lead={lead} title="A row on ink ignores centring" />
       </CatchSurface>
       <CatchSurface block="band">
         <CatchGroundCard ground="ink" padding="spacious">
@@ -60,15 +54,12 @@ export const Contract: Story = {
   ),
 };
 
-/** The phone layout: the headline steps down to 38px and a row stacks. */
+/** The phone layout: the headline steps down to 38px. */
 export const Compact: Story = {
   render: () => (
     <CatchRoot size="compact" theme="day">
       <CatchSurface block="band">
         <CatchBandHeader kicker="Sample kicker" lead={lead} title="A column header on a phone" />
-      </CatchSurface>
-      <CatchSurface block="band" color="ink">
-        <CatchBandHeader direction="row" lead={lead} title="A row header stacks on a phone" />
       </CatchSurface>
     </CatchRoot>
   ),
@@ -76,5 +67,4 @@ export const Compact: Story = {
 
 export const Column: Story = {};
 export const Centered: Story = {args: {align: "center"}};
-export const Row: Story = {args: {direction: "row"}};
 export const PageHeadline: Story = {args: {level: 1}};

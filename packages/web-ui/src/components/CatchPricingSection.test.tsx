@@ -34,20 +34,16 @@ describe("CatchPricingSection", () => {
     expect(screen.getByText("How it is reached.")).toBeTruthy();
   });
 
-  it("places the calculator slot, then numbered footnotes with their ids", () => {
+  it("places the calculator slot after the headline", () => {
     render(
       <CatchPricingSection
         calculator={<form aria-label="Sample calculator" />}
-        footnotes={[{id: "footnote-1", body: "A first footnote."}, {body: "A second footnote."}]}
         rate="[N]%"
         title="Headline"
       />,
     );
     const form = screen.getByRole("form", {name: "Sample calculator"});
-    const footnote = screen.getByText("A first footnote.").closest("li")!;
-    expect(footnote.id).toBe("footnote-1");
-    expect(footnote.parentElement!.tagName).toBe("OL");
-    expect(form.compareDocumentPosition(footnote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("heading", {name: "Headline"}).compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("takes the dark theme on the ink ground", () => {

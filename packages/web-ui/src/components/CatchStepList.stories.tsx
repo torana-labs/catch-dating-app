@@ -32,7 +32,7 @@ const plan: CatchStepRowData[] = [
   {body: "Poha and coffee at the jetty, included.", marker: "7:50", title: "Stretch and breakfast"},
 ];
 
-function States({accent}: {accent?: string}) {
+function States() {
   return (
     <CatchStack columns={3}>
       <State label="numbered-trace">
@@ -42,25 +42,24 @@ function States({accent}: {accent?: string}) {
           {body: "Use check-in and post-event tools from the same flow.", title: "Host the moment"},
         ]} />
       </State>
-      <State label="titles-only, accented">
-        <CatchStepList accent="var(--catch-theme-success)" steps={[{title: "Arrive"}, {title: "Check in"}, {title: "Start the run"}]} />
+      <State label="titles-only">
+        <CatchStepList steps={[{title: "Arrive"}, {title: "Check in"}, {title: "Start the run"}]} />
       </State>
       <State label="timed, with a tag">
-        <CatchStepList accent={accent} steps={plan} />
+        <CatchStepList steps={plan} />
       </State>
     </CatchStack>
   );
 }
 
 /**
- * catch.journey_steps on the web: numbered, titles only, accented, and timed
- * with a tag. The caller picks an accent that reads on its ground: the run
- * format's deep shade on light, the theme primary on dark.
+ * catch.journey_steps on the web: numbered, titles only, and timed with a
+ * tag, on the light and the ink band.
  */
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States accent="var(--catch-format-run-deep)" /></CatchSurface>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
       <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
@@ -73,7 +72,7 @@ export const Reference: Story = {
       desktop={{capture: "event/catch_full/1280", height: 290, width: 660, x: 96, y: 1380}}
       label="Itinerary"
       phone={{capture: "event/catch_full/390", height: 360, width: 366, x: 12, y: 1810}}
-      render={() => <CatchStepList accent="var(--catch-format-run-deep)" steps={plan} />}
+      render={() => <CatchStepList steps={plan} />}
     />
   ),
 };

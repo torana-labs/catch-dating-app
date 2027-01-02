@@ -186,7 +186,7 @@
     },
     {
       "entry": "website:shared_flow_layout",
-      "reason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, its content column and fine print, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout."
+      "reason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, and its content column, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout."
     },
     {
       "entry": "admin:shared_admin_entry_layout",

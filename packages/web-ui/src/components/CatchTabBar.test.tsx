@@ -14,7 +14,7 @@ const items: CatchTabBarItem[] = [
 
 describe("CatchTabBar", () => {
   it("draws a sidebar with section headings, right-aligned counts and the current page", () => {
-    render(<CatchTabBar active="inbox" header={{title: "Catch Admin", note: "Owner"}} items={items} layout="sidebar" />);
+    render(<CatchTabBar active="inbox" header={{title: "Catch Admin", note: "Owner"}} items={items} />);
     const nav = screen.getByRole("navigation", {name: "Main"});
     expect(nav.dataset.layout).toBe("sidebar");
     expect(nav.textContent).toContain("Work");
@@ -26,7 +26,7 @@ describe("CatchTabBar", () => {
 
   it("calls onChanged on a plain click instead of following the link, and lets modified clicks through", () => {
     const onChanged = vi.fn();
-    render(<CatchTabBar active="now" items={items} layout="sidebar" onChanged={onChanged} />);
+    render(<CatchTabBar active="now" items={items} onChanged={onChanged} />);
     const link = screen.getByRole("link", {name: /Organizers/u});
     expect(fireEvent.click(link)).toBe(false);
     expect(onChanged).toHaveBeenCalledWith("organizers");
@@ -35,13 +35,13 @@ describe("CatchTabBar", () => {
   });
 
   it("shows only pinned items and More on the phone bar, with More current off the pinned set", () => {
-    render(<CatchTabBar active="system" items={items} layout="bottom" more={{href: "/more", badge: 2}} />);
+    render(<CatchViewport sizeClass="compact" navigation={<CatchTabBar active="system" items={items} more={{href: "/more", badge: 2}} />} />);
     const links = screen.getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(["4Needs you", "99+Inbox", "2More"]);
     expect(screen.getByRole("link", {name: /More/u}).getAttribute("aria-current")).toBe("page");
   });
 
-  it("follows the viewport's size class when the layout is auto", () => {
+  it("follows the viewport's size class", () => {
     render(<CatchViewport sizeClass="medium" navigation={<CatchTabBar active="now" items={items} />} />);
     expect(screen.getByRole("navigation").dataset.layout).toBe("rail");
     cleanup();

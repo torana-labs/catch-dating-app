@@ -1,6 +1,6 @@
 /*
  * Flutter CatchViewport, the screen shell. A grid with named areas: the
- * navigation takes a column beside the top bar, body and dock when it is a
+ * navigation takes a column beside the top bar and body when it is a
  * rail or a sidebar, and the last row when it is a bottom bar. Only the body
  * scrolls. The shell sets the gutter (20, 32 and 48px by size class) and the
  * 56px bar height that the navigation header, top bar and pane headers share.
@@ -12,8 +12,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "top" "body" "dock" "nav";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "top" "body" "nav";
   box-sizing: border-box;
   width: 100%;
   min-height: 0;
@@ -32,8 +32,8 @@
 .viewport:has(> .navigation > [data-layout="rail"]),
 .viewport:has(> .navigation > [data-layout="sidebar"]) {
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "nav top" "nav body" "nav dock";
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "nav top" "nav body";
 }
 
 /* Notices sit above the bottom bar: its 52px items, padding and hairline. */
@@ -44,7 +44,6 @@
 .navigation { grid-area: nav; display: flex; min-height: 0; }
 .navigation > * { flex: 1 1 auto; }
 .top { grid-area: top; min-width: 0; }
-.dock { grid-area: dock; min-width: 0; }
 
 .body {
   grid-area: body;

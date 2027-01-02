@@ -51,10 +51,7 @@
         "choice",
         "dot",
         "colour-when-selected",
-        "input",
-        "link",
         "tag",
-        "sizes",
         "on-tile",
         "on-colour",
         "recipes",
@@ -65,8 +62,6 @@
           "states": [
             "selectable-resting",
             "selectable-selected",
-            "selectable-disabled",
-            "removable",
             "truncated",
             "choice-single",
             "choice-multiple",
@@ -97,10 +92,17 @@
             "selectable-focused"
           ],
           "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
+            "selectable-disabled",
+            "removable"
+          ],
+          "reason": "Apps only: no web page draws a chip that is removed, colored by activity, turned off while selectable, or led by an icon."
         }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps the tag, selectable, choice and removable looks for the callers that use them; the apps have no tag, because words that only say something are text or a badge."
+    "notes": "Without a recipe the system Chip (kind filter, choice or tag; dot, colourWhenSelected, count), ground-aware like the system's. The recipe prop keeps the tag, selectable and choice looks for the callers that use them; the apps have no tag, because words that only say something are text or a badge."
   },
   "design": {
     "figma": {
@@ -142,7 +144,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Filter only."
+        "notes": "Filter only. Apps only: no web page sets it."
       },
       {
         "name": "onChanged",
@@ -158,7 +160,7 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Required only by CatchChip.removable; the whole chip is the removal action."
+        "notes": "Required only by CatchChip.removable; the whole chip is the removal action. Apps only: no web page sets it."
       },
       {
         "name": "enabled",
@@ -166,21 +168,24 @@
         "required": false,
         "default": true,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "accent",
         "type": "color",
         "required": false,
         "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "semanticsLabel",
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "mode",
@@ -227,18 +232,6 @@
         "notes": "CatchChip.choice: a selected chip fills with the dot's colour, and a check in the chip's ink takes the dot's place at the same width."
       },
       {
-        "name": "size",
-        "type": "enum",
-        "required": false,
-        "tsType": "\"md\" | \"sm\"",
-        "values": [
-          "md",
-          "sm"
-        ],
-        "default": "md",
-        "notes": "Web only: in Flutter every chip is 36 tall, as the tools beside it."
-      },
-      {
         "name": "count",
         "type": "number",
         "required": false,
@@ -265,7 +258,8 @@
     "slots": [
       {
         "name": "leading",
-        "kind": "optional-leading-widget"
+        "kind": "optional-leading-widget",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "tokens": [
@@ -347,7 +341,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     }
   ],
   "system": {

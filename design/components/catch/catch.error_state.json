@@ -40,14 +40,21 @@
         "compact",
         "from-error",
         "with-retry",
-        "secondary-action",
         "scaffold",
         "sliver",
-        "icon",
         "dark"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "secondary-action",
+            "icon"
+          ],
+          "reason": "No web page gives an error its own icon or a second action."
+        }
       ]
     },
-    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph; actions follow it. Scaffold is a Flutter placement; on the web the page places the full-screen or inline state."
+    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph, and the icon is always the error glyph. Scaffold is a Flutter placement; on the web the page places the full-screen or inline state."
   },
   "design": {
     "figma": {
@@ -87,7 +94,8 @@
         "required": false,
         "default": "CatchIcons.error",
         "dartType": "IconData",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "onRetry",
@@ -109,7 +117,7 @@
         "required": false,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Defaults to an empty action list."
+        "notes": "Defaults to an empty action list. Apps only: no web page sets it."
       },
       {
         "name": "footer",
