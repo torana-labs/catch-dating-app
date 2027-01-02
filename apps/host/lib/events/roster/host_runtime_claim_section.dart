@@ -13,7 +13,7 @@ class HostRuntimeClaimSection extends StatelessWidget {
     super.key,
     required this.claims,
     required this.attendees,
-    required this.pendingUid,
+    required this.pendingUids,
     required this.onApprove,
     required this.onReject,
   });
@@ -21,8 +21,8 @@ class HostRuntimeClaimSection extends StatelessWidget {
   final List<EventRuntimeClaimRequest> claims;
   final List<EventAttendee> attendees;
 
-  /// The guest whose answer is on its way; another waits for it.
-  final String? pendingUid;
+  /// The guests whose answers are on their way.
+  final Set<String> pendingUids;
   final void Function(EventRuntimeClaimRequest claim, String attendeeId)
   onApprove;
   final ValueChanged<EventRuntimeClaimRequest> onReject;
@@ -44,9 +44,8 @@ class HostRuntimeClaimSection extends StatelessWidget {
               label: claim.candidateAttendeeIds.length == 1
                   ? l10n.hostsOperationalRosterClaimApprove
                   : l10n.hostsOperationalRosterClaimAnswer,
-              busy: pendingUid == claim.uid,
+              busy: pendingUids.contains(claim.uid),
               onPressed: () {
-                if (pendingUid != null) return;
                 if (claim.candidateAttendeeIds case [final only]) {
                   onApprove(claim, only);
                 } else {
@@ -55,7 +54,9 @@ class HostRuntimeClaimSection extends StatelessWidget {
               },
             ),
             onTap: () {
-              if (pendingUid == null) unawaited(_open(context, claim));
+              // Its answer is on its way, as the spinner says.
+              if (pendingUids.contains(claim.uid)) return;
+              unawaited(_open(context, claim));
             },
           ),
       ],

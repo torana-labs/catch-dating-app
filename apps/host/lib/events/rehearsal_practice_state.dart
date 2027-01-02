@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 
 /// Where the practice console is: reading the rehearsal, practising, or
 /// unable to read it.
-enum HostRehearsalPracticeStatus { loading, ready, error }
+enum HostRehearsalPracticeStatus { loading, ready, missing, error }
 
 /// Which rebuilt console the rehearsed night runs on, chosen the way a real
 /// night's Live link chooses: one room, a run, or a crawl.

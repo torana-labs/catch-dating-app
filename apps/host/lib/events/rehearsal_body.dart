@@ -20,6 +20,13 @@ class HostRehearsalBody extends StatelessWidget {
     return CatchDataBody<HostRehearsalState>(
       data: switch (state.status) {
         HostRehearsalStatus.loading => const CatchData.loading(),
+        HostRehearsalStatus.missing => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.noResults,
+            title: l10n.hostEventsRehearsalGone,
+            message: l10n.hostEventsMissingBody,
+          ),
+        ),
         HostRehearsalStatus.error => CatchData.failed(
           CatchErrorState(
             title: l10n.hostEventsRehearsalErrorTitle,

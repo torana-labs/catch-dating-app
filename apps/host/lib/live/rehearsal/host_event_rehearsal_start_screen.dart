@@ -10,6 +10,7 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -59,13 +60,21 @@ class _HostEventRehearsalStartScreenState
             const EventRehearsalEntryStateScaffold(data: CatchData.loading()),
         errorBuilder: (context, error, _, retry) =>
             EventRehearsalEntryStateScaffold(
-              data: catchDataFailed(
-                context,
-                error,
-                failed: context.l10n.hostRehearsalStartFailed,
-                errorContext: AppErrorContext.event,
-                onRetry: retry,
-              ),
+              data: _eventGone(error)
+                  ? CatchData.empty(
+                      CatchEmptyState(
+                        icon: CatchIcons.noResults,
+                        title: context.l10n.hostEventsMissingTitle,
+                        message: context.l10n.hostEventsMissingBody,
+                      ),
+                    )
+                  : catchDataFailed(
+                      context,
+                      error,
+                      failed: context.l10n.hostRehearsalStartFailed,
+                      errorContext: AppErrorContext.event,
+                      onRetry: retry,
+                    ),
             ),
         builder: (context, data) {
           final configuration =
@@ -88,6 +97,11 @@ class _HostEventRehearsalStartScreenState
       ),
     );
   }
+
+  /// The event to practice was deleted, or it is someone else's.
+  bool _eventGone(Object error) =>
+      widget.sourceEventId != null &&
+      (error is DocumentNotFoundException || error is PermissionException);
 
   Future<void> _chooseSource(
     EventRehearsalEntryData data,

@@ -2,6 +2,7 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
@@ -32,7 +33,7 @@ HostMatchesState hostMatchesController(Ref ref, Event event) {
   );
   // Scores entered here keep sending whichever view is open.
   final sends = ref.watch(eventContestScoresProvider(event.id));
-  final board = boardRead.value;
+  final board = boardRead.value?.onClock(event.localTime);
   final plan = planRead.value;
   final needsTeams =
       board == null &&

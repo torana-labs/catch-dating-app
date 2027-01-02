@@ -92,22 +92,26 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
   DateTime get _from =>
       _startsAt ?? widget.contest.startsAt ?? widget.board.startsAt;
 
-  /// The nearest such [time]: an event can run past midnight.
+  /// The nearest such [time] on the clock [_from] is on, which is the event's:
+  /// an event can run past midnight.
   DateTime _nearest(TimeOfDay time) {
     final from = _from;
-    final at = DateTime(
-      from.year,
-      from.month,
-      from.day,
-      time.hour,
-      time.minute,
+    final minutes =
+        (time.hour - from.hour) * Duration.minutesPerHour +
+        time.minute -
+        from.minute;
+    const halfDay = Duration.minutesPerDay ~/ 2;
+    return from.add(
+      Duration(
+        minutes: minutes > halfDay
+            ? minutes - Duration.minutesPerDay
+            : minutes < -halfDay
+            ? minutes + Duration.minutesPerDay
+            : minutes,
+        seconds: -from.second,
+        milliseconds: -from.millisecond,
+      ),
     );
-    final days = at.difference(from).inHours > 12
-        ? -1
-        : from.difference(at).inHours > 12
-        ? 1
-        : 0;
-    return DateTime(at.year, at.month, at.day + days, at.hour, at.minute);
   }
 
   void _pop(HostMatchesDecision decision) =>

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 /// Where the rehearsal screen is: reading, practising, ended, or unable to
 /// read the rehearsal.
-enum HostRehearsalStatus { loading, running, ended, error }
+enum HostRehearsalStatus { loading, running, ended, missing, error }
 
 /// One step of the rehearsed plan and where it stands.
 @immutable

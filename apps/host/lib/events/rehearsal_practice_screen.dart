@@ -125,6 +125,17 @@ class _HostRehearsalPracticeScreenState
     }
 
     final Widget body = switch (state.status) {
+      HostRehearsalPracticeStatus.missing => CatchDataBody<void>(
+        data: CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.noResults,
+            title: l10n.hostEventsRehearsalGone,
+            message: l10n.hostEventsMissingBody,
+          ),
+        ),
+        sample: null,
+        sectionsBuilder: (_) => const [],
+      ),
       HostRehearsalPracticeStatus.error => CatchDataBody<void>(
         data: CatchData.failed(
           CatchErrorState(
