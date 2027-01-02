@@ -97,7 +97,6 @@ abstract final class CatchLayout {
 
   static double actionMenuAlignmentXFor(double menuWidth) =>
       -(menuWidth - iconButtonSize);
-  static const double avatarStatusDotExtent = 9.0;
 
   /// The pencil on an avatar that changes its picture, and how far it hangs
   /// over the corner.

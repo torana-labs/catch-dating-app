@@ -53,7 +53,6 @@ class _Rows extends StatelessWidget {
                 leading: CatchAvatar(
                   size: GeneratedCatchSizeTokens.avatarLg,
                   name: 'Aanya Sharma',
-                  status: CatchAvatarStatus.checkedIn,
                 ),
                 end: CatchRowEndAction(label: 'Undo', onPressed: _noop),
               ),
@@ -105,7 +104,6 @@ class _Rows extends StatelessWidget {
                 leading: CatchMarker(
                   tone: CatchMarkerTone.format,
                   size: CatchMarkerSize.lg,
-                  live: true,
                 ),
                 end: CatchRowEnd.value('Now'),
               ),

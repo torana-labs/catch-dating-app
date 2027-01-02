@@ -56,7 +56,6 @@ Widget _planRow((String, String, String) step) {
       'Now' => const CatchMarker(
         tone: CatchMarkerTone.format,
         size: CatchMarkerSize.lg,
-        live: true,
       ),
       _ => const CatchMarker(
         variant: CatchMarkerVariant.ring,

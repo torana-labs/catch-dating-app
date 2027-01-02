@@ -71,9 +71,4 @@ abstract final class CatchElevation {
       offset: const Offset(0, CatchSpacing.micro2),
     ),
   ];
-
-  /// A hard ring of [color] drawn [width] outside a shape, with no blur.
-  static List<BoxShadow> ring(Color color, double width) => <BoxShadow>[
-    BoxShadow(color: color, spreadRadius: width),
-  ];
 }

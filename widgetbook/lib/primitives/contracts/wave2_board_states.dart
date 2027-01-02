@@ -68,7 +68,6 @@ Widget catchAvatarWave2States(BuildContext context) {
             CatchAvatar.system(
               size: CatchAvatarSize.lg,
               name: 'Lantern Lane',
-              initials: 'LL',
               color: color,
             ),
           CatchAvatar.system(

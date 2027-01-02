@@ -49,13 +49,6 @@
             "editable"
           ],
           "reason": "Hosts change their logo in the app; the website has no picture to change."
-        },
-        {
-          "states": [
-            "status-dot",
-            "status-checked-in"
-          ],
-          "reason": "No web page shows a status dot."
         }
       ]
     },
@@ -123,21 +116,6 @@
         "required": false,
         "dartType": "Color?",
         "tsType": "string"
-      },
-      {
-        "name": "status",
-        "type": "enum",
-        "required": false,
-        "default": "none",
-        "dartType": "CatchAvatarStatus",
-        "tsType": "CatchAvatarStatus",
-        "values": [
-          "none",
-          "online",
-          "checkedIn",
-          "away"
-        ],
-        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "variant",
@@ -216,12 +194,10 @@
       "photo",
       "fallback-initials",
       "ring",
-      "status-dot",
       "square",
       "monogram",
       "monogram-display",
       "editable",
-      "status-checked-in",
       "system-sizes",
       "system-colors"
     ],
@@ -237,8 +213,7 @@
       "theme.light.color.ink2"
     ],
     "dartRoles": [
-      "CatchNetworkImage",
-      "CatchLayout.avatarStatusDotExtent"
+      "CatchNetworkImage"
     ],
     "goldens": [
       "index_row_board_family",

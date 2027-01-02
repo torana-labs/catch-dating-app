@@ -39,7 +39,7 @@ Widget catchTimelineStepScopeCatalogStates(BuildContext context) {
             step(
               '8:00',
               'Round one',
-              const CatchMarker(tone: CatchMarkerTone.format, live: true),
+              const CatchMarker(tone: CatchMarkerTone.format),
             ),
             step(
               '9:15',

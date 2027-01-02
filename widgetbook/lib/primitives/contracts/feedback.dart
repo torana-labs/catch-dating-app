@@ -19,7 +19,6 @@ Widget catchErrorStateContractStates(BuildContext context) {
     states: const [
       'full-screen',
       'inline',
-      'compact',
       'from-error',
       'with-retry',
       'secondary-action',
@@ -47,14 +46,6 @@ Widget catchErrorStateContractStates(BuildContext context) {
           message: 'The recommendations rail could not refresh.',
           mode: CatchErrorStateMode.inline,
           onRetry: widgetbookNoop,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'compact',
-        child: CatchErrorState(
-          title: 'Not available',
-          message: 'This event is no longer open.',
-          mode: CatchErrorStateMode.compact,
         ),
       ),
       WidgetbookContractStateCard(
@@ -121,14 +112,7 @@ Widget catchEmptyStateContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchEmptyState',
     contractId: 'catch.empty_state',
-    states: const [
-      'stacked',
-      'inline',
-      'surface',
-      'with-action',
-      'title-only',
-      'message-only',
-    ],
+    states: const ['stacked', 'with-action', 'title-only', 'message-only'],
     children: [
       WidgetbookContractStateCard(
         label: 'stacked',
@@ -136,24 +120,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
           icon: CatchIcons.event,
           title: 'No events yet',
           message: 'Follow a host to see upcoming plans.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'inline',
-        child: CatchEmptyState(
-          icon: CatchIcons.search,
-          title: 'No matches',
-          message: 'Try widening your filters.',
-          variant: CatchEmptyStateVariant.inline,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'surface',
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: 'Private roster',
-          message: 'Attendees appear after you join.',
-          surface: true,
         ),
       ),
       WidgetbookContractStateCard(

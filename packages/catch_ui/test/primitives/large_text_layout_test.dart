@@ -72,27 +72,6 @@ void main() {
     );
   });
 
-  testWidgets('four figures too narrow for one line become two of two', (
-    tester,
-  ) async {
-    const figures = ['Households', 'Vendors', 'People', 'Trips'];
-    final row = CatchStack(
-      direction: CatchStackDirection.row,
-      equal: true,
-      minShare: 96,
-      children: [for (final figure in figures) CatchText(figure)],
-    );
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-
-    await _pump(tester, row, scale: 1);
-    expect(top('Households'), top('Vendors'));
-    expect(top('People'), top('Trips'));
-    expect(top('People'), greaterThan(top('Vendors')));
-
-    await _pump(tester, row, scale: 1, width: 700);
-    expect(top('Households'), top('Trips'));
-  });
-
   testWidgets('a badge never cuts the name beside it', (tester) async {
     const name = 'Extraordinarily Longname';
     const person = CatchIndexRow(
@@ -131,9 +110,7 @@ void main() {
   testWidgets('a button beside a wide one drops under it at large text', (
     tester,
   ) async {
-    Widget pair() => CatchStack(
-      direction: CatchStackDirection.row,
-      railWidth: CatchStackSize.fit,
+    Widget pair() => CatchStack.rail(
       children: [
         CatchButton(label: 'Message all 12', fullWidth: true, onPressed: () {}),
         CatchButton(label: 'Download', fullWidth: true, onPressed: () {}),

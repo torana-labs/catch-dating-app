@@ -160,7 +160,7 @@ describe("CatchErrorState parity", () => {
     expect(errorTs).toContain(`maxLines={${lines}}`);
     const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
     expect(errorCss).toContain(`max-width: ${width}px;`);
-    expect(errorState).toMatch(/CatchErrorStateMode\.compact\s+\? CatchSpacing\.s4\s+: CatchSpacing\.s5/);
-    expect(errorCss).toContain('.error[data-mode="compact"] { padding: var(--catch-space-s4); }');
+    expect(errorState).toContain("padding: const EdgeInsets.all(CatchSpacing.s5)");
+    expect(errorCss).toContain("padding: var(--catch-space-s5);");
   });
 });

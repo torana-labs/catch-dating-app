@@ -28,7 +28,6 @@ Widget catchSkeletonContractStates(BuildContext context) {
         child: CatchSkeleton.box(
           width: WidgetbookPreviewLayout.skeletonBoxWidth,
           height: CatchSpacing.s5,
-          radius: CatchRadius.pill,
         ),
       ),
       WidgetbookContractStateCard(

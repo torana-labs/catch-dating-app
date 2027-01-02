@@ -45,7 +45,7 @@ Widget catchMarkerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMarker',
     contractId: 'catch.marker',
-    states: const ['dot', 'ring', 'check', 'tones', 'format', 'live'],
+    states: const ['dot', 'ring', 'check', 'tones', 'format'],
     children: [
       _state(
         context,
@@ -92,21 +92,6 @@ Widget catchMarkerContractStates(BuildContext context) {
         description: 'The format tone takes the root format.',
         format: CatchFormat.games,
         child: _row(const [CatchMarker(tone: CatchMarkerTone.format)]),
-      ),
-      _state(
-        context,
-        label: 'live',
-        description:
-            'The step happening now pulses; still under reduced motion.',
-        night: true,
-        format: CatchFormat.games,
-        child: _row(const [
-          CatchMarker(
-            tone: CatchMarkerTone.format,
-            size: CatchMarkerSize.lg,
-            live: true,
-          ),
-        ]),
       ),
     ],
   );

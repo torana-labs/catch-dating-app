@@ -22,12 +22,12 @@
     "symbol": "CatchStack",
     "file": "packages/catch_ui/lib/src/primitives/catch_stack.dart",
     "constructors": [
-      "CatchStack"
+      "CatchStack",
+      "CatchStack.gridLine",
+      "CatchStack.rail"
     ],
     "notes": [
-      "Flutter names the rail props `railWidth: CatchStackSize` (`narrow`, `wide`, `sidebar`, `fit`) and `railSide: CatchStackPlacement` (`start`, or `end` by default); the web's `CatchStackRailWidth` and `CatchStackRailSide` take the same values. A railed row has exactly two children and no `wrap` or `equal`.",
-      "A railed row top-aligns its two children unless `align` says otherwise, where the web grid stretches them; a `fit` rail centres them on both. Below `collapseBelow` the row stacks in child order, so a start rail comes first.",
-      "The web's `stickyRail` has no Flutter prop: the component lexicon caps booleans, and `wrap` and `equal` already take the two. A Flutter screen that needs a pinned rail scrolls the page child on its own instead."
+      "`CatchStack.rail(side:)` is two children on one line: the one on `side` keeps its own width, as the web's `railWidth=\"fit\"` does, and the other takes the rest. The web's other rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them."
     ]
   },
   "react": {
@@ -156,7 +156,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number | null",
-        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the row breaks into full lines (four become two of two), and into a column when no even split fits. Buttons need none: an equal row takes the widest label's width as its least share."
+        "notes": "Web only. Equal rows only, without wrap: when an equal share of the row is narrower than this, the row breaks into full lines (four become two of two), and into a column when no even split fits. Buttons need none: an equal row takes the widest label's width as its least share."
       },
       {
         "name": "collapseBelow",
@@ -168,7 +168,7 @@
           "medium",
           "expanded"
         ],
-        "notes": "Rows only: below this size class the row stacks into a column, drops equal and keeps align only when it is center or end. React takes \"medium\" | \"expanded\"."
+        "notes": "Web only. Rows only: below this size class the row stacks into a column, drops equal and keeps align only when it is center or end. React takes \"medium\" | \"expanded\"."
       },
       {
         "name": "railWidth",
@@ -182,7 +182,7 @@
           "sidebar",
           "fit"
         ],
-        "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Two buttons beside a fit rail are both fullWidth and stack when either label would need a second line. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+        "notes": "Web only. Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Two buttons beside a fit rail are both fullWidth and stack when either label would need a second line. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
       },
       {
         "name": "railSide",
@@ -195,7 +195,7 @@
           "start",
           "end"
         ],
-        "notes": "With railWidth: the rail is the last child (end) or the first (start)."
+        "notes": "`side` of Flutter's CatchStack.rail. With railWidth: the rail is the last child (end) or the first (start)."
       },
       {
         "name": "children",
@@ -209,8 +209,7 @@
       "gaps",
       "equal",
       "wrap",
-      "rail",
-      "collapse"
+      "rail"
     ],
     "slots": [
       {
@@ -244,13 +243,11 @@
       "CatchStackDirection",
       "CatchStackAlign",
       "CatchStackJustify",
-      "CatchStackSize",
       "CatchStackPlacement",
       "CatchRootScope"
     ],
     "goldens": [
       "stack_family",
-      "stack_family_collapse",
       "stack_family_rail"
     ],
     "accessibility": {
@@ -270,7 +267,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "A row of buttons is equal, or has a fit rail: the stack asks each button the least width that holds its label on one line (CatchLineWidth) and stacks them when they would not all have it, so no label shrinks or wraps beside another. Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
+      "A row of buttons is equal, or a rail: the stack asks each button the least width that holds its label on one line (CatchLineWidth) and stacks them when they would not all have it, so no label shrinks or wraps beside another. Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
       "The web-only as prop has no Dart counterpart."
     ]
   },

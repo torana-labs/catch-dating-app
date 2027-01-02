@@ -28,26 +28,20 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     expect(retryCount, 1);
   });
 
-  testWidgets('inline and compact error states never add a nested surface', (
+  testWidgets('an inline error state never adds a nested surface', (
     tester,
   ) async {
-    Future<void> pumpMode(CatchErrorStateMode mode) => tester.pumpWidget(
+    await tester.pumpWidget(
       _wrap(
         CatchErrorState(
           retryLabel: 'Try again',
           title: 'Customers unavailable',
           message: 'Please try again.',
-          mode: mode,
+          mode: CatchErrorStateMode.inline,
           onRetry: () {},
         ),
       ),
     );
-
-    await pumpMode(CatchErrorStateMode.inline);
-    expect(find.byType(CatchPaintSurface), findsNothing);
-    expect(find.byType(CatchErrorState), findsOneWidget);
-
-    await pumpMode(CatchErrorStateMode.compact);
     expect(find.byType(CatchPaintSurface), findsNothing);
     expect(find.byType(CatchErrorState), findsOneWidget);
   });

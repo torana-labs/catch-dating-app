@@ -22,9 +22,9 @@ class CatchButtonRowRule extends AnalysisRule {
   static const code = LintCode(
     'catch_button_row_measures_labels',
     'Make this CatchButton a direct child of a CatchStack row with equal: true, '
-        'or beside a railWidth: CatchStackSize.fit rail. The stack measures the '
-        'label and stacks the buttons when it would not fit on one line. For '
-        'an anchor, give the button a GlobalKey instead of a Builder.',
+        'or of a CatchStack.rail. The stack measures the label and stacks the '
+        'buttons when it would not fit on one line. For an anchor, give the '
+        'button a GlobalKey instead of a Builder.',
     severity: DiagnosticSeverity.WARNING,
   );
 

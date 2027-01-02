@@ -95,7 +95,8 @@
         "required": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "default": false
+        "default": false,
+        "notes": "Web only."
       }
     ],
     "states": [
@@ -103,8 +104,7 @@
       "ring",
       "check",
       "tones",
-      "format",
-      "live"
+      "format"
     ],
     "slots": [],
     "tokens": [
@@ -141,7 +141,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. Web only: a live marker pulses, and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
     ]
   },
   "governance": {

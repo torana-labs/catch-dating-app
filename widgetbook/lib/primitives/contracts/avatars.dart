@@ -21,7 +21,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'photo',
       'fallback-initials',
       'ring',
-      'status-dot',
       'square',
       'monogram',
       'monogram-display',
@@ -49,18 +48,10 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           borderColor: t.primary,
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'status-dot',
-        child: CatchAvatar(
-          size: 56,
-          name: 'Noor Khan',
-          status: CatchAvatarStatus.online,
-        ),
-      ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'square',
-        child: CatchAvatar(
-          size: 56,
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xl,
           name: 'Host team',
           variant: CatchAvatarVariant.square,
         ),
@@ -152,24 +143,13 @@ Widget catchAvatarInitialsSurfaceContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatarInitialsSurface',
     contractId: 'catch.person_avatar.initials',
-    states: const ['derived', 'explicit', 'empty'],
+    states: const ['derived', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'derived',
         child: SizedBox.square(
           dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: CatchAvatarInitialsSurface(name: 'Aanya Rao', size: 56),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'explicit',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
-          child: CatchAvatarInitialsSurface(
-            name: 'Host team',
-            initials: 'HT',
-            size: 56,
-          ),
         ),
       ),
       WidgetbookContractStateCard(
