@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:catch_host_app/programs/planner/widgets/program_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/whole_phone_field.dart';
@@ -39,19 +42,23 @@ class HostProgramGuestDraft {
 }
 
 /// Changing a guest: their name, phone, a backup phone and email, then the household and
-/// groups they belong to. Only the name is needed. Save returns a
-/// [HostProgramGuestDraft]; nothing is written here.
+/// groups they belong to. Only the name is needed. [onSave]
+/// writes it while the sheet stays open.
 class HostProgramGuestSheet extends StatefulWidget {
   const HostProgramGuestSheet({
     super.key,
     required this.guest,
     required this.households,
     required this.groups,
+    required this.onSave,
   });
 
   final ProgramGuestRow guest;
   final List<ProgramHouseholdRow> households;
   final List<ProgramGuestGroupRow> groups;
+
+  /// Saves what the sheet holds, and answers null or why it failed.
+  final Future<String?> Function(HostProgramGuestDraft draft) onSave;
 
   @override
   State<HostProgramGuestSheet> createState() => _HostProgramGuestSheetState();
@@ -69,13 +76,14 @@ final _guestLimits = <Object, CatchFieldLimits>{
       .whenGiven,
 };
 
-class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
+class _HostProgramGuestSheetState extends State<HostProgramGuestSheet>
+    with HostProgramSheetSaving {
   late String _name = widget.guest.displayName;
   late String _phone = widget.guest.phoneE164 ?? '';
   late String _backup = widget.guest.backupPhoneE164 ?? '';
   late String _email = widget.guest.email ?? '';
   late String? _householdId = widget.guest.householdId;
-  late final Set<String> _groupIds = {...widget.guest.groupIds};
+  late Set<String> _groupIds = {...widget.guest.groupIds};
 
   // A number saved before this check never blocks changing the rest.
   bool get _phoneReady =>
@@ -86,19 +94,23 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
 
   void _save() {
     final email = _email.trim();
-    Navigator.of(context).pop(
-      HostProgramGuestDraft(
-        displayName: _name.trim(),
-        householdId: _householdId,
-        groupIds: _groupIds.toList()..sort(),
-        phoneE164: _phone.isEmpty ? null : _phone,
-        // Kept only beside a first number, and never the same one twice.
-        backupPhoneE164: _phone.isEmpty || _backup.isEmpty || _backup == _phone
-            ? null
-            : _backup,
-        email: email.isEmpty ? null : email,
-      ),
+    final draft = HostProgramGuestDraft(
+      displayName: _name.trim(),
+      householdId: _householdId,
+      groupIds: _groupIds.toList()..sort(),
+      phoneE164: _phone.isEmpty ? null : _phone,
+      // Kept only beside a first number, and never the same one twice.
+      backupPhoneE164: _phone.isEmpty || _backup.isEmpty || _backup == _phone
+          ? null
+          : _backup,
+      email: email.isEmpty ? null : email,
     );
+    // Nothing changed, so there is nothing to send.
+    if (!draft.changes(widget.guest)) {
+      Navigator.of(context).pop();
+      return;
+    }
+    unawaited(save(() => widget.onSave(draft)));
   }
 
   @override
@@ -161,38 +173,30 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                   onChanged: (id) => setState(() => _householdId = id),
                 ),
               if (widget.groups.isNotEmpty)
-                CatchControlField(
+                CatchMultiChoiceField<String>(
+                  key: const ValueKey<String>('host-programme-guest-groups'),
                   label: l10n.programsGuestsGroupsTitle,
-                  child: CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g6,
-                    wrap: true,
-                    children: [
-                      for (final group in widget.groups)
-                        CatchChip.choice(
-                          key: ValueKey<String>(
-                            'host-programme-guest-group-${group.groupId}',
-                          ),
-                          label: group.label,
-                          selected: _groupIds.contains(group.groupId),
-                          mode: CatchChipMode.multiple,
-                          onPressed: () => setState(
-                            () => _groupIds.contains(group.groupId)
-                                ? _groupIds.remove(group.groupId)
-                                : _groupIds.add(group.groupId),
-                          ),
-                        ),
-                    ],
-                  ),
+                  optional: true,
+                  values: _groupIds,
+                  options: [
+                    for (final group in widget.groups)
+                      CatchSelectionMenuItem(
+                        value: group.groupId,
+                        label: group.label,
+                      ),
+                  ],
+                  onChanged: (ids) => setState(() => _groupIds = ids),
                 ),
             ],
           ),
         ],
         key: const ValueKey<String>('host-programme-guest-sheet'),
         title: l10n.hostProgramGuestEdit,
+        error: saveError,
         primary: CatchDockAction(
           key: const ValueKey<String>('host-programme-guest-save'),
           label: l10n.programsWorkspaceFunctionSave,
+          loading: saving,
           onPressed: _name.trim().isEmpty || !_phoneReady ? null : _save,
         ),
       ),

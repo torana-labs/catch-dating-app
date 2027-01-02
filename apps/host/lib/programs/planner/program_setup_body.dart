@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_save_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/whole_phone_field.dart';
@@ -57,6 +58,7 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.onChanged,
     this.onPickPlace,
     this.vendors,
+    this.error,
   });
 
   final HostProgramSetupKind kind;
@@ -72,6 +74,9 @@ class HostProgramSetupBody extends StatelessWidget {
   /// The vendors already on the program (vendor page only); null until they
   /// are read.
   final List<ProgramVendorOption>? vendors;
+
+  /// Why the last save did not go through.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +217,7 @@ class HostProgramSetupBody extends StatelessWidget {
       limits: _setupLimits,
       child: CatchPageBody.screen(
         children: [
+          if (error case final error?) HostProgramSaveFailureNotice(error),
           CatchSection(dividers: CatchSectionPlacement.none, children: fields),
           if (vendors case final vendors?
               when kind == HostProgramSetupKind.vendor)

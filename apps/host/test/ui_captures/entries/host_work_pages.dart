@@ -861,6 +861,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       guest: plannerGuests.guests.first,
       households: plannerGuests.households,
       groups: plannerGuests.groups,
+      onSave: (_) async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -873,6 +874,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       guests: plannerGuests.guests,
       households: plannerGuests.households,
       household: plannerGuests.households.first,
+      onSave: (_) async => null,
     ),
   ),
   ScreenCaptureEntry(

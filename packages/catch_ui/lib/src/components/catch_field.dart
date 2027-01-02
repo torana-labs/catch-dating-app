@@ -34,7 +34,7 @@ part 'catch_field_state.dart';
 /// controller on a toggle. Sections consume its numeric divider geometry.
 final class CatchField<T> extends StatefulWidget
     with _CatchFieldProperties
-    implements CatchFieldDividerGeometry {
+    implements CatchSectionPart {
   /// Stable key for the contextual pressed surface used by field rows.
   ///
   /// The enclosing section or lane supplies the interaction shape. Divided

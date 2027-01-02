@@ -150,8 +150,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
 /// yes-or-no as a segmented control, and a long list to pick one from as a box
 /// that opens it; acknowledgements as switches; files and signatures as their upload and
 /// sign buttons, which do nothing in a preview.
-class HostFormPreviewField extends StatelessWidget
-    implements CatchFieldDividerGeometry {
+class HostFormPreviewField extends StatelessWidget implements CatchSectionPart {
   const HostFormPreviewField({
     super.key,
     required this.question,
@@ -163,12 +162,9 @@ class HostFormPreviewField extends StatelessWidget
   final Object? answer;
   final ValueChanged<Object?> onChanged;
 
-  @override
-  double get fieldDividerLeadingInset => 0;
-
   /// A question starts on the page's edge, so its section's heading does too.
   @override
-  bool get suppressesFieldDividers => true;
+  CatchSectionPartVariant get sectionRole => CatchSectionPartVariant.field;
 
   @override
   Widget build(BuildContext context) {

@@ -103,80 +103,74 @@ class HostProgramInboxBody extends StatelessWidget {
       ProgramWhatsappFilter.all => l10n.hostProgramInboxAll,
     };
     final list = CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchPaneHeader(
-              title: l10n.hostProgramInboxTitle,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-              actions: [
-                CatchIconAction.toolbar(
-                  key: const ValueKey<String>('host-programme-inbox-settings'),
-                  icon: CatchIcons.settings,
-                  tooltip: l10n.hostProgramInboxSettings,
-                  onPressed: onSettings,
-                ),
-              ],
-            ),
-            CatchMetricPicker<ProgramWhatsappFilter>(
-              selected: filter,
-              label: l10n.hostProgramInboxShow,
-              onChanged: onFilter,
-              options: [
-                for (final value in ProgramWhatsappFilter.values)
-                  CatchOption(
-                    value: value,
-                    label: nameOf(value),
-                    count: switch (value) {
-                      ProgramWhatsappFilter.needsYou => inbox.needsYou,
-                      ProgramWhatsappFilter.handled => inbox.handled,
-                      ProgramWhatsappFilter.all =>
-                        inbox.needsYou + inbox.handled,
-                    },
-                  ),
-              ],
-            ),
-            if (inbox.sender == null)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.warning,
-                icon: CatchIcons.chat,
-                body: l10n.hostProgramInboxNoNumber,
-              ),
-            CatchSection(
-              title: nameOf(filter),
-              footer: CatchText(
-                l10n.hostProgramInboxFooter,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              empty: l10n.hostProgramInboxEmpty,
-              children: [
-                for (final row in inbox.threads)
-                  CatchPersonRow(
-                    key: ValueKey<String>(
-                      'host-programme-inbox-thread-${row.threadId}',
-                    ),
-                    name: row.unknownSender
-                        ? l10n.hostProgramInboxUnknownName
-                        : row.displayName,
-                    support: row.lastMessagePreview,
-                    badge: hostProgramInboxBadge(l10n, row, filter),
-                    value: AppTimeFormatters.chatTimestamp(
-                      row.lastMessageAt,
-                      now: now,
-                    ),
-                    selected: row.threadId == selectedThreadId,
-                    onTap: () => onSelect(row),
-                  ),
-              ],
+      child: CatchPageBody.sections([
+        CatchPaneHeader(
+          title: l10n.hostProgramInboxTitle,
+          back: CatchTopBarBack(
+            label: l10n.hostProgramBackToProgram,
+            onPressed: onBack,
+          ),
+          actions: [
+            CatchIconAction.toolbar(
+              key: const ValueKey<String>('host-programme-inbox-settings'),
+              icon: CatchIcons.settings,
+              tooltip: l10n.hostProgramInboxSettings,
+              onPressed: onSettings,
             ),
           ],
         ),
-      ),
+        CatchMetricPicker<ProgramWhatsappFilter>(
+          selected: filter,
+          label: l10n.hostProgramInboxShow,
+          onChanged: onFilter,
+          options: [
+            for (final value in ProgramWhatsappFilter.values)
+              CatchOption(
+                value: value,
+                label: nameOf(value),
+                count: switch (value) {
+                  ProgramWhatsappFilter.needsYou => inbox.needsYou,
+                  ProgramWhatsappFilter.handled => inbox.handled,
+                  ProgramWhatsappFilter.all => inbox.needsYou + inbox.handled,
+                },
+              ),
+          ],
+        ),
+        if (inbox.sender == null)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            icon: CatchIcons.chat,
+            body: l10n.hostProgramInboxNoNumber,
+          ),
+        CatchSection(
+          title: nameOf(filter),
+          footer: CatchText(
+            l10n.hostProgramInboxFooter,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          empty: l10n.hostProgramInboxEmpty,
+          children: [
+            for (final row in inbox.threads)
+              CatchPersonRow(
+                key: ValueKey<String>(
+                  'host-programme-inbox-thread-${row.threadId}',
+                ),
+                name: row.unknownSender
+                    ? l10n.hostProgramInboxUnknownName
+                    : row.displayName,
+                support: row.lastMessagePreview,
+                badge: hostProgramInboxBadge(l10n, row, filter),
+                value: AppTimeFormatters.chatTimestamp(
+                  row.lastMessageAt,
+                  now: now,
+                ),
+                selected: row.threadId == selectedThreadId,
+                onTap: () => onSelect(row),
+              ),
+          ],
+        ),
+      ]),
     );
     final selected = selectedThreadId;
     final thread = this.thread;
@@ -188,7 +182,11 @@ class HostProgramInboxBody extends StatelessWidget {
                 title: l10n.hostProgramInboxPick,
               )
             : threadStatus != HostProgramStatus.ready || thread == null
-            ? HostProgramStateBody(status: threadStatus, onRetry: onRetry)
+            ? HostProgramStateBody(
+                status: threadStatus,
+                onRetry: onRetry,
+                form: false,
+              )
             : HostProgramInboxThreadSection(
                 thread: thread,
                 cannedReplies: cannedReplies,
@@ -359,10 +357,7 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             ],
           ),
         if (canReply)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
+          CatchToolRow(
             children: [
               for (final reply in cannedReplies)
                 CatchChip.filter(
@@ -465,7 +460,6 @@ class HostProgramInboxMessageBubble extends StatelessWidget {
     );
     if (caption == null) return bubble;
     return CatchStack(
-      gap: CatchStackGap.g4,
       children: [
         bubble,
         CatchText(

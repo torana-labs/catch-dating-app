@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_save_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
@@ -122,6 +123,7 @@ class HostProgramDetailsBody extends StatelessWidget {
     required this.draft,
     required this.onChanged,
     required this.today,
+    this.error,
   });
 
   final HostProgramDetailsDraft saved;
@@ -131,6 +133,9 @@ class HostProgramDetailsBody extends StatelessWidget {
   /// The day it is where the program is.
   final DateTime today;
 
+  /// Why the last save did not go through.
+  final String? error;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -139,6 +144,7 @@ class HostProgramDetailsBody extends StatelessWidget {
       limits: _detailsLimits,
       child: CatchPageBody.screen(
         children: [
+          if (error case final error?) HostProgramSaveFailureNotice(error),
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [

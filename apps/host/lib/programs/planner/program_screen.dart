@@ -179,11 +179,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
   );
 
   Future<void> _invite(OrganizerProgramSettings program) async {
-    final invite = await showCatchBottomSheet<HostProgramInvite>(
-      context: context,
-      builder: (_) => const HostProgramInviteSheet(),
-    );
-    if (invite == null || !mounted) return;
     final now = ref.read(appClockProvider).now();
     final latest = now.add(const Duration(days: 14));
     final after = program.endsAt.add(const Duration(days: 1));
@@ -191,33 +186,53 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         ? after
         : latest;
     final programId = _programId;
-    final ok = await runHostProgramCommand(
+    final l10n = context.l10n;
+    await showHostProgramSheet<void>(
       context,
       programId: programId,
-      reason: 'invite programme staff',
-      done: context.l10n.hostProgramTeamInvited(name: invite.name),
-      run: (controller) => controller.inviteStaff(
-        programId: programId,
-        phoneNumber: invite.phone,
-        displayName: invite.name,
-        expiresAt: expiresAt,
-        duties: [
-          ProgramDutyAssignment(
-            duty: invite.duty,
-            pickupPointIds: const {},
-            hotelIds: const {},
-            functionIds: const {},
-            expiresAt: expiresAt,
-          ),
-        ],
+      builder: (_, save) => HostProgramInviteSheet(
+        onSave: (invite) async {
+          final error = await save(
+            'invite programme staff',
+            (controller) => controller.inviteStaff(
+              programId: programId,
+              phoneNumber: invite.phone,
+              displayName: invite.name,
+              expiresAt: expiresAt,
+              duties: [
+                ProgramDutyAssignment(
+                  duty: invite.duty,
+                  pickupPointIds: const {},
+                  hotelIds: const {},
+                  functionIds: const {},
+                  expiresAt: expiresAt,
+                ),
+              ],
+            ),
+            done: () => l10n.hostProgramTeamInvited(name: invite.name),
+          );
+          // Nothing else tells them: the planner sends it from their own phone.
+          if (error == null) {
+            unawaited(_shareInvite(program.title, invite.phone));
+          }
+          return error;
+        },
       ),
     );
-    if (!ok || !mounted) return;
-    // Nothing else tells them: the planner sends it from their own phone.
+  }
+
+  /// Why the last invite could not be shared, for the top of Team.
+  String? _shareFailed;
+
+  Future<void> _shareInvite(String programTitle, String phone) async {
+    if (!mounted) return;
     await shareHostProgramInvite(
       context,
-      programTitle: program.title,
-      phone: invite.phone,
+      programTitle: programTitle,
+      phone: phone,
+      onFailed: (why) {
+        if (mounted) setState(() => _shareFailed = why);
+      },
     );
   }
 
@@ -350,7 +365,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                       ? null
                       : () => unawaited(_invite(program)),
                 ),
-                body: HostProgramTeamViewBody(programId: programId),
+                body: HostProgramTeamViewBody(
+                  programId: programId,
+                  shareFailed: _shareFailed,
+                  onShareInvite: _shareInvite,
+                ),
               ),
             ],
           );
@@ -553,58 +572,51 @@ class HostProgramTravelViewBody extends ConsumerWidget {
 /// The program's Team view (RbProgTeam): everyone working the program,
 /// by job.
 ///
-/// Remove runs `revokeProgramStaff`; the header's Invite (on the program
+/// A person opens in a sheet, whose Remove runs `revokeProgramStaff`; the header's Invite (on the program
 /// screen) runs `inviteProgramStaff`. An archived program reads only.
-class HostProgramTeamViewBody extends ConsumerStatefulWidget {
-  const HostProgramTeamViewBody({super.key, required this.programId});
+class HostProgramTeamViewBody extends ConsumerWidget {
+  const HostProgramTeamViewBody({
+    super.key,
+    required this.programId,
+    required this.shareFailed,
+    required this.onShareInvite,
+  });
 
   final String programId;
 
-  @override
-  ConsumerState<HostProgramTeamViewBody> createState() =>
-      _HostProgramTeamViewBodyState();
-}
-
-class _HostProgramTeamViewBodyState
-    extends ConsumerState<HostProgramTeamViewBody> {
-  Future<void> _remove(ProgramStaffMember member) async {
-    final programId = widget.programId;
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      title: l10n.hostProgramTeamRemoveTitle(name: member.displayName),
-      message: l10n.hostProgramTeamRemoveBody,
-      confirmLabel: l10n.hostProgramTeamRemove,
-      danger: true,
-    );
-    if (confirmed != true || !mounted) return;
-    final container = ProviderScope.containerOf(context, listen: false);
-    final ok = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'remove programme staff',
-      run: (controller) =>
-          controller.revokeStaff(programId: programId, member: member),
-    );
-    if (ok) refreshHostProgramIn(container, programId);
-  }
+  /// Why the last invite could not be shared.
+  final String? shareFailed;
+  final Future<void> Function(String programTitle, String phone) onShareInvite;
 
   @override
-  Widget build(BuildContext context) {
-    final programId = widget.programId;
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostProgramTeamControllerProvider(programId));
     final archived = state.program.program?.status == ProgramStatus.archived;
     return HostProgramTeamBody(
       state: state,
-      onRemove: archived ? null : (member) => unawaited(_remove(member)),
+      shareFailed: shareFailed,
+      onMember: archived
+          ? null
+          : (member) => unawaited(
+              openHostProgramStaffMember(
+                context,
+                programId: programId,
+                member: member,
+              ),
+            ),
       onInvite: archived
           ? null
           : (invite) => unawaited(
               openHostProgramInvite(
                 context,
                 programId: programId,
-                programTitle: state.program.program?.title ?? '',
                 invite: invite,
+                onShare: () => unawaited(
+                  onShareInvite(
+                    state.program.program?.title ?? '',
+                    invite.phone,
+                  ),
+                ),
               ),
             ),
       onRetry: () => ref

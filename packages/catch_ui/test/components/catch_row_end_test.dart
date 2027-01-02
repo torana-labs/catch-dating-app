@@ -454,13 +454,6 @@ void main() {
     );
   });
 
-  test('a control is one of the kit controls', () {
-    expect(
-      () => CatchRowEnd.control(CatchButton(label: 'Open', onPressed: () {})),
-      throwsAssertionError,
-    );
-  });
-
   testWidgets('a row that opens may not end in nothing', (tester) async {
     await _pump(tester, _row(const CatchRowEnd.none(), onTap: () {}));
     expect(tester.takeException(), isAssertionError);

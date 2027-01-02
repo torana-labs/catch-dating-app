@@ -1,8 +1,8 @@
 import 'package:catch_ui/src/components/catch_adaptive_picker.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A day people pick: it shows the date as they say it and opens the phone's

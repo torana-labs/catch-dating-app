@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_function_choices.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -55,11 +56,12 @@ final _functionLimits = <Object, CatchFieldLimits>{
 /// are told about it. A new one takes a ready-made name or the planner's own.
 /// The day is one of the program's days, and the times come from the time picker.
 /// An end at or before the start is the next morning, as a late reception's
-/// is.
+/// is. [onSave] writes it while the sheet stays open.
 class HostProgramFunctionSheet extends StatefulWidget {
   const HostProgramFunctionSheet({
     super.key,
     required this.program,
+    required this.onSave,
     this.function,
     this.onPickVenue,
   });
@@ -72,12 +74,16 @@ class HostProgramFunctionSheet extends StatefulWidget {
   /// The function being edited; null adds one.
   final OrganizerFunctionDetail? function;
 
+  /// Saves what the sheet holds, and answers null or why it failed.
+  final Future<String?> Function(HostProgramFunctionDraft draft) onSave;
+
   @override
   State<HostProgramFunctionSheet> createState() =>
       _HostProgramFunctionSheetState();
 }
 
-class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
+class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet>
+    with HostProgramSheetSaving {
   late String _name = widget.function?.name ?? '';
   late String _venue = widget.function?.venueName ?? '';
   late String _wear = widget.function?.dressCode ?? '';
@@ -304,12 +310,14 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
         title: widget.function == null
             ? l10n.hostProgramAddFunction
             : l10n.hostProgramFunctionEditTitle,
+        error: saveError,
         primary: CatchDockAction(
           key: const ValueKey<String>('host-programme-function-save'),
           label: l10n.hostProgramSave,
+          loading: saving,
           onPressed: ready
-              ? () => Navigator.of(context).pop(
-                  HostProgramFunctionDraft(
+              ? () {
+                  final draft = HostProgramFunctionDraft(
                     name: _name.trim(),
                     venue: _venue.trim(),
                     startsAt: _startsAt,
@@ -320,8 +328,9 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
                       instructions: _given(_guestNote),
                       checkInEnabled: _checkIn,
                     ),
-                  ),
-                )
+                  );
+                  unawaited(save(() => widget.onSave(draft)));
+                }
               : null,
         ),
       ),

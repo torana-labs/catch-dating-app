@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -22,6 +23,7 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onCancel,
     required this.onRetry,
     this.busy = false,
+    this.failed,
   });
 
   final HostProgramState state;
@@ -34,6 +36,10 @@ class HostProgramFunctionBody extends StatelessWidget {
   /// A change to this function is on its way.
   final bool busy;
 
+  /// Why the last change did not go through: picking an invitation, or
+  /// canceling where none is named.
+  final ({HostProgramInvitation? picked, String why})? failed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,24 +47,19 @@ class HostProgramFunctionBody extends StatelessWidget {
         state.status == HostProgramStatus.ready &&
         state.function(functionId) == null;
     return CatchDataBody<HostProgramState>(
-      data: switch (state.status) {
-        _ when missing => CatchData.empty(
-          CatchEmptyState(
-            icon: CatchIcons.noResults,
-            title: l10n.hostProgramFunctionMissing,
-          ),
-        ),
-        HostProgramStatus.ready => CatchData.ready(state),
-        HostProgramStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          ),
-        ),
-        _ => const CatchData.loading(),
-      },
+      data: hostProgramData(
+        l10n,
+        status: state.status,
+        value: state,
+        onRetry: onRetry,
+        errorTitle: l10n.hostProgramErrorTitle,
+        empty: missing
+            ? CatchEmptyState(
+                icon: CatchIcons.noResults,
+                title: l10n.hostProgramFunctionMissing,
+              )
+            : null,
+      ),
       sample: HostProgramState.sample,
       sectionsBuilder: (state) {
         final function =
@@ -83,7 +84,12 @@ class HostProgramFunctionBody extends StatelessWidget {
             title: l10n.hostProgramFunctionInvitedTitle,
             note: l10n.hostProgramFunctionInvitedNote,
             children: [
-              for (final option in HostProgramInvitation.values)
+              for (final option in HostProgramInvitation.values) ...[
+                if (failed case final failed? when failed.picked == option)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: failed.why,
+                  ),
                 CatchChoiceRow(
                   key: ValueKey<String>(
                     'host-programme-invitation-${option.name}',
@@ -111,6 +117,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                           }
                         },
                 ),
+              ],
             ],
           ),
           CatchSection(
@@ -146,11 +153,16 @@ class HostProgramFunctionBody extends StatelessWidget {
           if (!cancelled)
             CatchSection(
               children: [
+                if (failed case final failed? when failed.picked == null)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: failed.why,
+                  ),
                 CatchLinkRow(
                   key: const ValueKey<String>('host-programme-function-cancel'),
                   title: l10n.hostProgramFunctionCancel(name: function.name),
                   destructive: true,
-                  onTap: busy ? null : onCancel,
+                  onTap: onCancel,
                 ),
               ],
             ),

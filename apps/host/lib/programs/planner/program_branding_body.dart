@@ -124,7 +124,6 @@ class HostProgramBrandingBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-branding-cover'),
               label: l10n.hostProgramBrandingChangeCover,
               variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
               leading: CatchIcon(CatchIcons.addPhoto),
               status: uploadingCover
                   ? CatchButtonStatus.loading

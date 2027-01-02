@@ -1,6 +1,6 @@
 part of 'catch_field.dart';
 
-mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
+mixin _CatchFieldProperties implements CatchSectionPart {
   Widget? get leading;
   IconData? get icon;
   double? get leadingExtent;
@@ -8,17 +8,10 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       leading != null && (_editConfig != null || _selectConfig != null);
   bool get _hasRowLeading => leading != null && !_hasInputLeading;
   @override
-  double get fieldDividerLeadingInset => add
-      ? CatchFieldRow.textLaneInset
-      : _hasRowLeading
-      ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
-            CatchFieldTokens.leadingGap
-      : icon != null || _hasInputLeading
-      ? CatchFieldTokens.textLaneInset
-      : 0;
-
-  @override
-  bool get suppressesFieldDividers => _outlinedTextEntry || _outlinedSelect;
+  CatchSectionPartVariant get sectionRole =>
+      _outlinedTextEntry || _outlinedSelect
+      ? CatchSectionPartVariant.field
+      : CatchSectionPartVariant.row;
 
   /// A select is drawn as the same box as text entry.
   bool get _outlinedSelect => _selectConfig != null;

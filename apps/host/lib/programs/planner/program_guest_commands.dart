@@ -7,24 +7,13 @@ import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // The guest list commands the planner and the staff guest list share:
 // change a guest, save a household, save or delete a group, and change a
 // guest's answers. Each
-// writes through `ProgramWorkspaceController`, then reads the program,
-// the guest list and its full group and household lists again so a new
-// empty group or a moved guest shows at once.
-
-void _refreshGuestLists(ProviderContainer container, String programId) {
-  container
-    ..invalidate(programGuestGroupListProvider(programId))
-    ..invalidate(programHouseholdListProvider(programId));
-}
+// writes through `ProgramWorkspaceController`, then reads the program again.
 
 /// Opens [guest]'s answers, with their details one tap further for someone
 /// who manages guests ([canManage]). A program with no functions has nothing
@@ -86,35 +75,28 @@ Future<void> editHostProgramGuest(
   required ProgramGuestRow guest,
   required List<ProgramHouseholdRow> households,
   required List<ProgramGuestGroupRow> groups,
-}) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final draft = await showCatchBottomSheet<HostProgramGuestDraft>(
-    context: context,
-    builder: (_) => HostProgramGuestSheet(
-      guest: guest,
-      households: households,
-      groups: groups,
+}) => showHostProgramSheet<void>(
+  context,
+  programId: programId,
+  builder: (_, save) => HostProgramGuestSheet(
+    guest: guest,
+    households: households,
+    groups: groups,
+    onSave: (draft) => save(
+      'save a program guest',
+      (controller) => controller.updateGuest(
+        programId: programId,
+        guest: guest,
+        displayName: draft.displayName,
+        phoneE164: draft.phoneE164,
+        backupPhoneE164: draft.backupPhoneE164,
+        email: draft.email,
+        householdId: draft.householdId,
+        groupIds: draft.groupIds,
+      ),
     ),
-  );
-  if (draft == null || !draft.changes(guest) || !context.mounted) return;
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a program guest',
-    run: (controller) => controller.updateGuest(
-      programId: programId,
-      guest: guest,
-      displayName: draft.displayName,
-      phoneE164: draft.phoneE164,
-      backupPhoneE164: draft.backupPhoneE164,
-      email: draft.email,
-      householdId: draft.householdId,
-      groupIds: draft.groupIds,
-    ),
-  );
-  if (saved) _refreshGuestLists(container, programId);
-}
+  ),
+);
 
 /// Opens [household], or a new one started from [suggestion], and saves it
 /// with `upsertProgramHousehold`, fenced by its revision.
@@ -124,13 +106,12 @@ Future<void> editHostProgramHousehold(
   required ProgramGuestListPage page,
   ProgramHouseholdRow? household,
   HostProgramHouseholdSuggestion? suggestion,
-}) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
+}) {
   final l10n = context.l10n;
-  final draft = await showCatchBottomSheet<HostProgramHouseholdDraft>(
-    context: context,
-    builder: (_) => HostProgramHouseholdSheet(
+  return showHostProgramSheet<void>(
+    context,
+    programId: programId,
+    builder: (_, save) => HostProgramHouseholdSheet(
       guests: page.guests,
       households: page.households,
       household: household,
@@ -142,23 +123,19 @@ Future<void> editHostProgramHousehold(
         for (final guest in suggestion?.guests ?? const <ProgramGuestRow>[])
           guest.guestId,
       ],
+      onSave: (draft) => save(
+        'save a program household',
+        (controller) => controller.upsertHousehold(
+          programId: programId,
+          householdId: household?.householdId,
+          expectedRevision: household?.revision,
+          label: draft.label,
+          memberGuestIds: draft.memberGuestIds,
+          contactGuestId: draft.contactGuestId,
+        ),
+      ),
     ),
   );
-  if (draft == null || !context.mounted) return;
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a program household',
-    run: (controller) => controller.upsertHousehold(
-      programId: programId,
-      householdId: household?.householdId,
-      expectedRevision: household?.revision,
-      label: draft.label,
-      memberGuestIds: draft.memberGuestIds,
-      contactGuestId: draft.contactGuestId,
-    ),
-  );
-  if (saved) _refreshGuestLists(container, programId);
 }
 
 /// Opens the group sheet for [group] (null for a new one) and saves it with
@@ -169,54 +146,34 @@ Future<void> editHostProgramGroup(
   required String programId,
   required List<ProgramHotel> hotels,
   ProgramGuestGroupRow? group,
-}) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final decision = await showCatchBottomSheet<HostProgramGroupDecision>(
-    context: context,
-    builder: (_) => HostProgramGroupSheet(hotels: hotels, group: group),
-  );
-  if (decision == null || !context.mounted) return;
-  if (decision.delete) {
-    if (group == null) return;
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      title: l10n.programsGuestsGroupDeleteTitle,
-      message: l10n.programsGuestsGroupDeleteMessage(label: group.label),
-      confirmLabel: l10n.programsGuestsGroupDelete,
-      danger: true,
-    );
-    if (confirmed != true || !context.mounted) return;
-    final deleted = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'delete a programme guest group',
-      run: (controller) => controller.deleteGuestGroup(
+}) => showHostProgramSheet<void>(
+  context,
+  programId: programId,
+  builder: (_, save) => HostProgramGroupSheet(
+    hotels: hotels,
+    group: group,
+    onSave: (draft) => save(
+      'save a programme guest group',
+      (controller) => controller.upsertGuestGroup(
         programId: programId,
-        groupId: group.groupId,
+        label: draft.label,
+        dimension: draft.dimension,
+        groupId: group?.groupId,
+        expectedRevision: group?.revision,
+        hotelId: draft.hotelId == group?.hotelId ? null : draft.hotelId,
+        clearHotel: group?.hotelId != null && draft.hotelId == null,
+      ),
+    ),
+    onDelete: () => save(
+      'delete a programme guest group',
+      (controller) => controller.deleteGuestGroup(
+        programId: programId,
+        groupId: group!.groupId,
         expectedRevision: group.revision,
       ),
-    );
-    if (deleted) _refreshGuestLists(container, programId);
-    return;
-  }
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a programme guest group',
-    run: (controller) => controller.upsertGuestGroup(
-      programId: programId,
-      label: decision.label!,
-      dimension: decision.dimension!,
-      groupId: group?.groupId,
-      expectedRevision: group?.revision,
-      hotelId: decision.hotelId == group?.hotelId ? null : decision.hotelId,
-      clearHotel: group?.hotelId != null && decision.hotelId == null,
     ),
-  );
-  if (saved) _refreshGuestLists(container, programId);
-}
+  ),
+);
 
 /// Opens [guest]'s answers for [answers] and records each change with
 /// `recordProgramFunctionRsvp` (an uninvited function takes one too).
@@ -229,36 +186,30 @@ Future<bool> editHostProgramAnswers(
   required List<HostProgramAnswer> answers,
   String? household,
   bool offerDetails = false,
-}) async {
-  // An answer that waited for the one before goes out even if the sheet and
-  // the page are closed by then.
-  final container = ProviderScope.containerOf(context, listen: false);
-  return await showCatchBottomSheet<bool>(
-        context: context,
-        builder: (sheetContext) => HostProgramAnswersSheet(
-          onEditDetails: offerDetails
-              ? () => Navigator.of(sheetContext).pop(true)
-              : null,
-          guestName: guest.displayName,
-          household: household,
-          answers: answers,
-          onAnswer: (functionId, reply) => runHostProgramCommand(
-            sheetContext.mounted ? sheetContext : context,
-            container: container,
+}) async =>
+    await showHostProgramSheet<bool>(
+      context,
+      programId: programId,
+      builder: (sheet, save) => HostProgramAnswersSheet(
+        onEditDetails: offerDetails
+            ? () => Navigator.of(sheet).pop(true)
+            : null,
+        guestName: guest.displayName,
+        household: household,
+        answers: answers,
+        onAnswer: (functionId, reply) => save(
+          'record a guest answer',
+          (controller) => controller.recordFunctionRsvp(
             programId: programId,
-            reason: 'record a guest answer',
-            run: (controller) => controller.recordFunctionRsvp(
-              programId: programId,
-              functionId: functionId,
-              guestId: guest.guestId,
-              rsvpStatus: hostProgramRsvpStatus(reply),
-              allowUninvited: true,
-            ),
+            functionId: functionId,
+            guestId: guest.guestId,
+            rsvpStatus: hostProgramRsvpStatus(reply),
+            allowUninvited: true,
           ),
         ),
-      ) ??
-      false;
-}
+      ),
+    ) ??
+    false;
 
 /// [guest]'s answer for a function from the guest list's join rows, the way
 /// the staff guest list reads it: no row is no reply, an uninvited row is

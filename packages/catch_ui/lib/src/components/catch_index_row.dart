@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
@@ -14,6 +13,7 @@ import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_choice_ring_decoration.dart';
@@ -89,7 +89,7 @@ class CatchIndexRow extends StatelessWidget {
   final CatchRowEnd end;
   final String? subtitle;
   final Widget? footer;
-  final Widget? leading;
+  final CatchRowLead? leading;
   final bool selected;
   final String? semanticLabel;
   final TextStyle? titleStyle;
@@ -182,7 +182,7 @@ class CatchIndexRow extends StatelessWidget {
   /// The height of a lead of known size (an avatar or a tile), or null.
   double? _leadExtent(BuildContext context) {
     final leading = this.leading;
-    if (leading != null) return leading is CatchAvatar ? leading.size : null;
+    if (leading != null) return leading.leadExtent;
     if (time != null) return null;
     if (date != null) return _dateTileSize(context).height;
     return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
@@ -611,7 +611,9 @@ class CatchIndexRow extends StatelessWidget {
                 body: separateEnd
                     ? Semantics(
                         button: onTap != null,
-                        enabled: onTap != null,
+                        // Only to read beside a control that works is not
+                        // "disabled"; the control says so itself when it is.
+                        enabled: onTap == null ? null : true,
                         selected: selected,
                         label: label,
                         onTap: onTap,
@@ -770,7 +772,7 @@ class CatchIndexRow extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: switch (marker) {
-              CatchIndexRowTone.neutral => t.ink,
+              CatchIndexRowTone.neutral => t.ink3,
               CatchIndexRowTone.success => t.formatCourts,
               CatchIndexRowTone.warning => t.formatGames,
               CatchIndexRowTone.danger => t.formatRun,

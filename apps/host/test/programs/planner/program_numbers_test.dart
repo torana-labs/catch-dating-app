@@ -242,7 +242,8 @@ void main() {
       tester,
       _share(guests: 20, counts: [_counts(pending: 4, maybe: 1)]),
     );
-    expect(find.text('15 of 20 coming · 1 maybe'), findsOneWidget);
+    expect(find.text('15 of 20 coming'), findsOneWidget);
+    expect(find.text('1 maybe'), findsOneWidget);
     expect(find.text('Everyone has replied.'), findsNothing);
     expect(find.text('Still to hear from'), findsOneWidget);
     expect(find.text('4 people'), findsOneWidget);
