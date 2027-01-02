@@ -572,7 +572,7 @@ function MoneyBillInspector({
             subtitle={bill.status === "paid" ? paidLabel(bill) :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Nothing to pay for this time" :
-                bill.status === "sent" ? payPage ? "It goes to the owner by email, if their email is confirmed, and to the Host app. We can't see here whether it arrived, so send them the page above if they ask" : "There is no page to pay on yet. Send a reminder to make one" :
+                bill.status === "sent" ? payPage ? "Emailed to the owner if we could. If they don't have it, send them the page above" : "There is no page to pay on yet. Send a reminder to make one" :
                   "They pay by UPI or card"}
             title={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
             trailing={<Amount empty={bill.status === "free"} minor={bill.totalMinor} />}
