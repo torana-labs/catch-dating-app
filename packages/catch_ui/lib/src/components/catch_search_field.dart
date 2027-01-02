@@ -114,6 +114,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
     final t = CatchTokens.of(context);
     final placeholder = widget.placeholder ?? _copy.searchLabel;
     final mutedForeground = t.ink3;
+    final enlarged = MediaQuery.textScalerOf(context).scale(1) > 1;
     // In Host the field reads at the size of the Filter button at its end, as
     // every other field does. In the guest app it keeps the body size.
     TextStyle textStyle(Color color) =>
@@ -141,8 +142,20 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
         focusedBorder: InputBorder.none,
         disabledBorder: InputBorder.none,
         contentPadding: EdgeInsets.zero,
-        hintText: placeholder,
+        hintText: enlarged ? null : placeholder,
         hintStyle: textStyle(mutedForeground),
+        // Enlarged, it shrinks until the whole of it fits.
+        hint: enlarged
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  placeholder,
+                  style: textStyle(mutedForeground),
+                  maxLines: 1,
+                ),
+              )
+            : null,
       ),
     );
 

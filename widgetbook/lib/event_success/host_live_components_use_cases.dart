@@ -20,6 +20,7 @@ Widget previewSpatialAttendeeRow(BuildContext context) =>
           assignment: EventSuccessCompanionFixtures.microPodAssignment,
           unitLabel: 'Table 1',
           profile: null,
+          confirming: false,
           selected: true,
           canDrag: false,
           onSelect: (_) async {},

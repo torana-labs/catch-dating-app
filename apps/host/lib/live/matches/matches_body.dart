@@ -207,31 +207,24 @@ class HostMatchesBody extends StatelessWidget {
     // While one change is on its way the board keeps its look and waits; what
     // scrolls stands around that.
     final waits = change.running != null;
-    // The side column shows by the width the page itself has.
-    return CatchViewport.box(
-      builder: (context, page) {
-        final wide = CatchPageBody.hasAsideAt(page.width);
-        final top = [?offline, if (redraw == null) ?leftOut];
-        return AbsorbPointer(
-          absorbing: waits,
-          child: wide
-              ? CatchPageBody.sections(
-                  [...top, onNow, upNext, done],
-                  aside: [needsYou, ?missing, finish, ?redraw, tools],
-                )
-              : CatchPageBody.sections([
-                  ...top,
-                  needsYou,
-                  onNow,
-                  upNext,
-                  ?missing,
-                  finish,
-                  done,
-                  ?redraw,
-                  tools,
-                ]),
-        );
-      },
+    final top = [?offline, if (redraw == null) ?leftOut];
+    return AbsorbPointer(
+      absorbing: waits,
+      child: CatchPageBody.sections(
+        [...top, onNow, upNext, done],
+        aside: [needsYou, ?missing, finish, ?redraw, tools],
+        stacked: [
+          ...top,
+          needsYou,
+          onNow,
+          upNext,
+          ?missing,
+          finish,
+          done,
+          ?redraw,
+          tools,
+        ],
+      ),
     );
   }
 }

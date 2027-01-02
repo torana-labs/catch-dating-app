@@ -16,15 +16,14 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(authenticatedSessionProvider);
     return CatchSheet.sections([
-      switch (session) {
-        AsyncData(:final value) => EventAssignmentFeatureChoicesSection(
-          key: ValueKey((eventId, value)),
+      if (session case AsyncError(:final error))
+        CatchLocalizedErrorBanner(error)
+      else
+        EventAssignmentFeatureChoicesSection(
+          key: ValueKey((eventId, session.value)),
           eventId: eventId,
-          session: value,
+          session: session.value,
         ),
-        AsyncError(:final error) => CatchLocalizedErrorBanner(error),
-        AsyncLoading() => const CatchLoadingIndicator(),
-      },
     ], title: context.l10n.eventMatchingTitle);
   }
 }

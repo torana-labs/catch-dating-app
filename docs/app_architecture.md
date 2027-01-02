@@ -1537,7 +1537,8 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 A page lists its complete sections in `CatchPageBody.sections`, which spaces
 them, owns the gutters and may cap them at the reading lane. What belongs in a
 second column goes in `aside`: from 960 px of the page's own width it stands
-beside the rest, and below that it follows them. The screen frame owns the page
+beside the rest, and below that it follows them, unless the page lists its
+narrow order in `stacked`. The screen frame owns the page
 scroll, its terminal clearance and the field-visibility obstruction. Inside a
 part of a page, such as a sheet or a form, `CatchStack` with the section gap
 spaces sections. Section delimiters stay with `CatchSection`, and the layout
@@ -3554,12 +3555,14 @@ qualifier today.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
-  `header`, `summary`, `next`, `aside`; builders end in `Builder`; callbacks start
-  with `on`. The last ten are the design system's own slot names for the app frame
-  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30; `aside` 2026-12-31): an app
+  `header`, `summary`, `next`, `aside`, `stacked`; builders end in `Builder`;
+  callbacks start with `on`. The last eleven are the design system's own slot
+  names for the app frame (2026-11-04; `floatingAction` 2026-12-24; `titleCard`
+  2026-12-30; `aside` 2026-12-31; `stacked` 2027-01-02): an app
   shell's `navigation` and `overlay`, a screen's `topBar`, `titleCard`, `dock`,
   `floatingAction` and `overlay`, navigation's `header`, a dock's `summary` and `next`,
-  and a page's `aside`, its second column on a wide window.
+  a page's `aside`, its second column on a wide window, and its `stacked`, the
+  order of everything where there is only one.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.

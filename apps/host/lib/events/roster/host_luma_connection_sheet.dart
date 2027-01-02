@@ -148,8 +148,14 @@ class HostLumaEventChoiceSheet extends StatelessWidget {
           CatchSection(
             children: [
               for (final event in choices.events)
-                CatchLinkRow(
+                CatchEventRow(
                   title: event.name,
+                  date: CatchIndexRowDate(
+                    day: AppTimeFormatters.shortWeekday(
+                      event.startAt.toLocal(),
+                    ),
+                    date: '${event.startAt.toLocal().day}',
+                  ),
                   support: AppTimeFormatters.dateTime(event.startAt.toLocal()),
                   onTap: () => Navigator.of(context).pop(event),
                 ),

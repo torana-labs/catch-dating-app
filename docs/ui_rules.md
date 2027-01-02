@@ -78,9 +78,12 @@ Check: audit `brandFont`.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
   sections stand 40 apart. Reading and forms stay in a centered column of 600
   (`lane`). From 960 what belongs beside the page stands in a second column of
-  360 (`aside`); on a narrower window it follows below. Nothing is there only
-  on a wide window. A list and the detail beside it each take their sides and
-  gaps from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
+  360 (`aside`); on a narrower window it follows below. Where something in it
+  has to stand higher there, such as what needs the host now, the page lists
+  its whole narrow order in `stacked`; no page asks for a width. Nothing is
+  there only on a wide window. A list and the detail beside it each take their
+  sides and gaps from their own width (`CatchPane`), so a list of 360 keeps 20
+  and 28.
 - **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
   apart, and ends as a page does, with the one or two buttons of the dock. Its
   title is `title-bar` with an optional sentence and one link beside it. A

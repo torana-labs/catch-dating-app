@@ -53,6 +53,7 @@ class HostMembershipPlanSheet extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       errorContext: AppErrorContext.payments,
+      sample: [HostMembershipJoinSheet.sampleOf(organizerId, planId)],
       builder: (context, plans) {
         final plan = plans.where((plan) => plan.id == planId).firstOrNull;
         if (plan == null) {
@@ -77,6 +78,29 @@ class HostMembershipJoinSheet extends ConsumerStatefulWidget {
   });
 
   final HostMembershipPlan plan;
+
+  /// The plan [planId] as it usually looks, for the outlines while it loads.
+  static HostMembershipPlan sampleOf(String organizerId, String planId) =>
+      HostMembershipPlan(
+        id: planId,
+        organizerId: organizerId,
+        name: CatchSkeleton.sampleRecordTitle,
+        description: CatchSkeleton.sampleDescriptionText,
+        status: HostMembershipPlanStatus.published,
+        monthlyPriceInPaise: 100000,
+        annualPriceInPaise: 1000000,
+        memberCap: null,
+        activeMemberCount: 0,
+        trialDays: 0,
+        benefits: const [],
+        perks: const [
+          CatchSkeleton.sampleMetadataText,
+          CatchSkeleton.sampleSupportingText,
+        ],
+        maxUpcomingMemberPricedBookings: 0,
+        sortOrder: 0,
+        revision: 0,
+      );
 
   /// The plan's currency, billing and provider: a prepaid plan's copy names
   /// its provider, or neutral words, and never a mandate.

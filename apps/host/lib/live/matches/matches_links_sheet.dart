@@ -73,10 +73,10 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
               key: const ValueKey<String>('host-matches-screen'),
               title: l10n.hostMatchesScreen,
               support: l10n.hostMatchesScreenOff,
-              value: token != null,
-              onChanged: link.isLoading || link.hasError || screen.isPending
-                  ? null
-                  : _setScreen,
+              // Not known until the link is read.
+              value: link.hasData ? token != null : null,
+              busy: screen.isPending,
+              onChanged: _setScreen,
             ),
             if (token != null)
               CatchFactRow(
@@ -110,7 +110,9 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
                 support: l10n.hostMatchesJudgesBody,
                 busy: judge.isPending,
                 // The spinner alone does not stop a second tap on a row.
-                onTap: judge.isPending ? null : () => unawaited(_addJudge()),
+                onTap: () {
+                  if (!judge.isPending) unawaited(_addJudge());
+                },
               ),
               CatchFactRow(
                 label: l10n.hostMatchesJudgeLink,
