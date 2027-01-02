@@ -1,9 +1,8 @@
 /*
  * The desktop site navigation menu (the playbook header's "For hosts ▾"):
  * the trigger is a D20 small quiet button (CatchButton's own rules) with a
- * 16px chevron that turns over while the panel is open, and a 2px underline
- * when it is the current section. The panel is CatchMenu's floating surface,
- * 8px under the trigger and lined up with its start or end edge, at least
+ * 16px chevron that turns over while the panel is open. The panel is CatchMenu's floating surface,
+ * 8px under the trigger and lined up with its start edge, at least
  * 240px wide; each link is a row of at least 48px with a row title and an
  * optional small secondary line. A sectioned panel (the "For hosts" menu)
  * sets its titled columns side by side, as many as fit at 176px or more and
@@ -18,12 +17,6 @@
 
 .trigger {
   composes: button from "./CatchButton.module.css";
-}
-
-.trigger[data-current] .label {
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--catch-stroke-focus-ring);
-  text-underline-offset: var(--catch-space-s1);
 }
 
 .label { min-width: 0; }
@@ -70,6 +63,7 @@
   composes: panel from "./CatchMenu.module.css";
   position: absolute;
   top: calc(100% + var(--catch-space-s2));
+  inset-inline-start: 0;
   z-index: var(--catch-layer-overlay);
   min-width: 240px;
   max-width: calc(100vw - 32px);
@@ -104,9 +98,6 @@
   border-radius: var(--catch-radius-sm);
   white-space: normal;
 }
-
-.menu[data-align="start"] > .panel { inset-inline-start: 0; }
-.menu[data-align="end"] > .panel { inset-inline-end: 0; }
 
 .links {
   margin: 0;

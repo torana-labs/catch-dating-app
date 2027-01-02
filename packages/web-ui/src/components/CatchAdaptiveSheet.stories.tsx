@@ -23,7 +23,7 @@ function SignIn({initiallyOpen = false}: {initiallyOpen?: boolean}) {
   const [open, setOpen] = useState(initiallyOpen);
   const [phone, setPhone] = useState("");
   return (
-    <CatchAdaptiveSheet closeLabel="Close" footer={<CatchText as="p" tone="secondary" variant="body-meta">We reply on WhatsApp.</CatchText>}
+    <CatchAdaptiveSheet closeLabel="Close"
       onClose={() => setOpen(false)} open={open} subtitle={`One ${brand.name} account for your plans, follows and reviews.`} title="Sign in"
       trigger={<CatchButton label="Sign in" onPressed={() => setOpen((value) => !value)} size="sm" variant="quiet" />} wide="dropdown" width={380}>
       <CatchStack gap={16}>

@@ -58,8 +58,8 @@ describe("the sample wedding page", {timeout: 30_000}, () => {
     expect(screen.getAllByText(String(haldi.coming))[0]).toBeTruthy();
     tab(copy.roles.guest.label);
     tab("Their reply");
-    const neel = screen.getAllByRole("radiogroup", {name: "Neel Kapoor"})[1];
-    fireEvent.click(within(neel).getByRole("radio", {name: "Coming"}));
+    const neel = screen.getAllByRole("group", {name: "Neel Kapoor"})[1];
+    fireEvent.click(within(neel).getByRole("button", {name: "Coming"}));
     press("Send our reply");
     expect(screen.getByText(copy.replySaved)).toBeTruthy();
     tab(copy.roles.family.label);

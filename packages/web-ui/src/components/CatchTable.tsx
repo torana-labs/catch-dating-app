@@ -1,6 +1,5 @@
 import {isValidElement, type ReactNode} from "react";
 import {CatchBadge, type CatchBadgeProps} from "./CatchBadge";
-import {CatchButton} from "./CatchButton";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchRowEndContext} from "./catchRowEndContext";
 import {useCatchViewport} from "./catchViewportContext";
@@ -42,12 +41,6 @@ export interface CatchTableColumn<T> {
   sort?: "asc" | "desc";
 }
 
-export interface CatchTableBulkAction {
-  label: string;
-  onPressed: (() => void) | null;
-  variant?: "secondary" | "primary";
-}
-
 export interface CatchTableProps<T> {
   columns: readonly CatchTableColumn<T>[];
   rows: readonly T[];
@@ -59,12 +52,6 @@ export interface CatchTableProps<T> {
   onRowPressed?: (row: T) => void;
   /** The row open in the inspector beside the table. */
   selectedKey?: string | null;
-  /** A checkbox column for acting on several rows at once. */
-  selectable?: boolean;
-  checked?: readonly string[];
-  onChecked?: (keys: string[]) => void;
-  /** Shown above the table while rows are checked ("Approve 3", "Assign"). */
-  bulk?: readonly CatchTableBulkAction[];
   /** compact rows (8px) for long queues; regular (12px) otherwise. */
   density?: "compact" | "regular";
 }
@@ -74,7 +61,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Flutter's CatchTable on the web: wide data for tablets and desktops that folds into list rows
- * on phones, or scrolls beside its first column when folding would hide a figure nobody could open. Title, badge, marker and number cells; a checkbox column with a bulk bar; the row
+ * on phones, or scrolls beside its first column when folding would hide a figure nobody could open. Title, badge, marker and number cells; the row
  * open beside the table; a sort arrow; compact density. The quiet register keeps cells to one line.
  */
 export function CatchTable<T extends object>({
@@ -84,10 +71,6 @@ export function CatchTable<T extends object>({
   label,
   onRowPressed,
   selectedKey = null,
-  selectable = false,
-  checked = [],
-  onChecked,
-  bulk,
   density = "regular",
 }: CatchTableProps<T>) {
   const {sizeClass} = useCatchViewport();
@@ -155,33 +138,12 @@ export function CatchTable<T extends object>({
   const alignOf = (column: CatchTableColumn<T>) =>
     column.align ?? (column.kind === "number" ? "end" : column.kind === "marker" ? "center" : undefined);
   const scrollWidth = `calc(${columns.map(({kind, width}) => width ?? (kind === "title" ? "11rem" : "7rem")).join(" + ")})`;
-  const all = keys.length > 0 && keys.every((key) => checked.includes(key));
-  const toggle = (key: string) => onChecked?.(checked.includes(key) ? checked.filter((entry) => entry !== key) : [...checked, key]);
   return (
     // A named, focusable region, so a table wider than its pane scrolls from the keyboard.
     <div aria-label={label} className={styles.wrap} data-density={density} data-scrolls={scrolls || undefined} role="region" tabIndex={0}>
-      {selectable && checked.length > 0 && bulk ? (
-        <div className={styles.bulk} role="toolbar" aria-label={`${checked.length} selected`}>
-          <span className={styles.bulkCount}>{checked.length} selected</span>
-          {bulk.map((action) => (
-            <CatchButton key={action.label} label={action.label} onPressed={action.onPressed} size="sm" variant={action.variant ?? "secondary"} />
-          ))}
-        </div>
-      ) : null}
       <table aria-label={label} className={styles.table} style={scrolls ? {minWidth: scrollWidth} : undefined}>
         <thead>
           <tr>
-            {selectable ? (
-              <th className={styles.check}>
-                <input
-                  aria-label="Select all"
-                  checked={all}
-                  onChange={() => onChecked?.(all ? [] : [...keys])}
-                  ref={(element) => { if (element) element.indeterminate = !all && checked.length > 0; }}
-                  type="checkbox"
-                />
-              </th>
-            ) : null}
             {columns.map((column) => (
               <th
                 aria-sort={column.sort === "asc" ? "ascending" : column.sort === "desc" ? "descending" : undefined}
@@ -203,7 +165,6 @@ export function CatchTable<T extends object>({
               return (
                 <tr
                   aria-selected={selectedKey != null ? selectedKey === key : undefined}
-                  data-checked={checked.includes(key) ? "" : undefined}
                   data-pressable={onRowPressed ? "" : undefined}
                   key={key}
                   onClick={onRowPressed ? () => onRowPressed(row) : undefined}
@@ -215,11 +176,6 @@ export function CatchTable<T extends object>({
                   } : undefined}
                   tabIndex={onRowPressed ? 0 : undefined}
                 >
-                  {selectable ? (
-                    <td className={styles.check} onClick={(event) => event.stopPropagation()}>
-                      <input aria-label="Select row" checked={checked.includes(key)} onChange={() => toggle(key)} type="checkbox" />
-                    </td>
-                  ) : null}
                   {columns.map((column) => <td data-align={alignOf(column)} key={column.key}>{cell(row, column)}</td>)}
                 </tr>
               );

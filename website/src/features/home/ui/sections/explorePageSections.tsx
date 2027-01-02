@@ -120,7 +120,7 @@ function ExploreFilterBar({explore}: {explore: Explore}) {
         <ChipRow label={copy.when.label} name={(when) => copy.when[when]} onChanged={(when) => explore.update({when})} selected={filters.when} values={whens} />
       ) : null}
       <CatchSearchField
-        copy={{searchLabel: copy.search.label, clearTooltip: (query) => fill(copy.search.clear, {query}), closeSearchLabel: copy.search.close}}
+        copy={{searchLabel: copy.search.label, clearTooltip: (query) => fill(copy.search.clear, {query})}}
         onSubmitted={(query) => explore.update({query: query.trim()})}
         placeholder={copy.search.placeholder}
         semanticLabel={copy.search.label}

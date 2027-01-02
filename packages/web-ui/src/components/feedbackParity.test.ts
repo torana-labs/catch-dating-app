@@ -11,9 +11,7 @@ const loading = read("../../../catch_ui/lib/src/primitives/catch_loading_indicat
 const skeleton = read("../../../catch_ui/lib/src/patterns/catch_skeleton.dart");
 const empty = read("../../../catch_ui/lib/src/components/catch_empty_state.dart");
 const stateLayout = read("../../../catch_ui/lib/src/components/catch_state_layout.dart");
-const field = read("../../../catch_tokens/lib/src/components/catch_field_tokens.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const motion = read("../../../catch_tokens/lib/src/semantic/catch_motion.dart");
 const icon = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const tokensCss = read("../../../web-config/generated/catch-tokens.css");
@@ -26,21 +24,9 @@ const emptyTs = read("./CatchEmptyState.tsx");
 const spacing = (step: string) => Number(tokensCss.match(new RegExp(`--catch-space-${step}:\\s*([\\d.]+)px`))?.[1]);
 
 describe("CatchLoadingIndicator parity", () => {
-  it("keeps the dots' size, gap and alphas and the inline glyph's extent and period", () => {
-    expect(loading).toContain("dimension: CatchSpacing.micro6");
-    expect(loadingCss).toContain(`width: ${spacing("micro6")}px;`);
-    expect(loading).toContain("left: index == 0 ? 0 : CatchSpacing.s1");
-    expect(loadingCss).toContain('.indicator[data-recipe="dots"] { gap: var(--catch-space-s1); }');
-    const alphas = opacity.match(/loadingDotAlphas = <double>\[([^\]]+)\]/)?.[1].split(",").map((value) => Math.round(Number(value) * 100)) ?? [];
-    expect(alphas).toHaveLength(3);
-    for (const alpha of alphas) expect(loadingCss).toContain(`var(--catch-loading-color) ${alpha}%, transparent)`);
-    expect(field).toContain("spinnerExtent = CatchSpacing.s4");
-    expect(loadingCss).toContain(`--catch-loading-size: ${spacing("s4")}px;`);
-    expect(field).toMatch(/spinnerPeriod =\s+GeneratedCatchMotionTokens\.spinnerPeriod;/);
-    expect(tokensCss).toContain("--catch-motion-spinner-period: 800ms;");
-    expect(loadingCss).toContain("catch-loading-turn var(--catch-motion-spinner-period) linear infinite");
+  it("keeps the circular stroke", () => {
     expect(loading).toContain("strokeWidth: CatchStroke.progressIndicator");
-    expect(loadingCss).toContain("--catch-loading-stroke: var(--catch-stroke-progress-indicator);");
+    expect(loadingCss).toContain("stroke-width: calc(var(--catch-stroke-progress-indicator) * 24 / 36);");
   });
 });
 
@@ -50,9 +36,6 @@ describe("CatchSkeleton parity", () => {
     expect(skeletonCss).toContain("height: 120px;\n  border-radius: var(--catch-radius-md);");
     expect(layout).toContain("skeletonTextHeight = CatchIconSize.sm");
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);
-    // A block of text lines is the web's own; the apps no longer have one.
-    expect(skeleton).not.toContain("textBlock");
-    expect(skeletonCss).toContain(".block > :last-child { width: 60%; }");
     expect(skeletonCss).toContain("gap: var(--catch-space-s2);");
     expect(skeleton).toContain("double radius = CatchRadius.xs");
     const shimmer = Number(motion.match(/skeletonShimmer = Duration\(milliseconds: (\d+)\)/)?.[1]);

@@ -41,26 +41,6 @@ describe("CatchTable", () => {
     expect(onRowPressed).toHaveBeenCalledWith(rows[1]);
   });
 
-  it("checks rows, selects all, and shows the bulk bar while rows are checked", () => {
-    const onChecked = vi.fn();
-    const approve = vi.fn();
-    const {rerender} = render(
-      <CatchTable bulk={[{label: "Approve", onPressed: approve, variant: "primary"}]} checked={[]} columns={columns} label="Inbox" onChecked={onChecked} rows={rows} selectable />,
-    );
-    expect(screen.queryByRole("toolbar")).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", {name: "Select all"}));
-    expect(onChecked).toHaveBeenLastCalledWith(["moonmoth", "harbor"]);
-    rerender(
-      <CatchTable bulk={[{label: "Approve", onPressed: approve, variant: "primary"}]} checked={["harbor"]} columns={columns} label="Inbox" onChecked={onChecked} rows={rows} selectable />,
-    );
-    expect((screen.getByRole("checkbox", {name: "Select all"}) as HTMLInputElement).indeterminate).toBe(true);
-    expect(screen.getByRole("toolbar", {name: "1 selected"})).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: "Approve"}));
-    expect(approve).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getAllByRole("checkbox", {name: "Select row"})[1]!);
-    expect(onChecked).toHaveBeenLastCalledWith([]);
-  });
-
   it("folds into list rows on phones", () => {
     render(<CatchViewport sizeClass="compact"><CatchTable columns={columns} label="Inbox" onRowPressed={() => undefined} rows={rows} /></CatchViewport>);
     expect(screen.queryByRole("table")).toBeNull();

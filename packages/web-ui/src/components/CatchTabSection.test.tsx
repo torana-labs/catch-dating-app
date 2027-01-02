@@ -1,5 +1,5 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, describe, expect, it} from "vitest";
 import {CatchTabSection} from "./CatchTabSection";
 
 afterEach(cleanup);
@@ -23,21 +23,10 @@ describe("CatchTabSection", () => {
     expect(container.querySelector("[data-accent='coral']")).not.toBeNull();
   });
 
-  it("switches panels on its own and reports the choice", () => {
-    const onChanged = vi.fn();
-    render(<CatchTabSection items={items} onChanged={onChanged} tabsLabel="Tabs" title="Switcher" />);
+  it("switches panels on its own", () => {
+    render(<CatchTabSection items={items} tabsLabel="Tabs" title="Switcher" />);
     fireEvent.click(screen.getByRole("tab", {name: "Second"}));
-    expect(onChanged).toHaveBeenCalledWith("two");
     expect(screen.getByRole("tabpanel", {name: "Second"}).textContent).toContain("Second body.");
-  });
-
-  it("follows selected when the page owns the choice", () => {
-    const {rerender} = render(<CatchTabSection items={items} selected="two" tabsLabel="Tabs" title="Switcher" />);
-    expect(screen.getByRole("tabpanel", {name: "Second"})).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", {name: "First"}));
-    expect(screen.getByRole("tabpanel", {name: "Second"})).toBeTruthy();
-    rerender(<CatchTabSection items={items} selected="one" tabsLabel="Tabs" title="Switcher" />);
-    expect(screen.getByRole("tabpanel", {name: "First"})).toBeTruthy();
   });
 
   it("starts on defaultSelected", () => {

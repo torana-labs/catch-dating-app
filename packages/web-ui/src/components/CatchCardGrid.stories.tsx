@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Every kind on an expanded page: plans with filters and actions, organizers
- * on paper, cities with a link to all, reviews, stories four across, people under a
+ * on paper, cities, reviews, stories four across, people under a
  * level-1 centered headline, and the empty state.
  */
 export const Contract: Story = {
@@ -53,13 +53,12 @@ export const Contract: Story = {
         ]}
         compactColumns={2}
         kind="city"
-        moreLink={{label: "See every sample city", href: "#cities"}}
-        title="Cities with a link to all"
+        title="Cities"
       />
       <CatchCardGrid
         items={[
           {id: "a", name: "Sample reviewer", body: "A sample review of one or two sentences.", meta: "Sample plan · Sample time", rating: 5, ratingLabel: "5 out of 5"},
-          {id: "b", name: "Second reviewer", body: "Another sample review.", rating: 4, ratingLabel: "4 out of 5", reply: {author: "Sample host", verb: "replied:", text: "A sample reply."}},
+          {id: "b", name: "Second reviewer", body: "Another sample review.", rating: 4, ratingLabel: "4 out of 5"},
         ]}
         kind="review"
         title="Reviews"
@@ -67,8 +66,8 @@ export const Contract: Story = {
       <CatchCardGrid
         columns={4}
         ground="ink"
-        items={["coral", "pink", "yellow", "mint"].map((ground, index) => ({
-          id: ground, title: `Sample story ${index + 1}`, meta: "Sample meta", body: "A sample line.", stat: {label: "A figure", value: "[N]"}, ground: ground as "coral", href: "#",
+        items={["one", "two", "three", "four"].map((id, index) => ({
+          id, title: `Sample story ${index + 1}`, meta: "Sample meta", body: "A sample line.", stat: {label: "A figure", value: "[N]"}, href: "#",
         }))}
         kind="story"
         title="Stories four across on ink"
@@ -124,7 +123,7 @@ const chips = [
 
 /**
  * The homepage's kinds: six entry tiles under a centered header, five format
- * cards in a rail with chips, and dated plan cards with a header action on
+ * cards in a rail with chips, and dated plan cards on
  * paper, wide and on a phone.
  */
 export const HomepageKinds: Story = {
@@ -134,7 +133,7 @@ export const HomepageKinds: Story = {
         <CatchCardGrid align="center" columns={6} items={entries} kicker="Sample kicker" kind="entry" title="Sample entry tiles" />
         <CatchCardGrid chips={chips} columns={5} items={formats} kicker="Sample kicker" kickerAccent="mint" kind="format" layout="rail" title="Sample formats" />
         <CatchCardGrid ground="paper" items={plans.map((plan, index) => ({...plan, date: {weekday: "Sun", day: String(20 + index), month: "Nov"}}))}
-          kind="plan" layout="rail" moreLink={{label: "See all sample plans", href: "#"}} title="Sample dated plans" />
+          kind="plan" layout="rail" title="Sample dated plans" />
       </CatchRoot>
       <CatchRoot size="compact" theme="day">
         <div style={{width: 390, container: "catch-page / inline-size"}}>

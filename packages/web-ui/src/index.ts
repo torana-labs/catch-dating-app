@@ -10,18 +10,14 @@ export {CatchAccountButton} from "./components/CatchAccountButton";
 export type {CatchAccountButtonProps} from "./components/CatchAccountButton";
 export {CatchAvatar, catchAvatarInitialsOf} from "./components/CatchAvatar";
 export type {
-  CatchAvatarColors,
-  CatchAvatarCountProps,
   CatchAvatarDefaultProps,
   CatchAvatarMonogramProps,
   CatchAvatarProps,
-  CatchAvatarStatus,
   CatchAvatarVariant,
-  CatchAvatarVeiledProps,
   CatchMonogramGround,
 } from "./components/CatchAvatar";
 export {CatchBandHeader} from "./components/CatchBandHeader";
-export type {CatchBandHeaderAlign, CatchBandHeaderDirection, CatchBandHeaderProps, CatchBandHeaderSize, CatchKickerAccent} from "./components/CatchBandHeader";
+export type {CatchBandHeaderAlign, CatchBandHeaderProps, CatchBandHeaderSize, CatchKickerAccent} from "./components/CatchBandHeader";
 // The playbook section components (website-playbook kit), with the vocabulary they share.
 export type {CatchBandAction, CatchBandFootnote, CatchBandLink} from "./components/catchBandParts";
 export {CatchArticleBody} from "./components/CatchArticleBody";
@@ -67,7 +63,6 @@ export type {
   CatchHeroSectionAside,
   CatchHeroSectionFragment,
   CatchHeroSectionFragmentRect,
-  CatchHeroSectionLayout,
   CatchHeroSectionNotice,
   CatchHeroSectionProofItem,
   CatchHeroSectionProps,
@@ -85,7 +80,6 @@ export type {CatchStoryCardProps, CatchStoryCardStat} from "./components/CatchSt
 export {CatchPricingSection} from "./components/CatchPricingSection";
 export type {
   CatchPricingSectionExample,
-  CatchPricingSectionFootnote,
   CatchPricingSectionProps,
 } from "./components/CatchPricingSection";
 export {CatchFeeSection} from "./components/CatchFeeSection";
@@ -117,16 +111,9 @@ export type {
 } from "./components/CatchTabSection";
 export {CatchScreenPreview} from "./components/CatchScreenPreview";
 export type {
-  CatchScreenPreviewBar,
-  CatchScreenPreviewButton,
-  CatchScreenPreviewChoice,
-  CatchScreenPreviewCounter,
-  CatchScreenPreviewField,
   CatchScreenPreviewKind,
   CatchScreenPreviewProps,
   CatchScreenPreviewRow,
-  CatchScreenPreviewStat,
-  CatchScreenPreviewTile,
   CatchScreenPreviewTilt,
 } from "./components/CatchScreenPreview";
 export {catchFormatAccentOf, catchFormatOf} from "./components/palette";
@@ -137,7 +124,7 @@ export type {CatchSiteFooterColumns, CatchSiteFooterGroup, CatchSiteFooterLink, 
 export {CatchSiteDock} from "./components/CatchSiteDock";
 export type {CatchSiteDockAction, CatchSiteDockProps} from "./components/CatchSiteDock";
 export {CatchDeviceFrame} from "./components/CatchDeviceFrame";
-export type {CatchDeviceFrameKind, CatchDeviceFrameOrientation, CatchDeviceFrameProps, CatchDeviceFrameTilt, CatchDeviceFrameWindowKind} from "./components/CatchDeviceFrame";
+export type {CatchDeviceFrameKind, CatchDeviceFrameProps, CatchDeviceFrameTilt, CatchDeviceFrameWindowKind} from "./components/CatchDeviceFrame";
 export {CatchHeroShowcase} from "./components/CatchHeroShowcase";
 export type {CatchHeroShowcaseProps, CatchHeroShowcaseSticker} from "./components/CatchHeroShowcase";
 export type {CatchPlanCardProps} from "./components/CatchPlanCard";
@@ -147,10 +134,8 @@ export {CatchOrganizerCard} from "./components/CatchOrganizerCard";
 export type {CatchOrganizerCardPaperProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
 export {CatchButton} from "./components/CatchButton";
 export type {
-  CatchButtonCommandProps,
   CatchButtonDefaultProps,
   CatchButtonEmphasis,
-  CatchButtonFloatingProps,
   CatchButtonProps,
   CatchButtonSheetProps,
   CatchButtonSize,
@@ -166,7 +151,7 @@ export type {CatchToggleInputProps} from "./components/CatchToggleInput";
 export {CatchFilePickerButton} from "./components/CatchFilePickerButton";
 export type {CatchFilePickerButtonProps} from "./components/CatchFilePickerButton";
 export {CatchChip} from "./components/CatchChip";
-export type {CatchChipAccent, CatchChipKind, CatchChipMode, CatchChipProps, CatchChipSize, CatchChipSystemProps} from "./components/CatchChip";
+export type {CatchChipKind, CatchChipMode, CatchChipProps, CatchChipSystemProps} from "./components/CatchChip";
 export {CatchChoiceInput} from "./components/CatchChoiceInput";
 export {CatchSearchField} from "./components/CatchSearchField";
 export type {CatchSearchFieldCopy, CatchSearchFieldProps} from "./components/CatchSearchField";
@@ -184,16 +169,12 @@ export {
 export type {
   CatchCodeInputProps,
   CatchCodeInputStatus,
-  CatchContractFieldConstraints,
 } from "./components/CatchCodeInput";
 export type {CatchDateTileProps} from "./components/CatchDateTile";
 export {CatchDock} from "./components/CatchDock";
 export type {
   CatchDockPaneAction,
   CatchDockPaneProps,
-  CatchDockPageActionProps,
-  CatchDockPrimaryContentProps,
-  CatchDockPrimaryProps,
   CatchDockProps,
   CatchDockUtilityProps,
 } from "./components/CatchDock";
@@ -201,7 +182,6 @@ export {CatchBarIndicator} from "./components/CatchBarIndicator";
 export type {
   CatchBarIndicatorBar,
   CatchBarIndicatorChartProps,
-  CatchBarIndicatorDefaultProps,
   CatchBarIndicatorProps,
 } from "./components/CatchBarIndicator";
 export {CatchDialog} from "./components/CatchDialog";
@@ -246,7 +226,6 @@ export type {
   CatchFieldSelectProps,
   CatchFieldToggleProps,
   CatchTextInputMode,
-  CatchTextInputVariant,
 } from "./components/CatchField";
 export {CatchGroundCard} from "./components/CatchGroundCard";
 export type {CatchGroundCardElement, CatchGroundCardPadding, CatchGroundCardProps} from "./components/CatchGroundCard";
@@ -261,7 +240,7 @@ export type {CatchIconTileProps} from "./components/CatchIconTile";
 export {CatchIndexRow} from "./components/CatchIndexRow";
 export type {CatchIndexRowAction, CatchIndexRowDensity, CatchIndexRowIconTone, CatchIndexRowProps, CatchIndexRowStatusTone} from "./components/CatchIndexRow";
 export {CatchLoadingIndicator} from "./components/CatchLoadingIndicator";
-export type {CatchLoadingIndicatorProps, CatchLoadingIndicatorVariant} from "./components/CatchLoadingIndicator";
+export type {CatchLoadingIndicatorProps} from "./components/CatchLoadingIndicator";
 export {CatchLinkedText} from "./components/CatchLinkedText";
 export type {CatchLinkedTextLink, CatchLinkedTextPart, CatchLinkedTextProps} from "./components/CatchLinkedText";
 export {CatchMenu} from "./components/CatchMenu";
@@ -302,9 +281,9 @@ export type {CatchPhotoTileProps} from "./components/CatchPhotoTile";
 export {CatchProfileHeader} from "./components/CatchProfileHeader";
 export type {CatchProfileHeaderLayout, CatchProfileHeaderProps, CatchProfileHeaderStat} from "./components/CatchProfileHeader";
 export {CatchQrCode} from "./components/CatchQrCode";
-export type {CatchQrCodeErrorCorrection, CatchQrCodeProps, CatchQrCodeSize} from "./components/CatchQrCode";
+export type {CatchQrCodeProps, CatchQrCodeSize} from "./components/CatchQrCode";
 export {CatchReviewItem} from "./components/CatchReviewItem";
-export type {CatchReviewItemProps, CatchReviewItemVariant, CatchReviewReply} from "./components/CatchReviewItem";
+export type {CatchReviewItemProps, CatchReviewItemVariant} from "./components/CatchReviewItem";
 export {CatchSection} from "./components/CatchSection";
 export type {CatchSectionAction, CatchSectionProps, CatchSectionStep} from "./components/CatchSection";
 export {CatchSectionTopBar} from "./components/CatchSectionTopBar";
@@ -316,6 +295,8 @@ export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchRating} from "./components/CatchRating";
 export type {CatchRatingProps, CatchRatingSize} from "./components/CatchRating";
 export type {CatchSkeletonProps} from "./components/CatchSkeleton";
+export {CatchAnswerInput} from "./components/CatchAnswerInput";
+export type {CatchAnswerInputProps, CatchAnswerOption} from "./components/CatchAnswerInput";
 export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
 export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
@@ -339,10 +320,8 @@ export {CatchRail} from "./components/CatchRail";
 export type {CatchRailProps} from "./components/CatchRail";
 export {CatchTabBar} from "./components/CatchTabBar";
 export type {
-  CatchTabBarAction,
   CatchTabBarIdentity,
   CatchTabBarItem,
-  CatchTabBarLayout,
   CatchTabBarMore,
   CatchTabBarProps,
 } from "./components/CatchTabBar";
@@ -371,7 +350,6 @@ export type {
 } from "./components/CatchWorkspaceHeader";
 export {CatchTable} from "./components/CatchTable";
 export type {
-  CatchTableBulkAction,
   CatchTableCellMarker,
   CatchTableCellText,
   CatchTableCellTitle,
@@ -417,17 +395,17 @@ export type {LottieAnimationControlProps} from "./motion";
 // Ticket and Stat (CatchMetricTile).
 export type {CatchMarkerKind, CatchMarkerProps, CatchMarkerSize, CatchMarkerTone} from "./components/CatchMarker";
 export {CatchMeter} from "./components/CatchMeter";
-export type {CatchMeterFill, CatchMeterKind, CatchMeterPart, CatchMeterProps, CatchMeterThickness} from "./components/CatchMeter";
+export type {CatchMeterFill, CatchMeterKind, CatchMeterProps, CatchMeterThickness} from "./components/CatchMeter";
 export {CatchRangeInput} from "./components/CatchRangeInput";
 export type {CatchRangeInputProps, CatchRangeInputValue} from "./components/CatchRangeInput";
 export {CatchIconAction} from "./components/CatchIconAction";
-export type {CatchIconActionProps, CatchIconActionShape, CatchIconActionSize, CatchIconActionVariant} from "./components/CatchIconAction";
+export type {CatchIconActionProps, CatchIconActionShape, CatchIconActionSize} from "./components/CatchIconAction";
 export {CatchMetricTile} from "./components/CatchMetricTile";
 export type {CatchMetricTileLayout, CatchMetricTileProps, CatchMetricTileTone} from "./components/CatchMetricTile";
 export {CatchVideoEmbed} from "./components/CatchVideoEmbed";
 export type {CatchVideoEmbedProps, CatchVideoEmbedStill} from "./components/CatchVideoEmbed";
 export {CatchNoteCard} from "./components/CatchNoteCard";
-export type {CatchNoteCardAction, CatchNoteCardPhoto, CatchNoteCardProps} from "./components/CatchNoteCard";
+export type {CatchNoteCardProps} from "./components/CatchNoteCard";
 export {
   /** @internal The website's playbook test measures the phone's fold with it. */
   catchDeviceFrameVariables,

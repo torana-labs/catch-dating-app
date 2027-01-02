@@ -37,15 +37,11 @@ describe("CatchField parity", () => {
     expect(fieldCss).toContain(`margin-top: var(--catch-space-${supportTop});`);
     const counterGap = spacingStep(dartConstant(fieldTokensDart, "supportingCounterGap"));
     expect(fieldCss).toContain(`gap: var(--catch-space-${counterGap});`);
-    const leadingGap = spacingStep(dartConstant(fieldTokensDart, "leadingGap"));
-    expect(fieldCss).toContain(`column-gap: var(--catch-space-${leadingGap});`);
   });
 
-  it("sizes the leading lane as CatchFieldTokens.leadingIconExtent", () => {
-    expect(dartConstant(fieldTokensDart, "leadingIconExtent")).toBe("CatchIconSize.md");
-    const iconDart = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
-    const extent = Number(dartConstant(iconDart, "md"));
-    expect(cssValue("--catch-field-leading-extent")).toBe(`${extent}px`);
+  it("leaves the apps' leading glyph, helper tone and hidden text out", () => {
+    const ts = read("./CatchField.tsx");
+    expect(ts).not.toMatch(/\b(leading|helperTone|inputVariant|initialValue)\??:/);
   });
 
   it("animates with CatchFieldTokens motion", () => {
