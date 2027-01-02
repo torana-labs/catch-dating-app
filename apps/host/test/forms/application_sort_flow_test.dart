@@ -124,6 +124,34 @@ void main() {
     await pumpFeatureUi(tester);
   });
 
+  testWidgets('a move that failed says so over its row until the next one', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'host-sort-application-tara-letIn');
+    applications.fail();
+    await pumpFeatureUi(tester);
+    final failure = find.byKey(const ValueKey('host-sort-failed'));
+    expect(failure, findsOneWidget);
+    expect(
+      tester.getTopLeft(failure).dy,
+      lessThan(tester.getTopLeft(find.text('Tara Menon')).dy),
+    );
+    expect(
+      tester.getTopLeft(failure).dy,
+      greaterThan(tester.getTopLeft(find.text('Ishaan Bose')).dy),
+    );
+    // Nothing moved, so nothing offers to undo it.
+    expect(notice(tester), isNull);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(failure, findsOneWidget);
+
+    await tap(tester, 'host-sort-application-ishaan-maybe');
+    expect(failure, findsNothing);
+    applications.answer();
+    await pumpFeatureUi(tester);
+  });
+
   testWidgets('a name is asked for once the typing rests', (tester) async {
     await open(tester, purpose: HostFormPurpose.survey);
     forms.queries.clear();
@@ -220,7 +248,8 @@ void main() {
       'application-tara': HostApplicationSortOutcome.changed,
     });
     await pumpFeatureUi(tester);
-    expect(notice(tester)!.title, contains('changed this note'));
+    expect(notice(tester), isNull);
+    expect(find.textContaining('changed this note'), findsOneWidget);
     expect(find.text('3 left to sort'), findsOneWidget);
     expect(tester.widget<EditableText>(input).controller.text, 'Mine');
   });

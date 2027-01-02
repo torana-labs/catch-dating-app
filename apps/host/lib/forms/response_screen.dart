@@ -15,8 +15,10 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
+import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -117,8 +119,15 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         : conversion.hasError
         ? conversion
         : null;
+    final queue = widget.queue;
+    final unmoved = queue?.sortTab == null
+        ? null
+        : ref.watch(hostPileFailureControllerProvider(queue!.request));
     final failure =
         _failure ??
+        (unmoved != null && unmoved.ids.contains(application?.applicationId)
+            ? hostPileFailureText(l10n, unmoved.error)
+            : null) ??
         (unsaved == null
             ? null
             : mutationErrorMessage(
@@ -132,7 +141,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     }
     final state = detail == null ? null : _state(l10n, detail);
     final primary = state?.primary;
-    final queue = widget.queue;
     final sort = queue?.sortTab == null
         ? null
         : ref.watch(hostApplicationSortControllerProvider(queue!.request));

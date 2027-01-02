@@ -22,6 +22,7 @@ import 'package:catch_host_app/forms/sort/application_sort_body.dart';
 import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
 import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
@@ -496,6 +497,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             ),
       body: HostApplicationSortBody(
         state: sort,
+        failure: ref.watch(hostPileFailureControllerProvider(request)),
         tab: _sortTab,
         now: widget.now ?? DateTime.now(),
         onTab: (tab) => setState(() {

@@ -4,8 +4,9 @@ import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
+import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -27,22 +28,24 @@ Future<bool> moveHostApplications(
   final container = ProviderScope.containerOf(context, listen: false);
   return moveHostPeople(
     context,
+    list: request,
     piles: piles,
     before: container.read(provider).pilesOf(piles.keys),
     // Read again when pressed: the page may have closed by then.
     move: (piles, {required bool undoing}) => container
         .read(provider.notifier)
         .move(piles, notes: undoing ? const {} : notes),
-    errorContext: AppErrorContext.applications,
     name: name,
   );
 }
 
 /// Moves people between piles with [move], says so with a way back, and says
-/// who could not be moved. [before] is where they are now. Answers whether
-/// everything was saved.
+/// who someone else answered first. What failed stays on [list]'s page
+/// (`HostPileFailureController`). [before] is where they are now. Answers
+/// whether everything was saved.
 Future<bool> moveHostPeople(
   BuildContext context, {
+  required Object list,
   required Map<String, HostApplicationPile?> piles,
   required Map<String, HostApplicationPile?> before,
   required Future<Map<String, HostApplicationSortOutcome>> Function(
@@ -50,10 +53,22 @@ Future<bool> moveHostPeople(
     required bool undoing,
   })
   move,
-  required AppErrorContext errorContext,
   String? name,
 }) async {
   final l10n = context.l10n;
+  final container = ProviderScope.containerOf(context, listen: false);
+  // Read again each time: the page may have closed while it saved.
+  HostPileFailureController failures() =>
+      container.read(hostPileFailureControllerProvider(list).notifier);
+  void failed(Iterable<String> ids, Object error) {
+    // They are back where they were, so there is nothing to undo.
+    container
+        .read(catchNoticeControllerProvider.notifier)
+        .dismissByDedupeKey(_notice);
+    failures().failed(ids, error);
+  }
+
+  failures().clear();
   final moved = before.entries.any((entry) => piles[entry.key] != entry.value);
   try {
     final saving = move(piles, undoing: false);
@@ -73,29 +88,24 @@ Future<bool> moveHostPeople(
     }
     final refused = await saving;
     if (refused.isEmpty) return true;
-    if (context.mounted) {
-      final noteChanged = refused.values.contains(
-        HostApplicationSortOutcome.changed,
-      );
+    final noteChanged = [
+      for (final MapEntry(:key, :value) in refused.entries)
+        if (value == HostApplicationSortOutcome.changed) key,
+    ];
+    if (noteChanged.isNotEmpty) {
+      failed(noteChanged, HostApplicationSortOutcome.changed);
+    } else if (context.mounted) {
+      // They leave the list, so there is no row to say it over.
       showCatchNotice(
         context,
-        noteChanged
-            ? l10n.hostSortNoteChanged
-            : l10n.hostSortAnswered(count: refused.length),
+        l10n.hostSortAnswered(count: refused.length),
         dedupeKey: _notice,
         tone: CatchNoticeTone.warning,
       );
     }
     return false;
   } on Object catch (error) {
-    if (context.mounted) {
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: errorContext,
-        dedupeKey: _notice,
-      );
-    }
+    failed(piles.keys, error);
     return false;
   }
 }

@@ -9,6 +9,7 @@ import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/requests/guest_picks_controller.dart';
 import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -111,6 +112,13 @@ class _HostEventGuestsSectionState
     final blockError = failedMutationError(
       ref.watch(HostGuestSafetyCommands.blockMutation),
     );
+    final unmoved = ref.watch(
+      hostPileFailureControllerProvider(request.eventId),
+    );
+    final unmovedGuest = state
+        .listOf(HostEventGuestList.asked)
+        .where((guest) => unmoved?.ids.contains(guest.uid) ?? false)
+        .firstOrNull;
     return HostEventGuestsBody(
       state: state,
       list: picks.list,
@@ -120,6 +128,7 @@ class _HostEventGuestsSectionState
       },
       menuError: widget.menuError,
       failures: {
+        ?unmovedGuest?.id: ?unmoved?.error,
         for (final MapEntry(key: guestId, value: states) in states.entries)
           guestId: ?states.map(failedMutationError).nonNulls.firstOrNull,
         ?_blocking: ?blockError,
