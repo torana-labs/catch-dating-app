@@ -9,6 +9,7 @@ import 'package:catch_host_app/live/formats/formats_courts_setup_screen.dart';
 import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_host_app/live/formats/formats_ticker.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -49,8 +50,9 @@ class _HostFormatsCourtsScreenState
   /// Why tonight's rounds could not be read to edit them.
   Object? _editError;
 
-  /// The round being sent.
-  Future<void>? _rotation;
+  /// The round being sent: whether it went out and is on the board.
+  Future<bool>? _rotation;
+  bool _editorWaits = false;
 
   @override
   DateTime? get fixedNow => widget.now;
@@ -120,11 +122,14 @@ class _HostFormatsCourtsScreenState
   Future<void> _editRotations() async {
     final event = widget.event;
     setState(() => _editError = null);
-    // A round being sent changes what the editor saves on, so it opens after.
-    try {
-      await _rotation;
-    } on Object {
-      // It is said under the round.
+    // A round being sent changes what the editor saves on, so it opens once
+    // that round is on the board, and only once however often it was asked.
+    if (_rotation case final rotation?) {
+      if (_editorWaits) return;
+      _editorWaits = true;
+      final sent = await rotation;
+      _editorWaits = false;
+      if (!sent) return;
     }
     if (!mounted) return;
     final state = ref.read(hostFormatsCourtsControllerProvider(event));
@@ -208,24 +213,44 @@ class _HostFormatsCourtsScreenState
     );
     if (confirmed != true || !mounted) return;
     setState(() => _editError = null);
+    final rotation = _rotation = _sendRound(state);
+    await rotation;
+    _rotation = null;
+  }
+
+  Future<bool> _sendRound(HostFormatsCourtsState state) async {
+    final round = state.nextRoundIndex;
+    final provider = hostFormatsCourtsControllerProvider(widget.event);
+    final shown = Completer<void>();
+    final board = ref.listenManual(provider, (_, now) {
+      if (now.liveControlRevision != state.liveControlRevision &&
+          !shown.isCompleted) {
+        shown.complete();
+      }
+    });
     try {
-      _rotation = EventSuccessController.publishRotationRoundMutation(round)
-          .run(
-            ref,
-            (tx) => tx
-                .get(eventSuccessControllerProvider.notifier)
-                .publishGuidedRotationRound(
-                  eventId: widget.event.id,
-                  roundIndex: round,
-                  expectedRevision: state.liveControlRevision,
-                  confirmed: true,
-                ),
-          );
-      await _rotation;
+      await EventSuccessController.publishRotationRoundMutation(round).run(
+        ref,
+        (tx) => tx
+            .get(eventSuccessControllerProvider.notifier)
+            .publishGuidedRotationRound(
+              eventId: widget.event.id,
+              roundIndex: round,
+              expectedRevision: state.liveControlRevision,
+              confirmed: true,
+            ),
+      );
+      // The board hears of it a moment later.
+      await shown.future.timeout(
+        BusinessRules.roundOnBoardWait,
+        onTimeout: () {},
+      );
+      return true;
     } on Object {
       // It is said under the round.
+      return false;
     } finally {
-      _rotation = null;
+      board.close();
     }
   }
 }

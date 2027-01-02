@@ -28,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,13 +67,23 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   /// One request id per edit, so a retry cannot apply it twice.
   String? _stepRequestId;
 
-  /// What guests get as last set here, shown while it saves.
+  /// What guests get as last set here, until the plan read has it.
   ({Set<EventRunMessage> messages, bool photos})? _guests;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final request = widget.request;
+    ref.listen(hostEventPlanControllerProvider(request), (_, now) {
+      final plan = now.plan;
+      // Saved and read back: from here on the plan says it, also what someone
+      // else changes.
+      if (plan != null &&
+          _guests?.photos == plan.guestPhotos &&
+          setEquals(_guests?.messages, plan.messages)) {
+        setState(() => _guests = null);
+      }
+    });
     final state = ref.watch(hostEventPlanControllerProvider(request));
     final savePlan = ref.watch(HostEventCommands.savePlanMutation);
     final options = {...state.options, ..._changed};
@@ -357,6 +368,8 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
               plan.copyWith(
                 targetAttendeeCount: _target ?? plan.targetAttendeeCount,
                 layoutId: _layoutId ?? plan.layoutId,
+                messages: _guests?.messages ?? plan.messages,
+                guestPhotos: _guests?.photos ?? plan.guestPhotos,
               ),
               options,
             ),

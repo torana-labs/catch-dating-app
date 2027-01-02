@@ -9,6 +9,9 @@ final class BusinessRules {
   static const eventMaxDurationMinutes = 4320;
   static const eventDurationStepMinutes = 15;
   static const eventEditDatePickerWindowDays = 365;
+
+  /// How long a round that went out may take to reach the Host's board.
+  static const Duration roundOnBoardWait = Duration(seconds: 5);
   static const eventEditDatePickerWindow = Duration(
     days: eventEditDatePickerWindowDays,
   );

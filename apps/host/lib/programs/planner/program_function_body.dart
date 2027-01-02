@@ -8,7 +8,13 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Who a function invites.
-enum HostProgramInvitation { everyone, handPicked }
+enum HostProgramInvitation {
+  everyone,
+  handPicked;
+
+  static HostProgramInvitation of(OrganizerFunctionDetail function) =>
+      function.isSelectedGuests ? handPicked : everyone;
+}
 
 /// One function in board order: the spotlight with its replies, the
 /// replies meter, who is invited, what to wear, the door, where, and
@@ -22,7 +28,7 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onOpenDoor,
     required this.onCancel,
     required this.onRetry,
-    this.busy = false,
+    this.canceling = false,
     this.asked,
     this.failed,
   });
@@ -34,8 +40,8 @@ class HostProgramFunctionBody extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onRetry;
 
-  /// A change to this function is on its way.
-  final bool busy;
+  /// The function is being canceled, so nobody more is invited.
+  final bool canceling;
 
   /// Who is invited as last picked here, shown while it saves.
   final HostProgramInvitation? asked;
@@ -69,11 +75,7 @@ class HostProgramFunctionBody extends StatelessWidget {
         final function =
             state.function(functionId) ?? HostProgramState.sample.functions[0];
         final cancelled = function.status == ProgramFunctionStatus.cancelled;
-        final invitation =
-            asked ??
-            (function.isSelectedGuests
-                ? HostProgramInvitation.handPicked
-                : HostProgramInvitation.everyone);
+        final invitation = asked ?? HostProgramInvitation.of(function);
         final checkedIn = function.checkedInCount ?? 0;
         return [
           HostProgramFunctionSpotlightHeader(
@@ -109,7 +111,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                       l10n.hostProgramFunctionHandPickedBody,
                   },
                   selected: invitation == option,
-                  onTap: cancelled
+                  onTap: cancelled || canceling
                       ? null
                       : () {
                           if (invitation != option) onInvitation(option);
@@ -163,6 +165,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                   key: const ValueKey<String>('host-programme-function-cancel'),
                   title: l10n.hostProgramFunctionCancel(name: function.name),
                   destructive: true,
+                  busy: canceling,
                   onTap: onCancel,
                 ),
               ],

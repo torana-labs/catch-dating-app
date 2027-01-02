@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_function_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -38,11 +40,15 @@ class HostProgramFunctionScreen extends ConsumerStatefulWidget {
 
 class _HostProgramFunctionScreenState
     extends ConsumerState<HostProgramFunctionScreen> {
-  bool _busy = false;
+  /// Every change to the function goes after the one before it.
+  final _writes = WritesInTurn<void>();
 
-  /// Each pick saves after the one before it.
-  final _invites = WritesInTurn<void>();
+  /// The pick on its way, shown until the function read has it.
   HostProgramInvitation? _asked;
+  bool _canceling = false;
+
+  /// What the last change left the function at. The read comes later.
+  int _written = 0;
 
   /// Why the last change did not go through, and which one it was: the
   /// invitation picked, or null for canceling.
@@ -57,7 +63,15 @@ class _HostProgramFunctionScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(hostProgramControllerProvider(widget.programId));
+    final provider = hostProgramControllerProvider(widget.programId);
+    ref.listen(provider, (_, now) {
+      final function = now.function(widget.functionId);
+      if (function == null || _asked != HostProgramInvitation.of(function)) {
+        return;
+      }
+      setState(() => _asked = null);
+    });
+    final state = ref.watch(provider);
     final function = state.function(widget.functionId);
     final program = state.program;
     return CatchRoot(
@@ -85,7 +99,7 @@ class _HostProgramFunctionScreenState
         body: HostProgramFunctionBody(
           state: state,
           functionId: widget.functionId,
-          busy: _busy,
+          canceling: _canceling,
           asked: _asked,
           failed: _failed,
           onInvitation: (invitation) => unawaited(_invite(invitation)),
@@ -97,7 +111,7 @@ class _HostProgramFunctionScreenState
             },
             queryParameters: {'function': ?function?.name},
           ),
-          onCancel: () => unawaited(_cancel(state)),
+          onCancel: () => unawaited(_cancel()),
           onRetry: () => ref
               .read(hostProgramReadActionsProvider)
               .refresh(hostProgramReads(widget.programId)),
@@ -108,8 +122,7 @@ class _HostProgramFunctionScreenState
 
   Future<void> _invite(HostProgramInvitation invitation) async {
     setState(() => _asked = invitation);
-    await _invites.run(() => _saveInvitation(invitation), action: invitation);
-    if (mounted && _asked == invitation) setState(() => _asked = null);
+    await _writes.run(() => _saveInvitation(invitation), action: invitation);
   }
 
   Future<void> _saveInvitation(HostProgramInvitation invitation) async {
@@ -122,16 +135,13 @@ class _HostProgramFunctionScreenState
         if (state.reply(guest, function) != HostProgramReply.notInvited)
           guest.guestId,
     ];
-    setState(() => _busy = true);
-    await runHostProgramCommand(
-      context,
-      programId: widget.programId,
+    final saved = await _run(
+      picked: invitation,
       reason: 'change who a programme function invites',
-      onFailed: _report(invitation),
-      run: (controller) => controller.applyFunctionInvitations(
+      write: (controller) => controller.applyFunctionInvitations(
         programId: widget.programId,
         functionId: function.functionId,
-        expectedRevision: function.revision,
+        expectedRevision: max(function.revision, _written),
         invitationMode: switch (invitation) {
           HostProgramInvitation.everyone => 'allGuests',
           HostProgramInvitation.handPicked => 'selectedGuests',
@@ -141,12 +151,16 @@ class _HostProgramFunctionScreenState
             : null,
       ),
     );
-    if (mounted) setState(() => _busy = false);
+    if (!saved && mounted && _asked == invitation) {
+      setState(() => _asked = null);
+    }
   }
 
-  Future<void> _cancel(HostProgramState state) async {
-    final function = state.function(widget.functionId);
-    if (function == null || _busy) return;
+  Future<void> _cancel() async {
+    final function = ref
+        .read(hostProgramControllerProvider(widget.programId))
+        .function(widget.functionId);
+    if (function == null || _canceling) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
@@ -156,23 +170,52 @@ class _HostProgramFunctionScreenState
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    await runHostProgramCommand(
-      context,
-      programId: widget.programId,
-      reason: 'cancel a programme function',
-      onFailed: _report(null),
-      run: (controller) => controller.upsertFunction(
-        programId: widget.programId,
-        functionId: function.functionId,
-        expectedRevision: function.revision,
-        name: function.name,
-        startsAt: function.startsAt,
-        endsAt: function.endsAt,
-        venueName: function.venueName,
-        status: 'cancelled',
-      ),
-    );
-    if (mounted) setState(() => _busy = false);
+    setState(() => _canceling = true);
+    await _writes.run(_saveCancel, action: 'cancel');
   }
+
+  Future<void> _saveCancel() async {
+    if (!mounted) return;
+    final function = ref
+        .read(hostProgramControllerProvider(widget.programId))
+        .function(widget.functionId);
+    final saved =
+        function != null &&
+        await _run(
+          picked: null,
+          reason: 'cancel a programme function',
+          write: (controller) => controller.upsertFunction(
+            programId: widget.programId,
+            functionId: function.functionId,
+            expectedRevision: max(function.revision, _written),
+            name: function.name,
+            startsAt: function.startsAt,
+            endsAt: function.endsAt,
+            venueName: function.venueName,
+            status: 'cancelled',
+          ),
+        );
+    // Once it is canceled, the function read takes the row away.
+    if (!saved && mounted) setState(() => _canceling = false);
+  }
+
+  /// Runs one [write] and keeps the revision it left.
+  Future<bool> _run({
+    required HostProgramInvitation? picked,
+    required String reason,
+    required Future<ProgramMutationResult> Function(
+      ProgramWorkspaceController controller,
+    )
+    write,
+  }) => runHostProgramCommand(
+    context,
+    programId: widget.programId,
+    reason: reason,
+    onFailed: _report(picked),
+    run: (controller) async {
+      final result = await write(controller);
+      _written = max(_written, result.revision);
+      return result;
+    },
+  );
 }

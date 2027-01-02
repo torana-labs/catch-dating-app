@@ -448,6 +448,11 @@ class EventChatController extends _$EventChatController {
       if (!_current(uid, generation)) return false;
       _writing = null;
       _failure = error;
+      if (_earlierAsked) {
+        // Nothing reads the chat again now, so the next tap asks for them.
+        _earlierAsked = false;
+        _pageCount--;
+      }
       // Leaving the page took the messages away; coming back reads them.
       if (!_foreground) return false;
       final shown = state.asData?.value;

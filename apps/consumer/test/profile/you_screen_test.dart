@@ -11,6 +11,8 @@ import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/payment.dart';
+import 'package:catch_platform/brand/live_brand.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -26,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   final user = buildUser(
@@ -54,6 +57,7 @@ void main() {
     List<Event> saved = const [],
     List<Payment> payments = const [],
     List<HostMembership> memberships = const [],
+    Future<bool> Function()? launch,
     bool settle = true,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -125,6 +129,12 @@ void main() {
           watchMyHostMembershipsProvider(
             user.uid,
           ).overrideWith((ref) => Stream.value(memberships)),
+          if (launch != null) ...[
+            liveBrandProvider.overrideWith((ref) async => LiveBrand.generated),
+            externalUrlLauncherProvider.overrideWithValue(
+              (_, {mode = LaunchMode.platformDefault}) => launch(),
+            ),
+          ],
           userAnalyticsRepositoryProvider.overrideWithValue(
             ProfileFixtureUserAnalyticsRepository(
               report: ProfileSurfaceFixtures.analyticsReport,
@@ -300,30 +310,23 @@ void main() {
   testWidgets('a Host app that did not open is said over its row', (
     tester,
   ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 1800);
-    addTearDown(tester.view.reset);
-    Future<void> show({required bool failed}) => tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: YouBody(
-            state: YouState(status: YouStatus.content, user: user),
-            onOpen: (_) {},
-            onRetry: () {},
-            hostAppFailed: failed,
-          ),
-        ),
-      ),
-    );
+    var opens = false;
+    await pumpYou(tester, launch: () async => opens);
+    final row = find.byKey(const ValueKey<String>('you-host-spotlight'));
     final said = find.text('Couldn’t open the host app. Try again.');
-    await show(failed: false);
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(said, findsOneWidget);
+    expect(tester.getBottomLeft(said).dy, lessThan(tester.getTopLeft(row).dy));
+
+    opens = true;
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
     await pumpFeatureUi(tester);
     expect(said, findsNothing);
-    await show(failed: true);
-    await pumpFeatureUi(tester);
-    final row = find.byKey(const ValueKey<String>('you-host-spotlight'));
-    expect(tester.getBottomLeft(said).dy, lessThan(tester.getTopLeft(row).dy));
   });
 
   testWidgets('hides the strength tile once everything is done', (
