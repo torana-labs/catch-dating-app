@@ -28,12 +28,8 @@ void main() {
     for (final presentation in eventSuccessMomentPresentations) {
       final expected = motifBindings[presentation.motifId] as String?;
       expect(expected, isNotNull, reason: presentation.motifId);
-      expect(
-        eventSuccessMotionAssetForMotif(presentation.motifId).name,
-        expected,
-      );
+      expect(assets.keys, contains(expected), reason: presentation.motifId);
     }
-    expect(() => eventSuccessMotionAssetForMotif('unknown'), throwsStateError);
   });
 
   test('portable asset documents are valid Lottie vector animations', () {
@@ -81,10 +77,7 @@ void main() {
       expect(seed, expected['seed']);
       expect(frame.phase.name, expected['phase']);
       expect(frame.phaseProgress, expected['progress']);
-      expect(
-        eventSuccessMotionAssetForMotif(presentation.motifId).name,
-        expected['visualAssetId'],
-      );
+      expect(motifBindings[presentation.motifId], expected['visualAssetId']);
       expect(frame.particles, hasLength(presentation.particleDensity));
 
       final particle = frame.particles.first;

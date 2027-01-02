@@ -6,7 +6,7 @@ class CatchErrorScaffold extends StatelessWidget {
   const CatchErrorScaffold({
     super.key,
     required this.title,
-    required this.message,
+    this.message,
     this.onRetry,
     this.retryLabel,
     this.actions = const [],
@@ -18,7 +18,7 @@ class CatchErrorScaffold extends StatelessWidget {
        );
 
   final String title;
-  final String message;
+  final String? message;
   final VoidCallback? onRetry;
 
   /// Caller-resolved label, required when [onRetry] is supplied.

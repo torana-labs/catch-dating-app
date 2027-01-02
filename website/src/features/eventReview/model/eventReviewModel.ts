@@ -1,3 +1,4 @@
+import {monthDayYear, shortWeekday, time, zoneLabel} from "@catch/web-data/dates";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
 import {hostCities, websiteCountries} from "../../../content/markets";
@@ -166,11 +167,11 @@ export function detailRows(event: ReviewedEvent): DetailRow[] {
   return rows;
 }
 
-/** The start where the event is, as "Sun, Jan 10, 2027, 7:00 AM GMT+5:30". */
+/** The start where the event is, as "Sun 10 Jan 2027, 7:00 AM GMT+5:30". */
 export function whenLabel({startTimeMillis, timezone, localDate, localStartTime}: ReviewedEvent): string {
   try {
-    return new Intl.DateTimeFormat("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric",
-      hour: "numeric", minute: "2-digit", timeZone: timezone, timeZoneName: "short"}).format(new Date(startTimeMillis));
+    return `${shortWeekday(startTimeMillis, timezone)} ${monthDayYear(startTimeMillis, timezone)}, ` +
+      `${time(startTimeMillis, timezone)} ${zoneLabel(startTimeMillis, timezone)}`;
   } catch {
     return `${localDate} ${localStartTime}`.trim();
   }

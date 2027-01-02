@@ -12,7 +12,6 @@ class HostEventsProgramsSection extends StatelessWidget {
     required this.programs,
     required this.onOpen,
     this.onNew,
-    this.empty,
   });
 
   final List<OrganizerProgramListRow> programs;
@@ -21,9 +20,6 @@ class HostEventsProgramsSection extends StatelessWidget {
   /// Null offers no New program, as in Past.
   final VoidCallback? onNew;
 
-  /// What the section says with no programs; null says nothing.
-  final String? empty;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -31,11 +27,10 @@ class HostEventsProgramsSection extends StatelessWidget {
       title: l10n.hostEventsProgramsTitle,
       action: onNew == null
           ? null
-          : CatchSectionAction(
+          : CatchSectionAction.opens(
               label: l10n.hostEventsNewProgram,
               onPressed: onNew,
             ),
-      empty: empty,
       children: [
         for (final program in programs)
           HostEventsProgramRow(

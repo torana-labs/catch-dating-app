@@ -48,7 +48,8 @@ export function resolveProgressiveSetupDefaults(input: {
   const revision = input.organizer.revision;
   if (revision !== undefined &&
       (!Number.isSafeInteger(revision) || revision < 0)) {
-    throw new HttpsError("failed-precondition", "Invalid defaults revision.");
+    throw new HttpsError("failed-precondition",
+      "Your usual event settings couldn’t be read. Contact support.");
   }
   return {
     city,

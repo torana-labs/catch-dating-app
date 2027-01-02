@@ -1,126 +1,105 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-/// The strips under a screen's top bar for what holds for the whole app, such
-/// as being offline. Screen layouts place them once, from what
-/// `CatchBannerStatusScope` publishes.
+/// What holds for the whole app, such as being offline: a line of text on the
+/// top bar's own ground, with no box. The bar draws it under its title or its
+/// view switcher, from what `CatchBannerStatusScope` publishes; a screen with
+/// no bar draws it at its top.
 ///
-/// A message about something on the page is a `CatchNotice.inline`. A strip
-/// looks like one that runs from edge to edge.
+/// A message about something on the page is a `CatchNotice.inline`.
 class CatchBanner extends StatelessWidget {
-  /// Full-width, intrinsically measured bands placed by screen layouts.
-  const CatchBanner.statuses({super.key, required this.statuses})
-    : _status = null;
+  const CatchBanner.statuses({super.key, required this.statuses});
 
-  const CatchBanner._({required CatchBannerStatus this._status})
-    : statuses = const [];
-
+  /// One line each.
   final List<CatchBannerStatus> statuses;
-  final CatchBannerStatus? _status;
+
+  /// How much of an action's tap target is clear above and below the words:
+  /// part of the space around the line, wherever the bar puts it.
+  static double targetSlackOf(BuildContext context) {
+    final style = CatchTextVariant.bodySmall.style(
+      CatchRootScope.sizeClassOf(context),
+    );
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return math.max(
+      0,
+      (CatchPlatformTokens.minimumInteractiveExtent - line) / 2,
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final status = _status;
-    if (status == null) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final status in statuses) CatchBanner._(status: status),
-        ],
-      );
-    }
-    final t = CatchTokens.of(context);
-    final tone = status.tone.colors(t, on: CatchRootScope.groundOf(context));
-    final copy = Row(
-      spacing: CatchSpacing.s3,
-      children: [
-        Icon(
-          status.icon ?? status.tone.icon,
-          size: CatchIconSize.control,
-          color: tone.icon,
-        ),
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: CatchLayout.noticeTitleMessageGap,
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (status, color) in [
+        for (final status in statuses)
+          (
+            status,
+            status.tone
+                .colors(
+                  CatchTokens.of(context),
+                  on: CatchRootScope.groundOf(context),
+                )
+                .icon,
+          ),
+      ])
+        Semantics(
+          key: ValueKey('status_line.${status.id}'),
+          container: true,
+          liveRegion: true,
+          // What does not fit after the rest goes under it.
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: CatchSpacing.s2,
             children: [
-              CatchText(status.label, variant: CatchTextVariant.labelButton),
-              CatchText(status.message, variant: CatchTextVariant.bodySmall),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CatchSpacing.s2,
+                children: [
+                  Icon(
+                    status.icon ?? status.tone.icon,
+                    size: CatchIconSize.md,
+                    color: color,
+                  ),
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: color),
+                      child: CatchText(
+                        status.label,
+                        variant: CatchTextVariant.bodySmall,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (status.message case final message?)
+                CatchText(
+                  message,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              if (status.action case final action?)
+                CatchButton.text(
+                  key: action.key,
+                  label: action.label,
+                  onPressed: action.onPressed,
+                  status: action.status,
+                  textStyle: CatchTextVariant.labelAction.style(
+                    CatchRootScope.sizeClassOf(context),
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
             ],
           ),
         ),
-      ],
-    );
-    final actions = status.actions.isEmpty
-        ? null
-        : CatchRootScope(
-            data: CatchRootScope.dataOn(context, tone.ground),
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: CatchSpacing.s2,
-              children: [
-                for (final action in status.actions)
-                  CatchButton.row(
-                    key: action.key,
-                    label: action.label,
-                    onPressed: action.onPressed,
-                    status: action.status,
-                  ),
-              ],
-            ),
-          );
-    return Semantics(
-      key: ValueKey('status_strip.${status.id}'),
-      container: true,
-      liveRegion: true,
-      child: ColoredBox(
-        color: tone.fill,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: t.ink),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: CatchSpacing.screenPx,
-              vertical: CatchSpacing.s2,
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final stacked =
-                    MediaQuery.textScalerOf(context).scale(1) >= 1.4 ||
-                    constraints.maxWidth <
-                        CatchLayout.statusStripInlineMinWidth;
-                return ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: CatchSpacing.s12,
-                  ),
-                  child: actions == null
-                      ? copy
-                      : stacked
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: CatchSpacing.s2,
-                          children: [copy, actions],
-                        )
-                      : Row(
-                          spacing: CatchSpacing.s2,
-                          children: [
-                            Expanded(child: copy),
-                            actions,
-                          ],
-                        ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    ],
+  );
 }

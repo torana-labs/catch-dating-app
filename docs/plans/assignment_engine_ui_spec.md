@@ -85,12 +85,12 @@ use it today. **Partial** means part of it exists or it is unreachable.
 |---|---|---|---|
 | Consent for form answers | Built | `EventAssignmentFeatureChoicesSection`, `setEventAssignmentFeatureConsent` | — |
 | Optional gender / age questions | Partial | Profile-derived; the event opt-in is server-side | No guest notice that the host opted in, and no withhold choice |
-| Team / table reveal | Partial | `MicroPodCard`, `GroupRotationSlotRow`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
-| Doubles companion | Missing | `RotationSlotRow` shows one `peerUid`; `sitOutSlots` unread | Partner, opponents, court, bench |
+| Team / table reveal | Partial | `CompanionScheduleRow`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
+| Doubles companion | Built | `CompanionScheduleRow` | — |
 | Passive step when phones are off | Built | `EventSuccessRuntime.phoneAway`, `event_success_moment_presentation_state.dart` | — |
 | Crawl stop card | Partial | the live step in the companion spotlight | No "Stop N of M" card |
-| Skip on every prompt | Partial | First hello has Skip | `StagePromptCard`, `StageConversationCueCard` have none |
-| After | Built | `companion_parts/event_success_companion_afterglow_card.dart` | — |
+| Skip on every prompt | Built | `CompanionPromptSkipRow` | — |
+| After | Built | `companion_parts/event_success_companion_feedback_form.dart` | — |
 
 ## Specification
 

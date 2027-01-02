@@ -374,7 +374,8 @@ export async function importEventAttendeesForHost(
       if (match.phoneKey.exists && !matchingIds.has(match.phoneKey.id) ||
           match.query.docs.some((snap) => !matchingIds.has(snap.id))) {
         throw new HttpsError("failed-precondition",
-          "Imported contact matches another event attendee; review identity.");
+          "One of these phone numbers belongs to someone already on the " +
+            "guest list. Remove it from the import, or update that guest.");
       }
     }
     const existingAttendeeSnaps = await Promise.all(attendeeRefs.map((ref) =>
@@ -390,7 +391,8 @@ export async function importEventAttendeesForHost(
       if (existing && row.email && !row.phoneE164 &&
           !row.externalReference) {
         throw new HttpsError("failed-precondition",
-          `Email-only identity needs separate review (${row.rowId}).`);
+          `Row ${row.rowId} matches a guest by email only. Add their phone ` +
+            "number, or update that guest.");
       }
       // A host-supplied roster is never authority for a Catch booking's
       // identity, attendance, or payment facts.
@@ -744,7 +746,8 @@ export async function setEventAttendeeAttendanceHandler(
           typeof result.changed !== "boolean") {
         throw new HttpsError(
           "failed-precondition",
-          "This attendance operation id was already used differently."
+          "This was already saved with different details. Refresh and try " +
+            "again."
         );
       }
       return {
@@ -1160,7 +1163,7 @@ function assertPermissionReceiptReplay(
       existing.consentCopyHash !== expected.consentCopyHash) {
     throw new HttpsError(
       "failed-precondition",
-      "Stored communication permission evidence is inconsistent."
+      "This guest’s message permission couldn’t be read. Contact support."
     );
   }
 }

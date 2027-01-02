@@ -1,12 +1,53 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-/// The companion stage and its actions depend on the resolved plan.
-/// Keep the route's real header while that structure is unknown.
+/// The guide while it loads, in the shape every moment has: the card that
+/// leads, and the tile with what the guest can do.
 class EventSuccessCompanionLoadingPageBody extends StatelessWidget {
   const EventSuccessCompanionLoadingPageBody({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const CatchStateViewport.loading(accountForBottomOverlay: false);
+  Widget build(BuildContext context) {
+    return const CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
+      child: CatchSkeleton.content(
+        child: CatchStack(
+          gap: CatchStackGap.g16,
+          children: [
+            CatchSurface(
+              padding: CatchSurfacePadding.lg,
+              child: CatchStack(
+                children: [
+                  CatchStack(
+                    gap: CatchStackGap.g6,
+                    children: [
+                      CatchText(
+                        CatchSkeleton.sampleContextText,
+                        variant: CatchTextVariant.labelKicker,
+                      ),
+                      CatchText(
+                        CatchSkeleton.sampleRecordTitle,
+                        variant: CatchTextVariant.displayLg,
+                      ),
+                      CatchText(CatchSkeleton.sampleDescriptionText),
+                    ],
+                  ),
+                  CatchText(
+                    CatchSkeleton.sampleSupportingText,
+                    variant: CatchTextVariant.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            CatchSurface(
+              child: CatchText(
+                CatchSkeleton.sampleMetadataText,
+                variant: CatchTextVariant.titleRow,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

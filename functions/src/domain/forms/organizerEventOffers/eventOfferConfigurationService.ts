@@ -141,7 +141,8 @@ export async function configureEventOfferPreferences(params:
       throw new HttpsError("not-found", "Event not found.");
     }
     if (!validateEventDocument(event)) {
-      throw new HttpsError("failed-precondition", "Event is malformed.");
+      throw new HttpsError("failed-precondition",
+        "This event couldn’t be read. Contact support.");
     }
     // The receipt check stays ahead of the revision fences, so an exact
     // retry replays even after later settings moved the revision on.
@@ -159,7 +160,8 @@ export async function configureEventOfferPreferences(params:
       if (typeof applied !== "number" || !Number.isSafeInteger(applied) ||
           applied < 1) {
         throw new HttpsError("already-exists",
-          "Request ID was used for another offer setting.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return {eventId: command.eventId, preferencesRevision: applied,
         replayed: true};
@@ -174,7 +176,8 @@ export async function configureEventOfferPreferences(params:
     const revision = saved?.revision ?? 0;
     if (revision >= 1_000_000_000) {
       throw new HttpsError("failed-precondition",
-        "Event preference revisions are exhausted.");
+        "These event settings have reached their limit of changes. Contact " +
+          "support.");
     }
     if (currentSourceRevision !== command.expectedEventSourceRevision ||
         revision !== command.expectedPreferencesRevision) {

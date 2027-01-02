@@ -1,7 +1,6 @@
 part of 'catch_field.dart';
 
 typedef _RowConfig = ({
-  CatchFieldSecondaryAction? secondaryAction,
   int titleMaxLines,
   int bodyMaxLines,
   bool contentRow,

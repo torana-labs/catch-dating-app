@@ -16,6 +16,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +43,9 @@ class HostEventShareScreen extends ConsumerStatefulWidget {
 class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   final TextEditingController _label = TextEditingController();
   String _newLabel = '';
+
+  /// The named link whose Copy or Turn off was pressed last.
+  String? _pressedLinkId;
 
   @override
   void dispose() {
@@ -74,12 +78,17 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       HostEventManageController.disableInviteLinkMutation,
       HostEventManageController.sharePrivateLinkMutation,
     ];
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: mutations,
-      errorContext: AppErrorContext.event,
-    );
+    keepNewestMutationFailure(ref, [
+      ...mutations,
+      HostEventManageController.shareLinkMutation,
+    ]);
+    final inviteError =
+        failedMutationError(
+          ref.watch(HostEventManageController.copyInviteLinkMutation),
+        ) ??
+        failedMutationError(
+          ref.watch(HostEventManageController.disableInviteLinkMutation),
+        );
     final pending = [
       for (final mutation in mutations) ref.watch(mutation),
     ].any((state) => state.isPending);
@@ -104,6 +113,25 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                 linkError: access?.error,
                 codeMissing: (access?.isSettledData ?? false) && link == null,
                 inviteOnly: inviteOnly,
+                shareError:
+                    failedMutationError(
+                      ref.watch(HostEventManageController.shareLinkMutation),
+                    ) ??
+                    failedMutationError(
+                      ref.watch(
+                        HostEventManageController.sharePrivateLinkMutation,
+                      ),
+                    ),
+                inviteError: switch ((_pressedLinkId, inviteError)) {
+                  (final linkId?, final error?) => (
+                    linkId: linkId,
+                    error: error,
+                  ),
+                  _ => null,
+                },
+                createError: failedMutationError(
+                  ref.watch(HostEventManageController.createInviteLinkMutation),
+                ),
                 onCopy: () => unawaited(_copy(link)),
                 onShare: () => unawaited(_share(event, link)),
                 inviteLinks: inviteLinks == null
@@ -140,7 +168,15 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   Future<void> _copy(String? link) async {
     if (link == null) return;
     final copied = context.l10n.hostEventsShareCopied;
-    await ref.read(clipboardControllerProvider).copyText(link);
+    try {
+      await HostEventManageController.shareLinkMutation.run(
+        ref,
+        (tx) => tx.get(clipboardControllerProvider).copyText(link),
+      );
+    } on Object {
+      // The body says why, over the button.
+      return;
+    }
     if (mounted) showCatchNotice(context, copied);
   }
 
@@ -152,9 +188,14 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
     if (!event.effectiveEventPolicy.usesInviteOnly) {
-      await ref
-          .read(externalShareControllerProvider)
-          .shareText(text: link, origin: origin);
+      await _quietly(
+        HostEventManageController.shareLinkMutation.run(
+          ref,
+          (tx) => tx
+              .get(externalShareControllerProvider)
+              .shareText(text: link, origin: origin),
+        ),
+      );
       return;
     }
     await _quietly(
@@ -197,7 +238,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
             ),
       );
     } on Object {
-      // The create mutation's error notice, set up in build, says why.
+      // The body says why, over the button.
       return;
     }
     if (!mounted) return;
@@ -212,6 +253,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     EventInviteLink invite,
   ) async {
     final l10n = context.l10n;
+    setState(() => _pressedLinkId = invite.id);
     final String label;
     try {
       label = await HostEventManageController.copyInviteLinkMutation.run(
@@ -248,6 +290,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       ],
     );
     if (confirmed != true || !mounted) return;
+    setState(() => _pressedLinkId = invite.id);
     await _quietly(
       HostEventManageController.disableInviteLinkMutation.run(
         ref,

@@ -100,80 +100,79 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
     final states = <WidgetState>{if (_saving) WidgetState.disabled};
-    return CatchSheet.standard(
-      title: context.l10n.hostPeopleChangeDetails,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-person-details-save'),
-        label: l10n.hostOrganizerPageSave,
-        role: CatchButtonEmphasis.commit,
-        status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: _saving ? null : () => unawaited(_save()),
-      ),
-      child: Form(
-        key: _formKey,
-        child: CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('host-person-details-name'),
-              copy: copy,
-              title: l10n.hostCustomersName,
-              contract: CatchContractConstraints
-                  .createOrganizerContactCallablePayloadDisplayName,
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              states: states,
-              onValidate: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.hostCustomersNameRequired
-                  : null,
-            ),
-            if (_contactEditable) ...[
+    return Form(
+      key: _formKey,
+      child: CatchSheet.sections(
+        [
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
               CatchField.input(
-                key: const ValueKey<String>('host-person-details-phone'),
+                key: const ValueKey<String>('host-person-details-name'),
                 copy: copy,
-                title: l10n.hostCustomersPhone,
+                title: l10n.hostCustomersName,
                 contract: CatchContractConstraints
-                    .createOrganizerContactCallablePayloadPhoneE164,
-                controller: _phone,
-                labelMode: CatchFieldLabelTextMode.optional,
-                keyboardType: TextInputType.phone,
+                    .createOrganizerContactCallablePayloadDisplayName,
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
                 states: states,
-                onValidate: (value) =>
-                    value == (widget.detail.phoneE164 ?? '') ||
-                        hostAddPersonPhoneValid(value ?? '')
-                    ? null
-                    : l10n.hostCustomersPhoneInvalid,
-                onChanged: _contactMethodChanged,
+                onValidate: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.hostCustomersNameRequired
+                    : null,
               ),
-              CatchField.input(
-                key: const ValueKey<String>('host-person-details-email'),
-                copy: copy,
-                title: l10n.hostCustomersEmail,
-                contract: CatchContractConstraints
-                    .createOrganizerContactCallablePayloadEmail,
-                controller: _email,
-                labelMode: CatchFieldLabelTextMode.optional,
-                keyboardType: TextInputType.emailAddress,
-                states: states,
-                onValidate: (value) =>
-                    value == (widget.detail.email ?? '') ||
-                        hostAddPersonEmailValid(value ?? '')
-                    ? null
-                    : l10n.hostCustomersEmailInvalid,
-                onChanged: _contactMethodChanged,
-              ),
-              CatchText(
-                l10n.hostPeopleContactDetailsHelp,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              if (_contactMethodMissing)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: l10n.hostCustomersContactMethodRequired,
+              if (_contactEditable) ...[
+                CatchField.input(
+                  key: const ValueKey<String>('host-person-details-phone'),
+                  copy: copy,
+                  title: l10n.hostCustomersPhone,
+                  contract: CatchContractConstraints
+                      .createOrganizerContactCallablePayloadPhoneE164,
+                  controller: _phone,
+                  labelMode: CatchFieldLabelTextMode.optional,
+                  keyboardType: TextInputType.phone,
+                  states: states,
+                  onValidate: (value) =>
+                      value == (widget.detail.phoneE164 ?? '') ||
+                          hostAddPersonPhoneValid(value ?? '')
+                      ? null
+                      : l10n.hostCustomersPhoneInvalid,
+                  onChanged: _contactMethodChanged,
                 ),
+                CatchField.input(
+                  key: const ValueKey<String>('host-person-details-email'),
+                  copy: copy,
+                  title: l10n.hostCustomersEmail,
+                  contract: CatchContractConstraints
+                      .createOrganizerContactCallablePayloadEmail,
+                  controller: _email,
+                  labelMode: CatchFieldLabelTextMode.optional,
+                  keyboardType: TextInputType.emailAddress,
+                  states: states,
+                  onValidate: (value) =>
+                      value == (widget.detail.email ?? '') ||
+                          hostAddPersonEmailValid(value ?? '')
+                      ? null
+                      : l10n.hostCustomersEmailInvalid,
+                  onChanged: _contactMethodChanged,
+                ),
+                CatchText(
+                  l10n.hostPeopleContactDetailsHelp,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
             ],
-          ],
+          ),
+        ],
+        title: context.l10n.hostPeopleChangeDetails,
+        error: _contactMethodMissing
+            ? l10n.hostCustomersContactMethodRequired
+            : null,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-person-details-save'),
+          label: l10n.hostOrganizerPageSave,
+          loading: _saving,
+          onPressed: () => unawaited(_save()),
         ),
       ),
     );

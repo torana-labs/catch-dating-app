@@ -2,9 +2,9 @@ import 'package:catch_host_app/organizer/agents_body.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The blocks above the connected agents: how the last answer ended, then
 /// each request with everything it would do, the exact text included, and
@@ -36,7 +36,7 @@ List<Widget> organizerAgentApprovals(
         body: l10n.hostOrganizerAgentsApprovalsLoadFailed,
         tone: CatchNoticeTone.danger,
         actions: [
-          CatchNoticeAction(
+          CatchNoticeAction.reload(
             label: l10n.sharedActionTryAgain,
             onPressed: onRetry,
           ),
@@ -130,7 +130,6 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final decide = onDecide;
     final eventId = approval.eventId;
     return CatchSurface(
@@ -149,10 +148,10 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
           CatchText(
             l10n.hostOrganizerAgentsApprovalAsked(
               agent: organizerAgentName(l10n, approval.agentName),
-              date: DateFormat.MMMd(locale).format(approval.askedAt.toLocal()),
-              deadline: DateFormat.MMMd(
-                locale,
-              ).add_jm().format(approval.approveBy.toLocal()),
+              date: AppTimeFormatters.monthDay(approval.askedAt.toLocal()),
+              deadline: AppTimeFormatters.monthDayTime(
+                approval.approveBy.toLocal(),
+              ),
             ),
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,

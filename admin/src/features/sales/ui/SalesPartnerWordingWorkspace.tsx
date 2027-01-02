@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchIndexRow, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useEffect, useId, useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
@@ -8,7 +9,7 @@ import type {PartnerAccess, PartnerWordingPermission} from "../api/salesPartnerA
 import type {SalesPartnerWordingApi} from "../api/salesPartnerWording";
 import {useSalesPartnerWordingController} from "../controllers/useSalesPartnerWordingController";
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const day = (value: string) => monthDay(value, readerTimeZone);
 const MONTH = 30 * 86_400_000;
 /** A date-and-time field's value in the reader's own time zone. */
 const localTime = (at: number) => new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);

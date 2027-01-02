@@ -16,6 +16,7 @@ ReviewsHistoryState buildReviewsHistoryState({
     return ReviewsHistoryEmpty(
       title: l10n.reviewsReviewsHistoryViewModelTitleSignInToSee,
       message: l10n.reviewsReviewsHistoryViewModelMessageYourPastEventReviews,
+      signedOut: true,
     );
   }
 

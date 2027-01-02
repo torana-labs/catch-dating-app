@@ -41,7 +41,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Share the moving group'), findsOneWidget);
+    expect(find.text('Show late guests where you are'), findsOneWidget);
     expect(publisher.published, isEmpty);
 
     await tester.tap(find.byType(CatchToggleInput));

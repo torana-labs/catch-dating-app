@@ -74,7 +74,8 @@ export async function configureEventRegistration(input: {
           revision < 1) {
         throw new HttpsError(
           "already-exists",
-          "Request identity was reused.",
+          "This was already saved with different details. Refresh and try " +
+            "again.",
         );
       }
       return {

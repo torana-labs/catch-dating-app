@@ -17,7 +17,6 @@ import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
@@ -238,20 +237,17 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
           ),
           CatchSection(
             children: [
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-                valueText: '${event.longDateLabel} · ${event.timeRangeLabel}',
+              CatchFactRow(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
+                value: '${event.longDateLabel} · ${event.timeRangeLabel}',
               ),
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-                valueText: event.locationName,
+              CatchFactRow(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
+                value: event.locationName,
               ),
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.paymentsPendingCheckoutAmount,
-                valueText: EventFormatters.priceInPaise(
+              CatchFactRow(
+                label: l10n.paymentsPendingCheckoutAmount,
+                value: EventFormatters.priceInPaise(
                   data.amountInPaise,
                   currencyCode: data.currency,
                 ),

@@ -1,19 +1,11 @@
+import {monthDay, weekdayDayMonthTime} from "@catch/web-data/dates";
+
 /**
- * Dates as the Admin records show them: "Sat 2 Nov · 6:00 PM" for an event,
+ * Dates as the Admin records show them: "Sat 2 Nov, 6:00 PM" for an event,
  * "31 Oct" for when something was listed, and the same in a journey step.
  * Catch runs in India for now, so records read in India time.
  */
 const recordsTimeZone = "Asia/Kolkata";
-
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: recordsTimeZone, weekday: "short", day: "numeric", month: "short",
-});
-const shortDateFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: recordsTimeZone, day: "numeric", month: "short",
-});
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: recordsTimeZone, hour: "numeric", minute: "2-digit",
-});
 
 function parse(iso: string | null | undefined): Date | null {
   if (!iso) return null;
@@ -21,24 +13,20 @@ function parse(iso: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** "Sat 2 Nov · 6:00 PM", or an em dash when the time is unknown. */
+/** "Sat 2 Nov, 6:00 PM", or an em dash when the time is unknown. */
 export function eventWhenLabel(iso: string | null | undefined): string {
   const date = parse(iso);
-  return date ?
-    `${dayFormat.format(date).replace(",", "")} · ${timeFormat.format(date)}` :
-    "—";
+  return date ? weekdayDayMonthTime(date, recordsTimeZone) : "—";
 }
 
 /** "31 Oct". */
 export function shortDateLabel(iso: string | null | undefined): string {
   const date = parse(iso);
-  return date ? shortDateFormat.format(date) : "—";
+  return date ? monthDay(date, recordsTimeZone) : "—";
 }
 
 /** "Mon 28 Oct, 9:41 PM", for a journey step. */
 export function stepTimeLabel(iso: string | null | undefined): string {
   const date = parse(iso);
-  return date ?
-    `${dayFormat.format(date).replace(",", "")}, ${timeFormat.format(date)}` :
-    "";
+  return date ? weekdayDayMonthTime(date, recordsTimeZone) : "";
 }

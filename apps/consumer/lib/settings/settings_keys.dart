@@ -22,6 +22,7 @@ abstract final class SettingsKeys {
   static const whatsAppRow = ValueKey('settings.whatsApp.row');
   static const filtersRow = ValueKey('settings.filters.row');
   static const blockedRow = ValueKey('settings.blocked.row');
+  static const setupRow = ValueKey('settings.setup.row');
   static const phoneRow = ValueKey('settings.phone.row');
   static const launchAccessRow = ValueKey('settings.launchAccess.row');
   static const privacyPolicyRow = ValueKey('settings.privacyPolicy.row');

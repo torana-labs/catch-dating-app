@@ -72,7 +72,7 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
               title: eventRehearsalConfigurationTitle(l10n, configuration),
               description: source == null
                   ? sourceDescription
-                  : '${l10n.hostRehearsalSourceDetails(date: AppTimeFormatters.shortDate(source.startTime), time: AppTimeFormatters.time(source.startTime), venue: source.locationName, count: configuration.sourceGuestCount ?? source.signedUpCount)}\n\n$sourceDescription',
+                  : '${l10n.hostRehearsalSourceDetails(date: AppTimeFormatters.weekdayDayMonth(source.startTime), time: AppTimeFormatters.time(source.startTime), venue: source.locationName, count: configuration.sourceGuestCount ?? source.signedUpCount)}\n\n$sourceDescription',
               onTap: onChooseSource,
             ),
           ],

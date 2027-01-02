@@ -7,8 +7,11 @@ extension _ButtonMeasures on CatchButton {
       _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
 
   /// What stays clear on each side of the label. A button that fills its width
-  /// centers its label, so only a long one comes this near the edge.
-  double get _leastPadding => fullWidth
+  /// centers its label, so only a long one comes this near the edge; an answer
+  /// has its width from the others, so a long one may come nearer still.
+  double get _leastPadding => _chosen != null
+      ? CatchSpacing.s2
+      : fullWidth
       ? math.min(_spec.padding, CatchButtonTokens.leastPaddingX)
       : _spec.padding;
 

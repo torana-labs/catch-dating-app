@@ -56,13 +56,13 @@ void main() {
           await pumpFeatureUi(tester);
         }
 
-        expect(find.text('Request a checkpoint report'), findsNothing);
+        expect(find.text('Check who reaches the next stop'), findsNothing);
         await tap(find.text('Where are you heading?'));
         await tap(find.text('Next stop'));
         if (record) {
           await tap(find.byKey(const ValueKey('departure.recordRoster')));
           expect(
-            find.text('An empty selection records that nobody left with you.'),
+            find.text('If you pick nobody, we save that nobody left with you.'),
             findsOneWidget,
           );
           await tap(find.byKey(const ValueKey('departure.requestCheckpoint')));
@@ -74,7 +74,7 @@ void main() {
         // Moving back to a fixed location clears the dependent checkpoint choice.
         await tap(find.text('Where are you heading?'));
         await tap(find.text('Meeting point'));
-        expect(find.text('Request a checkpoint report'), findsNothing);
+        expect(find.text('Check who reaches the next stop'), findsNothing);
         await tap(find.text('Confirm we’ve left'));
         expect(saved!.destination, departureMeeting);
         expect(saved!.checkpoint, isNull);

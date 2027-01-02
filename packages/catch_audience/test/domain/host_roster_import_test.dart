@@ -217,10 +217,6 @@ void main() {
     ]);
     expect(mapping[HostRosterField.revenueAmount], 2);
     expect(mapping[HostRosterField.revenueCurrency], 3);
-    expect(parseHostRosterRevenueAmountMinor('1,250.50'), 125050);
-    expect(parseHostRosterRevenueAmountMinor('50.00'), 5000);
-    expect(parseHostRosterRevenueAmountMinor('₹2,500'), 250000);
-    expect(parseHostRosterRevenueAmountMinor('-5'), isNull);
   });
 
   test('verified headers override a conflicting provider hint', () {

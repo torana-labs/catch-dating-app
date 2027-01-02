@@ -13,7 +13,6 @@ abstract final class WidgetbookShellLayout {
   static const double wideBar = 900;
 
   /// A detail pane's width, for a pane dock.
-  static const double pane = 640;
 
   /// A queue's narrow window, below every split.
   static const double narrow = 480;

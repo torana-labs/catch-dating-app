@@ -20,10 +20,16 @@ String staffArrivalWireAction(StaffArrivalMove move) => switch (move) {
 
 /// The moves a party allows right now, most useful first.
 List<StaffArrivalMove> staffArrivalMoves(ArrivalsRosterRow row) => [
+  // A party with a problem isn't out yet: someone takes it first.
+  if (row.readiness == TravelLegReadiness.disrupted &&
+      row.claimedByDisplay == null)
+    StaffArrivalMove.claim,
   if (row.readiness == TravelLegReadiness.expected ||
       row.readiness == TravelLegReadiness.disrupted)
     StaffArrivalMove.ready,
-  if (row.claimedByDisplay == null) StaffArrivalMove.claim,
+  if (row.readiness != TravelLegReadiness.disrupted &&
+      row.claimedByDisplay == null)
+    StaffArrivalMove.claim,
   if (row.claimedByMe) StaffArrivalMove.release,
   if (row.readiness != TravelLegReadiness.disrupted &&
       row.readiness != TravelLegReadiness.arrived)

@@ -12,7 +12,7 @@ Widget catchMessagePreviewContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchMessagePreview',
       contractId: 'catch.message_preview',
-      states: const ['plain', 'with-actions'],
+      states: const ['plain', 'with-actions', 'with-error'],
       children: [
         const WidgetbookContractStateCard(
           label: 'plain',
@@ -37,6 +37,22 @@ Widget catchMessagePreviewContractStates(BuildContext context) =>
               ),
               CatchButton(
                 label: 'Copy',
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'with-error',
+          child: CatchMessagePreview(
+            title: 'Ask Tara to pay',
+            text: 'Lantern Lane is offering you a spot on the Sunday run.',
+            error: 'The payment request didn’t send. Try again.',
+            actions: [
+              CatchButton(
+                label: 'Send payment request',
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,
                 onPressed: () {},

@@ -128,7 +128,9 @@ void main() {
       isNull,
     );
     expect(
-      find.text('Hosts need a distinct display name to appear here.'),
+      find.text(
+        'You can choose only hosts who have a name, and no two can have the same one.',
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

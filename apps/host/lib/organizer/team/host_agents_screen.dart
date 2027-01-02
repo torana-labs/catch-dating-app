@@ -120,45 +120,45 @@ class _OrganizerHostAgentsFormState
           ),
           body: CatchPageBody.screen(
             children: [
-              CatchStack(
+              CatchSection(
+                footer: OrganizerAccessText(
+                  offered.isEmpty
+                      ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
+                      : switch (state.limit) {
+                          AgentLimit.off => l10n.hostOrganizerAgentLimitOffNote(
+                            name: name,
+                          ),
+                          AgentLimit.limited when state.on.isEmpty =>
+                            l10n.hostOrganizerAgentLimitEmptyNote,
+                          _ => l10n.hostOrganizerAgentLimitNote,
+                        },
+                ),
                 children: [
-                  CatchChoiceInput<AgentLimit>.described(
-                    values: state.choices,
-                    selected: {state.limit},
-                    contract: CatchContractConstraints
-                        .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
-                    itemKeyBuilder: (value) =>
-                        ValueKey<String>('agent-limit-${value.name}'),
-                    itemLabelBuilder: (value) => switch (value) {
-                      AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
-                        name: name,
-                      ),
-                      AgentLimit.limited => l10n.hostOrganizerAgentLimitLimited,
-                      AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
-                    },
-                    itemSubtitleBuilder: (value) => switch (value) {
-                      AgentLimit.same => l10n.hostOrganizerAgentLimitSameDetail(
-                        name: name,
-                      ),
-                      AgentLimit.limited =>
-                        l10n.hostOrganizerAgentLimitLimitedDetail(name: name),
-                      AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
-                    },
-                    onChanged: _saving
-                        ? null
-                        : (value) => _pick(state.choose(value.single)),
-                  ),
-                  OrganizerAccessText(
-                    offered.isEmpty
-                        ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
-                        : switch (state.limit) {
-                            AgentLimit.off =>
-                              l10n.hostOrganizerAgentLimitOffNote(name: name),
-                            AgentLimit.limited when state.on.isEmpty =>
-                              l10n.hostOrganizerAgentLimitEmptyNote,
-                            _ => l10n.hostOrganizerAgentLimitNote,
-                          },
-                  ),
+                  for (final limit in state.choices)
+                    CatchChoiceRow(
+                      key: ValueKey<String>('agent-limit-${limit.name}'),
+                      title: switch (limit) {
+                        AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
+                          name: name,
+                        ),
+                        AgentLimit.limited =>
+                          l10n.hostOrganizerAgentLimitLimited,
+                        AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
+                      },
+                      support: switch (limit) {
+                        AgentLimit.same =>
+                          l10n.hostOrganizerAgentLimitSameDetail(name: name),
+                        AgentLimit.limited =>
+                          l10n.hostOrganizerAgentLimitLimitedDetail(name: name),
+                        AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
+                      },
+                      selected: state.limit == limit,
+                      contract: CatchContractConstraints
+                          .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
+                      onTap: () {
+                        if (!_saving) _pick(state.choose(limit));
+                      },
+                    ),
                 ],
               ),
               if (state.limit == AgentLimit.limited)

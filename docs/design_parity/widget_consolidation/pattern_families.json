@@ -170,10 +170,9 @@
         },
         {
           "symbol": "CatchPrivacyBadge",
-          "disposition": "repair",
-          "target": "CatchBadge.privacy",
-          "preview": "required",
-          "rationale": "Retain the typed trust semantics and localized icon/copy mapping while routing its chrome through the canonical badge grammar."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2027-01-01: no screen used it. Who can see something is one line of text beside it."
         },
         {
           "symbol": "OrganizerHostRoleBadge",
@@ -428,76 +427,6 @@
           "disposition": "register",
           "preview": "required",
           "rationale": "Keep the organizer list as the dedicated long-press sheet while the navigation avatar remains compact."
-        }
-      ]
-    },
-    {
-      "id": "progress-cues",
-      "title": "Compact progress cues",
-      "intent": "Review ordered progress cues whose future, active, and complete states communicate sequence. Compact rails and expanded rows should share one state model without being forced into one layout. The Phase 4 caller census places that model in Event Success: both consumers belong to this feature, and no catch_ui component owns it. Domain progress thresholds remain adapter-owned; wizard bars, page dots, static countdown metadata, and Event Detail symbols remain separate.",
-      "priority": "P1",
-      "status": "implemented",
-      "targetContract": "EventSuccessProgressStatus",
-      "qualityReference": "EventSuccessCountdownStepper",
-      "decisionSource": "user-approved:2026-07-13; user-approved:2026-09-23 unused-widget-retirement",
-      "acceptedVisualDelta": [
-        "Reusable progress sequences accept ordered display items plus currentIndex while Event Success retains percentage-threshold adaptation.",
-        "Completed items use an explicit success check; only the current item uses the gold active treatment and future items remain muted.",
-        "Compact rails and expanded rows share future, current, and complete semantics while retaining distinct layouts."
-      ],
-      "reviewQuestions": [
-        {
-          "id": "P1",
-          "prompt": "Where should the reusable progress contract live?",
-          "recommendation": "Use generic ordered items plus currentIndex at the sequence level; keep percentage thresholds in Event Success.",
-          "selectedOption": "Use generic ordered items plus currentIndex at the sequence level; keep percentage thresholds in Event Success.",
-          "options": [
-            "Use generic ordered items plus currentIndex at the sequence level; keep percentage thresholds in Event Success.",
-            "Keep the public boolean leaf-pill API.",
-            "Keep the entire rail feature-specific."
-          ]
-        },
-        {
-          "id": "P2",
-          "prompt": "How should completed and current items differ visually?",
-          "recommendation": "Use an explicit success check for complete items and reserve the gold active treatment for the current item.",
-          "selectedOption": "Use an explicit success check for complete items and reserve the gold active treatment for the current item.",
-          "options": [
-            "Use an explicit success check for complete items and reserve the gold active treatment for the current item.",
-            "Keep current and complete items gold with opacity as the only distinction."
-          ]
-        },
-        {
-          "id": "P3",
-          "prompt": "Should compact rails and expanded run-of-show rows share one renderer?",
-          "recommendation": "No; share the future/current/complete state model while retaining distinct layouts.",
-          "selectedOption": "No; share the future/current/complete state model while retaining distinct layouts.",
-          "options": [
-            "No; share the future/current/complete state model while retaining distinct layouts.",
-            "Yes; force both through one presentation widget."
-          ]
-        }
-      ],
-      "members": [
-        {
-          "symbol": "EventSuccessCountdownStepper",
-          "disposition": "repair",
-          "target": "EventSuccessCountdownStepper",
-          "preview": "required",
-          "rationale": "Use the complete three-item rail as the visual reference, but replace hard-coded items and implicit threshold ownership with ordered display items plus a current index."
-        },
-        {
-          "symbol": "CountdownBeatPill",
-          "disposition": "unify",
-          "target": "EventSuccessCountdownStepper",
-          "preview": "not-applicable",
-          "rationale": "The item renderer belongs to the rail-owned progress contract rather than remaining an independently selectable public pill."
-        },
-        {
-          "symbol": "LiveStepRow",
-          "disposition": "discard",
-          "preview": "not-applicable",
-          "rationale": "User reviewed the rendered retirement gallery on 2026-09-23 and approved removal: no production caller remains outside the retired set and no design extraction is requested."
         }
       ]
     },
@@ -1085,9 +1014,9 @@
         },
         {
           "symbol": "CatchPrivacyBadge",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Typed visibility-to-copy/icon mapping delegates paint to CatchBadge.privacy; Variant names its public enum axis."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2027-01-01: no screen used it. Who can see something is one line of text beside it."
         },
         {
           "symbol": "CatchTicketStatusBadge",
@@ -3125,7 +3054,13 @@
           "symbol": "CatchFormChoiceField",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Single and multiple choices share one draft, cancellation, pending, save-result and error lifecycle."
+          "rationale": "Several choices share one draft, cancellation, pending, save-result and error lifecycle."
+        },
+        {
+          "symbol": "CatchFormSingleChoiceField",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "One choice is picked from a sheet and saved at once, so it has no draft to share."
         },
         {
           "symbol": "CatchFormTextField",
@@ -3142,14 +3077,14 @@
         {
           "symbol": "CatchFormSingleChoiceRowEditor",
           "disposition": "unify",
-          "target": "CatchFormChoiceField.single",
+          "target": "CatchFormSingleChoiceField",
           "preview": "not-applicable",
           "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
         },
         {
           "symbol": "CatchFormMultiChoiceRowEditor",
           "disposition": "unify",
-          "target": "CatchFormChoiceField.multiple",
+          "target": "CatchFormChoiceField",
           "preview": "not-applicable",
           "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
         },
@@ -3432,7 +3367,7 @@
         {
           "symbol": "CatchFormStepBody",
           "disposition": "unify",
-          "target": "CatchPageBody.formStep",
+          "target": "CatchPageBody.sections",
           "preview": "not-applicable",
           "rationale": "Absorb the same body, scroll or scope responsibility into its canonical owner and remove the redundant Widget."
         },

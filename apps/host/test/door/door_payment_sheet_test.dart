@@ -198,7 +198,7 @@ void main() {
     await _save(tester);
 
     expect(
-      find.byKey(const ValueKey<String>('door-payment-error')),
+      find.textContaining('already recorded with different details'),
       findsOneWidget,
     );
     expect(opened.result, isNull);

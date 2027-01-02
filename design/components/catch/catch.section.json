@@ -102,7 +102,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "The line shown when there are no children."
+        "notes": "The line shown when there are no children. With more it says so far, above that row; while more loads or after it failed, more stands alone."
       },
       {
         "name": "timeline",

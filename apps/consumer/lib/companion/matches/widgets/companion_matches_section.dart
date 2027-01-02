@@ -5,6 +5,8 @@ import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_pages/live_room/widgets/event_contest_places_section.dart';
 import 'package:catch_pages/live_room/widgets/event_contest_pool_section.dart';
 import 'package:catch_pages/live_room/widgets/event_contest_score_section.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -22,6 +24,8 @@ class CompanionMatchesSection extends StatelessWidget {
     this.online = true,
     this.asOf,
     this.busy = false,
+    this.error,
+    this.errorContestId,
   });
 
   final CompanionMatchesState state;
@@ -36,6 +40,10 @@ class CompanionMatchesSection extends StatelessWidget {
   /// When the board was last known to be fresh.
   final DateTime? asOf;
   final bool busy;
+
+  /// Why the score for the match [errorContestId] was not sent.
+  final Object? error;
+  final String? errorContestId;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +111,7 @@ class CompanionMatchesSection extends StatelessWidget {
             board: board!,
             task: task,
             busy: busy,
+            error: task.contest.id == errorContestId ? error : null,
             onSend: (scores) => onSend(task.contest, scores),
           ),
         for (final team in state.playing)
@@ -308,12 +317,16 @@ class CompanionScoreTaskSection extends StatefulWidget {
     required this.task,
     required this.busy,
     required this.onSend,
+    this.error,
   });
 
   final EventContestBoard board;
   final CompanionScoreTask task;
   final bool busy;
   final ValueChanged<List<int>> onSend;
+
+  /// Why the last score was not sent.
+  final Object? error;
 
   @override
   State<CompanionScoreTaskSection> createState() =>
@@ -360,6 +373,8 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
+            if (widget.error case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchButton(
               key: const ValueKey<String>('companion-score-send'),
               label: l10n.guestMatchesSend,
@@ -402,6 +417,8 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
                 onTap: null,
                 end: CatchRowEnd.value('${theirs[index]}'),
               ),
+            if (widget.error case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchButton(
               key: const ValueKey<String>('companion-score-confirm'),
               label: l10n.guestMatchesConfirm,

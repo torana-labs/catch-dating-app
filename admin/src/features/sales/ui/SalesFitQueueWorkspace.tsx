@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {dataMode} from "../../../shared/api/dataMode";
 import {useSalesFitQueueController} from
   "../controllers/useSalesFitQueueController";
@@ -19,8 +20,7 @@ function dateLabel(value: string | null): string {
   if (!value) return "No expiry date";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Date unavailable" :
-    date.toLocaleDateString(undefined, {day: "numeric", month: "short",
-      year: "numeric"});
+    monthDayYear(date, readerTimeZone);
 }
 
 export function renderSalesFitQueueWorkspace(actorUid: string,

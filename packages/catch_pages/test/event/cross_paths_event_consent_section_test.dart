@@ -106,6 +106,11 @@ void main() {
     );
     expect(field.toggled, isTrue);
     expect(find.text('Meet people at this event'), findsOneWidget);
-    expect(find.textContaining('not a public attendee list'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'They can invite you to make a plan, and you can say no',
+      ),
+      findsOneWidget,
+    );
   });
 }

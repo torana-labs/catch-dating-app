@@ -22,7 +22,7 @@ void main() {
 
     expect(find.text('Blocked guests'), findsOneWidget);
     expect(find.text('Tara Menon'), findsOneWidget);
-    expect(find.text('Blocked Dec 12, 2026'), findsNWidgets(2));
+    expect(find.text('Blocked 12 Dec 2026'), findsNWidgets(2));
     expect(find.text('No name'), findsOneWidget);
 
     final unblock = find.descendant(

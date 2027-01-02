@@ -166,35 +166,33 @@ class DashboardHomeLoadError {
 /// The top bar's copy: a greeting with the guest's first name, and the
 /// date with their city over it.
 class DashboardHomeHeaderModel {
-  const DashboardHomeHeaderModel._({this.userName, this.now, this.city});
+  const DashboardHomeHeaderModel._({this.userName, this.city});
 
   final String? userName;
-  final DateTime? now;
 
   /// The city the guest set up, as the catalog labels it.
   final String? city;
 
   const factory DashboardHomeHeaderModel.empty() = DashboardHomeHeaderModel._;
 
-  factory DashboardHomeHeaderModel.full({
-    required UserProfile user,
-    required DateTime now,
-  }) => DashboardHomeHeaderModel._(
-    userName: user.greetingDisplayName,
-    now: now,
-    city: cityOptionByName(user.city)?.label ?? _trimmed(user.city),
-  );
+  factory DashboardHomeHeaderModel.full({required UserProfile user}) =>
+      DashboardHomeHeaderModel._(
+        userName: user.greetingDisplayName,
+        city: cityOptionByName(user.city)?.label ?? _trimmed(user.city),
+      );
 
-  String title(AppLocalizations l10n) {
-    final name = userName;
-    final timestamp = now;
-    if (name == null || timestamp == null) {
-      return l10n.dashboardDashboardFullViewModelTitleLetSFindYour;
-    }
-    return l10n.dashboardDashboardFullViewModelTitleDashboardgreetingName(
-      dashboardGreeting: dashboardGreeting(l10n, timestamp),
-      name: name,
-    );
+  /// The greeting; without the name while the guest's own profile is not read
+  /// yet, so the title never claims anything about their plans.
+  String title(AppLocalizations l10n, DateTime now) {
+    final greeting = dashboardGreeting(l10n, now);
+    return switch (userName) {
+      null => greeting,
+      final name =>
+        l10n.dashboardDashboardFullViewModelTitleDashboardgreetingName(
+          dashboardGreeting: greeting,
+          name: name,
+        ),
+    };
   }
 }
 
@@ -529,7 +527,6 @@ DashboardFullViewModel dashboardFullViewModel(
 /// here.
 @riverpod
 DashboardHomeScreenState dashboardHomeScreenState(Ref ref) {
-  final now = ref.watch(dashboardNowProvider);
   final userAsync = ref.watch(watchUserProfileProvider);
 
   return userAsync.when(
@@ -595,7 +592,7 @@ DashboardHomeScreenState dashboardHomeScreenState(Ref ref) {
       );
 
       return DashboardHomeScreenState.full(
-        header: DashboardHomeHeaderModel.full(user: user, now: now),
+        header: DashboardHomeHeaderModel.full(user: user),
         user: user,
         viewModel: viewModel,
         followedOrganizerIds: followedOrganizerIds,

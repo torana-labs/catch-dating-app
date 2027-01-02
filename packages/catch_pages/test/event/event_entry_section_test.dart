@@ -71,6 +71,7 @@ void main() {
     EventEntryView? view, {
     bool invited = false,
     bool failed = false,
+    Object? error,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -82,6 +83,7 @@ void main() {
             invited: invited,
             failed: failed,
             pending: false,
+            error: error,
             onRetry: () => taps.add('retry'),
             onStart: () => taps.add('start'),
             onJoin: (id) => taps.add('join $id'),
@@ -101,6 +103,14 @@ void main() {
     // Nobody asked about a team, so a failed read stays quiet too.
     await show(tester, null, failed: true);
     expect(find.byType(CatchSection), findsNothing);
+  });
+
+  testWidgets('a change that failed says so over the team', (tester) async {
+    await show(tester, _view(mine: _mine), error: StateError('offline'));
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(tester.getTopLeft(find.text(_mine.name)).dy),
+    );
   });
 
   testWidgets('an invited guest joins, and coming alone needs nothing', (

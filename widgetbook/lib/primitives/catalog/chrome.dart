@@ -66,6 +66,42 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
           ),
         ),
       ),
+      WidgetbookCatalogStateCard(
+        label: 'nothing chosen yet',
+        child: CatchPageTabBar<String>.segmented(
+          selected: null,
+          onChanged: (_) {},
+          options: const [
+            CatchOption(value: 'never', label: 'Never'),
+            CatchOption(value: 'once', label: 'Once'),
+            CatchOption(value: 'often', label: 'Often'),
+            CatchOption(value: 'always', label: 'Always'),
+          ],
+        ),
+      ),
+      for (final (state, labels) in const [
+        ('a long label takes a second line', ['Not checked in', 'Came']),
+        (
+          'words that would be cut stand one under another',
+          ['Everyone', 'Not checked in', 'Came'],
+        ),
+        ('four stand two by two', ['Arriving', 'In', 'Waitlist', 'Asked']),
+      ])
+        WidgetbookCatalogStateCard(
+          label: 'large text: $state',
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            maxScaleFactor: 2,
+            child: CatchPageTabBar<int>.segmented(
+              selected: 0,
+              onChanged: (_) {},
+              options: [
+                for (final (i, label) in labels.indexed)
+                  CatchOption(value: i, label: label),
+              ],
+            ),
+          ),
+        ),
     ],
   );
 }

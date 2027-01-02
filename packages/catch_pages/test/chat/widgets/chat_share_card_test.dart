@@ -38,7 +38,11 @@ void main() {
     );
 
     expect(find.text('Met at dinner'), findsOneWidget);
-    expect(find.text('After dinner'), findsOneWidget);
+    expect(find.text('After the event'), findsOneWidget);
+    expect(
+      find.text(_event(activityKind: ActivityKind.dinner).title),
+      findsNothing,
+    );
     expect(
       find.text('Still thinking about the dessert debate.'),
       findsOneWidget,

@@ -56,7 +56,7 @@ class EventCloseOutRepository {
     }),
     context: const BackendErrorContext(
       service: BackendService.functions,
-      action: 'close out the night',
+      action: 'close out the event',
       resource: collection,
     ),
   );

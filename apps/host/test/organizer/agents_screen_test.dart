@@ -264,20 +264,20 @@ void main() {
     expect(agents.reads, ['lantern-lane']);
     expect(find.text('Connected agents'), findsOneWidget);
     expect(find.text('Example Agent'), findsOneWidget);
-    expect(find.text('Connected by you on Dec 12, 2026'), findsOneWidget);
+    expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
     expect(find.text('Last active in the past hour'), findsOneWidget);
     expect(
       find.text('See your events · Create private drafts'),
       findsOneWidget,
     );
-    expect(find.text('Connected by Dev Patel on Nov 30, 2026'), findsOneWidget);
+    expect(find.text('Connected by Dev Patel on 30 Nov 2026'), findsOneWidget);
     expect(find.text('Last active 5 hours ago'), findsOneWidget);
     expect(find.text('Unnamed agent'), findsOneWidget);
     expect(
-      find.text('Connected by a former team member on Sep 4, 2026'),
+      find.text('Connected by a former team member on 4 Sep 2026'),
       findsOneWidget,
     );
-    expect(find.text('Last active on Oct 2, 2026'), findsOneWidget);
+    expect(find.text('Last active on 2 Oct 2026'), findsOneWidget);
     expect(find.text('Disconnect'), findsNWidgets(3));
   });
 
@@ -502,13 +502,13 @@ void main() {
       expect(find.text('Doors open at 7 now.'), findsOneWidget);
       expect(find.text('See you there!'), findsOneWidget);
       expect(
-        find.textContaining('Example Agent asked on Dec 22. Approve by Dec 23'),
+        find.textContaining('Example Agent asked on 22 Dec. Approve by 23 Dec'),
         findsOneWidget,
       );
       expect(
         tester.getTopLeft(find.text('Waiting for your approval')).dy,
         lessThan(
-          tester.getTopLeft(find.text('Connected by you on Dec 12, 2026')).dy,
+          tester.getTopLeft(find.text('Connected by you on 12 Dec 2026')).dy,
         ),
       );
       expect(agents.decisions, isEmpty);
@@ -599,7 +599,7 @@ void main() {
         sessionError: StateError('offline'),
       );
 
-      expect(find.text('Connected by you on Dec 12, 2026'), findsOneWidget);
+      expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('organizer-agent-approvals-failed')),
         findsOneWidget,

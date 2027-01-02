@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/domain/event_arrival_action.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
@@ -20,6 +21,8 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_entry_controller.dart';
+import 'package:catch_pages/event/event_entry_section.dart';
 import 'package:catch_pages/event/event_entry_surface.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_fallback.dart';
@@ -27,6 +30,7 @@ import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart'
     show openReviewReply;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
@@ -41,13 +45,14 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -77,6 +82,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteCode,
     this.inviteLinkId,
     this.invitedTo,
+    this.opensReview = false,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -90,6 +96,10 @@ class EventDetailScreen extends ConsumerStatefulWidget {
 
   /// The pair or team a link invited the guest to.
   final String? invitedTo;
+
+  /// Opens the review form once, for someone who pressed it before their
+  /// profile was finished. Nothing opens where they may not review.
+  final bool opensReview;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -103,7 +113,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         _EventDetailScreenActions,
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
-  String? _viewedEventId;
+  bool _openedReview = false;
 
   @override
   void initState() {
@@ -159,7 +169,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final organizerState = _catchAsyncState(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
-    final notFound = CatchErrorState(
+    final notFound = CatchEmptyState(
+      icon: CatchIcons.noResults,
       title: isHostApp
           ? l10n.pagePreviewUnavailableTitle
           : l10n.eventsEventDetailScreenTitleEventNotFound,
@@ -181,6 +192,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     ValueChanged<BuildContext>? onAddToCalendar;
     var calendarInStatus = false;
     EventDockContent? dock;
+    Widget? saveFailure;
     final Widget body;
 
     final event = vm?.event;
@@ -227,6 +239,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final saveMutation = ref.watch(
         EventDetailController.toggleSavedEventMutation,
       );
+      final messaging = ref.watch(
+        OrganizerHostContactController.startConversationMutation,
+      );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
       final canOpenCompanion = eventDetailCanOpenCompanion(
@@ -236,11 +251,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
         organizerState: organizerState,
-        currentUid: vm.userProfile?.uid,
+        currentUid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value,
         canMessageHost:
             sectionVisibility.showConsumerActions &&
-            (organizer?.supplyCapabilities.hostContactEnabled ?? false) &&
-            vm.userProfile?.hasSocialReadyProfileOn(now) == true,
+            (organizer?.supplyCapabilities.hostContactEnabled ?? false),
       );
       final socialState = eventDetailSocialStateFrom(
         event: event,
@@ -279,7 +293,25 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               price: price,
             );
       final booked = eventDetailHoldsPlace(participation);
-      final entry = guest == null || (!booked && widget.invitedTo == null)
+      final invited = widget.invitedTo != null;
+      // Left out while there is nothing to say, so the page keeps one gap
+      // between its sections. Until the entry is read, and when that fails,
+      // the section itself decides whether to say so.
+      final entry =
+          guest == null ||
+              (!booked && !invited) ||
+              !EventEntrySection.says(
+                _catchAsyncState(
+                  ref.watch(
+                    eventEntryControllerProvider(
+                      event.id,
+                      booked: booked,
+                      invitedTo: widget.invitedTo,
+                    ),
+                  ),
+                ).value,
+                invited: invited,
+              )
           ? null
           : EventEntrySurface(
               event: event,
@@ -358,12 +390,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
       _logEventViewed(event);
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
-      listenToCatchMutationErrors(
-        context,
-        ref,
-        mutations: [EventDetailController.toggleSavedEventMutation],
-        errorContext: AppErrorContext.event,
-      );
 
       void shareEvent(BuildContext anchor) => unawaited(
         _shareEvent(
@@ -377,6 +403,21 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
+      void writeReview() => _writeReview(
+        event: event,
+        reviews: vm.reviews,
+        reviewer: reviewer,
+        now: now,
+      );
+      if (widget.opensReview &&
+          !_openedReview &&
+          socialState.reviews.canWrite &&
+          !needsFinishedProfile(reviewer, now: now)) {
+        _openedReview = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) writeReview();
+        });
+      }
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
 
@@ -384,15 +425,24 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
-      onToggleSaved = () => _toggleSavedEvent(
-        context,
-        event: event,
-        organizerId: widget.organizerId,
-        userProfile: vm.userProfile,
-        isAuthenticated: vm.isAuthenticated,
-        isSaved: vm.isSaved,
-        now: now,
-      );
+      if (saveMutation.hasError) {
+        saveFailure = CatchLocalizedErrorBanner.mutation(
+          mutation: saveMutation,
+          context: AppErrorContext.event,
+        );
+      }
+      // Nobody saves an event that is over, but one saved before can go.
+      onToggleSaved = state.isOver && !vm.isSaved
+          ? null
+          : () => _toggleSavedEvent(
+              context,
+              event: event,
+              organizerId: widget.organizerId,
+              userProfile: vm.userProfile,
+              isAuthenticated: vm.isAuthenticated,
+              isSaved: vm.isSaved,
+              now: now,
+            );
       onShare = shareEvent;
       calendarInStatus = status != null;
       onAddToCalendar =
@@ -457,33 +507,36 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           extra: event,
         ),
         onInvite: shareEvent,
-        onWriteReview: socialState.reviews.canWrite && reviewer != null
-            ? () => showWriteReviewSheet(
-                context: context,
-                organizerId: event.organizerId,
-                eventId: event.id,
-                reviewer: reviewer,
-                existingReview: _ownReview(vm.reviews, reviewer.uid),
-              )
-            : null,
+        onWriteReview: socialState.reviews.canWrite ? writeReview : null,
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
+        messagePending: messaging.isPending,
+        messageFailure: _messagedHost ? failedMutationError(messaging) : null,
         onMessageHost:
-            hostState.canMessage && hostUid != null && hostOrganizerId != null
-            ? () => unawaited(
-                _messageHost(
-                  context,
-                  organizerId: hostOrganizerId,
-                  hostUid: hostUid,
-                  eventId: widget.eventId,
-                ),
-              )
-            : null,
+            !hostState.canMessage || hostUid == null || hostOrganizerId == null
+            ? null
+            : () {
+                if (_finishesProfileFirst(
+                  ProfileCompletionReason.message,
+                  profile: reviewer,
+                  now: now,
+                )) {
+                  return;
+                }
+                unawaited(
+                  _messageHost(
+                    context,
+                    organizerId: hostOrganizerId,
+                    hostUid: hostUid,
+                    eventId: widget.eventId,
+                  ),
+                );
+              },
       );
     } else if (vmState.isLoading) {
       title = opening?.title;
-      overPhoto = opening != null;
+      overPhoto = true;
       body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
     } else if (vmState.hasError) {
       body = CatchLocalizedErrorState(
@@ -523,7 +576,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             if (toggleSaved != null)
               CatchIconAction.toolbar(
                 key: const ValueKey<String>('event-detail-save'),
-                icon: CatchIcons.bookmark,
+                icon: isSaved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
                 tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
                 onPressed: savePending ? null : toggleSaved,
               ),
@@ -550,13 +603,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ],
         ),
         body: body,
+        // Save is an icon in the bar, with nothing over it, so what failed
+        // stands at the bottom, in view wherever the page is scrolled to.
         dock: dockContent == null
-            ? null
+            ? saveFailure == null
+                  ? null
+                  : CatchDock.custom(child: saveFailure)
             : CatchDock(
                 primary: dockContent.primary,
                 secondary: dockContent.secondary,
                 summary: dockContent.summary,
-                header: dockContent.header,
+                header: saveFailure == null
+                    ? dockContent.header
+                    : CatchStack(children: [?dockContent.header, saveFailure]),
                 footer: dockContent.footer,
               ),
       ),
@@ -615,7 +674,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       return EventBookingDock(
         label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
         price: price,
-        onPressed: () => _openEventSignIn(context, from: _ownLocation),
+        onPressed: () => _openEventSignIn(context, from: _ownLocation()),
       ).content;
     }
     if (booking == null ||
@@ -630,7 +689,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
-          from: _ownLocation,
+          from: _ownLocation(),
         ),
       ).content;
     }
@@ -690,97 +749,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     });
   }
 
-  EventDetailAttribution? get _crossPathsAttribution =>
-      switch (widget.attribution) {
-        final attribution?
-            when attribution.source ==
-                EventDetailAttributionSource.crossPaths =>
-          attribution,
-        _ => null,
-      };
-
-  void _logEventStep(String name, Event event) {
-    // A host looking at their own page is not a guest finding an event.
-    if (AppConfig.appRole.isHost) return;
-    ref
-        .read(appAnalyticsProvider)
-        .logEvent(
-          name,
-          parameters: {
-            AnalyticsParameters.eventId: event.id,
-            AnalyticsParameters.activityKind: event.activityKind.name,
-          },
-        );
-  }
-
-  /// Once for each event this page shows, however often it rebuilds.
-  void _logEventViewed(Event event) {
-    if (_viewedEventId == event.id) return;
-    _viewedEventId = event.id;
-    _logEventStep(AnalyticsEvents.eventViewed, event);
-  }
-
-  void _logCrossPathsBooking(
-    String name,
-    Event event,
-    EventDetailAttribution attribution,
-  ) {
-    ref
-        .read(appAnalyticsProvider)
-        .logEvent(
-          name,
-          parameters: {
-            AnalyticsParameters.eventId: event.id,
-            AnalyticsParameters.surface: 'event_detail',
-            AnalyticsParameters.rankingVersion: attribution.rankingVersion,
-            AnalyticsParameters.reasonCodes: attribution.reasonCodes.join(','),
-          },
-        );
-  }
-
-  void _openOrganizer(String organizerId, bool isHostApp) => unawaited(
-    context.pushNamed(
-      eventDetailOrganizerRouteFor(isHostApp: isHostApp).name,
-      pathParameters: {'organizerId': organizerId},
-    ),
-  );
-
-  void _openMap(String eventId) => unawaited(
-    context.pushNamed(
-      Routes.eventLocationMapScreen.name,
-      pathParameters: {'eventId': eventId},
-    ),
-  );
-
-  /// An imported event has no page here: it opens where it is sold.
-  void _openEvent(PageEvent other, bool isHostApp) {
-    if (other.soldBy case final seller?) {
-      unawaited(
-        ref.read(externalLinkControllerProvider).openExternal(seller.url),
-      );
-      return;
-    }
-    unawaited(
-      context.pushNamed(
-        isHostApp
-            ? Routes.hostAppEventDetailScreen.name
-            : Routes.eventDetailScreen.name,
-        pathParameters: {
-          'organizerId': widget.organizerId,
-          'eventId': other.eventId,
-        },
-      ),
-    );
-  }
-
   bool get _initialEventMatchesRoute =>
       widget.initialEvent != null &&
       widget.initialEvent!.id == widget.eventId &&
       widget.initialEvent!.organizerId == widget.organizerId;
 }
-
-Review? _ownReview(List<Review> reviews, String uid) =>
-    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;
 
 /// Keeps Event Detail inside the runtime's route family. In particular, a
 /// host preview must never navigate to the consumer-only organizer route.

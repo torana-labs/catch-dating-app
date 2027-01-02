@@ -60,32 +60,6 @@ Widget catchPageBodyCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Form step insets',
-  type: CatchPageBody,
-  path: '[Core catalog]/Layout',
-)
-Widget catchFormStepBodyCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'Form step insets',
-    catalogId: 'catch.screen_body',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'form-step insets',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.insetPreviewHeight,
-          child: ColoredBox(
-            color: CatchTokens.of(context).raised,
-            child: CatchPageBody.formStep(
-              child: widgetbookCatalogTextData('Form step content'),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Catalog states',
   type: CatchScrollTerminalGap,
   path: '[Core catalog]/Layout',

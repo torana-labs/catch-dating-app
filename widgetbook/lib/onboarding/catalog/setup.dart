@@ -219,50 +219,14 @@ Widget setupStepScreenStates(BuildContext context) {
               frame: widgetbookSetupFrame(context, OnboardingStep.likes),
               dock: const CatchDock(primary: CatchDockAction(label: 'Next')),
               children: const [
-                SetupStepSection(
+                CatchControlField(
                   label: 'When are you usually free?',
-                  note: CatchText(
-                    'Pick any that fit.',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
+                  help: 'Pick any that fit.',
                   child: CatchText('Chips go here.'),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Section',
-  type: SetupStepSection,
-  path: '[P1 product surfaces]/Onboarding/Setup',
-)
-Widget setupStepSectionStates(BuildContext context) {
-  return const WidgetbookWrapCatalogFrame(
-    title: 'SetupStepSection',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'label and control',
-        child: SetupStepSection(
-          label: 'Gender',
-          child: CatchText('Choice chips go here.'),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
-        label: 'with a note',
-        child: SetupStepSection(
-          label: 'When are you usually free?',
-          note: CatchText(
-            'Pick any that fit.',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          child: CatchText('Choice chips go here.'),
         ),
       ),
     ],

@@ -261,6 +261,12 @@
       "reason": "Private account consent management covered by canonical route chrome and focused permission withdrawal widget tests."
     },
     {
+      "routeId": "blockedPeopleScreen",
+      "status": "excluded",
+      "priority": "P3",
+      "reason": "The people a guest blocked, with unblock: one list on the shared page body, covered by its own captures and the settings widget tests."
+    },
+    {
       "routeId": "launchAccessScreen",
       "status": "contracted",
       "priority": "P2",

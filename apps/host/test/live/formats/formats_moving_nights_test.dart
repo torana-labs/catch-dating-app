@@ -202,7 +202,7 @@ void main() {
       expect(find.text('0 of 4 runners back'), findsOneWidget);
       expect(
         find.text(
-          'Everyone is out on the route. Mark runners back as they reach the start.',
+          'Everyone is out running. Mark them as back when they reach the start.',
         ),
         findsOneWidget,
       );
@@ -268,7 +268,7 @@ void main() {
         ),
       );
       expect(find.text('Everyone’s back · close the route'), findsOneWidget);
-      expect(find.text('Everyone is accounted for.'), findsOneWidget);
+      expect(find.text('Everyone is back.'), findsOneWidget);
     });
   });
 

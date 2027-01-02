@@ -67,19 +67,17 @@ void main() {
         await tester.tap(find.text(label));
         await pumpFeatureUi(tester);
       }
-      expect(find.text('Receiving host'), findsNothing);
+      expect(find.text('Who takes them'), findsNothing);
       expect(
         tester
-            .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Confirm group action'),
-            )
+            .widget<CatchButton>(find.widgetWithText(CatchButton, 'Save'))
             .onPressed,
         isNull,
       );
       expect(
         find.text(
           unnamed
-              ? 'Some hosts have no name on file and can’t be selected.'
+              ? 'You can’t choose some hosts because they haven’t added a name.'
               : 'There’s no host to hand over to here. Reload to try again.',
         ),
         findsOneWidget,
@@ -192,10 +190,10 @@ void main() {
         }
         if (action == AssistanceMembershipAction.propose) {
           final button = tester.widget<CatchButton>(
-            find.widgetWithText(CatchButton, 'Confirm group action'),
+            find.widgetWithText(CatchButton, 'Save'),
           );
           expect(button.onPressed, isNull);
-          await tap('Receiving host');
+          await tap('Who takes them');
           await tap('Sam');
           // The accepted group remains unchanged while configuring the handover.
           expect(find.text('Easy pace'), findsOneWidget);
@@ -216,7 +214,7 @@ void main() {
           }
         }
         expect(submitted, isEmpty);
-        await tap('Confirm group action');
+        await tap('Save');
         expect(submitted.single.action, action);
         membershipChange(
           view: view,

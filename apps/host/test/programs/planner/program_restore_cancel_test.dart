@@ -228,6 +228,7 @@ Future<_Writes> _openInvite(
   );
   final row = find.text('Dev Patel');
   await tester.ensureVisible(row);
+  await pumpFeatureUi(tester);
   await tester.tap(row);
   await pumpFeatureUi(tester);
   return writes;
@@ -382,7 +383,7 @@ void main() {
 
     testWidgets('someone who has not joined shows as invited', (tester) async {
       final writes = await _openInvite(tester);
-      expect(find.textContaining('+919800000003'), findsOneWidget);
+      expect(find.textContaining('+91 98000 00003'), findsOneWidget);
       await tester.tap(find.text('Share the invite'));
       await pumpFeatureUi(tester);
       expect(writes.shared, hasLength(1));

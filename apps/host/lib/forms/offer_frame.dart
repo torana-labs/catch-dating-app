@@ -166,6 +166,12 @@ extension _HostOfferFrameView on _HostOfferFrameState {
       issued: flow.status == HostOfferFlowStatus.committed,
       canChangeEvent: !ws.hasUnresolvedCommand,
       creatingEvent: widget.creatingEvent,
+      canCreateEvent: ref.watch(
+        hostCanProvider(
+          widget.scope.offers.organizerId,
+          OrganizerPermission.events,
+        ),
+      ),
       canCloseExisting: widget.scope.query != null,
     );
   }

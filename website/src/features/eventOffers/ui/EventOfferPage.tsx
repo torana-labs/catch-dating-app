@@ -1,3 +1,4 @@
+import {readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {canPay} from "../../../shared/payments/nextAction";
 import {
   CatchButton,
@@ -36,9 +37,8 @@ export function EventOfferPage({credential}: {credential: OfferCredential | null
   return <EventOfferView {...controller} />;
 }
 
-const longDate = (millis: number) => new Intl.DateTimeFormat("en-IN", {dateStyle: "full", timeStyle: "short"}).format(millis);
-const holdTime = (millis: number) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short",
-  hour: "numeric", minute: "2-digit"}).format(millis);
+/** An offer's times are read on the guest's own clock. */
+const when = (millis: number) => weekdayDayMonthTime(millis, readerTimeZone);
 
 /**
  * An organizer's offer to an approved guest (CAT-252), drawn as the RbWebOffer
@@ -181,7 +181,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     <>
       <CatchStack gap={8}>
         {holdEnds !== null && !cancellationReview ? (
-          <CatchText tone="warning" variant="label-kicker">{fill(page.heldUntil, {time: holdTime(holdEnds)})}</CatchText>
+          <CatchText tone="warning" variant="label-kicker">{fill(page.heldUntil, {time: when(holdEnds)})}</CatchText>
         ) : null}
         <OfferHead title={copy.title} />
       </CatchStack>
@@ -195,7 +195,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
         <CatchStack gap={4}>
           <CatchText variant="label-action">{text.cancellationTerms}</CatchText>
           <CatchText tone="secondary" variant="body-small">
-            {offerRefundDeadline(new Intl.DateTimeFormat("en-IN", {dateStyle: "medium", timeStyle: "short"}).format(policy.refundDeadlineMillis))}
+            {offerRefundDeadline(when(policy.refundDeadlineMillis))}
           </CatchText>
         </CatchStack>
       ) : null}
@@ -245,7 +245,7 @@ function PlaceCard({controller}: {controller: Controller}) {
     <CatchSurface block="spotlight">
       <CatchText variant="label-kicker">{page.placeKicker}</CatchText>
       <CatchText as="h2" variant="display-sm">{grant?.eventName ?? text.invitationTitle}</CatchText>
-      {grant ? <CatchText variant="body-small">{longDate(grant.startTimeMillis)}</CatchText> : null}
+      {grant ? <CatchText variant="body-small">{when(grant.startTimeMillis)}</CatchText> : null}
       {grant?.locationName ? <CatchText variant="body-small">{grant.locationName}</CatchText> : null}
       {grant?.organizerName ? <CatchText variant="body-small">{fill(page.invitedBy, {organizer: grant.organizerName})}</CatchText> : null}
       <CatchText variant="label-action">{amount}</CatchText>

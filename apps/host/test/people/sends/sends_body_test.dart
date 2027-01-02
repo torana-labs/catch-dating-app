@@ -83,16 +83,16 @@ void main() {
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(
       find.text(
-        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue 27 Oct',
       ),
       findsOneWidget,
     );
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    expect(find.text('Load more'), findsOneWidget);
+    expect(find.text('Show more'), findsOneWidget);
     // Unknown setup keeps WhatsApp settings on offer.
-    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('WhatsApp settings'), findsOneWidget);
     await tester.tap(find.text('Tuesday Trivia Night'));
-    await tester.tap(find.text('Check again'));
+    await tester.tap(find.text('Can we send them?'));
     expect(opened.single, same(_announcement));
     expect(replanned.single.single.taskId, 'task-1');
   });
@@ -146,13 +146,13 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(tester.takeException(), isNull);
-    final status = tester.getTopLeft(find.textContaining('\nWhatsApp opened'));
+    final status = tester.getTopLeft(find.textContaining('Did you send it?'));
     final title = tester.getTopLeft(find.text('Ishaan Mehta'));
     expect(status.dy, greaterThan(title.dy));
     expect(status.dx, title.dx);
     final partial = tester.getTopLeft(
       find.text(
-        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue 27 Oct',
       ),
     );
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
@@ -178,7 +178,7 @@ void main() {
           activityAt: DateTime(2026, 10, 24),
         );
     String said(HostSendSummary send) => hostSendSupport(l10n, send);
-    const sent = 'Trivia regulars · 40 people · Sat, 24 Oct';
+    const sent = 'Trivia regulars · 40 people · Sat 24 Oct';
 
     expect(said(campaign('completed')), sent);
     expect(said(campaign('scheduled')), 'Scheduled · $sent');
@@ -188,7 +188,7 @@ void main() {
     );
     expect(
       said(campaign('completed', template: 'Weekly invite')),
-      'Trivia regulars · 40 people · Weekly invite · Sat, 24 Oct',
+      'Trivia regulars · 40 people · Weekly invite · Sat 24 Oct',
     );
     for (final status in [
       'draft', 'previewed', 'approved', 'scheduled', 'resolving', //
@@ -217,7 +217,7 @@ void main() {
             activityAt: DateTime(2026, 10, 27),
           ),
         ),
-        '$words · 24 people · Tue, 27 Oct',
+        '$words · 24 people · Tue 27 Oct',
       );
     }
   });

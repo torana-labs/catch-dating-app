@@ -85,7 +85,6 @@ Widget hostFormPaymentsBodyPreview(BuildContext context) =>
               items: _payments,
             ),
             onFilter: (_) {},
-            onRefresh: () {},
             onOpen: (_) {},
             onLoadMore: () {},
           ),

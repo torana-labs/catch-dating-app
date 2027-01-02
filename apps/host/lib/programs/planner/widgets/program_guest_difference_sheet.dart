@@ -1,3 +1,4 @@
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
@@ -36,48 +37,41 @@ class _HostProgramGuestDifferenceSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        for (final MapEntry(key: field, value: options)
+            in widget.guest.fields.entries)
+          CatchSection(
+            title: programGuestFieldLabel(l10n, field),
+            children: [
+              for (final option in options)
+                CatchMenuRow<ProgramGuestFieldOption>.sheet(
+                  key: ValueKey<String>(
+                    'host-programme-difference-${option.assertionId}',
+                  ),
+                  item: CatchMenuItem<ProgramGuestFieldOption>(
+                    value: option,
+                    label: switch (option.value) {
+                      final value? => phoneForReading(value),
+                      null => l10n.hostProgramImportDifferenceEmpty,
+                    },
+                    sublabel: _source(l10n, option),
+                    selected: _choices[field] == option,
+                    variant: CatchMenuItemVariant.choice,
+                  ),
+                  onSelected: (value, _) =>
+                      setState(() => _choices[field] = value),
+                ),
+            ],
+          ),
+      ],
       title: widget.guest.displayName,
       subtitle: l10n.hostProgramImportDifferencesHelp,
-      footer: CatchButton.sheet(
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-difference-save'),
         label: l10n.hostProgramSave,
-        role: CatchButtonEmphasis.commit,
-        status: widget.saving
-            ? CatchButtonStatus.loading
-            : CatchButtonStatus.idle,
-        onPressed: widget.saving
-            ? null
-            : () => widget.onSave(Map.unmodifiable(_choices)),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          for (final MapEntry(key: field, value: options)
-              in widget.guest.fields.entries)
-            CatchSection(
-              kicker: programGuestFieldLabel(l10n, field),
-              children: [
-                for (final option in options)
-                  CatchMenuRow<ProgramGuestFieldOption>.sheet(
-                    key: ValueKey<String>(
-                      'host-programme-difference-${option.assertionId}',
-                    ),
-                    item: CatchMenuItem<ProgramGuestFieldOption>(
-                      value: option,
-                      label:
-                          option.value ?? l10n.hostProgramImportDifferenceEmpty,
-                      sublabel: _source(l10n, option),
-                      selected: _choices[field] == option,
-                      variant: CatchMenuItemVariant.choice,
-                      enabled: !widget.saving,
-                    ),
-                    onSelected: (value, _) =>
-                        setState(() => _choices[field] = value),
-                  ),
-              ],
-            ),
-        ],
+        loading: widget.saving,
+        onPressed: () => widget.onSave(Map.unmodifiable(_choices)),
       ),
     );
   }

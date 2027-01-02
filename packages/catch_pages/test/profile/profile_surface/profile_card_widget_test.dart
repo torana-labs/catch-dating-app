@@ -110,7 +110,7 @@ void main() {
         await tester.pump();
 
         expect(
-          find.text('PRODUCT DESIGNER · DELHI NCR'),
+          find.text('Product designer · Delhi NCR'),
           findsOneWidget,
           reason: mode.name,
         );

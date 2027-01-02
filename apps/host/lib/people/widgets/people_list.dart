@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_host_app/people/parts/people_person_row.dart';
 import 'package:catch_host_app/people/people_filter_labels.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -36,60 +37,55 @@ class HostPeopleList extends StatelessWidget {
       kicker,
       if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),
     ].join(' · ');
-    final Widget content = switch (state.status) {
-      HostPeopleStatus.loading => const CatchLoadingIndicator(),
-      HostPeopleStatus.error => CatchErrorState(
+    if (state.status == HostPeopleStatus.error) {
+      return CatchErrorState(
         title: l10n.hostPeopleErrorTitle,
         message: l10n.hostPeopleErrorBody,
         retryLabel: l10n.hostPeopleRetry,
         onRetry: onRetry,
         mode: CatchErrorStateMode.inline,
-      ),
-      // Filters matched on the rows as they arrive may need several pages
-      // before the first match.
-      HostPeopleStatus.ready when state.people.isEmpty && state.loadingMore =>
-        const CatchLoadingIndicator(),
-      HostPeopleStatus.ready => CatchSection(
-        kicker: heading,
-        empty: state.canLoadMore && state.filtersOn > 0
-            ? l10n.hostPeopleEmptySoFar
-            : state.search.trim().isNotEmpty
-            ? l10n.hostPeopleEmptySearch
-            : state.filtersOn > 0
-            ? l10n.hostPeopleEmptyFilters
-            : l10n.hostPeopleEmpty,
-        children: [
-          for (final contact in state.people)
-            PeoplePersonRow(
-              key: ValueKey<String>('host-people-row-${contact.contactId}'),
-              contact: contact,
-              selected: contact.contactId == selectedContactId,
-              onTap: () => onOpenPerson(contact),
-            ),
-        ],
-      ),
-    };
-    return CatchStack(
-      gap: CatchStackGap.g4,
+      );
+    }
+    // Filters matched on the rows as they arrive may need several pages
+    // before the first match.
+    final loading =
+        state.status == HostPeopleStatus.loading ||
+        (state.people.isEmpty && state.loadingMore);
+    final shown = loading ? hostPeopleSample : state;
+    final section = CatchSection(
+      kicker: heading,
+      empty: shown.canLoadMore && shown.filtersOn > 0
+          ? l10n.hostPeopleEmptySoFar
+          : shown.search.trim().isNotEmpty
+          ? l10n.hostPeopleEmptySearch
+          : shown.filtersOn > 0
+          ? l10n.hostPeopleEmptyFilters
+          : l10n.hostPeopleEmpty,
+      more: shown.canLoadMore
+          ? CatchSectionMore(
+              key: const ValueKey<String>('host-people-more'),
+              label: shown.loadMoreError == null
+                  ? l10n.hostPeopleShowMore
+                  : l10n.hostPeopleRetry,
+              status: shown.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              error: shown.loadMoreError == null
+                  ? null
+                  : l10n.hostPeopleMoreError,
+              onPressed: onLoadMore,
+            )
+          : null,
       children: [
-        content,
-        if (state.canLoadMore && state.loadMoreError != null)
-          CatchText(
-            l10n.hostPeopleMoreError,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.danger,
-          ),
-        if (state.canLoadMore && !(state.people.isEmpty && state.loadingMore))
-          CatchButton(
-            label: l10n.hostPeopleShowMore,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: state.loadingMore ? null : onLoadMore,
+        for (final contact in shown.people)
+          PeoplePersonRow(
+            key: ValueKey<String>('host-people-row-${contact.contactId}'),
+            contact: contact,
+            selected: contact.contactId == selectedContactId,
+            onTap: () => onOpenPerson(contact),
           ),
       ],
     );
+    return loading ? CatchSkeleton.content(child: section) : section;
   }
 }

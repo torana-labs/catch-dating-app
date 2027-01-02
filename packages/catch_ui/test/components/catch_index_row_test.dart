@@ -334,6 +334,52 @@ void main() {
     expect(find.text('41'), findsOneWidget);
   });
 
+  testWidgets('a time stands beside the title and the rest runs full width', (
+    tester,
+  ) async {
+    Widget step(String time, String title) => CatchIndexRow(
+      title: title,
+      time: time,
+      subtitle: 'Guests see $title',
+      density: CatchIndexRowSize.compact,
+      onTap: null,
+      end: const CatchRowEnd.none(),
+    );
+    await _pump(
+      tester,
+      Column(children: [step('7:30', 'Doors'), step('10:30', 'Last call')]),
+    );
+    final time = tester.getRect(find.text('7:30'));
+    final title = tester.getRect(find.text('Doors'));
+    expect(time.center.dy, closeTo(title.center.dy, 2));
+    expect(time.right, lessThan(title.left));
+    // A shorter time takes the same room, so the titles line up.
+    expect(title.left, tester.getRect(find.text('Last call')).left);
+    expect(tester.getRect(find.text('Guests see Doors')).left, time.left);
+  });
+
+  testWidgets('at large text a time stands over the title', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      const CatchIndexRow(
+        title: 'Teams find their tables',
+        time: '7:30',
+        density: CatchIndexRowSize.compact,
+        onTap: null,
+        end: CatchRowEnd.none(),
+      ),
+    );
+    final time = tester.getRect(find.text('7:30'));
+    final title = tester.getRect(find.text('Teams find their tables'));
+    expect(time.bottom, lessThanOrEqualTo(title.top));
+    expect(time.left, title.left);
+  });
+
   testWidgets('at large text a badge moves under the title', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

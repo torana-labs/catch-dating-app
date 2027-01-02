@@ -48,7 +48,7 @@ void main() {
         permission: OrganizerPermission.guests,
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(find.byType(CatchEmptyState), findsNothing);
   });
 }
